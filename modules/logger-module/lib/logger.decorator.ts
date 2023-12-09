@@ -1,14 +1,14 @@
-import { logger as defaultLogger } from "./options";
+import { logger as defaultLogger } from './options';
 
 export function LogDecorator(params?: {
   bubble?: boolean;
   logger?: typeof defaultLogger;
 }) {
   if (params) {
-    if (!("bubble" in params)) {
+    if (!('bubble' in params)) {
       params.bubble = true;
     }
-    if (!("logger" in params)) {
+    if (!('logger' in params)) {
       params.logger = defaultLogger;
     }
   } else {
@@ -21,7 +21,7 @@ export function LogDecorator(params?: {
   return (
     target: any,
     propertyKey: string,
-    propertyDescriptor: PropertyDescriptor
+    propertyDescriptor: PropertyDescriptor,
   ) => {
     // get original method
     const originalMethod = propertyDescriptor.value;
@@ -34,20 +34,20 @@ export function LogDecorator(params?: {
         let logResult = result;
 
         // stringify object result for pretty displaying
-        if (typeof result === "object") {
+        if (typeof result === 'object') {
           logResult = JSON.stringify(result);
         }
         logger.log(
-          `Result of calling ${target.constructor.name}.${propertyKey}(${args}): ${logResult}`
+          `Result of calling ${target.constructor.name}.${propertyKey}(${args}): ${logResult}`,
         );
         return result;
       } catch (error) {
         const message =
-          error instanceof Error ? error.message : "UNKNOWN ERROR MESSAGE";
-        const stack = error instanceof Error ? error.stack : "UNKNOWN STACK";
+          error instanceof Error ? error.message : 'UNKNOWN ERROR MESSAGE';
+        const stack = error instanceof Error ? error.stack : 'UNKNOWN STACK';
         logger.error(
           `${target.constructor.name}.${propertyKey}(${args}): [${message}]`,
-          stack
+          stack,
         );
 
         // rethrow error, so it can bubble up

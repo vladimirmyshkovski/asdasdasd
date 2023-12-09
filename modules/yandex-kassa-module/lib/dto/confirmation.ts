@@ -1,4 +1,4 @@
-import { IsString, IsUrl } from "class-validator";
+import { IsString, IsUrl } from 'class-validator';
 
 export class Confirmation {
   /**
@@ -6,7 +6,7 @@ export class Confirmation {
    * Код сценария подтверждения.
    */
   @IsString()
-  type: "redirect" | "embedded" | string;
+  type: 'redirect' | 'embedded' | string;
 
   @IsUrl()
   return_url?: string;

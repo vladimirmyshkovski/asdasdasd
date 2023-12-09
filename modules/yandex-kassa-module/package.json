@@ -9,6 +9,8 @@
     "prebuild": "rimraf dist",
     "build": "nest build",
     "deploy": "sh ./publish.sh",
+    "lint": "eslint \"{lib,test}/**/*.ts\"",
+    "lint:fix": "eslint \"{lib,test}/**/*.ts\" --fix",
     "format": "prettier **/**/*.ts --ignore-path ./.prettierignore --write",
     "audit:convert": "yarn-audit-fix --flow=convert",
     "audit:patch": "yarn-audit-fix --flow=patch",

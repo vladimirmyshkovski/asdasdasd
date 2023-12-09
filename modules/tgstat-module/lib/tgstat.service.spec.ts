@@ -1,15 +1,15 @@
-/*
-import { HttpModule } from '@nestjs/axios';
-import { ConfigService, ConfigModule } from '@nestjs/config';
-import { Test, TestingModule } from '@nestjs/testing';
+// import { HttpModule } from '@nestjs/axios';
+// import { ConfigService, ConfigModule } from '@nestjs/config';
+// import { Test, TestingModule } from '@nestjs/testing';
 import { ModuleMocker, MockFunctionMetadata } from 'jest-mock';
-import { TGStatServiceMock } from '.';
-import { getPostInfoResponse } from './seed';
-import { config } from './common';
-import { TGStatService } from './tgstat.service';
+// import { getPostInfoResponse } from './seed';
+// import { config } from './common';
+// import { TGStatService } from './tgstat.service';
 
 const moduleMocker = new ModuleMocker(global);
 
+console.log('moduleMocker', moduleMocker);
+/*
 describe('TGStatService', () => {
   let service: TGStatService;
   beforeEach(async () => {
@@ -30,7 +30,7 @@ describe('TGStatService', () => {
     })
       .useMocker((token) => {
         if (token === TGStatService) {
-          return TGStatServiceMock;
+          return;
         }
         if (typeof token === 'function') {
           const mockMetadata = moduleMocker.getMetadata(

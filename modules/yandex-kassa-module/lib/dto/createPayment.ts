@@ -1,13 +1,13 @@
-import { IsBoolean, IsString, IsUUID } from "class-validator";
-import { Amount } from "./amount";
-import { PaymentMethod } from "./paymentMethod";
-import { Confirmation } from "./confirmation";
-import { Receipt } from "./receipt";
-import { Deal } from "./deal";
-import { FraudData } from "./fraudData";
-import { Transfer } from "./transfer";
-import { Airline } from "./airline";
-import { Recipient } from "./recipient";
+import { IsBoolean, IsString, IsUUID } from 'class-validator';
+import { Amount } from './amount';
+import { PaymentMethod } from './paymentMethod';
+import { Confirmation } from './confirmation';
+import { Receipt } from './receipt';
+import { Deal } from './deal';
+import { FraudData } from './fraudData';
+import { Transfer } from './transfer';
+import { Airline } from './airline';
+import { Recipient } from './recipient';
 
 export class CreatePaymentRequest {
   @IsUUID()
@@ -135,7 +135,7 @@ export class CancellationDetails {
    * Подробнее про инициаторов отмены платежа
    */
   @IsString()
-  party: "yoo_money" | "payment_network" | "merchant";
+  party: 'yoo_money' | 'payment_network' | 'merchant';
 
   /**
    * Причина отмены платежа. Перечень и описание возможных значений
@@ -156,7 +156,7 @@ export class CreatePaymentResponse {
    * Подробнее про жизненный цикл платежа
    */
   @IsString()
-  status: "pending" | "waiting_for_capture" | "succeeded" | "canceled";
+  status: 'pending' | 'waiting_for_capture' | 'succeeded' | 'canceled';
 
   /**
    * Признак оплаты заказа.
@@ -178,9 +178,9 @@ export class CreatePaymentResponse {
    * — чек зарегистрировать не удалось, сформируйте чек вручную.
    * Присутствует, если вы используете решения ЮKassa для отправки чеков в налоговую .
    */
-  receipt_registration?: "pending" | "succeeded" | "canceled";
+  receipt_registration?: 'pending' | 'succeeded' | 'canceled';
 
-  cancellation_details: "";
+  cancellation_details: '';
   /**
    * Любые дополнительные данные, которые нужны вам для работы (например, ваш внутренний идентификатор заказа). Передаются в виде набора пар «ключ-значение» и возвращаются в ответе от ЮKassa. Ограничения: максимум 16 ключей, имя ключа не больше 32 символов, значение ключа не больше 512 символов, тип данных — строка в формате UTF-8.
    */

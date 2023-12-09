@@ -16,7 +16,7 @@ export const logger = new Logger(
   levels,
   transports,
   exceptionHandlers,
-  rejectionHandlers
+  rejectionHandlers,
 );
 
 export const newLogger = (service: string) =>

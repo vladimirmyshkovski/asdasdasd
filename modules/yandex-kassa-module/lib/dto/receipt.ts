@@ -1,5 +1,5 @@
-import { Customer } from "./customer";
-import { ReceiptItem } from "./receiptItem";
+import { Customer } from './customer';
+import { ReceiptItem } from './receiptItem';
 
 export class Receipt {
   customer?: Customer;

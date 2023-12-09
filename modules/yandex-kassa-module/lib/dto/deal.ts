@@ -1,5 +1,5 @@
-import { IsString, IsArray } from "class-validator";
-import { Settlement } from "./settlement";
+import { IsString, IsArray } from 'class-validator';
+import { Settlement } from './settlement';
 
 export class Deal {
   @IsString()
