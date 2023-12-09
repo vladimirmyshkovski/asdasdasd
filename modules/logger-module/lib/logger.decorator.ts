@@ -1,5 +1,112 @@
 import { logger as defaultLogger } from './options';
 
+import { Inject } from '@nestjs/common';
+import { LoggerService as AppLogger } from './logger.service';
+
+export const prefixesForLoggers: string[] = new Array<string>();
+
+export function Logger(prefix = '') {
+  if (!prefixesForLoggers.includes(prefix)) {
+    prefixesForLoggers.push(prefix);
+  }
+
+  return Inject(`LoggerService${prefix}`);
+}
+// eslint-disable-next-line
+export function ClassLogger(opts: { debug?: boolean } = { debug: true }) {
+  const ignoreKeys: string[] = ['constructor'];
+
+  // eslint-disable-next-line
+  return (
+    constructor: new (...args: any) => any,
+  ): new (...args: any) => any => {
+    Logger(constructor.name)(constructor.prototype, SERVICE_LOGGER_KEY);
+
+    const propertyKeys = Object.getOwnPropertyNames(constructor.prototype);
+
+    return class extends constructor {
+      constructor(...args: any) {
+        super(...args);
+
+        const proto = constructor.prototype;
+
+        for (const propertyKey of propertyKeys) {
+          const property = constructor.prototype[propertyKey];
+
+          if (
+            typeof property === 'function' &&
+            !ignoreKeys.includes(propertyKey)
+          ) {
+            const descriptor: PropertyDescriptor =
+              Object.getOwnPropertyDescriptor(
+                proto,
+                propertyKey,
+              ) as PropertyDescriptor;
+
+            // eslint-disable-next-line
+            MethodLogger({ debug: opts.debug })(proto, propertyKey, descriptor);
+
+            Object.defineProperty(this, propertyKey, descriptor);
+          }
+        }
+      }
+    };
+  };
+}
+export const SERVICE_LOGGER_KEY = 'logger';
+
+// eslint-disable-next-line
+export function MethodLogger<L extends new (...args: any) => AppLogger>(
+  opts: { debug?: boolean; logger?: L } = {},
+): MethodDecorator {
+  const injectLogger = Inject(opts.logger || AppLogger);
+
+  return function (
+    target: any,
+    propertyKey: string,
+    descriptor: PropertyDescriptor,
+  ) {
+    // get original method
+    const originalMethod = descriptor.value;
+    const instanceName = target.constructor.name;
+
+    let logger: AppLogger = target[SERVICE_LOGGER_KEY];
+
+    if (!logger) {
+      injectLogger(target, SERVICE_LOGGER_KEY);
+    }
+
+    descriptor.value = async function (this: any, ...args: any[]) {
+      logger = this[SERVICE_LOGGER_KEY];
+
+      try {
+        const result = await originalMethod.apply(this, args);
+
+        if (opts.debug) {
+          logger.debugMethod({
+            target: instanceName,
+            method: propertyKey,
+            args,
+            res: result,
+          });
+        }
+
+        return result;
+      } catch (e) {
+        if (opts.debug) {
+          logger.errorMethod({
+            target: instanceName,
+            method: propertyKey,
+            args,
+            err: e,
+          });
+        }
+
+        throw e;
+      }
+    };
+  };
+}
 export function LogDecorator(params?: {
   bubble?: boolean;
   logger?: typeof defaultLogger;
