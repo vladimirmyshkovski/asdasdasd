@@ -10,11 +10,11 @@ let LoggerService = class LoggerService extends common_1.ConsoleLogger {
         this.logger = (0, winston_1.createLogger)({
             levels,
             defaultMeta: {
-                service
+                service,
             },
             transports,
             exceptionHandlers,
-            rejectionHandlers
+            rejectionHandlers,
         });
     }
 };
