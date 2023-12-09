@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom, Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import {
-  ContentServiceController,
   CONTENT_SERVICE_NAME,
+  ContentServiceController,
   CreateContentRequest,
   CreateContentResponse,
 } from './content.pb';

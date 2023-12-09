@@ -4,7 +4,6 @@ import {
   SignInErrorCode,
   SignInErrorResponse,
   SignInRequest,
-  SignInResponse,
   SignInSuccessResponse,
 } from '../auth.pb';
 

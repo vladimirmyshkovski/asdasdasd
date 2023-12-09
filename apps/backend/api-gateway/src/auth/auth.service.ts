@@ -9,8 +9,8 @@ import { ClientGrpc } from '@nestjs/microservices';
 import { SignUpErrorCode } from './auth.pb';
 import {
   GetUserByEmailErrorResponse_ErrorCode,
-  UserServiceController,
   USER_SERVICE_NAME,
+  UserServiceController,
 } from './user.pb';
 import {
   SignInInputDto,

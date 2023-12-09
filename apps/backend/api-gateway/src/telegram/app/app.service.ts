@@ -12,8 +12,8 @@ import {
   SignInByAppIdResponse,
   SignInWithPasswordByAppIdRequest,
   SignInWithPasswordByAppIdResponse,
-  TelegramAppServiceController,
   TELEGRAM_APP_SERVICE_NAME,
+  TelegramAppServiceController,
 } from './app.pb';
 import {
   CreateTelegramAppInputDto,

@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
-  TelegramBotServiceController,
   TELEGRAM_BOT_SERVICE_NAME,
+  TelegramBotServiceController,
 } from './bot.pb';
 
 @Injectable()
