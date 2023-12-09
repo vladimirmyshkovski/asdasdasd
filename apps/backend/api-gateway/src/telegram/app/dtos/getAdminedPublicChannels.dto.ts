@@ -1,12 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import {
-  GetAdminedPublicChannelsByAppIdSuccessResponse,
-  GetAdminedPublicChannelsByAppIdRequest,
-  GetAdminedPublicChannelsByAppIdPhoto,
   GetAdminedPublicChannelByAppIdSuccessResponse,
-  GetAdminedPublicChannelsByAppIdErrorResponse,
-  GetAdminedPublicChannelsByAppIdResponse,
+  GetAdminedPublicChannelsByAppIdPhoto,
+  GetAdminedPublicChannelsByAppIdRequest,
+  GetAdminedPublicChannelsByAppIdSuccessResponse,
 } from '../app.pb';
 
 class PhotoDto implements GetAdminedPublicChannelsByAppIdPhoto {

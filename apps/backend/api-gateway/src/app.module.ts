@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import {
   AuthModule,
-  TelegramModule,
-  PublicationModule,
   HealthModule,
+  PublicationModule,
+  TelegramModule,
   config,
 } from './';
 

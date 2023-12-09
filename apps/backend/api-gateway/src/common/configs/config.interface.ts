@@ -56,6 +56,6 @@ export interface BaseServiceConfig {
   transport: Transport.RMQ | Transport.GRPC;
 }
 
-export interface AuthServiceConfig extends BaseServiceConfig {}
+export type AuthServiceConfig = BaseServiceConfig;
 
 export type PasswordServiceConfig = BaseServiceConfig;

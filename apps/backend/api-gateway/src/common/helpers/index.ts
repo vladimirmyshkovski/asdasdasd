@@ -1,4 +1,4 @@
-import { firstValueFrom, Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 
 export async function parseGRPCResponse<T>(
   response: T | Promise<T> | Observable<T>,
