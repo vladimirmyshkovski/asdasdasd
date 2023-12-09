@@ -1,0 +1,74 @@
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type {
+  CorsConfig,
+  SwaggerConfig,
+} from './common/configs/config.interface';
+import { AppModule } from './app.module';
+import { json, urlencoded } from 'body-parser';
+import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
+
+declare const module: any;
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.useGlobalPipes(new ValidationPipe());
+  const configService = app.get(ConfigService);
+  const corsConfig = configService.get<CorsConfig>('cors') as CorsConfig;
+  const swaggerConfig = configService.get<SwaggerConfig>(
+    'swagger',
+  ) as SwaggerConfig;
+
+  // Swagger Api
+  if (swaggerConfig.enabled) {
+    const options = new DocumentBuilder()
+      .setTitle(swaggerConfig.title || 'KVAD API')
+      .setDescription(swaggerConfig.description || 'KVAD API')
+      .setVersion(swaggerConfig.version || '1.0')
+      .addBearerAuth(
+        {
+          type: 'http',
+
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          name: 'JWT',
+          description: 'Enter JWT token',
+          in: 'header',
+        },
+        'JWT-auth',
+      )
+      .build();
+    const document = SwaggerModule.createDocument(app, options);
+
+    SwaggerModule.setup(swaggerConfig.path || 'api', app, document);
+  }
+
+  app.use(json({ limit: '50mb', type: 'application/json' }));
+  app.use(
+    urlencoded({
+      limit: '50mb',
+      extended: true,
+      parameterLimit: 100000,
+      type: 'application/x-www-form-urlencoded',
+    }),
+  );
+
+  // Cors
+  if (corsConfig.enabled) {
+    app.enableCors();
+  }
+
+  await app.startAllMicroservices();
+  await app.listen(4000);
+  /*
+  if (module.hot) {
+    module.hot.accept();
+    module.hot.dispose(() => app.close());
+  }
+*/
+  app.use(helmet());
+}
+bootstrap();
