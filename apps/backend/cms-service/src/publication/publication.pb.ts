@@ -1,8 +1,8 @@
 /* eslint-disable */
-import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
 
-export const protobufPackage = 'cms';
+export const protobufPackage = "cms";
 
 export interface Plan {
   id: string;
@@ -113,36 +113,24 @@ export interface GetPublicationsByPlanIdResponse {
   error?: GetPublicationsByPlanIdErrorResponse | undefined;
 }
 
-export const CMS_PACKAGE_NAME = 'cms';
+export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationServiceClient {
-  createPublication(
-    request: CreatePublicationRequest,
-  ): Observable<CreatePublicationResponse>;
+  createPublication(request: CreatePublicationRequest): Observable<CreatePublicationResponse>;
 
-  getPublicationById(
-    request: GetPublicationByIdRequest,
-  ): Observable<GetPublicationByIdResponse>;
+  getPublicationById(request: GetPublicationByIdRequest): Observable<GetPublicationByIdResponse>;
 
-  getPublicationsByPlanId(
-    request: GetPublicationsByPlanIdRequest,
-  ): Observable<GetPublicationsByPlanIdResponse>;
+  getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
 }
 
 export interface PublicationServiceController {
   createPublication(
     request: CreatePublicationRequest,
-  ):
-    | Promise<CreatePublicationResponse>
-    | Observable<CreatePublicationResponse>
-    | CreatePublicationResponse;
+  ): Promise<CreatePublicationResponse> | Observable<CreatePublicationResponse> | CreatePublicationResponse;
 
   getPublicationById(
     request: GetPublicationByIdRequest,
-  ):
-    | Promise<GetPublicationByIdResponse>
-    | Observable<GetPublicationByIdResponse>
-    | GetPublicationByIdResponse;
+  ): Promise<GetPublicationByIdResponse> | Observable<GetPublicationByIdResponse> | GetPublicationByIdResponse;
 
   getPublicationsByPlanId(
     request: GetPublicationsByPlanIdRequest,
@@ -154,35 +142,17 @@ export interface PublicationServiceController {
 
 export function PublicationServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = [
-      'createPublication',
-      'getPublicationById',
-      'getPublicationsByPlanId',
-    ];
+    const grpcMethods: string[] = ["createPublication", "getPublicationById", "getPublicationsByPlanId"];
     for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(
-        constructor.prototype,
-        method,
-      );
-      GrpcMethod('PublicationService', method)(
-        constructor.prototype[method],
-        method,
-        descriptor,
-      );
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(
-        constructor.prototype,
-        method,
-      );
-      GrpcStreamMethod('PublicationService', method)(
-        constructor.prototype[method],
-        method,
-        descriptor,
-      );
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcStreamMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const PUBLICATION_SERVICE_NAME = 'PublicationService';
+export const PUBLICATION_SERVICE_NAME = "PublicationService";

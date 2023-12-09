@@ -5,10 +5,11 @@ import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
 import { PlanService } from '../plan/plan.service';
 import { ContentService } from '../content/content.service';
+import { edgedbClient as client } from './clients';
 
 @Module({
   imports: [
-    EdgeDBModule,
+    EdgeDBModule.register(client),
     ScheduleModule.forRoot(),
     /*
     ClientsModule.register([
