@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.newLogger = exports.logger = exports.Logger = exports.rejectionHandlers = exports.exceptionHandlers = exports.transports = void 0;
+const logger_service_1 = require("./logger.service");
+const transports_1 = require("./transports");
+const handlers_1 = require("./handlers");
+const levels_1 = require("./levels");
+exports.transports = (0, transports_1.getTransports)();
+exports.exceptionHandlers = (0, handlers_1.getExceptionHandlers)();
+exports.rejectionHandlers = (0, handlers_1.getRejectionHandlers)();
+exports.Logger = logger_service_1.LoggerService;
+exports.logger = new exports.Logger(process.env.APP_NAME, levels_1.levels, exports.transports, exports.exceptionHandlers, exports.rejectionHandlers);
+const newLogger = (service) => new exports.Logger(service, levels_1.levels, exports.transports, exports.exceptionHandlers, exports.rejectionHandlers);
+exports.newLogger = newLogger;
