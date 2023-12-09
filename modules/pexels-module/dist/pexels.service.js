@@ -16,8 +16,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PexelsService = void 0;
 const common_1 = require("@nestjs/common");
 const cache_manager_1 = require("@nestjs/cache-manager");
-const pexels_response_dto_1 = require("../dto/pexels.response.dto");
-const pexels_request_dto_1 = require("../dto/pexels.request.dto");
+const pexels_response_dto_1 = require("./dto/pexels.response.dto");
+const pexels_request_dto_1 = require("./dto/pexels.request.dto");
 const config_1 = require("@nestjs/config");
 let PexelsService = PexelsService_1 = class PexelsService {
     constructor(cacheManager, configService) {

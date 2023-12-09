@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import PexelsResponseDto, { PexelsImage } from '../dto/pexels.response.dto';
-import PexelsRequestDto from '../dto/pexels.request.dto';
+import PexelsResponseDto, { PexelsImage } from './dto/pexels.response.dto';
+import PexelsRequestDto from './dto/pexels.request.dto';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

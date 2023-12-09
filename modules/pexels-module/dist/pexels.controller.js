@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PexelsController = void 0;
 const common_1 = require("@nestjs/common");
 const pexels_service_1 = require("./pexels.service");
-const pexels_request_dto_1 = require("../dto/pexels.request.dto");
+const pexels_request_dto_1 = require("./dto/pexels.request.dto");
 let PexelsController = class PexelsController {
     constructor(imageService) {
         this.imageService = imageService;
