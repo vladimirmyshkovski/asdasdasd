@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { PexelsService } from './pexels.service';
 import PexelsResponseDto from 'src/dto/pexels.response.dto';
-import PexelsRequestDto from '../dto/pexels.request.dto';
+import PexelsRequestDto from './dto/pexels.request.dto';
 
 @Controller('image')
 export class PexelsController {
