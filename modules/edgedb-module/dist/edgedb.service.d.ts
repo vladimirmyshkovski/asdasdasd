@@ -1,5 +1,6 @@
 import { OnModuleInit } from '@nestjs/common';
+import type { Client } from 'edgedb';
 export declare class EdgeDBService implements OnModuleInit {
-    client: import("edgedb").Client;
+    readonly client: Client;
     onModuleInit(): Promise<void>;
 }
