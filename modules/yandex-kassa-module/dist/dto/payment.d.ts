@@ -1,13 +1,13 @@
-import { Amount } from "./amount";
-import { PaymentMethod } from "./paymentMethod";
-import { Confirmation } from "./confirmation";
-import { Recipient } from "./recipient";
-import { ThreeDSecure } from "./threeDSecure";
-import { Transfer } from "./transfer";
-import { Deal } from "./deal";
+import { Amount } from './amount';
+import { PaymentMethod } from './paymentMethod';
+import { Confirmation } from './confirmation';
+import { Recipient } from './recipient';
+import { ThreeDSecure } from './threeDSecure';
+import { Transfer } from './transfer';
+import { Deal } from './deal';
 export declare class Payment {
     id: string;
-    status: "pending" | "waiting_for_capture" | "succeeded" | "canceled";
+    status: 'pending' | 'waiting_for_capture' | 'succeeded' | 'canceled';
     amount: Amount;
     income_amount?: Amount;
     description?: string;
@@ -21,7 +21,7 @@ export declare class Payment {
     refunded_amount: Amount;
     paid: boolean;
     refundable: boolean;
-    receipt_registration?: "pending" | "succeeded" | "canceled";
+    receipt_registration?: 'pending' | 'succeeded' | 'canceled';
     metadata?: {
         [x: string]: any;
     };

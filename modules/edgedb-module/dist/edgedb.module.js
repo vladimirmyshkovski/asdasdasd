@@ -12,11 +12,11 @@ let EdgeDBModule = EdgeDBModule_1 = class EdgeDBModule {
             providers: [
                 {
                     provide: 'EDGEDB_CLIENT',
-                    useValue: client
+                    useValue: client,
                 },
-                edgedb_service_1.EdgeDBService
+                edgedb_service_1.EdgeDBService,
             ],
-            exports: [edgedb_service_1.EdgeDBService]
+            exports: [edgedb_service_1.EdgeDBService],
         };
     }
 };

@@ -23,6 +23,7 @@ let YaKassaService = class YaKassaService {
 };
 YaKassaService = tslib_1.__decorate([
     (0, common_1.Injectable)(),
-    tslib_1.__metadata("design:paramtypes", [axios_1.HttpService, common_1.ConsoleLogger])
+    tslib_1.__metadata("design:paramtypes", [axios_1.HttpService,
+        common_1.ConsoleLogger])
 ], YaKassaService);
 exports.YaKassaService = YaKassaService;
