@@ -1,8 +1,9 @@
-import { OnModuleInit } from '@nestjs/common';
-import { createClient} from '../edgeql';
+import { Inject, OnModuleInit } from '@nestjs/common';
+import type { Client } from 'edgedb';
 
 export class EdgeDBService implements OnModuleInit {
-  client = createClient();
+  @Inject('EDGEDB_CLIENT')
+  public readonly client: Client;
 
   async onModuleInit() {
     await this.client.ensureConnected();
