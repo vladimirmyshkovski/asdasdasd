@@ -16,7 +16,7 @@
       "@tag/*": ["./apps/tag-service/src/*"],
       "@telegram/*": ["./apps/telegram-service/src/*"],
       "@publication/*": ["./apps/publication-service/src/*"],
-      "@edgedb-module/*": ["./libs/modules/edgedb-module/lib/*"],
+      "@edgedb-module/*": ["./modules/edgedb-module/lib/*"],
       "@apps/*": ["./apps/*"]
     }
   }
