@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": true,
+    "strictBindCallApply": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@api/*": ["./apps/api-gateway/src/*"],
+      "@auth/*": ["./apps/auth-service/src/*"],
+      "@tag/*": ["./apps/tag-service/src/*"],
+      "@telegram/*": ["./apps/telegram-service/src/*"],
+      "@publication/*": ["./apps/publication-service/src/*"],
+      "@edgedb-module/*": ["./libs/modules/edgedb-module/lib/*"],
+      "@apps/*": ["./apps/*"]
+    }
+  }
+}

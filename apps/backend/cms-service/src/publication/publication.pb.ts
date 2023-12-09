@@ -1,0 +1,158 @@
+/* eslint-disable */
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
+
+export const protobufPackage = "cms";
+
+export interface Plan {
+  id: string;
+}
+
+export interface Post {
+  id: string;
+}
+
+export interface CreatePublicationRequest {
+  planId: string;
+  channelId?: string | undefined;
+  contentId: string;
+  startDate: string;
+  /**
+   * string content = 1;
+   * string text = 2;
+   * repeated string tags = 3;
+   * optional string publicationDate = 4;
+   * optional string deletionDate = 5;
+   * optional string channel = 6;
+   */
+  endDate: string;
+}
+
+export interface CreatePublicationErrorResponse {
+  code: CreatePublicationErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum CreatePublicationErrorResponse_ErrorCode {
+  POST_DOES_NOT_EXIST = 0,
+  PLAN_DOES_NOT_EXIST = 1,
+  /**
+   * INVALID_DATE - INVALID_CONTENT = 0;
+   * INVALID_TEXT = 1;
+   * TO_MANY_TAGS = 2;
+   */
+  INVALID_DATE = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface CreatePublicationSuccessResponse {
+  id: string;
+}
+
+export interface CreatePublicationResponse {
+  success?: CreatePublicationSuccessResponse | undefined;
+  error?: CreatePublicationErrorResponse | undefined;
+}
+
+export interface GetPublicationByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationByIdSuccessResponse {
+  post: Post | undefined;
+  plan: Plan | undefined;
+  startDate: string;
+  endDate: string;
+  /**
+   * string id = 1;
+   * string content = 2;
+   * string text = 3;
+   * repeated string tags = 4;
+   * optional string publicationDate = 5;
+   * optional string deletionDate = 6;
+   * optional string channel = 7;
+   */
+  status: string;
+}
+
+export interface GetPublicationByIdErrorResponse {
+  code: GetPublicationByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetPublicationByIdErrorResponse_ErrorCode {
+  PUBLICATION_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetPublicationByIdResponse {
+  success?: GetPublicationByIdSuccessResponse | undefined;
+  error?: GetPublicationByIdErrorResponse | undefined;
+}
+
+export interface GetPublicationsByPlanIdRequest {
+  id: string;
+}
+
+export interface GetPublicationsByPlanIdSuccessResponse {
+  publications: GetPublicationByIdSuccessResponse[];
+}
+
+export interface GetPublicationsByPlanIdErrorResponse {
+  code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetPublicationsByPlanIdErrorResponse_ErrorCode {
+  PLAN_BY_ID_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetPublicationsByPlanIdResponse {
+  success?: GetPublicationsByPlanIdSuccessResponse | undefined;
+  error?: GetPublicationsByPlanIdErrorResponse | undefined;
+}
+
+export const CMS_PACKAGE_NAME = "cms";
+
+export interface PublicationServiceClient {
+  createPublication(request: CreatePublicationRequest): Observable<CreatePublicationResponse>;
+
+  getPublicationById(request: GetPublicationByIdRequest): Observable<GetPublicationByIdResponse>;
+
+  getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
+}
+
+export interface PublicationServiceController {
+  createPublication(
+    request: CreatePublicationRequest,
+  ): Promise<CreatePublicationResponse> | Observable<CreatePublicationResponse> | CreatePublicationResponse;
+
+  getPublicationById(
+    request: GetPublicationByIdRequest,
+  ): Promise<GetPublicationByIdResponse> | Observable<GetPublicationByIdResponse> | GetPublicationByIdResponse;
+
+  getPublicationsByPlanId(
+    request: GetPublicationsByPlanIdRequest,
+  ):
+    | Promise<GetPublicationsByPlanIdResponse>
+    | Observable<GetPublicationsByPlanIdResponse>
+    | GetPublicationsByPlanIdResponse;
+}
+
+export function PublicationServiceControllerMethods() {
+  return function (constructor: Function) {
+    const grpcMethods: string[] = ["createPublication", "getPublicationById", "getPublicationsByPlanId"];
+    for (const method of grpcMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
+    }
+    const grpcStreamMethods: string[] = [];
+    for (const method of grpcStreamMethods) {
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
+      GrpcStreamMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
+    }
+  };
+}
+
+export const PUBLICATION_SERVICE_NAME = "PublicationService";

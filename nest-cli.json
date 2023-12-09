@@ -1,0 +1,21 @@
+{
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/backend/api-gateway/src",
+  "monorepo": true,
+  "root": "apps/backend/api-gateway",
+  "compilerOptions": {
+    "webpack": true,
+    "tsConfigPath": "apps/backend/api-gateway/tsconfig.json"
+  },
+  "projects": {
+    "@app/cms-service": {
+      "type": "application",
+      "root": "apps/backend/cms-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/backend/cms-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/backend/cms-service/tsconfig.app.json"
+      }
+    }
+  }
+}
