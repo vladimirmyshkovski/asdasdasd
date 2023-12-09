@@ -8,9 +8,13 @@
     "start": "pnpm run --parallel start",
     "lint": "pnpm run --parallel lint",
     "lint:fix": "pnpm run --parallel lint:fix",
-    "format": "pnpm run --parallel format"
+    "format": "pnpm run --parallel format",
+    "prepare": "husky install"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "husky": "^8.0.0"
+  }
 }
