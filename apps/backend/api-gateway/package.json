@@ -20,6 +20,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "generate": "pnpm generate:proto",
     "generate:proto:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
     "generate:proto:user": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb user.proto",
     "generate:proto:payment": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/payment --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb payment.proto",
@@ -31,11 +32,7 @@
     "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/cms/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
     "generate:proto": "pnpm generate:proto:user && pnpm generate:proto:telegram && pnpm generate:proto:bot && pnpm generate:proto:app && pnpm generate:proto:publication",
-    "prepare": "husky install",
-    "postinstall": "ts-patch install"
-  },
-  "husky": {
-    "pre-commit": "yarn lint:fix"
+    "postinstall": "pnpm generate"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.9.4",
