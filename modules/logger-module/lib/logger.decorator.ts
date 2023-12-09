@@ -68,8 +68,8 @@ export function MethodLogger<L extends new (...args: any) => AppLogger>(
   ) {
     // get original method
     const originalMethod = descriptor.value;
-    const instanceName = target.constructor.name;
-
+    // const instanceName = target.constructor.name;
+    console.log('propertyKey', propertyKey);
     let logger: AppLogger = target[SERVICE_LOGGER_KEY];
 
     if (!logger) {
@@ -83,23 +83,27 @@ export function MethodLogger<L extends new (...args: any) => AppLogger>(
         const result = await originalMethod.apply(this, args);
 
         if (opts.debug) {
+          /*
           logger.debugMethod({
             target: instanceName,
             method: propertyKey,
             args,
             res: result,
           });
+          */
         }
 
         return result;
       } catch (e) {
         if (opts.debug) {
+          /*
           logger.errorMethod({
             target: instanceName,
             method: propertyKey,
             args,
             err: e,
           });
+          */
         }
 
         throw e;
