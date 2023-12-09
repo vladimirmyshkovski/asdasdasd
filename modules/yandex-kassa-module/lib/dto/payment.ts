@@ -1,11 +1,11 @@
-import { IsArray, IsBoolean, IsString, IsUUID } from "class-validator";
-import { Amount } from "./amount";
-import { PaymentMethod } from "./paymentMethod";
-import { Confirmation } from "./confirmation";
-import { Recipient } from "./recipient";
-import { ThreeDSecure } from "./threeDSecure";
-import { Transfer } from "./transfer";
-import { Deal } from "./deal";
+import { IsArray, IsBoolean, IsString, IsUUID } from 'class-validator';
+import { Amount } from './amount';
+import { PaymentMethod } from './paymentMethod';
+import { Confirmation } from './confirmation';
+import { Recipient } from './recipient';
+import { ThreeDSecure } from './threeDSecure';
+import { Transfer } from './transfer';
+import { Deal } from './deal';
 
 export class Payment {
   /**
@@ -19,7 +19,7 @@ export class Payment {
    * Подробнее про жизненный цикл платежа
    */
   @IsString()
-  status: "pending" | "waiting_for_capture" | "succeeded" | "canceled";
+  status: 'pending' | 'waiting_for_capture' | 'succeeded' | 'canceled';
 
   /**
    * Сумма платежа.
@@ -113,7 +113,7 @@ export class Payment {
    * — чек зарегистрировать не удалось, сформируйте чек вручную.
    * Присутствует, если вы используете решения ЮKassa для отправки чеков в налоговую .
    */
-  receipt_registration?: "pending" | "succeeded" | "canceled";
+  receipt_registration?: 'pending' | 'succeeded' | 'canceled';
 
   /**
    * Любые дополнительные данные, которые нужны вам для работы (например,

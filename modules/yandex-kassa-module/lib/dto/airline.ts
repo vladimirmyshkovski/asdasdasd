@@ -1,6 +1,6 @@
-import { Passenger } from "./passenger";
-import { Leg } from "./leg";
-import { IsArray, IsString } from "class-validator";
+import { Passenger } from './passenger';
+import { Leg } from './leg';
+import { IsArray, IsString } from 'class-validator';
 
 export class Airline {
   /**

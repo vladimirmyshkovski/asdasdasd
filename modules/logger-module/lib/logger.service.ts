@@ -14,18 +14,18 @@ export class LoggerService extends CommonLogger {
     levels: Levels,
     transports: Transport[],
     exceptionHandlers: Transport[],
-    rejectionHandlers: Transport[]
+    rejectionHandlers: Transport[],
   ) {
     super();
     this.logger = createLogger({
       levels,
       // format,
       defaultMeta: {
-        service
+        service,
       },
       transports,
       exceptionHandlers,
-      rejectionHandlers
+      rejectionHandlers,
     });
   }
 

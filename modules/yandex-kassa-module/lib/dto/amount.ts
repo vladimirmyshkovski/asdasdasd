@@ -1,5 +1,5 @@
-import { IsNumber } from "class-validator";
-import { Currency } from "./currency";
+import { IsNumber } from 'class-validator';
+import { Currency } from './currency';
 
 export class Amount {
   /**

@@ -1,6 +1,6 @@
-import { IsString, IsNumber } from "class-validator";
-import { Amount } from "./amount";
-import { MarkQuantity } from "./markQuantity";
+import { IsString, IsNumber } from 'class-validator';
+import { Amount } from './amount';
+import { MarkQuantity } from './markQuantity';
 
 export class ReceiptItem {
   /**
@@ -68,14 +68,14 @@ export class ReceiptItem {
    * В этом случае нужно передать значение full_payment (полный расчет).
    * Перечень возможных значений
    */
-  payment_mode?: "full_payment" | string;
+  payment_mode?: 'full_payment' | string;
 
   /**
    * Код страны происхождения товара по общероссийскому классификатору стран мира
    * (OК (MК (ИСО 3166) 004-97) 025-2001). Тег в 54 ФЗ — 1230. Пример: RU.
    * Онлайн-кассы, которые поддерживают этот параметр: Orange Data, Кит Инвест.
    */
-  country_of_origin_code?: "RU" | string;
+  country_of_origin_code?: 'RU' | string;
 
   /**
    * Номер таможенной декларации (от 1 до 32 символов).

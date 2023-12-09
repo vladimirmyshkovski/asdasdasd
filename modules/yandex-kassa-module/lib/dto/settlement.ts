@@ -1,5 +1,5 @@
-import { IsString } from "class-validator";
-import { Amount } from "./amount";
+import { IsString } from 'class-validator';
+import { Amount } from './amount';
 
 export class Settlement {
   /**

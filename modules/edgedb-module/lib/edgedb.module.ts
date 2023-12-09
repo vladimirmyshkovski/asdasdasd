@@ -10,11 +10,11 @@ export class EdgeDBModule {
       providers: [
         {
           provide: 'EDGEDB_CLIENT',
-          useValue: client
+          useValue: client,
         },
-        EdgeDBService
+        EdgeDBService,
       ],
-      exports: [EdgeDBService]
+      exports: [EdgeDBService],
     };
   }
 }
