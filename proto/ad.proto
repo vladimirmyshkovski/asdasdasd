@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package tag;
+
+service TagService {
+  rpc CreateTag (CreateAdRequest) returns (CreateAdResponse) {}
+  rpc GetTagsByIds (GetTagsByIdsRequest) returns (GetTagsByIdsResponse) {}
+}
+
+
+enum CreateTagErrorCode {
+  CREATE_TAG_ALREADY_EXISTS = 0;
+}
+
+message CreateTagRequest {
+  string name = 1;
+  string language = 2;
+}
+
+message CreateTagSuccessResponse {
+  string id = 1;
+}
+
+message CreateTagErrorResponse {
+  CreateTagErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTagResponse {
+  oneof response {
+    CreateTagSuccessResponse success = 1;
+    CreateTagErrorResponse error = 2;
+  }
+}
+
+message GetTagsByIdsTag {
+  string name = 1;
+  string slug = 2;
+}
+
+enum GetTagsByIdsErrorCode {
+  GET_TAGS_BY_IDS_NOT_EXIST = 0;
+}
+
+message GetTagsByIdsRequest {
+  string name = 1;
+  string language = 2;
+}
+
+message GetTagsByIdsSuccessResponse {
+  repeated GetTagsByIdsTag tags = 1;
+}
+
+message GetTagsByIdsErrorResponse {
+  GetTagsByIdsErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTagsByIdsResponse {
+  oneof response {
+    GetTagsByIdsSuccessResponse success = 1;
+    GetTagsByIdsErrorResponse error = 2;
+  }
+}

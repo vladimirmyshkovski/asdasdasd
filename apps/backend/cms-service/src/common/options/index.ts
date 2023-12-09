@@ -4,8 +4,8 @@ export const options = {
   url: 'localhost:4003',
   package: CMS_PACKAGE_NAME,
   protoPath: [
-    '../../../libs/proto/cms/publication.proto',
-    '../../../libs/proto/cms/plan.proto',
-    '../../../libs/proto/cms/content.proto',
+    '../../../proto/cms/publication.proto',
+    '../../../proto/cms/plan.proto',
+    '../../../proto/cms/content.proto',
   ],
 };

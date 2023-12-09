@@ -24,9 +24,9 @@
     "generate:edgeql:client": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
     "generate:edgeql:queries": "npx @edgedb/generate queries --file ./edgeql/queries --target cjs --force-overwrite",
     "generate:proto": "pnpm generate:proto:publication && pnpm generate:proto:plan && pnpm generate:proto:content",
-    "generate:proto:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../libs/proto/cms --ts_proto_out=src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
-    "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../libs/proto/cms --ts_proto_out=src/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
-    "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../libs/proto/cms --ts_proto_out=src/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
+    "generate:proto:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
+    "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
+    "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {

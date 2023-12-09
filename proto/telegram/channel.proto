@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramChannelService {
+  rpc CreateTelegramChannel (CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
+  rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
+  rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
+}
+
+message CreateTelegramChannelRequest {
+  string account = 1;
+  string name = 2;
+  string raw = 3;
+  bool selected = 4;
+}
+
+message CreateTelegramChannelSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramChannelErrorResponse {
+  enum ErrorCode {
+    ALREADY_EXISTS = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramChannelResponse {
+  oneof response {
+    CreateTelegramChannelSuccessResponse success = 1;
+    CreateTelegramChannelErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelsByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramChannelsByAccountChannel {
+  string id = 1;
+  string account = 2;
+  string name = 3;
+  string raw = 4;
+  bool selected = 5;
+}
+
+message GetTelegramChannelsByAccountSuccessResponse {
+  repeated GetTelegramChannelsByAccountChannel bots = 1;
+}
+
+message GetTelegramChannelsByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsByAccountResponse {
+  oneof response {
+    GetTelegramChannelsByAccountSuccessResponse success = 1;
+    GetTelegramChannelsByAccountErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramChannelByIdSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+  string token = 4;
+}
+
+message GetTelegramChannelByIdErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelByIdResponse {
+  oneof response {
+    GetTelegramChannelByIdSuccessResponse success = 1;
+    GetTelegramChannelByIdErrorResponse error = 2;
+  }
+}

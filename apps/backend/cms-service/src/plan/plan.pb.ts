@@ -1,8 +1,8 @@
 /* eslint-disable */
-import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
-import { Observable } from "rxjs";
+import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
+import { Observable } from 'rxjs';
 
-export const protobufPackage = "cms";
+export const protobufPackage = 'cms';
 
 export interface CreatePlanRequest {
   channel: string;
@@ -28,7 +28,7 @@ export interface CreatePlanResponse {
   error?: CreatePlanErrorResponse | undefined;
 }
 
-export const CMS_PACKAGE_NAME = "cms";
+export const CMS_PACKAGE_NAME = 'cms';
 
 export interface PlanServiceClient {
   createPlan(request: CreatePlanRequest): Observable<CreatePlanResponse>;
@@ -37,22 +37,39 @@ export interface PlanServiceClient {
 export interface PlanServiceController {
   createPlan(
     request: CreatePlanRequest,
-  ): Promise<CreatePlanResponse> | Observable<CreatePlanResponse> | CreatePlanResponse;
+  ):
+    | Promise<CreatePlanResponse>
+    | Observable<CreatePlanResponse>
+    | CreatePlanResponse;
 }
 
 export function PlanServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPlan"];
+    const grpcMethods: string[] = ['createPlan'];
     for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("PlanService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcMethod('PlanService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("PlanService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcStreamMethod('PlanService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
   };
 }
 
-export const PLAN_SERVICE_NAME = "PlanService";
+export const PLAN_SERVICE_NAME = 'PlanService';

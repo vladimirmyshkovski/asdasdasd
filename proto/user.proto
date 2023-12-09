@@ -1,0 +1,177 @@
+
+syntax = "proto3";
+
+package user;
+
+service UserService {
+  rpc CreateUser (CreateUserRequest) returns (CreateUserResponse) {}
+  rpc GetUserById (GetUserByIdRequest) returns (GetUserByIdResponse) {}
+  rpc GetUserByEmail (GetUserByEmailRequest) returns (GetUserByEmailResponse) {}
+  rpc VerifyUserById (VerifyUserByIdRequest) returns (VerifyUserByIdResponse) {}
+  rpc UnverifyUserById (UnverifyUserByIdRequest) returns (UnverifyUserByIdResponse) {}
+  // rpc ChangeUserById (ChangeUserByIdRequest) returns (ChangeUserByIdResponse) {}
+}
+
+
+message CreateUserRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message CreateUserSuccessResponse {
+  string id = 1;
+}
+
+message CreateUserErrorResponse {
+  enum ErrorCode {
+    EMAIL_INVALID = 0;
+    EMAIL_ALREADY_EXISTS = 1;
+    PASSWORD_INVALID = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateUserResponse {
+  oneof response {
+    CreateUserSuccessResponse success = 1;
+    CreateUserErrorResponse error = 2;
+  }
+}
+
+
+message GetUserByIdRequest {
+  string id = 1;
+}
+
+message GetUserByIdSuccessResponse {
+  string email = 1;
+  string password = 2;
+  string code = 3;
+}
+
+message GetUserByIdErrorResponse {
+  enum ErrorCode {
+    ID_INVALID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetUserByIdResponse {
+  oneof response {
+    GetUserByIdSuccessResponse success = 1;
+    GetUserByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message GetUserByEmailSuccessResponse {
+  string email = 1;
+  string password = 2;
+  string code = 3;
+}
+
+message GetUserByEmailErrorResponse {
+  enum ErrorCode {
+    EMAIL_INVALID = 0;
+    EMAIL_DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetUserByEmailResponse {
+  oneof response {
+    GetUserByEmailSuccessResponse success = 1;
+    GetUserByEmailErrorResponse error = 2;
+  }
+}
+
+
+message VerifyUserByIdRequest {
+  string id = 1;
+}
+
+message VerifyUserByIdSuccessResponse {
+  string id = 1;
+}
+
+message VerifyUserByIdErrorResponse {
+  enum ErrorCode {
+    ID_INVALID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message VerifyUserByIdResponse {
+  oneof response {
+    VerifyUserByIdSuccessResponse success = 1;
+    VerifyUserByIdErrorResponse error = 2;
+  }
+}
+
+
+message UnverifyUserByIdRequest {
+  string id = 1;
+}
+
+message UnverifyUserByIdSuccessResponse {
+  string id = 1;
+}
+
+message UnverifyUserByIdErrorResponse {
+  enum ErrorCode {
+    ID_INVALID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message UnverifyUserByIdResponse {
+  oneof response {
+    UnverifyUserByIdSuccessResponse success = 1;
+    UnverifyUserByIdErrorResponse error = 2;
+  }
+}
+
+
+message ChangeUserByIdRequest {
+  string id = 1;
+  optional string email = 2;
+  optional string password = 3;
+  optional string code = 4;
+}
+
+message ChangeUserByIdSuccessResponse {
+  string email = 1;
+  string password = 2;
+  string code = 3;
+}
+
+message ChangeUserByIdErrorResponse {
+  enum ErrorCode {
+    ID_INVALID = 0;
+    DOES_NOT_EXIST = 1;
+    EMAIL_INVALID = 2;
+    PASSWORD_INVALID = 3;
+    CODE_INVALID = 4;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message ChangeUserByIdResponse {
+  oneof response {
+    ChangeUserByIdSuccessResponse success = 1;
+    ChangeUserByIdErrorResponse error = 2;
+  }
+}

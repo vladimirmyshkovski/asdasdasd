@@ -17,5 +17,5 @@
     "lib": ["es7", "DOM"]
   },
   "include": ["lib/**/*"],
-  "exclude": ["node_modules", "edgeql/**/*.ts", "**/*.spec.ts"]
+  "exclude": ["node_modules", "edgeql/modules/**/*.ts", "**/*.spec.ts"]
 }

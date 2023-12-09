@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package cms;
+
+service ContentService {
+  rpc CreateContent(CreateContentRequest) returns (CreateContentResponse) {}
+}
+
+
+message CreateContentRequest {
+  string raw = 1;
+}
+
+message CreateContentSuccessResponse {
+  string id = 1;
+}
+
+message CreateContentErrorResponse {
+  enum ErrorCode {
+    INVALID_RAW = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateContentResponse {
+  oneof response {
+    CreateContentSuccessResponse success = 1;
+    CreateContentErrorResponse error = 2;
+  }
+}
+
+/*
+enum UpdateContenttErrorCode {
+}
+
+message UpdateContenttRequest {
+  string raw = 1;
+}
+
+message UpdateContenttSuccessResponse {
+  string id = 1;
+}
+
+message UpdateContenttErrorResponse {
+  UpdateContenttErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateContenttResponse {
+  oneof response {
+    UpdateContenttSuccessResponse success = 1;
+    UpdateContenttErrorResponse error = 2;
+  }
+}
+
+enum GetContentByIdErrorCode {
+  CONTENT_WITH_THIS_ID_DOES_NOT_EXIST = 0;
+}
+
+message GetContentByIdRequest {
+  string id = 1;
+}
+
+message GetContentByIdSuccessResponse {
+  string raw = 1;
+}
+
+message GetContentByIdErrorResponse {
+  GetContentByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message GetContentByIdResponse {
+  oneof response {
+    GetContentByIdSuccessResponse success = 1;
+    GetContentByIdErrorResponse error = 2;
+  }
+}
+*/

@@ -1,0 +1,356 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramService {
+  rpc CreateTelegramApp (CreateTelegramAppRequest) returns (CreateTelegramAppResponse) {}
+  rpc ActivateTelegramApp (ActivateTelegramAppRequest) returns (ActivateTelegramAppResponse) {}
+  rpc VerifyTelegramApp (VerifyTelegramAppRequest) returns (VerifyTelegramAppResponse) {}
+  rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
+  rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
+  rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
+
+  rpc CreateTelegramBot (CreateTelegramBotRequest) returns (CreateTelegramBotResponse) {}
+  // rpc VerifyTelegramBot (VerifyTelegramBotRequest) returns (VerifyTelegramBotResponse) {}
+  rpc GetTelegramBotsByAccount (GetTelegramBotsByAccountRequest) returns (GetTelegramBotsByAccountResponse) {}
+  rpc GetTelegramBotById (GetTelegramBotByIdRequest) returns (GetTelegramBotByIdResponse) {}
+  // rpc UpdateTelegramBotById (UpdateTelegramBotByIdRequest) returns (UpdateTelegramBotByIdResponse) {}
+  // rpc UpdateTelegramAppById (ConfirmTelegramAccountByIdRequest) returns (ConfirmTelegramAccountByIdResponse) {}
+  // rpc GetTelegramAppByIdAndCall (GetTelegramAccountByIdAndCallRequest) returns (GetTelegramAccountByIdAndCallResponse) {}
+
+  rpc GetAdminedPublicChannels (GetAdminedPublicChannelsRequest) returns (GetAdminedPublicChannelsResponse) {}
+  rpc SendMessage (SendMessageRequest) returns (SendMessageResponse) {}
+}
+
+
+enum CreateTelegramAppErrorCode {
+  TELEGRAM_APP_ALREADY_EXISTS = 0;
+}
+
+message CreateTelegramAppRequest {
+  string account = 1;
+  string phone = 2;
+  string name = 3;
+  string apiId = 4;
+  string apiHash = 5;
+  string password = 6;
+}
+
+message CreateTelegramAppSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramAppErrorResponse {
+  CreateTelegramAppErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramAppResponse {
+  oneof response {
+    CreateTelegramAppSuccessResponse success = 1;
+    CreateTelegramAppErrorResponse error = 2;
+  }
+}
+
+enum ActivateTelegramAppErrorCode {
+  ACTIVATED_TELEGRAM_APP_DOES_NOT_EXISTS = 0;
+}
+
+message ActivateTelegramAppRequest {
+  string id = 1;
+}
+
+message ActivateTelegramAppSuccessResponse {
+  string id = 1;
+}
+
+message ActivateTelegramAppErrorResponse {
+  ActivateTelegramAppErrorCode code = 1;
+  string message = 2;
+}
+
+message ActivateTelegramAppResponse {
+  oneof response {
+    ActivateTelegramAppSuccessResponse success = 1;
+    ActivateTelegramAppErrorResponse error = 2;
+  }
+}
+
+
+enum VerifyTelegramAppErrorCode {
+  VERIFIABLE_APP_DOES_NOT_EXIST = 0;
+  TELEGRAM_APP_ALREADY_VERIFIED = 1;
+}
+
+message VerifyTelegramAppRequest {
+  string id = 1;
+  string code = 2;
+}
+
+message VerifyTelegramAppSuccessResponse {
+  bool sent = 1;
+}
+
+message VerifyTelegramAppErrorResponse {
+  VerifyTelegramAppErrorCode code = 1;
+  string message = 2;
+}
+
+message VerifyTelegramAppResponse {
+  oneof response {
+    VerifyTelegramAppSuccessResponse success = 1;
+    VerifyTelegramAppErrorResponse error = 2;
+  }
+}
+
+
+enum CreateTelegramBotErrorCode {
+  TELEGRAM_BOT_ALREADY_EXISTS = 0;
+}
+
+message CreateTelegramBotRequest {
+  string account = 1;
+  string name = 2;
+  string token = 3;
+}
+
+message CreateTelegramBotSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramBotErrorResponse {
+  CreateTelegramBotErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramBotResponse {
+  oneof response {
+    CreateTelegramBotSuccessResponse success = 1;
+    CreateTelegramBotErrorResponse error = 2;
+  }
+}
+
+
+enum GetTelegramAppsByAccountErrorCode  {
+  APPS_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramAppsByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramAppsByAccountApp {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string name = 4;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  optional string password = 8;
+}
+
+message GetTelegramAppsByAccountSuccessResponse {
+  repeated GetTelegramAppsByAccountApp apps = 1;
+}
+
+message GetTelegramAppsByAccountErrorResponse {
+  GetTelegramAppsByAccountErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsByAccountResponse {
+  oneof response {
+    GetTelegramAppsByAccountSuccessResponse success = 1;
+    GetTelegramAppsByAccountErrorResponse error  = 2;
+  }
+}
+
+
+enum GetTelegramAppByIdErrorCode  {
+  APP_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramAppByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramAppByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string name = 4;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  optional string password = 8;
+}
+
+
+message GetTelegramAppByIdErrorResponse {
+  GetTelegramAppByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppByIdResponse {
+  oneof response {
+    GetTelegramAppByIdSuccessResponse success = 1;
+    GetTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+enum GetTelegramBotsByAccountErrorCode  {
+  BOTS_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramBotsByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramBotsByAccountBot {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+}
+
+message GetTelegramBotsByAccountSuccessResponse {
+  repeated GetTelegramBotsByAccountBot bots = 1;
+}
+
+message GetTelegramBotsByAccountErrorResponse {
+  GetTelegramBotsByAccountErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramBotsByAccountResponse {
+  oneof response {
+    GetTelegramBotsByAccountSuccessResponse success = 1;
+    GetTelegramBotsByAccountErrorResponse error = 2;
+  }
+}
+
+
+enum GetTelegramBotByIdErrorCode  {
+  BOT_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramBotByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramBotByIdSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+  string token = 4;
+}
+
+message GetTelegramBotByIdErrorResponse {
+  GetTelegramBotByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramBotByIdResponse {
+  oneof response {
+    GetTelegramBotByIdSuccessResponse success = 1;
+    GetTelegramBotByIdErrorResponse error = 2;
+  }
+}
+
+
+enum UpdateTelegramAppByIdErrorCode {
+  APP_NOT_EXIST = 0;
+  INVALID_APP_SESSION = 1;
+  INVALID_APP_PASSWORD = 2;
+}
+
+message UpdateTelegramAppByIdRequest {
+  string id = 1;
+  optional string sessionString = 2;
+  optional string password = 3;
+}
+
+message UpdateTelegramAppByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramAppByIdErrorResponse {
+  UpdateTelegramAppByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramAppByIdResponse {
+  oneof response {
+    UpdateTelegramAppByIdSuccessResponse success = 1;
+    UpdateTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+enum GetAdminedPublicChannelsErrorCode {
+  CHANNELS_NOT_EXISTS = 0;
+}
+
+message GetAdminedPublicChannelsRequest {
+  string id = 1;
+  optional bool byLocation = 2;
+  optional bool checkLimit = 3;
+}
+
+message GetAdminedPublicChannelPhoto {
+  string id = 1;
+  string buffer = 2;
+}
+
+message GetAdminedPublicChannelSuccessResponse {
+  string title = 1;
+  int64 participantsCount = 2;
+  bool creator = 3;
+  string date = 4;
+  string username = 5;
+  GetAdminedPublicChannelPhoto photo = 6;
+}
+
+message GetAdminedPublicChannelsSuccessResponse {
+  repeated GetAdminedPublicChannelSuccessResponse channels = 1;
+}
+
+message GetAdminedPublicChannelsErrorResponse {
+  GetAdminedPublicChannelsErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAdminedPublicChannelsResponse {
+  oneof response {
+    GetAdminedPublicChannelsSuccessResponse success = 1;
+    GetAdminedPublicChannelsErrorResponse error = 2;
+  }
+}
+
+
+enum SendMessageErrorCode {
+  SEND_MESSAGE_CHANNEL_ID_DOES_NOT_EXIST = 0;
+}
+
+message SendMessageRequest {
+  string id = 1;
+  string content = 2;
+}
+
+message SendMessageSuccessResponse {
+  string id = 2;
+}
+
+message SendMessageErrorResponse {
+  SendMessageErrorCode code = 1;
+  string message = 2;
+}
+
+
+message SendMessageResponse {
+  oneof response {
+    SendMessageSuccessResponse success = 1;
+    SendMessageErrorResponse error = 2;
+  }
+}
