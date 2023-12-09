@@ -1,0 +1,5 @@
+{
+  "id": "{{ faker.random.uuid }}",
+  "byLocation": false,
+  "checkLimit": false
+}

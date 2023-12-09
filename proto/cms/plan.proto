@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package cms;
+
+service PlanService {
+  rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
+}
+
+message CreatePlanRequest {
+  string channel = 1;
+  string name = 2;
+}
+
+message CreatePlanSuccessResponse {
+  string id = 1;
+}
+
+
+message CreatePlanErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePlanResponse {
+  oneof response {
+    CreatePlanSuccessResponse success = 1;
+    CreatePlanErrorResponse error = 2;
+  }
+}
+

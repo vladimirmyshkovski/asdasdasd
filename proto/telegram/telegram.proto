@@ -1,0 +1,99 @@
+
+syntax = "proto3";
+
+package telegram;
+
+service TelegramService {
+  rpc SendMessageByChannelId (SendMessageByChannelIdRequest) returns (SendMessageByChannelIdResponse) {}
+  rpc UpdateMessageByChannelId (UpdateMessageByChannelIdRequest) returns (UpdateMessageByChannelIdResponse) {}
+  rpc DeleteMessageByChannelId (DeleteMessageByChannelIdRequest) returns (DeleteMessageByChannelIdResponse) {}
+}
+
+
+message SendMessageByChannelIdRequest {
+  enum Sender {
+    APP = 0;
+    BOT = 1;
+  }
+  string id = 1;
+  string content = 2;
+  optional Sender sender = 3;
+}
+
+message SendMessageByChannelIdSuccessResponse {
+  string id = 2;
+}
+
+message SendMessageByChannelIdErrorResponse {
+  enum ErrorCode {
+    CANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message SendMessageByChannelIdResponse {
+  oneof response {
+    SendMessageByChannelIdSuccessResponse success = 1;
+    SendMessageByChannelIdErrorResponse error = 2;
+  }
+}
+
+
+message UpdateMessageByChannelIdRequest {
+  enum Updater {
+    APP = 0;
+    BOT = 1;
+  }
+  string id = 1;
+  string content = 2;
+  optional Updater updater = 3;
+}
+
+message UpdateMessageByChannelIdSuccessResponse {
+  string id = 2;
+}
+
+message UpdateMessageByChannelIdErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateMessageByChannelIdResponse {
+  oneof response {
+    UpdateMessageByChannelIdSuccessResponse success = 1;
+    UpdateMessageByChannelIdErrorResponse error = 2;
+  }
+}
+
+
+message DeleteMessageByChannelIdRequest {
+  enum Deleter {
+    APP = 0;
+    BOT = 1;
+  }
+  string id = 1;
+  optional Deleter deleter = 2;
+}
+
+message DeleteMessageByChannelIdSuccessResponse {
+  string id = 2;
+}
+
+message DeleteMessageByChannelIdErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteMessageByChannelIdResponse {
+  oneof response {
+    DeleteMessageByChannelIdSuccessResponse success = 1;
+    DeleteMessageByChannelIdErrorResponse error = 2;
+  }
+}

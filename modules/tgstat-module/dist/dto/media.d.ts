@@ -1,4 +1,4 @@
 export declare class Media {
-    media_type: string;
-    caption: string;
+  media_type: string;
+  caption: string;
 }

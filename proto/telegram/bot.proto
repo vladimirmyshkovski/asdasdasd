@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramBotService {
+  rpc CreateTelegramBot (CreateTelegramBotRequest) returns (CreateTelegramBotResponse) {}
+  rpc GetTelegramBotsByAccount (GetTelegramBotsByAccountRequest) returns (GetTelegramBotsByAccountResponse) {}
+  rpc GetTelegramBotById (GetTelegramBotByIdRequest) returns (GetTelegramBotByIdResponse) {}
+  rpc HandleWebhookByBotId (HandleWebhookByBotIdRequest) returns (HandleWebhookByBotIdResponse) {}
+}
+
+enum CreateTelegramBotErrorCode {
+  TELEGRAM_BOT_ALREADY_EXISTS = 0;
+}
+
+message CreateTelegramBotRequest {
+  string account = 1;
+  string name = 2;
+  string token = 3;
+}
+
+message CreateTelegramBotSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramBotErrorResponse {
+  CreateTelegramBotErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramBotResponse {
+  oneof response {
+    CreateTelegramBotSuccessResponse success = 1;
+    CreateTelegramBotErrorResponse error = 2;
+  }
+}
+
+
+enum GetTelegramBotsByAccountErrorCode  {
+  BOTS_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramBotsByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramBotsByAccountBot {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+}
+
+message GetTelegramBotsByAccountSuccessResponse {
+  repeated GetTelegramBotsByAccountBot bots = 1;
+}
+
+message GetTelegramBotsByAccountErrorResponse {
+  GetTelegramBotsByAccountErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramBotsByAccountResponse {
+  oneof response {
+    GetTelegramBotsByAccountSuccessResponse success = 1;
+    GetTelegramBotsByAccountErrorResponse error = 2;
+  }
+}
+
+
+enum GetTelegramBotByIdErrorCode  {
+  BOT_ACCOUNT_DOES_NOT_EXIST = 0;
+}
+
+message GetTelegramBotByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramBotByIdSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+  string token = 4;
+}
+
+message GetTelegramBotByIdErrorResponse {
+  GetTelegramBotByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramBotByIdResponse {
+  oneof response {
+    GetTelegramBotByIdSuccessResponse success = 1;
+    GetTelegramBotByIdErrorResponse error = 2;
+  }
+}
+
+
+message HandleWebhookByBotIdRequest {
+  string bot = 1;
+  string data = 2;
+}
+
+message HandleWebhookByBotIdSuccessResponse {
+  bool handled = 1;
+  string data = 2;
+}
+
+message HandleWebhookByBotIdErrorResponse {
+  enum ErrorCode {
+    BOT_DOES_NOTXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message HandleWebhookByBotIdResponse {
+  oneof response {
+    HandleWebhookByBotIdSuccessResponse success = 1;
+    HandleWebhookByBotIdErrorResponse error = 2;
+  }
+}

@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "pnpm run --parallel build",
+    "start:dev": "pnpm run --parallel start:dev",
+    "start": "pnpm run --parallel start",
+    "lint": "pnpm run --parallel lint",
+    "lint:fix": "pnpm run --parallel lint:fix",
+    "format": "pnpm run --parallel format"
   },
   "keywords": [],
   "author": "",

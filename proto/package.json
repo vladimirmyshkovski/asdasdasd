@@ -1,0 +1,8 @@
+{
+  "name": "@kvads/proto",
+  "version": "0.0.1",
+  "description": "*.proto files for @kvads project",
+  "keywords": ["gRPC", "proto", "protobuf"],
+  "author": "Vladimir Myshkovski",
+  "license": "ISC"
+}

@@ -1,0 +1,13 @@
+{
+  "details": {
+    "methodFqn": "telegram.TelegramService.GetTelegramBotById"
+  },
+  "requests": [
+    {
+      "location": "GetTelegramBotById-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "a3fca411-549f-4030-b640-d09b42dab20e"
+}

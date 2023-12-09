@@ -9,5 +9,7 @@ packages:
   - 'libs/**/*'
   # all packages in subdirs of components/
   - 'components/**/*'
+  # all packages in subdirs of proto/
+  - 'proto/**/*'
   # exclude packages that are inside test directories
   - '!**/test/**'
