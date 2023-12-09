@@ -19,6 +19,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "generate": "pnpm generate:proto && pnpm generate:edgeql",
     "generate:doc": "npx @compodoc/compodoc -p tsconfig.json -s",
     "generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:queries",
     "generate:edgeql:client": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
@@ -27,7 +28,8 @@
     "generate:proto:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
     "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
-    "preinstall": "npx only-allow pnpm"
+    "preinstall": "npx only-allow pnpm",
+    "postinstall": "pnpm generate"
   },
   "dependencies": {
     "@kvads/edgedb-module": "^0.0.1",
