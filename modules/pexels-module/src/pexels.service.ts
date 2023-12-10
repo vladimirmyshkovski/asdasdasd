@@ -4,6 +4,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { ConfigService } from '@nestjs/config';
 import { plainToClass } from 'class-transformer';
+import { PexelsConfig } from './config';
 
 @Injectable()
 export class PexelsService {
@@ -14,8 +15,9 @@ export class PexelsService {
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     configService: ConfigService,
   ) {
+    const { auth_token } = configService.get<PexelsConfig>('pexels')!;
     this.headers = new Headers({
-      Authorization: configService.get<string>('auth_token')!,
+      Authorization: auth_token,
     });
   }
 
