@@ -1,10 +1,11 @@
+import type { PexelsModuleConfig } from './config/configuration';
 import { DynamicModule, Module } from '@nestjs/common';
 import { PexelsService } from './pexels.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
 import { ConfigFactory, ConfigModule, ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-yet';
-import type { PexelsModuleConfig } from './config/configuration';
+import { memoryStore } from 'cache-manager/dist/stores/memory';
 
 @Module({})
 export class PexelsModule {
@@ -19,11 +20,15 @@ export class PexelsModule {
         }),
         CacheModule.registerAsync<RedisClientOptions>({
           imports: [ConfigModule],
-          useFactory: async (configService: ConfigService) => ({
-            store: await redisStore.redisStore({
-              url: configService.get(configService.get<string>('redis.url')!),
-            }),
-          }),
+          useFactory: async (configService: ConfigService) => {
+            const url = configService.get<string>('redis.url');
+            const store = url
+              ? await redisStore.redisStore({
+                  url,
+                })
+              : memoryStore();
+            return { store };
+          },
           inject: [ConfigService],
         }),
       ],

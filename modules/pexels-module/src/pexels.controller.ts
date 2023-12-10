@@ -1,19 +1,13 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { PexelsService } from './pexels.service';
-import PexelsResponseDto from 'src/dto/pexels.response.dto';
-import PexelsRequestDto from './dto/pexels.request.dto';
+import { PexelsResponseDto, PexelsRequestDto } from './dto';
 
 @Controller('image')
 export class PexelsController {
   constructor(private readonly imageService: PexelsService) {}
+
   @Get()
-  async getImage(): Promise<PexelsResponseDto | undefined> {
-    const pexelsRequest: PexelsRequestDto = new PexelsRequestDto({
-      quary: 'people',
-      page: 2,
-      from: 0,
-      amount: 15,
-    });
-    return this.imageService.findImage(pexelsRequest)!;
+  async get(@Param() params: PexelsRequestDto): Promise<PexelsResponseDto> {
+    return await this.imageService.findImage(params);
   }
 }

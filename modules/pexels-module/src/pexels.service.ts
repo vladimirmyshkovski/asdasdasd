@@ -1,62 +1,76 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import PexelsResponseDto, { PexelsImage } from './dto/pexels.response.dto';
-import PexelsRequestDto from './dto/pexels.request.dto';
+import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { ConfigService } from '@nestjs/config';
+import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class PexelsService {
-  private cacheManager: Cache;
-  private readonly auth_token: string;
+  private readonly headers: Headers;
   private static readonly BASE_URL: string = 'https://api.pexels.com/v1/search';
 
   constructor(
-    @Inject(CACHE_MANAGER) cacheManager: Cache,
+    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     configService: ConfigService,
   ) {
-    this.cacheManager = cacheManager;
-    this.auth_token = configService.get<string>('auth_token')!;
+    this.headers = new Headers({
+      Authorization: configService.get<string>('auth_token')!,
+    });
   }
 
-  private async sendRequest(quary: string, page: number): Promise<Response> {
-    return await fetch(
-      PexelsService.BASE_URL +
-        `?query=${quary}&page=${page}&per_page=${PexelsRequestDto.MAX_IMAGES_COUNT}`,
-      {
-        method: 'GET',
-        headers: new Headers({
-          Authorization: this.auth_token, //'a7A5NN0NDGt24x2HdyTRyFeSLNoxCyvRr70BOk1isi7CMLLouucenEQT',
-        }),
-      },
-    );
+  private async sendRequest(params: {
+    query: string;
+    page: number;
+  }): Promise<PexelsResponseDto> {
+    const { page, query } = params;
+    const url = `${
+      PexelsService.BASE_URL
+    }?query=${query}&page=${page}&per_page=${80}`;
+    const options = {
+      method: 'GET',
+      headers: this.headers,
+    };
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) {
+        try {
+          const json = await response.json();
+          return plainToClass(PexelsResponseDto, json);
+        } catch {
+          throw Error('blah blah blah 2');
+        }
+      }
+      throw new Error(`${response.status}: ${response.statusText}`);
+    } catch {
+      throw Error('blah blah blah 1');
+    }
   }
 
   public async findImage(
-    pexelsRequest: PexelsRequestDto,
+    request: PexelsRequestDto,
   ): Promise<PexelsResponseDto> {
-    let res: any;
-    const key: string = `${pexelsRequest.getQuary()}_${pexelsRequest.getPage()}`;
-    const casheRes: string = (await this.cacheManager.get(key))!;
-    if (casheRes != null) {
-      console.log('from cache'); //debug
-      res = JSON.parse(casheRes);
-    } else {
-      const response: Response = await this.sendRequest(
-        pexelsRequest.getQuary(),
-        pexelsRequest.getPage(),
-      );
-      if (response.ok) {
-        console.log('from api'); //debug
-        res = await response.json();
-        this.cacheManager.set(key, JSON.stringify(res));
-      } else {
-        throw new Error(`${response.status}: ${response.statusText}`);
-      }
-    }
+    const { query, page } = request;
+    const key: string = `${query}_${page}`;
+    const cache: string | undefined = await this.cacheManager.get(key);
 
-    const pexelDto: PexelsResponseDto = new PexelsResponseDto();
-    pexelDto.setTotalResults(res.total_results);
+    if (cache) {
+      return JSON.parse(cache) as PexelsResponseDto;
+    } else {
+      const response: PexelsResponseDto = await this.sendRequest({
+        query,
+        page,
+      });
+
+      await this.cacheManager.set(key, JSON.stringify(response));
+      return response;
+    }
+  }
+
+  // const pexelDto: PexelsResponseDto = new PexelsResponseDto();
+  // pexelDto.setTotalResults(res.total_results);
+
+  /*
     if (res.prev_page != undefined)
       pexelDto.setPrevPage(
         Number.parseInt(new URL(res.prev_page).searchParams.get('page')!),
@@ -72,10 +86,10 @@ export class PexelsService {
     ) {
       pexelDto.addImage(new PexelsImage(res.photos[i]));
     }
+    */
 
-    return pexelDto;
+  // return pexelDto;
 
-    //const body: Uint8Array | undefined = (await response.body?.getReader().read())?.value;
-    //return body != undefined ? new TextDecoder().decode(body) : "";
-  }
+  //const body: Uint8Array | undefined = (await response.body?.getReader().read())?.value;
+  //return body != undefined ? new TextDecoder().decode(body) : "";
 }

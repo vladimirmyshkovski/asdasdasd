@@ -1,4 +1,21 @@
-export default class PexelsRequestDto {
+import { IsNumber, IsString, Min, Max } from 'class-validator';
+
+export class PexelsRequestDto {
+  @IsString()
+  query: string;
+
+  @IsNumber()
+  @Min(1)
+  @Max(80)
+  page: number;
+
+  @IsNumber()
+  from: number;
+
+  @IsNumber()
+  amount: number;
+
+  /*
   constructor({
     quary,
     page,
@@ -20,7 +37,7 @@ export default class PexelsRequestDto {
   private amount: number;
   public static readonly MAX_IMAGES_COUNT: number = 80;
   public static readonly MIN_IMAGES_COUNT: number = 1;
-
+  
   public setQuary(quary: string): void {
     if (quary == null)
       throw new Error('PexelsRequestDto::setQuary: "quary" can not be null');
@@ -93,4 +110,5 @@ export default class PexelsRequestDto {
     this.setFrom(from);
     this.setAmount(amount);
   }
+  */
 }

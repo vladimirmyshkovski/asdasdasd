@@ -6,8 +6,7 @@ import configuration from './config/configuration';
 import * as redisStore from 'cache-manager-redis-yet';
 import { CacheModule } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
-import PexelsRequestDto from './dto/pexels.request.dto';
-import PexelsResponseDto from './dto/pexels.response.dto';
+import { PexelsRequestDto, PexelsResponseDto } from './dto';
 
 describe('ImageService', () => {
   let imageService: PexelsService;
