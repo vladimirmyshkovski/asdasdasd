@@ -1,0 +1,37 @@
+<div id="notifications" class="toast toast-end toast-middle" style="z-index: 2">
+</div>
+<script>
+  interface IEvent extends Event {
+    detail?: {
+      message: string;
+      type: "success" | "error" | "info" | "warning";
+      delay: number;
+    };
+  }
+  document.body.addEventListener("notification", function (event: IEvent) {
+    const notifications = window.document.getElementById(
+      "notifications",
+    ) as HTMLElement;
+    const message = event.detail?.message;
+    const type = event.detail?.type;
+    const delay = event.detail?.delay || 3000;
+
+    const notification = window.document.createElement("div");
+    notification.style.zIndex = "2";
+    notification.style.transition = "opacity .25s";
+    notification.classList.add("alert", `alert-${type}`);
+    const span = window.document.createElement("span");
+    span.innerHTML = message as string;
+    notification.appendChild(span);
+    notification.addEventListener("animationend", () => {
+      setTimeout(() => notification.remove(), delay);
+    });
+    notification.addEventListener("click", () => {
+      notification.style.opacity = "0";
+    });
+    setTimeout(() => {
+      notification.style.opacity = "0";
+    }, delay);
+    notifications.appendChild(notification);
+  });
+</script>

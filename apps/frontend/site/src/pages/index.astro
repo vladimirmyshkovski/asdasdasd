@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/pages/Navbar.astro";
+import Hero from "../components/pages/index/Hero.astro";
+// import SignInForm from "@kvads/shared-frontend/components/auth/signin/SignInForm.astro";
+import Cards from "../components/pages/Cards.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+// defaultLocale is ""
+const aboutURL = getRelativeLocaleUrl("ru", "about");
+---
+
+<Layout title={"Index page"}>
+  <Navbar />
+  <a href={aboutURL}>About</a>
+  <Hero />
+  <Cards />
+</Layout>
