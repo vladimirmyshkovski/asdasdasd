@@ -1,0 +1,26 @@
+---
+export interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+import Alert from "../components/base/Alert.astro";
+import Footer from "../components/base/Footer.astro";
+import { ViewTransitions } from "astro:transitions";
+---
+
+<html lang="en" data-theme="corporate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <ViewTransitions />
+  </head>
+  <body>
+    <Alert />
+    <slot />
+    <Footer />
+  </body>
+</html>
