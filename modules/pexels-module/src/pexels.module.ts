@@ -23,9 +23,10 @@ export class PexelsModule {
           imports: [ConfigModule],
           useFactory: async (configService: ConfigService) => {
             const { url } = configService.get<RedisConfig>('redis')!;
+            console.debug('url', url);
             const { ttl, max } = configService.get<CacheConfig>('cache')!;
-            // const { url } = configService.get<RedisConfig>('redis');
-            // const { ttl, max } = configService.get('cache');
+            console.debug('ttl', ttl);
+            console.debug('max', max);
             const store = url
               ? await redisStore.redisStore({
                   url,
@@ -43,7 +44,7 @@ export class PexelsModule {
       providers: [
         {
           provide: 'PEXELS_CONFIG',
-          useValue: configuration,
+          useValue: config,
         },
         {
           provide: APP_INTERCEPTOR,
