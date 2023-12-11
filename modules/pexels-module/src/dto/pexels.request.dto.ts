@@ -1,7 +1,15 @@
-import { IsNumber, IsString, Min, Max } from 'class-validator';
+import {
+  IsNumber,
+  IsString,
+  Min,
+  Max,
+  IsNotEmpty,
+  IsPositive,
+} from 'class-validator';
 
 export class PexelsRequestDto {
   @IsString()
+  @IsNotEmpty()
   query: string;
 
   @IsNumber()
@@ -10,9 +18,12 @@ export class PexelsRequestDto {
   page: number;
 
   @IsNumber()
+  @Min(1)
+  @Max(80)
   from: number;
 
   @IsNumber()
+  @IsPositive()
   amount: number;
 
   public static readonly MAX_IMAGES_COUNT: number = 80;

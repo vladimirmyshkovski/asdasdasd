@@ -2,16 +2,16 @@ import { Expose, Type } from 'class-transformer';
 
 export class PexelsResponseDto {
   @Type(() => PexelsImageDto)
-  images: Array<PexelsImageDto>;
+  photos: Array<PexelsImageDto>;
 
-  @Expose({ name: 'totalResults' })
-  total_results: number;
+  @Expose({ name: 'total_results' })
+  readonly total_results: number;
 
-  @Expose({ name: 'prevPage' })
-  prev_page?: number;
+  @Expose({ name: 'prev_page' })
+  readonly prev_page?: string;
 
-  @Expose({ name: 'nextPage' })
-  next_page?: number;
+  @Expose({ name: 'next_page' })
+  readonly next_page?: string;
 }
 
 export class PexelsImageDto {

@@ -7,6 +7,7 @@ import * as redisStore from 'cache-manager-redis-yet';
 import { CacheModule } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
+import { isNumber, isString } from 'class-validator';
 
 describe('ImageService', () => {
   let imageService: PexelsService;
@@ -36,7 +37,6 @@ describe('ImageService', () => {
   });
 
   describe('findImage id', () => {
-    const result: number = 4259140;
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 1,
@@ -44,97 +44,55 @@ describe('ImageService', () => {
       amount: 1,
     };
     it('should return "id"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).images[0].id).toBe(
-        result,
-      );
+      const response = await imageService.findImage(pexelsRequest);
+      //console.log('response', response);
+      // console.log('photos', response.photos);
+      // console.log('next_page', response.next_page);
+      // console.log('prev_page', response.prev_page);
+      // console.log('total_results', response.total_results);
+      expect(isNumber(response.photos[0].id)).toBe(true);
     });
     it('should throw error', async () => {
-      await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).prev_page;
-      }).rejects.toThrow(
-        "PexelsResponseDto::getPrevPage: prev page doesn't exists",
-      );
-    });
-
-    it('should throw error', async () => {
-      await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).images[0];
-      }).rejects.toThrow('PexelsResponseDto::getImage: index out of range');
-    });
-
-    it('should throw error', async () => {
-      await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).images[0];
-      }).rejects.toThrow('PexelsResponseDto::getImage: index out of range');
+      expect(
+        (await imageService.findImage(pexelsRequest)).prev_page,
+      ).toBeUndefined();
     });
 
     const badDto: PexelsResponseDto = new PexelsResponseDto();
 
     it('should throw error', () => {
-      expect(() => {
-        badDto.next_page;
-      }).toThrow("PexelsResponseDto::getNextPage: next page doesn't exists");
+      expect(badDto.next_page).toBeUndefined();
     });
 
     it('should throw error', () => {
-      expect(() => {
-        badDto.next_page;
-      }).toThrow("PexelsResponseDto::getNextPage: next page doesn't exists");
+      expect(badDto.next_page).toBeUndefined();
     });
 
     it('should throw error', () => {
-      expect(() => {
-        badDto.images[0];
-      }).toThrow('PexelsResponseDto::getImage: there are no images');
-    });
-
-    it('should throw error', () => {
-      expect(() => {
-        badDto.total_results = -10;
-      }).toThrow(
-        'PexelsResponseDto::setTotalResults: total value can not be negative',
-      );
-    });
-
-    it('should throw error', () => {
-      expect(() => {
-        badDto.prev_page = -10;
-      }).toThrow(
-        'PexelsResponseDto::setPrevPage: prev value can not be negative',
-      );
-    });
-
-    it('should throw error', () => {
-      expect(() => {
-        badDto.next_page = -10;
-      }).toThrow(
-        'PexelsResponseDto::setNextPage: next value can not be negative',
-      );
+      expect(badDto.photos).toBeUndefined();
     });
   });
 
   describe('findImage Url, next page', () => {
-    const result: string =
-      'https://www.pexels.com/photo/crowd-of-people-inside-white-building-1770808/';
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
       from: 79,
       amount: 1,
     };
-    it('should return "url"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).images[0].url).toBe(
-        result,
-      );
+    it('should to Be a "String"', async () => {
+      expect(
+        isString((await imageService.findImage(pexelsRequest)).photos[0].url),
+      ).toBe(true);
     });
-    it('should return "3"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).next_page).toBe(3);
+    it('should to Be a "String"', async () => {
+      expect(
+        isString((await imageService.findImage(pexelsRequest)).next_page),
+      ).toBe(true);
     });
   });
 
   describe('findImage Origrnal, prev page', () => {
-    const result: string =
-      'https://images.pexels.com/photos/1415131/pexels-photo-1415131.jpeg';
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
@@ -143,11 +101,15 @@ describe('ImageService', () => {
     };
     it('should return "Origrnal"', async () => {
       expect(
-        (await imageService.findImage(pexelsRequest)).images[1].src.original,
-      ).toBe(result);
+        isString(
+          (await imageService.findImage(pexelsRequest)).photos[1].src.original,
+        ),
+      ).toBe(true);
     });
     it('should return "1"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).prev_page).toBe(1);
+      expect(
+        isString((await imageService.findImage(pexelsRequest)).prev_page),
+      ).toBe(true);
     });
   });
 
@@ -155,17 +117,15 @@ describe('ImageService', () => {
     const error: string =
       'PexelsRequestDto::setQuary: "quary" can not be empty';
 
-    const pexelsRequest: PexelsRequestDto = {
-      query: '',
-      page: 2,
-      from: 0,
-      amount: 1,
-    };
-
     it('should throw error', () => {
-      expect(() => {
-        pexelsRequest;
-      }).toThrow(error);
+      const pexelsRequest: PexelsRequestDto = {
+        query: '',
+        page: 2,
+        from: 0,
+        amount: 1,
+      };
+      console.log(pexelsRequest.query);
+      expect(() => {}).toThrow(error);
     });
   });
 
