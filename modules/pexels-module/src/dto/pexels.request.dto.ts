@@ -15,6 +15,9 @@ export class PexelsRequestDto {
   @IsNumber()
   amount: number;
 
+  public static readonly MAX_IMAGES_COUNT: number = 80;
+  public static readonly MIN_IMAGES_COUNT: number = 1;
+
   /*
   constructor({
     quary,

@@ -4,7 +4,6 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { ConfigService } from '@nestjs/config';
 import { plainToClass } from 'class-transformer';
-import { PexelsConfig } from './config';
 
 @Injectable()
 export class PexelsService {
@@ -15,9 +14,8 @@ export class PexelsService {
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
     configService: ConfigService,
   ) {
-    const { auth_token } = configService.get<PexelsConfig>('pexels')!;
     this.headers = new Headers({
-      Authorization: auth_token,
+      Authorization: configService.get<string>('auth_token')!,
     });
   }
 
@@ -26,9 +24,7 @@ export class PexelsService {
     page: number;
   }): Promise<PexelsResponseDto> {
     const { page, query } = params;
-    const url = `${
-      PexelsService.BASE_URL
-    }?query=${query}&page=${page}&per_page=${80}`;
+    const url = `${PexelsService.BASE_URL}?query=${query}&page=${page}&per_page=${80}`;
     const options = {
       method: 'GET',
       headers: this.headers,

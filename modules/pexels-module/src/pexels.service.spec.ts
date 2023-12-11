@@ -37,20 +37,20 @@ describe('ImageService', () => {
 
   describe('findImage id', () => {
     const result: number = 4259140;
-    const pexelsRequest: PexelsRequestDto = new PexelsRequestDto({
-      quary: 'people',
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
       page: 1,
       from: 0,
       amount: 1,
-    });
+    };
     it('should return "id"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).getImage(0).id).toBe(
+      expect((await imageService.findImage(pexelsRequest)).images[0].id).toBe(
         result,
       );
     });
     it('should throw error', async () => {
       await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).getPrevPage();
+        (await imageService.findImage(pexelsRequest)).prev_page;
       }).rejects.toThrow(
         "PexelsResponseDto::getPrevPage: prev page doesn't exists",
       );
@@ -58,13 +58,13 @@ describe('ImageService', () => {
 
     it('should throw error', async () => {
       await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).getImage(-1);
+        (await imageService.findImage(pexelsRequest)).images[0];
       }).rejects.toThrow('PexelsResponseDto::getImage: index out of range');
     });
 
     it('should throw error', async () => {
       await expect(async () => {
-        (await imageService.findImage(pexelsRequest)).getImage(1);
+        (await imageService.findImage(pexelsRequest)).images[0];
       }).rejects.toThrow('PexelsResponseDto::getImage: index out of range');
     });
 
@@ -72,25 +72,25 @@ describe('ImageService', () => {
 
     it('should throw error', () => {
       expect(() => {
-        badDto.getNextPage();
+        badDto.next_page;
       }).toThrow("PexelsResponseDto::getNextPage: next page doesn't exists");
     });
 
     it('should throw error', () => {
       expect(() => {
-        badDto.getNextPage();
+        badDto.next_page;
       }).toThrow("PexelsResponseDto::getNextPage: next page doesn't exists");
     });
 
     it('should throw error', () => {
       expect(() => {
-        badDto.getImage(0);
+        badDto.images[0];
       }).toThrow('PexelsResponseDto::getImage: there are no images');
     });
 
     it('should throw error', () => {
       expect(() => {
-        badDto.setTotalResults(-10);
+        badDto.total_results = -10;
       }).toThrow(
         'PexelsResponseDto::setTotalResults: total value can not be negative',
       );
@@ -98,7 +98,7 @@ describe('ImageService', () => {
 
     it('should throw error', () => {
       expect(() => {
-        badDto.setPrevPage(-10);
+        badDto.prev_page = -10;
       }).toThrow(
         'PexelsResponseDto::setPrevPage: prev value can not be negative',
       );
@@ -106,7 +106,7 @@ describe('ImageService', () => {
 
     it('should throw error', () => {
       expect(() => {
-        badDto.setNextPage(-10);
+        badDto.next_page = -10;
       }).toThrow(
         'PexelsResponseDto::setNextPage: next value can not be negative',
       );
@@ -116,42 +116,38 @@ describe('ImageService', () => {
   describe('findImage Url, next page', () => {
     const result: string =
       'https://www.pexels.com/photo/crowd-of-people-inside-white-building-1770808/';
-    const pexelsRequest: PexelsRequestDto = new PexelsRequestDto({
-      quary: 'people',
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
       page: 2,
       from: 79,
       amount: 1,
-    });
+    };
     it('should return "url"', async () => {
-      expect(
-        (await imageService.findImage(pexelsRequest)).getImage(0).url,
-      ).toBe(result);
+      expect((await imageService.findImage(pexelsRequest)).images[0].url).toBe(
+        result,
+      );
     });
     it('should return "3"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).getNextPage()).toBe(
-        3,
-      );
+      expect((await imageService.findImage(pexelsRequest)).next_page).toBe(3);
     });
   });
 
   describe('findImage Origrnal, prev page', () => {
     const result: string =
       'https://images.pexels.com/photos/1415131/pexels-photo-1415131.jpeg';
-    const pexelsRequest: PexelsRequestDto = new PexelsRequestDto({
-      quary: 'people',
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
       page: 2,
       from: 5,
       amount: 3,
-    });
+    };
     it('should return "Origrnal"', async () => {
       expect(
-        (await imageService.findImage(pexelsRequest)).getImage(1).src.original,
+        (await imageService.findImage(pexelsRequest)).images[1].src.original,
       ).toBe(result);
     });
     it('should return "1"', async () => {
-      expect((await imageService.findImage(pexelsRequest)).getPrevPage()).toBe(
-        1,
-      );
+      expect((await imageService.findImage(pexelsRequest)).prev_page).toBe(1);
     });
   });
 
@@ -159,14 +155,16 @@ describe('ImageService', () => {
     const error: string =
       'PexelsRequestDto::setQuary: "quary" can not be empty';
 
+    const pexelsRequest: PexelsRequestDto = {
+      query: '',
+      page: 2,
+      from: 0,
+      amount: 1,
+    };
+
     it('should throw error', () => {
       expect(() => {
-        new PexelsRequestDto({
-          quary: '',
-          page: 2,
-          from: 0,
-          amount: 1,
-        });
+        pexelsRequest;
       }).toThrow(error);
     });
   });
@@ -174,14 +172,16 @@ describe('ImageService', () => {
   describe('findImage page out of range', () => {
     const error: string = `PexelsRequestDto::setPage: "page" must be in 1-${PexelsRequestDto.MAX_IMAGES_COUNT}`;
 
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
+      page: 100,
+      from: 0,
+      amount: 1,
+    };
+
     it('should throw error', () => {
       expect(() => {
-        new PexelsRequestDto({
-          quary: 'people',
-          page: 100,
-          from: 0,
-          amount: 1,
-        });
+        pexelsRequest;
       }).toThrow(error);
     });
   });
@@ -191,28 +191,33 @@ describe('ImageService', () => {
       PexelsRequestDto.MAX_IMAGES_COUNT - 1
     }`;
 
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
+      page: 2,
+      from: 80,
+      amount: 1,
+    };
+
     it('should throw error', () => {
       expect(() => {
-        new PexelsRequestDto({
-          quary: 'people',
-          page: 2,
-          from: 80,
-          amount: 1,
-        });
+        pexelsRequest;
       }).toThrow(error);
     });
   });
 
   describe('findImage from out of range', () => {
     const error: string = `PexelsRequestDto::setAmount: from + amount can not be greater then 1-${PexelsRequestDto.MAX_IMAGES_COUNT}`;
+
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
+      page: 2,
+      from: 79,
+      amount: 5,
+    };
+
     it('should throw error', () => {
       expect(() => {
-        new PexelsRequestDto({
-          quary: 'people',
-          page: 2,
-          from: 79,
-          amount: 5,
-        });
+        pexelsRequest;
       }).toThrow(error);
     });
   });
@@ -220,14 +225,17 @@ describe('ImageService', () => {
   describe('findImage amount out of range', () => {
     const error: string =
       'PexelsRequestDto::setAmount: amount must be positive';
+
+    const pexelsRequest: PexelsRequestDto = {
+      query: 'people',
+      page: 2,
+      from: 79,
+      amount: -5,
+    };
+
     it('should throw error', () => {
       expect(() => {
-        new PexelsRequestDto({
-          quary: 'people',
-          page: 2,
-          from: 79,
-          amount: -5,
-        });
+        pexelsRequest;
       }).toThrow(error);
     });
   });
