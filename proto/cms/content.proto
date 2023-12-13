@@ -4,6 +4,8 @@ package cms;
 
 service ContentService {
   rpc CreateContent(CreateContentRequest) returns (CreateContentResponse) {}
+  rpc GetContentById(GetContentByIdRequest) returns (GetContentByIdResponse) {}
+  rpc UpdateContentById(UpdateContentByIdRequest) returns (UpdateContentByIdResponse) {}
 }
 
 
@@ -30,33 +32,31 @@ message CreateContentResponse {
   }
 }
 
-/*
-enum UpdateContenttErrorCode {
-}
 
-message UpdateContenttRequest {
+message UpdateContentByIdRequest {
   string raw = 1;
 }
 
-message UpdateContenttSuccessResponse {
+message UpdateContentByIdSuccessResponse {
   string id = 1;
 }
 
-message UpdateContenttErrorResponse {
-  UpdateContenttErrorCode code = 1;
+message UpdateContentByIdErrorResponse {
+  enum ErrorCode {
+    DOES_NOT_EXIST = 0;
+    INVALID_RAW = 1;
+  }
+  ErrorCode code = 1;
   string message = 2;
 }
 
-message UpdateContenttResponse {
+message UpdateContentByIdResponse {
   oneof response {
-    UpdateContenttSuccessResponse success = 1;
-    UpdateContenttErrorResponse error = 2;
+    UpdateContentByIdSuccessResponse success = 1;
+    UpdateContentByIdErrorResponse error = 2;
   }
 }
 
-enum GetContentByIdErrorCode {
-  CONTENT_WITH_THIS_ID_DOES_NOT_EXIST = 0;
-}
 
 message GetContentByIdRequest {
   string id = 1;
@@ -67,7 +67,10 @@ message GetContentByIdSuccessResponse {
 }
 
 message GetContentByIdErrorResponse {
-  GetContentByIdErrorCode code = 1;
+  enum ErrorCode {
+    DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
   string message = 2;
 }
 
@@ -77,4 +80,3 @@ message GetContentByIdResponse {
     GetContentByIdErrorResponse error = 2;
   }
 }
-*/
