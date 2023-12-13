@@ -30,12 +30,6 @@ export class ContentCacheProvider implements ContentProvider {
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
     try {
-      const { id } = await createContent(edgedbClient, input);
-      if (id) {
-        const key = this.generateCacheKey({ id });
-        await this.cacheManager.set(key, input);
-        return { id };
-      }
       throw Error('');
     } catch {
       throw Error('');
