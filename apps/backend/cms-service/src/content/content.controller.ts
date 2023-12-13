@@ -4,10 +4,10 @@ import {
   ContentServiceControllerMethods,
   CreateContentRequest,
   CreateContentResponse,
-  GetContentRequest,
-  GetContentResponse,
-  UpdateContentRequest,
-  UpdateContentResponse,
+  GetContentByIdRequest,
+  GetContentByIdResponse,
+  UpdateContentByIdRequest,
+  UpdateContentByIdResponse,
 } from './content.pb';
 import { ContentService } from './content.service';
 
@@ -22,13 +22,15 @@ export class ContentController implements ContentServiceController {
     return await this.contentService.createContent(request);
   }
 
-  async getContent(request: GetContentRequest): Promise<GetContentResponse> {
-    return await this.contentService.getContent(request);
+  async getContentById(
+    request: GetContentByIdRequest,
+  ): Promise<GetContentByIdResponse> {
+    return await this.contentService.getContentById(request);
   }
 
-  async updateContent(
-    request: UpdateContentRequest,
-  ): Promise<UpdateContentResponse> {
-    return await this.contentService.updateContent(request);
+  async updateContentById(
+    request: UpdateContentByIdRequest,
+  ): Promise<UpdateContentByIdResponse> {
+    return await this.contentService.updateContentById(request);
   }
 }
