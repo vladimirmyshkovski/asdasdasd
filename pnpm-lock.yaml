@@ -237,6 +237,9 @@ importers:
       '@kvads/tgstat-module':
         specifier: ^0.0.1
         version: link:../../../modules/tgstat-module
+      '@nestjs/cache-manager':
+        specifier: ^2.1.0
+        version: 2.1.1(@nestjs/common@9.4.3)(@nestjs/core@9.4.3)(cache-manager@5.3.1)(reflect-metadata@0.1.13)(rxjs@7.8.1)
       '@nestjs/common':
         specifier: ^9.4.3
         version: 9.4.3(cache-manager@5.3.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1)
@@ -3642,6 +3645,22 @@ packages:
       '@nestjs/core': 10.2.10(@nestjs/common@10.2.10)(@nestjs/platform-express@10.2.10)(reflect-metadata@0.1.14)(rxjs@7.8.1)
       cache-manager: 5.3.1
       reflect-metadata: 0.1.14
+      rxjs: 7.8.1
+    dev: false
+
+  /@nestjs/cache-manager@2.1.1(@nestjs/common@9.4.3)(@nestjs/core@9.4.3)(cache-manager@5.3.1)(reflect-metadata@0.1.13)(rxjs@7.8.1):
+    resolution: {integrity: sha512-oYfRys4Ng0zp2HTUPNjH7gizf4vvG3PQZZ+3yGemb3xrF+p3JxDSK0cDq9NTjHzD5UmhjiyAftB9GkuL+t3r9g==}
+    peerDependencies:
+      '@nestjs/common': ^9.0.0 || ^10.0.0
+      '@nestjs/core': ^9.0.0 || ^10.0.0
+      cache-manager: <=5
+      reflect-metadata: ^0.1.12
+      rxjs: ^7.0.0
+    dependencies:
+      '@nestjs/common': 9.4.3(cache-manager@5.3.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      '@nestjs/core': 9.4.3(@nestjs/common@9.4.3)(@nestjs/microservices@9.4.3)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      cache-manager: 5.3.1
+      reflect-metadata: 0.1.13
       rxjs: 7.8.1
     dev: false
 
