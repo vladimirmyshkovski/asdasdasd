@@ -13,20 +13,23 @@ import {
   getContentById,
   updateContentById,
 } from '../../../edgeql/queries';
+import { ContentProvider } from '../types';
 
 @Injectable()
-export class ContentDatabaseProvider {
+export class ContentDatabaseProvider implements ContentProvider {
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
     return await createContent(edgedbClient, input);
   }
 
-  async updateByIdContent(
+  async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
     return await updateContentById(edgedbClient, input);
   }
 
-  async getContent(input: GetContentByIdArgs): Promise<GetContentByIdReturns> {
+  async getContentById(
+    input: GetContentByIdArgs,
+  ): Promise<GetContentByIdReturns> {
     return await getContentById(edgedbClient, input);
   }
 }

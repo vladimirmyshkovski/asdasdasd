@@ -27,69 +27,80 @@ export interface CreateContentResponse {
   error?: CreateContentErrorResponse | undefined;
 }
 
-export interface GetContentRequest {
-  id: string;
-}
-
-export interface GetContentResponse {
-  success?: GetContentSuccessResponse | undefined;
-  error?: GetContentErrorResponse | undefined;
-}
-
-export interface GetContentSuccessResponse {
-  raw: unknown;
-}
-
-export interface GetContentErrorResponse {
-  code: GetContentErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum GetContentErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  UNRECOGNIZED = -1,
-}
-
-export interface UpdateContentRequest {
-  id: string;
+export interface UpdateContentByIdRequest {
   raw: string;
 }
 
-export interface UpdateContentResponse {
-  success?: UpdateContentSuccessResponse | undefined;
-  error?: UpdateContentErrorResponse | undefined;
-}
-
-export interface UpdateContentSuccessResponse {
+export interface UpdateContentByIdSuccessResponse {
   id: string;
 }
 
-export interface UpdateContentErrorResponse {
-  code: UpdateContentErrorResponse_ErrorCode;
+export interface UpdateContentByIdErrorResponse {
+  code: UpdateContentByIdErrorResponse_ErrorCode;
   message: string;
 }
 
-export enum UpdateContentErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  INVALID_RAW = -1,
-  UNRECOGNIZED = -2,
+export enum UpdateContentByIdErrorResponse_ErrorCode {
+  DOES_NOT_EXIST = 0,
+  INVALID_RAW = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface UpdateContentByIdResponse {
+  success?: UpdateContentByIdSuccessResponse | undefined;
+  error?: UpdateContentByIdErrorResponse | undefined;
+}
+
+export interface GetContentByIdRequest {
+  id: string;
+}
+
+export interface GetContentByIdSuccessResponse {
+  raw: string;
+}
+
+export interface GetContentByIdErrorResponse {
+  code: GetContentByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetContentByIdErrorResponse_ErrorCode {
+  DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetContentByIdResponse {
+  success?: GetContentByIdSuccessResponse | undefined;
+  error?: GetContentByIdErrorResponse | undefined;
 }
 
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface ContentServiceClient {
   createContent(request: CreateContentRequest): Observable<CreateContentResponse>;
+
+  getContentById(request: GetContentByIdRequest): Observable<GetContentByIdResponse>;
+
+  updateContentById(request: UpdateContentByIdRequest): Observable<UpdateContentByIdResponse>;
 }
 
 export interface ContentServiceController {
   createContent(
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> | Observable<CreateContentResponse> | CreateContentResponse;
+
+  getContentById(
+    request: GetContentByIdRequest,
+  ): Promise<GetContentByIdResponse> | Observable<GetContentByIdResponse> | GetContentByIdResponse;
+
+  updateContentById(
+    request: UpdateContentByIdRequest,
+  ): Promise<UpdateContentByIdResponse> | Observable<UpdateContentByIdResponse> | UpdateContentByIdResponse;
 }
 
 export function ContentServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createContent"];
+    const grpcMethods: string[] = ["createContent", "getContentById", "updateContentById"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("ContentService", method)(constructor.prototype[method], method, descriptor);

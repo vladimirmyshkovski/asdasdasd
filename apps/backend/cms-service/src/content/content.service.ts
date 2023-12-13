@@ -48,9 +48,11 @@ export class ContentService {
     }
   }
 
-  async getContent(request: GetContentRequest): Promise<GetContentResponse> {
+  async getContentById(
+    request: GetContentRequest,
+  ): Promise<GetContentResponse> {
     try {
-      const success = await this.database.getContent(request);
+      const success = await this.database.getContentById(request);
       if (success) {
         return { success };
       }
@@ -78,11 +80,11 @@ export class ContentService {
     }
   }
 
-  async updateContent(
+  async updateContentById(
     request: UpdateContentRequest,
   ): Promise<UpdateContentResponse> {
     try {
-      const success = await this.database.updateByIdContent(request);
+      const success = await this.database.updateContentById(request);
       if (success) {
         return { success };
       }
