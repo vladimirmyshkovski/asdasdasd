@@ -28,6 +28,7 @@ export interface CreateContentResponse {
 }
 
 export interface UpdateContentByIdRequest {
+  id: string;
   raw: string;
 }
 
