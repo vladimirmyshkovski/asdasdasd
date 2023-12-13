@@ -34,7 +34,8 @@ message CreateContentResponse {
 
 
 message UpdateContentByIdRequest {
-  string raw = 1;
+  string id = 1;
+  string raw = 2;
 }
 
 message UpdateContentByIdSuccessResponse {
@@ -43,8 +44,9 @@ message UpdateContentByIdSuccessResponse {
 
 message UpdateContentByIdErrorResponse {
   enum ErrorCode {
-    DOES_NOT_EXIST = 0;
-    INVALID_RAW = 1;
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+    INVALID_RAW = 2;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -68,7 +70,8 @@ message GetContentByIdSuccessResponse {
 
 message GetContentByIdErrorResponse {
   enum ErrorCode {
-    DOES_NOT_EXIST = 0;
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
   }
   ErrorCode code = 1;
   string message = 2;
