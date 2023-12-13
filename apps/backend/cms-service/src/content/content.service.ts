@@ -3,12 +3,12 @@ import {
   CreateContentErrorResponse_ErrorCode,
   CreateContentRequest,
   CreateContentResponse,
-  GetContentErrorResponse_ErrorCode,
-  GetContentRequest,
-  GetContentResponse,
-  UpdateContentErrorResponse_ErrorCode,
-  UpdateContentRequest,
-  UpdateContentResponse,
+  GetContentByIdErrorResponse_ErrorCode,
+  GetContentByIdRequest,
+  GetContentByIdResponse,
+  UpdateContentByIdErrorResponse_ErrorCode,
+  UpdateContentByIdRequest,
+  UpdateContentByIdResponse,
 } from './content.pb';
 import { ContentDatabaseProvider } from './providers/db.provider';
 
@@ -49,16 +49,16 @@ export class ContentService {
   }
 
   async getContentById(
-    request: GetContentRequest,
-  ): Promise<GetContentResponse> {
+    request: GetContentByIdRequest,
+  ): Promise<GetContentByIdResponse> {
     try {
       const success = await this.database.getContentById(request);
       if (success) {
-        return { success };
+        return { success: { raw: success.raw as string } };
       }
       return {
         error: {
-          code: GetContentErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -66,14 +66,14 @@ export class ContentService {
       if (err.errorMessage === 'INVALID_ID')
         return {
           error: {
-            code: GetContentErrorResponse_ErrorCode.INVALID_ID,
+            code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'invalid id',
           },
         };
       else
         return {
           error: {
-            code: GetContentErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
@@ -81,8 +81,8 @@ export class ContentService {
   }
 
   async updateContentById(
-    request: UpdateContentRequest,
-  ): Promise<UpdateContentResponse> {
+    request: UpdateContentByIdRequest,
+  ): Promise<UpdateContentByIdResponse> {
     try {
       const success = await this.database.updateContentById(request);
       if (success) {
@@ -90,7 +90,7 @@ export class ContentService {
       }
       return {
         error: {
-          code: UpdateContentErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: UpdateContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -98,21 +98,21 @@ export class ContentService {
       if (err.errorMessage === 'INVALID_ID')
         return {
           error: {
-            code: UpdateContentErrorResponse_ErrorCode.INVALID_ID,
+            code: UpdateContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'invalid id',
           },
         };
       else if (err.errorMessage === 'INVALID_ROW')
         return {
           error: {
-            code: UpdateContentErrorResponse_ErrorCode.INVALID_RAW,
+            code: UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW,
             message: 'invalid row',
           },
         };
       else
         return {
           error: {
-            code: UpdateContentErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: UpdateContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
