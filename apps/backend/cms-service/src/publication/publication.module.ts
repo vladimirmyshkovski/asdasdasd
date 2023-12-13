@@ -6,6 +6,7 @@ import { PublicationService } from './publication.service';
 import { PlanService } from '../plan/plan.service';
 import { ContentService } from '../content/content.service';
 import { edgedbClient as client } from './clients';
+import { ContentDatabaseProvider } from '../content/providers/db.provider';
 
 @Module({
   imports: [
@@ -26,7 +27,12 @@ import { edgedbClient as client } from './clients';
     */
   ],
   controllers: [PublicationController],
-  providers: [PlanService, ContentService, PublicationService],
+  providers: [
+    PlanService,
+    ContentService,
+    PublicationService,
+    ContentDatabaseProvider,
+  ],
   exports: [PublicationService],
 })
 export class PublicationModule {}
