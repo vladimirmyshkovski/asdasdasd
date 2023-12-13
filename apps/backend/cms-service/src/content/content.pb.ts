@@ -27,6 +27,54 @@ export interface CreateContentResponse {
   error?: CreateContentErrorResponse | undefined;
 }
 
+export interface GetContentRequest {
+  id: string;
+}
+
+export interface GetContentResponse {
+  success?: GetContentSuccessResponse | undefined;
+  error?: GetContentErrorResponse | undefined;
+}
+
+export interface GetContentSuccessResponse {
+  raw: unknown;
+}
+
+export interface GetContentErrorResponse {
+  code: GetContentErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetContentErrorResponse_ErrorCode {
+  INVALID_ID = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface UpdateContentRequest {
+  id: string;
+  raw: string;
+}
+
+export interface UpdateContentResponse {
+  success?: UpdateContentSuccessResponse | undefined;
+  error?: UpdateContentErrorResponse | undefined;
+}
+
+export interface UpdateContentSuccessResponse {
+  id: string;
+}
+
+export interface UpdateContentErrorResponse {
+  code: UpdateContentErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum UpdateContentErrorResponse_ErrorCode {
+  INVALID_ID = 0,
+  INVALID_RAW = -1,
+  UNRECOGNIZED = -2,
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface ContentServiceClient {

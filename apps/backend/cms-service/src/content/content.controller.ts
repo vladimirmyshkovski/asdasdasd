@@ -2,9 +2,12 @@ import { Controller } from '@nestjs/common';
 import {
   ContentServiceController,
   ContentServiceControllerMethods,
-  CreateContentErrorResponse_ErrorCode,
   CreateContentRequest,
   CreateContentResponse,
+  GetContentRequest,
+  GetContentResponse,
+  UpdateContentRequest,
+  UpdateContentResponse,
 } from './content.pb';
 import { ContentService } from './content.service';
 
@@ -16,24 +19,16 @@ export class ContentController implements ContentServiceController {
   async createContent(
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> {
-    try {
-      const success = await this.contentService.createContent(request);
-      if (success) {
-        return { success };
-      }
-      return {
-        error: {
-          code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    } catch {
-      return {
-        error: {
-          code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    }
+    return await this.contentService.createContent(request);
+  }
+
+  async getContent(request: GetContentRequest): Promise<GetContentResponse> {
+    return await this.contentService.getContent(request);
+  }
+
+  async updateContent(
+    request: UpdateContentRequest,
+  ): Promise<UpdateContentResponse> {
+    return await this.contentService.updateContent(request);
   }
 }
