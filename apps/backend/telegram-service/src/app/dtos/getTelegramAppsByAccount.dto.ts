@@ -1,0 +1,72 @@
+import type {
+  GetTelegramAppsByAccountArgs,
+  GetTelegramAppsByAccountReturns,
+} from '../../../edgeql/queries';
+import type {
+  GetTelegramAppsByAccountRequest,
+  GetTelegramAppsByAccountResponse,
+  GetTelegramAppsByAccountSuccessResponse,
+  GetTelegramAppsByAccountErrorResponse,
+  GetTelegramAppsByAccountApp,
+  GetTelegramAppsByAccountErrorResponse_ErrorCode,
+} from '../app.pb';
+
+type GetTelegramAppsByAccountReturnsApp =
+  GetTelegramAppsByAccountReturns[number];
+export class GetTelegramAppsByAccountIntputDto
+  implements GetTelegramAppsByAccountArgs
+{
+  account: string;
+}
+
+export class GetTelegramAppsByAccountOutputDto
+  implements GetTelegramAppsByAccountReturnsApp
+{
+  id: string;
+  name: string;
+  account: string;
+  apiHash: string;
+  apiId: string;
+  password: string;
+  phone: string;
+  active: boolean;
+}
+
+export class GetTelegramAppsByAccountAppDto
+  implements GetTelegramAppsByAccountApp
+{
+  id: string;
+  name: string;
+  account: string;
+  apiHash: string;
+  apiId: number;
+  password: string;
+  phone: string;
+  active: boolean;
+}
+
+export class GetTelegramAppsByAccountRequestDto
+  implements GetTelegramAppsByAccountRequest
+{
+  account: string;
+}
+
+export class GetTelegramAppsByAccountSuccessResponseDto
+  implements GetTelegramAppsByAccountSuccessResponse
+{
+  apps: GetTelegramAppsByAccountAppDto[];
+}
+
+export class GetTelegramAppsByAccountErrorResponseDto
+  implements GetTelegramAppsByAccountErrorResponse
+{
+  message: string;
+  code: GetTelegramAppsByAccountErrorResponse_ErrorCode;
+}
+
+export class GetTelegramAppsByAccountResponseDto
+  implements GetTelegramAppsByAccountResponse
+{
+  success?: GetTelegramAppsByAccountSuccessResponseDto;
+  error?: GetTelegramAppsByAccountErrorResponseDto;
+}
