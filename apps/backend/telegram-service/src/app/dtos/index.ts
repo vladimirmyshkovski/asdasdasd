@@ -1,0 +1,44 @@
+import { Api, TelegramClient } from 'telegram';
+
+export class GetClientInputOptionsDto {
+  connectionRetries: number;
+}
+
+export class GetClientInputDto {
+  stringSession: string; // StringSession;
+  apiId: number;
+  apiHash: string;
+  options: GetClientInputOptionsDto;
+}
+
+export class SetClientInputDto extends GetClientInputDto {}
+
+export class InviteToChannelInputDto {
+  client: TelegramClient;
+  channel: string;
+  users: string[];
+}
+export class GetMessagesInputDto {
+  client: TelegramClient;
+  channel: string;
+
+  id: Api.TypeInputMessage[];
+}
+
+export class GetMessagesViewsInputDto {
+  client: TelegramClient;
+  peer: string;
+  id: number[];
+  increment: boolean;
+}
+
+export * from './createTelegramApp.dto';
+export * from './getTelegramAppsByAccount.dto';
+export * from './getTelegramAppById.dto';
+export * from './updateTelegramAppSessionById.dto';
+export * from './updateTelegramAppPasswordById.dto';
+export * from './updateTelegramAppById.dto';
+export * from './sendCodeByAppId.dto';
+export * from './getAdminedPublicChannelsByAppId.dto';
+export * from './updateTelegramAppPhoneCodeHashById.dto';
+export * from './signInByAppId.dto';
