@@ -24,7 +24,7 @@ import { edgedbClient } from './clients';
         transport: Transport.GRPC,
         options: {
           package: TELEGRAM_PACKAGE_NAME,
-          protoPath: join(__dirname, '../../../../proto/telegram/app.proto'),
+          protoPath: join(__dirname, '../../../../../proto/telegram/app.proto'),
         },
       },
     ]),

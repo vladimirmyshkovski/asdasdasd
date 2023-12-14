@@ -19,7 +19,7 @@ import {
   UpdateTelegramAppPhoneCodeHashByIdOutputDto,
 } from '../dtos';
 import { logger } from '../app.logger';
-import { EdgeDBService } from '../../edgedb/edgedb.service';
+import { EdgeDBService } from '@kvads/edgedb-module';
 
 @Injectable()
 export class TelegramAppDatabaseProvider {
