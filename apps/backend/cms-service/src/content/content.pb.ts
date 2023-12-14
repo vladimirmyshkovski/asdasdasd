@@ -42,8 +42,9 @@ export interface UpdateContentByIdErrorResponse {
 }
 
 export enum UpdateContentByIdErrorResponse_ErrorCode {
-  DOES_NOT_EXIST = 0,
-  INVALID_RAW = 1,
+  INVALID_ID = 0,
+  DOES_NOT_EXIST = 1,
+  INVALID_RAW = 2,
   UNRECOGNIZED = -1,
 }
 
@@ -66,7 +67,8 @@ export interface GetContentByIdErrorResponse {
 }
 
 export enum GetContentByIdErrorResponse_ErrorCode {
-  DOES_NOT_EXIST = 0,
+  INVALID_ID = 0,
+  DOES_NOT_EXIST = 1,
   UNRECOGNIZED = -1,
 }
 
