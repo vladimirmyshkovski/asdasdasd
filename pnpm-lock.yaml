@@ -234,6 +234,9 @@ importers:
       '@kvads/edgedb-module':
         specifier: ^0.0.1
         version: link:../../../modules/edgedb-module
+      '@kvads/logger-module':
+        specifier: ^0.0.1
+        version: link:../../../modules/logger-module
       '@kvads/tgstat-module':
         specifier: ^0.0.1
         version: link:../../../modules/tgstat-module

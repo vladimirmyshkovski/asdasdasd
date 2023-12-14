@@ -1,9 +1,10 @@
 {
   "name": "@kvads/logger-module",
-  "version": "0.0.120",
+  "version": "0.0.1",
   "description": "",
   "author": "Vladimir Myshkovski",
   "license": "UNLICENSED",
+  "main": "./dist/index.js",
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
