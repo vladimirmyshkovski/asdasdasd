@@ -41,7 +41,7 @@ function MethodLogger(opts = {}) {
     const injectLogger = (0, common_1.Inject)(opts.logger || logger_service_1.LoggerService);
     return function (target, propertyKey, descriptor) {
         const originalMethod = descriptor.value;
-        const instanceName = target.constructor.name;
+        console.log('propertyKey', propertyKey);
         let logger = target[exports.SERVICE_LOGGER_KEY];
         if (!logger) {
             injectLogger(target, exports.SERVICE_LOGGER_KEY);

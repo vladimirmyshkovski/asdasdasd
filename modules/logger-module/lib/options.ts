@@ -1,10 +1,14 @@
-// import { format as wFormat } from 'winston';
+import { format as wFormat } from 'winston';
+import logform from 'logform';
+
 import { LoggerService } from './logger.service';
 import { getTransports } from './transports';
 import { getExceptionHandlers, getRejectionHandlers } from './handlers';
 import { levels } from './levels';
-
-// export const format = wFormat.combine(wFormat.timestamp(), wFormat.json());
+export const format: logform.Format = wFormat.combine(
+  wFormat.timestamp(),
+  wFormat.json(),
+);
 export const transports = getTransports();
 export const exceptionHandlers = getExceptionHandlers();
 export const rejectionHandlers = getRejectionHandlers();
