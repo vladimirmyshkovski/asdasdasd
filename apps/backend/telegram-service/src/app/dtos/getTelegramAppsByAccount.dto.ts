@@ -26,7 +26,7 @@ export class GetTelegramAppsByAccountOutputDto
   name: string;
   account: string;
   apiHash: string;
-  apiId: string;
+  apiId: number;
   password: string;
   phone: string;
   active: boolean;

@@ -7,6 +7,6 @@
     "allowSyntheticDefaultImports": true,
     "target": "es2017",
     "sourceMap": true,
-    "outDir": "../../../dist/apps/telegram-service"
+    "outDir": "./dist"
   }
 }

@@ -12,18 +12,17 @@ import { TELEGRAM_PACKAGE_NAME, TELEGRAM_BOT_SERVICE_NAME } from './bot.pb';
 
 @Module({
   imports: [
+    EdgeDBModule.register(edgedbClient),
     ClientsModule.register([
       {
         name: TELEGRAM_BOT_SERVICE_NAME,
         transport: Transport.GRPC,
         options: {
           package: TELEGRAM_PACKAGE_NAME,
-          protoPath: join(__dirname, '../../../../proto/telegram/bot.proto'),
+          protoPath: join(__dirname, '../../../../../proto/telegram/bot.proto'),
         },
       },
     ]),
-    TelegramBotModule,
-    EdgeDBModule,
   ],
   providers: [
     TelegramBotDatabaseProvider,

@@ -14,7 +14,7 @@ export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
   account: string;
   phone: string;
   name: string;
-  apiId: string;
+  apiId: number;
   apiHash: string;
   password: string;
   sessionString: string;

@@ -16,7 +16,7 @@ export class TelegramAppAuthenticationProcessor {
       id: string;
       phone: string;
       password: string;
-      apiId: string;
+      apiId: number;
       apiHash: string;
     }>,
   ) {
