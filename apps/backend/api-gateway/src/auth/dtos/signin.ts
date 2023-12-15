@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString } from 'class-validator';
-import {
+import type {
   SignInErrorCode,
   SignInErrorResponse,
   SignInRequest,

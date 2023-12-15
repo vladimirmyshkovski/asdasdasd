@@ -17,12 +17,4 @@ export class TelegramBotService implements OnModuleInit {
         TELEGRAM_BOT_SERVICE_NAME,
       );
   }
-
-  createTelegramBot() {}
-
-  getTelegramBotById() {}
-
-  getTelegramBotsByAccount() {}
-
-  handleWebhookByBotId() {}
 }
