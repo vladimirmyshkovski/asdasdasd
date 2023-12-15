@@ -4,6 +4,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { ConfigService } from '@nestjs/config';
 import { plainToClass } from 'class-transformer';
+import { PexelsImageDto } from './dto/pexels.response.dto';
 
 @Injectable()
 export class PexelsService {
@@ -19,12 +20,24 @@ export class PexelsService {
     });
   }
 
+  private getInterval(
+    begin: number,
+    end: number,
+    raw: Array<PexelsImageDto>,
+  ): Array<PexelsImageDto> {
+    const res: Array<PexelsImageDto> = [];
+    for (let i: number = begin; i < end; ++i) {
+      res.push(raw[i]);
+    }
+    return res;
+  }
+
   private async sendRequest(params: {
     query: string;
     page: number;
   }): Promise<PexelsResponseDto> {
     const { page, query } = params;
-    const url = `${PexelsService.BASE_URL}?query=${query}&page=${page}&per_page=${80}`;
+    const url = `${PexelsService.BASE_URL}?query=${query}&page=${page}&per_page=${PexelsRequestDto.MAX_IMAGES_COUNT}`;
     const options = {
       method: 'GET',
       headers: this.headers,
@@ -52,42 +65,23 @@ export class PexelsService {
     const key: string = `${query}_${page}`;
     const cache: string | undefined = await this.cacheManager.get(key);
 
+    let response: PexelsResponseDto;
+
     if (cache) {
-      return JSON.parse(cache) as PexelsResponseDto;
+      response = JSON.parse(cache) as PexelsResponseDto;
     } else {
-      const response: PexelsResponseDto = await this.sendRequest({
+      response = await this.sendRequest({
         query,
         page,
       });
-
       await this.cacheManager.set(key, JSON.stringify(response));
-      return response;
     }
+
+    response.photos = this.getInterval(
+      request.begin,
+      request.end,
+      response.photos,
+    );
+    return response;
   }
-
-  // const pexelDto: PexelsResponseDto = new PexelsResponseDto();
-  // pexelDto.setTotalResults(res.total_results);
-
-  /*
-    if (res.prev_page != undefined)
-      pexelDto.setPrevPage(
-        Number.parseInt(new URL(res.prev_page).searchParams.get('page')!),
-      );
-    if (res.next_page != undefined)
-      pexelDto.setNextPage(
-        Number.parseInt(new URL(res.next_page).searchParams.get('page')!),
-      );
-    for (
-      let i: number = pexelsRequest.getFrom();
-      i < pexelsRequest.getFrom() + pexelsRequest.getAmount();
-      ++i
-    ) {
-      pexelDto.addImage(new PexelsImage(res.photos[i]));
-    }
-    */
-
-  // return pexelDto;
-
-  //const body: Uint8Array | undefined = (await response.body?.getReader().read())?.value;
-  //return body != undefined ? new TextDecoder().decode(body) : "";
 }
