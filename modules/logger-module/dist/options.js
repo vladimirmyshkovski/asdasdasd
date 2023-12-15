@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.newLogger = exports.logger = exports.Logger = exports.rejectionHandlers = exports.exceptionHandlers = exports.transports = void 0;
+exports.newLogger = exports.logger = exports.Logger = exports.rejectionHandlers = exports.exceptionHandlers = exports.transports = exports.format = void 0;
+const winston_1 = require("winston");
 const logger_service_1 = require("./logger.service");
 const transports_1 = require("./transports");
 const handlers_1 = require("./handlers");
 const levels_1 = require("./levels");
+exports.format = winston_1.format.combine(winston_1.format.timestamp(), winston_1.format.json());
 exports.transports = (0, transports_1.getTransports)();
 exports.exceptionHandlers = (0, handlers_1.getExceptionHandlers)();
 exports.rejectionHandlers = (0, handlers_1.getRejectionHandlers)();

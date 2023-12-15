@@ -4,13 +4,12 @@ exports.LogDecorator = exports.MethodLogger = exports.SERVICE_LOGGER_KEY = expor
 const tslib_1 = require("tslib");
 const options_1 = require("./options");
 const common_1 = require("@nestjs/common");
-const logger_service_1 = require("./logger.service");
 exports.prefixesForLoggers = new Array();
 function Logger(prefix = '') {
     if (!exports.prefixesForLoggers.includes(prefix)) {
         exports.prefixesForLoggers.push(prefix);
     }
-    return (0, common_1.Inject)(`LoggerService${prefix}`);
+    return (0, common_1.Inject)(`LoggerService:${prefix}`);
 }
 exports.Logger = Logger;
 function ClassLogger(opts = { debug: true }) {
@@ -38,7 +37,7 @@ function ClassLogger(opts = { debug: true }) {
 exports.ClassLogger = ClassLogger;
 exports.SERVICE_LOGGER_KEY = 'logger';
 function MethodLogger(opts = {}) {
-    const injectLogger = (0, common_1.Inject)(opts.logger || logger_service_1.LoggerService);
+    const injectLogger = (0, common_1.Inject)(opts.logger);
     return function (target, propertyKey, descriptor) {
         const originalMethod = descriptor.value;
         console.log('propertyKey', propertyKey);
