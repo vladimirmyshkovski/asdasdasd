@@ -1,0 +1,5 @@
+{
+  "apiInputPath": "../../apps/backend/api-gateway",
+  "sdkOutput": "./src",
+  "sdkInterfacePath": "src/sdk.ts"
+}
