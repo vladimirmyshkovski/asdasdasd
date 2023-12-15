@@ -1,7 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class TelegramService implements OnModuleInit {
-  constructor() {}
-  onModuleInit() {}
-}
+export class TelegramService {}

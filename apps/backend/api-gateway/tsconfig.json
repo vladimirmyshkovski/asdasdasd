@@ -8,16 +8,6 @@
     "target": "es2017",
     "sourceMap": true,
     "outDir": "./dist",
-    "plugins": [
-      {
-        "transform": "@nestia/core/lib/transform",
-        "validate": "assert",
-        "stringify": "assert"
-      },
-      {
-        "transform": "typia/lib/transform"
-      }
-    ],
     "strictNullChecks": true,
     "strictPropertyInitialization": false,
     "strict": true,
