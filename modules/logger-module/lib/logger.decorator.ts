@@ -1,7 +1,8 @@
 import { logger as defaultLogger } from './options';
 
 import { Inject } from '@nestjs/common';
-import { LoggerService as AppLogger } from './logger.service';
+// import { LoggerService as AppLogger } from './logger.service';
+import { LoggerService } from '@nestjs/common';
 
 export const prefixesForLoggers: string[] = new Array<string>();
 
@@ -10,7 +11,7 @@ export function Logger(prefix = '') {
     prefixesForLoggers.push(prefix);
   }
 
-  return Inject(`LoggerService${prefix}`);
+  return Inject(`LoggerService:${prefix}`);
 }
 // eslint-disable-next-line
 export function ClassLogger(opts: { debug?: boolean } = { debug: true }) {
@@ -56,10 +57,10 @@ export function ClassLogger(opts: { debug?: boolean } = { debug: true }) {
 export const SERVICE_LOGGER_KEY = 'logger';
 
 // eslint-disable-next-line
-export function MethodLogger<L extends new (...args: any) => AppLogger>(
+export function MethodLogger<L extends new (...args: any) => LoggerService>(
   opts: { debug?: boolean; logger?: L } = {},
 ): MethodDecorator {
-  const injectLogger = Inject(opts.logger || AppLogger);
+  const injectLogger = Inject(opts.logger);
 
   return function (
     target: any,
@@ -70,7 +71,7 @@ export function MethodLogger<L extends new (...args: any) => AppLogger>(
     const originalMethod = descriptor.value;
     // const instanceName = target.constructor.name;
     console.log('propertyKey', propertyKey);
-    let logger: AppLogger = target[SERVICE_LOGGER_KEY];
+    let logger: LoggerService = target[SERVICE_LOGGER_KEY];
 
     if (!logger) {
       injectLogger(target, SERVICE_LOGGER_KEY);
