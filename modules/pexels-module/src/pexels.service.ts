@@ -11,25 +11,28 @@ export class PexelsService {
   private readonly headers: Headers;
   private static readonly BASE_URL: string = 'https://api.pexels.com/v1/search';
 
-  constructor(
-    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-    configService: ConfigService,
-  ) {
+  @Inject(CACHE_MANAGER)
+  private readonly cacheManager: Cache;
+
+  constructor(configService: ConfigService) {
     this.headers = new Headers({
       Authorization: configService.get<string>('auth_token')!,
     });
   }
 
   private getInterval(
-    begin: number,
+    start: number,
     end: number,
     raw: Array<PexelsImageDto>,
   ): Array<PexelsImageDto> {
     const res: Array<PexelsImageDto> = [];
-    for (let i: number = begin; i < end; ++i) {
+    /*
+    for (let i: number = start; i < end; ++i) {
       res.push(raw[i]);
     }
-    return res;
+    */
+    return raw.slice(start, end);
+    // return res;
   }
 
   public parseContent(raw: JSON): PexelsRequestDto {
