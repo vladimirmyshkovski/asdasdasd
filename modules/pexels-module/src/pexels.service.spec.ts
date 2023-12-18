@@ -172,7 +172,7 @@ describe('ImageService', () => {
     // const error: string = 'PexelsRequestDto::setend: end must be positive';
 
     const raw: JSON = JSON.parse(
-      "{ query: 'people', page: 2, begin: 79, end: 74, }",
+      `{ "query": "people", "page": 2, "begin": 79, "end": 74 }`,
     );
 
     console.log(raw);
