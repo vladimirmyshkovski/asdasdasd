@@ -131,7 +131,7 @@ describe('ImageService', () => {
           begin: 80,
           end: 81,
         };
-        console.log(pexelsRequest);
+        pexelsRequest;
       }).toThrow();
     });
   });
@@ -154,6 +154,28 @@ describe('ImageService', () => {
 
   describe('findImage end out of range', () => {
     // const error: string = 'PexelsRequestDto::setend: end must be positive';
+
+    it('should throw error', () => {
+      expect(() => {
+        const pexelsRequest: PexelsRequestDto = {
+          query: 'people',
+          page: 2,
+          begin: 79,
+          end: 74,
+        };
+        pexelsRequest;
+      }).toThrow();
+    });
+  });
+
+  describe('json to PexelsRequestDto', () => {
+    // const error: string = 'PexelsRequestDto::setend: end must be positive';
+
+    const raw: JSON = JSON.parse(
+      "{ query: 'people', page: 2, begin: 79, end: 74, }",
+    );
+
+    console.log(raw);
 
     it('should throw error', () => {
       expect(() => {
