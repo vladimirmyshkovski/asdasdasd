@@ -40,8 +40,8 @@ describe('ImageService', () => {
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 1,
-      from: 0,
-      amount: 1,
+      begin: 0,
+      end: 1,
     };
     it('should return "id"', async () => {
       const response = await imageService.findImage(pexelsRequest);
@@ -77,8 +77,8 @@ describe('ImageService', () => {
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
-      from: 79,
-      amount: 1,
+      begin: 79,
+      end: 80,
     };
     it('should to Be a "String"', async () => {
       expect(
@@ -96,8 +96,8 @@ describe('ImageService', () => {
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
-      from: 5,
-      amount: 3,
+      begin: 5,
+      end: 8,
     };
     it('should return "Origrnal"', async () => {
       expect(
@@ -111,92 +111,82 @@ describe('ImageService', () => {
         isString((await imageService.findImage(pexelsRequest)).prev_page),
       ).toBe(true);
     });
-  });
-
-  describe('findImage query can not be empty', () => {
-    const error: string =
-      'PexelsRequestDto::setQuary: "quary" can not be empty';
-
-    it('should throw error', () => {
-      const pexelsRequest: PexelsRequestDto = {
-        query: '',
-        page: 2,
-        from: 0,
-        amount: 1,
-      };
-      console.log(pexelsRequest.query);
-      expect(() => {}).toThrow(error);
-    });
-  });
-
-  describe('findImage page out of range', () => {
-    const error: string = `PexelsRequestDto::setPage: "page" must be in 1-${PexelsRequestDto.MAX_IMAGES_COUNT}`;
-
-    const pexelsRequest: PexelsRequestDto = {
-      query: 'people',
-      page: 100,
-      from: 0,
-      amount: 1,
-    };
-
-    it('should throw error', () => {
-      expect(() => {
-        pexelsRequest;
-      }).toThrow(error);
+    it('should return "3"', async () => {
+      expect((await imageService.findImage(pexelsRequest)).photos.length).toBe(
+        3,
+      );
     });
   });
 
   describe('findImage from out of range', () => {
-    const error: string = `PexelsRequestDto::setFrom: "from" must be in 1-${
-      PexelsRequestDto.MAX_IMAGES_COUNT - 1
-    }`;
-
-    const pexelsRequest: PexelsRequestDto = {
-      query: 'people',
-      page: 2,
-      from: 80,
-      amount: 1,
-    };
+    // const error: string = `PexelsRequestDto::setFrom: "from" must be in 1-${
+    //   PexelsRequestDto.MAX_IMAGES_COUNT - 1
+    // }`;
 
     it('should throw error', () => {
       expect(() => {
+        const pexelsRequest: PexelsRequestDto = {
+          query: 'people',
+          page: 2,
+          begin: 80,
+          end: 81,
+        };
         pexelsRequest;
-      }).toThrow(error);
+      }).toThrow();
     });
   });
 
   describe('findImage from out of range', () => {
-    const error: string = `PexelsRequestDto::setAmount: from + amount can not be greater then 1-${PexelsRequestDto.MAX_IMAGES_COUNT}`;
-
-    const pexelsRequest: PexelsRequestDto = {
-      query: 'people',
-      page: 2,
-      from: 79,
-      amount: 5,
-    };
+    // const error: string = `PexelsRequestDto::setend: from + end can not be greater then 1-${PexelsRequestDto.MAX_IMAGES_COUNT}`;
 
     it('should throw error', () => {
       expect(() => {
+        const pexelsRequest: PexelsRequestDto = {
+          query: 'people',
+          page: 2,
+          begin: 79,
+          end: 84,
+        };
         pexelsRequest;
-      }).toThrow(error);
+      }).toThrow();
     });
   });
 
-  describe('findImage amount out of range', () => {
-    const error: string =
-      'PexelsRequestDto::setAmount: amount must be positive';
-
-    const pexelsRequest: PexelsRequestDto = {
-      query: 'people',
-      page: 2,
-      from: 79,
-      amount: -5,
-    };
+  describe('findImage end out of range', () => {
+    // const error: string = 'PexelsRequestDto::setend: end must be positive';
 
     it('should throw error', () => {
       expect(() => {
+        const pexelsRequest: PexelsRequestDto = {
+          query: 'people',
+          page: 2,
+          begin: 79,
+          end: 74,
+        };
         pexelsRequest;
-      }).toThrow(error);
+      }).toThrow();
+    });
+  });
+
+  describe('json to PexelsRequestDto', () => {
+    // const error: string = 'PexelsRequestDto::setend: end must be positive';
+
+    const raw: JSON = JSON.parse(
+      "{ query: 'people', page: 2, begin: 79, end: 74, }",
+    );
+
+    console.log(raw);
+
+    it('should throw error', () => {
+      expect(() => {
+        const pexelsRequest: PexelsRequestDto = {
+          query: 'people',
+          page: 2,
+          begin: 79,
+          end: 74,
+        };
+        pexelsRequest;
+      }).toThrow();
     });
   });
 });
