@@ -32,6 +32,10 @@ export class PexelsService {
     return res;
   }
 
+  public parseContent(raw: JSON): PexelsRequestDto {
+    return plainToClass(PexelsRequestDto, raw);
+  }
+
   private async sendRequest(params: {
     query: string;
     page: number;
