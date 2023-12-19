@@ -8,6 +8,6 @@ export class PexelsController {
 
   @Get()
   async get(@Param() params: PexelsRequestDto): Promise<PexelsResponseDto> {
-    return await this.imageService.findImage(params);
+    return await this.imageService.searchImage(params);
   }
 }

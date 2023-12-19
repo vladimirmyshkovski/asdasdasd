@@ -25,14 +25,7 @@ export class PexelsService {
     end: number,
     raw: Array<PexelsImageDto>,
   ): Array<PexelsImageDto> {
-    const res: Array<PexelsImageDto> = [];
-    /*
-    for (let i: number = start; i < end; ++i) {
-      res.push(raw[i]);
-    }
-    */
     return raw.slice(start, end);
-    // return res;
   }
 
   public parseContent(raw: JSON): PexelsRequestDto {
@@ -65,7 +58,7 @@ export class PexelsService {
     }
   }
 
-  public async findImage(
+  public async searchImage(
     request: PexelsRequestDto,
   ): Promise<PexelsResponseDto> {
     const { query, page } = request;
