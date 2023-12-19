@@ -10,7 +10,7 @@ import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { isNumber, isString } from 'class-validator';
 
 describe('ImageService', () => {
-  let imageService: PexelsService;
+  let pexelsService: PexelsService;
 
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
@@ -33,7 +33,7 @@ describe('ImageService', () => {
       providers: [PexelsService],
     }).compile();
 
-    imageService = app.get<PexelsService>(PexelsService);
+    pexelsService = app.get<PexelsService>(PexelsService);
   });
 
   describe('findImage id', () => {
@@ -44,8 +44,8 @@ describe('ImageService', () => {
       end: 1,
     };
 
-    it.skip('should return "id"', async () => {
-      const { photos } = await imageService.findImage(pexelsRequest);
+    it('should return "id"', async () => {
+      const { photos } = await pexelsService.searchImage(pexelsRequest);
       const photo = photos[0];
       console.log('photo', photo);
       //console.log('response', response);
@@ -56,9 +56,9 @@ describe('ImageService', () => {
       expect(isNumber(photo.id)).toBe(true);
     });
 
-    it.skip('should throw error', async () => {
+    it('should throw error', async () => {
       expect(
-        (await imageService.findImage(pexelsRequest)).prev_page,
+        (await pexelsService.searchImage(pexelsRequest)).prev_page,
       ).toBeUndefined();
     });
 
@@ -77,7 +77,7 @@ describe('ImageService', () => {
     });
   });
 
-  describe.skip('findImage Url, next page', () => {
+  describe('findImage Url, next page', () => {
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
@@ -86,18 +86,18 @@ describe('ImageService', () => {
     };
 
     it('should to Be a "String"', async () => {
-      const { photos } = await imageService.findImage(pexelsRequest);
+      const { photos } = await pexelsService.searchImage(pexelsRequest);
       const photo = photos[0];
       expect(isString(photo.url)).toBe(true);
     });
 
     it('should to Be a "String"', async () => {
-      const { next_page } = await imageService.findImage(pexelsRequest);
+      const { next_page } = await pexelsService.searchImage(pexelsRequest);
       expect(isString(next_page)).toBe(true);
     });
   });
 
-  describe.skip('findImage Origrnal, prev page', () => {
+  describe('findImage Origrnal, prev page', () => {
     const pexelsRequest: PexelsRequestDto = {
       query: 'people',
       page: 2,
@@ -106,18 +106,18 @@ describe('ImageService', () => {
     };
 
     it('should return "Origrnal"', async () => {
-      const { photos } = await imageService.findImage(pexelsRequest);
+      const { photos } = await pexelsService.searchImage(pexelsRequest);
       const photo = photos[0];
       expect(isString(photo.src.original)).toBe(true);
     });
 
     it('should return "1"', async () => {
-      const { prev_page } = await imageService.findImage(pexelsRequest);
+      const { prev_page } = await pexelsService.searchImage(pexelsRequest);
       expect(isString(prev_page)).toBe(true);
     });
 
     it('should return "3"', async () => {
-      const { photos } = await imageService.findImage(pexelsRequest);
+      const { photos } = await pexelsService.searchImage(pexelsRequest);
       expect(photos.length).toBe(3);
     });
   });
@@ -179,18 +179,9 @@ describe('ImageService', () => {
       `{ "query": "people", "page": 2, "begin": 79, "end": 74 }`,
     );
 
-    console.log(raw);
-
-    it.skip('should throw error', () => {
-      expect(() => {
-        const pexelsRequest: PexelsRequestDto = {
-          query: 'people',
-          page: 2,
-          begin: 79,
-          end: 74,
-        };
-        pexelsRequest;
-      }).toThrow();
+    it('should Be Instance Of PexelsRequestDto', () => {
+      const res: PexelsRequestDto = pexelsService.parseContent(raw);
+      expect(res).toBeInstanceOf(PexelsRequestDto);
     });
   });
 });
