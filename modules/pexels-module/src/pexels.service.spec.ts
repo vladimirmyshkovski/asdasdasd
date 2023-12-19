@@ -8,11 +8,13 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { isNumber, isString } from 'class-validator';
+import { memoryStore } from 'cache-manager/dist/stores/memory';
 
 describe('ImageService', () => {
   let pexelsService: PexelsService;
 
   beforeEach(async () => {
+    const store = memoryStore();
     const app: TestingModule = await Test.createTestingModule({
       imports: [
         PexelsModule,
@@ -22,9 +24,7 @@ describe('ImageService', () => {
         CacheModule.registerAsync<RedisClientOptions>({
           imports: [ConfigModule],
           useFactory: async (configService: ConfigService) => ({
-            store: await redisStore.redisStore({
-              url: configService.get(configService.get<string>('redis.url')!),
-            }),
+            store,
           }),
           inject: [ConfigService],
         }),
