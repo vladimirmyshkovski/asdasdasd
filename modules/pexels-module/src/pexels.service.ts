@@ -5,6 +5,7 @@ import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { ConfigService } from '@nestjs/config';
 import { plainToClass } from 'class-transformer';
 import { PexelsImageDto } from './dto/pexels.response.dto';
+import { Headers } from 'node-fetch';
 
 @Injectable()
 export class PexelsService {
