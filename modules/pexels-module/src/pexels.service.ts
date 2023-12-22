@@ -41,7 +41,7 @@ export class PexelsService {
     const url = `${PexelsService.BASE_URL}?query=${query}&page=${page}&per_page=${PexelsRequestDto.MAX_IMAGES_COUNT}`;
     const options = {
       method: 'GET',
-      headers: this.headers,
+      ...this.headers,
     };
     try {
       const response = await fetch(url, options);
