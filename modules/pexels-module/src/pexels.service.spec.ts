@@ -3,25 +3,25 @@ import { PexelsService as PexelsService } from './pexels.service';
 import { PexelsModule } from './pexels.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import configuration from './config/configuration';
-import * as redisStore from 'cache-manager-redis-yet';
 import { CacheModule, CacheStore } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
 import { PexelsRequestDto, PexelsResponseDto } from './dto';
 import { isNumber, isString } from 'class-validator';
-import { memoryStore } from 'cache-manager/dist/stores/memory';
+import { check } from 'tcp-port-used';
+import CacheStoreFactory from './factories/cache.store.factory';
+import RedisStoreFactory from './factories/redis.store.factory';
+import MemoryStoreFactory from './factories/memory.store.factory';
 
 async function getCacheStore(
   configService: ConfigService,
 ): Promise<CacheStore> {
-  try {
-    const store = await redisStore.redisStore({
-      url: configService.get(configService.get<string>('redis.url')!),
-    });
-    return store;
-  } catch (err) {
-    //console.log(err.message);
-    return memoryStore();
-  }
+  let cacheStoreFactory: CacheStoreFactory;
+
+  if (await check(6379, '127.0.0.1')) {
+    cacheStoreFactory = new RedisStoreFactory();
+  } else cacheStoreFactory = new MemoryStoreFactory();
+
+  return await cacheStoreFactory.create(configService);
 }
 
 describe('ImageService', () => {
@@ -39,9 +39,6 @@ describe('ImageService', () => {
           imports: [ConfigModule],
           useFactory: async (configService: ConfigService) => ({
             store: await getCacheStore(configService),
-            // store: await redisStore.redisStore({
-            //   url: configService.get(configService.get<string>('redis.url')!),
-            // }),
           }),
           inject: [ConfigService],
         }),
