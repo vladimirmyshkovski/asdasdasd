@@ -12,12 +12,20 @@ import CacheStoreFactory from './factories/cache.store.factory';
 import RedisStoreFactory from './factories/redis.store.factory';
 import MemoryStoreFactory from './factories/memory.store.factory';
 
+function parseRedisSocket(url: string) {
+  const host = url.substring(url.lastIndexOf('/') + 1, url.lastIndexOf(':'));
+  const port = url.substring(url.lastIndexOf(':') + 1);
+  return { host, port: Number(port) };
+}
+
 async function getCacheStore(
   configService: ConfigService,
 ): Promise<CacheStore> {
   let cacheStoreFactory: CacheStoreFactory;
 
-  if (await check(6379, '127.0.0.1')) {
+  const redisSocket = parseRedisSocket(configuration().redis.url);
+
+  if (await check(redisSocket.port, redisSocket.host)) {
     cacheStoreFactory = new RedisStoreFactory();
   } else cacheStoreFactory = new MemoryStoreFactory();
 
