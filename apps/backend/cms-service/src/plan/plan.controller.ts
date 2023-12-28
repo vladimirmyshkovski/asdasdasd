@@ -4,6 +4,9 @@ import {
   PlanServiceControllerMethods,
   CreatePlanRequest,
   CreatePlanResponse,
+  GetPlanByIdRequest,
+  GetPlanByIdResponse,
+  GetPlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
 import { PlanService } from './plan.service';
 
@@ -19,5 +22,22 @@ export class PlanController implements PlanServiceController {
       endAt: new Date(),
     });
     return { success };
+  }
+
+  async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
+    const success = await this.planService.getPlanById({
+      id: request.id,
+    });
+
+    if (success) {
+      return { success: success };
+    } else {
+      return {
+        error: {
+          code: GetPlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: 'unknown error',
+        },
+      };
+    }
   }
 }

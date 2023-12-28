@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { TGStatService } from '@kvads/tgstat-module';
+//import { TGStatService } from '@kvads/tgstat-module/lib';
 import { EdgeDBService } from '@kvads/edgedb-module';
 
 Injectable();
 export class PostService {
   constructor(
-    private readonly $edgedb: EdgeDBService,
-    private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    private readonly $edgedb: EdgeDBService, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
   ) {}
 
   /*
