@@ -4,6 +4,30 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "cms";
 
+export interface GetPlanByIdRequest {
+  id: string;
+}
+
+export interface GetPlanByIdSuccessResponse {
+  channel: string;
+  name: string;
+}
+
+export interface GetPlanByIdErrorResponse {
+  code: GetPlanByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetPlanByIdErrorResponse_ErrorCode {
+  PLAN_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetPlanByIdResponse {
+  success?: GetPlanByIdSuccessResponse | undefined;
+  error?: GetPlanByIdErrorResponse | undefined;
+}
+
 export interface CreatePlanRequest {
   channel: string;
   name: string;
@@ -32,17 +56,23 @@ export const CMS_PACKAGE_NAME = "cms";
 
 export interface PlanServiceClient {
   createPlan(request: CreatePlanRequest): Observable<CreatePlanResponse>;
+
+  getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 }
 
 export interface PlanServiceController {
   createPlan(
     request: CreatePlanRequest,
   ): Promise<CreatePlanResponse> | Observable<CreatePlanResponse> | CreatePlanResponse;
+
+  getPlanById(
+    request: GetPlanByIdRequest,
+  ): Promise<GetPlanByIdResponse> | Observable<GetPlanByIdResponse> | GetPlanByIdResponse;
 }
 
 export function PlanServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPlan"];
+    const grpcMethods: string[] = ["createPlan", "getPlanById"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PlanService", method)(constructor.prototype[method], method, descriptor);

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { EdgeDBModule } from '@kvads/edgedb-module/lib';
 import { PlanService } from './plan.service';
 import { edgedbClient as client } from './clients';
 

@@ -1,4 +1,4 @@
-import { TGStatModule } from '@kvads/tgstat-module';
+//import { TGStatModule } from '@kvads/tgstat-module/lib';
 import { EdgeDBModule } from '@kvads/edgedb-module';
 import { Module } from '@nestjs/common';
 import { PostController } from './post.controller';
@@ -7,7 +7,7 @@ import { edgedbClient as client } from './clients';
 
 @Module({
   imports: [
-    TGStatModule,
+    //TGStatModule,
     EdgeDBModule.register(client),
     /*
     ClientsModule.register([
