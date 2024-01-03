@@ -9,6 +9,7 @@ import {
   GetPlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
 import { PlanService } from './plan.service';
+import { Timestamp } from '../../edgeql/modules/base';
 
 @Controller()
 @PlanServiceControllerMethods()
@@ -19,7 +20,7 @@ export class PlanController implements PlanServiceController {
     const success = await this.planService.createPlan({
       ...request,
       startAt: new Date(),
-      endAt: new Date(),
+      endAt: new Date(new Date().getTime() + 1000 * 60 * 60 * 24),
     });
     return { success };
   }
