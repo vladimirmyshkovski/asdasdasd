@@ -7,9 +7,12 @@ import {
   GetPlanByIdRequest,
   GetPlanByIdResponse,
   GetPlanByIdErrorResponse_ErrorCode,
+  UpdatePlanByIdRequest,
+  UpdatePlanByIdResponse,
+  UpdatePlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
 import { PlanService } from './plan.service';
-import { Timestamp } from '../../edgeql/modules/base';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PlanServiceControllerMethods()
@@ -36,6 +39,27 @@ export class PlanController implements PlanServiceController {
       return {
         error: {
           code: GetPlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: 'unknown error',
+        },
+      };
+    }
+  }
+
+  async updatePlanById(
+    request: UpdatePlanByIdRequest,
+  ): Promise<UpdatePlanByIdResponse> {
+    const success = await this.planService.updatePlanById({
+      ...request,
+      startAt: new Date(),
+      endAt: new Date(new Date().getTime() + 1000 * 60 * 60 * 24),
+    });
+
+    if (success) {
+      return { success: success };
+    } else {
+      return {
+        error: {
+          code: UpdatePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
