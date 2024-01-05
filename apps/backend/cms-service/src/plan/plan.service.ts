@@ -7,6 +7,9 @@ import {
   getPlanById,
   GetPlanByIdArgs,
   GetPlanByIdReturns,
+  updatePlanById,
+  UpdatePlanByIdArgs,
+  UpdatePlanByIdReturns,
 } from '../../edgeql/queries';
 
 @Injectable()
@@ -19,5 +22,11 @@ export class PlanService {
 
   async getPlanById(args: GetPlanByIdArgs): Promise<GetPlanByIdReturns> {
     return getPlanById(this.$edgedb.client, args);
+  }
+
+  async updatePlanById(
+    args: UpdatePlanByIdArgs,
+  ): Promise<UpdatePlanByIdReturns> {
+    return updatePlanById(this.$edgedb.client, args);
   }
 }
