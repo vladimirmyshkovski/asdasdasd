@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { PostController } from './post.controller';
 import { PostService } from './post.service';
 import { edgedbClient as client } from './clients';
+import { PostDatabaseProvider } from './providers/db.provider';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { edgedbClient as client } from './clients';
     */
   ],
   controllers: [PostController],
-  providers: [PostService],
+  providers: [PostService, PostDatabaseProvider],
+  exports: [PostService, PostDatabaseProvider],
 })
 export class PostModule {}
