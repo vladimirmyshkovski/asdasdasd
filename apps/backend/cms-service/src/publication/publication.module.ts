@@ -8,6 +8,8 @@ import { ContentService } from '../content/content.service';
 import { edgedbClient as client } from './clients';
 import { ContentDatabaseProvider } from '../content/providers/db.provider';
 import { PlanDatabaseProvider } from '../plan/providers/db.provider';
+import { PostService } from '../post';
+import { PostDatabaseProvider } from '../post/providers/db.provider';
 
 @Module({
   imports: [
@@ -30,10 +32,12 @@ import { PlanDatabaseProvider } from '../plan/providers/db.provider';
   controllers: [PublicationController],
   providers: [
     PlanService,
-    ContentService,
-    PublicationService,
-    ContentDatabaseProvider,
     PlanDatabaseProvider,
+    ContentService,
+    ContentDatabaseProvider,
+    PostService,
+    PostDatabaseProvider,
+    PublicationService,
   ],
   exports: [PublicationService],
 })
