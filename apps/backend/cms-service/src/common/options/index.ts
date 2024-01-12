@@ -6,6 +6,7 @@ export const options = {
   protoPath: [
     '../../../proto/cms/publication.proto',
     '../../../proto/cms/plan.proto',
+    '../../../proto/cms/post.proto',
     '../../../proto/cms/content.proto',
   ],
 };

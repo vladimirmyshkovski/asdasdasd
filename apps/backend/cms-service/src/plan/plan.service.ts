@@ -1,6 +1,5 @@
-import { Controller } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
-  PlanServiceControllerMethods,
   CreatePlanRequest,
   CreatePlanResponse,
   GetPlanByIdRequest,
@@ -12,11 +11,9 @@ import {
 } from './plan.pb';
 import { PlanDatabaseProvider } from './providers/db.provider';
 
-@Controller()
-@PlanServiceControllerMethods()
+@Injectable()
 export class PlanService {
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
-
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
     const success = await this.planDatabaseProvider.createPlan({
       ...request,

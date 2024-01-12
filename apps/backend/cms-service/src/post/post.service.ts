@@ -1,12 +1,20 @@
 import { Injectable } from '@nestjs/common';
 //import { TGStatService } from '@kvads/tgstat-module/lib';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { PostDatabaseProvider } from './providers/db.provider';
+import { CreatePostRequest, CreatePostResponse } from './post.pb';
 
-Injectable();
+@Injectable()
 export class PostService {
   constructor(
-    private readonly $edgedb: EdgeDBService, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    private readonly postDatabaseProvider: PostDatabaseProvider, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
   ) {}
+
+  async createPost(request: CreatePostRequest): Promise<CreatePostResponse> {
+    const success = await this.postDatabaseProvider.createPost({
+      ...request,
+    });
+    return { success };
+  }
 
   /*
   async getPostInfo(id: string): Promise<GetPostInfoSuccessResponseDto> {
