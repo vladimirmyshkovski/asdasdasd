@@ -2,6 +2,8 @@ import { Controller } from '@nestjs/common';
 import {
   CreatePostRequest,
   CreatePostResponse,
+  GetPostByIdRequest,
+  GetPostByIdResponse,
   PostServiceController,
   PostServiceControllerMethods,
 } from './post.pb';
@@ -14,5 +16,9 @@ export class PostController implements PostServiceController {
 
   async createPost(request: CreatePostRequest): Promise<CreatePostResponse> {
     return await this.postService.createPost(request);
+  }
+
+  async getPostById(request: GetPostByIdRequest): Promise<GetPostByIdResponse> {
+    return await this.postService.getPostById(request);
   }
 }
