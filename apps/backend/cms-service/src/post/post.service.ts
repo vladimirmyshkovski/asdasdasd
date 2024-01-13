@@ -1,7 +1,13 @@
 import { Injectable } from '@nestjs/common';
 //import { TGStatService } from '@kvads/tgstat-module/lib';
 import { PostDatabaseProvider } from './providers/db.provider';
-import { CreatePostRequest, CreatePostResponse } from './post.pb';
+import {
+  CreatePostRequest,
+  CreatePostResponse,
+  GetPostByIdErrorResponse_ErrorCode,
+  GetPostByIdRequest,
+  GetPostByIdResponse,
+} from './post.pb';
 
 @Injectable()
 export class PostService {
@@ -14,6 +20,22 @@ export class PostService {
       ...request,
     });
     return { success };
+  }
+
+  async getPostById(request: GetPostByIdRequest): Promise<GetPostByIdResponse> {
+    const success = await this.postDatabaseProvider.getPostById({
+      ...request,
+    });
+    if (success) {
+      return { success: success };
+    } else {
+      return {
+        error: {
+          code: GetPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: 'unknown error',
+        },
+      };
+    }
   }
 
   /*

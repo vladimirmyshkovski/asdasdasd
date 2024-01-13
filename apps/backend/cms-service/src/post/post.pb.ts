@@ -28,21 +28,51 @@ export interface CreatePostResponse {
   error?: CreatePostErrorResponse | undefined;
 }
 
+export interface GetPostByIdRequest {
+  id: string;
+}
+
+export interface GetPostByIdSuccessResponse {
+  channel: string;
+  url: string;
+}
+
+export interface GetPostByIdErrorResponse {
+  code: GetPostByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetPostByIdErrorResponse_ErrorCode {
+  POST_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetPostByIdResponse {
+  success?: GetPostByIdSuccessResponse | undefined;
+  error?: GetPostByIdErrorResponse | undefined;
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PostServiceClient {
   createPost(request: CreatePostRequest): Observable<CreatePostResponse>;
+
+  getPostById(request: GetPostByIdRequest): Observable<GetPostByIdResponse>;
 }
 
 export interface PostServiceController {
   createPost(
     request: CreatePostRequest,
   ): Promise<CreatePostResponse> | Observable<CreatePostResponse> | CreatePostResponse;
+
+  getPostById(
+    request: GetPostByIdRequest,
+  ): Promise<GetPostByIdResponse> | Observable<GetPostByIdResponse> | GetPostByIdResponse;
 }
 
 export function PostServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPost"];
+    const grpcMethods: string[] = ["createPost", "getPostById"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PostService", method)(constructor.prototype[method], method, descriptor);
