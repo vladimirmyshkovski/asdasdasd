@@ -6,6 +6,8 @@ import {
   GetPostByIdResponse,
   PostServiceController,
   PostServiceControllerMethods,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
 } from './post.pb';
 import { PostService } from './post.service';
 
@@ -20,5 +22,11 @@ export class PostController implements PostServiceController {
 
   async getPostById(request: GetPostByIdRequest): Promise<GetPostByIdResponse> {
     return await this.postService.getPostById(request);
+  }
+
+  async updatePostById(
+    request: UpdatePostByIdRequest,
+  ): Promise<UpdatePostByIdResponse> {
+    return await this.postService.updatePostById(request);
   }
 }
