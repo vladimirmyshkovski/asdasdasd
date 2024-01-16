@@ -7,6 +7,9 @@ import {
   GetPostByIdErrorResponse_ErrorCode,
   GetPostByIdRequest,
   GetPostByIdResponse,
+  UpdatePostByIdErrorResponse_ErrorCode,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
 } from './post.pb';
 
 @Injectable()
@@ -32,6 +35,24 @@ export class PostService {
       return {
         error: {
           code: GetPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: 'unknown error',
+        },
+      };
+    }
+  }
+
+  async updatePostById(
+    request: UpdatePostByIdRequest,
+  ): Promise<UpdatePostByIdResponse> {
+    const success = await this.postDatabaseProvider.updatePostById({
+      ...request,
+    });
+    if (success) {
+      return { success: success };
+    } else {
+      return {
+        error: {
+          code: UpdatePostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };

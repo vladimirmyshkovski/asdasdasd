@@ -7,6 +7,9 @@ import {
   getPostById,
   GetPostByIdArgs,
   GetPostByIdReturns,
+  updatePostById,
+  UpdatePostByIdArgs,
+  UpdatePostByIdReturns,
 } from '@apps/backend/cms-service/edgeql/queries';
 
 @Injectable()
@@ -21,9 +24,9 @@ export class PostDatabaseProvider {
     return getPostById(this.$edgedb.client, args);
   }
 
-  //   async updatePostById(
-  //     args: UpdatePostByIdArgs,
-  //   ): Promise<UpdatePostByIdReturns> {
-  //     return updatePostById(this.$edgedb.client, args);
-  //   }
+  async updatePostById(
+    args: UpdatePostByIdArgs,
+  ): Promise<UpdatePostByIdReturns> {
+    return updatePostById(this.$edgedb.client, args);
+  }
 }
