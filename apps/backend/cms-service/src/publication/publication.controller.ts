@@ -14,6 +14,7 @@ import {
   CreatePublicationErrorResponse_ErrorCode,
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
+  UpdatePublicationByIdErrorResponse_ErrorCode,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
 import { Observable } from 'rxjs';
@@ -94,6 +95,18 @@ export class PublicationController implements PublicationServiceController {
     const success = await this.publicationService.updatePublicationById({
       ...request,
     });
+    if (success) {
+      return {
+        success,
+      };
+    } else {
+      return {
+        error: {
+          code: UpdatePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
   }
 
   /*
