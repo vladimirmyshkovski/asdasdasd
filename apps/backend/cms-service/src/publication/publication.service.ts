@@ -18,6 +18,7 @@ import { EdgeDBService } from '@kvads/edgedb-module';
 import { CreatePublicationOutputDto } from './dto';
 import { logger } from './publication.logger';
 import { CreatePublicationRequest } from './publication.pb';
+import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
@@ -178,9 +179,21 @@ export class PublicationService implements OnModuleInit {
   }
 
   async updatePublicationById(
-    request: UpdatePublicationByIdArgs,
+    request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    return await updatePublicationById(this.$edgedb.client, request);
+    const { id, contentId, planId, postId } = request;
+    const startAt = new Date(); // request.startDate;
+    const endAt = new Date();
+    startAt.setSeconds(startAt.getSeconds() + 2400000);
+    endAt.setSeconds(endAt.getSeconds() + 4800000000);
+    return await updatePublicationById(this.$edgedb.client, {
+      id,
+      contentId,
+      planId,
+      postId,
+      startAt,
+      endAt,
+    });
   }
   /*
   async getPublicationsByContent(
