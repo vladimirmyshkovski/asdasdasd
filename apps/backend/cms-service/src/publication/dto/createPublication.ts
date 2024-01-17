@@ -21,6 +21,7 @@ import {
 export class CreatePublicationInputDto implements CreatePublicationArgs {
   contentId: string;
   planId: string;
+  postId: string;
   startAt: Date;
   endAt: Date;
   /*
@@ -48,6 +49,7 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   channelId: string;
   contentId: string;
   planId: string;
+  postId: string;
   startDate: string;
   endDate: string;
   /*
