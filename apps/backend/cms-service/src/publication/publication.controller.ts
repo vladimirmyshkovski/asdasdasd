@@ -12,8 +12,11 @@ import {
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   GetPublicationByIdErrorResponse_ErrorCode,
   CreatePublicationErrorResponse_ErrorCode,
+  UpdatePublicationByIdRequest,
+  UpdatePublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -50,6 +53,7 @@ export class PublicationController implements PublicationServiceController {
       return {
         success: {
           ...success,
+          content: success.content ? success.content : undefined,
           post: success.post ? success.post : undefined,
         },
       };
@@ -83,6 +87,15 @@ export class PublicationController implements PublicationServiceController {
       };
     }
   }
+
+  async updatePublicationById(
+    request: UpdatePublicationByIdRequest,
+  ): Promise<UpdatePublicationByIdResponse> {
+    const success = await this.publicationService.updatePublicationById({
+      ...request,
+    });
+  }
+
   /*
   async getPublicationsByContent(
     request: GetPublicationsByContentRequestDto,

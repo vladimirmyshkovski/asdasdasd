@@ -5,11 +5,14 @@ import type {
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
+  UpdatePublicationByIdArgs,
+  UpdatePublicationByIdReturns,
 } from '../../edgeql/queries';
 import {
   createPublication,
   getPublicationById,
   getPublicationsByPlanId,
+  updatePublicationById,
 } from '../../edgeql/queries';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import { CreatePublicationOutputDto } from './dto';
@@ -36,7 +39,7 @@ export class PublicationService implements OnModuleInit {
   async createPublication(
     request: CreatePublicationRequest,
   ): Promise<CreatePublicationOutputDto> {
-    const { channelId, contentId, planId } = request;
+    const { channelId, contentId, planId, postId } = request;
     const startAt = new Date(); // request.startDate;
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
@@ -46,6 +49,7 @@ export class PublicationService implements OnModuleInit {
     const { id } = await createPublication(this.$edgedb.client, {
       contentId,
       planId,
+      postId,
       startAt,
       endAt,
     });
@@ -171,6 +175,12 @@ export class PublicationService implements OnModuleInit {
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
     return await getPublicationsByPlanId(this.$edgedb.client, request);
+  }
+
+  async updatePublicationById(
+    request: UpdatePublicationByIdArgs,
+  ): Promise<UpdatePublicationByIdReturns> {
+    return await updatePublicationById(this.$edgedb.client, request);
   }
   /*
   async getPublicationsByContent(
