@@ -19,6 +19,7 @@ import { CreatePublicationOutputDto } from './dto';
 import { logger } from './publication.logger';
 import { CreatePublicationRequest } from './publication.pb';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
+import { ProviderDatabaseProvider } from './providers/db.provider';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
@@ -28,6 +29,7 @@ export class PublicationService implements OnModuleInit {
     // private readonly postService: PostService,
     private schedulerRegistry: SchedulerRegistry,
     private readonly $edgedb: EdgeDBService, // @Inject(CHANNEL_SERVICE_NAME) private channelClient: ClientGrpc,
+    private readonly providerDatabaseProvider: ProviderDatabaseProvider,
   ) {}
 
   onModuleInit() {
@@ -47,7 +49,7 @@ export class PublicationService implements OnModuleInit {
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
     // startAt.setFullYear(2023, 9, 23); // request.endDate;
     // endAt.setFullYear(2023, 10, 23); // request.endDate;
-    const { id } = await createPublication(this.$edgedb.client, {
+    const { id } = await this.providerDatabaseProvider.createPublication({
       contentId,
       planId,
       postId,
