@@ -10,6 +10,7 @@ import { ContentDatabaseProvider } from '../content/providers/db.provider';
 import { PlanDatabaseProvider } from '../plan/providers/db.provider';
 import { PostService } from '../post';
 import { PostDatabaseProvider } from '../post/providers/db.provider';
+import { ProviderDatabaseProvider } from './providers/db.provider';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { PostDatabaseProvider } from '../post/providers/db.provider';
     PostService,
     PostDatabaseProvider,
     PublicationService,
+    ProviderDatabaseProvider,
   ],
   exports: [PublicationService],
 })

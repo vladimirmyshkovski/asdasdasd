@@ -1,7 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { EdgeDBService } from '@kvads/edgedb-module';
-import { createPublication } from '@apps/backend/cms-service/edgeql/queries';
+import {
+  GetPublicationByIdArgs,
+  GetPublicationByIdReturns,
+  UpdatePublicationByIdReturns,
+  createPublication,
+  getPublicationById,
+  updatePublicationById,
+} from '@apps/backend/cms-service/edgeql/queries';
 import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
+import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationById';
 
 @Injectable()
 export class ProviderDatabaseProvider {
@@ -12,8 +20,6 @@ export class ProviderDatabaseProvider {
   ): Promise<CreatePublicationOutputDto> {
     const { contentId, planId, postId, startAt, endAt } = request;
 
-    // startAt.setFullYear(2023, 9, 23); // request.endDate;
-    // endAt.setFullYear(2023, 10, 23); // request.endDate;
     const { id } = await createPublication(this.$edgedb.client, {
       contentId,
       planId,
@@ -22,5 +28,17 @@ export class ProviderDatabaseProvider {
       endAt,
     });
     return { id };
+  }
+
+  async getPublicationById(
+    request: GetPublicationByIdArgs,
+  ): Promise<GetPublicationByIdReturns | null> {
+    return await getPublicationById(this.$edgedb.client, request);
+  }
+
+  async updatePublicationById(
+    request: UpdatePublicationByIdInputDto,
+  ): Promise<UpdatePublicationByIdReturns> {
+    return await updatePublicationById(this.$edgedb.client, request);
   }
 }
