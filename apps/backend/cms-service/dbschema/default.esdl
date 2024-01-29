@@ -22,8 +22,12 @@ module base {
         }
     }
 
-    abstract type Deleteble{
-      deletedAt: datetime;
+    abstract type SoftDeleteble{
+      required deleted: bool { default := false };
+
+      access policy hide_deleted
+       allow all
+       using (.deleted);
     }
 
     abstract type Timestamp {
@@ -58,7 +62,6 @@ module base {
     abstract type Owner extending Creator {
         required owner: uuid;
     }
-
 }
 
 module default {
@@ -66,7 +69,7 @@ module default {
     scalar type Platform extending enum<Telegram>;
     scalar type PublicationStatus extending enum<Archived, Created, Planed, Published>;
 
-    type Content extending base::Timestamp, base::Deleteble {
+    type Content extending base::Timestamp, base::SoftDeleteble{
       required raw: json;
     }
 
