@@ -22,6 +22,10 @@ module base {
         }
     }
 
+    abstract type Deleteble{
+      deletedAt: datetime;
+    }
+
     abstract type Timestamp {
         required createdAt: datetime {
             readonly := true;
@@ -54,6 +58,7 @@ module base {
     abstract type Owner extending Creator {
         required owner: uuid;
     }
+
 }
 
 module default {
