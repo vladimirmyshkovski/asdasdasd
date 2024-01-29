@@ -66,7 +66,7 @@ module default {
     scalar type Platform extending enum<Telegram>;
     scalar type PublicationStatus extending enum<Archived, Created, Planed, Published>;
 
-    type Content extending base::Timestamp {
+    type Content extending base::Timestamp, base::Deleteble {
       required raw: json;
     }
 
