@@ -23,11 +23,12 @@ module base {
     }
 
     abstract type SoftDeleteble{
-      required deleted: bool { default := false };
+      required isDeleted: bool { default := false };
+      deletedAt: datetime;
 
       access policy hide_deleted
        allow all
-       using (.deleted);
+       using (not .isDeleted);
     }
 
     abstract type Timestamp {
