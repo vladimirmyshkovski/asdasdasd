@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package cms;
+
+service PostService {
+  rpc createPost (CreatePostRequest) returns (CreatePostResponse) { }
+  rpc getPostById (GetPostByIdRequest) returns (GetPostByIdResponse) { }
+  rpc updatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) { }
+}
+
+message CreatePostRequest {
+    string channel = 1;
+    string url = 2;
+  }
+  
+  message CreatePostSuccessResponse {
+    string id = 1;
+  }
+  
+  message CreatePostErrorResponse {
+    enum ErrorCode {
+      CHANNEL_DOES_NOT_EXIST = 0;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message CreatePostResponse {
+    oneof response {
+      CreatePostSuccessResponse success = 1;
+      CreatePostErrorResponse error = 2;
+    }
+  }
+  
+  ////////////////////////////////////////////////
+
+  message GetPostByIdRequest {
+    string id = 1;
+  }
+  
+  message GetPostByIdSuccessResponse {
+    string channel = 1;
+    string url = 2;
+  }
+  
+  message GetPostByIdErrorResponse {
+    enum ErrorCode {
+      POST_DOES_NOT_EXIST = 0;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message GetPostByIdResponse {
+    oneof response {
+      GetPostByIdSuccessResponse success = 1;
+      GetPostByIdErrorResponse error = 2;
+    }
+  }
+  
+  ////////////////////////////////////////////////
+
+  message UpdatePostByIdRequest {
+    string id = 1;
+    string channel = 2;
+    string url = 3;
+  }
+  
+  message UpdatePostByIdSuccessResponse {
+    string id = 1;
+  }
+  
+  message UpdatePostByIdErrorResponse {
+    enum ErrorCode {
+      POST_DOES_NOT_EXIST = 0;
+      CHANNEL_DOES_NOT_EXIST = 1;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message UpdatePostByIdResponse {
+    oneof response {
+      UpdatePostByIdSuccessResponse success = 1;
+      UpdatePostByIdErrorResponse error = 2;
+    }
+  }
+  
+  ////////////////////////////////////////////////

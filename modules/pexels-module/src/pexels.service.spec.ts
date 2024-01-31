@@ -12,7 +12,10 @@ import CacheStoreFactory from './factories/cache.store.factory';
 import RedisStoreFactory from './factories/redis.store.factory';
 import MemoryStoreFactory from './factories/memory.store.factory';
 
-function parseRedisSocket(url: string) {
+function parseRedisSocket(url: string): {
+  host: string;
+  port: number;
+} {
   const host = url.substring(url.lastIndexOf('/') + 1, url.lastIndexOf(':'));
   const port = url.substring(url.lastIndexOf(':') + 1);
   return { host, port: Number(port) };
@@ -69,7 +72,7 @@ describe('ImageService', () => {
     it('should return "id"', async () => {
       const { photos } = await pexelsService.searchImage(pexelsRequest);
       const photo = photos[0];
-      console.log('photo', photo);
+      //console.log('photo', photo);
       //console.log('response', response);
       // console.log('photos', response.photos);
       // console.log('next_page', response.next_page);

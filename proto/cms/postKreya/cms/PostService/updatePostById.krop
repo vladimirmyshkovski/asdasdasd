@@ -1,0 +1,13 @@
+{
+  "details": {
+    "methodFqn": "cms.PostService.updatePostById"
+  },
+  "requests": [
+    {
+      "location": "updatePostById-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "7f2e7e4a-5bd2-4e88-94d0-a764cb452214"
+}

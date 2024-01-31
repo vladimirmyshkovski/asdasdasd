@@ -3,6 +3,8 @@ import { edgedbClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
+  DeleteContentByIdArgs,
+  DeleteContentByIdReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
   UpdateContentByIdArgs,
@@ -10,6 +12,7 @@ import type {
 } from '../../../edgeql/queries';
 import {
   createContent,
+  deleteContentById,
   getContentById,
   updateContentById,
 } from '../../../edgeql/queries';
@@ -31,5 +34,16 @@ export class ContentDatabaseProvider implements ContentProvider {
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
     return await getContentById(edgedbClient, input);
+  }
+
+  async deleteContentById(
+    input: DeleteContentByIdArgs,
+  ): Promise<DeleteContentByIdReturns> {
+    return await deleteContentById(
+      edgedbClient.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 }

@@ -1,0 +1,13 @@
+{
+  "details": {
+    "methodFqn": "cms.ContentService.UpdateContentById"
+  },
+  "requests": [
+    {
+      "location": "UpdateContentById-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "21ae6799-06f2-4a12-9c39-f6f3968c03ea"
+}

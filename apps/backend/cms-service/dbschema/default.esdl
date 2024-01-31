@@ -22,17 +22,17 @@ module base {
         }
     }
 
-    global enableSofdDeliting: bool { default := true };
+    required global enableSoftDeliting: bool { default := true };
 
     abstract type SoftDeleteble{
       required isDeleted: bool { default := false };
       deletedAt: datetime;
 
-      access policy _start
+      access policy allow_all
        allow all;
       access policy hide_deleted
-       deny select
-       using (.isDeleted ?= global enableSofdDeliting);
+       deny all
+       using (.isDeleted AND global enableSoftDeliting);
     }
 
     abstract type Timestamp {
