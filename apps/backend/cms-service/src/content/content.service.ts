@@ -24,6 +24,7 @@ export class ContentService {
       if (success) {
         return { success };
       }
+      console.log(success);
       return {
         error: {
           code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
@@ -38,13 +39,15 @@ export class ContentService {
             message: 'invalid data',
           },
         };
-      else
+      else {
+        console.log(err);
         return {
           error: {
             code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
+      }
     }
   }
 

@@ -1,1 +1,1 @@
-export { TGStatModule, TGStatService } from './dist'
+export { TGStatModule, TGStatService } from './dist';

@@ -1,0 +1,13 @@
+{
+  "details": {
+    "methodFqn": "cms.PlanService.getPlanById"
+  },
+  "requests": [
+    {
+      "location": "getPlanById-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "b55218da-540e-4e2d-8f67-4c36820a3e40"
+}

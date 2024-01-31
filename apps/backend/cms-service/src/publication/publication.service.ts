@@ -1,19 +1,12 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import type {
-  GetPublicationByIdArgs,
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-  UpdatePublicationByIdArgs,
   UpdatePublicationByIdReturns,
 } from '../../edgeql/queries';
-import {
-  createPublication,
-  getPublicationById,
-  getPublicationsByPlanId,
-  updatePublicationById,
-} from '../../edgeql/queries';
+import { getPublicationsByPlanId } from '../../edgeql/queries';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import { CreatePublicationOutputDto, GetPublicationByIdInputDto } from './dto';
 import { logger } from './publication.logger';
