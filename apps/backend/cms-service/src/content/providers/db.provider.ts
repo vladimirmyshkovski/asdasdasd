@@ -7,6 +7,8 @@ import type {
   DeleteContentByIdReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
+  IsContentDeletedByIdArgs,
+  IsContentDeletedByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
 } from '../../../edgeql/queries';
@@ -15,6 +17,7 @@ import {
   deleteContentById,
   getContentById,
   updateContentById,
+  isContentDeletedById,
 } from '../../../edgeql/queries';
 import { ContentProvider } from '../types';
 
@@ -39,7 +42,21 @@ export class ContentDatabaseProvider implements ContentProvider {
   async deleteContentById(
     input: DeleteContentByIdArgs,
   ): Promise<DeleteContentByIdReturns> {
+    const result = await this.isContentDeletedById({ id: input.id });
+    if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
+
     return await deleteContentById(
+      edgedbClient.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isContentDeletedById(
+    input: IsContentDeletedByIdArgs,
+  ): Promise<IsContentDeletedByIdReturns> {
+    return await isContentDeletedById(
       edgedbClient.withGlobals({
         'base::enableSoftDeliting': false,
       }),
