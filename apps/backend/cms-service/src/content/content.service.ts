@@ -4,16 +4,19 @@ import {
   CreateContentRequest,
   CreateContentResponse,
   DeleteContentByIdErrorResponse_ErrorCode,
-  DeleteContentByIdRequest,
   DeleteContentByIdResponse,
   GetContentByIdErrorResponse_ErrorCode,
   GetContentByIdRequest,
   GetContentByIdResponse,
+  RestoreContentByIdErrorResponse_ErrorCode,
+  RestoreContentByIdResponse,
   UpdateContentByIdErrorResponse_ErrorCode,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
 } from './content.pb';
 import { ContentDatabaseProvider } from './providers/db.provider';
+import { DeleteContentByIdRequestDto } from './dto/deleteContentById.dto';
+import { RestoreContentByIdRequestDto } from './dto/restoreContentByIdRequest.dto';
 
 @Injectable()
 export class ContentService {
@@ -126,11 +129,15 @@ export class ContentService {
   }
 
   async deleteContentById(
-    request: DeleteContentByIdRequest,
+    request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponse> {
     try {
-      const success = await this.database.deleteContentById(request);
-      console.log(success);
+      const result = await this.database.isContentDeletedById({
+        id: request.id,
+      });
+      if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
+
+      const success = await this.database.switchIsDeletedContentById(request);
       if (success) return { success };
       return {
         error: {
@@ -158,6 +165,56 @@ export class ContentService {
         return {
           error: {
             code: DeleteContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'unknown error',
+          },
+        };
+    }
+  }
+
+  async restoreContentById(
+    request: RestoreContentByIdRequestDto,
+  ): Promise<RestoreContentByIdResponse> {
+    try {
+      const result = await this.database.isContentDeletedById({
+        id: request.id,
+      });
+      if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
+
+      const success = await this.database.switchIsDeletedContentById(request);
+      if (success) return { success };
+      return {
+        error: {
+          code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          message: 'content does not exist',
+        },
+      };
+    } catch (err) {
+      console.log(err);
+      if (err.message === 'DOES_NOT_EXIST')
+        return {
+          error: {
+            code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            message: 'content does not exist',
+          },
+        };
+      else if (err.message === 'INVALID_ID')
+        return {
+          error: {
+            code: RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID,
+            message: 'invalid id',
+          },
+        };
+      else if (err.message === 'IS_NOT_DELETED')
+        return {
+          error: {
+            code: RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
+            message: 'content is not deleted',
+          },
+        };
+      else
+        return {
+          error: {
+            code: RestoreContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };

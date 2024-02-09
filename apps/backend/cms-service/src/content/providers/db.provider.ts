@@ -3,21 +3,21 @@ import { edgedbClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
-  DeleteContentByIdArgs,
-  DeleteContentByIdReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
   IsContentDeletedByIdArgs,
   IsContentDeletedByIdReturns,
+  SwitchIsDeletedContentByIdArgs,
+  SwitchIsDeletedContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
 } from '../../../edgeql/queries';
 import {
   createContent,
-  deleteContentById,
   getContentById,
   updateContentById,
   isContentDeletedById,
+  switchIsDeletedContentById,
 } from '../../../edgeql/queries';
 import { ContentProvider } from '../types';
 
@@ -39,13 +39,13 @@ export class ContentDatabaseProvider implements ContentProvider {
     return await getContentById(edgedbClient, input);
   }
 
-  async deleteContentById(
-    input: DeleteContentByIdArgs,
-  ): Promise<DeleteContentByIdReturns> {
-    const result = await this.isContentDeletedById({ id: input.id });
-    if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
+  async switchIsDeletedContentById(
+    input: SwitchIsDeletedContentByIdArgs,
+  ): Promise<SwitchIsDeletedContentByIdReturns> {
+    // const result = await this.isContentDeletedById({ id: input.id });
+    // if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
-    return await deleteContentById(
+    return await switchIsDeletedContentById(
       edgedbClient.withGlobals({
         'base::enableSoftDeliting': false,
       }),

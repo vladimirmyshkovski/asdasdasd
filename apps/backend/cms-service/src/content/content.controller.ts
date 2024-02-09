@@ -8,6 +8,8 @@ import {
   DeleteContentByIdResponse,
   GetContentByIdRequest,
   GetContentByIdResponse,
+  RestoreContentByIdRequest,
+  RestoreContentByIdResponse,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
 } from './content.pb';
@@ -40,6 +42,17 @@ export class ContentController implements ContentServiceController {
   async deleteContentById(
     request: DeleteContentByIdRequest,
   ): Promise<DeleteContentByIdResponse> {
-    return await this.contentService.deleteContentById(request);
+    return await this.contentService.deleteContentById({
+      id: request.id,
+      isDeleted: true,
+    });
+  }
+  async restoreContentById(
+    request: RestoreContentByIdRequest,
+  ): Promise<RestoreContentByIdResponse> {
+    return await this.contentService.restoreContentById({
+      id: request.id,
+      isDeleted: false,
+    });
   }
 }
