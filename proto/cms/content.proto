@@ -6,6 +6,8 @@ service ContentService {
   rpc CreateContent(CreateContentRequest) returns (CreateContentResponse) {}
   rpc GetContentById(GetContentByIdRequest) returns (GetContentByIdResponse) {}
   rpc UpdateContentById(UpdateContentByIdRequest) returns (UpdateContentByIdResponse) {}
+  rpc DeleteContentById(DeleteContentByIdRequest) returns (DeleteContentByIdResponse) {}
+  rpc RestoreContentById(RestoreContentByIdRequest) returns (RestoreContentByIdResponse) {}
 }
 
 
@@ -81,5 +83,54 @@ message GetContentByIdResponse {
   oneof response {
     GetContentByIdSuccessResponse success = 1;
     GetContentByIdErrorResponse error = 2;
+  }
+}
+
+message DeleteContentByIdRequest {
+  string id = 1;
+}
+
+message DeleteContentByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteContentByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteContentByIdResponse {
+  oneof response {
+    DeleteContentByIdSuccessResponse success = 1;
+    DeleteContentByIdErrorResponse error = 2;
+  }
+}
+
+message RestoreContentByIdRequest {
+  string id = 1;
+}
+
+message RestoreContentByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestoreContentByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+    IS_NOT_DELETED = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestoreContentByIdResponse {
+  oneof response {
+    RestoreContentByIdSuccessResponse success = 1;
+    RestoreContentByIdErrorResponse error = 2;
   }
 }
