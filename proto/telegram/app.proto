@@ -7,19 +7,16 @@ service TelegramAppService {
   rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
   rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
   rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
-
-
-  rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
-  rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
-  rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-  rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
+  // rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
+  // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
+  // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
+  // rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
 }
 
 
 message CreateTelegramAppRequest {
   string account = 1;
   string phone = 2;
-  string name = 3;
   int64 apiId = 4;
   string apiHash = 5;
   string password = 6;
@@ -45,41 +42,6 @@ message CreateTelegramAppResponse {
 }
 
 
-message GetTelegramAppsByAccountRequest {
-  string account = 1;
-}
-
-message GetTelegramAppsByAccountApp {
-  string id = 1;
-  string account = 2;
-  string phone = 3;
-  string name = 4;
-  int64 apiId = 5;
-  string apiHash = 6;
-  bool active = 7;
-  string password = 8;
-}
-
-message GetTelegramAppsByAccountSuccessResponse {
-  repeated GetTelegramAppsByAccountApp apps = 1;
-}
-
-message GetTelegramAppsByAccountErrorResponse {
-  enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
-  string message = 2;
-}
-
-message GetTelegramAppsByAccountResponse {
-  oneof response {
-    GetTelegramAppsByAccountSuccessResponse success = 1;
-    GetTelegramAppsByAccountErrorResponse error  = 2;
-  }
-}
-
-
 message GetTelegramAppByIdRequest {
   string id = 1;
 }
@@ -88,7 +50,6 @@ message GetTelegramAppByIdSuccessResponse {
   string id = 1;
   string account = 2;
   string phone = 3;
-  string name = 4;
   int64 apiId = 5;
   string apiHash = 6;
   bool active = 7;
@@ -139,8 +100,41 @@ message UpdateTelegramAppByIdResponse {
 }
 
 
+message GetTelegramAppsByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramAppsByAccountApp {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  int64 apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  string password = 8;
+}
+
+message GetTelegramAppsByAccountSuccessResponse {
+  repeated GetTelegramAppsByAccountApp apps = 1;
+}
+
+message GetTelegramAppsByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsByAccountResponse {
+  oneof response {
+    GetTelegramAppsByAccountSuccessResponse success = 1;
+    GetTelegramAppsByAccountErrorResponse error  = 2;
+  }
+}
 
 
+/*
 message SendCodeByAppIdRequest {
   string id = 1;
 }
@@ -255,3 +249,4 @@ message GetAdminedPublicChannelsByAppIdResponse {
     GetAdminedPublicChannelsByAppIdErrorResponse error = 2;
   }
 }
+*/

@@ -10,7 +10,7 @@ service TelegramChannelService {
 
 message CreateTelegramChannelRequest {
   string account = 1;
-  string name = 2;
+  string username = 2;
   string raw = 3;
   bool selected = 4;
 }
@@ -42,13 +42,12 @@ message GetTelegramChannelsByAccountRequest {
 message GetTelegramChannelsByAccountChannel {
   string id = 1;
   string account = 2;
-  string name = 3;
-  string raw = 4;
-  bool selected = 5;
+  string username = 3;
+  bool selected = 4;
 }
 
 message GetTelegramChannelsByAccountSuccessResponse {
-  repeated GetTelegramChannelsByAccountChannel bots = 1;
+  repeated GetTelegramChannelsByAccountChannel channels = 1;
 }
 
 message GetTelegramChannelsByAccountErrorResponse {
@@ -73,9 +72,9 @@ message GetTelegramChannelByIdRequest {
 
 message GetTelegramChannelByIdSuccessResponse {
   string id = 1;
-  string name = 2;
+  string username = 2;
   string account = 3;
-  string token = 4;
+  bool selected = 4;
 }
 
 message GetTelegramChannelByIdErrorResponse {
