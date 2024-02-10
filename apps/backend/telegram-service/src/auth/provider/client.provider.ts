@@ -180,13 +180,15 @@ export class TelegramAuthenticationClientProvider {
   async verify(params: {
     id: string;
     code: string;
-  }): Promise<{ sent: boolean }> {
+  }): Promise<{ verified: boolean }> {
     const { id, code } = params;
+    console.log('id', id);
+    console.log('code', code);
     if (id in this.globalPhoneCodePromises) {
       this.globalPhoneCodePromises[id].resolve(code);
-      return { sent: true };
+      return { verified: true };
     }
-    return { sent: false };
+    return { verified: false };
   }
   /*
   async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {
