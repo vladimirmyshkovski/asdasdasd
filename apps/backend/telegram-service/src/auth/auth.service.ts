@@ -1,3 +1,4 @@
+import { Queue } from 'bull';
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './auth.logger';
@@ -6,11 +7,8 @@ import {
   SendCodeByAppIdOutputDto,
   VerifyCodeByAppIdInputDto,
   VerifyCodeByAppIdOutputDto,
-} from './dtos';
-import { TelegramAuthenticationConsumer } from './processors';
-import { TelegramAuthenticationProvider } from './providers';
+} from './dto';
 import { TelegramAppDatabaseProvider } from '../app';
-import { Queue } from 'bull';
 import { InjectQueue } from '@nestjs/bull';
 
 @Injectable()
@@ -59,14 +57,14 @@ export class TelegramAuthService {
     input: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
     try {
-      const { id } = input;
+      const { id, code } = input;
       const app = await this.appDatabase.getTelegramAppById({ id });
       if (!app) {
         return { verified: false };
       }
       const job = await this.authQueue.add('verifyCode', {
-        ...app,
-        id: input.id,
+        id,
+        code,
       });
       console.log('verify job', job);
       return { verified: true };

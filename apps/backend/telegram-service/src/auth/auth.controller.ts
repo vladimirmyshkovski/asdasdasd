@@ -11,7 +11,7 @@ import {
   SendCodeByAppIdResponseDto,
   VerifyCodeByAppIdRequestDto,
   VerifyCodeByAppIdResponseDto,
-} from './dtos';
+} from './dto';
 
 @Controller()
 @TelegramAuthServiceControllerMethods()
