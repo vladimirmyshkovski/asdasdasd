@@ -26,10 +26,11 @@
     "generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:queries",
     "generate:edgeql:client": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
     "generate:edgeql:queries": "npx @edgedb/generate queries --file ./edgeql/queries --target cjs --force-overwrite",
+    "generate:proto:auth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
     "generate:proto:app": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/app --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
     "generate:proto:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/bot --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
-    "generate:proto:telegram": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb telegram.proto",
-    "generate:proto": "pnpm generate:proto:app && pnpm generate:proto:bot && pnpm generate:proto:telegram",
+    "generate:proto:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
+    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:app && pnpm generate:proto:bot && pnpm generate:proto:channel",
     "generate": "pnpm generate:proto && pnpm generate:edgeql"
   },
   "husky": {
