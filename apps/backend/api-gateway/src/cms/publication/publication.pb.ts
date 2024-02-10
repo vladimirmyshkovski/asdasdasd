@@ -12,9 +12,59 @@ export interface Post {
   id: string;
 }
 
+export interface Content {
+  id: string;
+}
+
+export interface UpdatePublicationByIdRequest {
+  id: string;
+  planId: string;
+  channelId?: string | undefined;
+  postId: string;
+  contentId: string;
+  startAt: string;
+  /**
+   * string content = 1;
+   * string text = 2;
+   * repeated string tags = 3;
+   * optional string publicationDate = 4;
+   * optional string deletionDate = 5;
+   * optional string channel = 6;
+   */
+  endAt: string;
+}
+
+export interface UpdatePublicationByIdErrorResponse {
+  code: UpdatePublicationByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum UpdatePublicationByIdErrorResponse_ErrorCode {
+  POST_DOES_NOT_EXIST = 0,
+  PLAN_DOES_NOT_EXIST = 1,
+  CONTENT_DOES_NOT_EXIST = 2,
+  /**
+   * INVALID_DATE - INVALID_CONTENT = 0;
+   * INVALID_TEXT = 1;
+   * TO_MANY_TAGS = 2;
+   */
+  INVALID_DATE = 3,
+  UNRECOGNIZED = -1,
+}
+
+export interface UpdatePublicationByIdSuccessResponse {
+  id: string;
+}
+
+export interface UpdatePublicationByIdResponse {
+  success?: UpdatePublicationByIdSuccessResponse | undefined;
+  error?: UpdatePublicationByIdErrorResponse | undefined;
+}
+
 export interface CreatePublicationRequest {
   planId: string;
   channelId?: string | undefined;
+  postId: string;
   contentId: string;
   startDate: string;
   /**
@@ -59,6 +109,7 @@ export interface GetPublicationByIdRequest {
 }
 
 export interface GetPublicationByIdSuccessResponse {
+  content: Content | undefined;
   post: Post | undefined;
   plan: Plan | undefined;
   startDate: string;
@@ -121,6 +172,8 @@ export interface PublicationServiceClient {
   getPublicationById(request: GetPublicationByIdRequest): Observable<GetPublicationByIdResponse>;
 
   getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
+
+  updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
 }
 
 export interface PublicationServiceController {
@@ -138,11 +191,20 @@ export interface PublicationServiceController {
     | Promise<GetPublicationsByPlanIdResponse>
     | Observable<GetPublicationsByPlanIdResponse>
     | GetPublicationsByPlanIdResponse;
+
+  updatePublicationById(
+    request: UpdatePublicationByIdRequest,
+  ): Promise<UpdatePublicationByIdResponse> | Observable<UpdatePublicationByIdResponse> | UpdatePublicationByIdResponse;
 }
 
 export function PublicationServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPublication", "getPublicationById", "getPublicationsByPlanId"];
+    const grpcMethods: string[] = [
+      "createPublication",
+      "getPublicationById",
+      "getPublicationsByPlanId",
+      "updatePublicationById",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
