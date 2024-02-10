@@ -14,6 +14,7 @@ async function bootstrap() {
         join(__dirname, '../../../../proto/telegram/auth.proto'),
         join(__dirname, '../../../../proto/telegram/bot.proto'),
         join(__dirname, '../../../../proto/telegram/channel.proto'),
+        join(__dirname, '../../../../proto/telegram/post.proto'),
       ],
     },
   });

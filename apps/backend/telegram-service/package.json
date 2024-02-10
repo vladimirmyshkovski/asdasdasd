@@ -30,7 +30,8 @@
     "generate:proto:app": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/app --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
     "generate:proto:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/bot --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
     "generate:proto:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
-    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:app && pnpm generate:proto:bot && pnpm generate:proto:channel",
+    "generate:proto:post": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/post --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb post.proto",
+    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:app && pnpm generate:proto:bot && pnpm generate:proto:channel && pnpm generate:proto:post",
     "generate": "pnpm generate:proto && pnpm generate:edgeql"
   },
   "husky": {

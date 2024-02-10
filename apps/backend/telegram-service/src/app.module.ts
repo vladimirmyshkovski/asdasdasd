@@ -2,9 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { config } from './common';
 import { TelegramAppModule } from './app';
+import { TelegramAuthModule } from './auth';
 import { TelegramBotModule } from './bot';
 import { TelegramChannelModule } from './channel';
-import { TelegramAuthModule } from './auth';
+import { TelegramPostModule } from './post';
 import { BullModule } from '@nestjs/bull';
 
 @Module({
@@ -21,6 +22,7 @@ import { BullModule } from '@nestjs/bull';
     TelegramAuthModule,
     TelegramBotModule,
     TelegramChannelModule,
+    TelegramPostModule,
   ],
   exports: [],
 })
