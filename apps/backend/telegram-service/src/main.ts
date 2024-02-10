@@ -11,7 +11,9 @@ async function bootstrap() {
       package: 'telegram',
       protoPath: [
         join(__dirname, '../../../../proto/telegram/app.proto'),
+        join(__dirname, '../../../../proto/telegram/auth.proto'),
         join(__dirname, '../../../../proto/telegram/bot.proto'),
+        join(__dirname, '../../../../proto/telegram/channel.proto'),
       ],
     },
   });
