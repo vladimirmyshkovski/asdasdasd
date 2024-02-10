@@ -1,3 +1,4 @@
+/*
 import {
   SendCodeByAppIdRequest,
   SendCodeByAppIdResponse,
@@ -36,3 +37,4 @@ export class SendCodeByAppIdResponseDto implements SendCodeByAppIdResponse {
   error?: SendCodeByAppIdErrorResponseDto;
   success?: SendCodeByAppIdSuccessResponseDto;
 }
+*/

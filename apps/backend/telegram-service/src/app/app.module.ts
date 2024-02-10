@@ -3,11 +3,9 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
-import { TelegramAppAuthenticationProcessor } from './processors';
 import {
   TelegramAppDatabaseProvider,
   TelegramAppClientProvider,
-  TelegramAppClientAuthProvider,
 } from './providers';
 import { TelegramAppClientParser } from './parsers';
 import { TelegramAppService } from './app.service';
@@ -43,16 +41,12 @@ import { edgedbClient } from './clients';
   providers: [
     ConfigService,
     TelegramAppService,
-    TelegramAppClientAuthProvider,
-    TelegramAppAuthenticationProcessor,
     TelegramAppDatabaseProvider,
     TelegramAppClientProvider,
     TelegramAppClientParser,
   ],
   exports: [
     TelegramAppService,
-    TelegramAppClientAuthProvider,
-    TelegramAppAuthenticationProcessor,
     TelegramAppDatabaseProvider,
     TelegramAppClientProvider,
     TelegramAppClientParser,

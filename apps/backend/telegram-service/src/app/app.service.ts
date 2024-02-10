@@ -1,52 +1,55 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import {
-  SignInByAppIdRequest,
-  SignInByAppIdResponse,
-  SignInWithPasswordByAppIdRequest,
-  SignInWithPasswordByAppIdResponse,
-} from './app.pb';
-import {
+  CreateTelegramAppInputDto,
+  CreateTelegramAppOutputDto,
+  GetTelegramAppByIdInputDto,
+  GetTelegramAppByIdOutputDto,
+  GetTelegramAppsByAccountIntputDto,
+  GetTelegramAppsByAccountOutputDto,
   UpdateTelegramAppByIdInputDto,
   UpdateTelegramAppByIdOutputDto,
 } from './dtos';
-import { logger } from './app.logger';
 import {
   TelegramAppDatabaseProvider,
   TelegramAppClientProvider,
-  TelegramAppClientAuthProvider,
 } from './providers';
-import {} from './providers/auth.provider';
+import { logger } from './app.logger';
 
 @Injectable()
 export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
-    public readonly auth: TelegramAppClientAuthProvider,
     public readonly client: TelegramAppClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
   ) {}
 
-  async signInByAppId(
-    request: SignInByAppIdRequest,
-  ): Promise<SignInByAppIdResponse> {
-    return {};
+  async createTelegramApp(
+    input: CreateTelegramAppInputDto,
+  ): Promise<CreateTelegramAppOutputDto> {
+    return await this.database.createTelegramApp(input);
   }
 
-  async signInWithPasswordByAppId(
-    request: SignInWithPasswordByAppIdRequest,
-  ): Promise<SignInWithPasswordByAppIdResponse> {
-    return {};
+  async getTelegramAppById(
+    input: GetTelegramAppByIdInputDto,
+  ): Promise<GetTelegramAppByIdOutputDto | null> {
+    return await this.database.getTelegramAppById(input);
   }
 
   async updateTelegramAppById(
     input: UpdateTelegramAppByIdInputDto,
   ): Promise<UpdateTelegramAppByIdOutputDto> {
-    const { id, sessionString, password } = input;
+    const { id } = input;
     const output = await this.database.updateTelegramAppById(input);
     if (output) {
       return { ...output };
     }
     return { id };
+  }
+
+  async getTelegramAppsByAccount(
+    input: GetTelegramAppsByAccountIntputDto,
+  ): Promise<GetTelegramAppsByAccountOutputDto[]> {
+    return await this.database.getTelegramAppsByAccount(input);
   }
 }

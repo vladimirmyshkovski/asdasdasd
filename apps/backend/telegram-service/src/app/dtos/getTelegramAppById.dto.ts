@@ -17,7 +17,6 @@ export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
 export class GetTelegramAppByIdOutputDto
   implements NonNullable<GetTelegramAppByIdReturns>
 {
-  name: string;
   account: string;
   apiHash: string;
   apiId: number;
@@ -35,7 +34,6 @@ export class GetTelegramAppByIdSuccessResponseDto
   implements GetTelegramAppByIdSuccessResponse
 {
   id: string;
-  name: string;
   account: string;
   apiHash: string;
   apiId: number;
