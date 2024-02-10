@@ -10,7 +10,7 @@ module default {
       # # annotation  title := "Account field"
       # # annotation  description := "Field indicating the owner (AuthService / Account)"
     }
-		required name: str;
+		# required name: str;
 		required phone: str;
     required phoneCodeHash: str;
 		required apiId: int64 {
