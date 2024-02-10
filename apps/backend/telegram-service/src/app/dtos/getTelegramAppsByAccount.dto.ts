@@ -23,7 +23,6 @@ export class GetTelegramAppsByAccountOutputDto
   implements GetTelegramAppsByAccountReturnsApp
 {
   id: string;
-  name: string;
   account: string;
   apiHash: string;
   apiId: number;
@@ -36,7 +35,6 @@ export class GetTelegramAppsByAccountAppDto
   implements GetTelegramAppsByAccountApp
 {
   id: string;
-  name: string;
   account: string;
   apiHash: string;
   apiId: number;

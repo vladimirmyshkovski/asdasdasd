@@ -12,7 +12,7 @@ export class UpdateTelegramAppByIdRequestDto
   id: string;
   password: string;
   sessionString: string;
-  phoneCodeHash: string;
+  phoneCodeHash?: string;
 }
 
 export class UpdateTelegramAppByIdInputDto extends UpdateTelegramAppByIdRequestDto {}

@@ -1,7 +1,6 @@
 import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import {
-  GetAdminedPublicChannelsByAppIdInputDto,
   GetClientInputDto,
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
@@ -195,7 +194,7 @@ export class TelegramAppClientProvider {
       new Api.messages.GetMessagesViews({ peer, id, increment }),
     );
   }
-
+  /*
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByAppIdInputDto & {
       client: TelegramClient;
@@ -226,4 +225,5 @@ export class TelegramAppClientProvider {
       return { channels: [] };
     }
   }
+  */
 }

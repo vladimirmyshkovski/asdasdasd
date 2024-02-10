@@ -1,3 +1,4 @@
+/*
 import {
   SignInByAppIdErrorResponse,
   SignInByAppIdErrorResponse_SignInByAppIdErrorCode,
@@ -24,3 +25,4 @@ export class SignInByAppIdResponseDto implements SignInByAppIdResponse {
   success?: SignInByAppIdSuccessResponseDto;
   error?: SignInByAppIdErrorResponseDto;
 }
+*/

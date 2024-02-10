@@ -1,23 +1,61 @@
 import { Controller } from '@nestjs/common';
 import {
+  CreateTelegramAppRequestDto,
+  CreateTelegramAppResponseDto,
+  GetTelegramAppByIdRequestDto,
+  GetTelegramAppByIdResponseDto,
+  GetTelegramAppsByAccountRequestDto,
+  GetTelegramAppsByAccountResponseDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
 } from './dtos';
 import {
-  SendCodeByAppIdRequest,
-  SendCodeByAppIdResponse,
-  SignInByAppIdRequest,
-  SignInByAppIdResponse,
-  SignInWithPasswordByAppIdRequest,
-  SignInWithPasswordByAppIdResponse,
+  CreateTelegramAppErrorResponse_ErrorCode,
+  GetTelegramAppByIdErrorResponse_ErrorCode,
+  GetTelegramAppsByAccountErrorResponse_ErrorCode,
+  TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
 } from './app.pb';
 import { TelegramAppService } from './app.service';
 
 @Controller()
-export class TelegramAppController {
+@TelegramAppServiceControllerMethods()
+export class TelegramAppController implements TelegramAppServiceController {
   constructor(private readonly telegramAppService: TelegramAppService) {}
+
+  async createTelegramApp(
+    request: CreateTelegramAppRequestDto,
+  ): Promise<CreateTelegramAppResponseDto> {
+    try {
+      console.log('request', request);
+      const success = await this.telegramAppService.createTelegramApp({
+        ...request,
+        apiId: Number(request.apiId),
+        sessionString: '',
+        phoneCodeHash: '',
+      });
+      console.log('success', success);
+      if (success) {
+        return { success };
+      }
+
+      return {
+        error: {
+          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch (error) {
+      console.error('error', error);
+      return {
+        error: {
+          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
+  }
 
   async updateTelegramAppById(
     request: UpdateTelegramAppByIdRequestDto,
@@ -46,41 +84,56 @@ export class TelegramAppController {
     }
   }
 
-  async sendCodeByAppId(
-    request: SendCodeByAppIdRequest,
-  ): Promise<SendCodeByAppIdResponse> {
-    return {};
+  async getTelegramAppById(
+    request: GetTelegramAppByIdRequestDto,
+  ): Promise<GetTelegramAppByIdResponseDto> {
+    const { id } = request;
+    try {
+      const success = await this.telegramAppService.getTelegramAppById(request);
+      if (success) {
+        return { success: { id, ...success } };
+      }
+
+      return {
+        error: {
+          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
   }
 
-  async signInByAppId(
-    request: SignInByAppIdRequest,
-  ): Promise<SignInByAppIdResponse> {
-    return {};
-  }
+  async getTelegramAppsByAccount(
+    request: GetTelegramAppsByAccountRequestDto,
+  ): Promise<GetTelegramAppsByAccountResponseDto> {
+    try {
+      const apps = await this.telegramAppService.getTelegramAppsByAccount(
+        request,
+      );
+      if (apps) {
+        return { success: { apps } };
+      }
 
-  async signInWithPasswordByAppId(
-    request: SignInWithPasswordByAppIdRequest,
-  ): Promise<SignInWithPasswordByAppIdResponse> {
-    return {};
+      return {
+        error: {
+          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
   }
-
-  /*
-  async sendMessage(
-    request: SendMessageByChannelIdRequest,
-  ): Promise<SendMessageByChannelIdResponse> {
-    return { success: { id: '' }, error: { code: 0, message: '' } };
-  }
-
-  async deleteMessage(
-    request: DeleteMessageByChannelIdRequest,
-  ): Promise<DeleteMessageByChannelIdResponse> {
-    return { success: { id: '' }, error: { code: 0, message: '' } };
-  }
-
-  async updateMessageByChannelId(
-    request: UpdateMessageByChannelIdRequest,
-  ): Promise<UpdateMessageByChannelIdResponse> {
-    return { success: { id: '' }, error: { code: 0, message: '' } };
-  }
-  */
 }
