@@ -8,8 +8,14 @@ import {
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
   UpdatePlanByIdErrorResponse_ErrorCode,
+  DeletePlanByIdResponse,
+  RestorePlanByIdResponse,
+  DeletePlanByIdErrorResponse_ErrorCode,
+  RestorePlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
 import { PlanDatabaseProvider } from './providers/db.provider';
+import { DeletePlanByIdRequestDto } from './dto/deleteContentById.dto';
+import { RestorePlanByIdRequestDto } from './dto/restoreContentByIdRequest.dto';
 
 @Injectable()
 export class PlanService {
@@ -58,6 +64,104 @@ export class PlanService {
           message: 'unknown error',
         },
       };
+    }
+  }
+
+  async deletePlanById(
+    request: DeletePlanByIdRequestDto,
+  ): Promise<DeletePlanByIdResponse> {
+    try {
+      const result = await this.planDatabaseProvider.isPlanDeletedById({
+        id: request.id,
+      });
+      console.log(result);
+      if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
+
+      const success = await this.planDatabaseProvider.switchIsDeletedPlanById(
+        request,
+      );
+      if (success) return { success };
+      return {
+        error: {
+          code: DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          message: 'content does not exist',
+        },
+      };
+    } catch (err) {
+      console.log(err);
+      if (err.message === 'DOES_NOT_EXIST')
+        return {
+          error: {
+            code: DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            message: 'content does not exist',
+          },
+        };
+      else if (err.message === 'INVALID_ID')
+        return {
+          error: {
+            code: DeletePlanByIdErrorResponse_ErrorCode.INVALID_ID,
+            message: 'invalid id',
+          },
+        };
+      else
+        return {
+          error: {
+            code: DeletePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'unknown error',
+          },
+        };
+    }
+  }
+
+  async restorePlanById(
+    request: RestorePlanByIdRequestDto,
+  ): Promise<RestorePlanByIdResponse> {
+    try {
+      const result = await this.planDatabaseProvider.isPlanDeletedById({
+        id: request.id,
+      });
+      if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
+
+      const success = await this.planDatabaseProvider.switchIsDeletedPlanById(
+        request,
+      );
+      if (success) return { success };
+      return {
+        error: {
+          code: RestorePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          message: 'content does not exist',
+        },
+      };
+    } catch (err) {
+      console.log(err);
+      if (err.message === 'DOES_NOT_EXIST')
+        return {
+          error: {
+            code: RestorePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            message: 'content does not exist',
+          },
+        };
+      else if (err.message === 'INVALID_ID')
+        return {
+          error: {
+            code: RestorePlanByIdErrorResponse_ErrorCode.INVALID_ID,
+            message: 'invalid id',
+          },
+        };
+      else if (err.message === 'IS_NOT_DELETED')
+        return {
+          error: {
+            code: RestorePlanByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
+            message: 'content is not deleted',
+          },
+        };
+      else
+        return {
+          error: {
+            code: RestorePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'unknown error',
+          },
+        };
     }
   }
 }
