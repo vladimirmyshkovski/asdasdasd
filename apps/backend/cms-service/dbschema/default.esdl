@@ -120,7 +120,7 @@ module default {
       }
     }
 
-    type Publication extending base::Timestamp, base::Event {
+    type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
       link post: Post;
       link content: Content;
       required link plan: Plan;
