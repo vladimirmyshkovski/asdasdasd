@@ -15,9 +15,12 @@ import {
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
   UpdatePublicationByIdErrorResponse_ErrorCode,
+  DeletePublicationByIdRequest,
+  DeletePublicationByIdResponse,
+  RestorePublicationByIdRequest,
+  RestorePublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
-import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -107,6 +110,23 @@ export class PublicationController implements PublicationServiceController {
         },
       };
     }
+  }
+
+  async deletePublicationById(
+    request: DeletePublicationByIdRequest,
+  ): Promise<DeletePublicationByIdResponse> {
+    return await this.publicationService.deletePublicationById({
+      id: request.id,
+      isDeleted: true,
+    });
+  }
+  async restorePublicationById(
+    request: RestorePublicationByIdRequest,
+  ): Promise<RestorePublicationByIdResponse> {
+    return await this.publicationService.restorePublicationById({
+      id: request.id,
+      isDeleted: false,
+    });
   }
 
   /*

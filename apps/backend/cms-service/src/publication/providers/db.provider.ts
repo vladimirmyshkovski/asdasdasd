@@ -3,9 +3,15 @@ import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   GetPublicationByIdArgs,
   GetPublicationByIdReturns,
+  IsPublicationDeletedByIdArgs,
+  IsPublicationDeletedByIdReturns,
+  SwitchIsDeletedPublicationByIdArgs,
+  SwitchIsDeletedPublicationByIdReturns,
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
+  isPublicationDeletedById,
+  switchIsDeletedPublicationById,
   updatePublicationById,
 } from '@apps/backend/cms-service/edgeql/queries';
 import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
@@ -40,5 +46,27 @@ export class ProviderDatabaseProvider {
     request: UpdatePublicationByIdInputDto,
   ): Promise<UpdatePublicationByIdReturns> {
     return await updatePublicationById(this.$edgedb.client, request);
+  }
+
+  async switchIsDeletedPublicationById(
+    input: SwitchIsDeletedPublicationByIdArgs,
+  ): Promise<SwitchIsDeletedPublicationByIdReturns> {
+    return await switchIsDeletedPublicationById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isPublicationDeletedById(
+    input: IsPublicationDeletedByIdArgs,
+  ): Promise<IsPublicationDeletedByIdReturns> {
+    return await isPublicationDeletedById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 }

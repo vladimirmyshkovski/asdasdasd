@@ -10,9 +10,17 @@ import { getPublicationsByPlanId } from '../../edgeql/queries';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import { CreatePublicationOutputDto, GetPublicationByIdInputDto } from './dto';
 import { logger } from './publication.logger';
-import { CreatePublicationRequest } from './publication.pb';
+import {
+  CreatePublicationRequest,
+  DeletePublicationByIdErrorResponse_ErrorCode,
+  DeletePublicationByIdResponse,
+  RestorePublicationByIdErrorResponse_ErrorCode,
+  RestorePublicationByIdResponse,
+} from './publication.pb';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { ProviderDatabaseProvider } from './providers/db.provider';
+import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
+import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
@@ -190,7 +198,110 @@ export class PublicationService implements OnModuleInit {
       endAt,
     });
   }
-  /*
+
+  async deletePublicationById(
+    request: DeletePublicationByIdRequestDto,
+  ): Promise<DeletePublicationByIdResponse> {
+    try {
+      const result =
+        await this.providerDatabaseProvider.isPublicationDeletedById({
+          id: request.id,
+        });
+      if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
+
+      const success =
+        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+          request,
+        );
+      if (success) return { success };
+      return {
+        error: {
+          code: DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          message: 'content does not exist',
+        },
+      };
+    } catch (err) {
+      console.log(err);
+      if (err.message === 'DOES_NOT_EXIST')
+        return {
+          error: {
+            code: DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            message: 'content does not exist',
+          },
+        };
+      else if (err.message === 'INVALID_ID')
+        return {
+          error: {
+            code: DeletePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
+            message: 'invalid id',
+          },
+        };
+      else
+        return {
+          error: {
+            code: DeletePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'unknown error',
+          },
+        };
+    }
+  }
+
+  async restorePublicationById(
+    request: RestorePublicationByIdRequestDto,
+  ): Promise<RestorePublicationByIdResponse> {
+    try {
+      const result =
+        await this.providerDatabaseProvider.isPublicationDeletedById({
+          id: request.id,
+        });
+      if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
+
+      const success =
+        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+          request,
+        );
+      if (success) return { success };
+      return {
+        error: {
+          code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          message: 'content does not exist',
+        },
+      };
+    } catch (err) {
+      console.log(err);
+      if (err.message === 'DOES_NOT_EXIST')
+        return {
+          error: {
+            code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            message: 'content does not exist',
+          },
+        };
+      else if (err.message === 'INVALID_ID')
+        return {
+          error: {
+            code: RestorePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
+            message: 'invalid id',
+          },
+        };
+      else if (err.message === 'IS_NOT_DELETED')
+        return {
+          error: {
+            code: RestorePublicationByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
+            message: 'content is not deleted',
+          },
+        };
+      else
+        return {
+          error: {
+            code: RestorePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'unknown error',
+          },
+        };
+    }
+  }
+}
+
+/*
   async getPublicationsByContent(
     request: GetPublicationsByContentInputDto,
   ): Promise<GetPublicationsByContentOutputDto[]> {
@@ -207,4 +318,3 @@ export class PublicationService implements OnModuleInit {
     return;
   }
   */
-}
