@@ -8,6 +8,10 @@ import {
   GetPlanByIdResponse,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
+  DeletePlanByIdRequest,
+  DeletePlanByIdResponse,
+  RestorePlanByIdRequest,
+  RestorePlanByIdResponse,
 } from './plan.pb';
 import { PlanService } from './plan.service';
 
@@ -28,5 +32,22 @@ export class PlanController implements PlanServiceController {
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
     return this.planService.updatePlanById(request);
+  }
+
+  async deletePlanById(
+    request: DeletePlanByIdRequest,
+  ): Promise<DeletePlanByIdResponse> {
+    return await this.planService.deletePlanById({
+      id: request.id,
+      isDeleted: true,
+    });
+  }
+  async restorePlanById(
+    request: RestorePlanByIdRequest,
+  ): Promise<RestorePlanByIdResponse> {
+    return await this.planService.restorePlanById({
+      id: request.id,
+      isDeleted: false,
+    });
   }
 }

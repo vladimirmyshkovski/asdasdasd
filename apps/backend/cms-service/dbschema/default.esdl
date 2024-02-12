@@ -129,7 +129,7 @@ module default {
       }
     }
 
-    type Plan extending base::Timestamp, base::Event {
+    type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
       required channel: uuid;
       required name: str;
       # required startDate: datetime;

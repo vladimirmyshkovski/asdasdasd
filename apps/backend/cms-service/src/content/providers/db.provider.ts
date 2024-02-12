@@ -42,9 +42,6 @@ export class ContentDatabaseProvider implements ContentProvider {
   async switchIsDeletedContentById(
     input: SwitchIsDeletedContentByIdArgs,
   ): Promise<SwitchIsDeletedContentByIdReturns> {
-    // const result = await this.isContentDeletedById({ id: input.id });
-    // if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
-
     return await switchIsDeletedContentById(
       edgedbClient.withGlobals({
         'base::enableSoftDeliting': false,
