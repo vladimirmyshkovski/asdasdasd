@@ -26,7 +26,13 @@ module base {
 
     abstract type SoftDeleteble{
       required isDeleted: bool { default := false };
-      deletedAt: datetime;
+      deletedAt: datetime{
+        rewrite update using (
+          datetime_of_statement()
+          if __subject__.isDeleted = true
+          else <std::datetime>{}
+        )
+      }
 
       access policy allow_all
        allow all;
