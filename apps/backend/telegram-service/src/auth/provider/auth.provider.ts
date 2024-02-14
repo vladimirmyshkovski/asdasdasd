@@ -1,6 +1,6 @@
 import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
-import { TelegramAppClientParser } from '../../app/parsers';
+import { TelegramAppClientParser } from '../../app/parser';
 
 /**
  *

@@ -24,7 +24,7 @@ import {
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountIntputDto,
   GetTelegramAppsByAccountOutputDto,
-} from '../dtos';
+} from '../dto';
 import { logger } from '../app.logger';
 import { EdgeDBService } from '@kvads/edgedb-module';
 

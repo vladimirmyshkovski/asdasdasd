@@ -5,31 +5,12 @@ import {
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
   InviteToChannelInputDto,
-} from '../dtos';
-import { TelegramAppClientParser } from '../parsers/client.parser';
-
-function generatePromise() {
-  let resolve: (value: unknown) => void;
-  let reject: (reason?: any) => void;
-  resolve = () => {};
-  reject = () => {};
-  const promise = new Promise((_resolve, _reject) => {
-    resolve = _resolve;
-    reject = _reject;
-  });
-
-  return { resolve, reject, promise };
-}
-
-type GlobalPromisesMap = {
-  [id: string]: ReturnType<typeof generatePromise>;
-};
+} from '../dto';
+import { TelegramAppClientParser } from '../parser/';
 
 @Injectable()
-export class TelegramAppClientProvider {
+export class TelegramClientProvider {
   constructor(private readonly parser: TelegramAppClientParser) {}
-
-  private globalPhoneCodePromises: GlobalPromisesMap = {};
 
   getClient({
     stringSession,
@@ -103,75 +84,6 @@ export class TelegramAppClientProvider {
         phoneCode,
       }),
     );
-  }
-
-  private async startClient({
-    client,
-    id,
-    phone,
-    password,
-  }: {
-    client: TelegramClient;
-    id: string;
-    phone: string;
-    password: string;
-  }) {
-    this.globalPhoneCodePromises[id] = generatePromise();
-    await client.start({
-      phoneNumber: async () => await Promise.resolve(phone),
-      password: async () => await Promise.resolve(password),
-      phoneCode: async () => {
-        if (id in this.globalPhoneCodePromises) {
-          const code = (await this.globalPhoneCodePromises[id]
-            .promise) as string;
-          return code;
-        }
-        throw new Error('key does not exist in this.globalPhoneCodePromises');
-      },
-      onError: (err: any) => {
-        console.error('error', err);
-      },
-    });
-  }
-
-  async create(params: {
-    id: string;
-    apiId: number | string;
-    apiHash: string;
-    phone: string;
-    password: string;
-  }): Promise<{ session: string }> {
-    const { id, apiHash, phone, password } = params;
-    const apiId = Number(params.apiId);
-    const client = this.getClient({
-      apiId: apiId,
-      apiHash,
-      stringSession: '',
-      options: { connectionRetries: 5 },
-    });
-
-    await this.startClient({ client, id, phone, password });
-
-    const credentials = {
-      apiId,
-      apiHash,
-      password,
-      sessionString: client.session.save(),
-    };
-    const session = `${credentials.sessionString}`;
-    return { session };
-  }
-
-  async verify(params: {
-    id: string;
-    code: string;
-  }): Promise<{ sent: boolean }> {
-    const { id, code } = params;
-    if (id in this.globalPhoneCodePromises) {
-      this.globalPhoneCodePromises[id].resolve(code);
-      return { sent: true };
-    }
-    return { sent: false };
   }
 
   async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {

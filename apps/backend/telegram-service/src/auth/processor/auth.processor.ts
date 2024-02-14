@@ -1,7 +1,7 @@
 import { Processor, Process } from '@nestjs/bull';
 import { Job } from 'bull';
 import { TelegramAuthenticationClientProvider } from '../provider/client.provider';
-import { TelegramAppDatabaseProvider } from '../../app/providers/db.provider';
+import { TelegramAppDatabaseProvider } from '../../app/provider';
 
 @Processor('telegram:auth')
 export class TelegramAuthenticationConsumer {

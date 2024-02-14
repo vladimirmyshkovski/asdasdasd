@@ -5,14 +5,15 @@ import { ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
 import {
   TelegramAppDatabaseProvider,
-  TelegramAppClientProvider,
-} from './providers';
-import { TelegramAppClientParser } from './parsers';
+  TelegramClientProvider,
+  TelegramLegacyAppAuthenticationProvider,
+} from './provider';
+import { TelegramAppClientParser } from './parser';
 import { TelegramAppService } from './app.service';
 import { TELEGRAM_PACKAGE_NAME, TELEGRAM_APP_SERVICE_NAME } from './app.pb';
 import { TelegramAppController } from './app.controller';
 import { EdgeDBModule } from '@kvads/edgedb-module';
-import { edgedbClient } from './clients';
+import { edgedbClient } from './client';
 
 @Module({
   imports: [
@@ -42,14 +43,16 @@ import { edgedbClient } from './clients';
     ConfigService,
     TelegramAppService,
     TelegramAppDatabaseProvider,
-    TelegramAppClientProvider,
+    TelegramClientProvider,
     TelegramAppClientParser,
+    TelegramLegacyAppAuthenticationProvider,
   ],
   exports: [
     TelegramAppService,
     TelegramAppDatabaseProvider,
-    TelegramAppClientProvider,
+    TelegramClientProvider,
     TelegramAppClientParser,
+    TelegramLegacyAppAuthenticationProvider,
   ],
   controllers: [TelegramAppController],
 })

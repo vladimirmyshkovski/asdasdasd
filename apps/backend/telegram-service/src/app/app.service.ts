@@ -7,20 +7,29 @@ import {
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountIntputDto,
   GetTelegramAppsByAccountOutputDto,
+  SendCodeByAppIdInputDto,
+  SendCodeByAppIdOutputDto,
   UpdateTelegramAppByIdInputDto,
   UpdateTelegramAppByIdOutputDto,
-} from './dtos';
+  VerifyCodeByAppIdInputDto,
+  VerifyCodeByAppIdOutputDto,
+} from './dto';
 import {
   TelegramAppDatabaseProvider,
-  TelegramAppClientProvider,
-} from './providers';
+  TelegramClientProvider,
+} from './provider';
 import { logger } from './app.logger';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 
 @Injectable()
 export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
-    public readonly client: TelegramAppClientProvider,
+    @InjectQueue('telegram:auth') private authQueue: Queue,
+    private readonly appDatabase: TelegramAppDatabaseProvider,
+
+    public readonly client: TelegramClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
   ) {}
 
@@ -51,5 +60,59 @@ export class TelegramAppService {
     input: GetTelegramAppsByAccountIntputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto[]> {
     return await this.database.getTelegramAppsByAccount(input);
+  }
+
+  async sendCodeByAppId(
+    input: SendCodeByAppIdInputDto,
+  ): Promise<SendCodeByAppIdOutputDto> {
+    try {
+      const { id } = input;
+      const app = await this.appDatabase.getTelegramAppById({ id });
+      if (!app) {
+        return { sent: false };
+      }
+
+      const job = await this.authQueue.add('sendCode', {
+        id: input.id,
+        ...app,
+      });
+
+      /*
+      this.authQueue.on('completed', function (result: { id: string }) {
+        console.log('result', result);
+        if (result.id === job.id) {
+          return result;
+        }
+      });
+      const finished = await job.finished();
+      console.log('finished', finished);
+      */
+      console.log('sendCode job', job);
+      return { sent: true };
+    } catch (error) {
+      console.error('error', error);
+      return { sent: false };
+    }
+  }
+
+  async verifyCodeByAppId(
+    input: VerifyCodeByAppIdInputDto,
+  ): Promise<VerifyCodeByAppIdOutputDto> {
+    try {
+      const { id, code } = input;
+      const app = await this.appDatabase.getTelegramAppById({ id });
+      if (!app) {
+        return { verified: false };
+      }
+      const job = await this.authQueue.add('verifyCode', {
+        id,
+        code,
+      });
+      console.log('verify job', job);
+      return { verified: true };
+    } catch (error) {
+      console.error('error', error);
+      return { verified: false };
+    }
   }
 }
