@@ -1,8 +1,8 @@
 export {
-  TelegramAppClientProvider,
+  TelegramClientProvider,
   TelegramAppDatabaseProvider,
-} from './providers';
-export { TelegramAppClientParser } from './parsers';
+} from './provider';
+export { TelegramAppClientParser } from './parser';
 export { TelegramAppModule } from './app.module';
 export { TelegramAppService } from './app.service';
 export * from './app.pb';

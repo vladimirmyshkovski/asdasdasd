@@ -120,6 +120,54 @@ export interface GetTelegramAppsByAccountResponse {
   error?: GetTelegramAppsByAccountErrorResponse | undefined;
 }
 
+export interface SendCodeByAppIdRequest {
+  id: string;
+}
+
+export interface SendCodeByAppIdSuccessResponse {
+  sent: boolean;
+}
+
+export interface SendCodeByAppIdErrorResponse {
+  code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode;
+  message: string;
+}
+
+export enum SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode {
+  APP_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface SendCodeByAppIdResponse {
+  success?: SendCodeByAppIdSuccessResponse | undefined;
+  error?: SendCodeByAppIdErrorResponse | undefined;
+}
+
+export interface VerifyCodeByAppIdRequest {
+  id: string;
+  code: string;
+}
+
+export interface VerifyCodeByAppIdSuccessResponse {
+  verified: boolean;
+}
+
+export interface VerifyCodeByAppIdErrorResponse {
+  code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode;
+  message: string;
+}
+
+export enum VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode {
+  APP_DOES_NOT_EXIST = 0,
+  INVALID_CODE = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface VerifyCodeByAppIdResponse {
+  success?: VerifyCodeByAppIdSuccessResponse | undefined;
+  error?: VerifyCodeByAppIdErrorResponse | undefined;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -130,6 +178,10 @@ export interface TelegramAppServiceClient {
   updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Observable<UpdateTelegramAppByIdResponse>;
 
   getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Observable<GetTelegramAppsByAccountResponse>;
+
+  sendCodeByAppId(request: SendCodeByAppIdRequest): Observable<SendCodeByAppIdResponse>;
+
+  verifyCodeByAppId(request: VerifyCodeByAppIdRequest): Observable<VerifyCodeByAppIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -151,6 +203,14 @@ export interface TelegramAppServiceController {
     | Promise<GetTelegramAppsByAccountResponse>
     | Observable<GetTelegramAppsByAccountResponse>
     | GetTelegramAppsByAccountResponse;
+
+  sendCodeByAppId(
+    request: SendCodeByAppIdRequest,
+  ): Promise<SendCodeByAppIdResponse> | Observable<SendCodeByAppIdResponse> | SendCodeByAppIdResponse;
+
+  verifyCodeByAppId(
+    request: VerifyCodeByAppIdRequest,
+  ): Promise<VerifyCodeByAppIdResponse> | Observable<VerifyCodeByAppIdResponse> | VerifyCodeByAppIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -160,6 +220,8 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppById",
       "updateTelegramAppById",
       "getTelegramAppsByAccount",
+      "sendCodeByAppId",
+      "verifyCodeByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

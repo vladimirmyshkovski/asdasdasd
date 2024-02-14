@@ -6,9 +6,13 @@ import {
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
+  SendCodeByAppIdRequestDto,
+  SendCodeByAppIdResponseDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
-} from './dtos';
+  VerifyCodeByAppIdRequestDto,
+  VerifyCodeByAppIdResponseDto,
+} from './dto';
 import {
   CreateTelegramAppErrorResponse_ErrorCode,
   GetTelegramAppByIdErrorResponse_ErrorCode,
@@ -18,6 +22,10 @@ import {
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
 } from './app.pb';
 import { TelegramAppService } from './app.service';
+import {
+  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
+  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
+} from '../auth/auth.pb';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -132,6 +140,40 @@ export class TelegramAppController implements TelegramAppServiceController {
         error: {
           code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
           message: '',
+        },
+      };
+    }
+  }
+
+  async sendCodeByAppId(
+    request: SendCodeByAppIdRequestDto,
+  ): Promise<SendCodeByAppIdResponseDto> {
+    try {
+      const { sent } = await this.telegramAppService.sendCodeByAppId(request);
+      return { success: { sent } };
+    } catch {
+      return {
+        error: {
+          message: '',
+          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+
+  async verifyCodeByAppId(
+    request: VerifyCodeByAppIdRequestDto,
+  ): Promise<VerifyCodeByAppIdResponseDto> {
+    try {
+      const { verified } = await this.telegramAppService.verifyCodeByAppId(
+        request,
+      );
+      return { success: { verified } };
+    } catch {
+      return {
+        error: {
+          message: '',
+          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
         },
       };
     }
