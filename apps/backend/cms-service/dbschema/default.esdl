@@ -26,7 +26,13 @@ module base {
 
     abstract type SoftDeleteble{
       required isDeleted: bool { default := false };
-      deletedAt: datetime;
+      deletedAt: datetime{
+        rewrite update using (
+          datetime_of_statement()
+          if __subject__.isDeleted = true
+          else <std::datetime>{}
+        )
+      }
 
       access policy allow_all
        allow all;
@@ -120,7 +126,7 @@ module default {
       }
     }
 
-    type Publication extending base::Timestamp, base::Event {
+    type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
       link post: Post;
       link content: Content;
       required link plan: Plan;
@@ -129,7 +135,7 @@ module default {
       }
     }
 
-    type Plan extending base::Timestamp, base::Event {
+    type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
       required channel: uuid;
       required name: str;
       # required startDate: datetime;

@@ -7,6 +7,12 @@ import {
   getPlanById,
   GetPlanByIdArgs,
   GetPlanByIdReturns,
+  isPlanDeletedById,
+  IsPlanDeletedByIdArgs,
+  IsPlanDeletedByIdReturns,
+  switchIsDeletedPlanById,
+  SwitchIsDeletedPlanByIdArgs,
+  SwitchIsDeletedPlanByIdReturns,
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
@@ -28,5 +34,27 @@ export class PlanDatabaseProvider {
     args: UpdatePlanByIdArgs,
   ): Promise<UpdatePlanByIdReturns> {
     return updatePlanById(this.$edgedb.client, args);
+  }
+
+  async switchIsDeletedPlanById(
+    input: SwitchIsDeletedPlanByIdArgs,
+  ): Promise<SwitchIsDeletedPlanByIdReturns> {
+    return await switchIsDeletedPlanById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isPlanDeletedById(
+    input: IsPlanDeletedByIdArgs,
+  ): Promise<IsPlanDeletedByIdReturns> {
+    return await isPlanDeletedById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 }
