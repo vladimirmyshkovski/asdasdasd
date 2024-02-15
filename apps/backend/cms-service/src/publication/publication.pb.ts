@@ -63,7 +63,7 @@ export interface UpdatePublicationByIdResponse {
 
 export interface CreatePublicationRequest {
   planId: string;
-  channelId?: string | undefined;
+  channelId?: string | undefined; 
   postId: string;
   contentId: string;
   startDate: string;

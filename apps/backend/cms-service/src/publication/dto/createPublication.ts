@@ -46,12 +46,12 @@ export class CreatePublicationInputDto implements CreatePublicationArgs {
 }
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
-  channelId: string;
+  channelId: string; //
   contentId: string;
   planId: string;
-  postId: string;
-  startDate: string;
-  endDate: string;
+  postId: string; //
+  startDate: string; //
+  endDate: string; //
   /*
   @IsString()
   content: string;
