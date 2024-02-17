@@ -1,7 +1,7 @@
 import { CreatePublicationRequestDto } from '../dto/createPublication';
 import PublicationBuilder from './publicationBuilder';
 
-export default class PublicationDirector {
+export class PublicationDirector {
   makeStandartPublication(
     publicationBuilder: PublicationBuilder,
     componentList: any,

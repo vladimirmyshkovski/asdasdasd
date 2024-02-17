@@ -21,6 +21,9 @@ import {
   RestorePublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
+import { PublicationDirector } from './builder/publicationDirector';
+import { StandartPublicationBuilder } from './builder/standartPublicationBuilder';
+import { CreatePublicationRequestDto } from './dto';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -30,8 +33,20 @@ export class PublicationController implements PublicationServiceController {
   async createPublication(
     request: CreatePublicationRequest,
   ): Promise<CreatePublicationResponse> {
+    const publicationDirector: PublicationDirector = new PublicationDirector();
+    const createPublicationRequestDto: CreatePublicationRequestDto =
+      publicationDirector.makeStandartPublication(
+        new StandartPublicationBuilder(),
+        {
+          channelId: request.channelId,
+          postId: request.postId,
+          startDate: request.startDate,
+          endDate: request.endDate,
+        },
+      );
+
     const success = await this.publicationService.createPublication({
-      ...request,
+      ...createPublicationRequestDto,
     });
     // const success = await this.publicationService.getPublicationById({
     //   id,

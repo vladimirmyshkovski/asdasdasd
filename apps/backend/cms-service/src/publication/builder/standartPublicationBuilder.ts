@@ -1,10 +1,14 @@
 import { CreatePublicationRequestDto } from '../dto/createPublication';
 import PublicationBuilder from './publicationBuilder';
 
-export default class StandartPublicationBuilder implements PublicationBuilder {
+export class StandartPublicationBuilder implements PublicationBuilder {
   private result: CreatePublicationRequestDto;
   reset() {
     this.result = new CreatePublicationRequestDto();
+    this.result.channelId = '';
+    this.result.postId = '';
+    this.result.startDate = '';
+    this.result.endDate = '';
   }
 
   setChannel(channelId: string) {
