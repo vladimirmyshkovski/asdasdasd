@@ -63,10 +63,12 @@ export interface UpdatePublicationByIdResponse {
 
 export interface CreatePublicationRequest {
   planId: string;
-  channelId?: string | undefined; 
-  postId: string;
+  channelId?: string | undefined;
+  postId?: string | undefined;
   contentId: string;
-  startDate: string;
+  startDate?:
+    | string
+    | undefined;
   /**
    * string content = 1;
    * string text = 2;
@@ -75,7 +77,7 @@ export interface CreatePublicationRequest {
    * optional string deletionDate = 5;
    * optional string channel = 6;
    */
-  endDate: string;
+  endDate?: string | undefined;
 }
 
 export interface CreatePublicationErrorResponse {

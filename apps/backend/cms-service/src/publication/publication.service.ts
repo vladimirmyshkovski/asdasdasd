@@ -8,7 +8,11 @@ import type {
 } from '../../edgeql/queries';
 import { getPublicationsByPlanId } from '../../edgeql/queries';
 import { EdgeDBService } from '@kvads/edgedb-module';
-import { CreatePublicationOutputDto, GetPublicationByIdInputDto } from './dto';
+import {
+  CreatePublicationOutputDto,
+  CreatePublicationRequestDto,
+  GetPublicationByIdInputDto,
+} from './dto';
 import { logger } from './publication.logger';
 import {
   CreatePublicationRequest,
@@ -41,7 +45,7 @@ export class PublicationService implements OnModuleInit {
   }
 
   async createPublication(
-    request: CreatePublicationRequest,
+    request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
     const { channelId, contentId, planId, postId } = request;
     const startAt = new Date(); // request.startDate;
