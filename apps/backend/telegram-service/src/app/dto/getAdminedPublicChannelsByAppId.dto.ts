@@ -1,4 +1,3 @@
-/*
 import type {
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdErrorResponse,
@@ -55,4 +54,3 @@ export class GetAdminedPublicChannelsByAppIdResponseDto
 }
 
 export class GetAdminedPublicChannelsByAppIdOutputDto extends GetAdminedPublicChannelsByAppIdResponseDto {}
-*/
