@@ -141,10 +141,13 @@ export class TelegramAppService {
           connectionRetries: 5,
         },
       });
+
       const channels: any = await this.client.getAdminedPublicChannels({
         ...input,
         client,
       });
+
+      console.log('channels', channels);
 
       return {
         success: {
