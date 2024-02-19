@@ -8,6 +8,7 @@ import {
 } from '../dto';
 import { TelegramAppClientParser } from '../parser/';
 import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
+import { StringSession } from 'telegram/sessions/StringSession';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -19,7 +20,12 @@ export class TelegramClientProvider {
     apiHash,
     options,
   }: GetClientInputDto): TelegramClient {
-    return new TelegramClient(stringSession, apiId, apiHash, options);
+    return new TelegramClient(
+      new StringSession(stringSession),
+      apiId,
+      apiHash,
+      options,
+    );
   }
 
   private async sendCode({
@@ -133,7 +139,7 @@ export class TelegramClientProvider {
       }
 
       await client.disconnect();
-      return { channels };
+      return channels;
     } catch (error) {
       console.error('error', error);
       return { channels: [] };
