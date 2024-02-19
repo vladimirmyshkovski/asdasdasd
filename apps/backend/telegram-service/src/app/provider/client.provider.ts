@@ -7,6 +7,7 @@ import {
   InviteToChannelInputDto,
 } from '../dto';
 import { TelegramAppClientParser } from '../parser/';
+import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -106,7 +107,7 @@ export class TelegramClientProvider {
       new Api.messages.GetMessagesViews({ peer, id, increment }),
     );
   }
-  /*
+
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByAppIdInputDto & {
       client: TelegramClient;
@@ -137,5 +138,4 @@ export class TelegramClientProvider {
       return { channels: [] };
     }
   }
-  */
 }
