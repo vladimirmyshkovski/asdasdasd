@@ -1,5 +1,6 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
+import { TelegramClient } from 'telegram';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
@@ -21,6 +22,12 @@ import {
 import { logger } from './app.logger';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
+import { message } from 'telegram/client';
+import {
+  GetAdminedPublicChannelsByAppIdInputDto,
+  GetAdminedPublicChannelsByAppIdOutputDto,
+} from './dto/getAdminedPublicChannelsByAppId.dto';
+import { GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode } from './app.pb';
 
 @Injectable()
 export class TelegramAppService {
@@ -113,6 +120,45 @@ export class TelegramAppService {
     } catch (error) {
       console.error('error', error);
       return { verified: false };
+    }
+  }
+
+  async getAdminedPublicChannelsByAppId(
+    input: GetAdminedPublicChannelsByAppIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByAppIdOutputDto> {
+    try {
+      const { id } = input;
+      const app = await this.appDatabase.getTelegramAppById({ id });
+      if (!app) {
+        throw new Error('app does not exists');
+      }
+      const { sessionString, apiId, apiHash } = app;
+      const client = await this.client.getClient({
+        stringSession: sessionString,
+        apiId,
+        apiHash,
+        options: {
+          connectionRetries: 5,
+        },
+      });
+      const channels: any = await this.client.getAdminedPublicChannels({
+        ...input,
+        client,
+      });
+
+      return {
+        success: {
+          channels,
+        },
+      };
+    } catch (error) {
+      console.error('error', error);
+      return {
+        error: {
+          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.CHANNELS_NOT_EXISTS,
+          message: 'CHANNELS_NOT_EXISTS',
+        },
+      };
     }
   }
 }
