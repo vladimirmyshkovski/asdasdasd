@@ -120,6 +120,7 @@ export class TelegramClientProvider {
       if (!client) {
         throw Error('Client does not exist!');
       }
+      client.connect();
       const channels = [];
       const response = await client.invoke(
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
