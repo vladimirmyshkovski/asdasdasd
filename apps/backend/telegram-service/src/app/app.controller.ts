@@ -15,6 +15,9 @@ import {
 } from './dto';
 import {
   CreateTelegramAppErrorResponse_ErrorCode,
+  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
+  GetAdminedPublicChannelsByAppIdRequest,
+  GetAdminedPublicChannelsByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
   TelegramAppServiceController,
@@ -26,6 +29,7 @@ import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
 } from '../auth/auth.pb';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -174,6 +178,23 @@ export class TelegramAppController implements TelegramAppServiceController {
         error: {
           message: '',
           code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+
+  async getAdminedPublicChannelsByAppId(
+    request: GetAdminedPublicChannelsByAppIdRequest,
+  ): Promise<GetAdminedPublicChannelsByAppIdResponse> {
+    try {
+      return await this.telegramAppService.getAdminedPublicChannelsByAppId(
+        request,
+      );
+    } catch {
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
         },
       };
     }
