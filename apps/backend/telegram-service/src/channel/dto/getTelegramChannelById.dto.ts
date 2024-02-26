@@ -25,8 +25,11 @@ export class GetTelegramChannelByIdInputDto
 export class GetTelegramChannelByIdOutputDto
   implements NonNullable<GetTelegramChannelByIdReturns>
 {
+  id: string;
   account: string;
+  username: string;
   raw: unknown;
+  selected: boolean;
 }
 
 export class GetTelegramChannelByIdSuccessResponseDto

@@ -5,6 +5,8 @@ import {
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   TelegramChannelServiceController,
   TelegramChannelServiceControllerMethods,
+  UpdateTelegramChannelByIdRequest,
+  UpdateTelegramChannelByIdResponse,
 } from './channel.pb';
 import {
   CreateTelegramChannelRequestDto,
@@ -15,6 +17,7 @@ import {
   GetTelegramChannelsByAccountResponseDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -45,8 +48,9 @@ export class TelegramChannelController
   ): Promise<GetTelegramChannelByIdResponseDto> {
     const channel = await this.service.getTelegramChannelById(request);
     if (channel) {
+      console.log(channel);
       return {
-        success: { ...channel, id: '', username: '', selected: true, raw: '' },
+        success: { ...channel, raw: String(channel.raw) },
       };
     }
     return {
@@ -72,5 +76,11 @@ export class TelegramChannelController
         code: GetTelegramChannelsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
       },
     };
+  }
+
+  async updateTelegramChannelById(
+    request: UpdateTelegramChannelByIdRequest,
+  ): Promise<UpdateTelegramChannelByIdResponse> {
+    return await this.service.updateTelegramChannelsById(request);
   }
 }

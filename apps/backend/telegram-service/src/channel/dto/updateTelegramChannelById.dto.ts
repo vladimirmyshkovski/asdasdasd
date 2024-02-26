@@ -1,0 +1,57 @@
+import {
+  UpdateTelegramChannelByIdArgs,
+  UpdateTelegramChannelByIdReturns,
+} from '@apps/backend/telegram-service/edgeql/queries';
+import {
+  UpdateTelegramChannelByIdErrorResponse,
+  UpdateTelegramChannelByIdErrorResponse_ErrorCode,
+  UpdateTelegramChannelByIdRequest,
+  UpdateTelegramChannelByIdResponse,
+  UpdateTelegramChannelByIdSuccessResponse,
+} from '../channel.pb';
+
+export class UpdateTelegramChannelByIdInputDto
+  implements UpdateTelegramChannelByIdArgs
+{
+  id: string;
+  username: string;
+  account: string;
+  raw: string;
+  selected: boolean;
+}
+
+export class UpdateTelegramChannelByIdOutputDto
+  implements NonNullable<UpdateTelegramChannelByIdReturns>
+{
+  id: string;
+}
+
+export class UpdateTelegramChannelByIdRequestDto
+  implements UpdateTelegramChannelByIdRequest
+{
+  id: string;
+  account: string;
+  username: string;
+  raw: string;
+  selected: boolean;
+}
+
+export class UpdateTelegramChannelByIdSuccessResponseDto
+  implements UpdateTelegramChannelByIdSuccessResponse
+{
+  id: string;
+}
+
+export class UpdateTelegramChannelByIdErrorResponseDto
+  implements UpdateTelegramChannelByIdErrorResponse
+{
+  code: UpdateTelegramChannelByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export class UpdateTelegramChannelByIdResponseDto
+  implements UpdateTelegramChannelByIdResponse
+{
+  success?: UpdateTelegramChannelByIdSuccessResponseDto | undefined;
+  error?: UpdateTelegramChannelByIdErrorResponseDto | undefined;
+}

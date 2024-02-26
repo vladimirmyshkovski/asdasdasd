@@ -12,6 +12,16 @@ import {
   GetTelegramChannelsByAccountInputDto,
   GetTelegramChannelsByAccountOutputDto,
 } from './dto';
+import {
+  UpdateTelegramChannelByIdInputDto,
+  UpdateTelegramChannelByIdOutputDto,
+  UpdateTelegramChannelByIdRequestDto,
+  UpdateTelegramChannelByIdResponseDto,
+} from './dto/updateTelegramChannelById.dto';
+import {
+  CreateTelegramChannelErrorResponse_ErrorCode,
+  UpdateTelegramChannelByIdErrorResponse_ErrorCode,
+} from './channel.pb';
 
 @Injectable()
 export class TelegramChannelService {
@@ -34,5 +44,22 @@ export class TelegramChannelService {
     input: GetTelegramChannelsByAccountInputDto,
   ): Promise<GetTelegramChannelsByAccountOutputDto[]> {
     return await this.database.getTelegramChannelsByAccount(input);
+  }
+
+  async updateTelegramChannelsById(
+    input: UpdateTelegramChannelByIdRequestDto,
+  ): Promise<UpdateTelegramChannelByIdResponseDto> {
+    const channel = await this.database.updateTelegramChannelById(input);
+    if (channel) {
+      return {
+        success: { ...channel },
+      };
+    }
+    return {
+      error: {
+        message: '',
+        code: UpdateTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+      },
+    };
   }
 }
