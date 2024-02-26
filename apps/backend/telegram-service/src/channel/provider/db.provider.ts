@@ -5,6 +5,7 @@ import {
   createTelegramChannel,
   getTelegramChannelById,
   getTelegramChannelsByAccount,
+  updateTelegramChannelById,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramChannelInputDto,
@@ -15,6 +16,10 @@ import {
   GetTelegramChannelsByAccountOutputDto,
 } from '../dto';
 import { logger } from '../channel.logger';
+import {
+  UpdateTelegramChannelByIdInputDto,
+  UpdateTelegramChannelByIdOutputDto,
+} from '../dto/updateTelegramChannelById.dto';
 
 @Injectable()
 export class TelegramChannelDatabaseProvider {
@@ -42,5 +47,11 @@ export class TelegramChannelDatabaseProvider {
       input,
     );
     return channels;
+  }
+
+  async updateTelegramChannelById(
+    input: UpdateTelegramChannelByIdInputDto,
+  ): Promise<UpdateTelegramChannelByIdOutputDto | null> {
+    return await updateTelegramChannelById(this.$edgedb.client, input);
   }
 }
