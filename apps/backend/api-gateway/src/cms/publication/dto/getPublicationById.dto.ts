@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
-import { GetPublicationByIdRequest, GetPublicationByIdSuccessResponse } from '../publication.pb';
+import { Content, GetPublicationByIdRequest, GetPublicationByIdSuccessResponse } from '../publication.pb';
 
 class PlanDto {
   @ApiProperty({
@@ -30,12 +30,14 @@ export class GetPublicationByIdInputDto implements GetPublicationByIdRequest {
 }
 
 export class GetPublicationByIdOutputDto implements GetPublicationByIdSuccessResponse {
+  
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
 
   post: PostDto;
   plan: PlanDto;
+  content: Content;
   status: string;
   startDate: string;
   endDate: string;

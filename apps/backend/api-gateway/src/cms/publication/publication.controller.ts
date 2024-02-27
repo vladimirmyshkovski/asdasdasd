@@ -23,7 +23,7 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto
   ): Promise<GetPublicationByIdResponseDto> {
-    return { id: '', plan: { id: '' }, post: { id: '' }, startDate: '', endDate: '', status: '' };
+    return { id: '', plan: { id: '' }, post: { id: '' }, content: { id: '' },startDate: '', endDate: '', status: '' };
   }
 
   /**
