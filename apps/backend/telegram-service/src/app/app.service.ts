@@ -24,10 +24,12 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { message } from 'telegram/client';
 import {
+  GetAdminedPublicChannelByAppIdSuccessResponseDto,
   GetAdminedPublicChannelsByAppIdInputDto,
   GetAdminedPublicChannelsByAppIdOutputDto,
 } from './dto/getAdminedPublicChannelsByAppId.dto';
 import { GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode } from './app.pb';
+import { TelegramChannelService } from '../channel/channel.service';
 
 @Injectable()
 export class TelegramAppService {
@@ -38,6 +40,7 @@ export class TelegramAppService {
 
     public readonly client: TelegramClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
+    private readonly channelService: TelegramChannelService,
   ) {}
 
   async createTelegramApp(
@@ -149,6 +152,8 @@ export class TelegramAppService {
 
       console.log('channels', channels);
 
+      this.saveAdminedPublicChannelsByAppId(id, channels);
+
       return {
         success: {
           channels,
@@ -163,5 +168,19 @@ export class TelegramAppService {
         },
       };
     }
+  }
+
+  async saveAdminedPublicChannelsByAppId(
+    account: string,
+    channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
+  ) {
+    channels.forEach((channel) => {
+      this.channelService.createTelegramChannel({
+        account,
+        username: channel.username,
+        raw: '',
+        selected: false,
+      });
+    });
   }
 }

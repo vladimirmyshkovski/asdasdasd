@@ -17,7 +17,6 @@ import {
   GetTelegramChannelsByAccountResponseDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
-import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
