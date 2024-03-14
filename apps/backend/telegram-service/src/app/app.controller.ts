@@ -20,6 +20,8 @@ import {
   GetAdminedPublicChannelsByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
+  SendMessageRequest,
+  SendMessageResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
@@ -198,5 +200,10 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     }
+  }
+
+  async sendMessage(request: SendMessageRequest): Promise<SendMessageResponse> {
+    try {
+    } catch {}
   }
 }

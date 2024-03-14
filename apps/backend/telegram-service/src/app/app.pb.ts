@@ -207,6 +207,33 @@ export interface GetAdminedPublicChannelsByAppIdResponse {
   error?: GetAdminedPublicChannelsByAppIdErrorResponse | undefined;
 }
 
+export interface SendMessageRequest {
+  appId: string;
+  channelId: string;
+  message: string;
+}
+
+export interface SendMessageSuccessResponse {
+  hasBeenSent: boolean;
+}
+
+export interface SendMessageErrorResponse {
+  code: SendMessageErrorResponse_SendMessageErrorCode;
+  message: string;
+}
+
+export enum SendMessageErrorResponse_SendMessageErrorCode {
+  APP_DOES_NOT_EXIST = 0,
+  CHANNEL_DOES_NOT_EXIST = 1,
+  INVALID_MASSAGE = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface SendMessageResponse {
+  success?: SendMessageSuccessResponse | undefined;
+  error?: SendMessageErrorResponse | undefined;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -231,6 +258,8 @@ export interface TelegramAppServiceClient {
   getAdminedPublicChannelsByAppId(
     request: GetAdminedPublicChannelsByAppIdRequest,
   ): Observable<GetAdminedPublicChannelsByAppIdResponse>;
+
+  sendMessage(request: SendMessageRequest): Observable<SendMessageResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -273,6 +302,10 @@ export interface TelegramAppServiceController {
     | Promise<GetAdminedPublicChannelsByAppIdResponse>
     | Observable<GetAdminedPublicChannelsByAppIdResponse>
     | GetAdminedPublicChannelsByAppIdResponse;
+
+  sendMessage(
+    request: SendMessageRequest,
+  ): Promise<SendMessageResponse> | Observable<SendMessageResponse> | SendMessageResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -285,6 +318,7 @@ export function TelegramAppServiceControllerMethods() {
       "sendCodeByAppId",
       "verifyCodeByAppId",
       "getAdminedPublicChannelsByAppId",
+      "sendMessage",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

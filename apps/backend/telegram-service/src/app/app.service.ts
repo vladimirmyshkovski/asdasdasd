@@ -30,6 +30,7 @@ import {
 } from './dto/getAdminedPublicChannelsByAppId.dto';
 import { GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
+import { SendMessageToChannelsByAppIdDto } from './dto/sendMessageToChannelsByAppId.dto';
 
 @Injectable()
 export class TelegramAppService {
@@ -182,5 +183,35 @@ export class TelegramAppService {
         selected: false,
       });
     });
+  }
+
+  async sendMessageToChannelsByAppId(
+    messageInput: SendMessageToChannelsByAppIdDto,
+  ) {
+    const { appId } = messageInput;
+    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    if (!app) {
+      throw new Error('app does not exists');
+    }
+    const { sessionString, apiId, apiHash } = app;
+    const client = await this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+
+    const channel = this.channelService.getTelegramChannelById({
+      id: messageInput.channelId,
+    });
+
+    const result = await this.client.sendMessage({
+      client,
+      message: messageInput.message,
+      channel,
+    });
+    console.log(result);
   }
 }
