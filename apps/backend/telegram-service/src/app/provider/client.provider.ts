@@ -145,4 +145,19 @@ export class TelegramClientProvider {
       return { channels: [] };
     }
   }
+
+  async sendMessage({
+    client,
+    message,
+    channel,
+  }: {
+    client: TelegramClient;
+    message: string;
+    channel: Api.Channel;
+  }): Promise<Api.TypeUpdates> {
+    new Api.InputChannel({});
+    return await client.invoke(
+      new Api.messages.SendMessage({ message, peer: channel }),
+    );
+  }
 }
