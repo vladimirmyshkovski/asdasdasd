@@ -141,6 +141,15 @@ module default {
       # annotation  title := "Selected field"
       # annotation  description := "The field responsible for displaying in the interface, as well as for control by the creator"
     };
+
+    required accessHash: str {
+      constraint exclusive;
+    }
+
+    required channelId: int64 {
+      constraint exclusive;
+    }
+
     required raw: json;
     multi link apps: TelegramApp;
 

@@ -153,7 +153,7 @@ export class TelegramAppService {
 
       console.log('channels', channels);
 
-      this.saveAdminedPublicChannelsByAppId(id, channels);
+      //this.saveAdminedPublicChannelsByAppId(id, channels);
 
       return {
         success: {
@@ -207,11 +207,11 @@ export class TelegramAppService {
       id: messageInput.channelId,
     });
 
-    const result = await this.client.sendMessage({
-      client,
-      message: messageInput.message,
-      channel,
-    });
-    console.log(result);
+    // const result = await this.client.sendMessage({
+    //   client,
+    //   message: messageInput.message,
+    //   null,
+    // });
+    // console.log(result);
   }
 }
