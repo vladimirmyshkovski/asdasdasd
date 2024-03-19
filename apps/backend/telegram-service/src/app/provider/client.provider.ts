@@ -131,6 +131,7 @@ export class TelegramClientProvider {
       const response = await client.invoke(
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
+
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
         if (channel) {
@@ -155,7 +156,7 @@ export class TelegramClientProvider {
     message: string;
     channel: Api.Channel;
   }): Promise<Api.TypeUpdates> {
-    new Api.InputChannel({});
+    //new Api.InputChannel({});
     return await client.invoke(
       new Api.messages.SendMessage({ message, peer: channel }),
     );

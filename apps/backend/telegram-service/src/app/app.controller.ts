@@ -20,6 +20,7 @@ import {
   GetAdminedPublicChannelsByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
+  SendMessageErrorResponse_SendMessageErrorCode,
   SendMessageRequest,
   SendMessageResponse,
   TelegramAppServiceController,
@@ -203,7 +204,13 @@ export class TelegramAppController implements TelegramAppServiceController {
   }
 
   async sendMessage(request: SendMessageRequest): Promise<SendMessageResponse> {
-    try {
-    } catch {}
+    // try {
+    // } catch {}
+    return {
+      error: {
+        message: 'UNRECOGNIZED',
+        code: SendMessageErrorResponse_SendMessageErrorCode.UNRECOGNIZED,
+      },
+    };
   }
 }

@@ -20,7 +20,11 @@ export class TelegramAppClientParser {
 
       const channel = chat.originalArgs as Api.Channel;
       let username: string | undefined;
-      if (channel) username = channel.username;
+      let accessHash;
+      if (channel) {
+        username = channel.username;
+        if (channel.accessHash) accessHash = channel.accessHash;
+      }
 
       if (
         typeof photo.originalArgs === 'object' &&
@@ -39,6 +43,7 @@ export class TelegramAppClientParser {
         },
         title,
         id: id.toString(),
+        accessHash,
         participantsCount: participantsCount ? participantsCount : 0,
         creator: Boolean(creator),
         date: date.toString(),
