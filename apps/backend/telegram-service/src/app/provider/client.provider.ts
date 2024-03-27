@@ -163,7 +163,6 @@ export class TelegramClientProvider {
       accessHash,
     });
     await client.connect();
-    console.log('provider', message);
     const response = await client.invoke(
       new Api.messages.SendMessage({
         message,
