@@ -32,6 +32,8 @@ export class GetTelegramChannelsByAccountOutputDto
   username: string;
   account: string;
   selected: boolean;
+  channelId: number;
+  accessHash: string;
 }
 
 export class GetTelegramChannelsByAccountSuccessResponseDto
@@ -42,6 +44,8 @@ export class GetTelegramChannelsByAccountSuccessResponseDto
     username: string;
     account: string;
     selected: boolean;
+    channelId: number;
+    accessHash: string;
   }[];
 }
 

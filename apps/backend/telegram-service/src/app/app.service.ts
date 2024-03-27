@@ -28,9 +28,17 @@ import {
   GetAdminedPublicChannelsByAppIdInputDto,
   GetAdminedPublicChannelsByAppIdOutputDto,
 } from './dto/getAdminedPublicChannelsByAppId.dto';
-import { GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode } from './app.pb';
+import {
+  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
+  SendMessageInChannelByAppIdErrorResponse_ErrorCode,
+} from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
-import { SendMessageToChannelsByAppIdDto } from './dto/sendMessageToChannelsByAppId.dto';
+import {
+  SendMessageInChannelByAppIdRequestDto,
+  SendMessageInChannelByAppIdResponseDto,
+} from './dto/sendMessageToChannelsByAppId.dto';
+import bigInt = require('big-integer');
+//import bigInt from 'big-integer';
 
 @Injectable()
 export class TelegramAppService {
@@ -83,6 +91,7 @@ export class TelegramAppService {
         return { sent: false };
       }
 
+      console.log('servce');
       const job = await this.authQueue.add('sendCode', {
         id: input.id,
         ...app,
@@ -153,7 +162,7 @@ export class TelegramAppService {
 
       console.log('channels', channels);
 
-      //this.saveAdminedPublicChannelsByAppId(id, channels);
+      this.saveAdminedPublicChannelsByAppId(id, channels);
 
       return {
         success: {
@@ -181,18 +190,27 @@ export class TelegramAppService {
         username: channel.username,
         raw: '',
         selected: false,
+        channelId: channel.channelId,
+        accessHash: channel.accessHash,
       });
     });
   }
 
   async sendMessageToChannelsByAppId(
-    messageInput: SendMessageToChannelsByAppIdDto,
-  ) {
+    messageInput: SendMessageInChannelByAppIdRequestDto,
+  ): Promise<SendMessageInChannelByAppIdResponseDto> {
+    console.log('service1');
     const { appId } = messageInput;
     const app = await this.appDatabase.getTelegramAppById({ id: appId });
     if (!app) {
-      throw new Error('app does not exists');
+      return {
+        error: {
+          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
+        },
+      };
     }
+    console.log('service2');
     const { sessionString, apiId, apiHash } = app;
     const client = await this.client.getClient({
       stringSession: sessionString,
@@ -202,16 +220,41 @@ export class TelegramAppService {
         connectionRetries: 5,
       },
     });
-
-    const channel = this.channelService.getTelegramChannelById({
+    console.log('service3');
+    const channel = await this.channelService.getTelegramChannelById({
       id: messageInput.channelId,
     });
+    console.log('service4', channel);
+    if (!channel) {
+      return {
+        error: {
+          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+    console.log('service5');
 
-    // const result = await this.client.sendMessage({
-    //   client,
-    //   message: messageInput.message,
-    //   null,
-    // });
-    // console.log(result);
+    const { channelId, accessHash } = channel;
+
+    console.log('service6', {
+      client,
+      message: messageInput.message,
+      channelId: bigInt(channelId),
+      accessHash: bigInt(accessHash),
+    });
+    const result = await this.client.sendMessageInChannelByAppId({
+      client,
+      message: messageInput.message,
+      channelId: bigInt(channelId),
+      accessHash: bigInt(accessHash),
+    });
+    console.log(result);
+    return {
+      success: {
+        channelId: messageInput.channelId,
+        appId: messageInput.appId,
+      },
+    };
   }
 }
