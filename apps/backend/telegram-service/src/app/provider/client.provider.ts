@@ -147,18 +147,30 @@ export class TelegramClientProvider {
     }
   }
 
-  async sendMessage({
+  async sendMessageInChannelByAppId({
     client,
     message,
-    channel,
+    channelId,
+    accessHash,
   }: {
     client: TelegramClient;
     message: string;
-    channel: Api.Channel;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
   }): Promise<Api.TypeUpdates> {
-    //new Api.InputChannel({});
-    return await client.invoke(
-      new Api.messages.SendMessage({ message, peer: channel }),
+    const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
+      channelId,
+      accessHash,
+    });
+    await client.connect();
+    console.log('provider', message);
+    const response = await client.invoke(
+      new Api.messages.SendMessage({
+        message,
+        peer: channel,
+      }),
     );
+    await client.disconnect();
+    return response;
   }
 }

@@ -35,6 +35,7 @@ export class TelegramAppClientParser {
           data: `${photo.originalArgs.strippedThumb}`, //.toString(),
         };
       }
+
       return {
         username: username ? username : '',
         photo: {
@@ -42,8 +43,8 @@ export class TelegramAppClientParser {
           buffer: '',
         },
         title,
-        id: id.toString(),
-        accessHash,
+        channelId: Number(id),
+        accessHash: accessHash?.toString(),
         participantsCount: participantsCount ? participantsCount : 0,
         creator: Boolean(creator),
         date: date.toString(),

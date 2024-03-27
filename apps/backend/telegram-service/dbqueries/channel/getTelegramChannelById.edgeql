@@ -4,5 +4,7 @@ select TelegramChannel {
   username,
   raw,
   selected,
+  channelId,
+  accessHash
 } filter .id = <uuid>$id
 limit 1;

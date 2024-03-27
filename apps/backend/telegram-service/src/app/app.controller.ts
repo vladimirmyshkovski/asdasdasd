@@ -20,9 +20,12 @@ import {
   GetAdminedPublicChannelsByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
-  SendMessageErrorResponse_SendMessageErrorCode,
-  SendMessageRequest,
-  SendMessageResponse,
+  SendMessageInChannelByAppIdErrorResponse_ErrorCode,
+  SendMessageInChannelByAppIdRequest,
+  SendMessageInChannelByAppIdResponse,
+  // SendMessageErrorResponse_SendMessageErrorCode,
+  // SendMessageRequest,
+  // SendMessageResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
@@ -156,6 +159,7 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: SendCodeByAppIdRequestDto,
   ): Promise<SendCodeByAppIdResponseDto> {
     try {
+      console.log('controller');
       const { sent } = await this.telegramAppService.sendCodeByAppId(request);
       return { success: { sent } };
     } catch {
@@ -203,14 +207,22 @@ export class TelegramAppController implements TelegramAppServiceController {
     }
   }
 
-  async sendMessage(request: SendMessageRequest): Promise<SendMessageResponse> {
-    // try {
-    // } catch {}
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: SendMessageErrorResponse_SendMessageErrorCode.UNRECOGNIZED,
-      },
-    };
+  async sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ): Promise<SendMessageInChannelByAppIdResponse> {
+    try {
+      console.log('controller', request);
+      return await this.telegramAppService.sendMessageToChannelsByAppId(
+        request,
+      );
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
   }
 }

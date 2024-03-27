@@ -18,6 +18,8 @@ export class UpdateTelegramChannelByIdInputDto
   account: string;
   raw: string;
   selected: boolean;
+  channelId: number;
+  accessHash: string;
 }
 
 export class UpdateTelegramChannelByIdOutputDto
@@ -34,6 +36,8 @@ export class UpdateTelegramChannelByIdRequestDto
   username: string;
   raw: string;
   selected: boolean;
+  channelId: number;
+  accessHash: string;
 }
 
 export class UpdateTelegramChannelByIdSuccessResponseDto

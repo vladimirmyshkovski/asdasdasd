@@ -4,6 +4,34 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "telegram";
 
+export interface SendMessageInChannelByAppIdRequest {
+  appId: string;
+  channelId: string;
+  message: string;
+}
+
+export interface SendMessageInChannelByAppIdSuccessResponse {
+  appId: string;
+  channelId: string;
+}
+
+export interface SendMessageInChannelByAppIdErrorResponse {
+  code: SendMessageInChannelByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  INVALID_MESSAGE = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface SendMessageInChannelByAppIdResponse {
+  success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
+  error?: SendMessageInChannelByAppIdErrorResponse | undefined;
+}
+
 export interface CreateTelegramAppRequest {
   account: string;
   phone: string;
@@ -207,33 +235,6 @@ export interface GetAdminedPublicChannelsByAppIdResponse {
   error?: GetAdminedPublicChannelsByAppIdErrorResponse | undefined;
 }
 
-export interface SendMessageRequest {
-  appId: string;
-  channelId: string;
-  message: string;
-}
-
-export interface SendMessageSuccessResponse {
-  hasBeenSent: boolean;
-}
-
-export interface SendMessageErrorResponse {
-  code: SendMessageErrorResponse_SendMessageErrorCode;
-  message: string;
-}
-
-export enum SendMessageErrorResponse_SendMessageErrorCode {
-  APP_DOES_NOT_EXIST = 0,
-  CHANNEL_DOES_NOT_EXIST = 1,
-  INVALID_MASSAGE = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface SendMessageResponse {
-  success?: SendMessageSuccessResponse | undefined;
-  error?: SendMessageErrorResponse | undefined;
-}
-
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -249,6 +250,10 @@ export interface TelegramAppServiceClient {
 
   verifyCodeByAppId(request: VerifyCodeByAppIdRequest): Observable<VerifyCodeByAppIdResponse>;
 
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ): Observable<SendMessageInChannelByAppIdResponse>;
+
   /**
    * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
    * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
@@ -258,8 +263,6 @@ export interface TelegramAppServiceClient {
   getAdminedPublicChannelsByAppId(
     request: GetAdminedPublicChannelsByAppIdRequest,
   ): Observable<GetAdminedPublicChannelsByAppIdResponse>;
-
-  sendMessage(request: SendMessageRequest): Observable<SendMessageResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -290,6 +293,13 @@ export interface TelegramAppServiceController {
     request: VerifyCodeByAppIdRequest,
   ): Promise<VerifyCodeByAppIdResponse> | Observable<VerifyCodeByAppIdResponse> | VerifyCodeByAppIdResponse;
 
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ):
+    | Promise<SendMessageInChannelByAppIdResponse>
+    | Observable<SendMessageInChannelByAppIdResponse>
+    | SendMessageInChannelByAppIdResponse;
+
   /**
    * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
    * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
@@ -302,10 +312,6 @@ export interface TelegramAppServiceController {
     | Promise<GetAdminedPublicChannelsByAppIdResponse>
     | Observable<GetAdminedPublicChannelsByAppIdResponse>
     | GetAdminedPublicChannelsByAppIdResponse;
-
-  sendMessage(
-    request: SendMessageRequest,
-  ): Promise<SendMessageResponse> | Observable<SendMessageResponse> | SendMessageResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -317,8 +323,8 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsByAccount",
       "sendCodeByAppId",
       "verifyCodeByAppId",
+      "sendMessageInChannelByAppId",
       "getAdminedPublicChannelsByAppId",
-      "sendMessage",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

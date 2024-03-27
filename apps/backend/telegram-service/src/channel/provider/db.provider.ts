@@ -36,6 +36,7 @@ export class TelegramChannelDatabaseProvider {
   async getTelegramChannelById(
     input: GetTelegramChannelByIdInputDto,
   ): Promise<GetTelegramChannelByIdOutputDto | null> {
+    console.log('channelDbProvider');
     return await getTelegramChannelById(this.$edgedb.client, input);
   }
 
