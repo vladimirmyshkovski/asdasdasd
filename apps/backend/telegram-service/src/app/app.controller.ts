@@ -211,7 +211,6 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: SendMessageInChannelByAppIdRequest,
   ): Promise<SendMessageInChannelByAppIdResponse> {
     try {
-      console.log('controller', request);
       return await this.telegramAppService.sendMessageToChannelsByAppId(
         request,
       );

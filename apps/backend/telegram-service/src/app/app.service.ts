@@ -199,7 +199,6 @@ export class TelegramAppService {
   async sendMessageToChannelsByAppId(
     messageInput: SendMessageInChannelByAppIdRequestDto,
   ): Promise<SendMessageInChannelByAppIdResponseDto> {
-    console.log('service1');
     const { appId } = messageInput;
     const app = await this.appDatabase.getTelegramAppById({ id: appId });
     if (!app) {
@@ -210,7 +209,6 @@ export class TelegramAppService {
         },
       };
     }
-    console.log('service2');
     const { sessionString, apiId, apiHash } = app;
     const client = await this.client.getClient({
       stringSession: sessionString,
@@ -220,11 +218,10 @@ export class TelegramAppService {
         connectionRetries: 5,
       },
     });
-    console.log('service3');
     const channel = await this.channelService.getTelegramChannelById({
       id: messageInput.channelId,
     });
-    console.log('service4', channel);
+
     if (!channel) {
       return {
         error: {
@@ -233,23 +230,16 @@ export class TelegramAppService {
         },
       };
     }
-    console.log('service5');
 
     const { channelId, accessHash } = channel;
 
-    console.log('service6', {
-      client,
-      message: messageInput.message,
-      channelId: bigInt(channelId),
-      accessHash: bigInt(accessHash),
-    });
     const result = await this.client.sendMessageInChannelByAppId({
       client,
       message: messageInput.message,
       channelId: bigInt(channelId),
       accessHash: bigInt(accessHash),
     });
-    console.log(result);
+    //console.log(result);
     return {
       success: {
         channelId: messageInput.channelId,
