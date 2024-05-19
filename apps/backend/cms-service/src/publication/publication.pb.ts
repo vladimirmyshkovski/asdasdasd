@@ -64,11 +64,9 @@ export interface UpdatePublicationByIdResponse {
 export interface CreatePublicationRequest {
   planId: string;
   channelId?: string | undefined;
-  postId?: string | undefined;
+  postId: string;
   contentId: string;
-  startDate?:
-    | string
-    | undefined;
+  startDate: string;
   /**
    * string content = 1;
    * string text = 2;
@@ -77,7 +75,7 @@ export interface CreatePublicationRequest {
    * optional string deletionDate = 5;
    * optional string channel = 6;
    */
-  endDate?: string | undefined;
+  endDate: string;
 }
 
 export interface CreatePublicationErrorResponse {
@@ -166,55 +164,6 @@ export interface GetPublicationsByPlanIdResponse {
   error?: GetPublicationsByPlanIdErrorResponse | undefined;
 }
 
-export interface DeletePublicationByIdRequest {
-  id: string;
-}
-
-export interface DeletePublicationByIdSuccessResponse {
-  id: string;
-}
-
-export interface DeletePublicationByIdErrorResponse {
-  code: DeletePublicationByIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum DeletePublicationByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
-}
-
-export interface DeletePublicationByIdResponse {
-  success?: DeletePublicationByIdSuccessResponse | undefined;
-  error?: DeletePublicationByIdErrorResponse | undefined;
-}
-
-export interface RestorePublicationByIdRequest {
-  id: string;
-}
-
-export interface RestorePublicationByIdSuccessResponse {
-  id: string;
-}
-
-export interface RestorePublicationByIdErrorResponse {
-  code: RestorePublicationByIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum RestorePublicationByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface RestorePublicationByIdResponse {
-  success?: RestorePublicationByIdSuccessResponse | undefined;
-  error?: RestorePublicationByIdErrorResponse | undefined;
-}
-
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationServiceClient {
@@ -225,10 +174,6 @@ export interface PublicationServiceClient {
   getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
 
   updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
-
-  deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
-
-  restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
 }
 
 export interface PublicationServiceController {
@@ -250,17 +195,6 @@ export interface PublicationServiceController {
   updatePublicationById(
     request: UpdatePublicationByIdRequest,
   ): Promise<UpdatePublicationByIdResponse> | Observable<UpdatePublicationByIdResponse> | UpdatePublicationByIdResponse;
-
-  deletePublicationById(
-    request: DeletePublicationByIdRequest,
-  ): Promise<DeletePublicationByIdResponse> | Observable<DeletePublicationByIdResponse> | DeletePublicationByIdResponse;
-
-  restorePublicationById(
-    request: RestorePublicationByIdRequest,
-  ):
-    | Promise<RestorePublicationByIdResponse>
-    | Observable<RestorePublicationByIdResponse>
-    | RestorePublicationByIdResponse;
 }
 
 export function PublicationServiceControllerMethods() {
@@ -270,8 +204,6 @@ export function PublicationServiceControllerMethods() {
       "getPublicationById",
       "getPublicationsByPlanId",
       "updatePublicationById",
-      "deletePublicationById",
-      "restorePublicationById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

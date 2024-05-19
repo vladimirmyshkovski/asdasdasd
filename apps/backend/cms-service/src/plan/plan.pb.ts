@@ -78,55 +78,6 @@ export interface UpdatePlanByIdResponse {
   error?: UpdatePlanByIdErrorResponse | undefined;
 }
 
-export interface DeletePlanByIdRequest {
-  id: string;
-}
-
-export interface DeletePlanByIdSuccessResponse {
-  id: string;
-}
-
-export interface DeletePlanByIdErrorResponse {
-  code: DeletePlanByIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum DeletePlanByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
-}
-
-export interface DeletePlanByIdResponse {
-  success?: DeletePlanByIdSuccessResponse | undefined;
-  error?: DeletePlanByIdErrorResponse | undefined;
-}
-
-export interface RestorePlanByIdRequest {
-  id: string;
-}
-
-export interface RestorePlanByIdSuccessResponse {
-  id: string;
-}
-
-export interface RestorePlanByIdErrorResponse {
-  code: RestorePlanByIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum RestorePlanByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface RestorePlanByIdResponse {
-  success?: RestorePlanByIdSuccessResponse | undefined;
-  error?: RestorePlanByIdErrorResponse | undefined;
-}
-
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PlanServiceClient {
@@ -135,10 +86,6 @@ export interface PlanServiceClient {
   getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 
   updatePlanById(request: UpdatePlanByIdRequest): Observable<UpdatePlanByIdResponse>;
-
-  deletePlanById(request: DeletePlanByIdRequest): Observable<DeletePlanByIdResponse>;
-
-  restorePlanById(request: RestorePlanByIdRequest): Observable<RestorePlanByIdResponse>;
 }
 
 export interface PlanServiceController {
@@ -153,19 +100,11 @@ export interface PlanServiceController {
   updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> | Observable<UpdatePlanByIdResponse> | UpdatePlanByIdResponse;
-
-  deletePlanById(
-    request: DeletePlanByIdRequest,
-  ): Promise<DeletePlanByIdResponse> | Observable<DeletePlanByIdResponse> | DeletePlanByIdResponse;
-
-  restorePlanById(
-    request: RestorePlanByIdRequest,
-  ): Promise<RestorePlanByIdResponse> | Observable<RestorePlanByIdResponse> | RestorePlanByIdResponse;
 }
 
 export function PlanServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPlan", "getPlanById", "updatePlanById", "deletePlanById", "restorePlanById"];
+    const grpcMethods: string[] = ["createPlan", "getPlanById", "updatePlanById"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PlanService", method)(constructor.prototype[method], method, descriptor);
