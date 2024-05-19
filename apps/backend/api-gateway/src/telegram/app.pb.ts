@@ -168,45 +168,6 @@ export interface VerifyCodeByAppIdResponse {
   error?: VerifyCodeByAppIdErrorResponse | undefined;
 }
 
-export interface GetAdminedPublicChannelsByAppIdRequest {
-  id: string;
-  byLocation?: boolean | undefined;
-  checkLimit?: boolean | undefined;
-}
-
-export interface GetAdminedPublicChannelsByAppIdPhoto {
-  id: string;
-  buffer: string;
-}
-
-export interface GetAdminedPublicChannelByAppIdSuccessResponse {
-  title: string;
-  participantsCount: number;
-  creator: boolean;
-  date: string;
-  username: string;
-  photo: GetAdminedPublicChannelsByAppIdPhoto | undefined;
-}
-
-export interface GetAdminedPublicChannelsByAppIdSuccessResponse {
-  channels: GetAdminedPublicChannelByAppIdSuccessResponse[];
-}
-
-export interface GetAdminedPublicChannelsByAppIdErrorResponse {
-  code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode {
-  CHANNELS_NOT_EXISTS = 0,
-  UNRECOGNIZED = -1,
-}
-
-export interface GetAdminedPublicChannelsByAppIdResponse {
-  success?: GetAdminedPublicChannelsByAppIdSuccessResponse | undefined;
-  error?: GetAdminedPublicChannelsByAppIdErrorResponse | undefined;
-}
-
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -221,16 +182,6 @@ export interface TelegramAppServiceClient {
   sendCodeByAppId(request: SendCodeByAppIdRequest): Observable<SendCodeByAppIdResponse>;
 
   verifyCodeByAppId(request: VerifyCodeByAppIdRequest): Observable<VerifyCodeByAppIdResponse>;
-
-  /**
-   * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
-   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
-   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-   */
-
-  getAdminedPublicChannelsByAppId(
-    request: GetAdminedPublicChannelsByAppIdRequest,
-  ): Observable<GetAdminedPublicChannelsByAppIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -260,19 +211,6 @@ export interface TelegramAppServiceController {
   verifyCodeByAppId(
     request: VerifyCodeByAppIdRequest,
   ): Promise<VerifyCodeByAppIdResponse> | Observable<VerifyCodeByAppIdResponse> | VerifyCodeByAppIdResponse;
-
-  /**
-   * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
-   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
-   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-   */
-
-  getAdminedPublicChannelsByAppId(
-    request: GetAdminedPublicChannelsByAppIdRequest,
-  ):
-    | Promise<GetAdminedPublicChannelsByAppIdResponse>
-    | Observable<GetAdminedPublicChannelsByAppIdResponse>
-    | GetAdminedPublicChannelsByAppIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -284,7 +222,6 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsByAccount",
       "sendCodeByAppId",
       "verifyCodeByAppId",
-      "getAdminedPublicChannelsByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
