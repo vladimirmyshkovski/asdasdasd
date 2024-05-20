@@ -1,0 +1,7 @@
+{
+  "account": "{{ faker.finance.account }}",
+  "phone": "{{ faker.phone.phone_number }}",
+  "apiId": "222",
+  "apiHash": "cutting-edge capacitor Program",
+  "password": "{{ faker.internet.password }}"
+}

@@ -1,0 +1,14 @@
+{
+  "details": {
+    "endpoint": "http://localhost:4022",
+    "methodFqn": "telegram.TelegramAppService.SendMessageInChannelByAppId"
+  },
+  "requests": [
+    {
+      "location": "SendMessageInChannelByAppId-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "82cfbe12-f4dd-47d6-b4a4-88dfd29c5c46"
+}

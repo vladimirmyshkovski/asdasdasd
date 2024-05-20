@@ -1,0 +1,19 @@
+{
+  "id": "78e3ba8c-5ba5-4018-8ec7-bbcaeace069f",
+  "importStreams": [
+    {
+      "id": "82cfbe12-f4dd-47d6-b4a4-88dfd29c5c46",
+      "name": "proto-file",
+      "importerName": "ProtoFile",
+      "createMissingOperations": true,
+      "options": {
+        "files": [
+          "../app.proto"
+        ],
+        "importPaths": []
+      }
+    }
+  ],
+  "authConfigs": [],
+  "certificates": []
+}
