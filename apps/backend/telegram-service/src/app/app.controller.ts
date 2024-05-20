@@ -18,6 +18,9 @@ import {
   DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
+  EditMessageInChannelByAppIdErrorResponse_ErrorCode,
+  EditMessageInChannelByAppIdRequest,
+  EditMessageInChannelByAppIdResponse,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdRequest,
   GetAdminedPublicChannelsByAppIdResponse,
@@ -248,6 +251,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       };
     }
   }
+
   async deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
@@ -261,6 +265,23 @@ export class TelegramAppController implements TelegramAppServiceController {
         error: {
           message: 'UNRECOGNIZED',
           code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+  async editMessageInChannelByAppId(
+    request: EditMessageInChannelByAppIdRequest,
+  ): Promise<EditMessageInChannelByAppIdResponse> {
+    try {
+      return await this.telegramAppService.editMessageToChannelsByAppId(
+        request,
+      );
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
         },
       };
     }

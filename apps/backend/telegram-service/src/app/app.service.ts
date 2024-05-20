@@ -30,6 +30,7 @@ import {
 } from './dto/getAdminedPublicChannelsByAppId.dto';
 import {
   DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
+  EditMessageInChannelByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
@@ -49,6 +50,10 @@ import {
   DeleteMessagesFromChannelByAppIdRequestDto,
   DeleteMessagesFromChannelByAppIdResponseDto,
 } from './dto/deleteMessagesFromChannelByAppId.dto';
+import {
+  EditMessageInChannelByAppIdRequestDto,
+  EditMessageInChannelByAppIdResponseDto,
+} from './dto/editMessageInChannelByAppId.dto';
 //import bigInt from 'big-integer';
 
 @Injectable()
@@ -354,6 +359,70 @@ export class TelegramAppService {
     return {
       success: {
         deletedAmount: result,
+      },
+    };
+  }
+
+  async editMessageToChannelsByAppId(
+    newMessageInput: EditMessageInChannelByAppIdRequestDto,
+  ): Promise<EditMessageInChannelByAppIdResponseDto> {
+    const { appId } = newMessageInput;
+    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    if (!app) {
+      return {
+        error: {
+          code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
+        },
+      };
+    }
+    const { sessionString, apiId, apiHash } = app;
+    const client = await this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+    const channel = await this.channelService.getTelegramChannelById({
+      id: newMessageInput.channelId,
+    });
+
+    if (!channel) {
+      return {
+        error: {
+          code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash } = channel;
+
+    try {
+      const result = await this.client.editMessageInChannelByAppId({
+        client,
+        messageId: newMessageInput.messageId,
+        newMaeesge: newMessageInput.newMessage,
+        channelId: bigInt(channelId),
+        accessHash: bigInt(accessHash),
+      });
+    } catch (e) {
+      if (e.errorMessage === 'MESSAGE_ID_INVALID') {
+        return {
+          error: {
+            code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_EXISTS,
+            message: 'MESSAGE_IS_NOT_EXISTS',
+          },
+        };
+      }
+    }
+    //console.log(result);
+    return {
+      success: {
+        channelId: newMessageInput.channelId,
+        appId: newMessageInput.appId,
       },
     };
   }
