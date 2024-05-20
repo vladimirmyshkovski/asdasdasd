@@ -15,9 +15,15 @@ import {
 } from './dto';
 import {
   CreateTelegramAppErrorResponse_ErrorCode,
+  DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
+  DeleteMessagesFromChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdResponse,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdRequest,
   GetAdminedPublicChannelsByAppIdResponse,
+  GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
+  GetMessageHistoryOfChannelByAppIdRequest,
+  GetMessageHistoryOfChannelByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
@@ -220,6 +226,41 @@ export class TelegramAppController implements TelegramAppServiceController {
         error: {
           message: 'UNRECOGNIZED',
           code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+
+  async getMessageHistoryOfChannelByAppId(
+    request: GetMessageHistoryOfChannelByAppIdRequest,
+  ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
+    try {
+      return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
+        request,
+      );
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+  async deleteMessagesFromChannelByAppId(
+    request: DeleteMessagesFromChannelByAppIdRequest,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
+    try {
+      return await this.telegramAppService.deleteMessagesFromChannelByAppId(
+        request,
+      );
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
         },
       };
     }
