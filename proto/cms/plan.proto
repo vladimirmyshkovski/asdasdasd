@@ -6,6 +6,8 @@ service PlanService {
   rpc createPlan (CreatePlanRequest) returns (CreatePlanResponse) {}
   rpc getPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
   rpc updatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
+  rpc deletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
+  rpc restorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
 }
 
 ////////////////////////////////////////////////
@@ -86,5 +88,54 @@ message UpdatePlanByIdResponse {
   oneof response {
     UpdatePlanByIdSuccessResponse success = 1;
     UpdatePlanByIdErrorResponse error = 2;
+  }
+}
+
+message DeletePlanByIdRequest {
+  string id = 1;
+}
+
+message DeletePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeletePlanByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePlanByIdResponse {
+  oneof response {
+    DeletePlanByIdSuccessResponse success = 1;
+    DeletePlanByIdErrorResponse error = 2;
+  }
+}
+
+message RestorePlanByIdRequest {
+  string id = 1;
+}
+
+message RestorePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestorePlanByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+    IS_NOT_DELETED = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestorePlanByIdResponse {
+  oneof response {
+    RestorePlanByIdSuccessResponse success = 1;
+    RestorePlanByIdErrorResponse error = 2;
   }
 }
