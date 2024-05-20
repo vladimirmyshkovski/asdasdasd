@@ -29,7 +29,9 @@ import {
   GetAdminedPublicChannelsByAppIdOutputDto,
 } from './dto/getAdminedPublicChannelsByAppId.dto';
 import {
+  DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
+  GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
@@ -38,6 +40,15 @@ import {
   SendMessageInChannelByAppIdResponseDto,
 } from './dto/sendMessageToChannelsByAppId.dto';
 import bigInt = require('big-integer');
+import {
+  GetMessageHistoryOfChannelByAppIdRequestDto,
+  GetMessageHistoryOfChannelByAppIdResponseDto,
+} from './dto/getMessageHistoryOfChannelByAppId.dto';
+import {
+  DeleteMessagesFromChannelByAppIdErrorResponseDto,
+  DeleteMessagesFromChannelByAppIdRequestDto,
+  DeleteMessagesFromChannelByAppIdResponseDto,
+} from './dto/deleteMessagesFromChannelByAppId.dto';
 //import bigInt from 'big-integer';
 
 @Injectable()
@@ -244,6 +255,105 @@ export class TelegramAppService {
       success: {
         channelId: messageInput.channelId,
         appId: messageInput.appId,
+      },
+    };
+  }
+
+  async getMessageHistoryOfChannelByAppId(
+    getMessagesInput: GetMessageHistoryOfChannelByAppIdRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
+    const { appId } = getMessagesInput;
+    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    if (!app) {
+      return {
+        error: {
+          code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
+        },
+      };
+    }
+    const { sessionString, apiId, apiHash } = app;
+    const client = await this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+    const channel = await this.channelService.getTelegramChannelById({
+      id: getMessagesInput.channelId,
+    });
+
+    if (!channel) {
+      return {
+        error: {
+          code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash } = channel;
+    const result = await this.client.getMessagesHistoryOfChannelByAppId({
+      client,
+      channelId: bigInt(channelId),
+      accessHash: bigInt(accessHash),
+    });
+
+    return {
+      success: {
+        messages: result,
+      },
+    };
+  }
+
+  async deleteMessagesFromChannelByAppId(
+    deleteMessagesInput: DeleteMessagesFromChannelByAppIdRequestDto,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
+    const { appId } = deleteMessagesInput;
+    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    if (!app) {
+      return {
+        error: {
+          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
+        },
+      };
+    }
+    const { sessionString, apiId, apiHash } = app;
+    const client = await this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+    const channel = await this.channelService.getTelegramChannelById({
+      id: deleteMessagesInput.channelId,
+    });
+
+    if (!channel) {
+      return {
+        error: {
+          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash } = channel;
+    const result = await this.client.deleteMessagesFromChannelByAppId({
+      client,
+      channelId: bigInt(channelId),
+      accessHash: bigInt(accessHash),
+      messageIds: deleteMessagesInput.messageIds,
+    });
+
+    return {
+      success: {
+        deletedAmount: result,
       },
     };
   }

@@ -234,6 +234,62 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
   channelId: string;
 }
 
+export interface GetMessageHistoryOfChannelByAppIdRequest {
+  appId: string;
+  channelId: string;
+}
+
+export interface GetMessageHistoryOfChannelByAppIdResponse {
+  success?: MessagesHistoryOfChannelByAppIdSuccessResponse | undefined;
+  error?: GetMessageHistoryOfChannelByAppIdErrorResponse | undefined;
+}
+
+export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
+  code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
+  messages: GetMessageHistoryOfChannelByAppIdSuccessResponse[];
+}
+
+export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
+  id: number;
+  text: string;
+}
+
+export interface DeleteMessagesFromChannelByAppIdRequest {
+  appId: string;
+  channelId: string;
+  messageIds: number[];
+}
+
+export interface DeleteMessagesFromChannelByAppIdResponse {
+  success?: DeleteMessagesFromChannelByAppIdSuccessResponse | undefined;
+  error?: DeleteMessagesFromChannelByAppIdErrorResponse | undefined;
+}
+
+export interface DeleteMessagesFromChannelByAppIdErrorResponse {
+  code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
+  deletedAmount: number;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -262,6 +318,14 @@ export interface TelegramAppServiceClient {
   sendMessageInChannelByAppId(
     request: SendMessageInChannelByAppIdRequest,
   ): Observable<SendMessageInChannelByAppIdResponse>;
+
+  getMessageHistoryOfChannelByAppId(
+    request: GetMessageHistoryOfChannelByAppIdRequest,
+  ): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
+
+  deleteMessagesFromChannelByAppId(
+    request: DeleteMessagesFromChannelByAppIdRequest,
+  ): Observable<DeleteMessagesFromChannelByAppIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -311,6 +375,20 @@ export interface TelegramAppServiceController {
     | Promise<SendMessageInChannelByAppIdResponse>
     | Observable<SendMessageInChannelByAppIdResponse>
     | SendMessageInChannelByAppIdResponse;
+
+  getMessageHistoryOfChannelByAppId(
+    request: GetMessageHistoryOfChannelByAppIdRequest,
+  ):
+    | Promise<GetMessageHistoryOfChannelByAppIdResponse>
+    | Observable<GetMessageHistoryOfChannelByAppIdResponse>
+    | GetMessageHistoryOfChannelByAppIdResponse;
+
+  deleteMessagesFromChannelByAppId(
+    request: DeleteMessagesFromChannelByAppIdRequest,
+  ):
+    | Promise<DeleteMessagesFromChannelByAppIdResponse>
+    | Observable<DeleteMessagesFromChannelByAppIdResponse>
+    | DeleteMessagesFromChannelByAppIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -324,6 +402,8 @@ export function TelegramAppServiceControllerMethods() {
       "verifyCodeByAppId",
       "getAdminedPublicChannelsByAppId",
       "sendMessageInChannelByAppId",
+      "getMessageHistoryOfChannelByAppId",
+      "deleteMessagesFromChannelByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
