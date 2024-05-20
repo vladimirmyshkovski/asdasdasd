@@ -243,4 +243,34 @@ export class TelegramClientProvider {
     console.log(response);
     return response.ptsCount;
   }
+
+  async editMessageInChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+    messageId,
+    newMaeesge,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    messageId: number;
+    newMaeesge: string;
+  }): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    await client.connect();
+    const response = await client.invoke(
+      new Api.messages.EditMessage({
+        peer: channel,
+        id: messageId,
+        message: newMaeesge,
+      }),
+    );
+    await client.disconnect();
+    //console.log(response as Api.Updates);
+    return response;
+  }
 }

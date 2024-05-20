@@ -290,6 +290,36 @@ export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
   deletedAmount: number;
 }
 
+/** ////// */
+export interface EditMessageInChannelByAppIdRequest {
+  appId: string;
+  channelId: string;
+  messageId: number;
+  newMessage: string;
+}
+
+export interface EditMessageInChannelByAppIdResponse {
+  success?: EditMessageInChannelByAppIdSuccessResponse | undefined;
+  error?: EditMessageInChannelByAppIdErrorResponse | undefined;
+}
+
+export interface EditMessageInChannelByAppIdErrorResponse {
+  code: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  MESSAGE_IS_NOT_EXISTS = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface EditMessageInChannelByAppIdSuccessResponse {
+  appId: string;
+  channelId: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -326,6 +356,10 @@ export interface TelegramAppServiceClient {
   deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
   ): Observable<DeleteMessagesFromChannelByAppIdResponse>;
+
+  editMessageInChannelByAppId(
+    request: EditMessageInChannelByAppIdRequest,
+  ): Observable<EditMessageInChannelByAppIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -389,6 +423,13 @@ export interface TelegramAppServiceController {
     | Promise<DeleteMessagesFromChannelByAppIdResponse>
     | Observable<DeleteMessagesFromChannelByAppIdResponse>
     | DeleteMessagesFromChannelByAppIdResponse;
+
+  editMessageInChannelByAppId(
+    request: EditMessageInChannelByAppIdRequest,
+  ):
+    | Promise<EditMessageInChannelByAppIdResponse>
+    | Observable<EditMessageInChannelByAppIdResponse>
+    | EditMessageInChannelByAppIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -404,6 +445,7 @@ export function TelegramAppServiceControllerMethods() {
       "sendMessageInChannelByAppId",
       "getMessageHistoryOfChannelByAppId",
       "deleteMessagesFromChannelByAppId",
+      "editMessageInChannelByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
