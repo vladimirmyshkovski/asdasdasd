@@ -7,6 +7,8 @@ service PublicationService {
   rpc GetPublicationById (GetPublicationByIdRequest) returns (GetPublicationByIdResponse) {}
   rpc GetPublicationsByPlanId (GetPublicationsByPlanIdRequest) returns (GetPublicationsByPlanIdResponse) {}
   rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
+  rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
+  rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
 }
 
 message Plan {
@@ -215,3 +217,52 @@ message GetPublicationsByPlanIdResponse {
 //         GetPublicationsStatByTagsErrorResponse error = 2;
 //     }
 // }
+
+message DeletePublicationByIdRequest {
+    string id = 1;
+  }
+  
+  message DeletePublicationByIdSuccessResponse {
+    string id = 1;
+  }
+  
+  message DeletePublicationByIdErrorResponse {
+    enum ErrorCode {
+      INVALID_ID = 0;
+      DOES_NOT_EXIST = 1;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message DeletePublicationByIdResponse {
+    oneof response {
+      DeletePublicationByIdSuccessResponse success = 1;
+      DeletePublicationByIdErrorResponse error = 2;
+    }
+  }
+  
+  message RestorePublicationByIdRequest {
+    string id = 1;
+  }
+  
+  message RestorePublicationByIdSuccessResponse {
+    string id = 1;
+  }
+  
+  message RestorePublicationByIdErrorResponse {
+    enum ErrorCode {
+      INVALID_ID = 0;
+      DOES_NOT_EXIST = 1;
+      IS_NOT_DELETED = 2;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message RestorePublicationByIdResponse {
+    oneof response {
+      RestorePublicationByIdSuccessResponse success = 1;
+      RestorePublicationByIdErrorResponse error = 2;
+    }
+}
