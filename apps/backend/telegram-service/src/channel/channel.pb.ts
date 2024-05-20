@@ -9,8 +9,6 @@ export interface CreateTelegramChannelRequest {
   username: string;
   raw: string;
   selected: boolean;
-  channelId: number;
-  accessHash: string;
 }
 
 export interface CreateTelegramChannelSuccessResponse {
@@ -41,8 +39,6 @@ export interface GetTelegramChannelsByAccountChannel {
   account: string;
   username: string;
   selected: boolean;
-  channelId: number;
-  accessHash: string;
 }
 
 export interface GetTelegramChannelsByAccountSuccessResponse {
@@ -72,10 +68,7 @@ export interface GetTelegramChannelByIdSuccessResponse {
   id: string;
   username: string;
   account: string;
-  raw: string;
   selected: boolean;
-  channelId: number;
-  accessHash: string;
 }
 
 export interface GetTelegramChannelByIdErrorResponse {
@@ -93,14 +86,15 @@ export interface GetTelegramChannelByIdResponse {
   error?: GetTelegramChannelByIdErrorResponse | undefined;
 }
 
+/** //////////////////////////// */
 export interface UpdateTelegramChannelByIdRequest {
   id: string;
   account: string;
   username: string;
   raw: string;
   selected: boolean;
-  channelId: number;
   accessHash: string;
+  channelId: number;
 }
 
 export interface UpdateTelegramChannelByIdSuccessResponse {
@@ -113,9 +107,7 @@ export interface UpdateTelegramChannelByIdErrorResponse {
 }
 
 export enum UpdateTelegramChannelByIdErrorResponse_ErrorCode {
-  INVALID_USERNAME = 0,
-  DOES_NOT_EXIST = 1,
-  ALREADY_EXISTS = 2,
+  ACCOUNT_DOES_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 
@@ -129,26 +121,19 @@ export const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
   createTelegramChannel(request: CreateTelegramChannelRequest): Observable<CreateTelegramChannelResponse>;
 
-  updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
-
   getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
   ): Observable<GetTelegramChannelsByAccountResponse>;
 
   getTelegramChannelById(request: GetTelegramChannelByIdRequest): Observable<GetTelegramChannelByIdResponse>;
+
+  updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
 }
 
 export interface TelegramChannelServiceController {
   createTelegramChannel(
     request: CreateTelegramChannelRequest,
   ): Promise<CreateTelegramChannelResponse> | Observable<CreateTelegramChannelResponse> | CreateTelegramChannelResponse;
-
-  updateTelegramChannelById(
-    request: UpdateTelegramChannelByIdRequest,
-  ):
-    | Promise<UpdateTelegramChannelByIdResponse>
-    | Observable<UpdateTelegramChannelByIdResponse>
-    | UpdateTelegramChannelByIdResponse;
 
   getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
@@ -163,15 +148,22 @@ export interface TelegramChannelServiceController {
     | Promise<GetTelegramChannelByIdResponse>
     | Observable<GetTelegramChannelByIdResponse>
     | GetTelegramChannelByIdResponse;
+
+  updateTelegramChannelById(
+    request: UpdateTelegramChannelByIdRequest,
+  ):
+    | Promise<UpdateTelegramChannelByIdResponse>
+    | Observable<UpdateTelegramChannelByIdResponse>
+    | UpdateTelegramChannelByIdResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
       "createTelegramChannel",
-      "updateTelegramChannelById",
       "getTelegramChannelsByAccount",
       "getTelegramChannelById",
+      "updateTelegramChannelById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
