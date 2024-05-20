@@ -14,8 +14,8 @@ import {
   RestorePlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
 import { PlanDatabaseProvider } from './providers/db.provider';
-import { DeletePlanByIdRequestDto } from './dto/deleteContentById.dto';
-import { RestorePlanByIdRequestDto } from './dto/restoreContentByIdRequest.dto';
+import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
+import { RestorePlanByIdRequestDto } from './dto/restorePlanByIdRequest.dto';
 
 @Injectable()
 export class PlanService {
