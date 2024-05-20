@@ -6,6 +6,7 @@ service TelegramChannelService {
   rpc CreateTelegramChannel (CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
   rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
+  rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
 }
 
 message CreateTelegramChannelRequest {
@@ -33,7 +34,6 @@ message CreateTelegramChannelResponse {
     CreateTelegramChannelErrorResponse error = 2;
   }
 }
-
 
 message GetTelegramChannelsByAccountRequest {
   string account = 1;
@@ -65,7 +65,6 @@ message GetTelegramChannelsByAccountResponse {
   }
 }
 
-
 message GetTelegramChannelByIdRequest {
   string id = 1;
 }
@@ -89,5 +88,34 @@ message GetTelegramChannelByIdResponse {
   oneof response {
     GetTelegramChannelByIdSuccessResponse success = 1;
     GetTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+//////////////////////////////
+message UpdateTelegramChannelByIdRequest {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  string raw = 4;
+  bool selected = 5;
+  string accessHash = 6;
+  int64 channelId = 7;
+}
+
+message UpdateTelegramChannelByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramChannelByIdErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramChannelByIdResponse {
+  oneof response {
+    UpdateTelegramChannelByIdSuccessResponse success = 1;
+    UpdateTelegramChannelByIdErrorResponse error = 2;
   }
 }

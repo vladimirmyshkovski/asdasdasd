@@ -1,0 +1,13 @@
+{
+  "details": {
+    "methodFqn": "telegram.TelegramAppService.UpdateTelegramAppById"
+  },
+  "requests": [
+    {
+      "location": "UpdateTelegramAppById-request.json"
+    }
+  ],
+  "operationType": "unary",
+  "invokerName": "grpc",
+  "importStreamId": "82cfbe12-f4dd-47d6-b4a4-88dfd29c5c46"
+}

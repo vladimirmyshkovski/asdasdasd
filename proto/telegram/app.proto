@@ -13,7 +13,8 @@ service TelegramAppService {
   // rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
   // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-  // rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
+  rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
+  rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
 }
 
 
@@ -261,7 +262,7 @@ message SignInWithPasswordByAppIdResponse {
     SignInWithPasswordByAppIdErrorResponse error = 2;
   }
 }
-
+*/
 
 message GetAdminedPublicChannelsByAppIdRequest {
   string id = 1;
@@ -301,4 +302,30 @@ message GetAdminedPublicChannelsByAppIdResponse {
     GetAdminedPublicChannelsByAppIdErrorResponse error = 2;
   }
 }
-*/
+
+message SendMessageInChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  string message = 3;
+}
+
+message SendMessageInChannelByAppIdResponse{
+  oneof response {
+    SendMessageInChannelByAppIdSuccessResponse success = 1;
+    SendMessageInChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message SendMessageInChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message SendMessageInChannelByAppIdSuccessResponse{
+  string appId = 1;
+  string channelId = 2;
+}
