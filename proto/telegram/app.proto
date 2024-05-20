@@ -15,6 +15,8 @@ service TelegramAppService {
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
   rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+  rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+  rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
 }
 
 
@@ -328,4 +330,60 @@ message SendMessageInChannelByAppIdErrorResponse{
 message SendMessageInChannelByAppIdSuccessResponse{
   string appId = 1;
   string channelId = 2;
+}
+
+message GetMessageHistoryOfChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+}
+
+message GetMessageHistoryOfChannelByAppIdResponse{
+  oneof response {
+    MessagesHistoryOfChannelByAppIdSuccessResponse success = 1;
+    GetMessageHistoryOfChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message GetMessageHistoryOfChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message MessagesHistoryOfChannelByAppIdSuccessResponse{
+  repeated GetMessageHistoryOfChannelByAppIdSuccessResponse messages = 1;
+}
+
+message GetMessageHistoryOfChannelByAppIdSuccessResponse{
+  int64 id = 1;
+  string text = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  repeated int64 messageIds = 3;
+}
+
+message DeleteMessagesFromChannelByAppIdResponse{
+  oneof response {
+    DeleteMessagesFromChannelByAppIdSuccessResponse success = 1;
+    DeleteMessagesFromChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message DeleteMessagesFromChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdSuccessResponse{
+  int64 deletedAmount = 1;
 }
