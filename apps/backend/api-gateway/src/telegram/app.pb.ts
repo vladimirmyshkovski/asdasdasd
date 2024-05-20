@@ -168,6 +168,72 @@ export interface VerifyCodeByAppIdResponse {
   error?: VerifyCodeByAppIdErrorResponse | undefined;
 }
 
+export interface GetAdminedPublicChannelsByAppIdRequest {
+  id: string;
+  byLocation?: boolean | undefined;
+  checkLimit?: boolean | undefined;
+}
+
+export interface GetAdminedPublicChannelsByAppIdPhoto {
+  id: string;
+  buffer: string;
+}
+
+export interface GetAdminedPublicChannelByAppIdSuccessResponse {
+  title: string;
+  participantsCount: number;
+  creator: boolean;
+  date: string;
+  username: string;
+  photo: GetAdminedPublicChannelsByAppIdPhoto | undefined;
+}
+
+export interface GetAdminedPublicChannelsByAppIdSuccessResponse {
+  channels: GetAdminedPublicChannelByAppIdSuccessResponse[];
+}
+
+export interface GetAdminedPublicChannelsByAppIdErrorResponse {
+  code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode {
+  CHANNELS_NOT_EXISTS = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetAdminedPublicChannelsByAppIdResponse {
+  success?: GetAdminedPublicChannelsByAppIdSuccessResponse | undefined;
+  error?: GetAdminedPublicChannelsByAppIdErrorResponse | undefined;
+}
+
+export interface SendMessageInChannelByAppIdRequest {
+  appId: string;
+  channelId: string;
+  message: string;
+}
+
+export interface SendMessageInChannelByAppIdResponse {
+  success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
+  error?: SendMessageInChannelByAppIdErrorResponse | undefined;
+}
+
+export interface SendMessageInChannelByAppIdErrorResponse {
+  code: SendMessageInChannelByAppIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface SendMessageInChannelByAppIdSuccessResponse {
+  appId: string;
+  channelId: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -182,6 +248,20 @@ export interface TelegramAppServiceClient {
   sendCodeByAppId(request: SendCodeByAppIdRequest): Observable<SendCodeByAppIdResponse>;
 
   verifyCodeByAppId(request: VerifyCodeByAppIdRequest): Observable<VerifyCodeByAppIdResponse>;
+
+  /**
+   * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
+   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
+   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
+   */
+
+  getAdminedPublicChannelsByAppId(
+    request: GetAdminedPublicChannelsByAppIdRequest,
+  ): Observable<GetAdminedPublicChannelsByAppIdResponse>;
+
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ): Observable<SendMessageInChannelByAppIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -211,6 +291,26 @@ export interface TelegramAppServiceController {
   verifyCodeByAppId(
     request: VerifyCodeByAppIdRequest,
   ): Promise<VerifyCodeByAppIdResponse> | Observable<VerifyCodeByAppIdResponse> | VerifyCodeByAppIdResponse;
+
+  /**
+   * rpc SendCodeByAppId (SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
+   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
+   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
+   */
+
+  getAdminedPublicChannelsByAppId(
+    request: GetAdminedPublicChannelsByAppIdRequest,
+  ):
+    | Promise<GetAdminedPublicChannelsByAppIdResponse>
+    | Observable<GetAdminedPublicChannelsByAppIdResponse>
+    | GetAdminedPublicChannelsByAppIdResponse;
+
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ):
+    | Promise<SendMessageInChannelByAppIdResponse>
+    | Observable<SendMessageInChannelByAppIdResponse>
+    | SendMessageInChannelByAppIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -222,6 +322,8 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsByAccount",
       "sendCodeByAppId",
       "verifyCodeByAppId",
+      "getAdminedPublicChannelsByAppId",
+      "sendMessageInChannelByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
