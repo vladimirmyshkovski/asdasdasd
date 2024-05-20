@@ -9,6 +9,8 @@ import {
 import { TelegramAppClientParser } from '../parser/';
 import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
 import { StringSession } from 'telegram/sessions/StringSession';
+import { message } from 'telegram/client';
+import { GetMessageHistoryOfChannelByAppIdSuccessResponseDto } from '../dto/getMessageHistoryOfChannelByAppId.dto';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -147,6 +149,20 @@ export class TelegramClientProvider {
     }
   }
 
+  private getInputChannel({
+    channelId,
+    accessHash,
+  }: {
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+  }): Api.InputPeerChannel {
+    const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
+      channelId,
+      accessHash,
+    });
+    return channel;
+  }
+
   async sendMessageInChannelByAppId({
     client,
     message,
@@ -158,7 +174,7 @@ export class TelegramClientProvider {
     channelId: bigInt.BigInteger;
     accessHash: bigInt.BigInteger;
   }): Promise<Api.TypeUpdates> {
-    const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
+    const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
     });
@@ -171,5 +187,60 @@ export class TelegramClientProvider {
     );
     await client.disconnect();
     return response;
+  }
+
+  async getMessagesHistoryOfChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+  }): Promise<GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    await client.connect();
+    const response: Api.messages.TypeMessages = await client.invoke(
+      new Api.messages.GetHistory({ peer: channel }),
+    );
+    await client.disconnect();
+
+    const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+
+    (response as Api.messages.Messages).messages.forEach((message) => {
+      message = message as Api.Message;
+      if (message.message === undefined) return;
+      result.push({ id: message.id, text: message.message });
+    });
+
+    return result;
+  }
+
+  async deleteMessagesFromChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+    messageIds,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    messageIds: number[];
+  }): Promise<number> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    await client.connect();
+    console.log(messageIds);
+    const response = await client.invoke(
+      new Api.channels.DeleteMessages({ channel, id: messageIds }),
+    );
+    await client.disconnect();
+    console.log(response);
+    return response.ptsCount;
   }
 }
