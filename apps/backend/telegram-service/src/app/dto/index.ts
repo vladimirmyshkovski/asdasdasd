@@ -19,6 +19,7 @@ export class InviteToChannelInputDto {
   accessHash: bigInt.BigInteger;
   usernames: string[];
 }
+
 export class GetMessagesInputDto {
   client: TelegramClient;
   channel: string;

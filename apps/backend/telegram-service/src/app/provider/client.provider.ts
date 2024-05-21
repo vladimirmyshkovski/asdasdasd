@@ -5,7 +5,11 @@ import {
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
   InviteToChannelInputDto,
-} from '../dto';
+} from '../dto/';
+import {
+  GetChannelInfoInputDto,
+  GetChannelInfoOutputDto,
+} from '../dto/getChannelInfo.dto';
 import { TelegramAppClientParser } from '../parser/';
 import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
 import { StringSession } from 'telegram/sessions/StringSession';
@@ -15,6 +19,14 @@ import { GetMessageHistoryOfChannelByAppIdSuccessResponseDto } from '../dto/getM
 @Injectable()
 export class TelegramClientProvider {
   constructor(private readonly parser: TelegramAppClientParser) {}
+
+  async connect(client: TelegramClient) {
+    if (!client.connected) await client.connect();
+  }
+
+  async disconnect(client: TelegramClient) {
+    if (client.connected) await client.disconnect();
+  }
 
   getClient({
     stringSession,
@@ -95,12 +107,6 @@ export class TelegramClientProvider {
     );
   }
 
-  // async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {
-  //   return await client.invoke(
-  //     new Api.channels.InviteToChannel({ channel, users }),
-  //   );
-  // }
-
   async getMessages({ client, channel, id }: GetMessagesInputDto) {
     return await client.invoke(new Api.channels.GetMessages({ channel, id }));
   }
@@ -123,12 +129,9 @@ export class TelegramClientProvider {
   ) {
     try {
       const { client, byLocation, checkLimit } = payload;
-      console.log('payload', payload);
-      console.log('client', client);
       if (!client) {
         throw Error('Client does not exist!');
       }
-      await client.connect();
       const channels = [];
       const response = await client.invoke(
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
@@ -141,7 +144,6 @@ export class TelegramClientProvider {
         }
       }
 
-      await client.disconnect();
       return channels;
     } catch (error) {
       console.error('error', error);
@@ -178,14 +180,12 @@ export class TelegramClientProvider {
       channelId,
       accessHash,
     });
-    await client.connect();
     const response = await client.invoke(
       new Api.messages.SendMessage({
         message,
         peer: channel,
       }),
     );
-    await client.disconnect();
     return response;
   }
 
@@ -203,11 +203,17 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    await client.connect();
+    const channelInfo = await this.getChannelInfo({
+      client,
+      channelId,
+      accessHash,
+    });
+
+    console.log('channelInfo', channelInfo);
+
     const response: Api.messages.TypeMessages = await client.invoke(
       new Api.messages.GetHistory({ peer: channel }),
     );
-    await client.disconnect();
 
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
@@ -219,7 +225,7 @@ export class TelegramClientProvider {
             message as Api.Message,
           );
       } catch (e) {
-        console.log(e);
+        console.log((message as Api.Message).id, e.message);
         return;
       }
 
@@ -244,11 +250,9 @@ export class TelegramClientProvider {
       channelId,
       accessHash,
     });
-    await client.connect();
     const response = await client.invoke(
       new Api.channels.DeleteMessages({ channel, id: messageIds }),
     );
-    await client.disconnect();
     return response.ptsCount;
   }
 
@@ -269,7 +273,6 @@ export class TelegramClientProvider {
       channelId,
       accessHash,
     });
-    await client.connect();
     const response = await client.invoke(
       new Api.messages.EditMessage({
         peer: channel,
@@ -277,7 +280,6 @@ export class TelegramClientProvider {
         message: newMaeesge,
       }),
     );
-    await client.disconnect();
     return response;
   }
 
@@ -321,7 +323,6 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    await client.connect();
     const userIds: bigInt.BigInteger[] = await this.getUsersIdByUsername({
       client,
       usernames: usernames,
@@ -333,7 +334,6 @@ export class TelegramClientProvider {
         users: userIds,
       }),
     );
-    await client.disconnect();
     return response;
   }
 
@@ -348,5 +348,22 @@ export class TelegramClientProvider {
       new Api.users.GetFullUser({ id: userId }),
     );
     return response;
+  }
+
+  private async getChannelInfo({
+    client,
+    channelId,
+    accessHash,
+  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.GetFullChannel({ channel }),
+    );
+
+    return new GetChannelInfoOutputDto(response.fullChat as Api.ChannelFull);
   }
 }

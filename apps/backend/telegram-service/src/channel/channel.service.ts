@@ -22,6 +22,7 @@ import {
   CreateTelegramChannelErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
 } from './channel.pb';
+import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 @Injectable()
 export class TelegramChannelService {
@@ -31,7 +32,13 @@ export class TelegramChannelService {
   async createTelegramChannel(
     input: CreateTelegramChannelInputDto,
   ): Promise<CreateTelegramChannelOutputDto> {
-    return await this.database.createTelegramChannel(input);
+    try {
+      return await this.database.createTelegramChannel(input);
+    } catch (e: any) {
+      if (e instanceof ConstraintViolationError)
+        throw new Error(`channel ${input.username} already exists`);
+      throw e;
+    }
   }
 
   async getTelegramChannelById(
