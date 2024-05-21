@@ -18,6 +18,7 @@ service TelegramAppService {
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+  rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
 }
 
 
@@ -414,6 +415,34 @@ message EditMessageInChannelByAppIdErrorResponse{
 }
 
 message EditMessageInChannelByAppIdSuccessResponse{
+  string appId = 1;
+  string channelId = 2;
+}
+////////
+message InviteToChannelByUsernamesRequest {
+  string appId = 1;
+  string channelId = 2;
+  repeated string usernames = 3;
+}
+
+message InviteToChannelByUsernamesResponse{
+  oneof response {
+    InviteToChannelByUsernamesSuccessResponse success = 1;
+    InviteToChannelByUsernamesErrorResponse error = 2;
+  }
+}
+
+message InviteToChannelByUsernamesErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    USER_IS_NOT_EXISTS = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message InviteToChannelByUsernamesSuccessResponse{
   string appId = 1;
   string channelId = 2;
 }
