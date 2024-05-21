@@ -1,6 +1,13 @@
 import bigInt from 'big-integer';
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
+import type {
+  GetChannelInfoErrorResponse_ErrorCode,
+  GetChannelInfoErrorResponse,
+  GetChannelInfoRequest,
+  GetChannelInfoResponse,
+  GetChannelInfoSuccessResponse,
+} from '../app.pb';
 
 export class GetChannelInfoInputDto {
   client: TelegramClient;
@@ -8,7 +15,7 @@ export class GetChannelInfoInputDto {
   accessHash: bigInt.BigInteger;
 }
 
-export class GetChannelInfoOutputDto {
+export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
   constructor(channelFull: Api.ChannelFull) {
     this.setBlocked(channelFull.blocked);
     this.setHiddenPrehistory(channelFull.hiddenPrehistory);
@@ -22,7 +29,7 @@ export class GetChannelInfoOutputDto {
     this.setOnlineCount(channelFull.onlineCount);
     this.setUnreadCount(channelFull.unreadCount);
     this.setPinnedMsgId(channelFull.pinnedMsgId);
-    this.setLinked_chat_id(channelFull.linkedChatId);
+    this.setLinked_chat_id(channelFull.linkedChatId?.toJSNumber());
   }
 
   blocked: boolean;
@@ -37,7 +44,7 @@ export class GetChannelInfoOutputDto {
   onlineCount?: number;
   unreadCount: number;
   pinnedMsgId?: number;
-  linkedChatId?: bigInt.BigInteger;
+  linkedChatId?: number;
 
   setBlocked(blocked: boolean | undefined) {
     if (blocked === undefined) return;
@@ -97,7 +104,7 @@ export class GetChannelInfoOutputDto {
     this.pinnedMsgId = pinnedMsgId;
   }
 
-  setLinked_chat_id(linked_chat_id: bigInt.BigInteger | undefined) {
+  setLinked_chat_id(linked_chat_id: number | undefined) {
     this.linkedChatId = linked_chat_id;
   }
 
@@ -151,7 +158,7 @@ export class GetChannelInfoOutputDto {
     return this.pinnedMsgId;
   }
 
-  getLinked_chat_id(): bigInt.BigInteger | undefined {
+  getLinked_chat_id(): number | undefined {
     return this.linkedChatId;
   }
 }
