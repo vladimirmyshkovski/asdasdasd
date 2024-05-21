@@ -15,8 +15,9 @@ export class SetClientInputDto extends GetClientInputDto {}
 
 export class InviteToChannelInputDto {
   client: TelegramClient;
-  channel: string;
-  users: string[];
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  usernames: string[];
 }
 export class GetMessagesInputDto {
   client: TelegramClient;

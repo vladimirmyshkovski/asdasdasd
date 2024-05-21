@@ -95,11 +95,11 @@ export class TelegramClientProvider {
     );
   }
 
-  async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {
-    return await client.invoke(
-      new Api.channels.InviteToChannel({ channel, users }),
-    );
-  }
+  // async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {
+  //   return await client.invoke(
+  //     new Api.channels.InviteToChannel({ channel, users }),
+  //   );
+  // }
 
   async getMessages({ client, channel, id }: GetMessagesInputDto) {
     return await client.invoke(new Api.channels.GetMessages({ channel, id }));
@@ -202,6 +202,7 @@ export class TelegramClientProvider {
       channelId,
       accessHash,
     });
+
     await client.connect();
     const response: Api.messages.TypeMessages = await client.invoke(
       new Api.messages.GetHistory({ peer: channel }),
@@ -211,9 +212,18 @@ export class TelegramClientProvider {
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     (response as Api.messages.Messages).messages.forEach((message) => {
-      message = message as Api.Message;
-      if (message.message === undefined) return;
-      result.push({ id: message.id, text: message.message });
+      let adaptedMessage;
+      try {
+        adaptedMessage =
+          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
+            message as Api.Message,
+          );
+      } catch (e) {
+        console.log(e);
+        return;
+      }
+
+      result.push(adaptedMessage);
     });
 
     return result;
@@ -235,12 +245,10 @@ export class TelegramClientProvider {
       accessHash,
     });
     await client.connect();
-    console.log(messageIds);
     const response = await client.invoke(
       new Api.channels.DeleteMessages({ channel, id: messageIds }),
     );
     await client.disconnect();
-    console.log(response);
     return response.ptsCount;
   }
 
@@ -270,7 +278,75 @@ export class TelegramClientProvider {
       }),
     );
     await client.disconnect();
-    //console.log(response as Api.Updates);
+    return response;
+  }
+
+  private async getUserIdByUsername({
+    client,
+    username,
+  }: {
+    client: TelegramClient;
+    username: string;
+  }): Promise<bigInt.BigInteger> {
+    const response = await client.invoke(
+      new Api.contacts.ResolveUsername({ username }),
+    );
+    return (response.peer as Api.PeerUser).userId;
+  }
+
+  private async getUsersIdByUsername({
+    client,
+    usernames,
+  }: {
+    client: TelegramClient;
+    usernames: string[];
+  }): Promise<bigInt.BigInteger[]> {
+    const userIds: bigInt.BigInteger[] = [];
+
+    for (const username of usernames) {
+      userIds.push(await this.getUserIdByUsername({ client, username }));
+    }
+
+    return userIds;
+  }
+
+  async inviteToChannelByUsernames({
+    client,
+    channelId,
+    accessHash,
+    usernames,
+  }: InviteToChannelInputDto): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    await client.connect();
+    const userIds: bigInt.BigInteger[] = await this.getUsersIdByUsername({
+      client,
+      usernames: usernames,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.InviteToChannel({
+        channel,
+        users: userIds,
+      }),
+    );
+    await client.disconnect();
+    return response;
+  }
+
+  private async getUserFullByUserId({
+    client,
+    userId,
+  }: {
+    client: TelegramClient;
+    userId: bigInt.BigInteger;
+  }): Promise<Api.users.UserFull> {
+    const response = await client.invoke(
+      new Api.users.GetFullUser({ id: userId }),
+    );
     return response;
   }
 }
