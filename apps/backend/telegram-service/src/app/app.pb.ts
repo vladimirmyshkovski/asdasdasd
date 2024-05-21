@@ -320,6 +320,35 @@ export interface EditMessageInChannelByAppIdSuccessResponse {
   channelId: string;
 }
 
+/** ////// */
+export interface InviteToChannelByUsernamesRequest {
+  appId: string;
+  channelId: string;
+  usernames: string[];
+}
+
+export interface InviteToChannelByUsernamesResponse {
+  success?: InviteToChannelByUsernamesSuccessResponse | undefined;
+  error?: InviteToChannelByUsernamesErrorResponse | undefined;
+}
+
+export interface InviteToChannelByUsernamesErrorResponse {
+  code: InviteToChannelByUsernamesErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum InviteToChannelByUsernamesErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  USER_IS_NOT_EXISTS = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface InviteToChannelByUsernamesSuccessResponse {
+  appId: string;
+  channelId: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -360,6 +389,10 @@ export interface TelegramAppServiceClient {
   editMessageInChannelByAppId(
     request: EditMessageInChannelByAppIdRequest,
   ): Observable<EditMessageInChannelByAppIdResponse>;
+
+  inviteToChannelByUsernames(
+    request: InviteToChannelByUsernamesRequest,
+  ): Observable<InviteToChannelByUsernamesResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -430,6 +463,13 @@ export interface TelegramAppServiceController {
     | Promise<EditMessageInChannelByAppIdResponse>
     | Observable<EditMessageInChannelByAppIdResponse>
     | EditMessageInChannelByAppIdResponse;
+
+  inviteToChannelByUsernames(
+    request: InviteToChannelByUsernamesRequest,
+  ):
+    | Promise<InviteToChannelByUsernamesResponse>
+    | Observable<InviteToChannelByUsernamesResponse>
+    | InviteToChannelByUsernamesResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -446,6 +486,7 @@ export function TelegramAppServiceControllerMethods() {
       "getMessageHistoryOfChannelByAppId",
       "deleteMessagesFromChannelByAppId",
       "editMessageInChannelByAppId",
+      "inviteToChannelByUsernames",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
