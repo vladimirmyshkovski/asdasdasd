@@ -104,14 +104,18 @@ export class ContentService {
         },
       };
     } catch (err) {
-      if (err.message === 'DOES_NOT_EXIST')
+      if (
+        err.message === UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      )
         return {
           error: {
             code: UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ROW')
+      else if (
+        err.message === UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW
+      )
         return {
           error: {
             code: UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW,
@@ -147,14 +151,18 @@ export class ContentService {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (
+        err.message === DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      )
         return {
           error: {
             code: DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ID')
+      else if (
+        err.message === DeleteContentByIdErrorResponse_ErrorCode.INVALID_ID
+      )
         return {
           error: {
             code: DeleteContentByIdErrorResponse_ErrorCode.INVALID_ID,
@@ -190,21 +198,27 @@ export class ContentService {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (
+        err.message === RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      )
         return {
           error: {
             code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ID')
+      else if (
+        err.message === RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID
+      )
         return {
           error: {
             code: RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
-      else if (err.message === 'IS_NOT_DELETED')
+      else if (
+        err.message === RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED
+      )
         return {
           error: {
             code: RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED,

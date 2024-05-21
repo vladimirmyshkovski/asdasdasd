@@ -203,14 +203,6 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    const channelInfo = await this.getChannelInfo({
-      client,
-      channelId,
-      accessHash,
-    });
-
-    console.log('channelInfo', channelInfo);
-
     const response: Api.messages.TypeMessages = await client.invoke(
       new Api.messages.GetHistory({ peer: channel }),
     );
@@ -350,7 +342,7 @@ export class TelegramClientProvider {
     return response;
   }
 
-  private async getChannelInfo({
+  async getChannelInfo({
     client,
     channelId,
     accessHash,
