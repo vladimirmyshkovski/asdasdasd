@@ -33,6 +33,9 @@ import {
   EditMessageInChannelByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
+  InviteToChannelByUsernamesErrorResponse_ErrorCode,
+  InviteToChannelByUsernamesRequest,
+  InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
@@ -401,7 +404,7 @@ export class TelegramAppService {
     const { channelId, accessHash } = channel;
 
     try {
-      const result = await this.client.editMessageInChannelByAppId({
+      await this.client.editMessageInChannelByAppId({
         client,
         messageId: newMessageInput.messageId,
         newMaeesge: newMessageInput.newMessage,
@@ -423,6 +426,69 @@ export class TelegramAppService {
       success: {
         channelId: newMessageInput.channelId,
         appId: newMessageInput.appId,
+      },
+    };
+  }
+
+  async inviteToChannelByUsernames(
+    inviteInput: InviteToChannelByUsernamesRequest,
+  ): Promise<InviteToChannelByUsernamesResponse> {
+    const { appId } = inviteInput;
+    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    if (!app) {
+      return {
+        error: {
+          code: InviteToChannelByUsernamesErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
+        },
+      };
+    }
+    const { sessionString, apiId, apiHash } = app;
+    const client = await this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+    const channel = await this.channelService.getTelegramChannelById({
+      id: inviteInput.channelId,
+    });
+
+    if (!channel) {
+      return {
+        error: {
+          code: InviteToChannelByUsernamesErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash } = channel;
+
+    try {
+      await this.client.inviteToChannelByUsernames({
+        client,
+        usernames: inviteInput.usernames,
+        channelId: bigInt(channelId),
+        accessHash: bigInt(accessHash),
+      });
+    } catch (e) {
+      if (e.errorMessage === 'USERNAME_INVALID') {
+        return {
+          error: {
+            code: InviteToChannelByUsernamesErrorResponse_ErrorCode.USER_IS_NOT_EXISTS,
+            message: 'USER_IS_NOT_EXISTS',
+          },
+        };
+      }
+    }
+
+    return {
+      success: {
+        channelId: inviteInput.channelId,
+        appId: inviteInput.appId,
       },
     };
   }

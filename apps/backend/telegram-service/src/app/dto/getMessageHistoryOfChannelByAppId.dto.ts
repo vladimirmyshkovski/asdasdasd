@@ -1,3 +1,4 @@
+import { message } from 'telegram/client';
 import {
   GetMessageHistoryOfChannelByAppIdRequest,
   GetMessageHistoryOfChannelByAppIdResponse,
@@ -6,6 +7,8 @@ import {
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
 } from '../app.pb';
+
+import { Api } from 'telegram';
 
 export class GetMessageHistoryOfChannelByAppIdRequestDto
   implements GetMessageHistoryOfChannelByAppIdRequest
@@ -26,6 +29,16 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
 {
   id: number;
   text: string;
+
+  constructor(message: Api.Message) {
+    this.id = message.id;
+    this.setText(message.message);
+  }
+
+  setText(text: string) {
+    if (text == null) throw new Error('text can not be null');
+    this.text = text;
+  }
 }
 
 export class GetMessageHistoryOfChannelByAppIdResponseDto

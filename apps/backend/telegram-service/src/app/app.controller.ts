@@ -29,6 +29,9 @@ import {
   GetMessageHistoryOfChannelByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
+  InviteToChannelByUsernamesErrorResponse_ErrorCode,
+  InviteToChannelByUsernamesRequest,
+  InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
@@ -282,6 +285,22 @@ export class TelegramAppController implements TelegramAppServiceController {
         error: {
           message: 'UNRECOGNIZED',
           code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+
+  async inviteToChannelByUsernames(
+    request: InviteToChannelByUsernamesRequest,
+  ): Promise<InviteToChannelByUsernamesResponse> {
+    try {
+      return await this.telegramAppService.inviteToChannelByUsernames(request);
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: InviteToChannelByUsernamesErrorResponse_ErrorCode.UNRECOGNIZED,
         },
       };
     }
