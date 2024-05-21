@@ -19,6 +19,7 @@ service TelegramAppService {
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
+  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
 }
 
 
@@ -445,4 +446,41 @@ message InviteToChannelByUsernamesErrorResponse{
 message InviteToChannelByUsernamesSuccessResponse{
   string appId = 1;
   string channelId = 2;
+}
+////////
+message GetChannelInfoRequest {
+  string appId = 1;
+  string channelId = 2;
+}
+
+message GetChannelInfoResponse{
+  oneof response {
+    GetChannelInfoSuccessResponse success = 1;
+    GetChannelInfoErrorResponse error = 2;
+  }
+}
+
+message GetChannelInfoErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelInfoSuccessResponse{
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  int64 participantsCount = 6;
+  int64 adminsCount = 7;
+  int64 kickedCount = 8;
+  int64 bannedCount = 9;
+  optional int64 onlineCount = 10;
+  int64 unreadCount = 11;
+  optional int64 pinnedMsgId = 12;
+  optional int64 linkedChatId = 13;
 }

@@ -226,14 +226,19 @@ export class PublicationService implements OnModuleInit {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (
+        err.message ===
+        DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      )
         return {
           error: {
             code: DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ID')
+      else if (
+        err.message === DeletePublicationByIdErrorResponse_ErrorCode.INVALID_ID
+      )
         return {
           error: {
             code: DeletePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
@@ -273,21 +278,29 @@ export class PublicationService implements OnModuleInit {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (
+        err.message ===
+        RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      )
         return {
           error: {
             code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ID')
+      else if (
+        err.message === RestorePublicationByIdErrorResponse_ErrorCode.INVALID_ID
+      )
         return {
           error: {
             code: RestorePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
-      else if (err.message === 'IS_NOT_DELETED')
+      else if (
+        err.message ===
+        RestorePublicationByIdErrorResponse_ErrorCode.IS_NOT_DELETED
+      )
         return {
           error: {
             code: RestorePublicationByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
