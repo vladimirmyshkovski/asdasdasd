@@ -89,14 +89,14 @@ export class PlanService {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (err.message === DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST)
         return {
           error: {
             code: DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === 'INVALID_ID')
+      else if (err.message === DeletePlanByIdErrorResponse_ErrorCode.INVALID_ID)
         return {
           error: {
             code: DeletePlanByIdErrorResponse_ErrorCode.INVALID_ID,
