@@ -23,7 +23,6 @@ export class GetChannelInfoOutputDto {
     this.setUnreadCount(channelFull.unreadCount);
     this.setPinnedMsgId(channelFull.pinnedMsgId);
     this.setLinked_chat_id(channelFull.linkedChatId);
-    this.setAvailableReactions(channelFull.availableReactions);
   }
 
   blocked: boolean;
@@ -39,7 +38,6 @@ export class GetChannelInfoOutputDto {
   unreadCount: number;
   pinnedMsgId?: number;
   linkedChatId?: bigInt.BigInteger;
-  availableReactions?: Api.TypeChatReactions;
 
   setBlocked(blocked: boolean | undefined) {
     if (blocked === undefined) return;
@@ -103,10 +101,6 @@ export class GetChannelInfoOutputDto {
     this.linkedChatId = linked_chat_id;
   }
 
-  setAvailableReactions(availableReactions: Api.TypeChatReactions | undefined) {
-    this.availableReactions = availableReactions;
-  }
-
   ////////////
 
   getBlocked(): boolean {
@@ -159,9 +153,5 @@ export class GetChannelInfoOutputDto {
 
   getLinked_chat_id(): bigInt.BigInteger | undefined {
     return this.linkedChatId;
-  }
-
-  getAvailableReactions(): Api.TypeChatReactions | undefined {
-    return this.availableReactions;
   }
 }
