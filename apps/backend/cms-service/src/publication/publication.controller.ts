@@ -143,28 +143,4 @@ export class PublicationController implements PublicationServiceController {
       isDeleted: false,
     });
   }
-
-  /*
-  async getPublicationsByContent(
-    request: GetPublicationsByContentRequestDto,
-  ): Promise<GetPublicationsByContentResponseDto> {
-    const publications = await this.publicationService.getPublicationsByContent(
-      request,
-    );
-    return {
-      success: { publications },
-    };
-  }
-
-  async getPublicationsStatByTags(
-    request: GetPublicationsStatByTagsRequestDto,
-  ): Promise<GetPublicationsStatByTagsResponseDto> {
-    const stat = await this.publicationService.getPublicationsStatByTags(
-      request,
-    );
-    return {
-      success: { stat },
-    };
-  }
-  */
 }

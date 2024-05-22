@@ -28,6 +28,35 @@ export interface CreatePlanResponse {
   error?: CreatePlanErrorResponse | undefined;
 }
 
+export interface GetPlansByChannelRequest {
+  channel: string;
+}
+
+export interface GetPlansByChannelSuccessResponseItem {
+  id: string;
+  name: string;
+  channel: string;
+}
+
+export interface GetPlansByChannelSuccessResponse {
+  plans: GetPlansByChannelSuccessResponseItem[];
+}
+
+export interface GetPlansByChannelErrorResponse {
+  code: GetPlansByChannelErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetPlansByChannelErrorResponse_ErrorCode {
+  CHANNEL_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetPlansByChannelResponse {
+  success?: GetPlansByChannelSuccessResponse | undefined;
+  error?: GetPlansByChannelErrorResponse | undefined;
+}
+
 export interface GetPlanByIdRequest {
   id: string;
 }
@@ -132,6 +161,8 @@ export const CMS_PACKAGE_NAME = "cms";
 export interface PlanServiceClient {
   createPlan(request: CreatePlanRequest): Observable<CreatePlanResponse>;
 
+  getPlansByChannel(request: GetPlansByChannelRequest): Observable<GetPlansByChannelResponse>;
+
   getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 
   updatePlanById(request: UpdatePlanByIdRequest): Observable<UpdatePlanByIdResponse>;
@@ -145,6 +176,10 @@ export interface PlanServiceController {
   createPlan(
     request: CreatePlanRequest,
   ): Promise<CreatePlanResponse> | Observable<CreatePlanResponse> | CreatePlanResponse;
+
+  getPlansByChannel(
+    request: GetPlansByChannelRequest,
+  ): Promise<GetPlansByChannelResponse> | Observable<GetPlansByChannelResponse> | GetPlansByChannelResponse;
 
   getPlanById(
     request: GetPlanByIdRequest,
@@ -165,7 +200,14 @@ export interface PlanServiceController {
 
 export function PlanServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPlan", "getPlanById", "updatePlanById", "deletePlanById", "restorePlanById"];
+    const grpcMethods: string[] = [
+      "createPlan",
+      "getPlansByChannel",
+      "getPlanById",
+      "updatePlanById",
+      "deletePlanById",
+      "restorePlanById",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PlanService", method)(constructor.prototype[method], method, descriptor);

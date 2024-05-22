@@ -6,7 +6,6 @@ import type {
   GetPublicationsByPlanIdReturns,
   UpdatePublicationByIdReturns,
 } from '../../edgeql/queries';
-import { getPublicationsByPlanId } from '../../edgeql/queries';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   CreatePublicationOutputDto,
@@ -15,7 +14,6 @@ import {
 } from './dto';
 import { logger } from './publication.logger';
 import {
-  CreatePublicationRequest,
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
@@ -28,33 +26,24 @@ import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
-  // private channelGRPCService: ChannelServiceController;
   private logger = logger;
   constructor(
-    // private readonly postService: PostService,
     private schedulerRegistry: SchedulerRegistry,
-    private readonly $edgedb: EdgeDBService, // @Inject(CHANNEL_SERVICE_NAME) private channelClient: ClientGrpc,
-    private readonly providerDatabaseProvider: ProviderDatabaseProvider,
+    private readonly $edgedb: EdgeDBService,
+    private readonly publicationDatabaseProvider: ProviderDatabaseProvider,
   ) {}
 
-  onModuleInit() {
-    // this.channelGRPCService =
-    //   this.channelClient.getService<ChannelServiceController>(
-    //     CHANNEL_SERVICE_NAME,
-    //   );
-  }
+  onModuleInit() {}
 
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
     const { channelId, contentId, planId, postId } = request;
-    const startAt = new Date(); // request.startDate;
+    const startAt = new Date();
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    // startAt.setFullYear(2023, 9, 23); // request.endDate;
-    // endAt.setFullYear(2023, 10, 23); // request.endDate;
-    const { id } = await this.providerDatabaseProvider.createPublication({
+    const { id } = await this.publicationDatabaseProvider.createPublication({
       contentId,
       planId,
       postId,
@@ -65,29 +54,8 @@ export class PublicationService implements OnModuleInit {
       const callback = () => {
         console.log('need to create publication');
         console.log(`${channelId}`);
-        /*return this.postService.createPost({
-          channel,
-          externalId: '',
-          symbol: '',
-          name: '',
-          amount: '',
-          platform: 'Telegram',
-          link: '',
-        });
-      */
       };
       this.addPublicationTask({ id, callback, date: startAt });
-      /*
-      const pubDate = new Date(startAt);
-      const now = new Date();
-      const milliseconds =
-        now.getMilliseconds() - pubDate.getMilliseconds() + 30000;
-      console.log('milliseconds', milliseconds);
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Create post for publication # ${id} by publicationDate ${startAt}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-      */
     } else if (endAt) {
       const callback = () => {
         console.log('deletion!!!!');
@@ -97,63 +65,6 @@ export class PublicationService implements OnModuleInit {
     } else if (!startAt && !endAt) {
       throw new Error('Fuck yeah');
     }
-    /*
-    let { channel } = request;
-    const { publicationDate, deletionDate, tags } = request;
-    if (!channel) {
-      const response = await this.channelGRPCService.getChannelsByTags({
-        tags,
-      });
-      if (response instanceof Observable) {
-      } else {
-        const {
-          success: { channels },
-        } = response;
-        channel = channels[0].id;
-      }
-    }
-    if (publicationDate) {
-      const callback = () => {
-        return this.postService.createPost({
-          channel,
-          externalId: '',
-          symbol: '',
-          name: '',
-          amount: '',
-          platform: 'Telegram',
-          link: '',
-        });
-      };
-      const pubDate = new Date(publicationDate);
-      const now = new Date();
-      const milliseconds = now.getMilliseconds() - pubDate.getMilliseconds();
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Create post for publication # ${id} by publicationDate ${publicationDate}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-    } else if (deletionDate) {
-      const callback = () => {
-        return this.unpublishPublication({ id });
-      };
-      const delDate = new Date(deletionDate);
-      const now = new Date();
-      const milliseconds = now.getMilliseconds() - delDate.getMilliseconds();
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Unpublish publication # ${id} by deletionDate ${deletionDate}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-    } else {
-      return this.postService.createPost({
-        channel,
-        externalId: '',
-        symbol: '',
-        name: '',
-        amount: '',
-        platform: 'Telegram',
-        link: '',
-      });
-    }
-    */
     return { id };
   }
 
@@ -163,26 +74,24 @@ export class PublicationService implements OnModuleInit {
     callback: (...args: any) => void;
   }) {
     const { id, date, callback } = opts;
-    // const callback = () => {};
     const now = new Date();
     const milliseconds = now.getMilliseconds() - date.getMilliseconds() + 30000;
-    // console.log('milliseconds', milliseconds);
     const timeout = setTimeout(callback, milliseconds);
-    // const name = `Create post for publication # ${id} by publicationDate ${date}`;
-    // this.logger.warn(name);
     this.schedulerRegistry.addTimeout(id, timeout);
   }
 
   async getPublicationById(
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdReturns | null> {
-    return await this.providerDatabaseProvider.getPublicationById(request);
+    return await this.publicationDatabaseProvider.getPublicationById(request);
   }
 
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await getPublicationsByPlanId(this.$edgedb.client, request);
+    return await this.publicationDatabaseProvider.getPublicationsByPlanId(
+      request,
+    );
   }
 
   async updatePublicationById(
@@ -193,7 +102,7 @@ export class PublicationService implements OnModuleInit {
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    return await this.providerDatabaseProvider.updatePublicationById({
+    return await this.publicationDatabaseProvider.updatePublicationById({
       id,
       contentId,
       planId,
@@ -208,13 +117,13 @@ export class PublicationService implements OnModuleInit {
   ): Promise<DeletePublicationByIdResponse> {
     try {
       const result =
-        await this.providerDatabaseProvider.isPublicationDeletedById({
+        await this.publicationDatabaseProvider.isPublicationDeletedById({
           id: request.id,
         });
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
       const success =
-        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+        await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
       if (success) return { success };
@@ -260,13 +169,13 @@ export class PublicationService implements OnModuleInit {
   ): Promise<RestorePublicationByIdResponse> {
     try {
       const result =
-        await this.providerDatabaseProvider.isPublicationDeletedById({
+        await this.publicationDatabaseProvider.isPublicationDeletedById({
           id: request.id,
         });
       if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
 
       const success =
-        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+        await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
       if (success) return { success };
@@ -317,21 +226,3 @@ export class PublicationService implements OnModuleInit {
     }
   }
 }
-
-/*
-  async getPublicationsByContent(
-    request: GetPublicationsByContentInputDto,
-  ): Promise<GetPublicationsByContentOutputDto[]> {
-    return await getPublicationsByContent(this.$edgedb.client, request);
-  }
-
-  async getPublicationsStatByTags(
-    request: GetPublicationsStatByTagsInputDto,
-  ): Promise<GetPublicationsStatByTagsOutputDto[]> {
-    return await getPublicationsStatByTags(this.$edgedb.client, request);
-  }
-
-  private async unpublishPublication({ id }: { id: string }) {
-    return;
-  }
-  */
