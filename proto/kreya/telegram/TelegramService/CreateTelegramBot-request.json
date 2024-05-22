@@ -1,5 +1,0 @@
-{
-  "account": "{{ faker.finance.account }}",
-  "name": "{{ faker.name.last_name }}",
-  "token": "Central African Republic cutting-edge orchestrate"
-}

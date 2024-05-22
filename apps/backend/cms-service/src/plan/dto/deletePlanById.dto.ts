@@ -1,9 +1,4 @@
-import {
-  DeletePlanByIdErrorResponse,
-  DeletePlanByIdErrorResponse_ErrorCode,
-  DeletePlanByIdRequest,
-  DeletePlanByIdResponse,
-} from '../plan.pb';
+import { DeletePlanByIdRequest } from '../plan.pb';
 
 export class DeletePlanByIdRequestDto implements DeletePlanByIdRequest {
   id: string;

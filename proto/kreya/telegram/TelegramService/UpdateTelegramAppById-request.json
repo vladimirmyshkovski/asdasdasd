@@ -1,5 +1,0 @@
-{
-  "id": "{{ faker.random.uuid }}",
-  "sessionString": "Product 1080p",
-  "password": "{{ faker.internet.password }}"
-}
