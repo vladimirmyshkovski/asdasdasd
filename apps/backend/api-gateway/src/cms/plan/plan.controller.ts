@@ -1,9 +1,20 @@
-import { BadRequestException, Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  CreatePlanRequest,
+  CreatePlanResponse,
+  GetPlanByIdRequest,
+  GetPlanByIdResponse,
+  GetPlansByChannelRequest,
+  GetPlansByChannelResponse
+} from './plan.pb';
+import { PlanService } from './plan.service';
 
 @Controller('plans')
 @ApiTags('plans')
 export class PlanController {
+  constructor(private readonly planService: PlanService) {}
+
   /**
    * Get plan by id
    */
@@ -11,8 +22,19 @@ export class PlanController {
   @ApiOkResponse({
     description: 'Get plan by id'
   })
-  async getPlanById() {
-    throw new BadRequestException('Non implement error');
+  async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
+    return await this.planService.getPlanById(request);
+  }
+
+  /**
+   * Get plans by channel (UUID)
+   */
+  @Post(':channel')
+  @ApiCreatedResponse({
+    description: 'Get plans'
+  })
+  async getPlansByChannel(request: GetPlansByChannelRequest): Promise<GetPlansByChannelResponse> {
+    return await this.planService.getPlansByChannel(request);
   }
 
   /**
@@ -22,7 +44,7 @@ export class PlanController {
   @ApiCreatedResponse({
     description: 'Create plan'
   })
-  async createPlan() {
-    throw new BadRequestException('Non implement error');
+  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
+    return await this.planService.createPlan(request);
   }
 }

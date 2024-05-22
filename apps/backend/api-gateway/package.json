@@ -30,9 +30,9 @@
     "generate:proto:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
     "generate:proto:app": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
     "generate:proto:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
-    "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/cms/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
-    "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto --ts_proto_out=src/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
-    "generate:proto": "pnpm generate:proto:user && pnpm generate:proto:telegram && pnpm generate:proto:bot && pnpm generate:proto:app && pnpm generate:proto:publication",
+    "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
+    "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
+    "generate:proto": "pnpm generate:proto:user && pnpm generate:proto:telegram && pnpm generate:proto:bot && pnpm generate:proto:app && pnpm generate:proto:publication && pnpm generate:proto:plan",
     "postinstall": "pnpm generate"
   },
   "dependencies": {
