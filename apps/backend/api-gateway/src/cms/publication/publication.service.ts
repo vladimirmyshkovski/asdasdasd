@@ -40,7 +40,7 @@ export class PublicationService implements OnModuleInit {
     const response = this.publicationGRPCService.createPublication(request);
     const { success, error } = await firstValueFrom(response);
     if (success) {
-      return { success };
+      return { ...success };
     } else if (error) {
       if (error.code == CreatePublicationErrorResponse_ErrorCode.INVALID_DATE) {
         // Need to create separete errors for start and end date
@@ -101,7 +101,7 @@ export class PublicationService implements OnModuleInit {
     const { success, error } = await firstValueFrom(response);
     if (success) {
       return {
-        success
+        publications: success.publications
       };
     } else if (error) {
       if (error.code == GetPublicationsByPlanIdErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST) {
