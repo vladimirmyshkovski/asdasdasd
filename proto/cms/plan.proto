@@ -3,11 +3,12 @@ syntax = "proto3";
 package cms;
 
 service PlanService {
-  rpc createPlan (CreatePlanRequest) returns (CreatePlanResponse) {}
-  rpc getPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
-  rpc updatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
-  rpc deletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
-  rpc restorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
+  rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
+  rpc GetPlansByChannel(GetPlansByChannelRequest) returns (GetPlansByChannelResponse) {}
+  rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
+  rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
+  rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
+  rpc RestorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
 }
 
 ////////////////////////////////////////////////
@@ -33,6 +34,37 @@ message CreatePlanResponse {
   oneof response {
     CreatePlanSuccessResponse success = 1;
     CreatePlanErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlansByChannelRequest {
+  string channel = 1;
+}
+
+message GetPlansByChannelSuccessResponseItem {
+  string id = 1;
+  string name = 2;
+  string channel = 3;
+}
+
+message GetPlansByChannelSuccessResponse {
+  repeated GetPlansByChannelSuccessResponseItem plans = 1;
+}
+
+message GetPlansByChannelErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByChannelResponse {
+  oneof response {
+    GetPlansByChannelSuccessResponse success = 1;
+    GetPlansByChannelErrorResponse error = 2;
   }
 }
 
