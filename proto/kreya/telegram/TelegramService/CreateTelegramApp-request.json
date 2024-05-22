@@ -1,8 +1,0 @@
-{
-  "account": "{{ faker.finance.account }}",
-  "phone": "{{ faker.phone.phone_number }}",
-  "name": "{{ faker.name.last_name }}",
-  "apiId": "{{ faker.random.uuid }}",
-  "apiHash": "Central deposit dynamic",
-  "password": "{{ faker.internet.password }}"
-}
