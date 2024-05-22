@@ -155,7 +155,7 @@ export interface GetPublicationsByPlanIdErrorResponse {
 }
 
 export enum GetPublicationsByPlanIdErrorResponse_ErrorCode {
-  PLAN_BY_ID_DOES_NOT_EXIST = 0,
+  PLAN_DOES_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 

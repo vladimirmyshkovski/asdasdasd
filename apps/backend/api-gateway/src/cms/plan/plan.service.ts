@@ -1,16 +1,15 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { BadGatewayException, Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom, Observable } from 'rxjs';
+import { PlanServiceController, PLAN_SERVICE_NAME } from './plan.pb';
 import {
-  CreatePlanRequest,
-  CreatePlanResponse,
-  PlanServiceController,
-  PLAN_SERVICE_NAME,
-  GetPlansByChannelRequest,
-  GetPlansByChannelResponse,
-  GetPlanByIdRequest,
-  GetPlanByIdResponse
-} from './plan.pb';
+  CreatePlanRequestDto,
+  CreatePlanResponseDto,
+  GetPlanByIdRequestDto,
+  GetPlanByIdResponseDto,
+  GetPlansByChannelRequestDto,
+  GetPlansByChannelResponseDto
+} from './dto';
 
 @Injectable()
 export class PlanService implements OnModuleInit {
@@ -22,27 +21,71 @@ export class PlanService implements OnModuleInit {
       this.authClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
   }
 
-  async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
+  async getPlanById(request: GetPlanByIdRequestDto): Promise<GetPlanByIdResponseDto> {
     const response = await this.publicationGRPCService.getPlanById(request);
+
     if (response instanceof Observable) {
-      return firstValueFrom(response);
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
+    } else {
+      const { success, error } = response;
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
     }
-    return response;
   }
 
-  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
+  async createPlan(request: CreatePlanRequestDto): Promise<CreatePlanResponseDto> {
     const response = await this.publicationGRPCService.createPlan(request);
+
     if (response instanceof Observable) {
-      return firstValueFrom(response);
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
+    } else {
+      const { success, error } = response;
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
     }
-    return response;
   }
 
-  async getPlansByChannel(request: GetPlansByChannelRequest): Promise<GetPlansByChannelResponse> {
+  async getPlansByChannel(
+    request: GetPlansByChannelRequestDto
+  ): Promise<GetPlansByChannelResponseDto> {
     const response = await this.publicationGRPCService.getPlansByChannel(request);
+
     if (response instanceof Observable) {
-      return firstValueFrom(response);
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
+    } else {
+      const { success, error } = response;
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
     }
-    return response;
   }
 }

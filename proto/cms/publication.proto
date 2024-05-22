@@ -168,7 +168,7 @@ message GetPublicationsByPlanIdSuccessResponse {
 
 message GetPublicationsByPlanIdErrorResponse {
     enum ErrorCode {
-        PLAN_BY_ID_DOES_NOT_EXIST = 0;
+        PLAN_DOES_NOT_EXIST = 0;
     }
     ErrorCode code = 1;
     string message = 2;

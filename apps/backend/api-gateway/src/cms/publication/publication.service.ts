@@ -1,18 +1,28 @@
-// import { CreateContentRequest, CreateContentResponse } from '../content/content.pb';
-// import { CreatePlanRequest, CreatePlanResponse } from '../plan/plan.pb';
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 import {
-  CreatePublicationRequest,
-  CreatePublicationResponse,
-  GetPublicationByIdRequest,
-  GetPublicationByIdResponse,
-  GetPublicationsByPlanIdRequest,
-  GetPublicationsByPlanIdResponse,
+  BadGatewayException,
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  OnModuleInit
+} from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
+import { Observable, firstValueFrom } from 'rxjs';
+import {
   PublicationServiceClient,
-  PUBLICATION_SERVICE_NAME
+  PUBLICATION_SERVICE_NAME,
+  GetPublicationByIdErrorResponse_ErrorCode,
+  CreatePublicationErrorResponse_ErrorCode,
+  GetPublicationsByPlanIdErrorResponse_ErrorCode
 } from './publication.pb';
+import {
+  GetPublicationByIdRequestDto,
+  GetPublicationByIdResponseDto,
+  GetPublicationsByPlanIdRequestDto,
+  GetPublicationsByPlanIdResponseDto,
+  CreatePublicationRequestDto,
+  CreatePublicationResponseDto
+} from './dto';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
@@ -23,33 +33,89 @@ export class PublicationService implements OnModuleInit {
     this.publicationGRPCService =
       this.publicationClient.getService<PublicationServiceClient>(PUBLICATION_SERVICE_NAME);
   }
-  /*
-  async createContent(request: CreateContentRequest): Promise<CreateContentResponse> {
-    const response = this.publicationGRPCService.createContent(request);
-    return firstValueFrom(response);
-  }
 
-  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    const response = this.publicationGRPCService.createPlan(request);
-    return firstValueFrom(response);
-  }
-  */
-  async createPublication(request: CreatePublicationRequest): Promise<CreatePublicationResponse> {
+  async createPublication(
+    request: CreatePublicationRequestDto
+  ): Promise<CreatePublicationResponseDto> {
     const response = this.publicationGRPCService.createPublication(request);
-    return firstValueFrom(response);
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return { success };
+    } else if (error) {
+      if (error.code == CreatePublicationErrorResponse_ErrorCode.INVALID_DATE) {
+        // Need to create separete errors for start and end date
+        throw new BadRequestException(`Invalid date ${request.startDate} or ${request.endDate}`);
+      } else if (error.code === CreatePublicationErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST) {
+        throw new NotFoundException(`Plan with id ${request.planId} does not exist`);
+      } else if (error.code === CreatePublicationErrorResponse_ErrorCode.POST_DOES_NOT_EXIST) {
+        throw new NotFoundException(`Post with id ${request.postId} does not exist`);
+      } else if (error.code === CreatePublicationErrorResponse_ErrorCode.UNRECOGNIZED) {
+        throw new BadRequestException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`
+      );
+    }
   }
 
   async getPublicationById(
-    request: GetPublicationByIdRequest
-  ): Promise<GetPublicationByIdResponse> {
+    request: GetPublicationByIdRequestDto
+  ): Promise<GetPublicationByIdResponseDto> {
     const response = this.publicationGRPCService.getPublicationById(request);
-    return firstValueFrom(response);
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return {
+        id: request.id,
+        post: success?.post as GetPublicationByIdResponseDto['post'],
+        content: success?.post as GetPublicationByIdResponseDto['content'],
+        plan: success?.post as GetPublicationByIdResponseDto['plan'],
+        status: success?.status,
+        startDate: success?.startDate,
+        endDate: success?.endDate
+      };
+    } else if (error) {
+      if (error.code == GetPublicationByIdErrorResponse_ErrorCode.PUBLICATION_NOT_EXIST) {
+        throw new NotFoundException(`Publication by id ${request.id} not found`);
+      } else if (error.code === GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED) {
+        throw new BadGatewayException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`
+      );
+    }
   }
 
   async getPublicationsByPlanId(
-    request: GetPublicationsByPlanIdRequest
-  ): Promise<GetPublicationsByPlanIdResponse> {
+    request: GetPublicationsByPlanIdRequestDto
+  ): Promise<GetPublicationsByPlanIdResponseDto> {
     const response = this.publicationGRPCService.getPublicationsByPlanId(request);
-    return firstValueFrom(response);
+
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return {
+        success
+      };
+    } else if (error) {
+      if (error.code == GetPublicationsByPlanIdErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST) {
+        throw new NotFoundException(`Plan with id ${request.id} not found`);
+      } else if (error.code === GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED) {
+        throw new BadGatewayException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`
+      );
+    }
   }
 }

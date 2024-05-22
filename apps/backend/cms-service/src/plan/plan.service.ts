@@ -25,11 +25,11 @@ import {
 export class PlanService {
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
 
-  async getAllPlansByChannel(
+  async getPlansByChannel(
     input: GetAllPlansByChannelInputDto,
   ): Promise<GetAllPlansByChannelOutputDto[]> {
     // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
-    return await this.planDatabaseProvider.getAllPlansByChannel(input);
+    return await this.planDatabaseProvider.getPlansByChannel(input);
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {

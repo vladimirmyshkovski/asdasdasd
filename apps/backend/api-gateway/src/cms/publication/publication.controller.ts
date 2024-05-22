@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  BadGatewayException,
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Post
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreatePublicationRequestDto,
@@ -8,10 +16,14 @@ import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto
 } from './dto/getPublicationById.dto';
+import { PublicationService } from './publication.service';
+import { GetPublicationByIdErrorResponse_ErrorCode } from './publication.pb';
 
 @Controller('cms/publications')
 @ApiTags('cms/publications')
 export class PublicationController {
+  constructor(private readonly publicationService: PublicationService) {}
+
   /**
    * Get publication by id
    */
@@ -23,7 +35,7 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto
   ): Promise<GetPublicationByIdResponseDto> {
-    return { id: '', plan: { id: '' }, post: { id: '' }, content: { id: '' },startDate: '', endDate: '', status: '' };
+    return await this.publicationService.getPublicationById(request);
   }
 
   /**
