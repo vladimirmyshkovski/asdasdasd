@@ -125,13 +125,13 @@ message GetPublicationByIdRequest {
 }
 
 message GetPublicationByIdSuccessResponse {
-    Content content = 1;
-    Post post = 2;
-    Plan plan = 3;
-    string startDate = 4;
-    string endDate = 5;
-    string status = 6;
-    // string id = 1;
+    string id = 1;
+    Content content = 2;
+    Post post = 3;
+    Plan plan = 4;
+    string startDate = 5;
+    string endDate = 6;
+    string status = 7;
     // string content = 2;
     // string text = 3;
     // repeated string tags = 4;
@@ -221,11 +221,11 @@ message GetPublicationsByPlanIdResponse {
 message DeletePublicationByIdRequest {
     string id = 1;
   }
-  
+
   message DeletePublicationByIdSuccessResponse {
     string id = 1;
   }
-  
+
   message DeletePublicationByIdErrorResponse {
     enum ErrorCode {
       INVALID_ID = 0;
@@ -234,22 +234,22 @@ message DeletePublicationByIdRequest {
     ErrorCode code = 1;
     string message = 2;
   }
-  
+
   message DeletePublicationByIdResponse {
     oneof response {
       DeletePublicationByIdSuccessResponse success = 1;
       DeletePublicationByIdErrorResponse error = 2;
     }
   }
-  
+
   message RestorePublicationByIdRequest {
     string id = 1;
   }
-  
+
   message RestorePublicationByIdSuccessResponse {
     string id = 1;
   }
-  
+
   message RestorePublicationByIdErrorResponse {
     enum ErrorCode {
       INVALID_ID = 0;
@@ -259,7 +259,7 @@ message DeletePublicationByIdRequest {
     ErrorCode code = 1;
     string message = 2;
   }
-  
+
   message RestorePublicationByIdResponse {
     oneof response {
       RestorePublicationByIdSuccessResponse success = 1;

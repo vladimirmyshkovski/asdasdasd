@@ -9,6 +9,7 @@
     "lint": "pnpm run --parallel lint",
     "lint:fix": "pnpm run --parallel lint:fix",
     "format": "pnpm run --parallel format",
+    "generate": "pnpm run --parallel generate",
     "prepare": "husky install"
   },
   "keywords": [],

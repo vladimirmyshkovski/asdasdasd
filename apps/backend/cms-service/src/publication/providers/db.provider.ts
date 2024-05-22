@@ -3,6 +3,8 @@ import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   GetPublicationByIdArgs,
   GetPublicationByIdReturns,
+  GetPublicationsByPlanIdArgs,
+  GetPublicationsByPlanIdReturns,
   IsPublicationDeletedByIdArgs,
   IsPublicationDeletedByIdReturns,
   SwitchIsDeletedPublicationByIdArgs,
@@ -10,6 +12,7 @@ import {
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
+  getPublicationsByPlanId,
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
   updatePublicationById,
@@ -40,6 +43,12 @@ export class ProviderDatabaseProvider {
     request: GetPublicationByIdArgs,
   ): Promise<GetPublicationByIdReturns | null> {
     return await getPublicationById(this.$edgedb.client, request);
+  }
+
+  async getPublicationsByPlanId(
+    request: GetPublicationsByPlanIdArgs,
+  ): Promise<GetPublicationsByPlanIdReturns> {
+    return await getPublicationsByPlanId(this.$edgedb.client, request);
   }
 
   async updatePublicationById(

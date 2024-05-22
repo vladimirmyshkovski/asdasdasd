@@ -109,13 +109,13 @@ export interface GetPublicationByIdRequest {
 }
 
 export interface GetPublicationByIdSuccessResponse {
+  id: string;
   content: Content | undefined;
   post: Post | undefined;
   plan: Plan | undefined;
   startDate: string;
   endDate: string;
   /**
-   * string id = 1;
    * string content = 2;
    * string text = 3;
    * repeated string tags = 4;
