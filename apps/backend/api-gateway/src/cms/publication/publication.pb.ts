@@ -1,8 +1,8 @@
 /* eslint-disable */
-import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
+import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { Observable } from "rxjs";
 
-export const protobufPackage = 'cms';
+export const protobufPackage = "cms";
 
 export interface Plan {
   id: string;
@@ -49,7 +49,7 @@ export enum UpdatePublicationByIdErrorResponse_ErrorCode {
    * TO_MANY_TAGS = 2;
    */
   INVALID_DATE = 3,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface UpdatePublicationByIdSuccessResponse {
@@ -92,7 +92,7 @@ export enum CreatePublicationErrorResponse_ErrorCode {
    * TO_MANY_TAGS = 2;
    */
   INVALID_DATE = 2,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface CreatePublicationSuccessResponse {
@@ -110,9 +110,9 @@ export interface GetPublicationByIdRequest {
 
 export interface GetPublicationByIdSuccessResponse {
   id: string;
-  content: Content;
-  post: Post;
-  plan: Plan;
+  content: Content | undefined;
+  post: Post | undefined;
+  plan: Plan | undefined;
   startDate: string;
   endDate: string;
   /**
@@ -133,7 +133,7 @@ export interface GetPublicationByIdErrorResponse {
 
 export enum GetPublicationByIdErrorResponse_ErrorCode {
   PUBLICATION_NOT_EXIST = 0,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface GetPublicationByIdResponse {
@@ -156,7 +156,7 @@ export interface GetPublicationsByPlanIdErrorResponse {
 
 export enum GetPublicationsByPlanIdErrorResponse_ErrorCode {
   PLAN_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface GetPublicationsByPlanIdResponse {
@@ -180,7 +180,7 @@ export interface DeletePublicationByIdErrorResponse {
 export enum DeletePublicationByIdErrorResponse_ErrorCode {
   INVALID_ID = 0,
   DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface DeletePublicationByIdResponse {
@@ -205,7 +205,7 @@ export enum RestorePublicationByIdErrorResponse_ErrorCode {
   INVALID_ID = 0,
   DOES_NOT_EXIST = 1,
   IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1
+  UNRECOGNIZED = -1,
 }
 
 export interface RestorePublicationByIdResponse {
@@ -213,68 +213,48 @@ export interface RestorePublicationByIdResponse {
   error?: RestorePublicationByIdErrorResponse | undefined;
 }
 
-export const CMS_PACKAGE_NAME = 'cms';
+export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationServiceClient {
   createPublication(request: CreatePublicationRequest): Observable<CreatePublicationResponse>;
 
   getPublicationById(request: GetPublicationByIdRequest): Observable<GetPublicationByIdResponse>;
 
-  getPublicationsByPlanId(
-    request: GetPublicationsByPlanIdRequest
-  ): Observable<GetPublicationsByPlanIdResponse>;
+  getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
 
-  updatePublicationById(
-    request: UpdatePublicationByIdRequest
-  ): Observable<UpdatePublicationByIdResponse>;
+  updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
 
-  deletePublicationById(
-    request: DeletePublicationByIdRequest
-  ): Observable<DeletePublicationByIdResponse>;
+  deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
 
-  restorePublicationById(
-    request: RestorePublicationByIdRequest
-  ): Observable<RestorePublicationByIdResponse>;
+  restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
 }
 
 export interface PublicationServiceController {
   createPublication(
-    request: CreatePublicationRequest
-  ):
-    | Promise<CreatePublicationResponse>
-    | Observable<CreatePublicationResponse>
-    | CreatePublicationResponse;
+    request: CreatePublicationRequest,
+  ): Promise<CreatePublicationResponse> | Observable<CreatePublicationResponse> | CreatePublicationResponse;
 
   getPublicationById(
-    request: GetPublicationByIdRequest
-  ):
-    | Promise<GetPublicationByIdResponse>
-    | Observable<GetPublicationByIdResponse>
-    | GetPublicationByIdResponse;
+    request: GetPublicationByIdRequest,
+  ): Promise<GetPublicationByIdResponse> | Observable<GetPublicationByIdResponse> | GetPublicationByIdResponse;
 
   getPublicationsByPlanId(
-    request: GetPublicationsByPlanIdRequest
+    request: GetPublicationsByPlanIdRequest,
   ):
     | Promise<GetPublicationsByPlanIdResponse>
     | Observable<GetPublicationsByPlanIdResponse>
     | GetPublicationsByPlanIdResponse;
 
   updatePublicationById(
-    request: UpdatePublicationByIdRequest
-  ):
-    | Promise<UpdatePublicationByIdResponse>
-    | Observable<UpdatePublicationByIdResponse>
-    | UpdatePublicationByIdResponse;
+    request: UpdatePublicationByIdRequest,
+  ): Promise<UpdatePublicationByIdResponse> | Observable<UpdatePublicationByIdResponse> | UpdatePublicationByIdResponse;
 
   deletePublicationById(
-    request: DeletePublicationByIdRequest
-  ):
-    | Promise<DeletePublicationByIdResponse>
-    | Observable<DeletePublicationByIdResponse>
-    | DeletePublicationByIdResponse;
+    request: DeletePublicationByIdRequest,
+  ): Promise<DeletePublicationByIdResponse> | Observable<DeletePublicationByIdResponse> | DeletePublicationByIdResponse;
 
   restorePublicationById(
-    request: RestorePublicationByIdRequest
+    request: RestorePublicationByIdRequest,
   ):
     | Promise<RestorePublicationByIdResponse>
     | Observable<RestorePublicationByIdResponse>
@@ -284,27 +264,23 @@ export interface PublicationServiceController {
 export function PublicationServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      'createPublication',
-      'getPublicationById',
-      'getPublicationsByPlanId',
-      'updatePublicationById',
-      'deletePublicationById',
-      'restorePublicationById'
+      "createPublication",
+      "getPublicationById",
+      "getPublicationsByPlanId",
+      "updatePublicationById",
+      "deletePublicationById",
+      "restorePublicationById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod('PublicationService', method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod('PublicationService', method)(
-        constructor.prototype[method],
-        method,
-        descriptor
-      );
+      GrpcStreamMethod("PublicationService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const PUBLICATION_SERVICE_NAME = 'PublicationService';
+export const PUBLICATION_SERVICE_NAME = "PublicationService";
