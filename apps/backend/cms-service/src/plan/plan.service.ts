@@ -13,13 +13,25 @@ import {
   DeletePlanByIdErrorResponse_ErrorCode,
   RestorePlanByIdErrorResponse_ErrorCode,
 } from './plan.pb';
-import { PlanDatabaseProvider } from './providers/db.provider';
-import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
-import { RestorePlanByIdRequestDto } from './dto/restorePlanByIdRequest.dto';
+import { PlanDatabaseProvider } from './providers';
+import {
+  DeletePlanByIdRequestDto,
+  GetAllPlansByChannelInputDto,
+  GetAllPlansByChannelOutputDto,
+  RestorePlanByIdRequestDto,
+} from './dto';
 
 @Injectable()
 export class PlanService {
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
+
+  async getAllPlansByChannel(
+    input: GetAllPlansByChannelInputDto,
+  ): Promise<GetAllPlansByChannelOutputDto[]> {
+    // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
+    return await this.planDatabaseProvider.getAllPlansByChannel(input);
+  }
+
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
     const success = await this.planDatabaseProvider.createPlan({
       ...request,
