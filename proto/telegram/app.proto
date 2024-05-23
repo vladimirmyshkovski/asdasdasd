@@ -20,6 +20,7 @@ service TelegramAppService {
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
 }
 
 
@@ -382,6 +383,8 @@ message DeleteMessagesFromChannelByAppIdErrorResponse{
   enum ErrorCode {
     TELEGRAM_APP_IS_NOT_EXISTS = 0;
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    MESSAGE_ID_INVALID = 2;
+    MESSAGE_DELETE_FORBIDDEN = 3;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -410,6 +413,7 @@ message EditMessageInChannelByAppIdErrorResponse{
     TELEGRAM_APP_IS_NOT_EXISTS = 0;
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
     MESSAGE_IS_NOT_EXISTS = 2;
+    MESSAGE_IS_NOT_MODIFIED = 3;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -483,4 +487,33 @@ message GetChannelInfoSuccessResponse{
   int64 unreadCount = 11;
   optional int64 pinnedMsgId = 12;
   optional int64 linkedChatId = 13;
+}
+///////
+message GetChannelParticipantRequest {
+  string appId = 1;
+  string channelId = 2;
+  string username = 3;
+}
+
+message GetChannelParticipantResponse{
+  oneof response {
+    GetChannelParticipantSuccessResponse success = 1;
+    GetChannelParticipantErrorResponse error = 2;
+  }
+}
+
+message GetChannelParticipantErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    USER_IS_NOT_EXISTS = 2;
+    USER_IS_NOT_PARTICIPANT = 3;
+    CHAT_ADMIN_REQUIRED = 4;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelParticipantSuccessResponse{
+  string dateJoined = 1;
 }

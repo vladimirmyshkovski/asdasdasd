@@ -5,6 +5,7 @@ import {
   DeleteMessagesFromChannelByAppIdSuccessResponse,
   DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
 } from '../app.pb';
+import { ChannelErrors } from './errorTypes';
 
 export class DeleteMessagesFromChannelByAppIdRequestDto
   implements DeleteMessagesFromChannelByAppIdRequest
@@ -32,4 +33,28 @@ export class DeleteMessagesFromChannelByAppIdResponseDto
 {
   error?: DeleteMessagesFromChannelByAppIdErrorResponseDto;
   success?: DeleteMessagesFromChannelByAppIdSuccessResponseDto;
+}
+
+type DeleteMessagesFromChannelByAppIdErrorsMap = {
+  [key: string]: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode;
+};
+
+export class DeleteMessagesFromChannelByAppIdErrors
+  implements
+    ChannelErrors<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: DeleteMessagesFromChannelByAppIdErrorsMap = {
+    UNRECOGNIZED:
+      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    MESSAGE_ID_INVALID:
+      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.MESSAGE_ID_INVALID,
+    MESSAGE_DELETE_FORBIDDEN:
+      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.MESSAGE_DELETE_FORBIDDEN,
+  };
+
+  getErrorValue(
+    key: string,
+  ): DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
+  }
 }

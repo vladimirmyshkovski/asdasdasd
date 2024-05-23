@@ -283,6 +283,8 @@ export interface DeleteMessagesFromChannelByAppIdErrorResponse {
 export enum DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_APP_IS_NOT_EXISTS = 0,
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  MESSAGE_ID_INVALID = 2,
+  MESSAGE_DELETE_FORBIDDEN = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -312,6 +314,7 @@ export enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_APP_IS_NOT_EXISTS = 0,
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
   MESSAGE_IS_NOT_EXISTS = 2,
+  MESSAGE_IS_NOT_MODIFIED = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -387,6 +390,36 @@ export interface GetChannelInfoSuccessResponse {
   linkedChatId?: number | undefined;
 }
 
+/** ///// */
+export interface GetChannelParticipantRequest {
+  appId: string;
+  channelId: string;
+  username: string;
+}
+
+export interface GetChannelParticipantResponse {
+  success?: GetChannelParticipantSuccessResponse | undefined;
+  error?: GetChannelParticipantErrorResponse | undefined;
+}
+
+export interface GetChannelParticipantErrorResponse {
+  code: GetChannelParticipantErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetChannelParticipantErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  USER_IS_NOT_EXISTS = 2,
+  USER_IS_NOT_PARTICIPANT = 3,
+  CHAT_ADMIN_REQUIRED = 4,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetChannelParticipantSuccessResponse {
+  dateJoined: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -433,6 +466,8 @@ export interface TelegramAppServiceClient {
   ): Observable<InviteToChannelByUsernamesResponse>;
 
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
+
+  getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -514,6 +549,10 @@ export interface TelegramAppServiceController {
   getChannelInfo(
     request: GetChannelInfoRequest,
   ): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
+
+  getChannelParticipant(
+    request: GetChannelParticipantRequest,
+  ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -532,6 +571,7 @@ export function TelegramAppServiceControllerMethods() {
       "editMessageInChannelByAppId",
       "inviteToChannelByUsernames",
       "getChannelInfo",
+      "getChannelParticipant",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
