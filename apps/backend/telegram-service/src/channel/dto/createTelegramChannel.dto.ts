@@ -18,7 +18,7 @@ export class CreateTelegramChannelRequestDto
   username: string;
   raw: string;
   selected: boolean;
-  channelId: number;
+  channelId: string;
   accessHash: string;
 }
 
@@ -29,7 +29,7 @@ export class CreateTelegramChannelInputDto
   account: string;
   raw: string;
   selected: boolean;
-  channelId: number;
+  channelId: string;
   accessHash: string;
 }
 

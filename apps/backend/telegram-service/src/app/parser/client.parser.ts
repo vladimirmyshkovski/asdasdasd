@@ -43,7 +43,7 @@ export class TelegramAppClientParser {
           buffer: '',
         },
         title,
-        channelId: Number(id),
+        channelId: id.toString(),
         accessHash: accessHash?.toString(),
         participantsCount: participantsCount ? participantsCount : 0,
         creator: Boolean(creator),
