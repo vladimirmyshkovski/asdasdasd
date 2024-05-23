@@ -28,6 +28,7 @@ export class TelegramChannelController
   async createTelegramChannel(
     request: CreateTelegramChannelRequestDto,
   ): Promise<CreateTelegramChannelResponseDto> {
+    request.selected = request.selected === undefined && false; //костыль
     const channel = await this.service.createTelegramChannel(request);
     if (channel) {
       return {

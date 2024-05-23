@@ -9,6 +9,8 @@ export interface CreateTelegramChannelRequest {
   username: string;
   raw: string;
   selected: boolean;
+  channelId: string;
+  accessHash: string;
 }
 
 export interface CreateTelegramChannelSuccessResponse {
@@ -39,6 +41,8 @@ export interface GetTelegramChannelsByAccountChannel {
   account: string;
   username: string;
   selected: boolean;
+  channelId: string;
+  accessHash: string;
 }
 
 export interface GetTelegramChannelsByAccountSuccessResponse {
@@ -69,6 +73,8 @@ export interface GetTelegramChannelByIdSuccessResponse {
   username: string;
   account: string;
   selected: boolean;
+  channelId: string;
+  accessHash: string;
 }
 
 export interface GetTelegramChannelByIdErrorResponse {
@@ -94,7 +100,7 @@ export interface UpdateTelegramChannelByIdRequest {
   raw: string;
   selected: boolean;
   accessHash: string;
-  channelId: number;
+  channelId: string;
 }
 
 export interface UpdateTelegramChannelByIdSuccessResponse {

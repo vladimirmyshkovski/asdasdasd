@@ -286,7 +286,9 @@ message GetAdminedPublicChannelByAppIdSuccessResponse {
   bool creator = 3;
   string date = 4;
   string username = 5;
-  GetAdminedPublicChannelsByAppIdPhoto photo = 6;
+  string channelId = 6;
+  string accessHash = 7;
+  GetAdminedPublicChannelsByAppIdPhoto photo = 8;
 }
 
 message GetAdminedPublicChannelsByAppIdSuccessResponse {

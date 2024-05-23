@@ -14,6 +14,8 @@ message CreateTelegramChannelRequest {
   string username = 2;
   string raw = 3;
   bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
 }
 
 message CreateTelegramChannelSuccessResponse {
@@ -44,6 +46,8 @@ message GetTelegramChannelsByAccountChannel {
   string account = 2;
   string username = 3;
   bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
 }
 
 message GetTelegramChannelsByAccountSuccessResponse {
@@ -74,6 +78,8 @@ message GetTelegramChannelByIdSuccessResponse {
   string username = 2;
   string account = 3;
   bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
 }
 
 message GetTelegramChannelByIdErrorResponse {
@@ -98,7 +104,7 @@ message UpdateTelegramChannelByIdRequest {
   string raw = 4;
   bool selected = 5;
   string accessHash = 6;
-  int64 channelId = 7;
+  string channelId = 7;
 }
 
 message UpdateTelegramChannelByIdSuccessResponse {

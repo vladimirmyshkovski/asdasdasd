@@ -137,6 +137,8 @@ export class TelegramClientProvider {
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
 
+      console.error('response', response);
+
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
         if (channel) {

@@ -192,11 +192,11 @@ export class TelegramAppService {
 
       //console.log('channels', channels);
 
-      try {
-        await this.saveAdminedPublicChannelsByAppId(id, channels);
-      } catch (e) {
-        console.log(e.message);
-      }
+      // try {
+      //   await this.saveAdminedPublicChannelsByAppId(id, channels);
+      // } catch (e) {
+      //   console.log(e.message);
+      // }
 
       return {
         success: {

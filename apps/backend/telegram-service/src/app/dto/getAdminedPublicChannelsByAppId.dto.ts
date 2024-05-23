@@ -25,7 +25,7 @@ export class GetAdminedPublicChannelByAppIdSuccessResponseDto
   creator: boolean;
   date: string;
   username: string;
-  channelId: number;
+  channelId: string;
   accessHash: string;
   photo:
     | {

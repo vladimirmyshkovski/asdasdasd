@@ -146,7 +146,7 @@ module default {
       constraint exclusive;
     }
 
-    required channelId: int64 {
+    required channelId: str {
       constraint exclusive;
     }
 

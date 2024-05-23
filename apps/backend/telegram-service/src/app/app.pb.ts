@@ -185,6 +185,8 @@ export interface GetAdminedPublicChannelByAppIdSuccessResponse {
   creator: boolean;
   date: string;
   username: string;
+  channelId: string;
+  accessHash: string;
   photo: GetAdminedPublicChannelsByAppIdPhoto | undefined;
 }
 
