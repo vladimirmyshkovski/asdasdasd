@@ -15,6 +15,11 @@ import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublic
 import { StringSession } from 'telegram/sessions/StringSession';
 import { message } from 'telegram/client';
 import { GetMessageHistoryOfChannelByAppIdSuccessResponseDto } from '../dto/getMessageHistoryOfChannelByAppId.dto';
+import {
+  GetChannelParticipantInputDto,
+  GetChannelParticipantOutputDto,
+} from '../dto/getChannelParticipant.dto';
+import bigInt from 'big-integer';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -210,6 +215,13 @@ export class TelegramClientProvider {
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     (response as Api.messages.Messages).messages.forEach((message) => {
+      console.log((message as Api.Message).message);
+      const reactions = (message as Api.Message).reactions?.results;
+
+      if (reactions)
+        for (const reaction of reactions) {
+          console.log(reaction);
+        }
       let adaptedMessage;
       try {
         adaptedMessage =
@@ -357,5 +369,30 @@ export class TelegramClientProvider {
     );
 
     return new GetChannelInfoOutputDto(response.fullChat as Api.ChannelFull);
+  }
+
+  async getChannelParticipant({
+    client,
+    channelId,
+    accessHash,
+    username,
+  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantOutputDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const userId: bigInt.BigInteger = await this.getUserIdByUsername({
+      client,
+      username: username,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.GetParticipant({ channel, participant: userId }),
+    );
+
+    return new GetChannelParticipantOutputDto(
+      response.participant as Api.ChannelParticipant,
+    );
   }
 }

@@ -1,13 +1,14 @@
 import bigInt from 'big-integer';
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
-import type {
+import {
   GetChannelInfoErrorResponse_ErrorCode,
   GetChannelInfoErrorResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
 } from '../app.pb';
+import { ChannelErrors } from './errorTypes';
 
 export class GetChannelInfoInputDto {
   client: TelegramClient;
@@ -20,9 +21,9 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
     this.setBlocked(channelFull.blocked);
     this.setHiddenPrehistory(channelFull.hiddenPrehistory);
     this.setAntispam(channelFull.antispam);
-    this.setParticipantsHidden(channelFull.participantsHidden);
+    this.setInfosHidden(channelFull.participantsHidden);
     this.setAbout(channelFull.about);
-    this.setParticipantsCount(channelFull.participantsCount);
+    this.setInfosCount(channelFull.participantsCount);
     this.setAdminsCount(channelFull.adminsCount);
     this.setKickedCount(channelFull.kickedCount);
     this.setBannedCount(channelFull.bannedCount);
@@ -61,7 +62,7 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
     this.antispam = antispam;
   }
 
-  setParticipantsHidden(participantsHidden: boolean | undefined) {
+  setInfosHidden(participantsHidden: boolean | undefined) {
     if (participantsHidden === undefined) return;
     this.participantsHidden = participantsHidden;
   }
@@ -71,7 +72,7 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
     this.about = about;
   }
 
-  setParticipantsCount(participantsCount: number | undefined) {
+  setInfosCount(participantsCount: number | undefined) {
     if (participantsCount === undefined) return;
     this.participantsCount = participantsCount;
   }
@@ -122,7 +123,7 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
     return this.antispam;
   }
 
-  getParticipantsHidden(): boolean {
+  getInfosHidden(): boolean {
     return this.participantsHidden;
   }
 
@@ -130,7 +131,7 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
     return this.about;
   }
 
-  getParticipantsCount(): number {
+  getInfosCount(): number {
     return this.participantsCount;
   }
 
@@ -160,5 +161,21 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
 
   getLinked_chat_id(): number | undefined {
     return this.linkedChatId;
+  }
+}
+
+type GetChannelInfoErrorsMap = {
+  [key: string]: GetChannelInfoErrorResponse_ErrorCode;
+};
+
+export class GetChannelInfoErrors
+  implements ChannelErrors<GetChannelInfoErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: GetChannelInfoErrorsMap = {
+    UNRECOGNIZED: GetChannelInfoErrorResponse_ErrorCode.UNRECOGNIZED,
+  };
+
+  getErrorValue(key: string): GetChannelInfoErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
   }
 }

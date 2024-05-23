@@ -27,6 +27,8 @@ import {
   GetChannelInfoErrorResponse_ErrorCode,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
+  GetChannelParticipantRequest,
+  GetChannelParticipantResponse,
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   GetMessageHistoryOfChannelByAppIdRequest,
   GetMessageHistoryOfChannelByAppIdResponse,
@@ -323,5 +325,11 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     }
+  }
+
+  async getChannelParticipant(
+    request: GetChannelParticipantRequest,
+  ): Promise<GetChannelParticipantResponse> {
+    return await this.telegramAppService.getChannelParticipant(request);
   }
 }

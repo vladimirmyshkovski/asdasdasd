@@ -5,6 +5,7 @@ import {
   EditMessageInChannelByAppIdSuccessResponse,
   EditMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from '../app.pb';
+import { ChannelErrors } from './errorTypes';
 
 export class EditMessageInChannelByAppIdRequestDto
   implements EditMessageInChannelByAppIdRequest
@@ -34,4 +35,27 @@ export class EditMessageInChannelByAppIdResponseDto
 {
   error?: EditMessageInChannelByAppIdErrorResponseDto;
   success?: EditMessageInChannelByAppIdSuccessResponseDto;
+}
+
+type EditMessageInChannelByAppIdErrorsMap = {
+  [key: string]: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+};
+
+export class EditMessageInChannelByAppIdErrors
+  implements ChannelErrors<EditMessageInChannelByAppIdErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: EditMessageInChannelByAppIdErrorsMap = {
+    UNRECOGNIZED:
+      EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    MESSAGE_ID_INVALID:
+      EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_EXISTS,
+    MESSAGE_NOT_MODIFIED:
+      EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_MODIFIED,
+  };
+
+  getErrorValue(
+    key: string,
+  ): EditMessageInChannelByAppIdErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
+  }
 }

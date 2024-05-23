@@ -5,6 +5,7 @@ import {
   SendMessageInChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from '../app.pb';
+import { ChannelErrors } from './errorTypes';
 
 export class SendMessageInChannelByAppIdRequestDto
   implements SendMessageInChannelByAppIdRequest
@@ -33,4 +34,23 @@ export class SendMessageInChannelByAppIdResponseDto
 {
   error?: SendMessageInChannelByAppIdErrorResponseDto;
   success?: SendMessageInChannelByAppIdSuccessResponseDto;
+}
+
+type SendMessageInChannelByAppIdErrorsMap = {
+  [key: string]: SendMessageInChannelByAppIdErrorResponse_ErrorCode;
+};
+
+export class SendMessageInChannelByAppIdErrors
+  implements ChannelErrors<SendMessageInChannelByAppIdErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: SendMessageInChannelByAppIdErrorsMap = {
+    UNRECOGNIZED:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+  };
+
+  getErrorValue(
+    key: string,
+  ): SendMessageInChannelByAppIdErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
+  }
 }
