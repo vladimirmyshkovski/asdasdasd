@@ -208,120 +208,47 @@ export class TelegramAppController implements TelegramAppServiceController {
   async getAdminedPublicChannelsByAppId(
     request: GetAdminedPublicChannelsByAppIdRequest,
   ): Promise<GetAdminedPublicChannelsByAppIdResponse> {
-    try {
-      return await this.telegramAppService.getAdminedPublicChannelsByAppId(
-        request,
-      );
-    } catch {
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.getAdminedPublicChannelsByAppId(
+      request,
+    );
   }
 
   async sendMessageInChannelByAppId(
     request: SendMessageInChannelByAppIdRequest,
   ): Promise<SendMessageInChannelByAppIdResponse> {
-    try {
-      return await this.telegramAppService.sendMessageToChannelsByAppId(
-        request,
-      );
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.sendMessageToChannelsByAppId(request);
   }
 
   async getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,
   ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-    try {
-      return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
-        request,
-      );
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
+      request,
+    );
   }
 
   async deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
-    try {
-      return await this.telegramAppService.deleteMessagesFromChannelByAppId(
-        request,
-      );
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.deleteMessagesFromChannelByAppId(
+      request,
+    );
   }
   async editMessageInChannelByAppId(
     request: EditMessageInChannelByAppIdRequest,
   ): Promise<EditMessageInChannelByAppIdResponse> {
-    try {
-      return await this.telegramAppService.editMessageToChannelsByAppId(
-        request,
-      );
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.editMessageToChannelsByAppId(request);
   }
 
   async inviteToChannelByUsernames(
     request: InviteToChannelByUsernamesRequest,
   ): Promise<InviteToChannelByUsernamesResponse> {
-    try {
-      return await this.telegramAppService.inviteToChannelByUsernames(request);
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: InviteToChannelByUsernamesErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.inviteToChannelByUsernames(request);
   }
 
   async getChannelInfo(
     request: GetChannelInfoRequest,
   ): Promise<GetChannelInfoResponse> {
-    try {
-      return await this.telegramAppService.getChannelInfo(request);
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: GetChannelInfoErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    return await this.telegramAppService.getChannelInfo(request);
   }
 }

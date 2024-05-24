@@ -185,6 +185,8 @@ export interface GetAdminedPublicChannelByAppIdSuccessResponse {
   creator: boolean;
   date: string;
   username: string;
+  channelId: string;
+  accessHash: string;
   photo: GetAdminedPublicChannelsByAppIdPhoto | undefined;
 }
 
@@ -237,6 +239,8 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
 export interface GetMessageHistoryOfChannelByAppIdRequest {
   appId: string;
   channelId: string;
+  limit: number;
+  offset: number;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdResponse {
@@ -261,7 +265,32 @@ export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
 
 export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
   id: number;
+  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
+  reactions: ReactionFromMessage[];
+}
+
+export enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
+  REGULAR = 0,
+  SERVICE = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface ReactionFromMessage {
+  count: number;
+  reactionEmoji: ReactionEmoji | undefined;
+}
+
+export interface ReactionEmoji {
+  type: ReactionEmoji_ReactionTypes;
+  emoji?: string | undefined;
+}
+
+export enum ReactionEmoji_ReactionTypes {
+  EMPTY = 0,
+  STANDART = 1,
+  CUSTOM = 2,
+  UNRECOGNIZED = -1,
 }
 
 export interface DeleteMessagesFromChannelByAppIdRequest {

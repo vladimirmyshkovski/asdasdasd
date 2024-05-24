@@ -14,7 +14,10 @@ import { TelegramAppClientParser } from '../parser/';
 import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
 import { StringSession } from 'telegram/sessions/StringSession';
 import { message } from 'telegram/client';
-import { GetMessageHistoryOfChannelByAppIdSuccessResponseDto } from '../dto/getMessageHistoryOfChannelByAppId.dto';
+import {
+  GetMessageHistoryOfChannelByAppIdInputDto,
+  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
+} from '../dto/getMessageHistoryOfChannelByAppId.dto';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -137,6 +140,8 @@ export class TelegramClientProvider {
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
 
+      console.error('response', response);
+
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
         if (channel) {
@@ -193,29 +198,33 @@ export class TelegramClientProvider {
     client,
     channelId,
     accessHash,
-  }: {
-    client: TelegramClient;
-    channelId: bigInt.BigInteger;
-    accessHash: bigInt.BigInteger;
-  }): Promise<GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]> {
+    limit,
+    offset,
+  }: GetMessageHistoryOfChannelByAppIdInputDto): Promise<
+    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+  > {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
     });
 
     const response: Api.messages.TypeMessages = await client.invoke(
-      new Api.messages.GetHistory({ peer: channel }),
+      new Api.messages.GetHistory({
+        peer: channel,
+        addOffset: offset,
+        limit: limit,
+      }),
     );
 
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     (response as Api.messages.Messages).messages.forEach((message) => {
+      if (message.className == 'MessageService')
+        console.log(message as Api.MessageService);
       let adaptedMessage;
       try {
         adaptedMessage =
-          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
-            message as Api.Message,
-          );
+          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
       } catch (e) {
         console.log((message as Api.Message).id, e.message);
         return;

@@ -50,6 +50,7 @@ import bigInt = require('big-integer');
 import {
   GetMessageHistoryOfChannelByAppIdRequestDto,
   GetMessageHistoryOfChannelByAppIdResponseDto,
+  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
 } from './dto/getMessageHistoryOfChannelByAppId.dto';
 import {
   DeleteMessagesFromChannelByAppIdErrorResponseDto,
@@ -192,11 +193,11 @@ export class TelegramAppService {
 
       //console.log('channels', channels);
 
-      try {
-        await this.saveAdminedPublicChannelsByAppId(id, channels);
-      } catch (e) {
-        console.log(e.message);
-      }
+      // try {
+      //   await this.saveAdminedPublicChannelsByAppId(id, channels);
+      // } catch (e) {
+      //   console.log(e.message);
+      // }
 
       return {
         success: {
@@ -256,7 +257,7 @@ export class TelegramAppService {
       id: messageInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -265,7 +266,7 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel;
+    const { channelId, accessHash } = channel.success;
 
     try {
       await this.client.connect(client);
@@ -314,7 +315,7 @@ export class TelegramAppService {
       id: getMessagesInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -323,14 +324,16 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel;
-    let result;
+    const { channelId, accessHash } = channel.success;
+    let result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[];
     try {
       await this.client.connect(client);
       result = await this.client.getMessagesHistoryOfChannelByAppId({
         client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
+        offset: getMessagesInput.offset,
+        limit: getMessagesInput.limit,
       });
     } finally {
       await this.client.disconnect(client);
@@ -369,7 +372,7 @@ export class TelegramAppService {
       id: deleteMessagesInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -379,7 +382,7 @@ export class TelegramAppService {
     }
 
     let result;
-    const { channelId, accessHash } = channel;
+    const { channelId, accessHash } = channel.success;
     try {
       await this.client.connect(client);
       result = await this.client.deleteMessagesFromChannelByAppId({
@@ -425,7 +428,7 @@ export class TelegramAppService {
       id: newMessageInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -434,7 +437,7 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel;
+    const { channelId, accessHash } = channel.success;
 
     try {
       await this.client.connect(client);
@@ -492,7 +495,7 @@ export class TelegramAppService {
       id: inviteInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: InviteToChannelByUsernamesErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -501,7 +504,7 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel;
+    const { channelId, accessHash } = channel.success;
 
     try {
       await this.client.connect(client);
@@ -558,7 +561,7 @@ export class TelegramAppService {
       id: getMessagesInput.channelId,
     });
 
-    if (!channel) {
+    if (!channel.success) {
       return {
         error: {
           code: GetChannelInfoErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -567,7 +570,7 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel;
+    const { channelId, accessHash } = channel.success;
     let result: GetChannelInfoOutputDto;
     try {
       await this.client.connect(client);
