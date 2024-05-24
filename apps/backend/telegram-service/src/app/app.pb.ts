@@ -264,6 +264,24 @@ export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
 export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
   id: number;
   text: string;
+  reactions: ReactionFromMessage[];
+}
+
+export interface ReactionFromMessage {
+  count: number;
+  reactionEmoji: ReactionEmoji | undefined;
+}
+
+export interface ReactionEmoji {
+  type: ReactionEmoji_ReactionTypes;
+  emoji?: string | undefined;
+}
+
+export enum ReactionEmoji_ReactionTypes {
+  EMPTY = 0,
+  STANDART = 1,
+  CUSTOM = 2,
+  UNRECOGNIZED = -1,
 }
 
 export interface DeleteMessagesFromChannelByAppIdRequest {

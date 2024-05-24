@@ -10,47 +10,48 @@ export class TelegramAppClientParser {
   }
 
   parseChat(chat: Api.TypeChat) {
-    if ('creator' in chat.originalArgs) {
-      let image = {
-        id: '',
-        data: '',
-      };
-      const { photo, title, id, participantsCount, creator, date } =
-        chat.originalArgs;
+    if (chat.className != 'Channel') return;
+    if (!('creator' in chat.originalArgs)) return;
 
-      const channel = chat.originalArgs as Api.Channel;
-      let username: string | undefined;
-      let accessHash;
-      if (channel) {
-        username = channel.username;
-        if (channel.accessHash) accessHash = channel.accessHash;
-      }
+    let image = {
+      id: '',
+      data: '',
+    };
+    const { photo, title, id, participantsCount, creator, date } =
+      chat.originalArgs;
 
-      if (
-        typeof photo.originalArgs === 'object' &&
-        'photoId' in photo.originalArgs
-      ) {
-        image = {
-          id: photo.originalArgs.photoId.toString(),
-          data: `${photo.originalArgs.strippedThumb}`, //.toString(),
-        };
-      }
+    const channel = chat.originalArgs as Api.Channel;
+    let username: string | undefined;
+    let accessHash;
+    if (channel) {
+      username = channel.username;
+      if (channel.accessHash) accessHash = channel.accessHash;
+    }
 
-      return {
-        username: username ? username : '',
-        photo: {
-          id: '',
-          buffer: '',
-        },
-        title,
-        channelId: id.toString(),
-        accessHash: accessHash?.toString(),
-        participantsCount: participantsCount ? participantsCount : 0,
-        creator: Boolean(creator),
-        date: date.toString(),
-        image,
+    if (
+      typeof photo.originalArgs === 'object' &&
+      'photoId' in photo.originalArgs
+    ) {
+      image = {
+        id: photo.originalArgs.photoId.toString(),
+        data: `${photo.originalArgs.strippedThumb}`, //.toString(),
       };
     }
+
+    return {
+      username: username ? username : '',
+      photo: {
+        id: '',
+        buffer: '',
+      },
+      title,
+      channelId: id.toString(),
+      accessHash: accessHash?.toString(),
+      participantsCount: participantsCount ? participantsCount : 0,
+      creator: Boolean(creator),
+      date: date.toString(),
+      image,
+    };
   }
 
   parseUser(user: Api.TypeUser) {

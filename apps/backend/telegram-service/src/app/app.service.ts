@@ -50,6 +50,7 @@ import bigInt = require('big-integer');
 import {
   GetMessageHistoryOfChannelByAppIdRequestDto,
   GetMessageHistoryOfChannelByAppIdResponseDto,
+  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
 } from './dto/getMessageHistoryOfChannelByAppId.dto';
 import {
   DeleteMessagesFromChannelByAppIdErrorResponseDto,
@@ -324,7 +325,7 @@ export class TelegramAppService {
     }
 
     const { channelId, accessHash } = channel;
-    let result;
+    let result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[];
     try {
       await this.client.connect(client);
       result = await this.client.getMessagesHistoryOfChannelByAppId({
@@ -335,6 +336,8 @@ export class TelegramAppService {
     } finally {
       await this.client.disconnect(client);
     }
+
+    console.log('result', result[0].reactions);
 
     return {
       success: {
