@@ -3,6 +3,6 @@ insert TelegramChannel {
   username := <str>$username,
   raw := <json>$raw,
   selected := <bool>$selected,
-  channelId := <int64>$channelId,
+  channelId := <str>$channelId,
   accessHash := <str>$accessHash,
 }

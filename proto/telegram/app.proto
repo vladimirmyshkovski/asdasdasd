@@ -286,7 +286,9 @@ message GetAdminedPublicChannelByAppIdSuccessResponse {
   bool creator = 3;
   string date = 4;
   string username = 5;
-  GetAdminedPublicChannelsByAppIdPhoto photo = 6;
+  string channelId = 6;
+  string accessHash = 7;
+  GetAdminedPublicChannelsByAppIdPhoto photo = 8;
 }
 
 message GetAdminedPublicChannelsByAppIdSuccessResponse {
@@ -338,6 +340,8 @@ message SendMessageInChannelByAppIdSuccessResponse{
 message GetMessageHistoryOfChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
+  int64 limit = 3;
+  int64 offset = 4;
 }
 
 message GetMessageHistoryOfChannelByAppIdResponse{
@@ -361,8 +365,29 @@ message MessagesHistoryOfChannelByAppIdSuccessResponse{
 }
 
 message GetMessageHistoryOfChannelByAppIdSuccessResponse{
+  enum MessageType {
+    REGULAR = 0;
+    SERVICE = 1;
+  }
   int64 id = 1;
-  string text = 2;
+  MessageType type = 2;
+  string text = 3;
+  repeated ReactionFromMessage reactions = 4;
+}
+
+message ReactionFromMessage{
+  int64 count = 1;
+  ReactionEmoji reactionEmoji = 2;
+}
+
+message ReactionEmoji {
+  enum ReactionTypes{
+    EMPTY = 0;
+    STANDART = 1;
+    CUSTOM = 2;
+  }
+  ReactionTypes type = 1;
+  optional string emoji = 2;
 }
 
 message DeleteMessagesFromChannelByAppIdRequest {
