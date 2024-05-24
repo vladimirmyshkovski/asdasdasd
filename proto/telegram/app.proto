@@ -340,6 +340,8 @@ message SendMessageInChannelByAppIdSuccessResponse{
 message GetMessageHistoryOfChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
+  int64 limit = 3;
+  int64 offset = 4;
 }
 
 message GetMessageHistoryOfChannelByAppIdResponse{
