@@ -219,14 +219,12 @@ export class TelegramClientProvider {
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     (response as Api.messages.Messages).messages.forEach((message) => {
-      if ((message.className = 'MessageService'))
+      if (message.className == 'MessageService')
         console.log(message as Api.MessageService);
       let adaptedMessage;
       try {
         adaptedMessage =
-          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
-            message as Api.Message,
-          );
+          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
       } catch (e) {
         console.log((message as Api.Message).id, e.message);
         return;

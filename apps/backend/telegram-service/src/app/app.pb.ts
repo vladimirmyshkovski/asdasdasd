@@ -265,8 +265,15 @@ export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
 
 export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
   id: number;
+  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessage[];
+}
+
+export enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
+  REGULAR = 0,
+  SERVICE = 1,
+  UNRECOGNIZED = -1,
 }
 
 export interface ReactionFromMessage {
