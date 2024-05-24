@@ -9,6 +9,7 @@ import {
 } from '../app.pb';
 
 import { Api } from 'telegram';
+import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
 
 export class GetMessageHistoryOfChannelByAppIdRequestDto
   implements GetMessageHistoryOfChannelByAppIdRequest
@@ -29,15 +30,35 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
 {
   id: number;
   text: string;
+  reactions: ReactionFromMessageDto[];
 
   constructor(message: Api.Message) {
     this.id = message.id;
     this.setText(message.message);
+    this.setReactions(this.getReactionsFromMessage(message));
   }
 
   setText(text: string) {
     if (text == null) throw new Error('text can not be null');
     this.text = text;
+  }
+
+  setReactions(reactions: ReactionFromMessageDto[]) {
+    if (reactions == null) throw new Error('reactions can not be null');
+    this.reactions = reactions;
+  }
+
+  getReactionsFromMessage(message: Api.Message): ReactionFromMessageDto[] {
+    const reactions: ReactionFromMessageDto[] = [];
+    const reactionsCount: Api.ReactionCount[] | undefined =
+      message.reactions?.results;
+
+    if (reactionsCount)
+      for (const reactionCount of reactionsCount) {
+        reactions.push(new ReactionFromMessageDto(reactionCount));
+      }
+
+    return reactions;
   }
 }
 
