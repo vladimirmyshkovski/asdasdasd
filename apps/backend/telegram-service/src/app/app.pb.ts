@@ -239,6 +239,8 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
 export interface GetMessageHistoryOfChannelByAppIdRequest {
   appId: string;
   channelId: string;
+  limit: number;
+  offset: number;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdResponse {

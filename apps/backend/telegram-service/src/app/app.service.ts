@@ -332,6 +332,8 @@ export class TelegramAppService {
         client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
+        offset: getMessagesInput.offset,
+        limit: getMessagesInput.limit,
       });
     } finally {
       await this.client.disconnect(client);

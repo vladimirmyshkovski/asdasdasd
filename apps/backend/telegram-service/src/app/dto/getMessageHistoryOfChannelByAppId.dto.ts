@@ -8,12 +8,22 @@ import {
   MessagesHistoryOfChannelByAppIdSuccessResponse,
 } from '../app.pb';
 
-import { Api } from 'telegram';
+import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
+
+export class GetMessageHistoryOfChannelByAppIdInputDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  limit: number;
+  offset: number;
+}
 
 export class GetMessageHistoryOfChannelByAppIdRequestDto
   implements GetMessageHistoryOfChannelByAppIdRequest
 {
+  limit: number;
+  offset: number;
   appId: string;
   channelId: string;
 }
@@ -39,7 +49,7 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   }
 
   setText(text: string) {
-    if (text == null) throw new Error('text can not be null');
+    if (text == null) text = 'this message has no text'; //throw new Error('text can not be null');
     this.text = text;
   }
 
