@@ -6,6 +6,7 @@ import {
   GetMessageHistoryOfChannelByAppIdSuccessResponse,
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
+  GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
 } from '../app.pb';
 
 import { Api, TelegramClient } from 'telegram';
@@ -39,18 +40,35 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   implements GetMessageHistoryOfChannelByAppIdSuccessResponse
 {
   id: number;
+  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessageDto[];
 
-  constructor(message: Api.Message) {
+  constructor(message: Api.TypeMessage) {
     this.id = message.id;
-    this.setText(message.message);
-    this.setReactions(this.getReactionsFromMessage(message));
+    if (message.className == 'Message') {
+      this.setType(
+        GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.REGULAR,
+      );
+      this.setText(message.message);
+      this.setReactions(this.getReactionsFromMessage(message));
+    } else if (message.className == 'MessageService') {
+      this.setType(
+        GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.SERVICE,
+      );
+      this.setText(message.action.className.replace('MessageAction', ''));
+      this.setReactions([]);
+    }
   }
 
   setText(text: string) {
-    if (text == null) text = 'this message has no text'; //throw new Error('text can not be null');
+    if (text == null) throw new Error('text can not be null');
     this.text = text;
+  }
+
+  setType(type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType) {
+    if (type == null) throw new Error('type can not be null');
+    this.type = type;
   }
 
   setReactions(reactions: ReactionFromMessageDto[]) {
