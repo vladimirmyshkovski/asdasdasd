@@ -2,24 +2,24 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './channel.logger';
 import {
-  CreateTelegramChannelInputDto,
-  CreateTelegramChannelOutputDto,
+  CreateTelegramChannelRequestDto,
+  CreateTelegramChannelResponseDto,
 } from './dto/createTelegramChannel.dto';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
-  GetTelegramChannelByIdInputDto,
-  GetTelegramChannelByIdOutputDto,
-  GetTelegramChannelsByAccountInputDto,
-  GetTelegramChannelsByAccountOutputDto,
+  GetTelegramChannelByIdRequestDto,
+  GetTelegramChannelByIdResponseDto,
+  GetTelegramChannelsByAccountRequestDto,
+  GetTelegramChannelsByAccountResponseDto,
 } from './dto';
 import {
-  UpdateTelegramChannelByIdInputDto,
-  UpdateTelegramChannelByIdOutputDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './dto/updateTelegramChannelById.dto';
 import {
   CreateTelegramChannelErrorResponse_ErrorCode,
+  GetTelegramChannelByIdErrorResponse_ErrorCode,
+  GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
 } from './channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
@@ -30,27 +30,67 @@ export class TelegramChannelService {
   constructor(private readonly database: TelegramChannelDatabaseProvider) {}
 
   async createTelegramChannel(
-    input: CreateTelegramChannelInputDto,
-  ): Promise<CreateTelegramChannelOutputDto> {
+    request: CreateTelegramChannelRequestDto,
+  ): Promise<CreateTelegramChannelResponseDto> {
     try {
-      return await this.database.createTelegramChannel(input);
+      request.selected = request.selected === undefined && false; //костыль
+      const channel = await this.database.createTelegramChannel(request);
+      if (channel) {
+        return {
+          success: { ...channel },
+        };
+      }
+      return {
+        error: {
+          message: '',
+          code: CreateTelegramChannelErrorResponse_ErrorCode.UNRECOGNIZED,
+        },
+      };
     } catch (e: any) {
       if (e instanceof ConstraintViolationError)
-        throw new Error(`channel ${input.username} already exists`);
+        throw new Error(`channel ${request.username} already exists`);
       throw e;
     }
   }
 
   async getTelegramChannelById(
-    input: GetTelegramChannelByIdInputDto,
-  ): Promise<GetTelegramChannelByIdOutputDto | null> {
-    return await this.database.getTelegramChannelById(input);
+    input: GetTelegramChannelByIdRequestDto,
+  ): Promise<GetTelegramChannelByIdResponseDto> {
+    const channel = await this.database.getTelegramChannelById({
+      id: input.id,
+    });
+
+    if (channel) {
+      return {
+        success: { ...channel, raw: String(channel.raw) },
+      };
+    }
+    return {
+      error: {
+        message: '',
+        code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+      },
+    };
   }
 
   async getTelegramChannelsByAccount(
-    input: GetTelegramChannelsByAccountInputDto,
-  ): Promise<GetTelegramChannelsByAccountOutputDto[]> {
-    return await this.database.getTelegramChannelsByAccount(input);
+    input: GetTelegramChannelsByAccountRequestDto,
+  ): Promise<GetTelegramChannelsByAccountResponseDto> {
+    const channels = await this.database.getTelegramChannelsByAccount({
+      account: input.account,
+    });
+
+    if (channels) {
+      return {
+        success: { channels },
+      };
+    }
+    return {
+      error: {
+        message: '',
+        code: GetTelegramChannelsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+      },
+    };
   }
 
   async updateTelegramChannelsById(
