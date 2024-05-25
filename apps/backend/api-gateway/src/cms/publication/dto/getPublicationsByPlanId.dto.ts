@@ -29,9 +29,9 @@ class PublicationDto {
   @IsUUID()
   id: string;
 
-  post: PostDto;
-  plan: PlanDto;
-  content: Content;
+  post: PostDto | undefined;
+  plan: PlanDto | undefined;
+  content: Content | undefined;
   status: string;
   startDate: string;
   endDate: string;
