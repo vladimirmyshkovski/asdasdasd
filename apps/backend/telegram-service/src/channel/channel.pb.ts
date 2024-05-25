@@ -4,8 +4,12 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "telegram";
 
-export interface CreateTelegramChannelRequest {
+export interface CreateTelegramChannelsRequest {
   account: string;
+  channels: Channel[];
+}
+
+export interface Channel {
   username: string;
   raw: string;
   selected: boolean;
@@ -13,23 +17,28 @@ export interface CreateTelegramChannelRequest {
   accessHash: string;
 }
 
-export interface CreateTelegramChannelSuccessResponse {
+export interface CreateTelegramChannelsSuccessResponse {
+  channelsRespons: ChannelResponse[];
+}
+
+export interface ChannelResponse {
+  username: string;
   id: string;
 }
 
-export interface CreateTelegramChannelErrorResponse {
-  code: CreateTelegramChannelErrorResponse_ErrorCode;
+export interface CreateTelegramChannelsErrorResponse {
+  code: CreateTelegramChannelsErrorResponse_ErrorCode;
   message: string;
 }
 
-export enum CreateTelegramChannelErrorResponse_ErrorCode {
+export enum CreateTelegramChannelsErrorResponse_ErrorCode {
   ALREADY_EXISTS = 0,
   UNRECOGNIZED = -1,
 }
 
-export interface CreateTelegramChannelResponse {
-  success?: CreateTelegramChannelSuccessResponse | undefined;
-  error?: CreateTelegramChannelErrorResponse | undefined;
+export interface CreateTelegramChannelsResponse {
+  success?: CreateTelegramChannelsSuccessResponse | undefined;
+  error?: CreateTelegramChannelsErrorResponse | undefined;
 }
 
 export interface GetTelegramChannelsByAccountRequest {
@@ -125,7 +134,7 @@ export interface UpdateTelegramChannelByIdResponse {
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
-  createTelegramChannel(request: CreateTelegramChannelRequest): Observable<CreateTelegramChannelResponse>;
+  createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
 
   getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
@@ -137,9 +146,12 @@ export interface TelegramChannelServiceClient {
 }
 
 export interface TelegramChannelServiceController {
-  createTelegramChannel(
-    request: CreateTelegramChannelRequest,
-  ): Promise<CreateTelegramChannelResponse> | Observable<CreateTelegramChannelResponse> | CreateTelegramChannelResponse;
+  createTelegramChannels(
+    request: CreateTelegramChannelsRequest,
+  ):
+    | Promise<CreateTelegramChannelsResponse>
+    | Observable<CreateTelegramChannelsResponse>
+    | CreateTelegramChannelsResponse;
 
   getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
@@ -166,7 +178,7 @@ export interface TelegramChannelServiceController {
 export function TelegramChannelServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      "createTelegramChannel",
+      "createTelegramChannels",
       "getTelegramChannelsByAccount",
       "getTelegramChannelById",
       "updateTelegramChannelById",

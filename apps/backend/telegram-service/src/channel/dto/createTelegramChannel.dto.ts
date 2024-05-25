@@ -1,20 +1,26 @@
 import {
-  CreateTelegramChannelArgs,
-  CreateTelegramChannelReturns,
+  CreateTelegramChannelsArgs,
+  CreateTelegramChannelsReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 
 import {
-  CreateTelegramChannelErrorResponse,
-  CreateTelegramChannelSuccessResponse,
-  CreateTelegramChannelRequest,
-  CreateTelegramChannelResponse,
-  CreateTelegramChannelErrorResponse_ErrorCode,
+  CreateTelegramChannelsErrorResponse,
+  CreateTelegramChannelsSuccessResponse,
+  CreateTelegramChannelsRequest,
+  CreateTelegramChannelsResponse,
+  CreateTelegramChannelsErrorResponse_ErrorCode,
+  Channel,
+  ChannelResponse,
 } from '../channel.pb';
 
-export class CreateTelegramChannelRequestDto
-  implements CreateTelegramChannelRequest
+export class CreateTelegramChannelsRequestDto
+  implements CreateTelegramChannelsRequest
 {
   account: string;
+  channels: ChannelDto[];
+}
+
+export class ChannelDto implements Channel {
   username: string;
   raw: string;
   selected: boolean;
@@ -22,40 +28,42 @@ export class CreateTelegramChannelRequestDto
   accessHash: string;
 }
 
-export class CreateTelegramChannelInputDto
-  implements CreateTelegramChannelArgs
+export class CreateTelegramChannelsInputDto
+  implements CreateTelegramChannelsArgs
 {
-  username: string;
   account: string;
-  raw: string;
-  selected: boolean;
-  channelId: string;
-  accessHash: string;
+  data: unknown;
 }
 
-export class CreateTelegramChannelOutputDto
-  implements CreateTelegramChannelReturns
+type CreateTelegramChannelsReturnDto = CreateTelegramChannelsReturns[number];
+
+export class CreateTelegramChannelsOutputDto
+  implements CreateTelegramChannelsReturnDto
 {
   id: string;
 }
 
-export class CreateTelegramChannelSuccessResponseDto
-  implements CreateTelegramChannelSuccessResponse
+export class CreateTelegramChannelsSuccessResponseDto
+  implements CreateTelegramChannelsSuccessResponse
 {
+  channelsRespons: ChannelResponse[];
+}
+
+export class ChannelResponseDto implements ChannelResponse {
+  username: string;
   id: string;
 }
 
-export class CreateTelegramChannelErrorResponseDto
-  implements CreateTelegramChannelErrorResponse
+export class CreateTelegramChannelsErrorResponseDto
+  implements CreateTelegramChannelsErrorResponse
 {
   message: string;
-
-  code: CreateTelegramChannelErrorResponse_ErrorCode;
+  code: CreateTelegramChannelsErrorResponse_ErrorCode;
 }
 
-export class CreateTelegramChannelResponseDto
-  implements CreateTelegramChannelResponse
+export class CreateTelegramChannelsResponseDto
+  implements CreateTelegramChannelsResponse
 {
-  success?: CreateTelegramChannelSuccessResponseDto | undefined;
-  error?: CreateTelegramChannelErrorResponseDto | undefined;
+  success?: CreateTelegramChannelsSuccessResponseDto | undefined;
+  error?: CreateTelegramChannelsErrorResponseDto | undefined;
 }
