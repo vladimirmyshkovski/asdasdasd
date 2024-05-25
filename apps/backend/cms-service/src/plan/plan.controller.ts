@@ -12,26 +12,35 @@ import {
   DeletePlanByIdResponse,
   RestorePlanByIdRequest,
   RestorePlanByIdResponse,
+  GetPlansByChannelRequest,
+  GetPlansByChannelResponse,
 } from './plan.pb';
 import { PlanService } from './plan.service';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PlanServiceControllerMethods()
 export class PlanController implements PlanServiceController {
   constructor(private readonly planService: PlanService) {}
 
+  async getPlansByChannel(
+    request: GetPlansByChannelRequest,
+  ): Promise<GetPlansByChannelResponse> {
+    return await this.planService.getPlansByChannel(request);
+  }
+
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    return this.planService.createPlan(request);
+    return await this.planService.createPlan(request);
   }
 
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
-    return this.planService.getPlanById(request);
+    return await this.planService.getPlanById(request);
   }
 
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    return this.planService.updatePlanById(request);
+    return await this.planService.updatePlanById(request);
   }
 
   async deletePlanById(

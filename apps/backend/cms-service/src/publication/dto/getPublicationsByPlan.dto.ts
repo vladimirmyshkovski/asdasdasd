@@ -1,14 +1,23 @@
 import {
+  GetPublicationByIdReturns,
   GetPublicationsByPlanArgs,
   GetPublicationsByPlanReturns,
 } from '../../../edgeql/queries';
 
 import { IsArray, IsString, IsUUID, IsNumber } from 'class-validator';
-import {} from '../publication.pb';
+import {
+  GetPublicationByIdErrorResponse,
+  GetPublicationByIdErrorResponse_ErrorCode,
+  GetPublicationByIdResponse,
+  GetPublicationByIdSuccessResponse,
+} from '../publication.pb';
 
 export class GetPublicationsByPlanInputDto
   implements GetPublicationsByPlanArgs
 {
+  planId: string;
+  offset?: number | null | undefined;
+  limit?: number | null | undefined;
   @IsUUID()
   plan: string;
 }
