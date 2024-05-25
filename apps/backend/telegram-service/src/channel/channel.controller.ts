@@ -1,14 +1,13 @@
 import { Controller } from '@nestjs/common';
 import {
-  CreateTelegramChannelErrorResponse_ErrorCode,
   TelegramChannelServiceController,
   TelegramChannelServiceControllerMethods,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
 } from './channel.pb';
 import {
-  CreateTelegramChannelRequestDto,
-  CreateTelegramChannelResponseDto,
+  CreateTelegramChannelsRequestDto,
+  CreateTelegramChannelsResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -23,9 +22,9 @@ export class TelegramChannelController
 {
   constructor(private readonly service: TelegramChannelService) {}
 
-  async createTelegramChannel(
-    request: CreateTelegramChannelRequestDto,
-  ): Promise<CreateTelegramChannelResponseDto> {
+  async createTelegramChannels(
+    request: CreateTelegramChannelsRequestDto,
+  ): Promise<CreateTelegramChannelsResponseDto> {
     return await this.service.createTelegramChannel(request);
   }
 

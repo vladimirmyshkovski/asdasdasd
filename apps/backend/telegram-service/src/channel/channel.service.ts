@@ -2,8 +2,13 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './channel.logger';
 import {
-  CreateTelegramChannelRequestDto,
-  CreateTelegramChannelResponseDto,
+  ChannelDto,
+  ChannelResponseDto,
+  CreateTelegramChannelsErrorResponseDto,
+  CreateTelegramChannelsOutputDto,
+  CreateTelegramChannelsRequestDto,
+  CreateTelegramChannelsResponseDto,
+  CreateTelegramChannelsSuccessResponseDto,
 } from './dto/createTelegramChannel.dto';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
@@ -17,39 +22,106 @@ import {
   UpdateTelegramChannelByIdResponseDto,
 } from './dto/updateTelegramChannelById.dto';
 import {
-  CreateTelegramChannelErrorResponse_ErrorCode,
+  CreateTelegramChannelsErrorResponse_ErrorCode,
   GetTelegramChannelByIdErrorResponse_ErrorCode,
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
 } from './channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
+import {
+  GetExistingChannelsInputDto,
+  GetExistingChannelsOutputDto,
+} from './dto/getExistingChannels.dto';
 
 @Injectable()
 export class TelegramChannelService {
   private readonly logger: LoggerService = logger;
   constructor(private readonly database: TelegramChannelDatabaseProvider) {}
 
+  private paresChannelOutputDto(
+    channelsInput: ChannelDto[],
+    channelsOutput: CreateTelegramChannelsOutputDto[],
+  ): ChannelResponseDto[] {
+    const result: ChannelResponseDto[] = [];
+    for (let i = 0; i < channelsOutput.length; i++) {
+      result.push({
+        username: channelsInput[i].username,
+        id: channelsOutput[i].id,
+      });
+    }
+    return result;
+  }
+
+  async checkExistingChannels(request: ChannelDto[]) {
+    const usernames = request.map((channel) => ({
+      username: channel.username,
+    }));
+
+    const existingUsernames = await this.database.getExistingChannels({
+      data: usernames,
+    });
+
+    if (existingUsernames.length > 0) {
+      const existingUsernamesStr = existingUsernames
+        .map((existingUsername) => existingUsername.username)
+        .join(', ');
+      const error: CreateTelegramChannelsErrorResponseDto = {
+        code: CreateTelegramChannelsErrorResponse_ErrorCode.ALREADY_EXISTS,
+        message: `channels with usernames: ${existingUsernamesStr} already exists`,
+      };
+      //console.log(error);
+      throw error;
+    }
+  }
+
   async createTelegramChannel(
-    request: CreateTelegramChannelRequestDto,
-  ): Promise<CreateTelegramChannelResponseDto> {
+    request: CreateTelegramChannelsRequestDto,
+  ): Promise<CreateTelegramChannelsResponseDto> {
     try {
-      request.selected = request.selected === undefined && false; //костыль
-      const channel = await this.database.createTelegramChannel(request);
-      if (channel) {
-        return {
-          success: { ...channel },
-        };
-      }
+      await this.checkExistingChannels(request.channels);
+
+      request.channels.map(
+        (channel) =>
+          (channel.selected = channel.selected === undefined ? false : true), // костыль
+      );
+
+      const channels = await this.database.createTelegramChannel({
+        account: request.account,
+        data: request.channels,
+      });
+
       return {
-        error: {
-          message: '',
-          code: CreateTelegramChannelErrorResponse_ErrorCode.UNRECOGNIZED,
+        success: {
+          channelsRespons: this.paresChannelOutputDto(
+            request.channels,
+            channels,
+          ),
         },
       };
     } catch (e: any) {
-      if (e instanceof ConstraintViolationError)
-        throw new Error(`channel ${request.username} already exists`);
-      throw e;
+      if (
+        e.code !== undefined &&
+        e.code === CreateTelegramChannelsErrorResponse_ErrorCode.ALREADY_EXISTS
+      ) {
+        return {
+          error: e,
+        };
+      } else if (e instanceof ConstraintViolationError) {
+        return {
+          error: {
+            message:
+              e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
+          },
+        };
+      } else {
+        return {
+          error: {
+            message: e,
+            code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
+          },
+        };
+      }
     }
   }
 

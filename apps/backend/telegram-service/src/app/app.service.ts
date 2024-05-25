@@ -215,21 +215,25 @@ export class TelegramAppService {
     }
   }
 
-  async saveAdminedPublicChannelsByAppId(
-    account: string,
-    channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
-  ) {
-    for (const channel of channels) {
-      await this.channelService.createTelegramChannel({
-        account,
-        username: channel.username,
-        raw: '',
-        selected: false,
-        channelId: channel.channelId,
-        accessHash: channel.accessHash,
-      });
-    }
-  }
+  // async saveAdminedPublicChannelsByAppId(
+  //   account: string,
+  //   channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
+  // ) {
+  //   for (const channel of channels) {
+  //     await this.channelService.createTelegramChannel({
+  //       channels: [
+  //         {
+  //           account,
+  //           username: channel.username,
+  //           raw: '',
+  //           selected: false,
+  //           channelId: channel.channelId,
+  //           accessHash: channel.accessHash,
+  //         },
+  //       ],
+  //     });
+  //   }
+  // }
 
   async sendMessageToChannelsByAppId(
     messageInput: SendMessageInChannelByAppIdRequestDto,
