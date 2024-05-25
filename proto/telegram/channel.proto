@@ -3,26 +3,36 @@ syntax = "proto3";
 package telegram;
 
 service TelegramChannelService {
-  rpc CreateTelegramChannel (CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
+  rpc CreateTelegramChannels (CreateTelegramChannelsRequest) returns (CreateTelegramChannelsResponse) {}
   rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
 }
 
-message CreateTelegramChannelRequest {
+message CreateTelegramChannelsRequest {
   string account = 1;
-  string username = 2;
-  string raw = 3;
-  bool selected = 4;
-  string channelId = 5;
-  string accessHash = 6;
+  repeated Channel channels = 2;
 }
 
-message CreateTelegramChannelSuccessResponse {
-  string id = 1;
+message Channel{
+  string username = 1;
+  string raw = 2;
+  bool selected = 3;
+  string channelId = 4;
+  string accessHash = 5;
 }
 
-message CreateTelegramChannelErrorResponse {
+
+message CreateTelegramChannelsSuccessResponse {
+  repeated ChannelResponse channelsRespons = 1;
+}
+
+message ChannelResponse{
+  string username = 1;
+  string id = 2;
+}
+
+message CreateTelegramChannelsErrorResponse {
   enum ErrorCode {
     ALREADY_EXISTS = 0;
   }
@@ -30,10 +40,10 @@ message CreateTelegramChannelErrorResponse {
   string message = 2;
 }
 
-message CreateTelegramChannelResponse {
+message CreateTelegramChannelsResponse {
   oneof response {
-    CreateTelegramChannelSuccessResponse success = 1;
-    CreateTelegramChannelErrorResponse error = 2;
+    CreateTelegramChannelsSuccessResponse success = 1;
+    CreateTelegramChannelsErrorResponse error = 2;
   }
 }
 

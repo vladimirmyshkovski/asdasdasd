@@ -2,14 +2,15 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import {
-  createTelegramChannel,
+  createTelegramChannels,
+  getExistingChannels,
   getTelegramChannelById,
   getTelegramChannelsByAccount,
   updateTelegramChannelById,
 } from '../../../edgeql/queries';
 import {
-  CreateTelegramChannelInputDto,
-  CreateTelegramChannelOutputDto,
+  CreateTelegramChannelsInputDto,
+  CreateTelegramChannelsOutputDto,
   GetTelegramChannelByIdInputDto,
   GetTelegramChannelByIdOutputDto,
   GetTelegramChannelsByAccountInputDto,
@@ -20,6 +21,10 @@ import {
   UpdateTelegramChannelByIdInputDto,
   UpdateTelegramChannelByIdOutputDto,
 } from '../dto/updateTelegramChannelById.dto';
+import {
+  GetExistingChannelsInputDto,
+  GetExistingChannelsOutputDto,
+} from '../dto/getExistingChannels.dto';
 
 @Injectable()
 export class TelegramChannelDatabaseProvider {
@@ -28,9 +33,9 @@ export class TelegramChannelDatabaseProvider {
   constructor(private readonly $edgedb: EdgeDBService) {}
 
   async createTelegramChannel(
-    input: CreateTelegramChannelInputDto,
-  ): Promise<CreateTelegramChannelOutputDto> {
-    return await createTelegramChannel(this.$edgedb.client, input);
+    input: CreateTelegramChannelsInputDto,
+  ): Promise<CreateTelegramChannelsOutputDto[]> {
+    return await createTelegramChannels(this.$edgedb.client, input);
   }
 
   async getTelegramChannelById(
@@ -53,5 +58,11 @@ export class TelegramChannelDatabaseProvider {
     input: UpdateTelegramChannelByIdInputDto,
   ): Promise<UpdateTelegramChannelByIdOutputDto | null> {
     return await updateTelegramChannelById(this.$edgedb.client, input);
+  }
+
+  async getExistingChannels(
+    input: GetExistingChannelsInputDto,
+  ): Promise<GetExistingChannelsOutputDto[]> {
+    return await getExistingChannels(this.$edgedb.client, input);
   }
 }
