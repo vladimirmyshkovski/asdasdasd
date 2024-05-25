@@ -15,6 +15,9 @@ import { uuid } from '@apps/backend/cms-service/edgeql/modules/std';
 export class GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdArgs
 {
+  planId: string;
+  offset?: number | null | undefined;
+  limit?: number | null | undefined;
   @IsUUID()
   plan: string;
 }

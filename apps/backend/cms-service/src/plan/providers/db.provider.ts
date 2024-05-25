@@ -17,8 +17,8 @@ import {
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
-  GetAllPlansByChannelArgs,
-  GetAllPlansByChannelReturns,
+  GetPlansByChannelReturns,
+  GetPlansByChannelArgs,
 } from '../../../edgeql/queries';
 
 @Injectable()
