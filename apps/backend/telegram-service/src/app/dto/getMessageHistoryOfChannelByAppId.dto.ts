@@ -19,6 +19,7 @@ export class GetMessageHistoryOfChannelByAppIdInputDto {
   limit: number;
   offset: number;
 }
+import { ChannelErrors } from './errorTypes';
 
 export class GetMessageHistoryOfChannelByAppIdRequestDto
   implements GetMessageHistoryOfChannelByAppIdRequest
@@ -95,4 +96,28 @@ export class GetMessageHistoryOfChannelByAppIdResponseDto
 {
   error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
   success?: MessagesHistoryOfChannelByAppIdSuccessResponse;
+}
+
+type GetMessageHistoryOfChannelByAppIdErrorsMap = {
+  [key: string]: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode;
+};
+
+export class GetMessageHistoryOfChannelByAppIdErrors
+  implements
+    ChannelErrors<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: GetMessageHistoryOfChannelByAppIdErrorsMap = {
+    UNRECOGNIZED:
+      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    TELEGRAM_APP_IS_NOT_EXISTS:
+      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
+      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+  };
+
+  getErrorValue(
+    key: string,
+  ): GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
+  }
 }
