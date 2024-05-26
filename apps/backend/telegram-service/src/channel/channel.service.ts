@@ -27,11 +27,8 @@ import {
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
 } from './channel.pb';
+
 import { ConstraintViolationError } from 'edgedb/dist/errors';
-import {
-  GetExistingChannelsInputDto,
-  GetExistingChannelsOutputDto,
-} from './dto/getExistingChannels.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -128,21 +125,43 @@ export class TelegramChannelService {
   async getTelegramChannelById(
     input: GetTelegramChannelByIdRequestDto,
   ): Promise<GetTelegramChannelByIdResponseDto> {
-    const channel = await this.database.getTelegramChannelById({
-      id: input.id,
-    });
+    try {
+      const channel = await this.database.getTelegramChannelById({
+        id: input.id,
+      });
 
-    if (channel) {
+      console.log(channel);
+
+      if (channel) {
+        return {
+          success: { ...channel, raw: String(channel.raw) },
+        };
+      }
       return {
-        success: { ...channel, raw: String(channel.raw) },
+        error: {
+          message: 'CHANNEL_DOES_NOT_EXIST',
+          code: GetTelegramChannelByIdErrorResponse_ErrorCode.CHANNEL_DOES_NOT_EXIST,
+        },
       };
+    } catch (e: any) {
+      console.log(e);
+      if (e instanceof ConstraintViolationError) {
+        return {
+          error: {
+            message:
+              e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          },
+        };
+      } else {
+        return {
+          error: {
+            message: e,
+            code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          },
+        };
+      }
     }
-    return {
-      error: {
-        message: '',
-        code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-      },
-    };
   }
 
   async getTelegramChannelsByAccount(

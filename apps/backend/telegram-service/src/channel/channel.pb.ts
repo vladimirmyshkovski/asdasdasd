@@ -92,7 +92,7 @@ export interface GetTelegramChannelByIdErrorResponse {
 }
 
 export enum GetTelegramChannelByIdErrorResponse_ErrorCode {
-  ACCOUNT_DOES_NOT_EXIST = 0,
+  CHANNEL_DOES_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 
@@ -122,7 +122,7 @@ export interface UpdateTelegramChannelByIdErrorResponse {
 }
 
 export enum UpdateTelegramChannelByIdErrorResponse_ErrorCode {
-  ACCOUNT_DOES_NOT_EXIST = 0,
+  CHANNEL_DOES_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 

@@ -94,7 +94,7 @@ message GetTelegramChannelByIdSuccessResponse {
 
 message GetTelegramChannelByIdErrorResponse {
   enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
+    CHANNEL_DOES_NOT_EXIST = 0;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -123,7 +123,7 @@ message UpdateTelegramChannelByIdSuccessResponse {
 
 message UpdateTelegramChannelByIdErrorResponse {
   enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
+    CHANNEL_DOES_NOT_EXIST = 0;
   }
   ErrorCode code = 1;
   string message = 2;

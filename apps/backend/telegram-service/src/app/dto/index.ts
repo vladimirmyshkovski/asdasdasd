@@ -13,7 +13,24 @@ export class GetClientInputDto {
 
 export class SetClientInputDto extends GetClientInputDto {}
 
+export class ChannelCredentials {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+}
+
+export class ChannelError<T> {
+  code: T;
+  message: string;
+}
+
+export class ChannelCredentialsDto<T> {
+  channel?: ChannelCredentials;
+  error?: ChannelError<T>;
+}
+
 export class InviteToChannelInputDto {
+  //channelCredentialsDto: ChannelCredentialsDto;
   client: TelegramClient;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
