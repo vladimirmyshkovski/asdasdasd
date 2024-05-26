@@ -7,7 +7,7 @@ async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC,
     options: {
-      url: 'localhost:4022',
+      url: 'localhost:4002',
       package: 'telegram',
       protoPath: [
         join(__dirname, '../../../../proto/telegram/app.proto'),
