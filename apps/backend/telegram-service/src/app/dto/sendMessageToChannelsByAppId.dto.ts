@@ -1,3 +1,4 @@
+import { TelegramClient } from 'telegram/client/TelegramClient';
 import {
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
@@ -6,6 +7,13 @@ import {
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from '../app.pb';
 import { ChannelErrors } from './errorTypes';
+
+export class SendMessageInChannelByAppIdInputDto {
+  client: TelegramClient;
+  message: string;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+}
 
 export class SendMessageInChannelByAppIdRequestDto
   implements SendMessageInChannelByAppIdRequest

@@ -24,7 +24,12 @@ import {
   GetChannelParticipantInputDto,
   GetChannelParticipantOutputDto,
 } from '../dto/getChannelParticipant.dto';
-import bigInt from 'big-integer';
+
+import { SendMessageInChannelByAppIdInputDto } from '../dto/sendMessageToChannelsByAppId.dto';
+
+import * as fsPromise from 'fs/promises';
+import { md5, randomBigInteger } from '../../common/utils';
+import { getInputMedia } from 'telegram/Utils';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -182,12 +187,7 @@ export class TelegramClientProvider {
     message,
     channelId,
     accessHash,
-  }: {
-    client: TelegramClient;
-    message: string;
-    channelId: bigInt.BigInteger;
-    accessHash: bigInt.BigInteger;
-  }): Promise<Api.TypeUpdates> {
+  }: SendMessageInChannelByAppIdInputDto): Promise<Api.TypeUpdates> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -386,6 +386,21 @@ export class TelegramClientProvider {
       accessHash,
     });
 
+    try {
+      const buf = await this.openFile('src/app/files/photos/dukov.png');
+      await this.sendMediaToChannel({
+        client,
+        channelId,
+        accessHash,
+        buffer: buf,
+        message: 'dukov',
+      });
+    } catch (e) {
+      console.log('sendMediaToChannel', e);
+    }
+
+    //console.log('BigInt', randomBigInteger());
+
     const userId: bigInt.BigInteger = await this.getUserIdByUsername({
       client,
       username: username,
@@ -397,6 +412,58 @@ export class TelegramClientProvider {
 
     return new GetChannelParticipantOutputDto(
       response.participant as Api.ChannelParticipant,
+    );
+  }
+
+  async openFile(path: string): Promise<Buffer> {
+    const file = await fsPromise.open(path, 'r');
+    const buffer: Buffer = await file.readFile();
+    file.close();
+    return buffer;
+  }
+
+  async sendMediaToChannel({
+    client,
+    channelId,
+    accessHash,
+    message,
+    buffer,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    message: string;
+    buffer: Buffer;
+  }) {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const fileId = randomBigInteger();
+
+    await client.invoke(
+      new Api.upload.SaveFilePart({
+        bytes: buffer,
+        filePart: 0,
+        fileId: fileId,
+      }),
+    );
+
+    const inputFile = new Api.InputFile({
+      id: fileId,
+      parts: 1,
+      name: 'dukov.png',
+      md5Checksum: md5(buffer),
+    });
+    const inputMedia = new Api.InputMediaUploadedPhoto({ file: inputFile });
+
+    const response = await client.invoke(
+      new Api.messages.SendMedia({
+        peer: channel,
+        media: inputMedia,
+        message,
+      }),
     );
   }
 }

@@ -41,6 +41,10 @@ export class GetChannelParticipantErrors
 {
   getChannelParticipantErrors: GetChannelParticipantErrorsMap = {
     UNRECOGNIZED: GetChannelParticipantErrorResponse_ErrorCode.UNRECOGNIZED,
+    TELEGRAM_APP_IS_NOT_EXISTS:
+      GetChannelParticipantErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
+      GetChannelParticipantErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
     USERNAME_NOT_OCCUPIED:
       GetChannelParticipantErrorResponse_ErrorCode.USER_IS_NOT_EXISTS,
     USER_NOT_PARTICIPANT:
