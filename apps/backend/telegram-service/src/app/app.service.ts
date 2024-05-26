@@ -209,11 +209,11 @@ export class TelegramAppService {
         await this.client.disconnect(client);
       }
 
-      try {
-        await this.saveAdminedPublicChannelsByAppId(id, channels);
-      } catch (e) {
-        console.log(e.message);
-      }
+      // try {
+      //   await this.saveAdminedPublicChannelsByAppId(id, channels);
+      // } catch (e) {
+      //   console.log(e.message);
+      // }
 
       return {
         success: {
@@ -231,21 +231,21 @@ export class TelegramAppService {
     }
   }
 
-  async saveAdminedPublicChannelsByAppId(
-    account: string,
-    channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
-  ) {
-    for (const channel of channels) {
-      await this.channelService.createTelegramChannel({
-        account,
-        username: channel.username,
-        raw: '',
-        selected: false,
-        channelId: channel.channelId,
-        accessHash: channel.accessHash,
-      });
-    }
-  }
+  // async saveAdminedPublicChannelsByAppId(
+  //   account: string,
+  //   channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
+  // ) {
+  //   for (const channel of channels) {
+  //     await this.channelService.createTelegramChannel({
+  //       account,
+  //       username: channel.username,
+  //       raw: '',
+  //       selected: false,
+  //       channelId: channel.channelId,
+  //       accessHash: channel.accessHash,
+  //     });
+  //   }
+  // }
 
   async getChannelCredentialsDto<T>({
     appId,
@@ -333,9 +333,7 @@ export class TelegramAppService {
         },
       );
 
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.client.sendMessageInChannelByAppId({
@@ -365,12 +363,7 @@ export class TelegramAppService {
         },
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 
   async getMessageHistoryOfChannelByAppId(
@@ -387,9 +380,7 @@ export class TelegramAppService {
         },
       );
 
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       let result;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
@@ -418,12 +409,7 @@ export class TelegramAppService {
         },
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 
   async deleteMessagesFromChannelByAppId(
@@ -441,9 +427,7 @@ export class TelegramAppService {
       );
 
     let result;
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
         result = await this.client.deleteMessagesFromChannelByAppId({
@@ -472,12 +456,7 @@ export class TelegramAppService {
         },
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 
   async editMessageToChannelsByAppId(
@@ -494,9 +473,7 @@ export class TelegramAppService {
         },
       );
 
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.client.editMessageInChannelByAppId({
@@ -519,13 +496,7 @@ export class TelegramAppService {
       } finally {
         await this.client.disconnect(channelCredentialsDto.channel.client);
       }
-      //console.log(result);
-      return {
-        success: {
-          channelId: newMessageInput.channelId,
-          appId: newMessageInput.appId,
-        },
-      };
+      return { error: channelCredentialsDto.error };
     }
     return {
       error: {
@@ -549,9 +520,7 @@ export class TelegramAppService {
         },
       );
 
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.client.inviteToChannelByUsernames({
@@ -581,12 +550,7 @@ export class TelegramAppService {
         },
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 
   async getChannelInfo(
@@ -602,9 +566,7 @@ export class TelegramAppService {
         },
       );
 
-    if (channelCredentialsDto.error)
-      return { error: channelCredentialsDto.error };
-    else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       let result: GetChannelInfoOutputDto;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
@@ -629,12 +591,7 @@ export class TelegramAppService {
         success: result,
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 
   async getChannelParticipant(
@@ -652,9 +609,7 @@ export class TelegramAppService {
       );
 
     let result: GetChannelParticipantOutputDto;
-    if (channelCredentialsDto.error) {
-      return { error: channelCredentialsDto.error };
-    } else if (channelCredentialsDto.channel) {
+    if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
 
@@ -682,11 +637,6 @@ export class TelegramAppService {
         success: result,
       };
     }
-    return {
-      error: {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
-      },
-    };
+    return { error: channelCredentialsDto.error };
   }
 }
