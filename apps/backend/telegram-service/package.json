@@ -51,6 +51,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "edgedb": "^1.4.1",
+    "image-size": "^1.1.1",
     "ioredis": "^5.3.2",
     "kafkajs": "^2.2.4",
     "mongoose": "^7.5.0",
