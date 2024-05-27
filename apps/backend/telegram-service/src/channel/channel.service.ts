@@ -130,7 +130,7 @@ export class TelegramChannelService {
         id: input.id,
       });
 
-      console.log(channel);
+      //console.log(channel);
 
       if (channel) {
         return {
