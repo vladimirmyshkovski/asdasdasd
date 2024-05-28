@@ -3,6 +3,8 @@ import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import { GetFullNameFromPath, getAllFileData } from '../../common/utils';
 import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
+import { SendPhotoErrorResponse_ErrorCode } from '../app.pb';
+import { ChannelErrors } from './errorTypes';
 
 type MimeTypes = { [key: string]: string };
 
@@ -158,4 +160,31 @@ export class SendBigPhotoDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
   path: string;
   pathPreview?: string;
+}
+
+export interface SendPhotoRequestDto {
+  appId: string;
+  channelId: string;
+  text: string;
+  photo: string;
+}
+
+type SendPhotoErrorsMap = {
+  [key: string]: SendPhotoErrorResponse_ErrorCode;
+};
+
+export class SendPhotoErrors
+  implements ChannelErrors<SendPhotoErrorResponse_ErrorCode>
+{
+  getChannelInfoErrors: SendPhotoErrorsMap = {
+    UNRECOGNIZED: SendPhotoErrorResponse_ErrorCode.UNRECOGNIZED,
+    TELEGRAM_APP_IS_NOT_EXISTS:
+      SendPhotoErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
+      SendPhotoErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+  };
+
+  getErrorValue(key: string): SendPhotoErrorResponse_ErrorCode {
+    return this.getChannelInfoErrors[key];
+  }
 }

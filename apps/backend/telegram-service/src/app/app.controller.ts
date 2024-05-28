@@ -40,6 +40,8 @@ import {
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
+  SendPhotoRequest,
+  SendPhotoResponse,
   // SendMessageErrorResponse_SendMessageErrorCode,
   // SendMessageRequest,
   // SendMessageResponse,
@@ -53,6 +55,11 @@ import {
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
 } from '../auth/auth.pb';
 import { Observable } from 'rxjs';
+import {
+  GetBufferToKreyaString,
+  getAllFileData,
+  saveFileData,
+} from '../common/utils';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -258,5 +265,26 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
     return await this.telegramAppService.getChannelParticipant(request);
+  }
+  async sendPhoto(request: SendPhotoRequest): Promise<SendPhotoResponse> {
+    //const data = await getAllFileData('src/app/files/photos/dukov.png');
+    //console.log(GetBufferToKreyaString(data));
+    const size = 13461;
+    const data = [...request.photo.subarray(request.photo.length - size)];
+    const path = 'src/app/files/photos/dukov_copy.png';
+    saveFileData(Buffer.from(data), path);
+
+    this.telegramAppService.sendPhotoToChannelsByAppId({
+      channelId: request.channelId,
+      appId: request.appId,
+      text: request.text,
+      photo: path,
+    });
+
+    return {
+      success: {
+        channelId: request.channelId,
+      },
+    };
   }
 }

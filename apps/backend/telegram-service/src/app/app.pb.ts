@@ -449,6 +449,33 @@ export interface GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
+export interface SendPhotoRequest {
+  appId: string;
+  channelId: string;
+  text: string;
+  photo: Uint8Array;
+}
+
+export interface SendPhotoResponse {
+  success?: SendPhotoSuccessResponse | undefined;
+  error?: SendPhotoErrorResponse | undefined;
+}
+
+export interface SendPhotoErrorResponse {
+  code: SendPhotoErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum SendPhotoErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface SendPhotoSuccessResponse {
+  channelId: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -497,6 +524,8 @@ export interface TelegramAppServiceClient {
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+
+  sendPhoto(request: SendPhotoRequest): Observable<SendPhotoResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -582,6 +611,8 @@ export interface TelegramAppServiceController {
   getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
+
+  sendPhoto(request: SendPhotoRequest): Promise<SendPhotoResponse> | Observable<SendPhotoResponse> | SendPhotoResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -601,6 +632,7 @@ export function TelegramAppServiceControllerMethods() {
       "inviteToChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
+      "sendPhoto",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

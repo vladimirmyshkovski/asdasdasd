@@ -42,8 +42,110 @@ export const getAllFileData = async (path: string): Promise<Buffer> => {
   return buffer;
 };
 
+export const saveFileData = async (
+  buffer: Buffer,
+  path: string,
+): Promise<void> => {
+  await fsPromise.writeFile(path, buffer);
+};
+
 export const GetFullNameFromPath = (filePath: string): string => {
   return path.basename(filePath);
 };
 
 export const FILE_PART_SIZE = 65536;
+
+export const GetBufferToKreyaString = (buffer: Buffer): string => {
+  let x = [...buffer];
+  const rst = 3 - (x.length % 3);
+  x = new Array(rst).fill(0).concat(x);
+  const bts = [];
+  let y = 0;
+  for (let i = x.length - 1; i >= 0; i--) {
+    const current = x.length - 1 - i;
+    let offset = 0;
+    if (current % 3 === 0) offset = 6;
+    else if (current % 3 === 1) offset = 4;
+    else offset = 2;
+    for (let j = 0; j < offset; j++) {
+      const flag = (x[i] & (1 << j)) !== 0;
+      if (flag) y = y | (1 << (j + (6 - offset)));
+    }
+    bts.push(y);
+    y = x[i] >> offset;
+    if (offset == 2) {
+      bts.push(y);
+      y = 0;
+    }
+  }
+  const res = [];
+  for (const bt of bts.reverse()) res.push(map[bt]);
+  return res.join('');
+};
+
+const map = [
+  'A',
+  'B',
+  'C',
+  'D',
+  'E',
+  'F',
+  'G',
+  'H',
+  'I',
+  'J',
+  'K',
+  'L',
+  'M',
+  'N',
+  'O',
+  'P',
+  'Q',
+  'R',
+  'S',
+  'T',
+  'U',
+  'V',
+  'W',
+  'X',
+  'Y',
+  'Z',
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'g',
+  'h',
+  'i',
+  'j',
+  'k',
+  'l',
+  'm',
+  'n',
+  'o',
+  'p',
+  'q',
+  'r',
+  's',
+  't',
+  'u',
+  'v',
+  'w',
+  'x',
+  'y',
+  'z',
+  '0',
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '+',
+  '/',
+];
