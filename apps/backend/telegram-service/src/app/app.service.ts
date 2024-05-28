@@ -43,6 +43,9 @@ import {
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
+  SendPhotoErrorResponse_ErrorCode,
+  SendPhotoRequest,
+  SendPhotoResponse,
 } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
 import {
@@ -82,6 +85,7 @@ import {
   GetChannelParticipantOutputDto,
 } from './dto/getChannelParticipant.dto';
 import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernames.dto';
+import { SendPhotoErrors, SendPhotoRequestDto } from './dto/sendMedia.dto';
 //import bigInt from 'big-integer';
 
 @Injectable()
@@ -611,6 +615,49 @@ export class TelegramAppService {
 
       return {
         success: result,
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async sendPhotoToChannelsByAppId(
+    photoInput: SendPhotoRequestDto,
+  ): Promise<SendPhotoResponse> {
+    const channelErrors: SendPhotoErrors = new SendPhotoErrors();
+    const channelCredentialsDto: ChannelCredentialsDto<SendPhotoErrorResponse_ErrorCode> =
+      await this.getChannelCredentialsDto<SendPhotoErrorResponse_ErrorCode>({
+        appId: photoInput.appId,
+        channelIdStr: photoInput.channelId,
+        channelErrors,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        await this.client.sendPhoto({
+          sendMessageInput: {
+            client: channelCredentialsDto.channel.client,
+            channelId: channelCredentialsDto.channel.channelId,
+            accessHash: channelCredentialsDto.channel.accessHash,
+            message: photoInput.text,
+          },
+          path: photoInput.photo,
+        });
+      } catch (e) {
+        return {
+          error: this.providerErrorsHandler<SendPhotoErrorResponse_ErrorCode>({
+            channelErrors,
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: {
+          channelId: photoInput.channelId,
+        },
       };
     }
     return { error: channelCredentialsDto.error };
