@@ -11,7 +11,7 @@ const config: CodegenConfig = {
         'typescript',
         'typescript-operations',
         // 'typescript-react-apollo',
-        'typescript-generic-sdk',
+        // 'typescript-generic-sdk',
         'typescript-resolvers',
         'named-operations-object',
         'typed-document-node',

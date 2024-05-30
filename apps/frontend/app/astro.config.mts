@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import node from '@astrojs/node';
 import partytown from '@astrojs/partytown';
-import prefetch from '@astrojs/prefetch';
 
 const adapter =
   node({
@@ -22,7 +21,6 @@ export default defineConfig({
     //   }
     // }),
     partytown(),
-    prefetch()
     // purgecss(),
   ],
   // content: ['./src/**/*.{astro,html,svelte,vue,js,ts,jsx,tsx}'],
