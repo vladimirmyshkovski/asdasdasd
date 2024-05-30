@@ -21,6 +21,7 @@ export class CreateTelegramChannelsRequestDto
 }
 
 export class ChannelDto implements Channel {
+  appId: string;
   username: string;
   raw: string;
   selected: boolean;

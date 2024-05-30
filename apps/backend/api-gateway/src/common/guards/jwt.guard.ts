@@ -12,7 +12,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     // for example, call super.logIn(request) to establish a session.
     return super.canActivate(context);
   }
-
+  /*
   handleRequest(err: any, user: any) {
     console.log('err', err);
     console.log('user', user);
@@ -22,4 +22,5 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     }
     return user;
   }
+  */
 }

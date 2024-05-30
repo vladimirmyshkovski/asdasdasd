@@ -12,6 +12,8 @@ import {
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
   GetTelegramChannelsByAccountResponseDto,
+  GetTelegramChannelsByAppIdRequestDto,
+  GetTelegramChannelsByAppIdResponseDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
 
@@ -38,6 +40,12 @@ export class TelegramChannelController
     request: GetTelegramChannelsByAccountRequestDto,
   ): Promise<GetTelegramChannelsByAccountResponseDto> {
     return await this.service.getTelegramChannelsByAccount(request);
+  }
+
+  async getTelegramChannelsByAppId(
+    request: GetTelegramChannelsByAppIdRequestDto,
+  ): Promise<GetTelegramChannelsByAppIdResponseDto> {
+    return await this.service.getTelegramChannelsByAppId(request);
   }
 
   async updateTelegramChannelById(

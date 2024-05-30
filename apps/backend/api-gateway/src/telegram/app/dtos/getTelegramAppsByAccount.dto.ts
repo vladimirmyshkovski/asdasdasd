@@ -11,7 +11,7 @@ import {
   GetTelegramAppsByAccountSuccessResponse,
 } from '../app.pb';
 
-class AppDto {
+export class AppDto {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
@@ -53,7 +53,12 @@ export class GetTelegramAppsByAccountInputDto
   account: string;
 }
 
-export class GetTelegramAppsByAccountRequestDto extends GetTelegramAppsByAccountInputDto {}
+export class GetTelegramAppsByAccountRequestDto {
+  // implements GetTelegramAppsByAccountRequest
+  // @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  // @IsUUID()
+  // account: string;
+}
 
 export class GetTelegramAppsByAccountOutputDto
   implements GetTelegramAppsByAccountSuccessResponse

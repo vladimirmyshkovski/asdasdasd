@@ -29,6 +29,7 @@ export class GetTelegramChannelsByAccountOutputDto
   implements GetTelegramChannelsByAccountChannel
 {
   id: string;
+  app: { id: string };
   username: string;
   account: string;
   selected: boolean;

@@ -1,15 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
 import {
-  CreateTelegramPostRequest,
-  CreateTelegramPostResponse,
-  GetTelegramPostByIdErrorResponse_ErrorCode,
   GetTelegramPostByIdRequest,
-  GetTelegramPostByIdResponse,
   UpdateTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
 } from './post.pb';
+import {
+  CreateTelegramPostRequestDto,
+  CreateTelegramPostResponseDto,
+  GetTelegramPostByIdRequestDto,
+  GetTelegramPostByIdResponseDto,
+  UpdateTelegramPostByIdRequestDto,
+  UpdateTelegramPostByIdResponseDto,
+} from './dto';
 
 @Injectable()
 export class TelegramPostService {
@@ -18,8 +22,8 @@ export class TelegramPostService {
   ) {}
 
   async createTelegramPost(
-    request: CreateTelegramPostRequest,
-  ): Promise<CreateTelegramPostResponse> {
+    request: CreateTelegramPostRequestDto,
+  ): Promise<CreateTelegramPostResponseDto> {
     const success = await this.postDatabaseProvider.createTelegramPost({
       ...request,
     });
@@ -27,31 +31,37 @@ export class TelegramPostService {
   }
 
   async getTelegramPostById(
-    request: GetTelegramPostByIdRequest,
-  ): Promise<GetTelegramPostByIdResponse> {
+    request: GetTelegramPostByIdRequestDto,
+  ): Promise<GetTelegramPostByIdResponseDto> {
     const success = await this.postDatabaseProvider.getTelegramPostById({
       ...request,
     });
     if (success) {
-      return { success: success };
-    } else {
       return {
-        error: {
-          code: GetTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: 'unknown error',
+        success: {
+          ...success,
+          channel: success.channel.id,
         },
       };
+    } else {
+      throw Error();
     }
   }
 
   async updateTelegramPostById(
-    request: UpdateTelegramPostByIdRequest,
-  ): Promise<UpdateTelegramPostByIdResponse> {
+    request: UpdateTelegramPostByIdRequestDto,
+  ): Promise<UpdateTelegramPostByIdResponseDto> {
     const success = await this.postDatabaseProvider.updateTelegramPostById({
       ...request,
     });
     if (success) {
-      return { success: success };
+      return {
+        success: {
+          channel: request.channel,
+          url: request.url,
+          id: success.id,
+        },
+      };
     } else {
       return {
         error: {

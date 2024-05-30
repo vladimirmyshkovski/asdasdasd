@@ -1,6 +1,8 @@
 update TelegramPost
 filter .id = <uuid>$id
 set{
-  channel := <uuid>$channel,
+  channel := assert_single((
+    select TelegramChannel { id } filter .id = <uuid>$channel
+  )),
   url := <str>$url
 }

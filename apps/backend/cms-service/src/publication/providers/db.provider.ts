@@ -41,14 +41,27 @@ export class ProviderDatabaseProvider {
 
   async getPublicationById(
     request: GetPublicationByIdArgs,
+    auth?: { token: string },
   ): Promise<GetPublicationByIdReturns | null> {
-    return await getPublicationById(this.$edgedb.client, request);
+    return await getPublicationById(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
   }
 
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
+    auth?: { token: string },
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await getPublicationsByPlanId(this.$edgedb.client, request);
+    return await getPublicationsByPlanId(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+
+      request,
+    );
   }
 
   async updatePublicationById(

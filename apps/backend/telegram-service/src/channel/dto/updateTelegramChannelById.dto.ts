@@ -14,6 +14,7 @@ export class UpdateTelegramChannelByIdInputDto
   implements UpdateTelegramChannelByIdArgs
 {
   id: string;
+  appId: string;
   username: string;
   account: string;
   raw: string;
@@ -32,6 +33,7 @@ export class UpdateTelegramChannelByIdRequestDto
   implements UpdateTelegramChannelByIdRequest
 {
   id: string;
+  appId: string;
   account: string;
   username: string;
   raw: string;

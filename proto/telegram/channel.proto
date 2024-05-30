@@ -5,6 +5,7 @@ package telegram;
 service TelegramChannelService {
   rpc CreateTelegramChannels (CreateTelegramChannelsRequest) returns (CreateTelegramChannelsResponse) {}
   rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
+  rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
 }
@@ -15,11 +16,12 @@ message CreateTelegramChannelsRequest {
 }
 
 message Channel{
-  string username = 1;
-  string raw = 2;
-  bool selected = 3;
-  string channelId = 4;
-  string accessHash = 5;
+  string appId = 1;
+  string username = 2;
+  string raw = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
 }
 
 
@@ -46,6 +48,7 @@ message CreateTelegramChannelsResponse {
     CreateTelegramChannelsErrorResponse error = 2;
   }
 }
+
 
 message GetTelegramChannelsByAccountRequest {
   string account = 1;
@@ -79,6 +82,40 @@ message GetTelegramChannelsByAccountResponse {
   }
 }
 
+
+message GetTelegramChannelsByAppIdRequest {
+  string appId = 1;
+}
+
+message GetTelegramChannelsByAppIdChannel {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
+}
+
+message GetTelegramChannelsByAppIdSuccessResponse {
+  repeated GetTelegramChannelsByAppIdChannel channels = 1;
+}
+
+message GetTelegramChannelsByAppIdErrorResponse {
+  enum ErrorCode  {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsByAppIdResponse {
+  oneof response {
+    GetTelegramChannelsByAppIdSuccessResponse success = 1;
+    GetTelegramChannelsByAppIdErrorResponse error = 2;
+  }
+}
+
+
 message GetTelegramChannelByIdRequest {
   string id = 1;
 }
@@ -106,6 +143,8 @@ message GetTelegramChannelByIdResponse {
     GetTelegramChannelByIdErrorResponse error = 2;
   }
 }
+
+
 //////////////////////////////
 message UpdateTelegramChannelByIdRequest {
   string id = 1;
@@ -115,6 +154,7 @@ message UpdateTelegramChannelByIdRequest {
   bool selected = 5;
   string accessHash = 6;
   string channelId = 7;
+  string appId = 8;
 }
 
 message UpdateTelegramChannelByIdSuccessResponse {

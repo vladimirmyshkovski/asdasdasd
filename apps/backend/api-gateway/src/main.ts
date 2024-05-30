@@ -15,6 +15,9 @@ declare const module: any;
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // const { schema } = app.get(GraphQLSchemaHost);
+
   app.useGlobalPipes(new ValidationPipe());
   const configService = app.get(ConfigService);
   const corsConfig = configService.get<CorsConfig>('cors') as CorsConfig;
