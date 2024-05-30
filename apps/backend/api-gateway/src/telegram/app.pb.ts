@@ -458,6 +458,7 @@ export interface GetChannelParticipantSuccessResponse {
 export interface SendPhotoRequest {
   appId: string;
   channelId: string;
+  text: string;
   photo: Uint8Array;
 }
 
