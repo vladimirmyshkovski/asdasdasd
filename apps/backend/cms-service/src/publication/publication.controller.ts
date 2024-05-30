@@ -2,13 +2,9 @@ import { Controller } from '@nestjs/common';
 import {
   PublicationServiceController,
   PublicationServiceControllerMethods,
-  GetPublicationByIdRequest,
-  GetPublicationByIdResponse,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
   GetPublicationsByPlanIdSuccessResponse,
-  CreatePublicationRequest,
-  CreatePublicationResponse,
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   GetPublicationByIdErrorResponse_ErrorCode,
   CreatePublicationErrorResponse_ErrorCode,
@@ -21,9 +17,13 @@ import {
   RestorePublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
-import { PublicationDirector } from './builder/publicationDirector';
-import { StandartPublicationBuilder } from './builder/standartPublicationBuilder';
-import { CreatePublicationRequestDto } from './dto';
+import { PublicationDirector, StandartPublicationBuilder } from './builder';
+import {
+  CreatePublicationRequestDto,
+  CreatePublicationResponseDto,
+  GetPublicationByIdRequestDto,
+  GetPublicationByIdResponseDto,
+} from './dto';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -31,8 +31,8 @@ export class PublicationController implements PublicationServiceController {
   constructor(private readonly publicationService: PublicationService) {}
 
   async createPublication(
-    request: CreatePublicationRequest,
-  ): Promise<CreatePublicationResponse> {
+    request: CreatePublicationRequestDto,
+  ): Promise<CreatePublicationResponseDto> {
     const publicationDirector: PublicationDirector = new PublicationDirector();
     const createPublicationRequestDto: CreatePublicationRequestDto =
       publicationDirector.makeStandartPublication(
@@ -65,15 +65,16 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async getPublicationById(
-    request: GetPublicationByIdRequest,
-  ): Promise<GetPublicationByIdResponse> {
+    request: GetPublicationByIdRequestDto,
+  ): Promise<GetPublicationByIdResponseDto> {
     const success = await this.publicationService.getPublicationById(request);
     if (success) {
       return {
         success: {
           ...success,
-          content: success.content ? success.content : undefined,
-          post: success.post ? success.post : undefined,
+          text: '',
+          content: { id: success?.content?.id || '' },
+          post: { id: success?.post?.id || '' },
         },
       };
     } else {

@@ -1,6 +1,6 @@
 import {
   GetPublicationByIdReturns,
-  GetPublicationsByPlanArgs,
+  GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanReturns,
 } from '../../../edgeql/queries';
 
@@ -10,10 +10,11 @@ import {
   GetPublicationByIdErrorResponse_ErrorCode,
   GetPublicationByIdResponse,
   GetPublicationByIdSuccessResponse,
+  GetPublicationsByPlanIdRequest,
 } from '../publication.pb';
 
-export class GetPublicationsByPlanInputDto
-  implements GetPublicationsByPlanArgs
+export class GetPublicationsByPlanIdInputDto
+  implements GetPublicationsByPlanIdArgs
 {
   planId: string;
   offset?: number | null | undefined;
@@ -22,10 +23,11 @@ export class GetPublicationsByPlanInputDto
   plan: string;
 }
 
-export class GetPublicationsByPlanRequestDto
-  extends GetPublicationsByPlanInputDto
-  implements GetPublicationsByPlanRequest
+export class GetPublicationsByPlanIdRequestDto
+  extends GetPublicationsByPlanIdInputDto
+  implements GetPublicationsByPlanIdRequest
 {
+  id: string;
   // @IsString()
   content: string;
 

@@ -1,4 +1,4 @@
-import { CreatePublicationRequestDto } from '../dto/createPublication';
+import { CreatePublicationRequestDto } from '../dto';
 
 export default interface PublicationBuilder {
   reset(): void;

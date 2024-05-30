@@ -1,5 +1,5 @@
-import { CreatePublicationRequestDto } from '../dto/createPublication';
-import PublicationBuilder from './publicationBuilder';
+import { CreatePublicationRequestDto } from '../dto';
+import PublicationBuilder from './publication.builder';
 
 export class PublicationDirector {
   makeStandartPublication(

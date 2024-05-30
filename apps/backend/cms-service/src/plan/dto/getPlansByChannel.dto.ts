@@ -5,7 +5,7 @@ import {
 
 type GetPlansByChannelReturnsItem = GetPlansByChannelReturns[number];
 
-export class GetAllPlansByChannelInputDto implements GetPlansByChannelArgs {
+export class GetPlansByChannelInputDto implements GetPlansByChannelArgs {
   channel: string;
 }
 

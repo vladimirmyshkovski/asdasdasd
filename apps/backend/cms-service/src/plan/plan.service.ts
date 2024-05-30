@@ -12,12 +12,14 @@ import {
   RestorePlanByIdResponse,
   DeletePlanByIdErrorResponse_ErrorCode,
   RestorePlanByIdErrorResponse_ErrorCode,
+  GetPlansByChannelResponse,
+  GetPlansByChannelRequest,
 } from './plan.pb';
 import { PlanDatabaseProvider } from './providers';
 import {
   DeletePlanByIdRequestDto,
-  GetAllPlansByChannelInputDto,
-  GetAllPlansByChannelOutputDto,
+  GetPlansByChannelInputDto,
+  GetPlansByChannelOutputDto,
   RestorePlanByIdRequestDto,
 } from './dto';
 
@@ -26,10 +28,11 @@ export class PlanService {
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
 
   async getPlansByChannel(
-    input: GetAllPlansByChannelInputDto,
-  ): Promise<GetAllPlansByChannelOutputDto[]> {
+    input: GetPlansByChannelRequest,
+  ): Promise<GetPlansByChannelResponse> {
     // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
-    return await this.planDatabaseProvider.getPlansByChannel(input);
+    const plans = await this.planDatabaseProvider.getPlansByChannel(input);
+    return { success: { plans } };
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
