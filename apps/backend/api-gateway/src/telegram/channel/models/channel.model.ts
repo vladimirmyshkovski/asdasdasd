@@ -7,6 +7,9 @@ export class TelegramChannelModel implements TelegramChannel {
   @Field((type) => Int)
   id: string;
 
+  @Field((type) => TelegramAppModel)
+  app: TelegramAppModel;
+
   @Field()
   account: string;
 
@@ -18,9 +21,6 @@ export class TelegramChannelModel implements TelegramChannel {
 
   @Field()
   active: boolean;
-
-  @Field((type) => [TelegramAppModel])
-  apps: TelegramAppModel[];
 
   @Field()
   raw: string;
