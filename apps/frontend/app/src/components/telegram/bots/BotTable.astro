@@ -1,0 +1,35 @@
+
+---
+const apps = [] as { name: string; phone: string }[];
+---
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th />
+      </tr>
+    </thead>
+    <tbody>
+      {apps.map((app) => {
+        <td>
+          <a href="/channels/1">
+            <div class="flex items-center space-x-4">
+              <div class="avatar">
+                <div class="mask mask-squircle w-12 h-12">
+                </div>
+              </div>
+              <div class="pl-5 mr-5 text-center">
+                <div class="font-bold">{ app.name }</div>
+                <div class="text-sm opacity-50">
+                  { app.phone }
+                </div>
+              </div>
+            </div>
+          </a>
+        </td>
+      </tr>
+      })}
+    </tbody>
+  </table>
+</div>

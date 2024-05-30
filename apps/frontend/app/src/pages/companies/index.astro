@@ -1,0 +1,12 @@
+---
+import Dashboard from '../../layouts/Dashboard.astro';
+import CompanyTable from '../../components/companies/CompanyTable.astro';
+---
+<Dashboard title="Welcome to Astro.">
+    <div class="flex flex-column justify-end p-10">
+        <a href="/companies/create" class="btn btn-success">Create new company</a>
+    </div>
+    <div class="flex flex-column justify-center align-center p-10">
+        <CompanyTable client:only />
+    </div>
+</Dashboard>

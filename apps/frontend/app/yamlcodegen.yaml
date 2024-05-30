@@ -1,0 +1,12 @@
+schema: '../../backend/api-gateway/src/schema.gql'
+generates:
+  ./src/graphql/types.ts:
+    plugins:
+      - typescript
+      - typescript-operations
+    config:
+      scalars:
+        DateTime: Date
+        Money: number
+        EmailAddress: string
+        GTIN: string

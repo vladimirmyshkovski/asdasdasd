@@ -1,0 +1,36 @@
+---
+interface Props {
+  apps?: {
+    id: string;
+    apiHash: string;
+    phone: string;
+  }[]
+
+}
+
+const apps = Astro.props.apps || [];
+console.log('apps in table', apps);
+console.log('apps.length', apps.length);
+---
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+      { apps.length > 0 ? () =>
+        <tr>
+          <th>API ID</th>
+          <th>Phone</th>
+        </tr>
+      :
+        <div>Hello, world!</div>
+      }
+    </thead>
+    <tbody>
+    {apps.map((app) =>
+      <tr>
+        <td>{ app.apiHash }</td>
+        <td>{ app.phone }</td>
+      </tr>
+    )}
+    </tbody>
+  </table>
+</div>
