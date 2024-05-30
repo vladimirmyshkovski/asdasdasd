@@ -1,0 +1,22 @@
+---
+interface Props {
+  text: string
+  path: string;
+  target: string;
+  trigger?: string
+  swap?: string;
+}
+
+const { path, text, target, trigger, swap } = Astro.props
+---
+<!-- The button to open modal -->
+<label
+  class="btn"
+  for="modal-input"
+  hx-get={path}
+  hx-target={target}
+  hx-trigger={trigger}
+  hx-swap={swap}
+>
+  { text }
+</label>

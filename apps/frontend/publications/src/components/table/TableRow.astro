@@ -1,0 +1,68 @@
+---
+import ModalButton from '@components/modal/ModalButton.astro';
+interface Props {
+  id: string;
+  swap: boolean;
+  checked: boolean;
+  src: string;
+  alt: string;
+  title: string;
+  description: string;
+  badge: string;
+  color: string;
+  text: string;
+}
+
+const BASE_URL = 'http://localhost:4322';
+const {
+  id,
+  swap,
+  checked,
+  src,
+  alt,
+  title,
+  description,
+  badge,
+  color,
+  text
+} = Astro.props
+---
+<tr
+  hx-target="this"
+  hx-swap="outerHTML"
+  id={`row${id}`}
+>
+  <th>
+    <label>
+      <input type="checkbox" class="checkbox" checked={checked} name='ids' value={id} />
+    </label>
+  </th>
+  <td>
+    <div class="flex items-center space-x-3">
+      <div class="avatar">
+        <div class="mask mask-squircle w-12 h-12">
+          <img src={src} alt={alt} />
+        </div>
+      </div>
+      <div>
+        <div class="font-bold">{ title }</div>
+        <div class="text-sm opacity-50">{ description }</div>
+      </div>
+    </div>
+  </td>
+  <td>
+    { text }
+    <br/>
+    <span class="badge badge-ghost badge-sm">{ badge }</span>
+  </td>
+  <td>{ color }</td>
+  <th>
+    <ModalButton
+      text="edit"
+      path={`${BASE_URL}/${id}/form`}
+      trigger="click"
+      target="body"
+      swap="beforeend"
+    />
+  </th>
+</tr>

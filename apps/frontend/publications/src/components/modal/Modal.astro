@@ -1,0 +1,32 @@
+<!-- Put this part before </body> tag -->
+<div id="wrapper">
+  <input type="checkbox" id="modal-input" class="modal-toggle" checked={true} />
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <label
+        for="modal-input"
+        onclick="wrapper.remove()"
+        class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+      >
+        ✕
+      </label>
+      <div
+        class="flex-shrink-0 w-full"
+        id="modal-content"
+      >
+        <div class="text-center htmx-indicator">
+          <span>
+            Loading...
+          </span>
+        </div>
+      </div>
+      <slot />
+    </div>
+    <label
+      for="modal-input"
+      class="hidden modal-backdrop"
+    >
+      Close
+    </label>
+  </div>
+</div>

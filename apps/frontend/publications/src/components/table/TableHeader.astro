@@ -1,0 +1,20 @@
+---
+interface Props {
+  checkbox: boolean;
+  items: string[];
+}
+
+const { checkbox, items } = Astro.props
+---
+<thead>
+  <tr>
+    <th>
+      <label>
+        <input type="checkbox" class="checkbox" aria-checked={checkbox} />
+      </label>
+    </th>
+    {items.map((item) =>
+    <th>{ item }</th>
+    )}
+  </tr>
+</thead>
