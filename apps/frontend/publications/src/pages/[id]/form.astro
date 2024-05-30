@@ -1,0 +1,77 @@
+---
+import TableRow from "../../components/table/TableRowSwapped.astro";
+import CustomForm from "../../components/form/Form.astro" ;
+import Modal from "@components/modal/Modal.astro";
+let updated = false;
+if (Astro.request.method === "PUT") {
+  const params = Astro.params;
+  const id = params.id;
+  const formData = await Astro.request.formData();
+  const color = formData.get('color') as string;
+  console.log('put')
+  updated = true;
+  /*
+  const notification = {
+    notification: {
+      message: `Here Is A Message from #${id}`,
+      type: 'error',
+      delay: 3000
+    }
+  };
+  console.log('put 2');
+  const response = await fetch(`http://localhost:4322/${id}/form`);
+  const html = await response.text(); // '<input type="checkbox" id="modal-input" class="modal-toggle hidden" />';
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html;charset=UTF-8',
+      'HX-Trigger': JSON.stringify(notification),
+      'HX-Trigger-After-Settle': 'updated:1'
+    }
+    });
+  */
+}
+/*
+export async function PUT({ cookies, params, request }) {
+  const id = params.id;
+  const formData = await request.formData();
+  const color = formData.get('color') as string;
+  const notification = {
+    notification: {
+      message: `Here Is A Message from #${id}`,
+      type: 'error',
+      delay: 3000
+    }
+  };
+  console.log('put 2');
+  const response = await fetch(`http://localhost:4322/${id}/form`);
+  const html = await response.text(); // '<input type="checkbox" id="modal-input" class="modal-toggle hidden" />';
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html;charset=UTF-8',
+      'HX-Trigger': JSON.stringify(notification),
+      'HX-Trigger-After-Settle': 'updated:1'
+    }
+  });
+}
+*/
+---
+{
+updated ?
+    <TableRow
+      swap={true}
+      id="1"
+      src={"https://aui.atlassian.com/aui/8.8/docs/images/avatar-person.svg"}
+      alt={"alt"}
+      title="Next Title"
+      text="Next Text"
+      description="next desc"
+      checked={false}
+      badge={""}
+      color={""}
+     /> :
+  <Modal>
+    <CustomForm />
+  </Modal>
+}
