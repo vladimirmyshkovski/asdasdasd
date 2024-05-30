@@ -10,6 +10,12 @@ import {
   UpdateTelegramPostByIdResponse,
 } from './post.pb';
 import { TelegramPostService } from './post.service';
+import {
+  CreateTelegramPostRequestDto,
+  CreateTelegramPostResponseDto,
+  GetTelegramPostByIdRequestDto,
+  GetTelegramPostByIdResponseDto,
+} from './dto';
 
 @Controller()
 @TelegramPostServiceControllerMethods()
@@ -17,14 +23,14 @@ export class TelegramPostController implements TelegramPostServiceController {
   constructor(private readonly postService: TelegramPostService) {}
 
   async createTelegramPost(
-    request: CreateTelegramPostRequest,
-  ): Promise<CreateTelegramPostResponse> {
+    request: CreateTelegramPostRequestDto,
+  ): Promise<CreateTelegramPostResponseDto> {
     return await this.postService.createTelegramPost(request);
   }
 
   async getTelegramPostById(
-    request: GetTelegramPostByIdRequest,
-  ): Promise<GetTelegramPostByIdResponse> {
+    request: GetTelegramPostByIdRequestDto,
+  ): Promise<GetTelegramPostByIdResponseDto> {
     return await this.postService.getTelegramPostById(request);
   }
 

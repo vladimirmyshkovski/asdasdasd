@@ -16,6 +16,8 @@ import {
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
   GetTelegramChannelsByAccountResponseDto,
+  GetTelegramChannelsByAppIdRequestDto,
+  GetTelegramChannelsByAppIdResponseDto,
 } from './dto';
 import {
   UpdateTelegramChannelByIdRequestDto,
@@ -25,6 +27,7 @@ import {
   CreateTelegramChannelsErrorResponse_ErrorCode,
   GetTelegramChannelByIdErrorResponse_ErrorCode,
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
+  GetTelegramChannelsByAppIdErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
 } from './channel.pb';
 
@@ -182,6 +185,25 @@ export class TelegramChannelService {
         code: GetTelegramChannelsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
       },
     };
+  }
+
+  async getTelegramChannelsByAppId(
+    input: GetTelegramChannelsByAppIdRequestDto,
+  ): Promise<GetTelegramChannelsByAppIdResponseDto> {
+    const channels = await this.database.getTelegramChannelsByAppId(input);
+
+    if (channels) {
+      return {
+        success: { channels },
+      };
+    } else {
+      return {
+        error: {
+          message: '',
+          code: GetTelegramChannelsByAppIdErrorResponse_ErrorCode.APP_DOES_NOT_EXIST,
+        },
+      };
+    }
   }
 
   async updateTelegramChannelsById(

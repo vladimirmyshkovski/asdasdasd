@@ -26,6 +26,7 @@ export class GetTelegramChannelByIdOutputDto
   implements NonNullable<GetTelegramChannelByIdReturns>
 {
   id: string;
+  app: { id: string };
   account: string;
   username: string;
   raw: unknown;

@@ -24,6 +24,7 @@ import {
   GetTelegramAppsByAccountOutputDto,
 } from './dtos';
 import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
+import { Auth } from '../../auth/auth.decorators';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {

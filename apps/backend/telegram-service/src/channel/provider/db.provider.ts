@@ -6,6 +6,7 @@ import {
   getExistingChannels,
   getTelegramChannelById,
   getTelegramChannelsByAccount,
+  getTelegramChannelsByAppId,
   updateTelegramChannelById,
 } from '../../../edgeql/queries';
 import {
@@ -15,6 +16,8 @@ import {
   GetTelegramChannelByIdOutputDto,
   GetTelegramChannelsByAccountInputDto,
   GetTelegramChannelsByAccountOutputDto,
+  GetTelegramChannelsByAppIdInputDto,
+  GetTelegramChannelsByAppIdOutputDto,
 } from '../dto';
 import { logger } from '../channel.logger';
 import {
@@ -48,6 +51,16 @@ export class TelegramChannelDatabaseProvider {
     input: GetTelegramChannelsByAccountInputDto,
   ): Promise<GetTelegramChannelsByAccountOutputDto[]> {
     const channels = await getTelegramChannelsByAccount(
+      this.$edgedb.client,
+      input,
+    );
+    return channels;
+  }
+
+  async getTelegramChannelsByAppId(
+    input: GetTelegramChannelsByAppIdInputDto,
+  ): Promise<GetTelegramChannelsByAppIdOutputDto[]> {
+    const channels = await getTelegramChannelsByAppId(
       this.$edgedb.client,
       input,
     );
