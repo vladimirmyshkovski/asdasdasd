@@ -1,8 +1,7 @@
 /* eslint-disable */
 import type { GraphQLResolveInfo } from 'graphql';
-import type { DocumentNode } from 'graphql';
-import gql from 'graphql-tag';
 import type { GraphQLClient, RequestOptions } from 'graphql-request';
+import gql from 'graphql-tag';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -60,14 +59,6 @@ export type QueryAuthorArgs = {
   id: Scalars['Int']['input'];
 };
 
-
-export type Requester<C = {}> = <R, V>(doc: DocumentNode, vars?: V, options?: C) => Promise<R> | AsyncIterable<R>
-export function getSdk<C>(requester: Requester<C>) {
-  return {
-
-  };
-}
-export type Sdk = ReturnType<typeof getSdk>;
 
 
 export type ResolverTypeWrapper<T> = Promise<T> | T;

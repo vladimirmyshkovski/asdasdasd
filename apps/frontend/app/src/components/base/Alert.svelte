@@ -1,6 +1,6 @@
 <script lang="ts">
   import { banner, hideBanner } from "../../store/banner";
-  import { slide } from "svelte/transition";
+  // import { slide } from "svelte/transition";
 
   function fadeSlide(node, options) {
     const slideTrans = slide(node, options);
