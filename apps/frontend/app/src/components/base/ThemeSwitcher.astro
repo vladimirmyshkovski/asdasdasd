@@ -1,0 +1,56 @@
+---
+import DarkIcon from './icons/Dark.astro';
+import LightIcon from './icons/Light.astro';
+---
+<button
+  id="theme-toggle"
+  type="button"
+  class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-600 rounded-lg text-sm p-2"
+>
+  <DarkIcon />
+  <LightIcon />
+</button>
+<script>
+  const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon') as HTMLElement;
+  const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon') as HTMLElement;
+  const isDarkTheme =  localStorage.getItem('color-theme') === 'dark'
+  const preferColorSchemeDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  const colorThemeInLocalStorge = 'color-theme' in localStorage
+  // Change the icons inside the button based on previous settings
+  if (
+    isDarkTheme ||
+    (!colorThemeInLocalStorge && preferColorSchemeDark)) {
+    themeToggleLightIcon.classList.remove('hidden');
+  } else {
+    themeToggleDarkIcon.classList.remove('hidden');
+  }
+
+  const themeToggleBtn = document.getElementById('theme-toggle') as HTMLElement;
+
+  themeToggleBtn.addEventListener('click', function() {
+    // toggle icons inside button
+    themeToggleDarkIcon.classList.toggle('hidden');
+    themeToggleLightIcon.classList.toggle('hidden');
+
+    // if set via local storage previously
+    if (localStorage.getItem('color-theme')) {
+      if (localStorage.getItem('color-theme') === 'light') {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
+      }
+    // if NOT set via local storage previously
+    } else {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
+      }
+    }
+  }
+);
+</script>

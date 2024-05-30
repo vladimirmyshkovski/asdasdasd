@@ -1,0 +1,86 @@
+<form action="/telegram/apps/create.form" method="POST">
+  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+    <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">API ID</span>
+        </label>
+        <input
+          type="text"
+          name="apiId"
+          placeholder="API ID"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+          </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">API Hash</span>
+        </label>
+        <input
+          type="text"
+          name="apiHash"
+          placeholder="API Hash"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Name</span>
+        </label>
+        <input
+          type="text"
+          name="name"
+          placeholder="Name"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Phone</span>
+        </label>
+        <input
+          type="text"
+          name="phone"
+          placeholder="Phone"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Password</span>
+        </label>
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+      </div>
+      <div class="form-control mt-6">
+        <button type="submit" class="btn btn-primary">
+         Create
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
