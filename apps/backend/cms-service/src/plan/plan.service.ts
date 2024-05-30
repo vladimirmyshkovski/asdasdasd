@@ -16,12 +16,7 @@ import {
   GetPlansByChannelRequest,
 } from './plan.pb';
 import { PlanDatabaseProvider } from './providers';
-import {
-  DeletePlanByIdRequestDto,
-  GetPlansByChannelInputDto,
-  GetPlansByChannelOutputDto,
-  RestorePlanByIdRequestDto,
-} from './dto';
+import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 
 @Injectable()
 export class PlanService {
