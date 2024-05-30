@@ -1,24 +1,24 @@
 import { IsArray, IsString, IsUUID } from 'class-validator';
 
 export class PublicationDto {
-  @IsUUID()
+  // @IsUUID()
   id: string;
 
-  @IsUUID()
+  // @IsUUID()
   content: string;
 
-  @IsString()
+  // @IsString()
   text: string;
 
-  @IsArray()
+  // @IsArray()
   tags: string[];
 
-  @IsString()
+  // @IsString()
   publicationDate?: string;
 
-  @IsString()
+  // @IsString()
   deletionDate?: string;
 
-  @IsString()
+  // @IsString()
   channel?: string;
 }
