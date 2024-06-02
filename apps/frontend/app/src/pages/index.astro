@@ -1,15 +1,5 @@
 ---
 import Layout from "@layouts/Dashboard.astro";
-import { checkAuthCookie } from "../utils";
-
-const cookie = Astro.request.headers.get("cookie");
-const isAuth = checkAuthCookie(cookie);
-// console.log('cookie', cookie);
-// console.log('isAuth', isAuth);
-// if (!isAuth) {
-//   return Astro.redirect("/auth/login");
-// }
-// return Astro.redirect("/auth/login");
 ---
 
 <Layout title="Welcome to Astro.">

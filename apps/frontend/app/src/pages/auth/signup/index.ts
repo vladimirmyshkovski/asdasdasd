@@ -12,10 +12,14 @@ const BASE_URL = 'http://localhost:4000';
 const EDGEDB_AUTH_BASE_URL =
   process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:5670/branch/auth/ext/auth/';
 
-export const GET: APIRoute = async ({ params, request, redirect, cookies, context }) => {
+export const GET: APIRoute = async ({ params, request, redirect, cookies }) => {
   const { verifier, challenge } = generatePKCE();
   const redirectUrl = new URL('ui/signup', EDGEDB_AUTH_BASE_URL);
   redirectUrl.searchParams.set('challenge', challenge);
+
+  console.log('verifier', verifier);
+  console.log('challenge', challenge);
+  console.log('signup URL', redirectUrl.href);
   /*
   return new Response(
     JSON.stringify({
@@ -26,5 +30,21 @@ export const GET: APIRoute = async ({ params, request, redirect, cookies, contex
     }
   );
   */
-  return Response.redirect(redirectUrl.href, 301);
+  // return Response.redirect(redirectUrl.href, 302);
+
+  cookies.set(`edgedb-pkce-verifier=${verifier}`, {
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'Strict'
+  });
+  return redirect(redirectUrl.href, 302);
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      'Set-Cookie': `edgedb-pkce-verifier=${verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`,
+      Location: redirectUrl.href
+    }
+  });
 };

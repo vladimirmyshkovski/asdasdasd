@@ -8,9 +8,9 @@ The premise here is that HTMX fragments won't required additional styles because
 the Tailwind for the entire experience is alreay precomputed. And second that it will
 not require additional JS because ... HTMX.
 */
-const HTMX_FRAGMENT_ROUTES = ['/partials'];
-const AUTH_ROUTES = ['auth/signin', 'auth/signup'];
-const BASE_URL = 'http://localhost:4000';
+const HTMX_FRAGMENT_ROUTES: string[] = ['/partials'];
+const AUTH_ROUTES: string[] = ['auth/signin', 'auth/signup'];
+const CALLBACK_ROUTES: string[] = ['auth/callback'];
 const EDGEDB_AUTH_BASE_URL =
   process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:5670/branch/auth/ext/auth/';
 
@@ -29,12 +29,69 @@ export const onRequest = async (context, next) => {
     html = html.replace(/<style(.*)<\/style>/s, '');
     html = html.replace(/<script(.*)<\/script>/s, '');
   }
+
+  // Process routes where the user should be authorized, and if not authorized, redirect to `/auth/signin`
+  if (
+    !AUTH_ROUTES.find((route) => context.request.url.includes(route)) ||
+    !CALLBACK_ROUTES.find((route) => context.request.url.includes(route))
+  ) {
+    const isAuth = context.cookies.get(`edgedb-auth-token`);
+
+    if (!isAuth) {
+      const { verifier, challenge } = generatePKCE();
+      const redirectUrl = new URL(`ui/signin`, EDGEDB_AUTH_BASE_URL);
+      redirectUrl.searchParams.set('challenge', challenge);
+
+      context.cookies.set(`edgedb-pkce-verifier`, `${verifier}`);
+      return Response.redirect(redirectUrl.href, 302);
+    }
+  }
+
+  // Process `/auth/signin` and `/auth/signup` routes
   if (AUTH_ROUTES.find((route) => context.request.url.includes(route))) {
     const path = context.url.pathname.split('/').slice(-1)[0];
     const { verifier, challenge } = generatePKCE();
     const redirectUrl = new URL(`ui/${path}`, EDGEDB_AUTH_BASE_URL);
     redirectUrl.searchParams.set('challenge', challenge);
+
+    context.cookies.set(`edgedb-pkce-verifier`, `${verifier}`);
     return Response.redirect(redirectUrl.href, 302);
+  }
+
+  // Process `/auth/callback` route
+  if (CALLBACK_ROUTES.find((route) => context.request.url.includes(route))) {
+    const code = context.request.url.split('code=')[1];
+    if (!code) {
+      const error = context.params.error;
+      return new Response(
+        `OAuth callback is missing 'code'. OAuth provider responded with error: ${error}`,
+        { status: 400 }
+      );
+    }
+
+    let verifier = context.cookies.get('edgedb-pkce-verifier').value;
+    if (!verifier) {
+      return new Response(
+        `Could not find 'verifier' in the cookie store. Is this the \
+same user agent/browser that started the authorization flow?`,
+        { status: 400 }
+      );
+    }
+
+    const codeExchangeUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    codeExchangeUrl.searchParams.set('code', code);
+    codeExchangeUrl.searchParams.set('verifier', verifier);
+    const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
+      method: 'GET'
+    });
+    if (!codeExchangeResponse.ok) {
+      const text = await codeExchangeResponse.text();
+      return new Response(`Error from the auth server: ${text}`, { status: 400 });
+    }
+
+    const { auth_token } = await codeExchangeResponse.json();
+    context.cookies.set(`edgedb-auth-token`, `${auth_token}`);
+    return context.redirect('/', 302);
   }
 
   return new Response(html, {
