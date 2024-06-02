@@ -12,6 +12,8 @@ import { handleIdentity } from './identity';
 const server = createServer(async (req, res) => {
   const requestUrl = getRequestUrl(req);
 
+  console.log('asdasd');
+
   switch (requestUrl.pathname) {
     case '/auth/identity': {
       await handleIdentity(req, res);
@@ -65,7 +67,7 @@ const server = createServer(async (req, res) => {
 
     default: {
       res.writeHead(404);
-      res.end('Not found');
+      res.end('Not found!!!!!!!');
       break;
     }
   }

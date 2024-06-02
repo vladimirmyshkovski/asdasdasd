@@ -9,18 +9,21 @@ import { generatePKCE } from './base';
  * @param {Response} res
  */
 export const handleUiSignIn = async (req, res) => {
+  console.log('asdasd');
   const { verifier, challenge } = generatePKCE();
+
+  console.log('verifier', verifier);
+  console.log('challenge', challenge);
 
   const redirectUrl = new URL('ui/signin', EDGEDB_AUTH_BASE_URL);
   redirectUrl.searchParams.set('challenge', challenge);
 
-  res.writeHead(301, {
+  res.writeHead(302, {
     'Set-Cookie': `edgedb-pkce-verifier=${verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`,
     Location: redirectUrl.href
   });
   res.end();
 };
-
 /**
  * Handles sign in with email and password.
  *

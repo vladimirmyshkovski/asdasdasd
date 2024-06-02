@@ -33,6 +33,7 @@ same user agent/browser that started the authorization flow?`
     );
     return;
   }
+  console.log('verifier', verifier);
 
   const codeExchangeUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
   codeExchangeUrl.searchParams.set('code', code);
@@ -40,7 +41,7 @@ same user agent/browser that started the authorization flow?`
   const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
     method: 'GET'
   });
-
+  console.log('codeExchangeResponse', codeExchangeResponse);
   if (!codeExchangeResponse.ok) {
     const text = await codeExchangeResponse.text();
     res.status = 400;
