@@ -1,29 +1,30 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { CacheModule, CacheInterceptor } from '@nestjs/cache-manager';
 import { config } from './common';
-import { TelegramAppModule } from './app';
-import { TelegramAuthModule } from './auth';
-import { TelegramBotModule } from './bot';
-import { TelegramChannelModule } from './channel';
-import { TelegramPostModule } from './post';
-import { BullModule } from '@nestjs/bull';
+import { redisStore as store } from 'cache-manager-redis-yet';
 
 @Module({
-  providers: [],
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
-    BullModule.forRoot({
-      redis: {
-        host: 'localhost',
-        port: 6379,
-      },
+    CacheModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        store,
+        host: configService.get('REDIS_HOST', 'localhost'),
+        port: configService.get('REDIS_PORT', 6379),
+        isGlobal: true,
+      }),
+      inject: [ConfigService],
     }),
-    TelegramAppModule,
-    TelegramAuthModule,
-    TelegramBotModule,
-    TelegramChannelModule,
-    TelegramPostModule,
+    AppModule,
   ],
-  exports: [],
+  providers: [
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: CacheInterceptor,
+    },
+  ],
 })
 export class AppModule {}
