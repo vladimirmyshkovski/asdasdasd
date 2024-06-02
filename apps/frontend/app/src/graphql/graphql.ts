@@ -20,19 +20,98 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
-export type App = {
-  __typename?: 'App';
-  id: Scalars['Int']['output'];
+export type CreateTelegramAppInput = {
+  account: Scalars['String']['input'];
+  apiHash: Scalars['String']['input'];
+  apiId: Scalars['Int']['input'];
+  name: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+  phone: Scalars['String']['input'];
+};
+
+export type CreateTelegramChannelsInput = {
+  account: Scalars['String']['input'];
+  channels: Array<UpdateTelegramChannelByIdInput>;
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  createTelegramApp: TelegramAppModel;
+  createTelegramChannels: Array<TelegramChannelModel>;
+  updateTelegramChannelById: TelegramChannelModel;
+};
+
+
+export type MutationCreateTelegramAppArgs = {
+  createTelegramAppData: CreateTelegramAppInput;
+};
+
+
+export type MutationCreateTelegramChannelsArgs = {
+  createTelegramChannelsData: CreateTelegramChannelsInput;
+};
+
+
+export type MutationUpdateTelegramChannelByIdArgs = {
+  updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
 };
 
 export type Query = {
   __typename?: 'Query';
-  author: App;
+  getTelegramAppById: Array<TelegramAppModel>;
+  getTelegramAppsByAccount: Array<TelegramAppModel>;
+  getTelegramChannelById: Array<TelegramChannelModel>;
+  getTelegramChannelsByAccount: Array<TelegramChannelModel>;
 };
 
 
-export type QueryAuthorArgs = {
+export type QueryGetTelegramAppByIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryGetTelegramChannelByIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type TelegramAppModel = {
+  __typename?: 'TelegramAppModel';
+  account: Scalars['String']['output'];
+  active: Scalars['Boolean']['output'];
+  apiHash: Scalars['String']['output'];
+  apiId: Scalars['Int']['output'];
+  channels: Array<TelegramChannelModel>;
+  id: Scalars['Int']['output'];
+  password: Scalars['String']['output'];
+  phone: Scalars['String']['output'];
+  phoneCodeHash: Scalars['String']['output'];
+  sessionString: Scalars['String']['output'];
+};
+
+export type TelegramChannelModel = {
+  __typename?: 'TelegramChannelModel';
+  accessHash: Scalars['String']['output'];
+  account: Scalars['String']['output'];
+  active: Scalars['Boolean']['output'];
+  app: TelegramAppModel;
+  channelId: Scalars['String']['output'];
+  getTelegramChannelsByAppId: Array<TelegramChannelModel>;
+  id: Scalars['Int']['output'];
+  raw: Scalars['String']['output'];
+  selected: Scalars['Boolean']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type UpdateTelegramChannelByIdInput = {
+  accessHash: Scalars['String']['input'];
+  account: Scalars['String']['input'];
+  active: Scalars['Boolean']['input'];
+  appId: Scalars['String']['input'];
+  channelId: Scalars['String']['input'];
   id: Scalars['Int']['input'];
+  raw: Scalars['String']['input'];
+  selected: Scalars['Boolean']['input'];
+  username: Scalars['String']['input'];
 };
 
 /** All built-in and custom scalars, mapped to their actual values */
@@ -44,19 +123,98 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
-export type App = {
-  __typename?: 'App';
-  id: Scalars['Int']['output'];
+export type CreateTelegramAppInput = {
+  account: Scalars['String']['input'];
+  apiHash: Scalars['String']['input'];
+  apiId: Scalars['Int']['input'];
+  name: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+  phone: Scalars['String']['input'];
+};
+
+export type CreateTelegramChannelsInput = {
+  account: Scalars['String']['input'];
+  channels: Array<UpdateTelegramChannelByIdInput>;
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  createTelegramApp: TelegramAppModel;
+  createTelegramChannels: Array<TelegramChannelModel>;
+  updateTelegramChannelById: TelegramChannelModel;
+};
+
+
+export type MutationCreateTelegramAppArgs = {
+  createTelegramAppData: CreateTelegramAppInput;
+};
+
+
+export type MutationCreateTelegramChannelsArgs = {
+  createTelegramChannelsData: CreateTelegramChannelsInput;
+};
+
+
+export type MutationUpdateTelegramChannelByIdArgs = {
+  updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
 };
 
 export type Query = {
   __typename?: 'Query';
-  author: App;
+  getTelegramAppById: Array<TelegramAppModel>;
+  getTelegramAppsByAccount: Array<TelegramAppModel>;
+  getTelegramChannelById: Array<TelegramChannelModel>;
+  getTelegramChannelsByAccount: Array<TelegramChannelModel>;
 };
 
 
-export type QueryAuthorArgs = {
+export type QueryGetTelegramAppByIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryGetTelegramChannelByIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type TelegramAppModel = {
+  __typename?: 'TelegramAppModel';
+  account: Scalars['String']['output'];
+  active: Scalars['Boolean']['output'];
+  apiHash: Scalars['String']['output'];
+  apiId: Scalars['Int']['output'];
+  channels: Array<TelegramChannelModel>;
+  id: Scalars['Int']['output'];
+  password: Scalars['String']['output'];
+  phone: Scalars['String']['output'];
+  phoneCodeHash: Scalars['String']['output'];
+  sessionString: Scalars['String']['output'];
+};
+
+export type TelegramChannelModel = {
+  __typename?: 'TelegramChannelModel';
+  accessHash: Scalars['String']['output'];
+  account: Scalars['String']['output'];
+  active: Scalars['Boolean']['output'];
+  app: TelegramAppModel;
+  channelId: Scalars['String']['output'];
+  getTelegramChannelsByAppId: Array<TelegramChannelModel>;
+  id: Scalars['Int']['output'];
+  raw: Scalars['String']['output'];
+  selected: Scalars['Boolean']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type UpdateTelegramChannelByIdInput = {
+  accessHash: Scalars['String']['input'];
+  account: Scalars['String']['input'];
+  active: Scalars['Boolean']['input'];
+  appId: Scalars['String']['input'];
+  channelId: Scalars['String']['input'];
   id: Scalars['Int']['input'];
+  raw: Scalars['String']['input'];
+  selected: Scalars['Boolean']['input'];
+  username: Scalars['String']['input'];
 };
 
 
@@ -130,34 +288,78 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
-  App: ResolverTypeWrapper<App>;
-  Int: ResolverTypeWrapper<Scalars['Int']>;
-  Query: ResolverTypeWrapper<{}>;
-  Boolean: ResolverTypeWrapper<Scalars['Boolean']>;
+  CreateTelegramAppInput: CreateTelegramAppInput;
   String: ResolverTypeWrapper<Scalars['String']>;
+  Int: ResolverTypeWrapper<Scalars['Int']>;
+  CreateTelegramChannelsInput: CreateTelegramChannelsInput;
+  Mutation: ResolverTypeWrapper<{}>;
+  Query: ResolverTypeWrapper<{}>;
+  TelegramAppModel: ResolverTypeWrapper<TelegramAppModel>;
+  Boolean: ResolverTypeWrapper<Scalars['Boolean']>;
+  TelegramChannelModel: ResolverTypeWrapper<TelegramChannelModel>;
+  UpdateTelegramChannelByIdInput: UpdateTelegramChannelByIdInput;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
-  App: App;
-  Int: Scalars['Int'];
-  Query: {};
-  Boolean: Scalars['Boolean'];
+  CreateTelegramAppInput: CreateTelegramAppInput;
   String: Scalars['String'];
+  Int: Scalars['Int'];
+  CreateTelegramChannelsInput: CreateTelegramChannelsInput;
+  Mutation: {};
+  Query: {};
+  TelegramAppModel: TelegramAppModel;
+  Boolean: Scalars['Boolean'];
+  TelegramChannelModel: TelegramChannelModel;
+  UpdateTelegramChannelByIdInput: UpdateTelegramChannelByIdInput;
 };
 
-export type AppResolvers<ContextType = any, ParentType extends ResolversParentTypes['App'] = ResolversParentTypes['App']> = {
-  id?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  createTelegramApp?: Resolver<ResolversTypes['TelegramAppModel'], ParentType, ContextType, RequireFields<MutationCreateTelegramAppArgs, 'createTelegramAppData'>>;
+  createTelegramChannels?: Resolver<Array<ResolversTypes['TelegramChannelModel']>, ParentType, ContextType, RequireFields<MutationCreateTelegramChannelsArgs, 'createTelegramChannelsData'>>;
+  updateTelegramChannelById?: Resolver<ResolversTypes['TelegramChannelModel'], ParentType, ContextType, RequireFields<MutationUpdateTelegramChannelByIdArgs, 'updateTelegramChannelByIdData'>>;
 };
 
 export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
-  author?: Resolver<ResolversTypes['App'], ParentType, ContextType, RequireFields<QueryAuthorArgs, 'id'>>;
+  getTelegramAppById?: Resolver<Array<ResolversTypes['TelegramAppModel']>, ParentType, ContextType, RequireFields<QueryGetTelegramAppByIdArgs, 'id'>>;
+  getTelegramAppsByAccount?: Resolver<Array<ResolversTypes['TelegramAppModel']>, ParentType, ContextType>;
+  getTelegramChannelById?: Resolver<Array<ResolversTypes['TelegramChannelModel']>, ParentType, ContextType, RequireFields<QueryGetTelegramChannelByIdArgs, 'id'>>;
+  getTelegramChannelsByAccount?: Resolver<Array<ResolversTypes['TelegramChannelModel']>, ParentType, ContextType>;
+};
+
+export type TelegramAppModelResolvers<ContextType = any, ParentType extends ResolversParentTypes['TelegramAppModel'] = ResolversParentTypes['TelegramAppModel']> = {
+  account?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  active?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  apiHash?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  apiId?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  channels?: Resolver<Array<ResolversTypes['TelegramChannelModel']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  password?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phone?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  phoneCodeHash?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  sessionString?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type TelegramChannelModelResolvers<ContextType = any, ParentType extends ResolversParentTypes['TelegramChannelModel'] = ResolversParentTypes['TelegramChannelModel']> = {
+  accessHash?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  account?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  active?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  app?: Resolver<ResolversTypes['TelegramAppModel'], ParentType, ContextType>;
+  channelId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  getTelegramChannelsByAppId?: Resolver<Array<ResolversTypes['TelegramChannelModel']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  raw?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  selected?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type Resolvers<ContextType = any> = {
-  App?: AppResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  TelegramAppModel?: TelegramAppModelResolvers<ContextType>;
+  TelegramChannelModel?: TelegramChannelModelResolvers<ContextType>;
 };
 
 

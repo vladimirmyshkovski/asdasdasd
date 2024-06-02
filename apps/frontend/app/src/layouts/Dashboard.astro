@@ -2,20 +2,13 @@
 import Drawer from '../components/base/Drawer.astro'
 import Navbar from '../components/base/Navbar.astro'
 import { ViewTransitions } from 'astro:transitions';
-import { getCookie, checkAuthCookie } from "../utils";
-import { setToken } from '../store/auth';
-const cookie = Astro.request.headers.get("cookie");
-const isAuth = checkAuthCookie(cookie);
 
-if (!isAuth) {
-  return Astro.redirect("/auth/login", 302);
-}
 export interface Props {
 	title: string;
 }
 
 const { title } = Astro.props;
-const redirect  = 'http://localhost:3000/auth/signin'
+// const redirect  = 'http://localhost:3000/auth/signin'
 ---
 
 <!DOCTYPE html>
