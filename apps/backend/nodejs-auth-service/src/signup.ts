@@ -14,13 +14,12 @@ export const handleUiSignUp = async (req, res) => {
   const redirectUrl = new URL('ui/signup', EDGEDB_AUTH_BASE_URL);
   redirectUrl.searchParams.set('challenge', challenge);
 
-  res.writeHead(301, {
+  res.writeHead(302, {
     'Set-Cookie': `edgedb-pkce-verifier=${verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`,
     Location: redirectUrl.href
   });
   res.end();
 };
-
 /**
  * Handles sign up with email and password.
  *
