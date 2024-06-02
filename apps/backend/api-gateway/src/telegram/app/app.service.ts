@@ -20,6 +20,8 @@ import {
   CreateTelegramAppOutputDto,
   GetAdminedPublicChannelsByAppIdInputDto,
   GetAdminedPublicChannelsByAppIdOutputDto,
+  GetTelegramAppByIdInputDto,
+  GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountInputDto,
   GetTelegramAppsByAccountOutputDto,
 } from './dtos';
@@ -58,6 +60,18 @@ export class TelegramAppService implements OnModuleInit {
       }
       throw new Error();
     }
+  }
+
+  async getTelegramAppById(
+    request: GetTelegramAppByIdInputDto,
+  ): Promise<GetTelegramAppByIdOutputDto> {
+    const response = await parseGRPCResponse(
+      this.telegramAppGRPCService.getTelegramAppById(request),
+    );
+    if (response.success) {
+      return response.success;
+    }
+    throw new BadRequestException();
   }
 
   async getTelegramAppsByAccount(

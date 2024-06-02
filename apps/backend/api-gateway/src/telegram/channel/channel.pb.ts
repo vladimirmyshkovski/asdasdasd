@@ -149,6 +149,7 @@ export interface UpdateTelegramChannelByIdRequest {
   selected: boolean;
   accessHash: string;
   channelId: string;
+  appId: string;
 }
 
 export interface UpdateTelegramChannelByIdSuccessResponse {

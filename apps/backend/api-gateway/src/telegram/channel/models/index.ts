@@ -1,1 +1,5 @@
-export { TelegramChannelModel } from './channel.model';
+export {
+  TelegramChannelModel,
+  CreateTelegramChannelsInput,
+  UpdateTelegramChannelByIdInput,
+} from './channel.model';

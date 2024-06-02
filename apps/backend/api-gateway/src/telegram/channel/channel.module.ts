@@ -6,6 +6,7 @@ import {
   TELEGRAM_PACKAGE_NAME,
 } from './channel.pb';
 import { TelegramChannelController } from './channel.controller';
+import { TelegramChannelResolver } from './channel.resolver';
 
 @Module({
   imports: [
@@ -15,14 +16,14 @@ import { TelegramChannelController } from './channel.controller';
         transport: Transport.GRPC,
         options: {
           package: TELEGRAM_PACKAGE_NAME,
-          protoPath: '../../../../proto/telegram/channel.proto',
+          protoPath: '../../../proto/telegram/channel.proto',
           url: 'localhost:4003',
         },
       },
     ]),
   ],
   controllers: [TelegramChannelController],
-  providers: [TelegramChannelService],
-  exports: [TelegramChannelService],
+  providers: [TelegramChannelService, TelegramChannelResolver],
+  exports: [TelegramChannelService, TelegramChannelResolver],
 })
 export class TelegramChannelModule {}

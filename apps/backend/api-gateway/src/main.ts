@@ -10,6 +10,10 @@ import { json, urlencoded } from 'body-parser';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { GraphQLSchemaHost } from '@nestjs/graphql';
+import { printSchema } from 'graphql';
+import { join } from 'path';
+import { writeFileSync } from 'fs';
 
 declare const module: any;
 
@@ -71,7 +75,12 @@ async function bootstrap() {
     module.hot.accept();
     module.hot.dispose(() => app.close());
   }
-*/
+  */
+
+  if (process.env.NODE_ENV === 'production') {
+    const { schema } = app.get(GraphQLSchemaHost);
+    writeFileSync(join(process.cwd(), `/src/schema.gql`), printSchema(schema));
+  }
   app.use(helmet());
 }
 bootstrap();
