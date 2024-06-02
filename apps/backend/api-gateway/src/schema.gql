@@ -2,10 +2,67 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type App {
-  id: Int!
+input CreateTelegramAppInput {
+  account: String!
+  apiHash: String!
+  apiId: Int!
+  name: String!
+  password: String!
+  phone: String!
+}
+
+input CreateTelegramChannelsInput {
+  account: String!
+  channels: [UpdateTelegramChannelByIdInput!]!
+}
+
+type Mutation {
+  createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
+  createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): [TelegramChannelModel!]!
+  updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
 }
 
 type Query {
-  author(id: Int!): App!
+  getTelegramAppById(id: String!): [TelegramAppModel!]!
+  getTelegramAppsByAccount: [TelegramAppModel!]!
+  getTelegramChannelById(id: String!): [TelegramChannelModel!]!
+  getTelegramChannelsByAccount: [TelegramChannelModel!]!
+}
+
+type TelegramAppModel {
+  account: String!
+  active: Boolean!
+  apiHash: String!
+  apiId: Int!
+  channels: [TelegramChannelModel!]!
+  id: Int!
+  password: String!
+  phone: String!
+  phoneCodeHash: String!
+  sessionString: String!
+}
+
+type TelegramChannelModel {
+  accessHash: String!
+  account: String!
+  active: Boolean!
+  app: TelegramAppModel!
+  channelId: String!
+  getTelegramChannelsByAppId: [TelegramChannelModel!]!
+  id: Int!
+  raw: String!
+  selected: Boolean!
+  username: String!
+}
+
+input UpdateTelegramChannelByIdInput {
+  accessHash: String!
+  account: String!
+  active: Boolean!
+  appId: String!
+  channelId: String!
+  id: Int!
+  raw: String!
+  selected: Boolean!
+  username: String!
 }

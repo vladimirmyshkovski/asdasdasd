@@ -53,11 +53,12 @@ export class GetTelegramAppsByAccountInputDto
   account: string;
 }
 
-export class GetTelegramAppsByAccountRequestDto {
-  // implements GetTelegramAppsByAccountRequest
-  // @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
-  // @IsUUID()
-  // account: string;
+export class GetTelegramAppsByAccountRequestDto
+  implements GetTelegramAppsByAccountRequest
+{
+  @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  @IsUUID()
+  account: string;
 }
 
 export class GetTelegramAppsByAccountOutputDto

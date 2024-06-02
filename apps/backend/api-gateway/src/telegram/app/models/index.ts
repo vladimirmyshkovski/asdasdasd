@@ -1,1 +1,1 @@
-export { TelegramAppModel } from './app.model';
+export { TelegramAppModel, CreateTelegramAppInput } from './app.model';
