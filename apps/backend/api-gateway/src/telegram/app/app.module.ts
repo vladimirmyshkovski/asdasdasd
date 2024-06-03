@@ -6,9 +6,11 @@ import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
 import { TelegramAppService } from './app.service';
 import { TelegramAppResolver } from './app.resolver';
 import { TelegramChannelModule } from '../channel';
+import { AuthModule } from '../../auth';
 
 @Module({
   imports: [
+    AuthModule,
     ClientsModule.register([
       {
         name: TELEGRAM_APP_SERVICE_NAME,
@@ -22,7 +24,7 @@ import { TelegramChannelModule } from '../channel';
     ]),
     TelegramChannelModule,
   ],
-  providers: [TelegramAppService, TelegramAppResolver, JwtService],
+  providers: [TelegramAppService, TelegramAppResolver],
   exports: [TelegramAppService, TelegramAppResolver],
   controllers: [TelegramAppController],
 })

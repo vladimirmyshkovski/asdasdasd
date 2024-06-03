@@ -7,9 +7,11 @@ import {
 } from './channel.pb';
 import { TelegramChannelController } from './channel.controller';
 import { TelegramChannelResolver } from './channel.resolver';
+import { AuthModule } from '../../auth';
 
 @Module({
   imports: [
+    AuthModule,
     ClientsModule.register([
       {
         name: TELEGRAM_CHANNEL_SERVICE_NAME,
