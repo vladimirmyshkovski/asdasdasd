@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package cms;
+package auth;
 
 service AuthService {
   rpc GetCurrentAccount(GetCurrentAccountRequest) returns (GetCurrentAccountResponse) {}

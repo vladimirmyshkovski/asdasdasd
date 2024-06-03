@@ -8,7 +8,7 @@
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
-export const protobufPackage = "cms";
+export const protobufPackage = "auth";
 
 export interface GetCurrentAccountRequest {
   authToken: string;
@@ -33,7 +33,7 @@ export interface GetCurrentAccountResponse {
   error?: GetCurrentAccountErrorResponse | undefined;
 }
 
-export const CMS_PACKAGE_NAME = "cms";
+export const AUTH_PACKAGE_NAME = "auth";
 
 export interface AuthServiceClient {
   getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
