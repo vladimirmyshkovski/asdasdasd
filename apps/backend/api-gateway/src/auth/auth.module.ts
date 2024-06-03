@@ -1,35 +1,20 @@
 import { Module } from '@nestjs/common';
-import { PassportModule } from '@nestjs/passport';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { getGRPCOptions } from '../common';
 import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { JwtStrategy, LocalStrategy } from './strategies';
-import { USER_SERVICE_NAME } from './user.pb';
-
-const options = getGRPCOptions(USER_SERVICE_NAME, '../../../proto');
+import { getGRPCOptions } from '../common';
+import { AUTH_SERVICE_NAME } from '../auth/auth.pb';
 
 @Module({
   imports: [
     ClientsModule.register([
       {
-        name: USER_SERVICE_NAME,
+        name: AUTH_SERVICE_NAME,
         transport: Transport.GRPC,
-        options,
+        options: getGRPCOptions(AUTH_SERVICE_NAME, '../../../proto'),
       },
     ]),
-
-    PassportModule,
-    /*
-    JwtModule.register({
-      global: true,
-      secret: 'jwtConstants.secret',
-      signOptions: { expiresIn: '60s' },
-    }),
-    */
   ],
+  providers: [AuthService],
   exports: [AuthService],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, LocalStrategy],
 })
 export class AuthModule {}

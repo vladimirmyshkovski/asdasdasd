@@ -17,7 +17,7 @@ import { TelegramChannelResolver } from './channel.resolver';
         options: {
           package: TELEGRAM_PACKAGE_NAME,
           protoPath: '../../../proto/telegram/channel.proto',
-          url: 'localhost:4003',
+          url: 'localhost:4002',
         },
       },
     ]),

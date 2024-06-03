@@ -12,7 +12,7 @@ import { ContentService } from './content.service';
         transport: Transport.GRPC,
         options: {
           protoPath: '../../../proto/cms/content.proto',
-          url: 'localhost:4004',
+          url: 'localhost:4003',
           package: CMS_PACKAGE_NAME,
         },
       },

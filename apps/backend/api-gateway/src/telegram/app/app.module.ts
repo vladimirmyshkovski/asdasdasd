@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { TelegramAppController } from './app.controller';
 import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
 import { TelegramAppService } from './app.service';
 import { TelegramAppResolver } from './app.resolver';
-import { JwtAuthGuard } from '../../common/guards/jwt.guard';
-import { TelegramChannelModule, TelegramChannelService } from '../channel';
+import { TelegramChannelModule } from '../channel';
 
 @Module({
   imports: [
@@ -24,17 +22,7 @@ import { TelegramChannelModule, TelegramChannelService } from '../channel';
     ]),
     TelegramChannelModule,
   ],
-  providers: [
-    TelegramAppService,
-    TelegramAppResolver,
-    JwtService,
-    /*
-    {
-      provide: APP_GUARD,
-      useClass: JwtAuthGuard,
-    },
-    */
-  ],
+  providers: [TelegramAppService, TelegramAppResolver, JwtService],
   exports: [TelegramAppService, TelegramAppResolver],
   controllers: [TelegramAppController],
 })

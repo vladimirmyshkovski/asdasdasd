@@ -11,7 +11,7 @@ import { TELEGRAM_BOT_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './bot.pb';
         transport: Transport.GRPC,
         options: {
           package: TELEGRAM_PACKAGE_NAME,
-          protoPath: '../../../../proto/telegram/bot.proto',
+          protoPath: '../../../proto/telegram/bot.proto',
           url: 'localhost:4002',
         },
       },
