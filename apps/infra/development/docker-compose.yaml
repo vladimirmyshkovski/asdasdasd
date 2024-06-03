@@ -79,7 +79,7 @@ services:
 
   telegram:
     build:
-      context: ../../backend/cms-service
+      context: ../../backend/telegram-service
       # dockerfile: ./Dockerfile
     image: telegram
     hostname: telegram
