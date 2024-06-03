@@ -33,33 +33,49 @@ const options = {
     host,
     port: 4001,
   },
-  ChannelService: {
-    host,
-    port: 1235,
-  },
   PaymentService: {
     host,
     port: 1236,
-  },
-  PublicationService: {
-    host,
-    port: 1237,
   },
   MessageService: {
     host,
     port: 1238,
   },
-  TelegramAppService: {
+  AuthService: {
+    host,
+    port: 4001,
+  },
+  ContentService: {
     host,
     port: 4002,
+  },
+  PlanService: {
+    host,
+    port: 4002,
+  },
+  PublicationService: {
+    host,
+    port: 4002,
+  },
+  TelegramAppService: {
+    host,
+    port: 4003,
   },
   TelegramBotService: {
     host,
-    port: 4002,
+    port: 4003,
+  },
+  TelegramChannelService: {
+    host,
+    port: 4003,
+  },
+  TelegramPostService: {
+    host,
+    port: 4003,
   },
   TelegramService: {
     host,
-    port: 4002,
+    port: 4003,
   },
 };
 

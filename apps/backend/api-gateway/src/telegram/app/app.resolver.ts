@@ -9,7 +9,7 @@ import {
 } from '@nestjs/graphql';
 import { CreateTelegramAppInput, TelegramAppModel } from './models';
 import { TelegramAppService } from './app.service';
-import { GqlAuthGuard } from '../../auth/auth.guard';
+import { GqlAuthGuard } from '../../auth';
 import { Auth } from '../../auth/auth.decorators';
 import { UseGuards } from '@nestjs/common';
 import { TelegramChannelService } from '../channel';

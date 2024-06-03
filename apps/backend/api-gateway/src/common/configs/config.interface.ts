@@ -5,8 +5,6 @@ export interface Config {
   cors: CorsConfig;
   swagger: SwaggerConfig;
   security: SecurityConfig;
-  // mailer: MailerConfig;
-  auth: AuthServiceConfig;
 }
 
 export interface NestConfig {
@@ -55,7 +53,3 @@ export interface BaseServiceConfig {
   url: string;
   transport: Transport.RMQ | Transport.GRPC;
 }
-
-export type AuthServiceConfig = BaseServiceConfig;
-
-export type PasswordServiceConfig = BaseServiceConfig;
