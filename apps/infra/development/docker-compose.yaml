@@ -1,0 +1,158 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ../../frontend/app
+      # dockerfile: ./Dockerfile
+    image: app
+    hostname: app
+    container_name: app
+    restart: always
+    environment:
+      PORT: 3000
+    ports:
+      - 3000:3000
+    depends_on:
+      - redis
+    networks:
+      - http
+      - frontend
+      - default
+
+  api:
+    build:
+      context: ../../backend/api-gateway
+      # dockerfile: ./Dockerfile
+    image: api
+    hostname: api
+    container_name: api
+    restart: always
+    environment:
+      PORT: 4000
+    ports:
+      - 4000:4000
+    depends_on:
+      - redis
+    networks:
+      - http
+      - backend
+      - default
+
+  auth:
+    build:
+      context: ../../backend/auth-service
+      # dockerfile: ./Dockerfile
+    image: auth
+    hostname: auth
+    container_name: auth
+    restart: always
+    environment:
+      PORT: 4001
+    ports:
+      - 4001:4001
+    depends_on:
+      - redis
+    networks:
+      - http
+      - backend
+      - default
+
+  cms:
+    build:
+      context: ../../backend/cms-service
+      # dockerfile: ./Dockerfile
+    image: cms
+    hostname: cms
+    container_name: cms
+    restart: always
+    environment:
+      PORT: 4002
+    ports:
+      - 4002:4002
+    depends_on:
+      - redis
+    networks:
+      - grpc
+      - backend
+      - default
+
+  telegram:
+    build:
+      context: ../../backend/cms-service
+      # dockerfile: ./Dockerfile
+    image: telegram
+    hostname: telegram
+    container_name: telegram
+    restart: always
+    environment:
+      PORT: 4003
+    ports:
+      - 4003:4003
+    depends_on:
+      - redis
+    networks:
+      - grpc
+      - default
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    ports:
+      - '80:80'
+      - '443:443'
+    networks:
+      - backend
+      - http
+
+  redis:
+    image: redis:alpine
+    hostname: redis
+    container_name: redis
+    restart: always
+    command: '--requirepass topsecret'
+    volumes:
+      - redis_data:/data
+    ports:
+      - 6379:6379
+    networks:
+      - default
+      - backend
+
+  edgedb:
+    image: edgedb/edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+      EDGEDB_SERVER_TLS_CERT_MODE: generate_self_signed
+    volumes:
+      - 'edgedb_data:/var/lib/edgedb/data'
+      - './../../backend/auth-service/dbschema:/dbschema/auth'
+      - './../../backend/api-gateway/dbschema:/dbschema/api'
+      - './../../backend/cms-service/dbschema:/dbschema/cms'
+      - './../../backend/telegram-service/dbschema:/dbschema/telegram'
+    ports:
+      - '5656:5656'
+    networks:
+      - default
+      - backend
+
+volumes:
+  deploy:
+  redis_data:
+  edgedb_data:
+
+networks:
+  http:
+    driver: bridge
+  frontend:
+    driver: bridge
+  backend:
+    internal: true
+  default:
+    internal: true
+  grpc:
+    internal: true
