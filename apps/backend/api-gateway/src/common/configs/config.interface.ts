@@ -28,6 +28,7 @@ export interface SecurityConfig {
   refreshIn: string;
   bcryptSaltOrRound: string | number;
 }
+
 export interface MailerConfig {
   transport: {
     host: string;
@@ -42,6 +43,14 @@ export interface MailerConfig {
       password: string;
     };
   };
+}
+
+export interface MinioConfig {
+  endPoint: string;
+  port: string;
+  useSSL: boolean;
+  accessKey: string;
+  secretKey: string;
 }
 
 export interface BaseServiceConfig {

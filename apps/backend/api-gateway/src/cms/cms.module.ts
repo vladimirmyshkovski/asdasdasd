@@ -6,4 +6,4 @@ import { PublicationModule } from './publication';
 @Module({
   imports: [ContentModule, PlanModule, PublicationModule],
 })
-export class AppModule {}
+export class CmsModule {}
