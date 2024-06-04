@@ -19,7 +19,7 @@ export class MinioClientService {
       console.error('error', error);
     };
 
-    this.minioService.client.presignedPutObject(
+    return this.minioService.client.presignedPutObject(
       bucketName,
       objectName,
       expiry,
