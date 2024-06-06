@@ -238,8 +238,7 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
-  appId: string;
-  channelId: string;
+  messageId: number;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {
@@ -460,7 +459,7 @@ export interface SendFileRequest {
   channelId: string;
   text: string;
   name: string;
-  buffer: Uint8Array;
+  url: string;
 }
 
 export interface SendFileResponse {

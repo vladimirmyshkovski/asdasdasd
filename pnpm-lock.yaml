@@ -576,6 +576,9 @@ importers:
       get-video-duration:
         specifier: ^4.1.0
         version: 4.1.0
+      image-resize-compress:
+        specifier: ^1.1.0
+        version: 1.1.0
       image-size:
         specifier: ^1.1.1
         version: 1.1.1
@@ -585,6 +588,9 @@ importers:
       kafkajs:
         specifier: ^2.2.4
         version: 2.2.4
+      mime-types:
+        specifier: ^2.1.35
+        version: 2.1.35
       mongoose:
         specifier: ^7.5.0
         version: 7.6.7
@@ -7754,6 +7760,10 @@ packages:
   ignore@5.3.1:
     resolution: {integrity: sha512-5Fytz/IraMjqpwfd34ke28PTVMjZjJG2MPn5t7OE4eUCUNf8BAa7b5WUS9/Qvr6mwOQS7Mk6vdsMno5he+T8Xw==}
     engines: {node: '>= 4'}
+
+  image-resize-compress@1.1.0:
+    resolution: {integrity: sha512-OdSrzFXZClpl10rwXl2ejnlF+lT101Swqj8NXYxoh470ebODsEU/JrqwKC7YPh+sTN6HppHWdMigeB672wdM/w==}
+    engines: {node: '>=4.0.0'}
 
   image-size@1.1.1:
     resolution: {integrity: sha512-541xKlUw6jr/6gGuk92F+mYM5zaFAc5ahphvkqvNe2bQ6gVBkd6bfrmVJ2t4KDAfikAYZyIqTnktX3i6/aQDrQ==}
@@ -21567,6 +21577,8 @@ snapshots:
   ignore@5.3.0: {}
 
   ignore@5.3.1: {}
+
+  image-resize-compress@1.1.0: {}
 
   image-size@1.1.1:
     dependencies:

@@ -62,6 +62,7 @@ import {
   saveFileData,
 } from '../common/utils';
 import { FileMetadata } from './dto/sendMedia.dto';
+import { fromBlob } from 'image-resize-compress';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -291,6 +292,31 @@ export class TelegramAppController implements TelegramAppServiceController {
     });
 
     return response;
+
+    // const handleBlob = (blobFile: Blob) => {
+    //   console.log(blob.size);
+    //   // quality value for webp and jpeg formats.
+    //   const quality = 80;
+    //   // output width. 0 will keep its original width and 'auto' will calculate its scale from height.
+    //   const width = 0;
+    //   // output height. 0 will keep its original height and 'auto' will calculate its scale from width.
+    //   const height = 0;
+    //   // file format: png, jpeg, bmp, gif, webp. If null, original format will be used.
+    //   const format = 'webp';
+
+    //   // note only the blobFile argument is required
+    //   fromBlob(blobFile, quality, width, height, format).then((blob: Blob) => {
+    //     // will output the converted blob file
+    //     console.log(blob.size);
+    //     // will generate a url to the converted file
+    //     //blobToURL(blob).then((url) => console.log(url));
+    //   });
+    // };
+
+    // const data = await getAllFileData(request.url);
+    // const blob: Blob = new Blob([data]);
+    // handleBlob(blob);
+
     // return {
     //   success: {
     //     channelId: request.channelId,

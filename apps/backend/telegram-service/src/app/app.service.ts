@@ -639,19 +639,15 @@ export class TelegramAppService {
       try {
         const fileMetadata = await FileMetadata.from(fileInput.url);
         await this.client.connect(channelCredentialsDto.channel.client);
-        if (fileMetadata.GetFileBuffer().length < 10 * Math.pow(2, 20))
-          await this.client.sendFile({
-            sendMessageInput: {
-              client: channelCredentialsDto.channel.client,
-              channelId: channelCredentialsDto.channel.channelId,
-              accessHash: channelCredentialsDto.channel.accessHash,
-              message: fileInput.text,
-            },
-            fileMetadata,
-          });
-        else {
-          throw new Error('FILE_IS_TOO_BIG');
-        }
+        await this.client.sendFile({
+          sendMessageInput: {
+            client: channelCredentialsDto.channel.client,
+            channelId: channelCredentialsDto.channel.channelId,
+            accessHash: channelCredentialsDto.channel.accessHash,
+            message: fileInput.text,
+          },
+          fileMetadata,
+        });
       } catch (e) {
         return {
           error: this.providerErrorsHandler<SendFileErrorResponse_ErrorCode>({

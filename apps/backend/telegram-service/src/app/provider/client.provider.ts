@@ -53,6 +53,8 @@ import {
   SendFileDto,
   GetInputVideoDto,
   VideoDocumentAttributes,
+  GetInputAudioDto,
+  AudioDocumentAttributes,
 } from '../dto/sendMedia.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 
@@ -595,6 +597,46 @@ export class TelegramClientProvider {
     return inputMedia;
   }
 
+  async getGifInputMedia({
+    client,
+    fileMetadata,
+  }: GetInputPhotoDto): Promise<Api.InputMediaUploadedDocument> {
+    const documentAttributes: DocumentAttributes =
+      new PhotoDocumentAttributes();
+    const inputFile = await this.GetInputFileBig({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = this.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+    });
+    return inputMedia;
+  }
+
+  async getBigImageInputMedia({
+    client,
+    fileMetadata,
+  }: GetInputPhotoDto): Promise<Api.InputMediaUploadedDocument> {
+    const documentAttributes: DocumentAttributes =
+      new PhotoDocumentAttributes();
+    const inputFile = await this.GetInputFileBig({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = this.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+    });
+    return inputMedia;
+  }
+
   async getVideoInputMedia({
     client,
     fileMetadata,
@@ -602,7 +644,32 @@ export class TelegramClientProvider {
     const documentAttributes: DocumentAttributes =
       new VideoDocumentAttributes();
 
-    const inputFile = await this.GetInputFile({
+    const inputFile = await this.GetInputFileBig({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = this.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata, {
+        supportsStreaming: true,
+        preloadPrefixSize: 65536,
+      }),
+    });
+
+    return inputMedia;
+  }
+
+  async getAudioInputMedia({
+    client,
+    fileMetadata,
+  }: GetInputAudioDto): Promise<Api.InputMediaUploadedDocument> {
+    const documentAttributes: DocumentAttributes =
+      new AudioDocumentAttributes();
+
+    const inputFile = await this.GetInputFileBig({
       client,
       buffer: fileMetadata.GetFileBuffer(),
       name: fileMetadata.GetFileName(),
