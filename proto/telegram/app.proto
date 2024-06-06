@@ -21,7 +21,7 @@ service TelegramAppService {
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
-  rpc SendPhoto(SendPhotoRequest) returns (SendPhotoResponse) {}
+  rpc SendFile(SendFileRequest) returns (SendFileResponse) {}
 }
 
 
@@ -545,29 +545,31 @@ message GetChannelParticipantSuccessResponse{
   string dateJoined = 1;
 }
 
-message SendPhotoRequest {
+message SendFileRequest {
   string appId = 1;
   string channelId = 2;
   string text = 3;
-  bytes photo = 4;
+  string name = 4;
+  string url = 5;
 }
 
-message SendPhotoResponse{
+message SendFileResponse{
   oneof response {
-    SendPhotoSuccessResponse success = 1;
-    SendPhotoErrorResponse error = 2;
+    SendFileSuccessResponse success = 1;
+    SendFileErrorResponse error = 2;
   }
 }
 
-message SendPhotoErrorResponse{
+message SendFileErrorResponse{
   enum ErrorCode {
     TELEGRAM_APP_IS_NOT_EXISTS = 0;
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    FILE_IS_TOO_BIG = 2;
   }
   ErrorCode code = 1;
   string message = 2;
 }
 
-message SendPhotoSuccessResponse{
+message SendFileSuccessResponse{
   string channelId = 1;
 }

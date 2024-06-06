@@ -43,9 +43,9 @@ import {
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-  SendPhotoErrorResponse_ErrorCode,
-  SendPhotoRequest,
-  SendPhotoResponse,
+  SendFileErrorResponse_ErrorCode,
+  SendFileRequest,
+  SendFileResponse,
 } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
 import {
@@ -85,7 +85,11 @@ import {
   GetChannelParticipantOutputDto,
 } from './dto/getChannelParticipant.dto';
 import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernames.dto';
-import { SendPhotoErrors, SendPhotoRequestDto } from './dto/sendMedia.dto';
+import {
+  FileMetadata,
+  SendFileErrors,
+  SendFileRequestDto,
+} from './dto/sendMedia.dto';
 //import bigInt from 'big-integer';
 
 @Injectable()
@@ -620,32 +624,37 @@ export class TelegramAppService {
     return { error: channelCredentialsDto.error };
   }
 
-  async sendPhotoToChannelsByAppId(
-    photoInput: SendPhotoRequestDto,
-  ): Promise<SendPhotoResponse> {
-    const channelErrors: SendPhotoErrors = new SendPhotoErrors();
-    const channelCredentialsDto: ChannelCredentialsDto<SendPhotoErrorResponse_ErrorCode> =
-      await this.getChannelCredentialsDto<SendPhotoErrorResponse_ErrorCode>({
-        appId: photoInput.appId,
-        channelIdStr: photoInput.channelId,
+  async sendFileToChannelsByAppId(
+    fileInput: SendFileRequestDto,
+  ): Promise<SendFileResponse> {
+    const channelErrors: SendFileErrors = new SendFileErrors();
+    const channelCredentialsDto: ChannelCredentialsDto<SendFileErrorResponse_ErrorCode> =
+      await this.getChannelCredentialsDto<SendFileErrorResponse_ErrorCode>({
+        appId: fileInput.appId,
+        channelIdStr: fileInput.channelId,
         channelErrors,
       });
 
     if (channelCredentialsDto.channel) {
       try {
+        const fileMetadata = await FileMetadata.from(fileInput.url);
         await this.client.connect(channelCredentialsDto.channel.client);
-        await this.client.sendPhoto({
-          sendMessageInput: {
-            client: channelCredentialsDto.channel.client,
-            channelId: channelCredentialsDto.channel.channelId,
-            accessHash: channelCredentialsDto.channel.accessHash,
-            message: photoInput.text,
-          },
-          path: photoInput.photo,
-        });
+        if (fileMetadata.GetFileBuffer().length < 10 * Math.pow(2, 20))
+          await this.client.sendFile({
+            sendMessageInput: {
+              client: channelCredentialsDto.channel.client,
+              channelId: channelCredentialsDto.channel.channelId,
+              accessHash: channelCredentialsDto.channel.accessHash,
+              message: fileInput.text,
+            },
+            fileMetadata,
+          });
+        else {
+          throw new Error('FILE_IS_TOO_BIG');
+        }
       } catch (e) {
         return {
-          error: this.providerErrorsHandler<SendPhotoErrorResponse_ErrorCode>({
+          error: this.providerErrorsHandler<SendFileErrorResponse_ErrorCode>({
             channelErrors,
             error: e,
           }),
@@ -656,7 +665,7 @@ export class TelegramAppService {
 
       return {
         success: {
-          channelId: photoInput.channelId,
+          channelId: fileInput.channelId,
         },
       };
     }
