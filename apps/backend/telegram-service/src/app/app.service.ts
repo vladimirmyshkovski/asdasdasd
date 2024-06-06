@@ -322,10 +322,11 @@ export class TelegramAppService {
         },
       );
 
+    let messageId = -1;
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        await this.client.sendMessageInChannelByAppId({
+        messageId = await this.client.sendMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
           message: messageInput.message,
           channelId: channelCredentialsDto.channel.channelId,
@@ -347,8 +348,7 @@ export class TelegramAppService {
 
       return {
         success: {
-          channelId: messageInput.channelId,
-          appId: messageInput.appId,
+          messageId,
         },
       };
     }

@@ -232,8 +232,7 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
-  appId: string;
-  channelId: string;
+  messageId: number;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {
