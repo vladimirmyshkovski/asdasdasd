@@ -129,9 +129,9 @@ export namespace $default {
   export interface TelegramChannel extends std.$Object {
     "account": string;
     "username": string;
-    "accessHash": string;
     "raw": unknown;
     "selected": boolean;
+    "accessHash": string;
     "channelId": string;
     "app": TelegramApp;
   }

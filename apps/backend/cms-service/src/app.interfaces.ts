@@ -6,17 +6,13 @@ export namespace std {
     "id": string;
   }
   export interface $Object extends BaseObject {}
-  export type Endian = "Little" | "Big";
   export interface FreeObject extends BaseObject {}
   export type JsonEmpty = "ReturnEmpty" | "ReturnTarget" | "Error" | "UseNull" | "DeleteKey";
-  export namespace enc {
-    export type Base64Alphabet = "standard" | "urlsafe";
-  }
 }
 export namespace base {
   export interface Amount extends std.$Object {
-    "value": string;
     "currency": Currency;
+    "value": string;
   }
   export interface Timestamp extends std.$Object {
     "createdAt": Date;
@@ -56,13 +52,11 @@ export namespace cfg {
     "query_execution_timeout": edgedb.Duration;
     "listen_port": number;
     "listen_addresses": string[];
+    "auth": Auth[];
     "allow_dml_in_functions"?: boolean | null;
     "allow_bare_ddl"?: AllowBareDDL | null;
     "apply_access_policies"?: boolean | null;
     "allow_user_specified_id"?: boolean | null;
-    "cors_allow_origins": string[];
-    "auto_rebuild_query_cache"?: boolean | null;
-    "query_cache_mode"?: QueryCacheMode | null;
     "shared_buffers"?: edgedb.ConfigMemory | null;
     "query_work_mem"?: edgedb.ConfigMemory | null;
     "maintenance_work_mem"?: edgedb.ConfigMemory | null;
@@ -71,41 +65,28 @@ export namespace cfg {
     "default_statistics_target"?: number | null;
     "force_database_error"?: string | null;
     "_pg_prepared_statement_cache_size": number;
-    "extensions": ExtensionConfig[];
-    "auth": Auth[];
   }
   export type AllowBareDDL = "AlwaysAllow" | "NeverAllow";
   export interface Auth extends ConfigObject {
     "priority": number;
     "user": string[];
-    "comment"?: string | null;
     "method"?: AuthMethod | null;
+    "comment"?: string | null;
   }
   export interface AuthMethod extends ConfigObject {
     "transports": ConnectionTransport[];
   }
-  export interface DatabaseConfig extends AbstractConfig {}
-  export interface BranchConfig extends DatabaseConfig {}
   export interface Config extends AbstractConfig {}
-  export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP" | "SIMPLE_HTTP" | "HTTP_METRICS" | "HTTP_HEALTH";
-  export interface ExtensionConfig extends ConfigObject {
-    "cfg": AbstractConfig;
-  }
+  export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP";
+  export interface DatabaseConfig extends AbstractConfig {}
   export interface InstanceConfig extends AbstractConfig {}
   export interface JWT extends AuthMethod {
     "transports": ConnectionTransport[];
   }
-  export interface Password extends AuthMethod {
-    "transports": ConnectionTransport[];
-  }
-  export type QueryCacheMode = "InMemory" | "RegInline" | "PgFunc" | "Default";
   export interface SCRAM extends AuthMethod {
     "transports": ConnectionTransport[];
   }
   export interface Trust extends AuthMethod {}
-  export interface mTLS extends AuthMethod {
-    "transports": ConnectionTransport[];
-  }
 }
 export namespace $default {
   export interface Content extends base.Timestamp, base.SoftDeleteble {
@@ -122,22 +103,22 @@ export namespace $default {
   }
   export type Platform = "Telegram";
   export interface Post extends base.Timestamp {
+    "tags": Tag[];
     "channel": string;
     "platform": Platform;
     "raw"?: unknown | null;
     "url": string;
-    "tags": Tag[];
   }
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
-    "status": PublicationStatus;
-    "content"?: Content | null;
     "plan": Plan;
     "post"?: Post | null;
+    "content"?: Content | null;
+    "status": PublicationStatus;
   }
   export interface PublicationChannel extends std.$Object {
-    "channel": string;
     "settings": PublicationChannelSetting[];
     "tags": Tag[];
+    "channel": string;
   }
   export interface PublicationChannelSetting extends base.Event {
     "verifiable": boolean;
@@ -147,9 +128,9 @@ export namespace $default {
     "post": Post;
   }
   export interface Tag extends std.$Object {
+    "language": Language;
     "name": string;
     "slug": string;
-    "language": Language;
   }
 }
 import Content = $default.Content;
@@ -176,13 +157,6 @@ export type {
   TGStatPost,
   Tag
 };
-export namespace fts {
-  export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
-  export type Language = "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tur";
-  export type LuceneLanguage = "ara" | "ben" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "est" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "lit" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "srp" | "swe" | "tha" | "tur" | "edb_Brazilian" | "edb_ChineseJapaneseKorean" | "edb_Indian";
-  export type PGLanguage = "xxx_simple" | "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "lit" | "npi" | "nor" | "por" | "ron" | "rus" | "srp" | "spa" | "swe" | "tam" | "tur" | "yid";
-  export type Weight = "A" | "B" | "C" | "D";
-}
 export namespace schema {
   export type AccessKind = "Select" | "UpdateRead" | "UpdateWrite" | "Delete" | "Insert";
   export interface $Object extends std.BaseObject {
@@ -198,20 +172,20 @@ export namespace schema {
     "is_final": boolean;
   }
   export interface InheritingObject extends SubclassableObject {
-    "inherited_fields"?: string[] | null;
     "bases": InheritingObject[];
     "ancestors": InheritingObject[];
+    "inherited_fields"?: string[] | null;
   }
   export interface AnnotationSubject extends $Object {
     "annotations": Annotation[];
   }
   export interface AccessPolicy extends InheritingObject, AnnotationSubject {
+    "subject": ObjectType;
     "access_kinds": AccessKind[];
     "condition"?: string | null;
     "action": AccessPolicyAction;
     "expr"?: string | null;
     "errmessage"?: string | null;
-    "subject": ObjectType;
   }
   export type AccessPolicyAction = "Allow" | "Deny";
   export interface Alias extends AnnotationSubject {
@@ -229,29 +203,30 @@ export namespace schema {
   export interface PrimitiveType extends Type {}
   export interface CollectionType extends PrimitiveType {}
   export interface Array extends CollectionType {
-    "dimensions"?: number[] | null;
     "element_type": Type;
+    "dimensions"?: number[] | null;
   }
   export interface ArrayExprAlias extends Array {}
   export interface CallableObject extends AnnotationSubject {
-    "return_typemod"?: TypeModifier | null;
     "params": Parameter[];
     "return_type"?: Type | null;
+    "return_typemod"?: TypeModifier | null;
   }
   export type Cardinality = "One" | "Many";
   export interface VolatilitySubject extends $Object {
     "volatility"?: Volatility | null;
   }
   export interface Cast extends AnnotationSubject, VolatilitySubject {
-    "allow_implicit"?: boolean | null;
-    "allow_assignment"?: boolean | null;
     "from_type"?: Type | null;
     "to_type"?: Type | null;
+    "allow_implicit"?: boolean | null;
+    "allow_assignment"?: boolean | null;
   }
   export interface ConsistencySubject extends InheritingObject, AnnotationSubject {
     "constraints": Constraint[];
   }
   export interface Constraint extends CallableObject, InheritingObject {
+    "params": Parameter[];
     "expr"?: string | null;
     "subjectexpr"?: string | null;
     "finalexpr"?: string | null;
@@ -259,7 +234,6 @@ export namespace schema {
     "delegated"?: boolean | null;
     "except_expr"?: string | null;
     "subject"?: ConsistencySubject | null;
-    "params": Parameter[];
   }
   export interface Delta extends $Object {
     "parents": Delta[];
@@ -275,17 +249,17 @@ export namespace schema {
   }
   export interface FutureBehavior extends $Object {}
   export interface Global extends AnnotationSubject {
+    "target"?: Type | null;
     "required"?: boolean | null;
     "cardinality"?: Cardinality | null;
     "expr"?: string | null;
     "default"?: string | null;
-    "target"?: Type | null;
   }
   export interface Index extends InheritingObject, AnnotationSubject {
     "expr"?: string | null;
     "except_expr"?: string | null;
-    "kwargs"?: {name: string, expr: string}[] | null;
     "params": Parameter[];
+    "kwargs"?: {name: string, expr: string}[] | null;
   }
   export interface Pointer extends ConsistencySubject, AnnotationSubject {
     "cardinality"?: Cardinality | null;
@@ -293,55 +267,50 @@ export namespace schema {
     "readonly"?: boolean | null;
     "default"?: string | null;
     "expr"?: string | null;
-    "secret"?: boolean | null;
     "source"?: Source | null;
     "target"?: Type | null;
     "rewrites": Rewrite[];
   }
   export interface Source extends $Object {
-    "pointers": Pointer[];
     "indexes": Index[];
+    "pointers": Pointer[];
   }
   export interface Link extends Pointer, Source {
-    "on_target_delete"?: TargetDeleteAction | null;
-    "on_source_delete"?: SourceDeleteAction | null;
     "target"?: ObjectType | null;
     "properties": Property[];
+    "on_target_delete"?: TargetDeleteAction | null;
+    "on_source_delete"?: SourceDeleteAction | null;
   }
   export interface Migration extends AnnotationSubject, $Object {
+    "parents": Migration[];
     "script": string;
     "message"?: string | null;
     "generated_by"?: MigrationGeneratedBy | null;
-    "parents": Migration[];
   }
   export type MigrationGeneratedBy = "DevMode" | "DDLStatement";
   export interface Module extends AnnotationSubject, $Object {}
-  export interface MultiRange extends CollectionType {
-    "element_type": Type;
-  }
-  export interface MultiRangeExprAlias extends MultiRange {}
   export interface ObjectType extends Source, ConsistencySubject, InheritingObject, Type, AnnotationSubject {
-    "compound_type": boolean;
-    "is_compound_type": boolean;
     "union_of": ObjectType[];
     "intersection_of": ObjectType[];
-    "links": Link[];
-    "properties": Property[];
     "access_policies": AccessPolicy[];
     "triggers": Trigger[];
+    "compound_type": boolean;
+    "is_compound_type": boolean;
+    "links": Link[];
+    "properties": Property[];
   }
   export interface Operator extends CallableObject, VolatilitySubject {
     "operator_kind"?: OperatorKind | null;
-    "is_abstract"?: boolean | null;
     "abstract"?: boolean | null;
+    "is_abstract"?: boolean | null;
   }
   export type OperatorKind = "Infix" | "Postfix" | "Prefix" | "Ternary";
   export interface Parameter extends $Object {
+    "type": Type;
     "typemod": TypeModifier;
     "kind": ParameterKind;
     "num": number;
     "default"?: string | null;
-    "type": Type;
   }
   export type ParameterKind = "VariadicParam" | "NamedOnlyParam" | "PositionalParam";
   export interface Property extends Pointer {}
@@ -351,9 +320,9 @@ export namespace schema {
   }
   export interface RangeExprAlias extends Range {}
   export interface Rewrite extends InheritingObject, AnnotationSubject {
+    "subject": Pointer;
     "kind": TriggerKind;
     "expr": string;
-    "subject": Pointer;
   }
   export type RewriteKind = "Update" | "Insert";
   export interface ScalarType extends PrimitiveType, ConsistencySubject, AnnotationSubject {
@@ -364,12 +333,11 @@ export namespace schema {
   export type SourceDeleteAction = "DeleteTarget" | "Allow" | "DeleteTargetIfOrphan";
   export type TargetDeleteAction = "Restrict" | "DeleteSource" | "Allow" | "DeferredRestrict";
   export interface Trigger extends InheritingObject, AnnotationSubject {
+    "subject": ObjectType;
     "timing": TriggerTiming;
     "kinds": TriggerKind[];
     "scope": TriggerScope;
     "expr"?: string | null;
-    "condition"?: string | null;
-    "subject": ObjectType;
   }
   export type TriggerKind = "Update" | "Delete" | "Insert";
   export type TriggerScope = "All" | "Each";
@@ -379,8 +347,8 @@ export namespace schema {
     "element_types": TupleElement[];
   }
   export interface TupleElement extends std.BaseObject {
-    "name"?: string | null;
     "type": Type;
+    "name"?: string | null;
   }
   export interface TupleExprAlias extends Tuple {}
   export type TypeModifier = "SetOfType" | "OptionalType" | "SingletonType";
@@ -410,12 +378,8 @@ export interface types {
   "std": {
     "BaseObject": std.BaseObject;
     "Object": std.$Object;
-    "Endian": std.Endian;
     "FreeObject": std.FreeObject;
     "JsonEmpty": std.JsonEmpty;
-    "enc": {
-      "Base64Alphabet": std.enc.Base64Alphabet;
-    };
   };
   "base": {
     "Amount": base.Amount;
@@ -435,18 +399,13 @@ export interface types {
     "AllowBareDDL": cfg.AllowBareDDL;
     "Auth": cfg.Auth;
     "AuthMethod": cfg.AuthMethod;
-    "DatabaseConfig": cfg.DatabaseConfig;
-    "BranchConfig": cfg.BranchConfig;
     "Config": cfg.Config;
     "ConnectionTransport": cfg.ConnectionTransport;
-    "ExtensionConfig": cfg.ExtensionConfig;
+    "DatabaseConfig": cfg.DatabaseConfig;
     "InstanceConfig": cfg.InstanceConfig;
     "JWT": cfg.JWT;
-    "Password": cfg.Password;
-    "QueryCacheMode": cfg.QueryCacheMode;
     "SCRAM": cfg.SCRAM;
     "Trust": cfg.Trust;
-    "mTLS": cfg.mTLS;
   };
   "default": {
     "Content": $default.Content;
@@ -460,13 +419,6 @@ export interface types {
     "PublicationStatus": $default.PublicationStatus;
     "TGStatPost": $default.TGStatPost;
     "Tag": $default.Tag;
-  };
-  "fts": {
-    "ElasticLanguage": fts.ElasticLanguage;
-    "Language": fts.Language;
-    "LuceneLanguage": fts.LuceneLanguage;
-    "PGLanguage": fts.PGLanguage;
-    "Weight": fts.Weight;
   };
   "schema": {
     "AccessKind": schema.AccessKind;
@@ -501,8 +453,6 @@ export interface types {
     "Migration": schema.Migration;
     "MigrationGeneratedBy": schema.MigrationGeneratedBy;
     "Module": schema.Module;
-    "MultiRange": schema.MultiRange;
-    "MultiRangeExprAlias": schema.MultiRangeExprAlias;
     "ObjectType": schema.ObjectType;
     "Operator": schema.Operator;
     "OperatorKind": schema.OperatorKind;

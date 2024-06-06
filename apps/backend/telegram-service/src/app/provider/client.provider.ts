@@ -48,10 +48,13 @@ import {
   GetInputPhotoDto,
   GetInputPreviewDto,
   PhotoDocumentAttributes,
-  SendBigPhotoDto,
+  SendBigFileDto,
   SendMediaDto,
-  SendPhotoDto,
+  SendFileDto,
+  GetInputVideoDto,
+  VideoDocumentAttributes,
 } from '../dto/sendMedia.dto';
+import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -451,7 +454,6 @@ export class TelegramClientProvider {
     name,
   }: GetInputFileDto): Promise<Api.InputFile> {
     const fileId = randomBigInteger();
-
     await client.invoke(
       new Api.upload.SaveFilePart({
         bytes: buffer,
@@ -518,7 +520,6 @@ export class TelegramClientProvider {
       mimeType: mimeType,
       attributes: attributes,
       thumb: fileThumb,
-      forceFile: true,
     });
 
     return inputMediaUploadedDocument;
@@ -544,19 +545,19 @@ export class TelegramClientProvider {
     return response;
   }
 
-  async sendPhoto({ sendMessageInput, path }: SendPhotoDto) {
-    const inputMedia = await this.getPhotoInputMedia({
-      client: sendMessageInput.client,
-      path,
-    });
-
-    await this.sendMediaToChannel({ sendMessageInput, inputMedia });
+  async sendFile({ sendMessageInput, fileMetadata }: SendFileDto) {
+    await FileSenderFactories.getFactory(fileMetadata.GetFileType())
+      .createFileSender()
+      .sendFile({ sendMessageInput, fileMetadata }, this);
   }
 
-  async sendBigPhoto({ sendMessageInput, path, pathPreview }: SendBigPhotoDto) {
+  async sendBigPhoto({
+    sendMessageInput,
+    fileMetadata,
+    fileMetadataPreview,
+  }: SendBigFileDto) {
     const documentAttributes: DocumentAttributes =
       new PhotoDocumentAttributes();
-    const fileMetadata = await FileMetadata.CreateFileMetadata(path);
     const inputFile = await this.GetInputFileBig({
       client: sendMessageInput.client,
       buffer: fileMetadata.GetFileBuffer(),
@@ -567,10 +568,10 @@ export class TelegramClientProvider {
       file: inputFile,
       fileThumb: await this.getPreviewInputFile({
         client: sendMessageInput.client,
-        path: pathPreview,
+        fileMetadata: fileMetadataPreview,
       }),
       mimeType: fileMetadata.GetMimeType(),
-      attributes: documentAttributes.getFileAttributes(fileMetadata),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
     });
 
     await this.sendMediaToChannel({ sendMessageInput, inputMedia });
@@ -578,27 +579,48 @@ export class TelegramClientProvider {
 
   async getPhotoInputMedia({
     client,
-    path,
+    fileMetadata,
   }: GetInputPhotoDto): Promise<Api.InputMediaUploadedPhoto> {
-    const fileMetadata = await FileMetadata.CreateFileMetadata(path);
     const inputFile = await this.GetInputFile({
       client,
       buffer: fileMetadata.GetFileBuffer(),
       name: fileMetadata.GetFileName(),
     });
+
     const inputMedia = this.GetInputMediaUploadedPhoto({
       file: inputFile,
     });
     return inputMedia;
   }
 
+  async getVideoInputMedia({
+    client,
+    fileMetadata,
+  }: GetInputVideoDto): Promise<Api.InputMediaUploadedDocument> {
+    const documentAttributes: DocumentAttributes =
+      new VideoDocumentAttributes();
+
+    const inputFile = await this.GetInputFile({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = this.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+    });
+
+    return inputMedia;
+  }
+
   async getPreviewInputFile({
     client,
-    path,
+    fileMetadata,
   }: GetInputPreviewDto): Promise<Api.InputFile | undefined> {
-    if (!path) return undefined;
+    if (!fileMetadata) return undefined;
     else {
-      const fileMetadata = await FileMetadata.CreateFileMetadata(path);
       const inputFile = await this.GetInputFile({
         client,
         buffer: fileMetadata.GetFileBuffer(),

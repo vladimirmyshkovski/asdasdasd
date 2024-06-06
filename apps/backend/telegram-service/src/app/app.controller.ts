@@ -40,8 +40,8 @@ import {
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
-  SendPhotoRequest,
-  SendPhotoResponse,
+  SendFileRequest,
+  SendFileResponse,
   // SendMessageErrorResponse_SendMessageErrorCode,
   // SendMessageRequest,
   // SendMessageResponse,
@@ -57,9 +57,11 @@ import {
 import { Observable } from 'rxjs';
 import {
   GetBufferToKreyaString,
+  GetFullNameFromPath,
   getAllFileData,
   saveFileData,
 } from '../common/utils';
+import { FileMetadata } from './dto/sendMedia.dto';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -266,25 +268,33 @@ export class TelegramAppController implements TelegramAppServiceController {
   ): Promise<GetChannelParticipantResponse> {
     return await this.telegramAppService.getChannelParticipant(request);
   }
-  async sendPhoto(request: SendPhotoRequest): Promise<SendPhotoResponse> {
-    //const data = await getAllFileData('src/app/files/photos/dukov.png');
+  async sendFile(request: SendFileRequest): Promise<SendFileResponse> {
+    //const data = await getAllFileData('src/app/files/videos/blat.mp4');
     //console.log(GetBufferToKreyaString(data));
-    const size = 13461;
-    const data = [...request.photo.subarray(request.photo.length - size)];
-    const path = 'src/app/files/photos/dukov_copy.png';
-    saveFileData(Buffer.from(data), path);
+    //const size = 13461;
+    //const data = [...request.photo.subarray(request.photo.length - size)];
+    //path = 'src/app/files/photos/dukov_copy.png';
+    //saveFileData(Buffer.from(data), path);
 
-    this.telegramAppService.sendPhotoToChannelsByAppId({
+    //const test = await FileMetadata.from('src/app/files/videos/blat.mp4');
+    //request.buffer = data;
+    //const test = new FileMetadata(Buffer.from(request.buffer), request.name);
+    //console.log(test);
+
+    //console.log(GetFullNameFromPath('http://src/app/files/videos/blat.mp4'));
+    const response = this.telegramAppService.sendFileToChannelsByAppId({
       channelId: request.channelId,
       appId: request.appId,
       text: request.text,
-      photo: path,
+      name: request.name,
+      url: request.url,
     });
 
-    return {
-      success: {
-        channelId: request.channelId,
-      },
-    };
+    return response;
+    // return {
+    //   success: {
+    //     channelId: request.channelId,
+    //   },
+    // };
   }
 }

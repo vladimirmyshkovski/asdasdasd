@@ -3,59 +3,97 @@ import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import { GetFullNameFromPath, getAllFileData } from '../../common/utils';
 import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
-import { SendPhotoErrorResponse_ErrorCode } from '../app.pb';
+import { SendFileErrorResponse_ErrorCode } from '../app.pb';
 import { ChannelErrors } from './errorTypes';
-
-type MimeTypes = { [key: string]: string };
+import { Result, parse } from 'file-type-mime';
+import { getVideoDurationInSeconds } from 'get-video-duration';
+import { Readable } from 'stream';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const getMediaDimensions = require('get-media-dimensions');
 
 export class FileMetadata {
-  private constructor(buffer: Buffer, path: string) {
+  private constructor(
+    buffer: Buffer,
+    name: string,
+    typeRes: Result,
+    dementions?: MediaDementions,
+  ) {
     this.buffer = buffer;
-    this.path = path;
-    const sizes = imageSize(buffer);
-    this.setWidth(sizes.width);
-    this.setHeight(sizes.height);
-    this.setMimeType(sizes.type);
-    this.setFileName(GetFullNameFromPath(path));
+    this.setMimeType(typeRes.mime);
+    this.setFileName(name);
+    this.setDementions(dementions);
   }
 
-  public static CreateFileMetadata = async (
-    path: string,
-  ): Promise<FileMetadata> => {
-    const buffer = await getAllFileData(path);
-    return new FileMetadata(buffer, path);
+  public static from = async (url: string): Promise<FileMetadata> => {
+    const buffer = await getAllFileData(url);
+    const typeRes = parse(buffer);
+    if (!typeRes) throw new Error('FileMetadata.from::unknown file extantion');
+    return new FileMetadata(
+      buffer,
+      GetFullNameFromPath(url),
+      typeRes,
+      await getMediaDimensions(url, FileMetadata.GetFileType(typeRes.mime)),
+    );
   };
 
-  setWidth(width: number | undefined) {
-    if (width === undefined)
-      throw new Error('FileMetadata::width can not be undefined');
-    this.width = width;
+  getDementions(): MediaDementions {
+    if (!this.mediaDementions)
+      new Error('FileMetadata.getDementions::is not media file');
+    if (this.mimeType.startsWith('image')) {
+      return this.mediaDementions as ImageDementions;
+      // const sizes = imageSize(this.buffer);
+      // if (sizes.height === undefined || sizes.width === undefined)
+      //   throw new Error(
+      //     'FileMetadata.getSizes::height or width were undefined',
+      //   );
+      // return { width: sizes.width, height: sizes.height };
+    } else if (this.mimeType.startsWith('video')) {
+      return this.mediaDementions as VideoDementions;
+    } else if (this.mimeType.startsWith('audio')) {
+      return this.mediaDementions as AudioDementions;
+    } else throw new Error('FileMetadata.getDementions::unknown media size');
   }
 
-  setHeight(height: number | undefined) {
-    if (height === undefined)
-      throw new Error('FileMetadata::height can not be undefined');
-    this.height = height;
+  HasSizes(): boolean {
+    if (this.mimeType.startsWith('image') || this.mimeType.startsWith('video'))
+      return true;
+    else return false;
   }
 
-  setMimeType(type?: string | undefined) {
+  async getVideoDementions(): Promise<number> {
+    if (!this.mimeType.startsWith('video'))
+      throw new Error(
+        'FileMetadata.getSizes::only videos and audios has duration',
+      );
+    const duration = await getVideoDurationInSeconds(
+      Readable.from(this.buffer),
+    );
+    return duration;
+  }
+
+  private setMimeType(type?: string | undefined) {
     if (type === undefined)
-      throw new Error('FileMetadata::type can not be undefined');
-    this.mimeType = FileMetadata.mimeTypes[type];
+      throw new Error('FileMetadata.setMimeType::type can not be undefined');
+    this.mimeType = type;
   }
 
   setFileName(fileName: string) {
     if (fileName === undefined)
-      throw new Error('FileMetadata::fileName can not be undefined');
+      throw new Error(
+        'FileMetadata.setFileName::fileName can not be undefined',
+      );
     this.fileName = fileName;
   }
 
-  GetWidth(): number {
-    return this.width;
-  }
-
-  GetHeight(): number {
-    return this.height;
+  private setDementions(dementions?: MediaDementions) {
+    if (dementions === undefined) return;
+    if (this.mimeType.startsWith('image')) {
+      this.mediaDementions = dementions as ImageDementions;
+    } else if (this.mimeType.startsWith('video')) {
+      this.mediaDementions = dementions as VideoDementions;
+    } else if (this.mimeType.startsWith('audio')) {
+      this.mediaDementions = dementions as AudioDementions;
+    } else throw new Error('FileMetadata.getDementions::unknown media size');
   }
 
   GetMimeType(): string {
@@ -70,23 +108,48 @@ export class FileMetadata {
     return this.buffer;
   }
 
-  GetFilePath(): string {
-    return this.path;
+  GetFileType(): string {
+    return FileMetadata.GetFileType(this.mimeType);
   }
 
-  private width: number;
-  private height: number;
+  public static GetFileType(mime: string): string {
+    const indexOfSlach = mime.indexOf('/');
+    if (indexOfSlach == -1)
+      throw new Error('FileMetadata.GetFileType::wrong fromat of mime type');
+    const type = mime.substring(0, indexOfSlach);
+    return type;
+  }
+
+  GetFileExt(): string {
+    const indexOfSlach = this.mimeType.indexOf('/');
+    if (indexOfSlach == -1 || indexOfSlach + 1 >= this.mimeType.length)
+      throw new Error('FileMetadata.GetFileExt::wrong fromat of mime type');
+    const type = this.mimeType.substring(indexOfSlach + 1);
+    return type;
+  }
+
   private mimeType: string;
   private fileName: string;
   private buffer: Buffer;
-  private path: string;
-
-  static readonly mimeTypes: MimeTypes = {
-    png: 'image/png',
-    jpeg: 'image/jpeg',
-    jpg: 'image/jpeg',
-  };
+  private mediaDementions?: MediaDementions;
 }
+
+type MediaDementions = ImageDementions | VideoDementions | AudioDementions;
+
+export type ImageDementions = {
+  width: number;
+  height: number;
+};
+
+export type VideoDementions = {
+  width: number;
+  height: number;
+  duration: number;
+};
+
+export type AudioDementions = {
+  duration: number;
+};
 
 export class GetDocumentInputDto {
   file: Api.InputFileBig;
@@ -112,25 +175,50 @@ export class GetInputFileBigDto {
 }
 
 export interface DocumentAttributes {
-  getFileAttributes(fileMetadata: FileMetadata): Api.TypeDocumentAttribute[];
+  getFileAttributes(
+    fileMetadata: FileMetadata,
+  ): Promise<Api.TypeDocumentAttribute[]>;
 }
 
 export class PhotoDocumentAttributes implements DocumentAttributes {
-  getFileAttributes(fileMetadata: FileMetadata): Api.TypeDocumentAttribute[] {
+  async getFileAttributes(
+    fileMetadata: FileMetadata,
+  ): Promise<Api.TypeDocumentAttribute[]> {
+    const sizes = fileMetadata.getDementions() as ImageDementions;
     return [
       new Api.DocumentAttributeFilename({
         fileName: fileMetadata.GetFileName(),
       }),
       new Api.DocumentAttributeImageSize({
-        w: fileMetadata.GetWidth(),
-        h: fileMetadata.GetHeight(),
+        w: sizes.width,
+        h: sizes.height,
+      }),
+    ];
+  }
+}
+
+export class VideoDocumentAttributes implements DocumentAttributes {
+  async getFileAttributes(
+    fileMetadata: FileMetadata,
+  ): Promise<Api.TypeDocumentAttribute[]> {
+    const dementions = fileMetadata.getDementions() as VideoDementions;
+    return [
+      new Api.DocumentAttributeFilename({
+        fileName: fileMetadata.GetFileName(),
+      }),
+      new Api.DocumentAttributeVideo({
+        w: dementions.width,
+        h: dementions.height,
+        duration: dementions.duration,
+        supportsStreaming: true,
+        preloadPrefixSize: 65536,
       }),
     ];
   }
 }
 
 export class GetInputMediaUploadedDocumentDto {
-  file: Api.InputFileBig;
+  file: Api.TypeInputFile;
   fileThumb?: Api.InputFile;
   attributes: Api.TypeDocumentAttribute[];
   mimeType: string;
@@ -143,48 +231,55 @@ export class SendMediaDto {
 
 export class GetInputPhotoDto {
   client: TelegramClient;
-  path: string;
+  fileMetadata: FileMetadata;
+}
+
+export class GetInputVideoDto {
+  client: TelegramClient;
+  fileMetadata: FileMetadata;
 }
 
 export class GetInputPreviewDto {
   client: TelegramClient;
-  path?: string;
+  fileMetadata?: FileMetadata;
 }
 
-export class SendPhotoDto {
+export class SendFileDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
-  path: string;
+  fileMetadata: FileMetadata;
 }
 
-export class SendBigPhotoDto {
+export class SendBigFileDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
-  path: string;
-  pathPreview?: string;
+  fileMetadata: FileMetadata;
+  fileMetadataPreview?: FileMetadata;
 }
 
-export interface SendPhotoRequestDto {
+export interface SendFileRequestDto {
   appId: string;
   channelId: string;
   text: string;
-  photo: string;
+  name: string;
+  url: string;
 }
 
-type SendPhotoErrorsMap = {
-  [key: string]: SendPhotoErrorResponse_ErrorCode;
+type SendFileErrorsMap = {
+  [key: string]: SendFileErrorResponse_ErrorCode;
 };
 
-export class SendPhotoErrors
-  implements ChannelErrors<SendPhotoErrorResponse_ErrorCode>
+export class SendFileErrors
+  implements ChannelErrors<SendFileErrorResponse_ErrorCode>
 {
-  getChannelInfoErrors: SendPhotoErrorsMap = {
-    UNRECOGNIZED: SendPhotoErrorResponse_ErrorCode.UNRECOGNIZED,
+  getChannelInfoErrors: SendFileErrorsMap = {
+    UNRECOGNIZED: SendFileErrorResponse_ErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      SendPhotoErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      SendFileErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      SendPhotoErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+      SendFileErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+    FILE_IS_TOO_BIG: SendFileErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
   };
 
-  getErrorValue(key: string): SendPhotoErrorResponse_ErrorCode {
+  getErrorValue(key: string): SendFileErrorResponse_ErrorCode {
     return this.getChannelInfoErrors[key];
   }
 }

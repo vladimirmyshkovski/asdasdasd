@@ -449,30 +449,32 @@ export interface GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
-export interface SendPhotoRequest {
+export interface SendFileRequest {
   appId: string;
   channelId: string;
   text: string;
-  photo: Uint8Array;
+  name: string;
+  url: string;
 }
 
-export interface SendPhotoResponse {
-  success?: SendPhotoSuccessResponse | undefined;
-  error?: SendPhotoErrorResponse | undefined;
+export interface SendFileResponse {
+  success?: SendFileSuccessResponse | undefined;
+  error?: SendFileErrorResponse | undefined;
 }
 
-export interface SendPhotoErrorResponse {
-  code: SendPhotoErrorResponse_ErrorCode;
+export interface SendFileErrorResponse {
+  code: SendFileErrorResponse_ErrorCode;
   message: string;
 }
 
-export enum SendPhotoErrorResponse_ErrorCode {
+export enum SendFileErrorResponse_ErrorCode {
   TELEGRAM_APP_IS_NOT_EXISTS = 0,
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  FILE_IS_TOO_BIG = 2,
   UNRECOGNIZED = -1,
 }
 
-export interface SendPhotoSuccessResponse {
+export interface SendFileSuccessResponse {
   channelId: string;
 }
 
@@ -525,7 +527,7 @@ export interface TelegramAppServiceClient {
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
 
-  sendPhoto(request: SendPhotoRequest): Observable<SendPhotoResponse>;
+  sendFile(request: SendFileRequest): Observable<SendFileResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -612,7 +614,7 @@ export interface TelegramAppServiceController {
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
 
-  sendPhoto(request: SendPhotoRequest): Promise<SendPhotoResponse> | Observable<SendPhotoResponse> | SendPhotoResponse;
+  sendFile(request: SendFileRequest): Promise<SendFileResponse> | Observable<SendFileResponse> | SendFileResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -632,7 +634,7 @@ export function TelegramAppServiceControllerMethods() {
       "inviteToChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
-      "sendPhoto",
+      "sendFile",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
