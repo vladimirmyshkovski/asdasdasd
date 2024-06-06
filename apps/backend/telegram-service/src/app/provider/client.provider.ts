@@ -212,7 +212,7 @@ export class TelegramClientProvider {
     message,
     channelId,
     accessHash,
-  }: SendMessageInChannelByAppIdInputDto): Promise<Api.TypeUpdates> {
+  }: SendMessageInChannelByAppIdInputDto): Promise<number> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -223,7 +223,9 @@ export class TelegramClientProvider {
         peer: channel,
       }),
     );
-    return response;
+    const id = ((response as Api.Updates).updates[0] as Api.UpdateMessageID).id;
+    console.log(id);
+    return id;
   }
 
   async getMessagesHistoryOfChannelByAppId({

@@ -335,8 +335,7 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string appId = 1;
-  string channelId = 2;
+  int64 messageId = 1;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {

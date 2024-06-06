@@ -33,8 +33,7 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
-  appId: string;
-  channelId: string;
+  messageId: number;
 }
 
 export class SendMessageInChannelByAppIdResponseDto
