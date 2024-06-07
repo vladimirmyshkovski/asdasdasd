@@ -24,7 +24,6 @@ import { logger } from './app.logger';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import {
-  GetAdminedPublicChannelByAppIdSuccessResponseDto,
   GetAdminedPublicChannelsByAppIdInputDto,
   GetAdminedPublicChannelsByAppIdOutputDto,
 } from './dto/getAdminedPublicChannelsByAppId.dto';
@@ -43,9 +42,6 @@ import {
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-  SendFileErrorResponse_ErrorCode,
-  SendFileRequest,
-  SendFileResponse,
 } from './app.pb';
 import { TelegramChannelService } from '../channel/channel.service';
 import {
@@ -58,7 +54,6 @@ import {
   GetMessageHistoryOfChannelByAppIdErrors,
   GetMessageHistoryOfChannelByAppIdRequestDto,
   GetMessageHistoryOfChannelByAppIdResponseDto,
-  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
 } from './dto/getMessageHistoryOfChannelByAppId.dto';
 import {
   DeleteMessagesFromChannelByAppIdErrors,
@@ -75,22 +70,13 @@ import {
   GetChannelInfoOutputDto,
 } from './dto/getChannelInfo.dto';
 import { RPCError } from 'telegram/errors/RPCBaseErrors';
-import {
-  ChannelErrors,
-  //GetChannelParticipantErrors,
-  //InviteToChannelByUsernamesErrors,
-} from './dto/errorTypes';
+import { ChannelErrors } from './dto/errorTypes';
 import {
   GetChannelParticipantErrors,
   GetChannelParticipantOutputDto,
 } from './dto/getChannelParticipant.dto';
 import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernames.dto';
-import {
-  FileMetadata,
-  SendFileErrors,
-  SendFileRequestDto,
-} from './dto/sendMedia.dto';
-//import bigInt from 'big-integer';
+import { FileMetadata } from './dto/sendMedia.dto';
 
 @Injectable()
 export class TelegramAppService {
@@ -326,12 +312,25 @@ export class TelegramAppService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        messageId = await this.client.sendMessageInChannelByAppId({
-          client: channelCredentialsDto.channel.client,
-          message: messageInput.message,
-          channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
-        });
+        if (!messageInput.url)
+          messageId = await this.client.sendMessageInChannelByAppId({
+            client: channelCredentialsDto.channel.client,
+            message: messageInput.message,
+            channelId: channelCredentialsDto.channel.channelId,
+            accessHash: channelCredentialsDto.channel.accessHash,
+          });
+        else {
+          const fileMetadata = await FileMetadata.from(messageInput.url);
+          messageId = await this.client.sendFile({
+            sendMessageInput: {
+              client: channelCredentialsDto.channel.client,
+              channelId: channelCredentialsDto.channel.channelId,
+              accessHash: channelCredentialsDto.channel.accessHash,
+              message: messageInput.message,
+            },
+            fileMetadata,
+          });
+        }
       } catch (e) {
         return {
           error:
@@ -619,50 +618,6 @@ export class TelegramAppService {
 
       return {
         success: result,
-      };
-    }
-    return { error: channelCredentialsDto.error };
-  }
-
-  async sendFileToChannelsByAppId(
-    fileInput: SendFileRequestDto,
-  ): Promise<SendFileResponse> {
-    const channelErrors: SendFileErrors = new SendFileErrors();
-    const channelCredentialsDto: ChannelCredentialsDto<SendFileErrorResponse_ErrorCode> =
-      await this.getChannelCredentialsDto<SendFileErrorResponse_ErrorCode>({
-        appId: fileInput.appId,
-        channelIdStr: fileInput.channelId,
-        channelErrors,
-      });
-
-    if (channelCredentialsDto.channel) {
-      try {
-        const fileMetadata = await FileMetadata.from(fileInput.url);
-        await this.client.connect(channelCredentialsDto.channel.client);
-        await this.client.sendFile({
-          sendMessageInput: {
-            client: channelCredentialsDto.channel.client,
-            channelId: channelCredentialsDto.channel.channelId,
-            accessHash: channelCredentialsDto.channel.accessHash,
-            message: fileInput.text,
-          },
-          fileMetadata,
-        });
-      } catch (e) {
-        return {
-          error: this.providerErrorsHandler<SendFileErrorResponse_ErrorCode>({
-            channelErrors,
-            error: e,
-          }),
-        };
-      } finally {
-        await this.client.disconnect(channelCredentialsDto.channel.client);
-      }
-
-      return {
-        success: {
-          channelId: fileInput.channelId,
-        },
       };
     }
     return { error: channelCredentialsDto.error };

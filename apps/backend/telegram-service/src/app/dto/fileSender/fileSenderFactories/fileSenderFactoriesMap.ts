@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import AudioSenderFactory from './audioSenderFactory';
 import FileSenderFactory from './fileSenderFactory';
+import OtherSenderFactory from './otherSenderFactory';
 import PhotoSenderFactory from './photoSenderFactory';
 import VideoSenderFactory from './videoSenderFactory';
 
@@ -16,7 +17,8 @@ class FileSenderFactories {
     audio: new AudioSenderFactory(),
   };
   static getFactory(fileType: string): FileSenderFactory {
-    return FileSenderFactories.fileSenderFactoriesMap[fileType];
+    const factory = FileSenderFactories.fileSenderFactoriesMap[fileType];
+    return factory !== undefined ? factory : new OtherSenderFactory();
   }
 }
 

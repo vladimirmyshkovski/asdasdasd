@@ -1,11 +1,8 @@
-import { imageSize } from 'image-size';
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import { GetFullNameFromPath, getAllFileData } from '../../common/utils';
 import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
-import { SendFileErrorResponse_ErrorCode } from '../app.pb';
-import { ChannelErrors } from './errorTypes';
-import { Result, parse } from 'file-type-mime';
+import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -28,13 +25,14 @@ export class FileMetadata {
     const name = GetFullNameFromPath(url);
     const mimeType = mime.contentType(name);
     const buffer = await getAllFileData(url);
-    //if (!typeRes) throw new Error('FileMetadata.from::unknown file extantion');
-    return new FileMetadata(
-      buffer,
-      name,
-      mimeType,
-      await getMediaDimensions(url, FileMetadata.GetFileType(mimeType)),
-    );
+    const type = FileMetadata.GetFileType(mimeType);
+    let dementions: MediaDementions | undefined = undefined;
+    if (type == 'image' || type == 'video' || type == 'audio')
+      dementions = await getMediaDimensions(
+        url,
+        FileMetadata.GetFileType(mimeType),
+      );
+    return new FileMetadata(buffer, name, mimeType, dementions);
   };
 
   getDementions(): MediaDementions {
@@ -152,73 +150,6 @@ export class GetInputFileBigDto {
   name: string;
 }
 
-export interface DocumentAttributes {
-  getFileAttributes(
-    fileMetadata: FileMetadata,
-    params?: any,
-  ): Promise<Api.TypeDocumentAttribute[]>;
-}
-
-export class PhotoDocumentAttributes implements DocumentAttributes {
-  async getFileAttributes(
-    fileMetadata: FileMetadata,
-  ): Promise<Api.TypeDocumentAttribute[]> {
-    const sizes = fileMetadata.getDementions() as ImageDementions;
-    const attrs: Api.TypeDocumentAttribute[] = [
-      new Api.DocumentAttributeFilename({
-        fileName: fileMetadata.GetFileName(),
-      }),
-      new Api.DocumentAttributeImageSize({
-        w: sizes.width,
-        h: sizes.height,
-      }),
-    ];
-    if (fileMetadata.GetFileExt() == 'gif')
-      attrs.push(new Api.DocumentAttributeAnimated());
-    return attrs;
-  }
-}
-
-export class VideoDocumentAttributes implements DocumentAttributes {
-  async getFileAttributes(
-    fileMetadata: FileMetadata,
-    params: { supportsStreaming?: boolean; preloadPrefixSize?: number } = {},
-  ): Promise<Api.TypeDocumentAttribute[]> {
-    const dementions = fileMetadata.getDementions() as VideoDementions;
-    return [
-      new Api.DocumentAttributeFilename({
-        fileName: fileMetadata.GetFileName(),
-      }),
-      new Api.DocumentAttributeVideo({
-        w: dementions.width,
-        h: dementions.height,
-        duration: dementions.duration,
-        supportsStreaming: params.supportsStreaming,
-        preloadPrefixSize: params.preloadPrefixSize,
-      }),
-    ];
-  }
-}
-
-export class AudioDocumentAttributes implements DocumentAttributes {
-  async getFileAttributes(
-    fileMetadata: FileMetadata,
-    params: { isVoice?: boolean } = {},
-  ): Promise<Api.TypeDocumentAttribute[]> {
-    const dementions = fileMetadata.getDementions() as AudioDementions;
-    return [
-      new Api.DocumentAttributeFilename({
-        fileName: fileMetadata.GetFileName(),
-      }),
-      new Api.DocumentAttributeAudio({
-        duration: dementions.duration,
-        title: fileMetadata.GetFileName(),
-        voice: params.isVoice,
-      }),
-    ];
-  }
-}
-
 export class GetInputMediaUploadedDocumentDto {
   file: Api.TypeInputFile;
   fileThumb?: Api.InputFile;
@@ -236,19 +167,42 @@ export class GetInputPhotoDto {
   fileMetadata: FileMetadata;
 }
 
+export class GetInputGifDto {
+  client: TelegramClient;
+  fileMetadata: FileMetadata;
+  documentAttributes: DocumentAttributes;
+}
+
+export class GetInputBigPhotoDto {
+  client: TelegramClient;
+  fileMetadata: FileMetadata;
+  compressionCoefficient: number;
+  documentAttributes: DocumentAttributes;
+}
+
 export class GetInputVideoDto {
   client: TelegramClient;
   fileMetadata: FileMetadata;
+  documentAttributes: DocumentAttributes;
 }
 
 export class GetInputAudioDto {
   client: TelegramClient;
   fileMetadata: FileMetadata;
+  documentAttributes: DocumentAttributes;
+}
+
+export class GetInputOtherDto {
+  client: TelegramClient;
+  fileMetadata: FileMetadata;
+  documentAttributes: DocumentAttributes;
 }
 
 export class GetInputPreviewDto {
   client: TelegramClient;
-  fileMetadata?: FileMetadata;
+  fileMetadata: FileMetadata;
+  compressionCoefficient: number;
+  prefixName: string;
 }
 
 export class SendFileDto {
@@ -260,34 +214,4 @@ export class SendBigFileDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
   fileMetadata: FileMetadata;
   fileMetadataPreview?: FileMetadata;
-}
-
-export interface SendFileRequestDto {
-  appId: string;
-  channelId: string;
-  text: string;
-  name: string;
-  url: string;
-}
-
-type SendFileErrorsMap = {
-  [key: string]: SendFileErrorResponse_ErrorCode;
-};
-
-export class SendFileErrors
-  implements ChannelErrors<SendFileErrorResponse_ErrorCode>
-{
-  getChannelInfoErrors: SendFileErrorsMap = {
-    UNRECOGNIZED: SendFileErrorResponse_ErrorCode.UNRECOGNIZED,
-    TELEGRAM_APP_IS_NOT_EXISTS:
-      SendFileErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      SendFileErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-    FILE_IS_TOO_BIG: SendFileErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
-    FILE_PART_TOO_BIG: SendFileErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
-  };
-
-  getErrorValue(key: string): SendFileErrorResponse_ErrorCode {
-    return this.getChannelInfoErrors[key];
-  }
 }

@@ -15,36 +15,24 @@ import {
 } from './dto';
 import {
   CreateTelegramAppErrorResponse_ErrorCode,
-  DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
-  EditMessageInChannelByAppIdErrorResponse_ErrorCode,
   EditMessageInChannelByAppIdRequest,
   EditMessageInChannelByAppIdResponse,
-  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdRequest,
   GetAdminedPublicChannelsByAppIdResponse,
-  GetChannelInfoErrorResponse_ErrorCode,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
-  GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   GetMessageHistoryOfChannelByAppIdRequest,
   GetMessageHistoryOfChannelByAppIdResponse,
   GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
-  InviteToChannelByUsernamesErrorResponse_ErrorCode,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
-  SendMessageInChannelByAppIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
-  SendFileRequest,
-  SendFileResponse,
-  // SendMessageErrorResponse_SendMessageErrorCode,
-  // SendMessageRequest,
-  // SendMessageResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
@@ -54,15 +42,6 @@ import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
 } from '../auth/auth.pb';
-import { Observable } from 'rxjs';
-import {
-  GetBufferToKreyaString,
-  GetFullNameFromPath,
-  getAllFileData,
-  saveFileData,
-} from '../common/utils';
-import { FileMetadata } from './dto/sendMedia.dto';
-import { fromBlob } from 'image-resize-compress';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -268,59 +247,5 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
     return await this.telegramAppService.getChannelParticipant(request);
-  }
-  async sendFile(request: SendFileRequest): Promise<SendFileResponse> {
-    //const data = await getAllFileData('src/app/files/videos/blat.mp4');
-    //console.log(GetBufferToKreyaString(data));
-    //const size = 13461;
-    //const data = [...request.photo.subarray(request.photo.length - size)];
-    //path = 'src/app/files/photos/dukov_copy.png';
-    //saveFileData(Buffer.from(data), path);
-
-    //const test = await FileMetadata.from('src/app/files/videos/blat.mp4');
-    //request.buffer = data;
-    //const test = new FileMetadata(Buffer.from(request.buffer), request.name);
-    //console.log(test);
-
-    //console.log(GetFullNameFromPath('http://src/app/files/videos/blat.mp4'));
-    const response = this.telegramAppService.sendFileToChannelsByAppId({
-      channelId: request.channelId,
-      appId: request.appId,
-      text: request.text,
-      name: request.name,
-      url: request.url,
-    });
-
-    return response;
-
-    // const handleBlob = (blobFile: Blob) => {
-    //   console.log(blob.size);
-    //   // quality value for webp and jpeg formats.
-    //   const quality = 80;
-    //   // output width. 0 will keep its original width and 'auto' will calculate its scale from height.
-    //   const width = 0;
-    //   // output height. 0 will keep its original height and 'auto' will calculate its scale from width.
-    //   const height = 0;
-    //   // file format: png, jpeg, bmp, gif, webp. If null, original format will be used.
-    //   const format = 'webp';
-
-    //   // note only the blobFile argument is required
-    //   fromBlob(blobFile, quality, width, height, format).then((blob: Blob) => {
-    //     // will output the converted blob file
-    //     console.log(blob.size);
-    //     // will generate a url to the converted file
-    //     //blobToURL(blob).then((url) => console.log(url));
-    //   });
-    // };
-
-    // const data = await getAllFileData(request.url);
-    // const blob: Blob = new Blob([data]);
-    // handleBlob(blob);
-
-    // return {
-    //   success: {
-    //     channelId: request.channelId,
-    //   },
-    // };
   }
 }

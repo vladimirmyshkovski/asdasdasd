@@ -21,6 +21,8 @@ export class SendMessageInChannelByAppIdRequestDto
   appId: string;
   channelId: string;
   message: string;
+  fileName?: string | undefined;
+  url?: string | undefined;
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto
@@ -57,6 +59,10 @@ export class SendMessageInChannelByAppIdErrors
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+    FILE_IS_TOO_BIG:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
+    FILE_PART_TOO_BIG:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
   };
 
   getErrorValue(
