@@ -21,7 +21,6 @@ service TelegramAppService {
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
-  rpc SendFile(SendFileRequest) returns (SendFileResponse) {}
 }
 
 
@@ -316,6 +315,8 @@ message SendMessageInChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
   string message = 3;
+  optional string fileName = 4;
+  optional string url = 5;
 }
 
 message SendMessageInChannelByAppIdResponse{
@@ -329,6 +330,7 @@ message SendMessageInChannelByAppIdErrorResponse{
   enum ErrorCode {
     TELEGRAM_APP_IS_NOT_EXISTS = 0;
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    FILE_IS_TOO_BIG = 2;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -542,33 +544,4 @@ message GetChannelParticipantErrorResponse{
 
 message GetChannelParticipantSuccessResponse{
   string dateJoined = 1;
-}
-
-message SendFileRequest {
-  string appId = 1;
-  string channelId = 2;
-  string text = 3;
-  string name = 4;
-  string url = 5;
-}
-
-message SendFileResponse{
-  oneof response {
-    SendFileSuccessResponse success = 1;
-    SendFileErrorResponse error = 2;
-  }
-}
-
-message SendFileErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    FILE_IS_TOO_BIG = 2;
-  }
-  ErrorCode code = 1;
-  string message = 2;
-}
-
-message SendFileSuccessResponse{
-  string channelId = 1;
 }

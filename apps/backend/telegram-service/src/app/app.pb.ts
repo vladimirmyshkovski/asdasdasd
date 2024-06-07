@@ -213,6 +213,8 @@ export interface SendMessageInChannelByAppIdRequest {
   appId: string;
   channelId: string;
   message: string;
+  fileName?: string | undefined;
+  url?: string | undefined;
 }
 
 export interface SendMessageInChannelByAppIdResponse {
@@ -228,6 +230,7 @@ export interface SendMessageInChannelByAppIdErrorResponse {
 export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_APP_IS_NOT_EXISTS = 0,
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  FILE_IS_TOO_BIG = 2,
   UNRECOGNIZED = -1,
 }
 
@@ -448,35 +451,6 @@ export interface GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
-export interface SendFileRequest {
-  appId: string;
-  channelId: string;
-  text: string;
-  name: string;
-  url: string;
-}
-
-export interface SendFileResponse {
-  success?: SendFileSuccessResponse | undefined;
-  error?: SendFileErrorResponse | undefined;
-}
-
-export interface SendFileErrorResponse {
-  code: SendFileErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum SendFileErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  FILE_IS_TOO_BIG = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface SendFileSuccessResponse {
-  channelId: string;
-}
-
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -525,8 +499,6 @@ export interface TelegramAppServiceClient {
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
-
-  sendFile(request: SendFileRequest): Observable<SendFileResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -612,8 +584,6 @@ export interface TelegramAppServiceController {
   getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
-
-  sendFile(request: SendFileRequest): Promise<SendFileResponse> | Observable<SendFileResponse> | SendFileResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -633,7 +603,6 @@ export function TelegramAppServiceControllerMethods() {
       "inviteToChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
-      "sendFile",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

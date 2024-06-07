@@ -1,4 +1,3 @@
-import { message } from 'telegram/client';
 import {
   GetMessageHistoryOfChannelByAppIdRequest,
   GetMessageHistoryOfChannelByAppIdResponse,
