@@ -11,7 +11,7 @@ import {
 import { TelegramAppService } from './app.service';
 import { parseGRPCResponse } from '../../common/helpers';
 import { SendCodeByAppIdRequest, SendCodeByAppIdResponse } from './app.pb';
-import { Auth } from '../../auth/auth.decorators';
+import { GqlUser, JwtUser } from '../../auth';
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')
@@ -43,10 +43,11 @@ export class TelegramAppController {
   })
   async getTelegramAppsByAccount(
     @Param() request: GetTelegramAppsByAccountRequestDto,
-    @Auth() auth: { token: string },
+    @JwtUser() user: { token: string; account: string },
   ) {
+    const { account } = user;
     const success = await this.telegramAppService.getTelegramAppsByAccount({
-      account: auth.token,
+      account,
     });
     return { success };
   }

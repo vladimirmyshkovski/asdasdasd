@@ -1,14 +1,30 @@
 ---
-export function getStaticPaths() {
-  return [
-    {params: {id: 'clifford'}},
-    {params: {id: 'rover'}},
-    {params: {id: 'spot'}},
-    {params: {id: '1'}},
-  ];
+import Layout from '../../../layouts/Dashboard.astro';
+import ChannelTable from '../../../components/channels/ChannelTable.astro';
+import client  from 'src/client';
+import gql from 'graphql-tag';
+const id = Astro.params.id
+const token = Astro.cookies.get('edgedb-auth-token')
+console.log('token', token);
+try {
+  const response = await client.query({ query: gql  `
+    {
+      getTelegramChannelById(id: "${id}") {
+  	    id
+      }
+    }`
+      ,
+      context: {
+        headers: {
+          "Authorization": `Bearer ${token ? token.value : ''}`  // this header will reach the server
+        }
+      },
+    },
+  )
+  console.log('response', response);
+} catch (error){
+  console.error('error', error)
 }
-
-const { id } = Astro.params;
 ---
 <div>
     <p>Hello, {id}!</p>

@@ -1,2 +1,2 @@
-export { JwtAuthGuard } from './jwt.guard';
-export { GqlAuthGuard } from './gql.guard';
+export * from './jwt.guard';
+export * from './gql.guard';

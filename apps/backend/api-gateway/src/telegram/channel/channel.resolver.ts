@@ -13,7 +13,7 @@ import {
 } from './models';
 import { TelegramChannelService } from './channel.service';
 import { GqlAuthGuard } from '../../auth/guards';
-import { Auth } from '../../auth/auth.decorators';
+import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppModel } from '../app';
 
@@ -27,9 +27,9 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = auth;
+    const { account } = user;
     return this.telegramChannelService.createTelegramChannels({
       ...input,
       account,
@@ -40,7 +40,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
     @Args('id', { type: () => String }) id: string,
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
     return this.telegramChannelService.getTelegramChannelById({
       id,
@@ -50,9 +50,9 @@ export class TelegramChannelResolver {
   @Query((returns) => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelsByAccount(
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = auth;
+    const { account } = user;
     return this.telegramChannelService.getTelegramChannelsByAccount({
       account,
     });
@@ -62,7 +62,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelsByAppId(
     @Parent() app: TelegramAppModel,
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
     const { id } = app;
     return this.telegramChannelService.getTelegramChannelsByAppId({
@@ -75,7 +75,7 @@ export class TelegramChannelResolver {
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
     return this.telegramChannelService.updateTelegramChannelById(input);
   }
