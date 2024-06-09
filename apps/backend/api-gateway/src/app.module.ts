@@ -22,6 +22,7 @@ import { CmsModule } from './cms/cms.module';
       sortSchema: true,
       installSubscriptionHandlers: true,
     }),
+    /*
     MinioModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -36,6 +37,7 @@ import { CmsModule } from './cms/cms.module';
       },
     }),
     MediaModule,
+    */
     TelegramModule,
     HealthModule,
   ],

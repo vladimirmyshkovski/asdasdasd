@@ -24,9 +24,12 @@ export class AuthService implements OnModuleInit {
       this.authClient.getService<AuthServiceClient>(AUTH_SERVICE_NAME);
   }
 
-  async getCurrentAccount(): Promise<GetCurrentAccountResponse> {
+  async getCurrentAccount(request: {
+    authToken: string;
+  }): Promise<GetCurrentAccountResponse> {
+    const { authToken } = request;
     const { success, error } = await parseGRPCResponse(
-      this.authGRPCService.getCurrentAccount({ authToken: '' }),
+      this.authGRPCService.getCurrentAccount({ authToken }),
     );
     if (success) {
       return { success };
