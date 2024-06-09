@@ -24,7 +24,7 @@ import { AuthModule } from '../../auth';
     ]),
     TelegramChannelModule,
   ],
-  providers: [TelegramAppService, TelegramAppResolver],
+  providers: [TelegramAppService, JwtService, TelegramAppResolver],
   exports: [TelegramAppService, TelegramAppResolver],
   controllers: [TelegramAppController],
 })

@@ -1,4 +1,5 @@
 import {
+  CanActivate,
   ExecutionContext,
   Injectable,
   UnauthorizedException,
@@ -12,19 +13,18 @@ import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth.service';
 
 @Injectable()
-export class GqlAuthGuard extends AuthGuard('jwt') {
+export class GqlAuthGuard implements CanActivate {
   constructor(
     private jwtService: JwtService,
     private readonly configService: ConfigService,
     private authService: AuthService,
-  ) {
-    super();
-  }
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const { req } = GqlExecutionContext.create(context).getContext();
-    const token = this.extractTokenFromHeader(req);
-    if (!token) {
+    const authToken = this.extractTokenFromHeader(req);
+    console.log('token', authToken);
+    if (!authToken) {
       throw new UnauthorizedException();
     }
     try {
@@ -32,15 +32,27 @@ export class GqlAuthGuard extends AuthGuard('jwt') {
         'JWT_ACCESS_SECRET',
         'F2KHaJfHi9Dzd8+6DI7FB9IFIoJXnhz2rzG/UzCRE7jTtYxqgTHHydc8xnN6emDB3tlR99FvPsyJfcVLVcQ5odSQpceDXplBOP+N14+EBy2mV6rA/7W7azIEKebtr9TVKrpBTMTOLAXo08ZnA6lvjn0VMs95za6Pta7VW62hjcb8jy6yxulvvU5SWnwa0x2z401K0pLK7byDD5eNqgTl40YaeOGoQ0iCkSmGxvLxyQgCIz2IU0zUbBwC9bQsTDORvflunruJznHuMxwbfYo/czQIIGuawU0H+G3GJZ3hecZLQlvwYCyLF37PFQVrcNMtUuGyDy2OyYtYHru2GW5B7Q',
       );
-      const payload = await this.jwtService.verifyAsync(token, {
+      console.log('secret', secret);
+      console.log('jwtService', this.jwtService);
+      const payload = await this.jwtService.verifyAsync(authToken, {
         secret,
       });
       console.log('payload', payload);
-      const { success, error } = await this.authService.getCurrentAccount();
+      console.log('authService', this.authService);
+      const { success, error } = await this.authService.getCurrentAccount({
+        authToken,
+      });
+      console.log('success', success);
+      console.log('error', error);
       if (success) {
         // 💡 We're assigning the payload to the request object here
         // so that we can access it in our route handlers
-        req['user'] = { ...payload, token, account: success.account };
+        req['user'] = {
+          ...payload,
+          token: authToken,
+          account: success.account,
+        };
+        console.log('req.ser', req.user);
       } else if (error) {
         throw new UnauthorizedException();
       } else {
@@ -48,11 +60,14 @@ export class GqlAuthGuard extends AuthGuard('jwt') {
       }
 
       // return true;
-    } catch {
+      // return super.canActivate(new ExecutionContextHost([req])) as boolean;
+    } catch (error) {
+      console.error('error', error);
       throw new UnauthorizedException();
     }
 
-    return super.canActivate(new ExecutionContextHost([req])) as boolean;
+    // return canActivate(new ExecutionContextHost([req])) as boolean;
+    return true;
   }
 
   handleRequest(err: any, user: any) {
