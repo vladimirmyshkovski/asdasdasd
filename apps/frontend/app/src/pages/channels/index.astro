@@ -1,6 +1,29 @@
 ---
 import Layout from '../../layouts/Dashboard.astro';
 import ChannelTable from '../../components/channels/ChannelTable.astro';
+import client  from 'src/client';
+import gql from 'graphql-tag';
+const token = Astro.cookies.get('edgedb-auth-token')
+console.log('token', token);
+try {
+  const response = await client.query({ query: gql`
+    {
+      getTelegramChannelsByAccount {
+        id
+      }
+    }
+    `,
+      context: {
+        headers: {
+          "Authorization": `Bearer ${token ? token.value : ''}`  // this header will reach the server
+        }
+      }
+    },
+  )
+  console.log('response', response);
+} catch (error){
+  console.error('error', error)
+}
 ---
 <Layout title="Welcome to Astro.">
     <div class="flex flex-column justify-center align-center p-20">
