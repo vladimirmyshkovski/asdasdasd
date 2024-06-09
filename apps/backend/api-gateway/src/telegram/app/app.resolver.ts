@@ -10,7 +10,7 @@ import {
 import { CreateTelegramAppInput, TelegramAppModel } from './models';
 import { TelegramAppService } from './app.service';
 import { GqlAuthGuard } from '../../auth';
-import { Auth } from '../../auth/auth.decorators';
+import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramChannelService } from '../channel';
 
@@ -25,9 +25,9 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramApp(
     @Args('createTelegramAppData') input: CreateTelegramAppInput,
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = auth;
+    const { account } = user;
     return this.telegramAppService.createTelegramApp(input);
   }
 
@@ -42,9 +42,9 @@ export class TelegramAppResolver {
   @Query((returns) => [TelegramAppModel])
   @UseGuards(GqlAuthGuard)
   async getTelegramAppsByAccount(
-    @Auth() auth: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = auth;
+    const { account } = user;
     return this.telegramAppService.getTelegramAppsByAccount({
       account,
     });

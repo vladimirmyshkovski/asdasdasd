@@ -8,10 +8,9 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 export const IS_PUBLIC_KEY = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
-export const Auth = createParamDecorator(
+export const GqlUser = createParamDecorator(
   (data: unknown, ctx: ExecutionContext) => {
     const { req } = GqlExecutionContext.create(ctx).getContext();
-    // const request = ctx.switchToHttp().getRequest();
     return req.user;
   },
 );
