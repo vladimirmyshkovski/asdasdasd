@@ -5,6 +5,8 @@ import {
   SendMessageInChannelByAppIdErrorResponse,
   SendMessageInChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
+  FileResponse,
+  FileRequest,
 } from '../app.pb';
 import { ChannelErrors } from './errorTypes';
 
@@ -18,11 +20,15 @@ export class SendMessageInChannelByAppIdInputDto {
 export class SendMessageInChannelByAppIdRequestDto
   implements SendMessageInChannelByAppIdRequest
 {
+  files: FileRequestDto[];
   appId: string;
   channelId: string;
   message: string;
-  fileName?: string | undefined;
-  url?: string | undefined;
+}
+
+export class FileRequestDto implements FileRequest {
+  text: string;
+  url: string;
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto
@@ -35,7 +41,13 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
-  messageId: number;
+  publicationId: string;
+  messageIds: FileResponseDto[];
+}
+
+export class FileResponseDto implements FileResponse {
+  fileUrl: string;
+  id: number;
 }
 
 export class SendMessageInChannelByAppIdResponseDto
@@ -63,6 +75,8 @@ export class SendMessageInChannelByAppIdErrors
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
     FILE_PART_TOO_BIG:
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
+    CAN_NOT_GROUP_DIFFERENT_FILES:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
   };
 
   getErrorValue(
