@@ -1,7 +1,7 @@
 import { Field, InputType, ObjectType } from '@nestjs/graphql';
 
 @InputType()
-export class GetPresignedUrlInput {
+export class PresignedPutObjectInput {
   @Field((type) => String)
   account: string;
 
@@ -11,6 +11,9 @@ export class GetPresignedUrlInput {
   @Field((type) => String)
   objectName: string;
 }
+
+@InputType()
+export class PresignedGetObjectInput extends PresignedPutObjectInput {}
 
 @ObjectType()
 export class PresignedUrl {

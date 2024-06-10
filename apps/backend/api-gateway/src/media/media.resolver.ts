@@ -1,9 +1,13 @@
-import { Resolver, Query, Args } from '@nestjs/graphql';
+import { Resolver, Query, Args, Mutation } from '@nestjs/graphql';
+import { MinioClientService } from '@kvads/minio-client-module';
 import { GqlAuthGuard } from '../auth/guards';
 import { GqlUser } from '../auth';
 import { UseGuards } from '@nestjs/common';
-import { GetPresignedUrlInput, PresignedUrl } from './models';
-import { MinioClientService } from '@kvads/minio-client-module';
+import {
+  PresignedPutObjectInput,
+  PresignedGetObjectInput,
+  PresignedUrl,
+} from './models';
 
 @Resolver((of: any) => PresignedUrl)
 export class PresignedUrlResolver {
@@ -11,12 +15,25 @@ export class PresignedUrlResolver {
 
   @Query((returns) => PresignedUrl)
   @UseGuards(GqlAuthGuard)
-  async getPresignedUrl(
-    @Args('getPreSignedUrlData') input: GetPresignedUrlInput,
+  async presignedGetObject(
+    @Args('presignedGetObject') input: PresignedGetObjectInput,
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    return this.minioClientService.getPresignedUrl({
+    return this.minioClientService.presignedGetObject({
+      ...input,
+      account,
+    });
+  }
+
+  @Mutation((returns) => PresignedUrl)
+  @UseGuards(GqlAuthGuard)
+  async presignedPutObject(
+    @Args('presignedPutObject') input: PresignedPutObjectInput,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account } = user;
+    return this.minioClientService.presignedPutObject({
       ...input,
       account,
     });
