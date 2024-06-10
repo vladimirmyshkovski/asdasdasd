@@ -16,6 +16,6 @@ import { JwtService } from '@nestjs/jwt';
     ]),
   ],
   providers: [AuthService, JwtService],
-  exports: [AuthService],
+  exports: [AuthService, JwtService],
 })
 export class AuthModule {}

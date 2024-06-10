@@ -8,7 +8,6 @@ import {
 import { TelegramChannelController } from './channel.controller';
 import { TelegramChannelResolver } from './channel.resolver';
 import { AuthModule } from '../../auth';
-import { JwtService } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -26,7 +25,7 @@ import { JwtService } from '@nestjs/jwt';
     ]),
   ],
   controllers: [TelegramChannelController],
-  providers: [TelegramChannelService, JwtService, TelegramChannelResolver],
+  providers: [TelegramChannelService, TelegramChannelResolver],
   exports: [TelegramChannelService, TelegramChannelResolver],
 })
 export class TelegramChannelModule {}
