@@ -25,7 +25,10 @@ import {
   GetChannelParticipantOutputDto,
 } from '../dto/getChannelParticipant.dto';
 
-import { SendMessageInChannelByAppIdInputDto } from '../dto/sendMessageToChannelsByAppId.dto';
+import {
+  SendMessageInChannelByAppIdInputDto,
+  SendMessageInChannelByAppIdSuccessResponseDto,
+} from '../dto/sendMessageToChannelsByAppId.dto';
 
 import {
   FILE_PART_SIZE,
@@ -49,8 +52,15 @@ import {
   GetInputBigPhotoDto,
   GetInputOtherDto,
   GetInputGifDto,
+  SendMultiMediaDto,
+  FileMetadata,
+  GetInputMultiMediaDto,
+  SendFilesDto,
+  GetMessageMediaDto,
 } from '../dto/sendMedia.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
+import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
+import FileSenderFactory from '../dto/fileSender/fileSenderFactories/fileSenderFactory';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -249,18 +259,7 @@ export class TelegramClientProvider {
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     (response as Api.messages.Messages).messages.forEach((message) => {
-      // if (
-      //   message.className == 'Message' &&
-      //   (message as Api.Message).media?.className == 'MessageMediaDocument'
-      // )
-      //   console.log(
-      //     (message as Api.Message).message,
-      //     'thumbs',
-      //     (
-      //       ((message as Api.Message).media as Api.MessageMediaDocument)
-      //         .document as Api.Document
-      //     ).thumbs,
-      //   );
+      //if (message.className == 'Message') console.log(message);
       let adaptedMessage;
       try {
         adaptedMessage =
@@ -406,29 +405,33 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    try {
-      // await this.sendPhoto({
-      //   sendMessageInput: {
-      //     client,
-      //     channelId,
-      //     accessHash,
-      //     message: 'test1',
-      //   },
-      //   path: 'src/app/files/photos/mapThumb.jpg',
-      // });
-      // await this.sendBigPhoto({
-      //   sendMessageInput: {
-      //     client,
-      //     channelId,
-      //     accessHash,
-      //     message: 'test2',
-      //   },
-      //   path: 'src/app/files/photos/map.png',
-      //   pathPreview: 'src/app/files/photos/mapThumb.jpg',
-      // });
-    } catch (e) {
-      console.log('CreateFileMetadata', e);
-    }
+    // try {
+    //   // const resp = await this.sendMultiMediaToChannel({
+    //   //   sendMessageInput: {
+    //   //     client,
+    //   //     channelId,
+    //   //     accessHash,
+    //   //     message: 'test13',
+    //   //   },
+    //   //   inputFileUrls: [
+    //   //     'src/app/files/photos/mapThumb.jpg',
+    //   //     'src/app/files/photos/dukov.png',
+    //   //   ],
+    //   // });
+    //   // console.log(resp);
+    //   // await this.sendBigPhoto({
+    //   //   sendMessageInput: {
+    //   //     client,
+    //   //     channelId,
+    //   //     accessHash,
+    //   //     message: 'test2',
+    //   //   },
+    //   //   path: 'src/app/files/photos/map.png',
+    //   //   pathPreview: 'src/app/files/photos/mapThumb.jpg',
+    //   // });
+    // } catch (e) {
+    //   console.log('CreateFileMetadata', e);
+    // }
 
     const userId: bigInt.BigInteger = await this.getUserIdByUsername({
       client,
@@ -523,165 +526,47 @@ export class TelegramClientProvider {
     return inputMediaUploadedDocument;
   }
 
-  async sendMediaToChannel({
-    sendMessageInput,
-    inputMedia,
-  }: SendMediaDto): Promise<Api.TypeUpdates> {
-    const channel: Api.InputPeerChannel = this.getInputChannel({
-      channelId: sendMessageInput.channelId,
-      accessHash: sendMessageInput.accessHash,
-    });
-
-    const response: Api.TypeUpdates = await sendMessageInput.client.invoke(
-      new Api.messages.SendMedia({
-        peer: channel,
-        media: inputMedia,
-        message: sendMessageInput.message,
-      }),
-    );
-
-    return response;
-  }
-
   async sendFile({
     sendMessageInput,
     fileMetadata,
   }: SendFileDto): Promise<number> {
-    const fileSenderFactory = FileSenderFactories.getFactory(
-      fileMetadata.GetFileType(),
-    );
-    return await fileSenderFactory
-      .createFileSender()
-      .sendFile(
-        { sendMessageInput, fileMetadata },
-        this,
-        fileSenderFactory.createPhotoDocumentAttributes(),
-      );
-  }
-
-  async getPhotoInputMedia({
-    client,
-    fileMetadata,
-  }: GetInputPhotoDto): Promise<Api.InputMediaUploadedPhoto> {
-    const inputFile = await this.GetInputFile({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
-
-    const inputMedia = this.GetInputMediaUploadedPhoto({
-      file: inputFile,
-    });
-    return inputMedia;
-  }
-
-  async getGifInputMedia({
-    client,
-    fileMetadata,
-    documentAttributes,
-  }: GetInputGifDto): Promise<Api.InputMediaUploadedDocument> {
-    const inputFile = await this.GetInputFileBig({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
-
-    const inputMedia = this.GetInputMediaUploadedDocument({
-      file: inputFile,
-      mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
-    });
-    return inputMedia;
-  }
-
-  async getOtherInputMedia({
-    client,
-    fileMetadata,
-    documentAttributes,
-  }: GetInputOtherDto): Promise<Api.InputMediaUploadedDocument> {
-    const inputFile = await this.GetInputFileBig({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
-
-    const inputMedia = this.GetInputMediaUploadedDocument({
-      file: inputFile,
-      mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
-    });
-    return inputMedia;
-  }
-
-  async getBigImageInputMedia({
-    client,
-    fileMetadata,
-    documentAttributes,
-    compressionCoefficient,
-  }: GetInputBigPhotoDto): Promise<Api.InputMediaUploadedDocument> {
-    const inputFile = await this.GetInputFileBig({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
-
-    const inputFileThumb = await this.getPreviewInputFile({
-      client,
-      fileMetadata: fileMetadata,
-      compressionCoefficient,
-      prefixName: 'preview_',
-    });
-
-    const inputMedia = this.GetInputMediaUploadedDocument({
-      file: inputFile,
-      fileThumb: inputFileThumb,
-      mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
-    });
-    return inputMedia;
-  }
-
-  async getVideoInputMedia({
-    client,
-    fileMetadata,
-    documentAttributes,
-  }: GetInputVideoDto): Promise<Api.InputMediaUploadedDocument> {
-    const inputFile = await this.GetInputFileBig({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
-
-    const inputMedia = this.GetInputMediaUploadedDocument({
-      file: inputFile,
-      mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata, {
-        supportsStreaming: true,
-        preloadPrefixSize: 65536,
+    const fileSenderFactory = FileSenderFactories.getFactory(fileMetadata);
+    return await fileSenderFactory.createFileSender().sendFile(
+      { sendMessageInput, fileMetadata },
+      this,
+      await fileSenderFactory.getInputMedia({
+        client: sendMessageInput.client,
+        provider: this,
+        fileMetadata,
+        documentAttributes: fileSenderFactory.createDocumentAttributes(),
+        compressionCoefficient: 2.5,
       }),
-    });
-
-    return inputMedia;
+    );
   }
 
-  async getAudioInputMedia({
+  async sendFiles({
     client,
-    fileMetadata,
-    documentAttributes,
-  }: GetInputAudioDto): Promise<Api.InputMediaUploadedDocument> {
-    const inputFile = await this.GetInputFileBig({
-      client,
-      buffer: fileMetadata.GetFileBuffer(),
-      name: fileMetadata.GetFileName(),
-    });
+    channelId,
+    accessHash,
+    files,
+  }: SendFilesDto): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
+    const fileSenderFactory = FileSenderFactories.getFactory(
+      files[0].fileMetadata,
+    );
+    const res = await fileSenderFactory.createFileSender().sendFiles(
+      { client, channelId, accessHash, files },
+      this,
+      await this.getMultiMedia({
+        client,
+        channelId,
+        accessHash,
+        files,
+        factory: fileSenderFactory,
+        compressionCoefficient: 2.5,
+      }),
+    );
 
-    const inputMedia = this.GetInputMediaUploadedDocument({
-      file: inputFile,
-      mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
-    });
-
-    return inputMedia;
+    return res;
   }
 
   async getPreviewInputFile({
@@ -707,5 +592,118 @@ export class TelegramClientProvider {
     });
 
     return inputFileThumb;
+  }
+
+  async sendMediaToChannel({
+    sendMessageInput,
+    inputMedia,
+  }: SendMediaDto): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId: sendMessageInput.channelId,
+      accessHash: sendMessageInput.accessHash,
+    });
+
+    const response: Api.TypeUpdates = await sendMessageInput.client.invoke(
+      new Api.messages.SendMedia({
+        peer: channel,
+        media: inputMedia,
+        message: sendMessageInput.message,
+      }),
+    );
+
+    return response;
+  }
+
+  async getMedias(
+    client: TelegramClient,
+    urls: string[],
+    factory: FileSenderFactory,
+  ): Promise<Api.TypeInputMedia[]> {
+    const multiMedia: Api.TypeInputMedia[] = [];
+    for (const url of urls) {
+      const fileMetadata = await FileMetadata.from(url);
+      multiMedia.push(
+        await factory.getInputMedia({
+          client,
+          provider: this,
+          fileMetadata,
+          compressionCoefficient: 0,
+          documentAttributes: factory.createDocumentAttributes(),
+        }),
+      );
+    }
+    return multiMedia;
+  }
+
+  async getMessageMedia({
+    client,
+    channelId,
+    accessHash,
+    fileMetadata,
+    factory,
+  }: GetMessageMediaDto): Promise<Api.TypeMessageMedia> {
+    const media = await factory.getInputMedia({
+      client,
+      provider: this,
+      fileMetadata,
+      compressionCoefficient: 0,
+      documentAttributes: factory.createDocumentAttributes(),
+    });
+    const response = await client.invoke(
+      new Api.messages.UploadMedia({
+        peer: this.getInputChannel({ channelId, accessHash }),
+        media,
+      }),
+    );
+    return response;
+  }
+
+  async getMultiMedia({
+    client,
+    files,
+    factory,
+    channelId,
+    accessHash,
+  }: GetInputMultiMediaDto): Promise<Api.InputSingleMedia[]> {
+    const multiMedia: Api.InputSingleMedia[] = [];
+    for (const file of files) {
+      const messageMedia = await this.getMessageMedia({
+        client,
+        channelId,
+        accessHash,
+        fileMetadata: file.fileMetadata,
+        factory,
+      });
+      const inputUploadedMedia = factory.getInputUploadedMedia(messageMedia);
+      multiMedia.push(
+        new Api.InputSingleMedia({
+          media: inputUploadedMedia,
+          //randomId: randomBigInteger(),
+          message: file.text,
+        }),
+      );
+    }
+    return multiMedia;
+  }
+
+  async sendMultiMediaToChannel({
+    channelId,
+    accessHash,
+    client,
+    inputSingleMedias,
+  }: SendMultiMediaDto): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId: channelId,
+      accessHash: accessHash,
+    });
+
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.messages.SendMultiMedia({
+        peer: channel,
+        multiMedia: inputSingleMedias,
+      }),
+    );
+
+    return response;
   }
 }
