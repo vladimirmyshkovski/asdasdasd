@@ -407,8 +407,8 @@ importers:
         specifier: ^0.14.0
         version: 0.14.0
       edgedb:
-        specifier: ^1.4.1
-        version: 1.4.1
+        specifier: ^1.5.7
+        version: 1.5.7
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.13
@@ -17319,7 +17319,7 @@ snapshots:
   '@sveltejs/vite-plugin-svelte-inspector@1.0.4(@sveltejs/vite-plugin-svelte@2.5.3(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.1)(terser@5.31.0)))(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.1)(terser@5.31.0))':
     dependencies:
       '@sveltejs/vite-plugin-svelte': 2.5.3(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.1)(terser@5.31.0))
-      debug: 4.3.4
+      debug: 4.3.5
       svelte: 3.59.2
       vite: 4.5.3(@types/node@20.14.1)(terser@5.31.0)
     transitivePeerDependencies:
