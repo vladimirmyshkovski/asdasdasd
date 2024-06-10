@@ -10,7 +10,7 @@ import { MinioClientService } from './minio-client.service';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         return {
-          endPoint: 'http://localhost', // configService.get('MINIO_ENDPOINT', 'http://localhost'),
+          endPoint: '127.0.0.1', // configService.get('MINIO_ENDPOINT', 'http://localhost'),
           port: 9000, // parseInt(configService.get('MINIO_PORT', '9000')),
           useSSL: false,
           accessKey: '', // configService.get('MINIO_ACCESS_KEY', ''),

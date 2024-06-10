@@ -5,26 +5,54 @@ import { MinioService } from 'nestjs-minio-client';
 export class MinioClientService {
   constructor(private readonly minioService: MinioService) {}
 
-  async getPresignedUrl(request: {
+  async presignedPutObject(request: {
     account: string;
     bucketName: string;
     objectName: string;
-  }) {
-    const { account, bucketName, objectName } = request;
-    const expiry = await this.getExpiry();
-    const callback = (error: Error | null, url: string) => {
-      if (!error) {
-        return url;
-      }
-      console.error('error', error);
-    };
+  }): Promise<string> {
+    return new Promise(async (resolve, reject) => {
+      const { account, bucketName, objectName } = request;
+      const expiry = await this.getExpiry();
+      const callback = (error: Error | null, url: string) => {
+        if (!error) {
+          return resolve(url);
+        }
+        console.error('error', error);
+        reject(error);
+      };
 
-    return this.minioService.client.presignedPutObject(
-      bucketName,
-      objectName,
-      expiry,
-      callback,
-    );
+      return this.minioService.client.presignedPutObject(
+        bucketName,
+        objectName,
+        expiry,
+        callback,
+      );
+    });
+  }
+
+  async presignedGetObject(request: {
+    account: string;
+    bucketName: string;
+    objectName: string;
+  }): Promise<string> {
+    return new Promise(async (resolve, reject) => {
+      const { account, bucketName, objectName } = request;
+      const expiry = await this.getExpiry();
+      const callback = (error: Error | null, url: string) => {
+        if (!error) {
+          return resolve(url);
+        }
+        console.error('error', error);
+        reject(error);
+      };
+
+      return this.minioService.client.presignedGetObject(
+        bucketName,
+        objectName,
+        expiry,
+        callback,
+      );
+    });
   }
 
   private async getExpiry(): Promise<number> {
