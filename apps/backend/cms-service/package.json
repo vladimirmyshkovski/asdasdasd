@@ -25,7 +25,8 @@
     "generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:queries && pnpm generate:edgeql:interfaces",
     "generate:edgeql:client": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
     "generate:edgeql:queries": "npx @edgedb/generate queries --file ./edgeql/queries --target cjs --force-overwrite",
-    "generate:edgeql:interfaces": "npx @edgedb/generate interfaces --file src/app.interfaces.ts --force-overwrite",
+    "generate:edgeql:interfaces": "pnpm generate:edgeql:interfaces:app && pnpm generate:edgeql:interfaces:api",
+    "generate:edgeql:interfaces:app": "npx @edgedb/generate interfaces --file src/app.interfaces.ts --force-overwrite && pnpm generate:edgeql:interfaces:api",
     "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../api-gateway/src/cms/cms.interfaces.ts --force-overwrite",
     "generate:proto": "pnpm generate:proto:publication && pnpm generate:proto:plan && pnpm generate:proto:content",
     "generate:proto:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
@@ -49,7 +50,7 @@
     "@nestjs/schedule": "^3.0.4",
     "cache-manager": "^5.3.1",
     "class-validator": "^0.14.0",
-    "edgedb": "^1.4.1",
+    "edgedb": "^1.5.7",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^7.8.1"

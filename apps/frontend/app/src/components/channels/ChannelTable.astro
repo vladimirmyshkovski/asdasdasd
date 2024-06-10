@@ -1,12 +1,18 @@
 ---
+/*
 export const BASE_URL = 'http://localhost:3000'
 const response = await fetch(`${BASE_URL}/api/`);
 const channels: {
   title: string;
   subscribers: number;
   avatar: string
-}[] = await response.json();
-// const {} = Astro.props;
+  }[] = await response.json();
+*/
+const channels = Astro.props.channels as {
+  avatar: string;
+  title: string;
+  subscribers: number
+}[] || [];
 ---
 <div class="overflow-x-auto w-full">
   <table class="table w-full">
