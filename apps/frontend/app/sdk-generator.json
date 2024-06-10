@@ -1,6 +1,0 @@
-{
-  "verbose": true,
-  "apiInputPath": "../../backend/api-gateway",
-  "sdkOutput": "src/sdk",
-  "sdkInterfacePath": "src/sdk/sdk-interface.ts"
-}

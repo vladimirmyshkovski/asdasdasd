@@ -1,7 +1,7 @@
 import { useQuery } from '@apollo/client';
-import { gql } from '../graphql';
-import type { QueryGetTelegramAppByIdArgs } from '../graphql/graphql';
-import client from './client';
+import { gql } from '../../__generated__';
+import type { QueryGetTelegramAppByIdArgs } from '../../__generated__/graphql';
+import client from '../client';
 
 const GET_TELEGRAM_APP_BY_ID = gql(`
   query getTelegramAppById($id: String!) {

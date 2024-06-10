@@ -1,6 +1,6 @@
 import { useQuery } from '@apollo/client';
-import { gql } from '../graphql';
-import client from './client';
+import { gql } from '../../__generated__';
+import client from '../client';
 
 const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = gql(`
   query getTelegramChannelsByAccount {

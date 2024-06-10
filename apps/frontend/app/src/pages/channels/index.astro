@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Dashboard.astro';
 import ChannelTable from '../../components/channels/ChannelTable.astro';
-import { getTelegramChannelsByAccount } from '../../api';
+import { getTelegramChannelsByAccount } from '@kvads/gql';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const channels = await getTelegramChannelsByAccount({ token })

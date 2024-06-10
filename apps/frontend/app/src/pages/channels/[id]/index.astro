@@ -1,31 +1,10 @@
 ---
 import Layout from '../../../layouts/Dashboard.astro';
-import ChannelTable from '../../../components/channels/ChannelTable.astro';
-import client  from 'src/client';
-import gql from 'graphql-tag';
-const id = Astro.params.id
-const token = Astro.cookies.get('edgedb-auth-token')
-console.log('token', token);
-try {
-  const response = await client.query({ query: gql  `
-    {
-      getTelegramChannelById(id: "${id}") {
-  	    id
-      }
-    }`
-      ,
-      context: {
-        headers: {
-          "Authorization": `Bearer ${token ? token.value : ''}`  // this header will reach the server
-        }
-      },
-    },
-  )
-  console.log('response', response);
-} catch (error){
-  console.error('error', error)
-}
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const id = Astro.params.id || ''
 ---
-<div>
-    <p>Hello, {id}!</p>
-</div>
+<Layout title={id}>
+  <div>
+      <p>Hello, {id}!</p>
+  </div>
+</Layout>

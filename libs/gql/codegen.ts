@@ -1,19 +1,13 @@
 import { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
-  schema: '../../backend/api-gateway/src/schema.gql',
+  schema: '../../apps/backend/api-gateway/src/schema.gql',
   // this assumes that all your source files are in a top-level `src/` directory - you might need to adjust this to your file structure
-  documents: ['src/asd/**/*.{ts,tsx}'],
+  documents: ['src/api/queries/**/*.{ts,tsx}'],
   generates: {
-    './src/graphql/': {
+    './src/__generated__/': {
       preset: 'client',
-      plugins: [
-        // 'typescript'
-        // 'typescript-common',
-        // 'typescript-client',
-        // 'typescript-operations',
-        // 'typescript-react-apollo'
-      ],
+      plugins: [],
       presetConfig: {
         gqlTagName: 'gql'
       },
