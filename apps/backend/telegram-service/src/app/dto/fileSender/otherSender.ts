@@ -1,21 +1,22 @@
-import { SendFileDto } from '../../dto/sendMedia.dto';
+import { SendFileDto, SendFilesDto } from '../../dto/sendMedia.dto';
 import { TelegramClientProvider } from '../../provider';
 import FileSender from './fileSender';
-import { DocumentAttributes } from './fileAttributes/documentAttributes';
 import { Api } from 'telegram/tl/api';
+import { SendMessageInChannelByAppIdSuccessResponseDto } from '../sendMessageToChannelsByAppId.dto';
 
 class OtherSender implements FileSender {
+  sendFiles(
+    { client, channelId, accessHash, files }: SendFilesDto,
+    provider: TelegramClientProvider,
+    inputMedias: Api.InputSingleMedia[],
+  ): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
+    throw new Error('Method not implemented.');
+  }
   async sendFile(
     sendFileDto: SendFileDto,
     provider: TelegramClientProvider,
-    documentAttributes: DocumentAttributes,
+    inputMedia: Api.TypeInputMedia,
   ): Promise<number> {
-    const inputMedia = await provider.getOtherInputMedia({
-      client: sendFileDto.sendMessageInput.client,
-      fileMetadata: sendFileDto.fileMetadata,
-      documentAttributes,
-    });
-
     const response = await provider.sendMediaToChannel({
       sendMessageInput: sendFileDto.sendMessageInput,
       inputMedia,

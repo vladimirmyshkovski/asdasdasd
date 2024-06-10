@@ -1,35 +1,56 @@
 import { Api } from 'telegram/tl/api';
-import { SendFileDto } from '../../dto/sendMedia.dto';
+import { SendFileDto, SendFilesDto } from '../../dto/sendMedia.dto';
 import { TelegramClientProvider } from '../../provider';
 import FileSender from './fileSender';
-import { DocumentAttributes } from './fileAttributes/documentAttributes';
+import { SendMessageInChannelByAppIdSuccessResponseDto } from '../sendMessageToChannelsByAppId.dto';
+import bigInt = require('big-integer');
 
 class PhotoSender implements FileSender {
+  async sendFiles(
+    { client, channelId, accessHash, files }: SendFilesDto,
+    provider: TelegramClientProvider,
+    inputSingleMedias: Api.InputSingleMedia[],
+  ): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
+    const response = await provider.sendMultiMediaToChannel({
+      channelId: channelId,
+      accessHash: accessHash,
+      client: client,
+      inputSingleMedias,
+    });
+
+    //console.log((response as Api.Updates).updates);
+
+    const result: SendMessageInChannelByAppIdSuccessResponseDto = {
+      publicationId: bigInt(-1).toString(),
+      messageIds: [],
+    };
+
+    const updates = (response as Api.Updates).updates.filter(
+      (update) => update.className === 'UpdateNewChannelMessage',
+    );
+    for (let i = 0; i < updates.length; i++)
+      if (updates[i].className === 'UpdateNewChannelMessage') {
+        const msg = (updates[i] as Api.UpdateNewChannelMessage)
+          .message as Api.Message;
+        if (
+          result.publicationId == bigInt(-1).toString() &&
+          msg.groupedId !== undefined
+        )
+          result.publicationId = msg.groupedId.toString();
+        result.messageIds.push({
+          fileUrl: files[i].fileMetadata.GetUrl(),
+          id: msg.id,
+        });
+      }
+
+    return result;
+  }
+
   async sendFile(
     sendFileDto: SendFileDto,
     provider: TelegramClientProvider,
-    documentAttributes: DocumentAttributes,
+    inputMedia: Api.TypeInputMedia,
   ): Promise<number> {
-    let inputMedia: Api.TypeInputMedia;
-    if (sendFileDto.fileMetadata.GetFileExt() == 'gif')
-      inputMedia = await provider.getGifInputMedia({
-        client: sendFileDto.sendMessageInput.client,
-        fileMetadata: sendFileDto.fileMetadata,
-        documentAttributes,
-      });
-    if (sendFileDto.fileMetadata.GetFileBuffer().length >= 500000)
-      inputMedia = await provider.getBigImageInputMedia({
-        client: sendFileDto.sendMessageInput.client,
-        fileMetadata: sendFileDto.fileMetadata,
-        compressionCoefficient: 2.5,
-        documentAttributes,
-      });
-    else
-      inputMedia = await provider.getPhotoInputMedia({
-        client: sendFileDto.sendMessageInput.client,
-        fileMetadata: sendFileDto.fileMetadata,
-      });
-
     const response = await provider.sendMediaToChannel({
       sendMessageInput: sendFileDto.sendMessageInput,
       inputMedia,
