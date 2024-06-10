@@ -315,8 +315,12 @@ message SendMessageInChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
   string message = 3;
-  optional string fileName = 4;
-  optional string url = 5;
+  repeated FileRequest files = 4;
+}
+
+message FileRequest{
+  string text = 1;
+  string url = 2;
 }
 
 message SendMessageInChannelByAppIdResponse{
@@ -331,13 +335,20 @@ message SendMessageInChannelByAppIdErrorResponse{
     TELEGRAM_APP_IS_NOT_EXISTS = 0;
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
     FILE_IS_TOO_BIG = 2;
+    CAN_NOT_GROUP_DIFFERENT_FILES = 3;
   }
   ErrorCode code = 1;
   string message = 2;
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  int64 messageId = 1;
+  string publicationId = 1;
+  repeated FileResponse messageIds = 2;
+}
+
+message FileResponse{
+  string fileUrl = 1;
+  int64 id = 2;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {

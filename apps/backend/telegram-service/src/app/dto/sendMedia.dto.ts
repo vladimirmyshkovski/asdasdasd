@@ -3,6 +3,8 @@ import { Api } from 'telegram/tl/api';
 import { GetFullNameFromPath, getAllFileData } from '../../common/utils';
 import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
+import { TelegramClientProvider } from '../provider';
+import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -11,10 +13,12 @@ const getMediaDimensions = require('get-media-dimensions');
 export class FileMetadata {
   private constructor(
     buffer: Buffer,
+    url: string,
     name: string,
     mimeType: string,
     dementions?: MediaDementions,
   ) {
+    this.url = url;
     this.buffer = buffer;
     this.setMimeType(mimeType);
     this.setFileName(name);
@@ -32,7 +36,7 @@ export class FileMetadata {
         url,
         FileMetadata.GetFileType(mimeType),
       );
-    return new FileMetadata(buffer, name, mimeType, dementions);
+    return new FileMetadata(buffer, url, name, mimeType, dementions);
   };
 
   getDementions(): MediaDementions {
@@ -88,6 +92,10 @@ export class FileMetadata {
     return FileMetadata.GetFileType(this.mimeType);
   }
 
+  GetUrl(): string {
+    return this.url;
+  }
+
   public static GetFileType(mime: string): string {
     const indexOfSlach = mime.indexOf('/');
     if (indexOfSlach == -1)
@@ -107,6 +115,7 @@ export class FileMetadata {
   private mimeType: string;
   private fileName: string;
   private buffer: Buffer;
+  private url: string;
   private mediaDementions?: MediaDementions;
 }
 
@@ -162,6 +171,13 @@ export class SendMediaDto {
   inputMedia: Api.TypeInputMedia;
 }
 
+export class SendMultiMediaDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  inputSingleMedias: Api.InputSingleMedia[];
+}
+
 export class GetInputPhotoDto {
   client: TelegramClient;
   fileMetadata: FileMetadata;
@@ -198,6 +214,23 @@ export class GetInputOtherDto {
   documentAttributes: DocumentAttributes;
 }
 
+export class GetInputMediaDto {
+  client: TelegramClient;
+  provider: TelegramClientProvider;
+  fileMetadata: FileMetadata;
+  compressionCoefficient: number;
+  documentAttributes: DocumentAttributes;
+}
+
+export class GetInputMultiMediaDto {
+  client: TelegramClient;
+  factory: FileSenderFactory;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  files: FileDto[];
+  compressionCoefficient: number;
+}
+
 export class GetInputPreviewDto {
   client: TelegramClient;
   fileMetadata: FileMetadata;
@@ -210,8 +243,34 @@ export class SendFileDto {
   fileMetadata: FileMetadata;
 }
 
+export class SendFilesDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  files: FileDto[];
+}
+
+export class FileDto {
+  fileMetadata: FileMetadata;
+  text: string;
+}
+
 export class SendBigFileDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
   fileMetadata: FileMetadata;
   fileMetadataPreview?: FileMetadata;
+}
+
+export class SendMultiMediaToChannelDto {
+  sendMessageInput: SendMessageInChannelByAppIdInputDto;
+  fileMetadata: FileMetadata;
+  fileMetadataPreview?: FileMetadata;
+}
+
+export class GetMessageMediaDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+  fileMetadata: FileMetadata;
+  factory: FileSenderFactory;
 }

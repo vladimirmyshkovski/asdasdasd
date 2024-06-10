@@ -1,13 +1,20 @@
-import { SendFileDto } from '../../dto/sendMedia.dto';
+import { Api } from 'telegram';
+import { SendFileDto, SendFilesDto } from '../../dto/sendMedia.dto';
 import { TelegramClientProvider } from '../../provider/client.provider';
-import { DocumentAttributes } from './fileAttributes/documentAttributes';
+import { SendMessageInChannelByAppIdSuccessResponseDto } from '../sendMessageToChannelsByAppId.dto';
 
 interface FileSender {
   sendFile(
     sendFileDto: SendFileDto,
     provider: TelegramClientProvider,
-    attributes: DocumentAttributes,
+    inputMedia: Api.TypeInputMedia,
   ): Promise<number>;
+
+  sendFiles(
+    { client, channelId, accessHash, files }: SendFilesDto,
+    provider: TelegramClientProvider,
+    inputMedias: Api.TypeInputSingleMedia[],
+  ): Promise<SendMessageInChannelByAppIdSuccessResponseDto>;
 }
 
 export default FileSender;

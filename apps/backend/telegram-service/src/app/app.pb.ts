@@ -213,8 +213,12 @@ export interface SendMessageInChannelByAppIdRequest {
   appId: string;
   channelId: string;
   message: string;
-  fileName?: string | undefined;
-  url?: string | undefined;
+  files: FileRequest[];
+}
+
+export interface FileRequest {
+  text: string;
+  url: string;
 }
 
 export interface SendMessageInChannelByAppIdResponse {
@@ -231,11 +235,18 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_APP_IS_NOT_EXISTS = 0,
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
   FILE_IS_TOO_BIG = 2,
+  CAN_NOT_GROUP_DIFFERENT_FILES = 3,
   UNRECOGNIZED = -1,
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
-  messageId: number;
+  publicationId: string;
+  messageIds: FileResponse[];
+}
+
+export interface FileResponse {
+  fileUrl: string;
+  id: number;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {

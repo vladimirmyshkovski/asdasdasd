@@ -1,0 +1,45 @@
+import { Api, TelegramClient } from 'telegram';
+import { DocumentAttributes } from '../fileAttributes/documentAttributes';
+import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
+import FileSender from '../fileSender';
+import GifSender from '../photoSender';
+import FileSenderFactory from './fileSenderFactory';
+import { TelegramClientProvider } from '../../../provider/client.provider';
+import { FileMetadata, GetInputMediaDto } from '../../sendMedia.dto';
+
+class GifSenderFactory implements FileSenderFactory {
+  getInputUploadedMedia(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.TypeInputMedia {
+    throw new Error('Method not implemented.');
+  }
+  createFileSender(): FileSender {
+    return new GifSender();
+  }
+
+  createDocumentAttributes(): DocumentAttributes {
+    return new PhotoDocumentAttributes();
+  }
+
+  async getInputMedia({
+    client,
+    provider,
+    fileMetadata,
+    documentAttributes,
+  }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
+    const inputFile = await provider.GetInputFileBig({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = provider.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+    });
+    return inputMedia;
+  }
+}
+
+export default GifSenderFactory;

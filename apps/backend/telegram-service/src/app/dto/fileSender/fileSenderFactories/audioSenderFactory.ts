@@ -3,14 +3,43 @@ import AudioSender from '../audioSender';
 import FileSenderFactory from './fileSenderFactory';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { AudioDocumentAttributes } from '../fileAttributes/audioAttributes';
+import { TelegramClient } from 'telegram/client/TelegramClient';
+import { TelegramClientProvider } from '../../../provider/client.provider';
+import { FileMetadata, GetInputMediaDto } from '../../sendMedia.dto';
+import { Api } from 'telegram/tl/api';
 
 class AudioSenderFactory implements FileSenderFactory {
+  getInputUploadedMedia(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.TypeInputMedia {
+    throw new Error('Method not implemented.');
+  }
   createFileSender(): FileSender {
     return new AudioSender();
   }
 
-  createPhotoDocumentAttributes(): DocumentAttributes {
+  createDocumentAttributes(): DocumentAttributes {
     return new AudioDocumentAttributes();
+  }
+
+  async getInputMedia({
+    client,
+    provider,
+    fileMetadata,
+    documentAttributes,
+  }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
+    const inputFile = await provider.GetInputFileBig({
+      client,
+      buffer: fileMetadata.GetFileBuffer(),
+      name: fileMetadata.GetFileName(),
+    });
+
+    const inputMedia = provider.GetInputMediaUploadedDocument({
+      file: inputFile,
+      mimeType: fileMetadata.GetMimeType(),
+      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+    });
+    return inputMedia;
   }
 }
 
