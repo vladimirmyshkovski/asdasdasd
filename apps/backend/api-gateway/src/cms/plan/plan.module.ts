@@ -5,7 +5,6 @@ import { AuthModule } from '../../auth';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { CMS_PACKAGE_NAME, PLAN_SERVICE_NAME } from './plan.pb';
 import { PlanResolver } from './plan.resolver';
-import { JwtService } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -23,7 +22,7 @@ import { JwtService } from '@nestjs/jwt';
     ])
   ],
   controllers: [PlanController],
-  providers: [JwtService, PlanService, PlanResolver],
+  providers: [PlanService, PlanResolver],
   exports: [PlanService]
 })
 export class PlanModule {}

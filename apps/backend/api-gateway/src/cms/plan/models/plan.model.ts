@@ -1,5 +1,6 @@
 import { Field, HideField, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Plan, Publication } from '../../cms.interfaces';
+import type { Plan } from '../../cms.interfaces';
+import { PublicationModel } from '../../publication';
 import { CreatePlanRequest } from '../plan.pb';
 
 @ObjectType()
@@ -13,9 +14,9 @@ export class PlanModel implements Plan {
   @Field((type) => String)
   channel: string;
 
-  // @Field((type) => [Publication])
+  @Field((type) => [PublicationModel])
   @HideField()
-  publications: Array<Publication>;
+  publications: Array<PublicationModel>;
 
   @Field((type) => Date)
   createdAt: Date;
