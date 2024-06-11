@@ -86,6 +86,9 @@ importers:
       class-validator:
         specifier: ^0.13.2
         version: 0.13.2
+      edgedb:
+        specifier: ^1.5.7
+        version: 1.5.7
       graphql:
         specifier: ^16.8.1
         version: 16.8.1
