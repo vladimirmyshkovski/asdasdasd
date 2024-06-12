@@ -13,8 +13,14 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
+    "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": types.CreateTelegramAppDocument,
+    "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.CreateTelegramChannelsDocument,
     "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n": types.GetTelegramAppByIdDocument,
+    "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n    }\n  }\n": types.GetTelegramAppsByAccountDocument,
+    "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelByIdDocument,
     "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelsByAccountDocument,
+    "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": types.PresignedGetObjectDocument,
+    "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": types.PresignedPutObjectDocument,
 };
 
 /**
@@ -34,11 +40,35 @@ export function gql(source: string): unknown;
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

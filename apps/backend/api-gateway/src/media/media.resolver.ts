@@ -26,7 +26,7 @@ export class PresignedUrlResolver {
     });
   }
 
-  @Mutation((returns) => PresignedUrl)
+  @Query((returns) => PresignedUrl)
   @UseGuards(GqlAuthGuard)
   async presignedPutObject(
     @Args('presignedPutObject') input: PresignedPutObjectInput,

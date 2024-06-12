@@ -23,7 +23,7 @@ scalar DateTime
 
 type Mutation {
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
-  createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): [TelegramChannelModel!]!
+  createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): TelegramChannelModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
 }
 
@@ -38,6 +38,20 @@ type PlanModel {
   updatedAt: DateTime!
 }
 
+input PresignedGetObjectInput {
+  bucketName: String!
+  objectName: String!
+}
+
+input PresignedPutObjectInput {
+  bucketName: String!
+  objectName: String!
+}
+
+type PresignedUrl {
+  url: String!
+}
+
 type PublicationModel {
   createdAt: DateTime!
   endAt: DateTime!
@@ -50,10 +64,12 @@ type PublicationModel {
 }
 
 type Query {
-  getTelegramAppById(id: String!): [TelegramAppModel!]!
+  getTelegramAppById(id: String!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
-  getTelegramChannelById(id: String!): [TelegramChannelModel!]!
+  getTelegramChannelById(id: String!): TelegramChannelModel!
   getTelegramChannelsByAccount: [TelegramChannelModel!]!
+  presignedGetObject(presignedGetObject: PresignedGetObjectInput!): PresignedUrl!
+  presignedPutObject(presignedPutObject: PresignedPutObjectInput!): PresignedUrl!
 }
 
 type TelegramAppModel {

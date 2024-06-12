@@ -31,7 +31,7 @@ export class TelegramAppResolver {
     return this.telegramAppService.createTelegramApp(input);
   }
 
-  @Query((returns) => [TelegramAppModel])
+  @Query((returns) => TelegramAppModel)
   @UseGuards(GqlAuthGuard)
   async getTelegramAppById(@Args('id', { type: () => String }) id: string) {
     return this.telegramAppService.getTelegramAppById({

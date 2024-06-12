@@ -23,7 +23,7 @@ export class TelegramChannelResolver {
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
-  @Mutation((returns) => [TelegramChannelModel])
+  @Mutation((returns) => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
@@ -36,7 +36,7 @@ export class TelegramChannelResolver {
     });
   }
 
-  @Query((returns) => [TelegramChannelModel])
+  @Query((returns) => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
     @Args('id', { type: () => String }) id: string,
