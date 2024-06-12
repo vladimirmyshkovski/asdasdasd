@@ -33,7 +33,7 @@ export const getTelegramAppById = async (
     client
   });
   if (!loading && data) {
-    return data[0];
+    return data;
   }
   throw new Error();
 };

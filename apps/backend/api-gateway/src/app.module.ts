@@ -14,7 +14,7 @@ import { CmsModule } from './cms/cms.module';
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      include: [TelegramModule],
+      include: [MediaModule, TelegramModule],
       playground: process.env.NODE_ENV?.startsWith('dev'),
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
