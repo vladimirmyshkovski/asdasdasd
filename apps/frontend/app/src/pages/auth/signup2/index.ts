@@ -10,7 +10,7 @@ const generatePKCE = () => {
 
 const BASE_URL = 'http://localhost:4000';
 const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:5670/branch/auth/ext/auth/';
+  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10721/branch/auth/ext/auth/';
 
 export const GET: APIRoute = async ({ params, request, redirect, cookies }) => {
   const { verifier, challenge } = generatePKCE();

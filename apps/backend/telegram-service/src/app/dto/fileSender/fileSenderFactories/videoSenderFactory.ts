@@ -1,17 +1,24 @@
-import { Api, TelegramClient } from 'telegram';
+import { Api } from 'telegram';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { VideoDocumentAttributes } from '../fileAttributes/videoAttributes';
 import FileSender from '../fileSender';
 import VideoSender from '../videoSender';
 import FileSenderFactory from './fileSenderFactory';
-import { FileMetadata, GetInputMediaDto } from '../../sendMedia.dto';
-import { TelegramClientProvider } from '../../../provider';
+import { GetInputMediaDto } from '../../sendMedia.dto';
+import { getVideoPreview } from '@apps/backend/telegram-service/src/common/utils';
 
 class VideoSenderFactory implements FileSenderFactory {
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {
-    throw new Error('Method not implemented.');
+    const document = (messageMedia as Api.MessageMediaDocument)
+      .document as Api.Document;
+    const inputDocument = new Api.InputDocument({
+      id: document.id,
+      accessHash: document.accessHash,
+      fileReference: document.fileReference,
+    });
+    return new Api.InputMediaDocument({ id: inputDocument });
   }
   createFileSender(): FileSender {
     return new VideoSender();
@@ -33,9 +40,18 @@ class VideoSenderFactory implements FileSenderFactory {
       name: fileMetadata.GetFileName(),
     });
 
+    const preview = await getVideoPreview(fileMetadata.GetUrl());
+
+    const inputFilePreview = await provider.GetInputFile({
+      client,
+      buffer: preview,
+      name: 'preview_' + fileMetadata.GetFileName(),
+    });
+
     const inputMedia = provider.GetInputMediaUploadedDocument({
       file: inputFile,
       mimeType: fileMetadata.GetMimeType(),
+      fileThumb: inputFilePreview,
       attributes: await documentAttributes.getFileAttributes(fileMetadata, {
         supportsStreaming: true,
         preloadPrefixSize: 65536,

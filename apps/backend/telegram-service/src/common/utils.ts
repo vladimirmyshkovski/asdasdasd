@@ -1,7 +1,11 @@
+import { WritableBufferStream } from '@myrotvorets/buffer-stream/dist/lib/writablebufferstream';
 import bigInt = require('big-integer');
 import * as crypto from 'crypto';
 import * as fsPromise from 'fs/promises';
 import * as path from 'path';
+import SimpleThumbnail from 'simple-thumbnail-ts';
+import { FileMetadata, ImageDementions } from '../app/dto/sendMedia.dto';
+import * as Sharp from 'sharp';
 
 export const randomBigInteger = (): bigInt.BigInteger => {
   const seed = crypto.randomBytes(8).readBigInt64BE();
@@ -49,13 +53,38 @@ export const saveFileData = async (
   await fsPromise.writeFile(path, buffer);
 };
 
-export const GetFullNameFromPath = (filePath: string): string => {
+export const getFullNameFromPath = (filePath: string): string => {
   return path.basename(filePath);
 };
 
 export const FILE_PART_SIZE = 65536;
 
-export const GetBufferToKreyaString = (buffer: Buffer): string => {
+export const compressBigImage = async (
+  bigImage: FileMetadata,
+  compressionCoefficient: number,
+): Promise<Buffer> => {
+  const d = bigImage.getDementions() as ImageDementions;
+  const thumbBuffer = await Sharp(bigImage.GetFileBuffer())
+    .resize({
+      width: Math.round(d.width / compressionCoefficient),
+      height: Math.round(d.height / compressionCoefficient),
+    })
+    .jpeg({ mozjpeg: true })
+    .toBuffer();
+  return thumbBuffer;
+};
+
+export const getVideoPreview = async (url: string): Promise<Buffer> => {
+  const st = new SimpleThumbnail();
+  const wbf = new WritableBufferStream();
+  await st.generate(url, wbf, '250x?', {});
+  const buffer = wbf.buffer;
+  wbf.destroy();
+  if (buffer) return buffer;
+  else throw new Error('getVideoPreview::thumb buffer was null');
+};
+
+export const getBufferToKreyaString = (buffer: Buffer): string => {
   let x = [...buffer];
   const rst = 3 - (x.length % 3);
   x = new Array(rst).fill(0).concat(x);

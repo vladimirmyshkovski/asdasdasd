@@ -21,6 +21,7 @@ service TelegramAppService {
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
 }
 
 
@@ -336,14 +337,17 @@ message SendMessageInChannelByAppIdErrorResponse{
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
     FILE_IS_TOO_BIG = 2;
     CAN_NOT_GROUP_DIFFERENT_FILES = 3;
+    WRONG_FILE_URL = 4;
+    CAN_NOT_SEND_EMPTY_FILE = 5;
   }
   ErrorCode code = 1;
   string message = 2;
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string publicationId = 1;
-  repeated FileResponse messageIds = 2;
+  optional string groupedId = 1;
+  optional int64 singleMessageId = 2;
+  repeated FileResponse fileIds = 3;
 }
 
 message FileResponse{
@@ -555,4 +559,29 @@ message GetChannelParticipantErrorResponse{
 
 message GetChannelParticipantSuccessResponse{
   string dateJoined = 1;
+}
+
+///////////////////////////////////////////////
+
+message CheckFileLoadingProgressRequest{
+  string url = 1;
+}
+
+message CheckFileLoadingProgressResponse{
+  oneof response {
+    CheckFileLoadingProgressSuccessResponse success = 1;
+    CheckFileLoadingProgressErrorResponse error = 2;
+  }
+}
+
+message CheckFileLoadingProgressErrorResponse{
+  enum ErrorCode {
+    FILES_ARE_NOT_LOADING_NOW = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CheckFileLoadingProgressSuccessResponse{
+  int64 progress = 1;
 }

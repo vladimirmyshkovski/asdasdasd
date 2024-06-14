@@ -4,15 +4,22 @@ import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSender from '../fileSender';
 import GifSender from '../photoSender';
 import FileSenderFactory from './fileSenderFactory';
-import { TelegramClientProvider } from '../../../provider/client.provider';
-import { FileMetadata, GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../sendMedia.dto';
 
 class GifSenderFactory implements FileSenderFactory {
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {
-    throw new Error('Method not implemented.');
+    const document = (messageMedia as Api.MessageMediaDocument)
+      .document as Api.Document;
+    const inputDocument = new Api.InputDocument({
+      id: document.id,
+      accessHash: document.accessHash,
+      fileReference: document.fileReference,
+    });
+    return new Api.InputMediaDocument({ id: inputDocument });
   }
+
   createFileSender(): FileSender {
     return new GifSender();
   }
