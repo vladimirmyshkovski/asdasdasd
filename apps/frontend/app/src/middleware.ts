@@ -12,7 +12,7 @@ const HTMX_FRAGMENT_ROUTES: string[] = ['/partials'];
 const AUTH_ROUTES: string[] = ['auth/signin', 'auth/signup'];
 const CALLBACK_ROUTES: string[] = ['/auth/callback'];
 const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:5670/branch/auth/ext/auth/';
+  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10721/branch/main/ext/auth/';
 
 const generatePKCE = () => {
   const verifier = randomBytes(32).toString('base64url');

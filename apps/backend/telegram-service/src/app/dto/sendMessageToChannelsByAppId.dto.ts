@@ -41,8 +41,9 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
-  publicationId: string;
-  messageIds: FileResponseDto[];
+  groupedId?: string | undefined;
+  singleMessageId?: number | undefined;
+  fileIds: FileResponse[];
 }
 
 export class FileResponseDto implements FileResponse {
@@ -77,6 +78,10 @@ export class SendMessageInChannelByAppIdErrors
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.FILE_IS_TOO_BIG,
     CAN_NOT_GROUP_DIFFERENT_FILES:
       SendMessageInChannelByAppIdErrorResponse_ErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
+    WRONG_FILE_URL:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.WRONG_FILE_URL,
+    CAN_NOT_SEND_EMPTY_FILE:
+      SendMessageInChannelByAppIdErrorResponse_ErrorCode.CAN_NOT_SEND_EMPTY_FILE,
   };
 
   getErrorValue(
