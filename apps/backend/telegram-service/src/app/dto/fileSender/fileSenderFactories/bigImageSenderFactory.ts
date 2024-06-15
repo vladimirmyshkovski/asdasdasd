@@ -33,7 +33,6 @@ class BigImageSenderFactory implements FileSenderFactory {
     client,
     provider,
     fileMetadata,
-    documentAttributes,
     compressionCoefficient,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
     const inputFile = await provider.GetInputFileBig({
@@ -53,7 +52,9 @@ class BigImageSenderFactory implements FileSenderFactory {
       file: inputFile,
       fileThumb: inputFileThumb,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+      attributes: await this.createDocumentAttributes().getFileAttributes(
+        fileMetadata,
+      ),
     });
     return inputMedia;
   }

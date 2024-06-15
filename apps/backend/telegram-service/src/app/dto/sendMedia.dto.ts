@@ -262,12 +262,10 @@ export class GetInputMediaDto {
   provider: TelegramClientProvider;
   fileMetadata: FileMetadata;
   compressionCoefficient: number;
-  documentAttributes: DocumentAttributes;
 }
 
 export class GetInputMultiMediaDto {
   client: TelegramClient;
-  factory: FileSenderFactory;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   files: FileDto[];
