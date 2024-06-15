@@ -32,7 +32,6 @@ class GifSenderFactory implements FileSenderFactory {
     client,
     provider,
     fileMetadata,
-    documentAttributes,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
     const inputFile = await provider.GetInputFileBig({
       client,
@@ -43,7 +42,9 @@ class GifSenderFactory implements FileSenderFactory {
     const inputMedia = provider.GetInputMediaUploadedDocument({
       file: inputFile,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+      attributes: await this.createDocumentAttributes().getFileAttributes(
+        fileMetadata,
+      ),
     });
     return inputMedia;
   }

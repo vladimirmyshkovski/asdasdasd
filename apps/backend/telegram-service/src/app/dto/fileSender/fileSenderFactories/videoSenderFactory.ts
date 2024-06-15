@@ -32,7 +32,6 @@ class VideoSenderFactory implements FileSenderFactory {
     client,
     provider,
     fileMetadata,
-    documentAttributes,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
     const inputFile = await provider.GetInputFileBig({
       client,
@@ -52,10 +51,13 @@ class VideoSenderFactory implements FileSenderFactory {
       file: inputFile,
       mimeType: fileMetadata.GetMimeType(),
       fileThumb: inputFilePreview,
-      attributes: await documentAttributes.getFileAttributes(fileMetadata, {
-        supportsStreaming: true,
-        preloadPrefixSize: 65536,
-      }),
+      attributes: await this.createDocumentAttributes().getFileAttributes(
+        fileMetadata,
+        {
+          supportsStreaming: true,
+          preloadPrefixSize: 65536,
+        },
+      ),
     });
 
     return inputMedia;

@@ -254,7 +254,6 @@ export class TelegramAppService {
     const channel = await this.channelService.getTelegramChannelById({
       id: channelIdStr,
     });
-
     if (!channel.success) {
       console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
       return {
@@ -266,7 +265,6 @@ export class TelegramAppService {
     }
 
     const { channelId, accessHash } = channel.success;
-
     return {
       channel: {
         client,
@@ -369,16 +367,21 @@ export class TelegramAppService {
             let fileMetadata = await FileMetadata.fromUrl(
               messageInput.files[i].url,
             );
-            console.log(fileMetadata.GetFileName(), fileMetadata.GetFileType());
+            //console.log(fileMetadata.GetFileName(), fileMetadata.GetFileType());
             if (type === '') type = fileMetadata.GetFileType();
-            if (fileMetadata.GetFileType() === 'text') {
-              type = 'application';
-            } else if (fileMetadata.GetFileType() !== type)
+            if (fileMetadata.GetFileType() === 'text') type = 'application';
+            if (
+              fileMetadata.GetFileType() === 'video' ||
+              fileMetadata.GetFileType() === 'image'
+            )
+              type = 'graphics';
+            else if (fileMetadata.GetFileType() !== type)
               throw new RPCError(
                 'CAN_NOT_GROUP_DIFFERENT_FILES',
                 new Api.messages.SendMultiMedia({}),
               );
             if (fileMetadata.GetFileType() === 'image') {
+              //console.log(fileMetadata.GetFileName());
               if (fileMetadata.GetFileExt() === 'gif') {
                 if (i === 0) {
                   hasGif = true;
@@ -434,6 +437,7 @@ export class TelegramAppService {
           if (!hasCaption) {
             files[0].text = messageInput.message;
           }
+          console.log(files);
           const resp = await this.client.sendFiles({
             client: channelCredentialsDto.channel.client,
             channelId: channelCredentialsDto.channel.channelId,
@@ -467,6 +471,7 @@ export class TelegramAppService {
   ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
     const channelErrors: GetMessageHistoryOfChannelByAppIdErrors =
       new GetMessageHistoryOfChannelByAppIdErrors();
+
     const channelCredentialsDto: ChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode>(
         {
@@ -480,6 +485,7 @@ export class TelegramAppService {
       let result;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+
         result = await this.client.getMessagesHistoryOfChannelByAppId({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
@@ -573,11 +579,17 @@ export class TelegramAppService {
 
     if (channelCredentialsDto.channel) {
       try {
+        const fileMetadata =
+          newMessageInput.newFileUrl !== undefined
+            ? await FileMetadata.fromUrl(newMessageInput.newFileUrl)
+            : undefined;
+
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.client.editMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
           messageId: newMessageInput.messageId,
-          newMaeesge: newMessageInput.newMessage,
+          newMessage: newMessageInput.newMessage,
+          newFileMetadata: fileMetadata,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
         });

@@ -57,6 +57,7 @@ import {
 } from '../dto/sendMedia.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import FileSenderFactory from '../dto/fileSender/fileSenderFactories/fileSenderFactory';
+import { GetMessageByIdInput } from '../dto/getMessageById.dto';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -266,25 +267,25 @@ export class TelegramClientProvider {
       new Api.messages.GetHistory({
         peer: channel,
         addOffset: offset,
-        limit: limit,
+        limit: Number(limit),
       }),
     );
 
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     for (const message of (response as Api.messages.Messages).messages) {
-      if (message.className == 'Message') {
-        if (
-          message.media !== undefined &&
-          message.media.className == 'MessageMediaDocument'
-        ) {
-          const thumbs = (message.media.document as Api.Document).thumbs;
-          if (thumbs !== undefined) {
-            const thumb = thumbs[0] as Api.PhotoStrippedSize;
-            saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
-          }
-        }
-      }
+      // if (message.className == 'Message') {
+      //   if (
+      //     message.media !== undefined &&
+      //     message.media.className == 'MessageMediaDocument'
+      //   ) {
+      //     const thumbs = (message.media.document as Api.Document).thumbs;
+      //     if (thumbs !== undefined) {
+      //       const thumb = thumbs[0] as Api.PhotoStrippedSize;
+      //       saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
+      //     }
+      //   }
+      // }
       try {
         const adaptedMessage =
           new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
@@ -296,6 +297,26 @@ export class TelegramClientProvider {
     }
 
     return result;
+  }
+
+  async getMessageById({
+    client,
+    channelId,
+    accessHash,
+    id,
+  }: GetMessageByIdInput): Promise<Api.Message> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const response = await client.invoke(
+      new Api.channels.GetMessages({
+        channel,
+        id: [new Api.InputMessageID({ id })],
+      }),
+    );
+
+    return (response as Api.messages.Messages).messages[0] as Api.Message;
   }
 
   async deleteMessagesFromChannelByAppId({
@@ -324,23 +345,37 @@ export class TelegramClientProvider {
     channelId,
     accessHash,
     messageId,
-    newMaeesge,
+    newMessage,
+    newFileMetadata,
   }: {
     client: TelegramClient;
     channelId: bigInt.BigInteger;
     accessHash: bigInt.BigInteger;
     messageId: number;
-    newMaeesge: string;
+    newMessage?: string;
+    newFileMetadata?: FileMetadata;
   }): Promise<Api.TypeUpdates> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
     });
+
+    const media =
+      newFileMetadata !== undefined
+        ? await FileSenderFactories.getFactory(newFileMetadata).getInputMedia({
+            client,
+            provider: this,
+            fileMetadata: newFileMetadata,
+            compressionCoefficient: 2.5,
+          })
+        : undefined;
+
     const response = await client.invoke(
       new Api.messages.EditMessage({
         peer: channel,
         id: messageId,
-        message: newMaeesge,
+        message: newMessage,
+        media,
       }),
     );
     return response;
@@ -565,7 +600,6 @@ export class TelegramClientProvider {
         client: sendMessageInput.client,
         provider: this,
         fileMetadata,
-        documentAttributes: fileSenderFactory.createDocumentAttributes(),
         compressionCoefficient: 2.5,
       }),
     );
@@ -577,23 +611,34 @@ export class TelegramClientProvider {
     accessHash,
     files,
   }: SendFilesDto): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
-    const fileSenderFactory = FileSenderFactories.getFactory(
-      files[0].fileMetadata,
-    );
-    const res = await fileSenderFactory.createFileSender().sendFiles(
-      { client, channelId, accessHash, files },
-      this,
-      await this.getMultiMedia({
+    const response = await this.sendMultiMediaToChannel({
+      channelId: channelId,
+      accessHash: accessHash,
+      client: client,
+      inputSingleMedias: await this.getMultiMedia({
         client,
         channelId,
         accessHash,
         files,
-        factory: fileSenderFactory,
         compressionCoefficient: 2.5,
       }),
-    );
+    });
 
-    return res;
+    return this.constructSendFilesResponse(response, files);
+
+    // const res = await fileSenderFactory.createFileSender().sendFiles(
+    //   { client, channelId, accessHash, files },
+    //   this,
+    //   await this.getMultiMedia({
+    //     client,
+    //     channelId,
+    //     accessHash,
+    //     files,
+    //     compressionCoefficient: 2.5,
+    //   }),
+    // );
+
+    // return res;
   }
 
   async getPreviewInputFile({
@@ -652,7 +697,6 @@ export class TelegramClientProvider {
       provider: this,
       fileMetadata,
       compressionCoefficient: 0,
-      documentAttributes: factory.createDocumentAttributes(),
     });
 
     //console.log(media);
@@ -675,12 +719,12 @@ export class TelegramClientProvider {
   async getMultiMedia({
     client,
     files,
-    factory,
     channelId,
     accessHash,
   }: GetInputMultiMediaDto): Promise<Api.InputSingleMedia[]> {
     const multiMedia: Api.InputSingleMedia[] = [];
     for (const file of files) {
+      const factory = FileSenderFactories.getFactory(file.fileMetadata);
       const messageMedia = await this.getMessageMedia({
         client,
         channelId,

@@ -43,7 +43,7 @@ class FileSenderFactories {
       case 'image': {
         if (fileMetadata.GetFileExt() == 'gif')
           return SenderFactoryType.GifSenderFactory;
-        else if (fileMetadata.GetFileBuffer().length >= Math.pow(2, 20))
+        else if (fileMetadata.MoreOneMB())
           return SenderFactoryType.BigImageSenderFactory;
         else return SenderFactoryType.PhotoSenderFactory;
       }

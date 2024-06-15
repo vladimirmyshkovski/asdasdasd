@@ -440,7 +440,8 @@ message EditMessageInChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
   int64 messageId = 3;
-  string newMessage = 4;
+  optional string newMessage = 4;
+  optional string newFileUrl = 5;
 }
 
 message EditMessageInChannelByAppIdResponse{
@@ -456,6 +457,8 @@ message EditMessageInChannelByAppIdErrorResponse{
     TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
     MESSAGE_IS_NOT_EXISTS = 2;
     MESSAGE_IS_NOT_MODIFIED = 3;
+    CAN_NOT_CHANGE_ON_THIS_FILE = 4;
+    WRONG_FILE_URL = 5;
   }
   ErrorCode code = 1;
   string message = 2;

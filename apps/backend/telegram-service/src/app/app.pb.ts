@@ -342,7 +342,8 @@ export interface EditMessageInChannelByAppIdRequest {
   appId: string;
   channelId: string;
   messageId: number;
-  newMessage: string;
+  newMessage?: string | undefined;
+  newFileUrl?: string | undefined;
 }
 
 export interface EditMessageInChannelByAppIdResponse {
@@ -360,6 +361,8 @@ export enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
   MESSAGE_IS_NOT_EXISTS = 2,
   MESSAGE_IS_NOT_MODIFIED = 3,
+  CAN_NOT_CHANGE_ON_THIS_FILE = 4,
+  WRONG_FILE_URL = 5,
   UNRECOGNIZED = -1,
 }
 
