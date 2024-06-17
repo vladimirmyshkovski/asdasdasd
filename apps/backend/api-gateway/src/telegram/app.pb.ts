@@ -244,12 +244,15 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
   FILE_IS_TOO_BIG = 2,
   CAN_NOT_GROUP_DIFFERENT_FILES = 3,
+  WRONG_FILE_URL = 4,
+  CAN_NOT_SEND_EMPTY_FILE = 5,
   UNRECOGNIZED = -1,
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
-  publicationId: string;
-  messageIds: FileResponse[];
+  groupedId?: string | undefined;
+  singleMessageId?: number | undefined;
+  fileIds: FileResponse[];
 }
 
 export interface FileResponse {
@@ -347,7 +350,8 @@ export interface EditMessageInChannelByAppIdRequest {
   appId: string;
   channelId: string;
   messageId: number;
-  newMessage: string;
+  newMessage?: string | undefined;
+  newFileUrl?: string | undefined;
 }
 
 export interface EditMessageInChannelByAppIdResponse {
@@ -365,6 +369,8 @@ export enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
   TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
   MESSAGE_IS_NOT_EXISTS = 2,
   MESSAGE_IS_NOT_MODIFIED = 3,
+  CAN_NOT_CHANGE_ON_THIS_FILE = 4,
+  WRONG_FILE_URL = 5,
   UNRECOGNIZED = -1,
 }
 
@@ -470,6 +476,29 @@ export interface GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
+export interface CheckFileLoadingProgressRequest {
+  url: string;
+}
+
+export interface CheckFileLoadingProgressResponse {
+  success?: CheckFileLoadingProgressSuccessResponse | undefined;
+  error?: CheckFileLoadingProgressErrorResponse | undefined;
+}
+
+export interface CheckFileLoadingProgressErrorResponse {
+  code: CheckFileLoadingProgressErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum CheckFileLoadingProgressErrorResponse_ErrorCode {
+  FILES_ARE_NOT_LOADING_NOW = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface CheckFileLoadingProgressSuccessResponse {
+  progress: number;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -518,6 +547,8 @@ export interface TelegramAppServiceClient {
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+
+  checkFileLoadingProgress(request: CheckFileLoadingProgressRequest): Observable<CheckFileLoadingProgressResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -603,6 +634,13 @@ export interface TelegramAppServiceController {
   getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
+
+  checkFileLoadingProgress(
+    request: CheckFileLoadingProgressRequest,
+  ):
+    | Promise<CheckFileLoadingProgressResponse>
+    | Observable<CheckFileLoadingProgressResponse>
+    | CheckFileLoadingProgressResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -622,6 +660,7 @@ export function TelegramAppServiceControllerMethods() {
       "inviteToChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
+      "checkFileLoadingProgress",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

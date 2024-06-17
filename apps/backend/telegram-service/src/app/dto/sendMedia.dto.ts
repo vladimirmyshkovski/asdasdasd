@@ -1,6 +1,6 @@
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
-import { GetFullNameFromPath, getAllFileData } from '../../common/utils';
+import { getFullNameFromPath, getAllFileData } from '../../common/utils';
 import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
 import { TelegramClientProvider } from '../provider';
@@ -25,10 +25,11 @@ export class FileMetadata {
     this.setDementions(dementions);
   }
 
-  public static from = async (url: string): Promise<FileMetadata> => {
-    const name = GetFullNameFromPath(url);
+  public static fromUrl = async (url: string): Promise<FileMetadata> => {
+    const name = getFullNameFromPath(url);
     const mimeType = mime.contentType(name);
     const buffer = await getAllFileData(url);
+    if (buffer.length == 0) throw new Error('Empty File');
     const type = FileMetadata.GetFileType(mimeType);
     let dementions: MediaDementions | undefined = undefined;
     if (type == 'image' || type == 'video' || type == 'audio')
@@ -36,6 +37,23 @@ export class FileMetadata {
         url,
         FileMetadata.GetFileType(mimeType),
       );
+    return new FileMetadata(buffer, url, name, mimeType, dementions);
+  };
+
+  public static fromBuffer = (
+    buffer: Buffer,
+    url: string,
+    width?: number,
+    height?: number,
+    duration?: number,
+  ): FileMetadata => {
+    if (buffer.length == 0) throw new Error('Empty File');
+    const name = getFullNameFromPath(url);
+    const mimeType = mime.contentType(name);
+    const type = FileMetadata.GetFileType(mimeType);
+    let dementions: MediaDementions | undefined = undefined;
+    if (type == 'image' || type == 'video' || type == 'audio')
+      dementions = this.getDementionsFrom(type, width, height, duration);
     return new FileMetadata(buffer, url, name, mimeType, dementions);
   };
 
@@ -49,6 +67,27 @@ export class FileMetadata {
     } else if (this.mimeType.startsWith('audio')) {
       return this.mediaDementions as AudioDementions;
     } else throw new Error('FileMetadata.getDementions::unknown media size');
+  }
+
+  private static getDementionsFrom(
+    type: string,
+    width?: number,
+    height?: number,
+    duration?: number,
+  ): MediaDementions {
+    if (type == 'image' && width !== undefined && height !== undefined) {
+      return { width, height };
+    } else if (
+      type == 'video' &&
+      width !== undefined &&
+      height !== undefined &&
+      duration !== undefined
+    ) {
+      return { width, height, duration };
+    } else if (type == 'audio' && duration !== undefined) {
+      return { duration };
+    } else
+      throw new Error('FileMetadata.getDementionsFrom::unknown media size');
   }
 
   private setMimeType(type?: string | undefined) {
@@ -94,6 +133,10 @@ export class FileMetadata {
 
   GetUrl(): string {
     return this.url;
+  }
+
+  MoreOneMB(): boolean {
+    return this.buffer.length >= Math.pow(2, 20);
   }
 
   public static GetFileType(mime: string): string {
@@ -219,12 +262,10 @@ export class GetInputMediaDto {
   provider: TelegramClientProvider;
   fileMetadata: FileMetadata;
   compressionCoefficient: number;
-  documentAttributes: DocumentAttributes;
 }
 
 export class GetInputMultiMediaDto {
   client: TelegramClient;
-  factory: FileSenderFactory;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   files: FileDto[];

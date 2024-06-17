@@ -13,7 +13,8 @@ export class EditMessageInChannelByAppIdRequestDto
   appId: string;
   channelId: string;
   messageId: number;
-  newMessage: string;
+  newMessage?: string;
+  newFileUrl?: string;
 }
 
 export class EditMessageInChannelByAppIdErrorResponseDto
@@ -55,6 +56,10 @@ export class EditMessageInChannelByAppIdErrors
       EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_EXISTS,
     MESSAGE_NOT_MODIFIED:
       EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_MODIFIED,
+    WRONG_FILE_URL:
+      EditMessageInChannelByAppIdErrorResponse_ErrorCode.WRONG_FILE_URL,
+    MEDIA_GROUPED_INVALID:
+      EditMessageInChannelByAppIdErrorResponse_ErrorCode.CAN_NOT_CHANGE_ON_THIS_FILE,
   };
 
   getErrorValue(

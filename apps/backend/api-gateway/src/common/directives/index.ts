@@ -1,1 +1,1 @@
-export * from './upper-case.directive';
+// export * from './upper-case.directive';

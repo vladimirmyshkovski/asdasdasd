@@ -28,6 +28,8 @@ import {
   GetAdminedPublicChannelsByAppIdOutputDto,
 } from './dto/getAdminedPublicChannelsByAppId.dto';
 import {
+  CheckFileLoadingProgressErrorResponse_ErrorCode,
+  CheckFileLoadingProgressResponse,
   DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
   EditMessageInChannelByAppIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
@@ -76,8 +78,9 @@ import {
   GetChannelParticipantOutputDto,
 } from './dto/getChannelParticipant.dto';
 import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernames.dto';
-import { FileDto, FileMetadata } from './dto/sendMedia.dto';
+import { FileDto, FileMetadata, ImageDementions } from './dto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
+import * as Sharp from 'sharp';
 
 @Injectable()
 export class TelegramAppService {
@@ -253,7 +256,6 @@ export class TelegramAppService {
     const channel = await this.channelService.getTelegramChannelById({
       id: channelIdStr,
     });
-
     if (!channel.success) {
       console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
       return {
@@ -265,7 +267,6 @@ export class TelegramAppService {
     }
 
     const { channelId, accessHash } = channel.success;
-
     return {
       channel: {
         client,
@@ -288,10 +289,20 @@ export class TelegramAppService {
         message: error.errorMessage,
       };
     } else {
-      console.log(error);
+      const msg: string = error.message;
+      if (msg.includes('no such file or directory'))
+        return {
+          code: channelErrors.getErrorValue('WRONG_FILE_URL'),
+          message: error.message,
+        };
+      else if (msg.includes('Empty File'))
+        return {
+          code: channelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
+          message: error.message,
+        };
       return {
         code: channelErrors.getErrorValue('UNRECOGNIZED'),
-        message: 'UNRECOGNIZED',
+        message: error.message,
       };
     }
   }
@@ -311,10 +322,12 @@ export class TelegramAppService {
         },
       );
 
+    messageInput.message =
+      messageInput.message === undefined ? '' : messageInput.message;
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        if (messageInput.files.length == 0) {
+        if (!messageInput.files || messageInput.files.length == 0) {
           const resp = await this.client.sendMessageInChannelByAppId({
             client: channelCredentialsDto.channel.client,
             message: messageInput.message,
@@ -323,12 +336,12 @@ export class TelegramAppService {
           });
           return {
             success: {
-              publicationId: resp.toString(),
-              messageIds: [],
+              singleMessageId: resp,
+              fileIds: [],
             },
           };
         } else if (messageInput.files.length == 1) {
-          const fileMetadata = await FileMetadata.from(
+          const fileMetadata = await FileMetadata.fromUrl(
             messageInput.files[0].url,
           );
           const resp = await this.client.sendFile({
@@ -342,25 +355,81 @@ export class TelegramAppService {
           });
           return {
             success: {
-              publicationId: resp.toString(),
-              messageIds: [],
+              singleMessageId: resp,
+              fileIds: [],
             },
           };
         } else {
           const files: FileDto[] = [];
           let type = '';
+          let hasGif = false;
           let caption = '';
           let hasCaption = false;
-          for (const file of messageInput.files) {
-            const fileMetadata = await FileMetadata.from(file.url);
+          for (let i = 0; i < messageInput.files.length; i++) {
+            let fileMetadata = await FileMetadata.fromUrl(
+              messageInput.files[i].url,
+            );
+            //console.log(fileMetadata.GetFileName(), fileMetadata.GetFileType());
             if (type === '') type = fileMetadata.GetFileType();
+            if (fileMetadata.GetFileType() === 'text') type = 'application';
+            if (
+              fileMetadata.GetFileType() === 'video' ||
+              fileMetadata.GetFileType() === 'image'
+            )
+              type = 'graphics';
             else if (fileMetadata.GetFileType() !== type)
               throw new RPCError(
                 'CAN_NOT_GROUP_DIFFERENT_FILES',
                 new Api.messages.SendMultiMedia({}),
               );
-            caption = file.text === undefined ? '' : file.text;
-            console.log(caption);
+            if (fileMetadata.GetFileType() === 'image') {
+              //console.log(fileMetadata.GetFileName());
+              if (fileMetadata.GetFileExt() === 'gif') {
+                if (i === 0) {
+                  hasGif = true;
+                } else if (i > 0 && hasGif === false) {
+                  throw new RPCError(
+                    'CAN_NOT_GROUP_DIFFERENT_FILES',
+                    new Api.messages.SendMultiMedia({}),
+                  );
+                }
+              } else if (
+                fileMetadata.GetFileExt() !== 'gif' &&
+                hasGif === true
+              ) {
+                throw new RPCError(
+                  'CAN_NOT_GROUP_DIFFERENT_FILES',
+                  new Api.messages.SendMultiMedia({}),
+                );
+              }
+              if (
+                fileMetadata.MoreOneMB() &&
+                fileMetadata.GetFileExt() !== 'gif'
+              ) {
+                const d = fileMetadata.getDementions() as ImageDementions;
+                const width = Math.round(d.width / 2.5);
+                const height = Math.round(d.height / 2.5);
+                const buffer = await Sharp(fileMetadata.GetFileBuffer())
+                  .resize({
+                    width: width,
+                    height: height,
+                  })
+                  .jpeg({ mozjpeg: true })
+                  .toBuffer();
+                fileMetadata = FileMetadata.fromBuffer(
+                  buffer,
+                  fileMetadata.GetUrl(),
+                  width,
+                  height,
+                );
+              }
+            }
+
+            caption =
+              messageInput.files[i].text === undefined
+                ? ''
+                : messageInput.files[i].text;
+            //console.log(caption);
             if (caption !== '') hasCaption = true;
             files.push({
               fileMetadata,
@@ -370,6 +439,7 @@ export class TelegramAppService {
           if (!hasCaption) {
             files[0].text = messageInput.message;
           }
+          console.log(files);
           const resp = await this.client.sendFiles({
             client: channelCredentialsDto.channel.client,
             channelId: channelCredentialsDto.channel.channelId,
@@ -403,6 +473,7 @@ export class TelegramAppService {
   ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
     const channelErrors: GetMessageHistoryOfChannelByAppIdErrors =
       new GetMessageHistoryOfChannelByAppIdErrors();
+
     const channelCredentialsDto: ChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode>(
         {
@@ -416,6 +487,7 @@ export class TelegramAppService {
       let result;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+
         result = await this.client.getMessagesHistoryOfChannelByAppId({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
@@ -509,11 +581,17 @@ export class TelegramAppService {
 
     if (channelCredentialsDto.channel) {
       try {
+        const fileMetadata =
+          newMessageInput.newFileUrl !== undefined
+            ? await FileMetadata.fromUrl(newMessageInput.newFileUrl)
+            : undefined;
+
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.client.editMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
           messageId: newMessageInput.messageId,
-          newMaeesge: newMessageInput.newMessage,
+          newMessage: newMessageInput.newMessage,
+          newFileMetadata: fileMetadata,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
         });
@@ -665,5 +743,17 @@ export class TelegramAppService {
       };
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  checkFileLoadingProgress(url: string): CheckFileLoadingProgressResponse {
+    const progress = this.client.getLoadingState();
+    if (progress === 0.0)
+      return {
+        error: {
+          code: CheckFileLoadingProgressErrorResponse_ErrorCode.FILES_ARE_NOT_LOADING_NOW,
+          message: 'FILES_ARE_NOT_LOADING_NOW',
+        },
+      };
+    return { success: { progress } };
   }
 }

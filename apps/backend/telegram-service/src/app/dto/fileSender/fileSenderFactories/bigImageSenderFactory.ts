@@ -12,7 +12,14 @@ class BigImageSenderFactory implements FileSenderFactory {
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {
-    throw new Error('Method not implemented.');
+    const document = (messageMedia as Api.MessageMediaDocument)
+      .document as Api.Document;
+    const inputDocument = new Api.InputDocument({
+      id: document.id,
+      accessHash: document.accessHash,
+      fileReference: document.fileReference,
+    });
+    return new Api.InputMediaDocument({ id: inputDocument });
   }
   createFileSender(): BigImageSender {
     return new GifSender();
@@ -26,7 +33,6 @@ class BigImageSenderFactory implements FileSenderFactory {
     client,
     provider,
     fileMetadata,
-    documentAttributes,
     compressionCoefficient,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
     const inputFile = await provider.GetInputFileBig({
@@ -46,7 +52,9 @@ class BigImageSenderFactory implements FileSenderFactory {
       file: inputFile,
       fileThumb: inputFileThumb,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+      attributes: await this.createDocumentAttributes().getFileAttributes(
+        fileMetadata,
+      ),
     });
     return inputMedia;
   }

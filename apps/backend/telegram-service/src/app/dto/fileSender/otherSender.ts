@@ -5,13 +5,21 @@ import { Api } from 'telegram/tl/api';
 import { SendMessageInChannelByAppIdSuccessResponseDto } from '../sendMessageToChannelsByAppId.dto';
 
 class OtherSender implements FileSender {
-  sendFiles(
+  async sendFiles(
     { client, channelId, accessHash, files }: SendFilesDto,
     provider: TelegramClientProvider,
-    inputMedias: Api.InputSingleMedia[],
+    inputSingleMedias: Api.InputSingleMedia[],
   ): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
-    throw new Error('Method not implemented.');
+    const response = await provider.sendMultiMediaToChannel({
+      channelId: channelId,
+      accessHash: accessHash,
+      client: client,
+      inputSingleMedias,
+    });
+
+    return provider.constructSendFilesResponse(response, files);
   }
+
   async sendFile(
     sendFileDto: SendFileDto,
     provider: TelegramClientProvider,
@@ -22,7 +30,7 @@ class OtherSender implements FileSender {
       inputMedia,
     });
 
-    return ((response as Api.Updates).updates[0] as Api.UpdateMessageID).id;
+    return provider.constructSendFileResponse(response);
   }
 }
 

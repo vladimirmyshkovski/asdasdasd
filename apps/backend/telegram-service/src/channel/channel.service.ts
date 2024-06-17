@@ -8,7 +8,6 @@ import {
   CreateTelegramChannelsOutputDto,
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
-  CreateTelegramChannelsSuccessResponseDto,
 } from './dto/createTelegramChannel.dto';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
@@ -109,7 +108,7 @@ export class TelegramChannelService {
       } else if (e instanceof ConstraintViolationError) {
         return {
           error: {
-            message: '', //  e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            message: e.message,
             code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
           },
         };
@@ -150,7 +149,7 @@ export class TelegramChannelService {
       if (e instanceof ConstraintViolationError) {
         return {
           error: {
-            message: '', // e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            message: e.message,
             code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           },
         };
