@@ -1,13 +1,18 @@
-import { Resolver, Args, Query, Mutation } from '@nestjs/graphql';
-import { CreatePlanInput, PlanModel } from './models';
+import { Resolver, Args, Query, Mutation, ResolveField, Parent } from '@nestjs/graphql';
+import { Inject, UseGuards, forwardRef } from '@nestjs/common';
 import { GqlAuthGuard } from '../../auth';
 import { GqlUser } from '../../auth';
-import { UseGuards } from '@nestjs/common';
+import { PublicationModel, PublicationService } from '../publication';
+import { CreatePlanInput, PlanModel } from './models';
 import { PlanService } from './plan.service';
 
 @Resolver((of: any) => PlanModel)
 export class PlanResolver {
-  constructor(private readonly planService: PlanService) {}
+  constructor(
+    private readonly planService: PlanService,
+    @Inject(forwardRef(() => PublicationService))
+    private readonly publicationService: PublicationService
+  ) {}
 
   @Mutation((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
@@ -16,10 +21,10 @@ export class PlanResolver {
     @GqlUser() user: { token: string; account: string }
   ) {
     const { account } = user;
-    return this.planService.createPlan(input);
+    return this.planService.createPlan({ ...input });
   }
 
-  @Query((returns) => [PlanModel])
+  @Query((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
   async getPlanById(@Args('id', { type: () => String }) id: string) {
     return this.planService.getPlanById({
@@ -29,10 +34,25 @@ export class PlanResolver {
 
   @Query((returns) => [PlanModel])
   @UseGuards(GqlAuthGuard)
-  async getPlansByChannel(@GqlUser() user: { token: string; account: string }) {
-    const { account } = user;
+  async getPlansByChannel(
+    @Args('channel', { type: () => String }) channel: string,
+    @GqlUser() user: { token: string; account: string }
+  ) {
     return this.planService.getPlansByChannel({
-      channel: account
+      channel
     });
+  }
+
+  @ResolveField((returns) => [PublicationModel])
+  @UseGuards(GqlAuthGuard)
+  async getPublications(
+    @Parent() plan: PlanModel,
+    @GqlUser() user: { token: string; account: string }
+  ) {
+    const planId = plan.id;
+    const { publications } = await this.publicationService.getPublicationsByPlanId({
+      planId
+    });
+    return publications;
   }
 }

@@ -19,7 +19,7 @@ import { AuthModule } from '../../auth';
         options: {
           package: TELEGRAM_PACKAGE_NAME,
           protoPath: '../../../proto/telegram/channel.proto',
-          url: 'localhost:4002',
+          url: 'localhost:4003',
         },
       },
     ]),

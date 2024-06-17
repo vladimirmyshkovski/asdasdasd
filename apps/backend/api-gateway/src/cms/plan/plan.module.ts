@@ -1,13 +1,15 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+import { AuthModule } from '../../auth';
+import { CMS_PACKAGE_NAME, PLAN_SERVICE_NAME } from './plan.pb';
 import { PlanController } from './plan.controller';
 import { PlanService } from './plan.service';
-import { AuthModule } from '../../auth';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { CMS_PACKAGE_NAME, PLAN_SERVICE_NAME } from './plan.pb';
 import { PlanResolver } from './plan.resolver';
+import { PublicationModule } from '../publication';
 
 @Module({
   imports: [
+    forwardRef(() => PublicationModule),
     AuthModule,
     ClientsModule.register([
       {
@@ -22,7 +24,7 @@ import { PlanResolver } from './plan.resolver';
     ])
   ],
   controllers: [PlanController],
-  providers: [PlanService, PlanResolver],
+  providers: [PlanResolver, PlanService],
   exports: [PlanService]
 })
 export class PlanModule {}

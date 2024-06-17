@@ -1,8 +1,8 @@
 /* eslint-disable */
-import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
-import { Observable } from "rxjs";
+import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
+import { Observable } from 'rxjs';
 
-export const protobufPackage = "telegram";
+export const protobufPackage = 'telegram';
 
 export interface CreateTelegramAppRequest {
   account: string;
@@ -75,7 +75,7 @@ export interface GetTelegramAppByIdSuccessResponse {
   account: string;
   phone: string;
   name: string;
-  apiId: number;
+  apiId: string;
   apiHash: string;
   active: boolean;
   password?: string | undefined;
@@ -234,22 +234,36 @@ export interface GetAdminedPublicChannelsByAppIdResponse {
   error?: GetAdminedPublicChannelsByAppIdErrorResponse | undefined;
 }
 
-export const TELEGRAM_PACKAGE_NAME = "telegram";
+export const TELEGRAM_PACKAGE_NAME = 'telegram';
 
 export interface TelegramAppServiceClient {
-  createTelegramApp(request: CreateTelegramAppRequest): Observable<CreateTelegramAppResponse>;
+  createTelegramApp(
+    request: CreateTelegramAppRequest,
+  ): Observable<CreateTelegramAppResponse>;
 
-  getTelegramAppById(request: GetTelegramAppByIdRequest): Observable<GetTelegramAppByIdResponse>;
+  getTelegramAppById(
+    request: GetTelegramAppByIdRequest,
+  ): Observable<GetTelegramAppByIdResponse>;
 
-  updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Observable<UpdateTelegramAppByIdResponse>;
+  updateTelegramAppById(
+    request: UpdateTelegramAppByIdRequest,
+  ): Observable<UpdateTelegramAppByIdResponse>;
 
-  getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Observable<GetTelegramAppsByAccountResponse>;
+  getTelegramAppsByAccount(
+    request: GetTelegramAppsByAccountRequest,
+  ): Observable<GetTelegramAppsByAccountResponse>;
 
-  sendCodeByAppId(request: SendCodeByAppIdRequest): Observable<SendCodeByAppIdResponse>;
+  sendCodeByAppId(
+    request: SendCodeByAppIdRequest,
+  ): Observable<SendCodeByAppIdResponse>;
 
-  signInByAppId(request: SignInByAppIdRequest): Observable<SignInByAppIdResponse>;
+  signInByAppId(
+    request: SignInByAppIdRequest,
+  ): Observable<SignInByAppIdResponse>;
 
-  signInWithPasswordByAppId(request: SignInWithPasswordByAppIdRequest): Observable<SignInWithPasswordByAppIdResponse>;
+  signInWithPasswordByAppId(
+    request: SignInWithPasswordByAppIdRequest,
+  ): Observable<SignInWithPasswordByAppIdResponse>;
 
   getAdminedPublicChannelsByAppId(
     request: GetAdminedPublicChannelsByAppIdRequest,
@@ -259,15 +273,24 @@ export interface TelegramAppServiceClient {
 export interface TelegramAppServiceController {
   createTelegramApp(
     request: CreateTelegramAppRequest,
-  ): Promise<CreateTelegramAppResponse> | Observable<CreateTelegramAppResponse> | CreateTelegramAppResponse;
+  ):
+    | Promise<CreateTelegramAppResponse>
+    | Observable<CreateTelegramAppResponse>
+    | CreateTelegramAppResponse;
 
   getTelegramAppById(
     request: GetTelegramAppByIdRequest,
-  ): Promise<GetTelegramAppByIdResponse> | Observable<GetTelegramAppByIdResponse> | GetTelegramAppByIdResponse;
+  ):
+    | Promise<GetTelegramAppByIdResponse>
+    | Observable<GetTelegramAppByIdResponse>
+    | GetTelegramAppByIdResponse;
 
   updateTelegramAppById(
     request: UpdateTelegramAppByIdRequest,
-  ): Promise<UpdateTelegramAppByIdResponse> | Observable<UpdateTelegramAppByIdResponse> | UpdateTelegramAppByIdResponse;
+  ):
+    | Promise<UpdateTelegramAppByIdResponse>
+    | Observable<UpdateTelegramAppByIdResponse>
+    | UpdateTelegramAppByIdResponse;
 
   getTelegramAppsByAccount(
     request: GetTelegramAppsByAccountRequest,
@@ -278,11 +301,17 @@ export interface TelegramAppServiceController {
 
   sendCodeByAppId(
     request: SendCodeByAppIdRequest,
-  ): Promise<SendCodeByAppIdResponse> | Observable<SendCodeByAppIdResponse> | SendCodeByAppIdResponse;
+  ):
+    | Promise<SendCodeByAppIdResponse>
+    | Observable<SendCodeByAppIdResponse>
+    | SendCodeByAppIdResponse;
 
   signInByAppId(
     request: SignInByAppIdRequest,
-  ): Promise<SignInByAppIdResponse> | Observable<SignInByAppIdResponse> | SignInByAppIdResponse;
+  ):
+    | Promise<SignInByAppIdResponse>
+    | Observable<SignInByAppIdResponse>
+    | SignInByAppIdResponse;
 
   signInWithPasswordByAppId(
     request: SignInWithPasswordByAppIdRequest,
@@ -302,25 +331,39 @@ export interface TelegramAppServiceController {
 export function TelegramAppServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
-      "createTelegramApp",
-      "getTelegramAppById",
-      "updateTelegramAppById",
-      "getTelegramAppsByAccount",
-      "sendCodeByAppId",
-      "signInByAppId",
-      "signInWithPasswordByAppId",
-      "getAdminedPublicChannelsByAppId",
+      'createTelegramApp',
+      'getTelegramAppById',
+      'updateTelegramAppById',
+      'getTelegramAppsByAccount',
+      'sendCodeByAppId',
+      'signInByAppId',
+      'signInWithPasswordByAppId',
+      'getAdminedPublicChannelsByAppId',
     ];
     for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("TelegramAppService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcMethod('TelegramAppService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("TelegramAppService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcStreamMethod('TelegramAppService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
   };
 }
 
-export const TELEGRAM_APP_SERVICE_NAME = "TelegramAppService";
+export const TELEGRAM_APP_SERVICE_NAME = 'TelegramAppService';

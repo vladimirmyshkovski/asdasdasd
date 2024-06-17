@@ -2,10 +2,23 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input CreatePlanInput {
+  channel: String!
+  id: Int!
+  name: String!
+}
+
+input CreatePublicationInput {
+  contentId: String!
+  endDate: String!
+  planId: String!
+  postId: String!
+  startDate: String!
+}
+
 input CreateTelegramAppInput {
-  account: String!
   apiHash: String!
-  apiId: Int!
+  apiId: String!
   name: String!
   password: String!
   phone: String!
@@ -22,6 +35,8 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 scalar DateTime
 
 type Mutation {
+  createPlan(createPlanData: CreatePlanInput!): PlanModel!
+  createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): TelegramChannelModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
@@ -31,6 +46,7 @@ type PlanModel {
   channel: String!
   createdAt: DateTime!
   endAt: DateTime!
+  getPublications: [PublicationModel!]!
   id: Int!
   name: String!
   publications: [PublicationModel!]!
@@ -55,6 +71,7 @@ type PresignedUrl {
 type PublicationModel {
   createdAt: DateTime!
   endAt: DateTime!
+  getPlan: PlanModel!
   id: Int!
   isDeleted: Boolean!
   plan: PlanModel!
@@ -64,6 +81,10 @@ type PublicationModel {
 }
 
 type Query {
+  getPlanById(id: String!): PlanModel!
+  getPlansByChannel(channel: String!): [PlanModel!]!
+  getPublicationById(id: String!): [PublicationModel!]!
+  getPublicationsByPlanId(planId: String!): [PublicationModel!]!
   getTelegramAppById(id: String!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
   getTelegramChannelById(id: String!): TelegramChannelModel!
@@ -76,9 +97,10 @@ type TelegramAppModel {
   account: String!
   active: Boolean!
   apiHash: String!
-  apiId: Int!
+  apiId: String!
   channels: [TelegramChannelModel!]!
-  id: Int!
+  getTelegramChannelsByAppId: [TelegramChannelModel!]!
+  id: String!
   password: String!
   phone: String!
   phoneCodeHash: String!
@@ -92,7 +114,7 @@ type TelegramChannelModel {
   app: TelegramAppModel!
   channelId: String!
   getTelegramChannelsByAppId: [TelegramChannelModel!]!
-  id: Int!
+  id: String!
   raw: String!
   selected: Boolean!
   username: String!
@@ -104,7 +126,7 @@ input UpdateTelegramChannelByIdInput {
   active: Boolean!
   appId: String!
   channelId: String!
-  id: Int!
+  id: String!
   raw: String!
   selected: Boolean!
   username: String!

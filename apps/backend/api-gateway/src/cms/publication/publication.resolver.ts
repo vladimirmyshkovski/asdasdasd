@@ -1,13 +1,17 @@
-import { Resolver, Args, Query, Mutation } from '@nestjs/graphql';
-import { CreatePublicationInput, PublicationModel } from './models';
+import { UseGuards } from '@nestjs/common';
+import { Resolver, Args, Query, Mutation, ResolveField, Parent } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth';
 import { GqlUser } from '../../auth';
-import { UseGuards } from '@nestjs/common';
+import { PlanModel, PlanService } from '../plan';
+import { CreatePublicationInput, PublicationModel } from './models';
 import { PublicationService } from './publication.service';
 
 @Resolver((of: any) => PublicationModel)
 export class PublicationResolver {
-  constructor(private readonly publicationService: PublicationService) {}
+  constructor(
+    private readonly planService: PlanService,
+    private readonly publicationService: PublicationService
+  ) {}
 
   @Mutation((returns) => PublicationModel)
   @UseGuards(GqlAuthGuard)
@@ -22,15 +26,36 @@ export class PublicationResolver {
   @Query((returns) => [PublicationModel])
   @UseGuards(GqlAuthGuard)
   async getPublicationById(@Args('id', { type: () => String }) id: string) {
-    return this.publicationService.getPublicationById({
+    return await this.publicationService.getPublicationById({
       id
     });
   }
 
   @Query((returns) => [PublicationModel])
   @UseGuards(GqlAuthGuard)
-  async getPublicationsByPlanId(@GqlUser() user: { token: string; account: string }) {
+  async getPublicationsByPlanId(
+    @Args('planId', { type: () => String }) planId: string,
+    @GqlUser() user: { token: string; account: string }
+  ) {
     const { account } = user;
-    return this.publicationService.getPublicationsByPlanId({ id: account });
+    const { publications } = await this.publicationService.getPublicationsByPlanId({ planId });
+    return publications;
+  }
+
+  @ResolveField((returns) => PlanModel)
+  @UseGuards(GqlAuthGuard)
+  async getPlan(
+    @Parent() publication: PublicationModel,
+    @GqlUser() user: { token: string; account: string }
+  ) {
+    const {
+      plan: { id }
+    } = publication;
+    const { success, error } = await this.planService.getPlanById({
+      id
+    });
+    if (success) {
+      return success;
+    }
   }
 }

@@ -66,10 +66,13 @@ export class TelegramChannelService implements OnModuleInit {
   async getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
   ): Promise<GetTelegramChannelsByAccountResponse> {
+    console.log('request', request);
     const { success, error } = await parseGRPCResponse(
       this.telegramChannelGRPCService.getTelegramChannelsByAccount(request),
     );
+    console.log('success', success);
     if (success) {
+      return { success: { channels: [] } };
       return { success };
     } else if (error) {
     }

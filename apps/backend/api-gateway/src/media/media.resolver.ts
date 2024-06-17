@@ -20,10 +20,11 @@ export class PresignedUrlResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    return this.minioClientService.presignedGetObject({
+    const url = await this.minioClientService.presignedGetObject({
       ...input,
       account,
     });
+    return { url };
   }
 
   @Query((returns) => PresignedUrl)
@@ -32,10 +33,13 @@ export class PresignedUrlResolver {
     @Args('presignedPutObject') input: PresignedPutObjectInput,
     @GqlUser() user: { token: string; account: string },
   ) {
+    console.log('input', input);
     const { account } = user;
-    return this.minioClientService.presignedPutObject({
+    const url = await this.minioClientService.presignedPutObject({
       ...input,
       account,
     });
+    console.log('url', url);
+    return { url };
   }
 }

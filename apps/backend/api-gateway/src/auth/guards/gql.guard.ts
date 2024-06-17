@@ -21,6 +21,7 @@ export class GqlAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const { req } = GqlExecutionContext.create(context).getContext();
     const authToken = this.extractTokenFromHeader(req);
+    console.log('authToken', authToken);
     if (!authToken) {
       throw new UnauthorizedException();
     }
@@ -29,12 +30,15 @@ export class GqlAuthGuard implements CanActivate {
         'JWT_ACCESS_SECRET',
         'F2KHaJfHi9Dzd8+6DI7FB9IFIoJXnhz2rzG/UzCRE7jTtYxqgTHHydc8xnN6emDB3tlR99FvPsyJfcVLVcQ5odSQpceDXplBOP+N14+EBy2mV6rA/7W7azIEKebtr9TVKrpBTMTOLAXo08ZnA6lvjn0VMs95za6Pta7VW62hjcb8jy6yxulvvU5SWnwa0x2z401K0pLK7byDD5eNqgTl40YaeOGoQ0iCkSmGxvLxyQgCIz2IU0zUbBwC9bQsTDORvflunruJznHuMxwbfYo/czQIIGuawU0H+G3GJZ3hecZLQlvwYCyLF37PFQVrcNMtUuGyDy2OyYtYHru2GW5B7Q',
       );
+      console.log('secret', secret);
       const payload = await this.jwtService.verifyAsync(authToken, {
         secret,
       });
+      console.log('payload', payload);
       const { success, error } = await this.authService.getCurrentAccount({
         authToken,
       });
+      console.log('success', success);
       if (success) {
         // 💡 We're assigning the payload to the request object here
         // so that we can access it in our route handlers
@@ -44,6 +48,7 @@ export class GqlAuthGuard implements CanActivate {
           account: success.account,
         };
       } else if (error) {
+        console.log('error', error);
         throw new UnauthorizedException();
       } else {
         throw new UnauthorizedException();

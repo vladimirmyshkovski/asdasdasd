@@ -1,8 +1,8 @@
+import { join } from 'path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { join } from 'path';
 import { AuthModule, HealthModule, TelegramModule, config } from './';
 import { MediaModule } from './media/media.module';
 import { CmsModule } from './cms/cms.module';
@@ -14,7 +14,7 @@ import { CmsModule } from './cms/cms.module';
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      include: [MediaModule, TelegramModule],
+      include: [CmsModule, MediaModule, TelegramModule],
       playground: process.env.NODE_ENV?.startsWith('dev'),
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
