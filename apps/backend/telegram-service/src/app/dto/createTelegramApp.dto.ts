@@ -1,3 +1,4 @@
+import { IsString, IsUUID } from 'class-validator';
 import type {
   CreateTelegramAppArgs,
   CreateTelegramAppReturns,
@@ -11,26 +12,53 @@ import type {
 } from '../app.pb';
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
+  @IsUUID()
   account: string;
+
+  @IsString()
   phone: string;
+
+  @IsString()
   name: string;
-  apiId: number;
+
+  @IsString()
+  apiId: string;
+
+  @IsString()
   apiHash: string;
+
+  @IsString()
   password: string;
+
+  @IsString()
   sessionString: string;
+
+  @IsString()
   phoneCodeHash: string;
 }
 
 export class CreateTelegramAppOutputDto implements CreateTelegramAppReturns {
+  @IsUUID()
   id: string;
 }
 
 export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
+  @IsUUID()
   account: string;
+
+  @IsString()
   phone: string;
+
+  @IsString()
   name: string;
-  apiId: number;
+
+  @IsString()
+  apiId: string;
+
+  @IsString()
   apiHash: string;
+
+  @IsString()
   password: string;
 }
 

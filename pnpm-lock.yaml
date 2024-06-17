@@ -724,6 +724,9 @@ importers:
       nanostores:
         specifier: ^0.7.4
         version: 0.7.4
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
       tailwindcss:
         specifier: ^3.3.3
         version: 3.3.6(ts-node@10.9.2(@types/node@20.14.1)(typescript@5.3.3))
@@ -859,6 +862,9 @@ importers:
       '@apollo/server':
         specifier: ^4.10.4
         version: 4.10.4(encoding@0.1.13)(graphql@16.8.1)
+      '@graphql-tools/links':
+        specifier: ^9.0.1
+        version: 9.0.1(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(encoding@0.1.13)(graphql@16.8.1)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -3177,6 +3183,13 @@ packages:
     peerDependencies:
       graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
 
+  '@graphql-tools/links@9.0.1':
+    resolution: {integrity: sha512-BuN+iDDA/2zHl2Y+oixK4AvTw5VMwsk9RICeUtDkLTRLTBcMkuzpazMrCK8fG0z0rNI3RkZsZ+gF8Qy6meLJ/w==}
+    engines: {node: '>=16.0.0'}
+    peerDependencies:
+      '@apollo/client': ^3
+      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
+
   '@graphql-tools/load@8.0.2':
     resolution: {integrity: sha512-S+E/cmyVmJ3CuCNfDuNF2EyovTwdWfQScXv/2gmvJOti2rGD8jTt9GYVzXaxhblLivQR9sBUCNZu/w7j7aXUCA==}
     engines: {node: '>=16.0.0'}
@@ -5362,6 +5375,13 @@ packages:
   apache-md5@1.1.8:
     resolution: {integrity: sha512-FCAJojipPn0bXjuEpjOOOMN8FZDkxfWWp4JGN9mifU2IhxvKyXZYqpzPHdnTSUpmPDy+tsslB6Z1g+Vg6nVbYA==}
     engines: {node: '>=8'}
+
+  apollo-upload-client@17.0.0:
+    resolution: {integrity: sha512-pue33bWVbdlXAGFPkgz53TTmxVMrKeQr0mdRcftNY+PoHIdbGZD0hoaXHvO6OePJAkFz7OiCFUf98p1G/9+Ykw==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >= 16.0.0}
+    peerDependencies:
+      '@apollo/client': ^3.0.0
+      graphql: 14 - 16
 
   append-field@1.0.0:
     resolution: {integrity: sha512-klpgFSWLW1ZEs8svjfb7g4qWY0YS5imI82dTg+QahUvJ8YqAY0P10Uk8tTyh9ZGuYEZEMaeJYCF5BFuX552hsw==}
@@ -15025,6 +15045,19 @@ snapshots:
       tslib: 2.6.2
       unixify: 1.0.0
 
+  '@graphql-tools/links@9.0.1(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(encoding@0.1.13)(graphql@16.8.1)':
+    dependencies:
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+      '@graphql-tools/delegate': 10.0.11(graphql@16.8.1)
+      '@graphql-tools/utils': 10.2.1(graphql@16.8.1)
+      apollo-upload-client: 17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1)
+      form-data: 4.0.0
+      graphql: 16.8.1
+      node-fetch: 2.7.0(encoding@0.1.13)
+      tslib: 2.6.2
+    transitivePeerDependencies:
+      - encoding
+
   '@graphql-tools/load@8.0.2(graphql@16.8.1)':
     dependencies:
       '@graphql-tools/schema': 10.0.4(graphql@16.8.1)
@@ -18249,6 +18282,12 @@ snapshots:
       unix-crypt-td-js: 1.1.4
 
   apache-md5@1.1.8: {}
+
+  apollo-upload-client@17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1):
+    dependencies:
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+      extract-files: 11.0.0
+      graphql: 16.8.1
 
   append-field@1.0.0: {}
 

@@ -5,7 +5,7 @@ module default {
 		required account: uuid;
 		required phone: str;
     required phoneCodeHash: str;
-		required apiId: int64 {
+		required apiId: str {
       constraint exclusive;
     }
 		required apiHash: str {

@@ -5,6 +5,7 @@ package cms;
 service PlanService {
   rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
   rpc GetPlansByChannel(GetPlansByChannelRequest) returns (GetPlansByChannelResponse) {}
+  // rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {}
   rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
   rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
   rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
@@ -41,6 +42,8 @@ message CreatePlanResponse {
 
 message GetPlansByChannelRequest {
   string channel = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
 }
 
 message GetPlansByChannelSuccessResponseItem {
@@ -68,6 +71,39 @@ message GetPlansByChannelResponse {
   }
 }
 
+////////////////////////////////////////////////
+/*
+message GetPlansByAccountRequest {
+  string account = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByAccountSuccessResponseItem {
+  string id = 1;
+  string name = 2;
+  string channel = 3;
+}
+
+message GetPlansByAccountSuccessResponse {
+  repeated GetPlansByAccountSuccessResponseItem plans = 1;
+}
+
+message GetPlansByAccountErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByAccountResponse {
+  oneof response {
+    GetPlansByAccountSuccessResponse success = 1;
+    GetPlansByAccountErrorResponse error = 2;
+  }
+}
+*/
 ////////////////////////////////////////////////
 
 message GetPlanByIdRequest {

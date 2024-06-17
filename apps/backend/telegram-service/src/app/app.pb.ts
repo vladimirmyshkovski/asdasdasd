@@ -7,7 +7,7 @@ export const protobufPackage = "telegram";
 export interface CreateTelegramAppRequest {
   account: string;
   phone: string;
-  apiId: number;
+  apiId: string;
   apiHash: string;
   password: string;
 }
@@ -39,7 +39,7 @@ export interface GetTelegramAppByIdSuccessResponse {
   id: string;
   account: string;
   phone: string;
-  apiId: number;
+  apiId: string;
   apiHash: string;
   active: boolean;
   password?: string | undefined;
@@ -89,13 +89,15 @@ export interface UpdateTelegramAppByIdResponse {
 
 export interface GetTelegramAppsByAccountRequest {
   account: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetTelegramAppsByAccountApp {
   id: string;
   account: string;
   phone: string;
-  apiId: number;
+  apiId: string;
   apiHash: string;
   active: boolean;
   password: string;

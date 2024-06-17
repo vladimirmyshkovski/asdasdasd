@@ -10,11 +10,15 @@ import { MinioClientService } from './minio-client.service';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         return {
-          endPoint: '127.0.0.1', // configService.get('MINIO_ENDPOINT', 'http://localhost'),
-          port: 9000, // parseInt(configService.get('MINIO_PORT', '9000')),
+          endPoint: configService.get('MINIO_ENDPOINT', '127.0.0.1'),
+          port: parseInt(configService.get('MINIO_PORT', '9000')),
           useSSL: false,
-          accessKey: '', // configService.get('MINIO_ACCESS_KEY', ''),
-          secretKey: '', // configService.get('MINIO_SECRET_KEY', ''),
+          accessKey: configService.get('MINIO_ACCESS_KEY', '5q40rRR2QRVm5HgE'),
+          secretKey: configService.get(
+            'MINIO_SECRET_KEY',
+            '3WYzo8uBnMrist0YxmQDDqMosBifTyqX',
+          ),
+          signatureVersion: 'v4',
         };
       },
     }),

@@ -184,8 +184,9 @@ export class TelegramAppService {
       if (!app) {
         throw new Error('app does not exists');
       }
-      const { sessionString, apiId, apiHash } = app;
-      const client = await this.client.getClient({
+      const { sessionString, apiHash } = app;
+      const apiId = parseInt(app.apiId);
+      const client = this.client.getClient({
         stringSession: sessionString,
         apiId,
         apiHash,
@@ -239,8 +240,9 @@ export class TelegramAppService {
         },
       };
     }
-    const { sessionString, apiId, apiHash } = app;
-    const client = await this.client.getClient({
+    const { sessionString, apiHash } = app;
+    const apiId = parseInt(app.apiId);
+    const client = this.client.getClient({
       stringSession: sessionString,
       apiId,
       apiHash,

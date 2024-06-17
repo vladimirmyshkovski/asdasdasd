@@ -109,8 +109,7 @@ export class TelegramChannelService {
       } else if (e instanceof ConstraintViolationError) {
         return {
           error: {
-            message:
-              e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            message: '', //  e.message + ', ' + (e.source !== undefined ? e.source : ''),
             code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
           },
         };
@@ -151,8 +150,7 @@ export class TelegramChannelService {
       if (e instanceof ConstraintViolationError) {
         return {
           error: {
-            message:
-              e.message + ', ' + (e.source !== undefined ? e.source : ''),
+            message: '', // e.message + ', ' + (e.source !== undefined ? e.source : ''),
             code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           },
         };
@@ -173,7 +171,6 @@ export class TelegramChannelService {
     const channels = await this.database.getTelegramChannelsByAccount({
       account: input.account,
     });
-
     if (channels) {
       return {
         success: { channels },
