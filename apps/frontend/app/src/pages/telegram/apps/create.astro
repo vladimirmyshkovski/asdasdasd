@@ -1,3 +1,73 @@
 ---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import AppForm from '../../../components/telegram/apps/AppForm.astro';
+import { createTelegramApp } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const errors = {
+  name: '',
+  apiId: '',
+  apiHash: '',
+  phone: '',
+  password: ''
+};
+let error = '';
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const name = data.get("name") as string;
+    const apiId = data.get("apiId") as string;
+    const apiHash = data.get("apiHash") as string;
+    const phone = data.get("phone") as string;
+    const password = data.get("password") as string;
+
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+
+    if (typeof apiId !== "string" || apiId.length < 1) {
+      errors.apiId+= "Please enter a API ID. ";
+    }
+    if (typeof apiHash !== "string" || apiHash.length < 1) {
+      errors.apiHash+= "Please enter a API Hash. ";
+    }
+    if (typeof phone !== "string" || phone.length < 1) {
+      errors.phone += "Please enter a phone. ";
+    }
+    if (typeof password !== "string" || password.length < 1) {
+      errors.password += "Please enter a password. ";
+    }
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const response = await createTelegramApp({
+        createTelegramAppData: {
+          name,
+          apiId: parseInt(apiId),
+          apiHash,
+          phone,
+          password
+        }
+      },
+      { token })
+      if (response && response.id) {
+        return Astro.redirect(`/telegram/apps/${response.id}`)
+      }
+      error = `Something's wrong! Try again later.`
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
 ---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    <AppForm errors={errors} />
+  </div>
+</Dashboard>
 

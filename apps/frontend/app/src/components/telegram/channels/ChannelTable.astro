@@ -1,0 +1,50 @@
+---
+interface Props {
+  channels: {
+    id: string;
+    username: string;
+    app: {
+      id: string
+    };
+  }[]
+}
+const channels = Astro.props.channels;
+---
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+    { channels.length > 0 ? () =>
+      <tr>
+        <th>Username</th>
+        <th>Application</th>
+      </tr>
+    :
+      <div>Hello, world!</div>
+    }
+    </thead>
+    <tbody>
+      {channels.map((channel) => {
+      <tr>
+        <a href={'/telegram/channels/' + channel.id}>
+          <td>
+            <div class="flex items-center space-x-4">
+              <div class="mask mask-squircle w-12 h-12">
+                {channel.username}
+              </div>
+            </div>
+          </td>
+          <td>
+            <a href={'/telegram/apps/' + channel.app.id}>
+              <div class="flex items-center space-x-4">
+                <div class="mask mask-squircle w-12 h-12">
+                  {channel.app.id}
+                </div>
+              </div>
+            </a>
+          </td>
+        </a>
+      </tr>
+      })}
+    </tbody>
+  </table>
+</div>

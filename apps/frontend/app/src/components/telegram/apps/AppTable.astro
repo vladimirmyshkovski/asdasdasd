@@ -2,15 +2,13 @@
 interface Props {
   apps?: {
     id: string;
+    apiId: string;
     apiHash: string;
     phone: string;
   }[]
-
 }
 
 const apps = Astro.props.apps || [];
-console.log('apps in table', apps);
-console.log('apps.length', apps.length);
 ---
 <div class="overflow-x-auto w-full">
   <table class="table w-full">
@@ -18,6 +16,7 @@ console.log('apps.length', apps.length);
       { apps.length > 0 ? () =>
         <tr>
           <th>API ID</th>
+          <th>API Hash</th>
           <th>Phone</th>
         </tr>
       :
@@ -27,8 +26,11 @@ console.log('apps.length', apps.length);
     <tbody>
     {apps.map((app) =>
       <tr>
-        <td>{ app.apiHash }</td>
-        <td>{ app.phone }</td>
+        <a href={'/telegram/apps/' + app.id}>
+          <td>{ app.apiId }</td>
+          <td>{ app.apiHash }</td>
+          <td>{ app.phone }</td>
+        </a>
       </tr>
     )}
     </tbody>

@@ -1,34 +1,12 @@
 ---
 import Layout from '../../../layouts/Dashboard.astro';
 import AppTable from '../../../components/telegram/apps/AppTable.astro';
-// import { telegramAppController } from "../../../sdk/telegramModule"
-import { getCookie, checkAuthCookie } from "../../../utils";
-import { gql } from '../../../graphql/gql';
+import { getTelegramAppsByAccount } from '@kvads/gql/src';
 
-export const APPS_BY_ACCOUNT_ID = gql(`
-  query GetRocketInventory($year: Int!) {
-    rocketInventory(year: $year) {
-      id
-      model
-      year
-      stock
-    }
-  }
-`);
-
-
-const cookie = Astro.request.headers.get("cookie");
-const isAuth = checkAuthCookie(cookie);
-
-let apps = []
-
-if (isAuth) {
-// const res = await telegramAppController.getTelegramAppsByAccount({ account: '6758f7c6-16af-37f6-5f36-0dd68f4b5482' })
-// const apps = res.success.apps;
-}
-
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const apps = await getTelegramAppsByAccount({ token })
 ---
-<Layout title="Welcome to Astro.">
+<Layout title="Telegram applications">
     <div class="flex flex-column justify-center align-center p-20">
       <AppTable apps={apps} />
     </div>

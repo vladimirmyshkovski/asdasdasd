@@ -1,0 +1,19 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import PlanTable from '../../../components/cms/plans/PlanTable.astro';
+import {
+  getTelegramChannelsByAccount,
+  getPlansByChannel
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const channels = await getTelegramChannelsByAccount({ token });
+const channelId = channels[0].id || '';
+const plans = await getPlansByChannel({ token })
+---
+<Layout title="CMS plans">
+    <div class="flex flex-column justify-center align-center p-20">
+      <PlanTable plans={plans} />
+    </div>
+</Layout>
+
+

@@ -1,0 +1,57 @@
+---
+interface Props {
+  id?: string;
+  errors?: {
+    name: string;
+    appId: string;
+  }
+  apps: { id: string }[];
+}
+const id = Astro.props.id;
+const errors = Astro.props.errors;
+const apps = Astro.props.apps;
+console.log('apps in form', apps);
+---
+<div class="card shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+  <form class="card-body" method="POST">
+    { apps.length > 0 ?
+    <select class="select select-bordered">
+      <option disabled selected>Pick Telegram Application</option>
+      { apps.map((app) => <option>{app.id}</option>) }
+    </select>
+    :
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Application ID</span>
+      </label>
+      <input
+        type="text"
+        class="input input-bordered"
+        name="appId"
+        placeholder="App ID"
+        disabled
+        required
+      />
+      {errors && errors.appId && <p>{errors.appId}</p>}
+    </div>
+    }
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Name</span>
+      </label>
+      <input
+        type="text"
+        class="input input-bordered"
+        name="name"
+        placeholder="Name"
+        required
+      />
+      {errors && errors.name && <p>{errors.name}</p>}
+    </div>
+    <div class="form-control mt-6">
+      <button class="btn btn-primary">
+         { id ? 'Update' : 'Create' }
+      </button>
+    </div>
+  </form>
+</div>
