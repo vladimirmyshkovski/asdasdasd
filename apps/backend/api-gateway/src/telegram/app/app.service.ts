@@ -44,9 +44,10 @@ export class TelegramAppService implements OnModuleInit {
   async createTelegramApp(
     request: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    const response = await this.telegramAppGRPCService.createTelegramApp(
-      request,
-    );
+    const response = await this.telegramAppGRPCService.createTelegramApp({
+      ...request,
+      apiId: Number(request.apiId),
+    });
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {

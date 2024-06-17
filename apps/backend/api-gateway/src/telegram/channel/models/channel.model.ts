@@ -8,7 +8,7 @@ import {
 
 @ObjectType()
 export class TelegramChannelModel implements TelegramChannel {
-  @Field((type) => Int)
+  @Field((type) => String)
   id: string;
 
   @Field((type) => TelegramAppModel)
@@ -51,7 +51,7 @@ export class CreateTelegramChannelsInput
 export class UpdateTelegramChannelByIdInput
   implements UpdateTelegramChannelByIdRequest
 {
-  @Field((type) => Int)
+  @Field((type) => String)
   id: string;
 
   @Field((type) => String)

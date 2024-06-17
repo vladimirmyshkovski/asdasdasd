@@ -1,11 +1,10 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
 import type { TelegramApp } from '../../telegram.interfaces';
 import { TelegramChannelModel } from '../../channel';
-import { CreateTelegramAppRequest } from '../app.pb';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {
-  @Field((type) => Int)
+  @Field((type) => String)
   id: string;
 
   @Field((type) => String)
@@ -14,8 +13,8 @@ export class TelegramAppModel implements TelegramApp {
   @Field((type) => String)
   apiHash: string;
 
-  @Field((type) => Int)
-  apiId: number;
+  @Field((type) => String)
+  apiId: string;
 
   @Field((type) => Boolean)
   active: boolean;
@@ -37,18 +36,15 @@ export class TelegramAppModel implements TelegramApp {
 }
 
 @InputType()
-export class CreateTelegramAppInput implements CreateTelegramAppRequest {
-  @Field((type) => String)
-  account: string;
-
+export class CreateTelegramAppInput {
   @Field((type) => String)
   name: string;
 
   @Field((type) => String)
   apiHash: string;
 
-  @Field((type) => Int)
-  apiId: number;
+  @Field((type) => String)
+  apiId: string;
 
   @Field((type) => String)
   phone: string;

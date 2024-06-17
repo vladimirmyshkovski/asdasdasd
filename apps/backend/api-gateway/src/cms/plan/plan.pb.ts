@@ -36,6 +36,8 @@ export interface CreatePlanResponse {
 
 export interface GetPlansByChannelRequest {
   channel: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetPlansByChannelSuccessResponseItem {
@@ -169,6 +171,8 @@ export interface PlanServiceClient {
 
   getPlansByChannel(request: GetPlansByChannelRequest): Observable<GetPlansByChannelResponse>;
 
+  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
+
   getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 
   updatePlanById(request: UpdatePlanByIdRequest): Observable<UpdatePlanByIdResponse>;
@@ -186,6 +190,8 @@ export interface PlanServiceController {
   getPlansByChannel(
     request: GetPlansByChannelRequest,
   ): Promise<GetPlansByChannelResponse> | Observable<GetPlansByChannelResponse> | GetPlansByChannelResponse;
+
+  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
 
   getPlanById(
     request: GetPlanByIdRequest,

@@ -1,18 +1,17 @@
 import {
   Resolver,
-  Int,
   Args,
   Query,
-  ResolveField,
-  Parent,
   Mutation,
+  Parent,
+  ResolveField,
 } from '@nestjs/graphql';
 import { CreateTelegramAppInput, TelegramAppModel } from './models';
 import { TelegramAppService } from './app.service';
 import { GqlAuthGuard } from '../../auth';
 import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
-import { TelegramChannelService } from '../channel';
+import { TelegramChannelModel, TelegramChannelService } from '../channel';
 
 @Resolver((of: any) => TelegramAppModel)
 export class TelegramAppResolver {
@@ -25,10 +24,16 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramApp(
     @Args('createTelegramAppData') input: CreateTelegramAppInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: { account: string },
   ) {
     const { account } = user;
-    return this.telegramAppService.createTelegramApp(input);
+    const success = await this.telegramAppService.createTelegramApp({
+      ...input,
+      apiId: Number(input.apiId),
+      account,
+    });
+    console.log('successss', success);
+    return { id: '' };
   }
 
   @Query((returns) => TelegramAppModel)
@@ -45,8 +50,22 @@ export class TelegramAppResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    return this.telegramAppService.getTelegramAppsByAccount({
+    const { apps } = await this.telegramAppService.getTelegramAppsByAccount({
       account,
+    });
+    console.log('apps in getTelegramAppsByAccount', apps);
+    return apps;
+  }
+
+  @ResolveField((returns) => [TelegramChannelModel])
+  @UseGuards(GqlAuthGuard)
+  async getTelegramChannelsByAppId(
+    @Parent() app: TelegramAppModel,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { id } = app;
+    return this.telegramChannelService.getTelegramChannelsByAppId({
+      appId: id,
     });
   }
 }

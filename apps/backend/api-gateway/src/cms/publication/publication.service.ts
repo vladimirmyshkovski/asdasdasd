@@ -105,7 +105,7 @@ export class PublicationService implements OnModuleInit {
       };
     } else if (error) {
       if (error.code == GetPublicationsByPlanIdErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST) {
-        throw new NotFoundException(`Plan with id ${request.id} not found`);
+        throw new NotFoundException(`Plan with id ${request.planId} not found`);
       } else if (error.code === GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }

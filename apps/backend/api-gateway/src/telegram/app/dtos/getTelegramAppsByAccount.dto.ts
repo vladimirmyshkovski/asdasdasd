@@ -6,6 +6,7 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountSuccessResponse,
@@ -21,9 +22,15 @@ export class AppDto {
   name: string;
 
   @ApiProperty({ example: '' })
+  @Transform(({ value }) => {
+    return value.toString();
+  })
   @IsString()
   apiHash: string;
 
+  // @ApiProperty({ example: '0' })
+  // @IsString()
+  // apiId: string;
   @ApiProperty({ example: 0 })
   @IsNumber()
   apiId: number;

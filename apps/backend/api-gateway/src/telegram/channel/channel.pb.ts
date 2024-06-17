@@ -50,6 +50,8 @@ export interface CreateTelegramChannelsResponse {
 
 export interface GetTelegramChannelsByAccountRequest {
   account: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetTelegramChannelsByAccountChannel {
@@ -82,6 +84,8 @@ export interface GetTelegramChannelsByAccountResponse {
 
 export interface GetTelegramChannelsByAppIdRequest {
   appId: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetTelegramChannelsByAppIdChannel {

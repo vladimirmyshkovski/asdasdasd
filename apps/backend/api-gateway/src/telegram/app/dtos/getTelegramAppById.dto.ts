@@ -38,9 +38,9 @@ export class GetTelegramAppByIdOutputDto
   @IsString()
   apiHash: string;
 
-  @ApiProperty({ example: 0 })
-  @IsNumber()
-  apiId: number;
+  @ApiProperty({ example: '0' })
+  @IsString()
+  apiId: string;
 
   @ApiProperty({ example: '' })
   @IsString()

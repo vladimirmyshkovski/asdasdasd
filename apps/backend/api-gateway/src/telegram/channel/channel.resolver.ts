@@ -16,6 +16,7 @@ import { GqlAuthGuard } from '../../auth/guards';
 import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppModel } from '../app';
+import { GraphQLError } from 'graphql';
 
 @Resolver((of: any) => TelegramChannelModel)
 export class TelegramChannelResolver {
@@ -53,9 +54,16 @@ export class TelegramChannelResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    return this.telegramChannelService.getTelegramChannelsByAccount({
-      account,
-    });
+    const { success, error } =
+      await this.telegramChannelService.getTelegramChannelsByAccount({
+        account,
+      });
+    if (success) {
+      return success.channels;
+    }
+    if (error) {
+      throw new GraphQLError(error.message);
+    }
   }
 
   @ResolveField((returns) => [TelegramChannelModel])
