@@ -1,0 +1,15 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import ChannelTable from '../../../components/telegram/channels/ChannelTable.astro';
+import {
+  getTelegramChannelsByAccount,
+  getTelegramAppsByAccount
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const channels = await getTelegramChannelsByAccount({ token });
+const apps = await getTelegramAppsByAccount({ token });
+---
+<Layout title="Telegram channels">
+  <ChannelTable channels={channels} />
+</Layout>

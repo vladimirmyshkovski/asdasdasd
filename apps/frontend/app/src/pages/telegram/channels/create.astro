@@ -1,0 +1,79 @@
+---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import ChannelForm from '../../../components/telegram/channels/ChannelForm.astro';
+import {
+  createTelegramChannels,
+  getTelegramAppsByAccount
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const errors = {
+  id: "",
+  username: "",
+  selected: "",
+  accessHash: "",
+  account: "",
+  active: "",
+  appId: "",
+  apiHash: "",
+  raw: "",
+  channelId: ""
+};
+const apps = await getTelegramAppsByAccount({ token }) || [];
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const username = data.get("username") as string;
+    const appId = data.get("appId") as string;
+    const apiHash = data.get("apiHash") as string;
+    const accessHash = data.get("accessHash") as string;
+    const phone = data.get("phone") as string;
+    const password = data.get("password") as string;
+
+    if (typeof username !== "string" || username.length < 1) {
+      errors.username += "Please enter a username. ";
+    }
+
+    if (typeof appId !== "string" || appId.length < 1) {
+      errors.appId += "Please enter a App ID. ";
+    }
+
+    if (typeof apiHash !== "string" || apiHash.length < 1) {
+      errors.apiHash+= "Please enter a API Hash. ";
+    }
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const response = await createTelegramChannels({
+        createTelegramChannelsData: {
+          account: '',
+          channels: [
+            {
+              id: 0,
+              username,
+              selected: false,
+              accessHash,
+              account: '',
+              active: true,
+              appId: '',
+              raw: '',
+              channelId: '',
+            }
+          ]
+        }
+      },
+      { token })
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Welcome to Astro.">
+  <div class="flex flex-column justify-center align-center p-20">
+    <ChannelForm apps={apps} errors={errors} />
+  </div>
+</Dashboard>

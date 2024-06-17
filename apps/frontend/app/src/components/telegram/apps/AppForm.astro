@@ -1,4 +1,18 @@
-<form action="/telegram/apps/create.form" method="POST">
+---
+interface Props {
+  id?: string;
+  errors?: {
+    name: string;
+    apiId: string;
+    apiHash: string;
+    phone: string;
+    password: string;
+  }
+}
+const id = Astro.props.id;
+const errors = Astro.props.errors;
+---
+<form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
       <div class="form-control">
@@ -15,7 +29,8 @@
           maxlength="25"
           value=""
         />
-          </div>
+        {errors && errors.apiId && <p>{errors.apiId}</p>}
+      </div>
       <div class="form-control">
         <label class="label">
           <span class="label-text">API Hash</span>
@@ -30,6 +45,7 @@
           maxlength="25"
           value=""
         />
+        {errors && errors.apiHash && <p>{errors.apiHash}</p>}
       </div>
       <div class="form-control">
         <label class="label">
@@ -45,6 +61,7 @@
           maxlength="25"
           value=""
         />
+        {errors && errors.name && <p>{errors.name}</p>}
       </div>
       <div class="form-control">
         <label class="label">
@@ -60,6 +77,7 @@
           maxlength="25"
           value=""
         />
+        {errors && errors.phone && <p>{errors.phone}</p>}
       </div>
       <div class="form-control">
         <label class="label">
@@ -75,10 +93,11 @@
           maxlength="25"
           value=""
         />
+        {errors && errors.password && <p>{errors.password}</p>}
       </div>
       <div class="form-control mt-6">
         <button type="submit" class="btn btn-primary">
-         Create
+         { id ? 'Update' : 'Create' }
         </button>
       </div>
     </div>

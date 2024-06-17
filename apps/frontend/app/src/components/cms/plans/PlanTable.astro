@@ -1,0 +1,32 @@
+---
+interface Props {
+  plans?: {
+    id: string;
+    name: string;
+  }[]
+}
+
+const plans = Astro.props.plans || [];
+---
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+      { plans.length > 0 ? () =>
+        <tr>
+          <th>Name</th>
+        </tr>
+      :
+        <div>Hello, world!</div>
+      }
+    </thead>
+    <tbody>
+    {plans.map((plan) =>
+      <tr>
+        <a href={'/cms/plans/' + plan.id}>
+          <td>{ plan.id }</td>
+        </a>
+      </tr>
+    )}
+    </tbody>
+  </table>
+</div>
