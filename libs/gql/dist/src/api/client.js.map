@@ -1,0 +1,1 @@
+{"version":3,"file":"client.js","sourceRoot":"","sources":["../../../src/api/client.ts"],"names":[],"mappings":";;;AAAA,8CAAkE;AAErD,QAAA,MAAM,GAAG,IAAI,mBAAY,CAAC;IACrC,GAAG,EAAE,OAAO,CAAC,GAAG,CAAC,eAAe,IAAI,+BAA+B;IACnE,KAAK,EAAE,IAAI,oBAAa,EAAE;CAC3B,CAAC,CAAC"}

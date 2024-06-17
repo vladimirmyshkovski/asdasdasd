@@ -1,0 +1,45 @@
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { client } from '../../../client';
+
+const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = gql(`
+  query getTelegramChannelsByAccount {
+    getTelegramChannelsByAccount {
+      id,
+      active,
+      accessHash,
+      account,
+      app {
+        id
+      },
+      channelId,
+      raw,
+      selected,
+      username
+    }
+  }
+`);
+
+export const getTelegramChannelsByAccount = async (options: { token: string }) => {
+  const { token } = options;
+  try {
+    const { loading, error, data } = await client.query({
+      query: GET_TELEGRAM_CHANNELS_BY_ACCOUNT,
+      context: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    });
+    if (error) {
+      console.error('Error in getTelegramAppsByAccount', error);
+      throw new GraphQLError(error.message);
+    }
+    if (!loading && data) {
+      return data.getTelegramChannelsByAccount;
+    }
+  } catch (error) {
+    console.error('Error in getTelegramAppsByAccount', error);
+    throw new GraphQLError(error);
+  }
+};

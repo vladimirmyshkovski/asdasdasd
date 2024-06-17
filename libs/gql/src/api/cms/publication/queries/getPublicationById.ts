@@ -1,0 +1,40 @@
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
+import { client } from '../../../client';
+
+const GET_PUBLICATION_BY_ID = gql(`
+  query getPublicationById($id: String!) {
+    getPublicationById(id: $id) {
+      id
+    }
+  }
+`);
+
+export const getPublicationById = async (
+  variables: QueryGetPublicationByIdArgs,
+  options: { token: string }
+) => {
+  const { token } = options;
+  try {
+    const { loading, error, data } = await client.query({
+      query: GET_PUBLICATION_BY_ID,
+      variables,
+      context: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    });
+    if (error) {
+      console.error('Error in getPublicationById', error);
+      throw new GraphQLError(error.message);
+    }
+    if (!loading && data) {
+      return data.getPublicationById;
+    }
+  } catch (error) {
+    console.error('Error in getPublicationById', error);
+    throw new GraphQLError(error);
+  }
+};
