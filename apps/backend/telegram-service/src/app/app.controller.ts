@@ -14,6 +14,8 @@ import {
   VerifyCodeByAppIdResponseDto,
 } from './dto';
 import {
+  CheckFileLoadingProgressRequest,
+  CheckFileLoadingProgressResponse,
   CreateTelegramAppErrorResponse_ErrorCode,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
@@ -42,6 +44,8 @@ import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
 } from '../auth/auth.pb';
+import { getVideoPreview, saveFileData } from '../common/utils';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -243,6 +247,25 @@ export class TelegramAppController implements TelegramAppServiceController {
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
+    // try {
+    //   await new SimpleThumbnail().generate(
+    //     'https://ws-cdn-video.rule34.xxx//images/6624/dc1eea34bcb311d5cddb6413edba81c1.mp4',
+    //     'src/app/files/photos/test_thumb.png',
+    //     '250x?',
+    //     {},
+    //   );
+    //   // do something with the image generated in your root dir
+    //   console.log('Done!');
+    // } catch (err) {
+    //   console.error(err);
+    // }
+
     return await this.telegramAppService.getChannelParticipant(request);
+  }
+
+  async checkFileLoadingProgress(
+    request: CheckFileLoadingProgressRequest,
+  ): Promise<CheckFileLoadingProgressResponse> {
+    return this.telegramAppService.checkFileLoadingProgress(request.url);
   }
 }

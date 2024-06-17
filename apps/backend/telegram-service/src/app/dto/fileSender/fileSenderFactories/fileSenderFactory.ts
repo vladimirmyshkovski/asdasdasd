@@ -6,9 +6,12 @@ import { GetInputMediaDto } from '../../sendMedia.dto';
 interface FileSenderFactory {
   createFileSender(): FileSender;
   createDocumentAttributes(): DocumentAttributes;
-  getInputMedia(
-    getInputMediaDto: GetInputMediaDto,
-  ): Promise<Api.TypeInputMedia>;
+  getInputMedia({
+    client,
+    provider,
+    fileMetadata,
+    compressionCoefficient,
+  }: GetInputMediaDto): Promise<Api.TypeInputMedia>;
   getInputUploadedMedia(messageMedia: Api.TypeMessageMedia): Api.TypeInputMedia;
 }
 

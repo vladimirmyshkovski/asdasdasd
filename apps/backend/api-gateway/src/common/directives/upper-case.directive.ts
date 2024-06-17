@@ -1,5 +1,6 @@
-import { getDirective, MapperKind, mapSchema } from '@graphql-tools/utils';
-import { defaultFieldResolver, GraphQLSchema } from 'graphql';
+/*
+import { MapperKind, getDirective, mapSchema } from 'x';
+import { GraphQLSchema, defaultFieldResolver } from 'graphql';
 
 export function upperDirectiveTransformer(
   schema: GraphQLSchema,
@@ -30,3 +31,4 @@ export function upperDirectiveTransformer(
     },
   });
 }
+*/

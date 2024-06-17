@@ -12,7 +12,14 @@ class AudioSenderFactory implements FileSenderFactory {
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {
-    throw new Error('Method not implemented.');
+    const document = (messageMedia as Api.MessageMediaDocument)
+      .document as Api.Document;
+    const inputDocument = new Api.InputDocument({
+      id: document.id,
+      accessHash: document.accessHash,
+      fileReference: document.fileReference,
+    });
+    return new Api.InputMediaDocument({ id: inputDocument });
   }
   createFileSender(): FileSender {
     return new AudioSender();
@@ -26,7 +33,6 @@ class AudioSenderFactory implements FileSenderFactory {
     client,
     provider,
     fileMetadata,
-    documentAttributes,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia> {
     const inputFile = await provider.GetInputFileBig({
       client,
@@ -37,7 +43,9 @@ class AudioSenderFactory implements FileSenderFactory {
     const inputMedia = provider.GetInputMediaUploadedDocument({
       file: inputFile,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await documentAttributes.getFileAttributes(fileMetadata),
+      attributes: await this.createDocumentAttributes().getFileAttributes(
+        fileMetadata,
+      ),
     });
     return inputMedia;
   }
