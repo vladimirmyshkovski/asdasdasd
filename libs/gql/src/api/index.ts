@@ -1,2 +1,3 @@
-export * from './mutations';
-export * from './queries';
+export * from './media';
+export * from './cms';
+export * from './telegram';

@@ -1,0 +1,40 @@
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { QueryGetPublicationsByPlanIdArgs } from '../../../../__generated__/graphql';
+import { client } from '../../../client';
+
+const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
+  query getPublicationsByPlanId($planId: String!) {
+    getPublicationsByPlanId(planId: $planId) {
+      id
+    }
+  }
+`);
+
+export const getPublicationsByPlanId = async (
+  variables: QueryGetPublicationsByPlanIdArgs,
+  options: { token: string }
+) => {
+  const { token } = options;
+  try {
+    const { loading, error, data } = await client.query({
+      query: GET_PUBLICATIONS_BY_PLAN_ID,
+      variables,
+      context: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    });
+    if (error) {
+      console.error('Error in getPublicationsByPlan', error);
+      throw new GraphQLError(error.message);
+    }
+    if (!loading && data) {
+      return data.getPublicationsByPlanId;
+    }
+  } catch (error) {
+    console.error('Error in getPublicationsByPlan', error);
+    throw new GraphQLError(error);
+  }
+};

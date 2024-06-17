@@ -1,0 +1,40 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getPublicationById = void 0;
+const graphql_1 = require("graphql");
+const __generated__1 = require("../../../../__generated__");
+const client_1 = require("../../../client");
+const GET_PUBLICATION_BY_ID = (0, __generated__1.gql)(`
+  query getPublicationById($id: String!) {
+    getPublicationById(id: $id) {
+      id
+    }
+  }
+`);
+const getPublicationById = async (variables, options) => {
+    const { token } = options;
+    try {
+        const { loading, error, data } = await client_1.client.query({
+            query: GET_PUBLICATION_BY_ID,
+            variables,
+            context: {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        });
+        if (error) {
+            console.error('Error in getPublicationById', error);
+            throw new graphql_1.GraphQLError(error.message);
+        }
+        if (!loading && data) {
+            return data.getPublicationById;
+        }
+    }
+    catch (error) {
+        console.error('Error in getPublicationById', error);
+        throw new graphql_1.GraphQLError(error);
+    }
+};
+exports.getPublicationById = getPublicationById;
+//# sourceMappingURL=getPublicationById.js.map

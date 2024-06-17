@@ -1,0 +1,45 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getTelegramAppById = void 0;
+const graphql_1 = require("graphql");
+const __generated__1 = require("../../../../__generated__");
+const client_1 = require("../../../client");
+const GET_TELEGRAM_APP_BY_ID = (0, __generated__1.gql)(`
+  query getTelegramAppById($id: String!) {
+    getTelegramAppById (id: $id) {
+      id,
+      apiId,
+      apiHash,
+      account,    
+      active,
+      phone 
+    }
+  }
+`);
+const getTelegramAppById = async (variables, options) => {
+    const { token } = options;
+    try {
+        const { loading, error, data } = await client_1.client.query({
+            query: GET_TELEGRAM_APP_BY_ID,
+            variables,
+            context: {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        });
+        if (error) {
+            console.error('Error in getTelegramAppsByAccount', error);
+            throw new graphql_1.GraphQLError(error.message);
+        }
+        if (!loading && data) {
+            return data.getTelegramAppById;
+        }
+    }
+    catch (error) {
+        console.error('Error in getTelegramAppsById', error);
+        throw new graphql_1.GraphQLError(error);
+    }
+};
+exports.getTelegramAppById = getTelegramAppById;
+//# sourceMappingURL=getTelegramAppById.js.map

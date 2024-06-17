@@ -1,0 +1,49 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getTelegramChannelsByAccount = void 0;
+const graphql_1 = require("graphql");
+const __generated__1 = require("../../../../__generated__");
+const client_1 = require("../../../client");
+const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = (0, __generated__1.gql)(`
+  query getTelegramChannelsByAccount {
+    getTelegramChannelsByAccount {
+      id,
+      active,
+      accessHash,
+      account,
+      app {
+        id
+      },
+      channelId,
+      raw,
+      selected,
+      username
+    }
+  }
+`);
+const getTelegramChannelsByAccount = async (options) => {
+    const { token } = options;
+    try {
+        const { loading, error, data } = await client_1.client.query({
+            query: GET_TELEGRAM_CHANNELS_BY_ACCOUNT,
+            context: {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        });
+        if (error) {
+            console.error('Error in getTelegramAppsByAccount', error);
+            throw new graphql_1.GraphQLError(error.message);
+        }
+        if (!loading && data) {
+            return data.getTelegramChannelsByAccount;
+        }
+    }
+    catch (error) {
+        console.error('Error in getTelegramAppsByAccount', error);
+        throw new graphql_1.GraphQLError(error);
+    }
+};
+exports.getTelegramChannelsByAccount = getTelegramChannelsByAccount;
+//# sourceMappingURL=getTelegramChannelsByAccount.js.map

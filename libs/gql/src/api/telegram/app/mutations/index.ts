@@ -1,0 +1,1 @@
+export { createTelegramApp } from './createTelegramApp';

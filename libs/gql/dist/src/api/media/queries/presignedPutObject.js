@@ -1,0 +1,34 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.presignedPutObject = void 0;
+const graphql_1 = require("graphql");
+const __generated__1 = require("../../../__generated__");
+const client_1 = require("../../client");
+const PRESIGNED_PUT_OBJECT = (0, __generated__1.gql)(`
+  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {
+    presignedPutObject(presignedPutObject: $presignedPutObject) {
+      url
+    }
+  }
+`);
+const presignedPutObject = async (variables, options) => {
+    const { token } = options;
+    try {
+        const { loading, error, data } = await client_1.client.query({
+            query: PRESIGNED_PUT_OBJECT,
+            variables,
+            context: {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        });
+        return data.presignedPutObject;
+    }
+    catch (error) {
+        console.error('Error in presignedPutObject', error);
+        throw new graphql_1.GraphQLError(error);
+    }
+};
+exports.presignedPutObject = presignedPutObject;
+//# sourceMappingURL=presignedPutObject.js.map
