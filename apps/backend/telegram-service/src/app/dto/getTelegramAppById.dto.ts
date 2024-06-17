@@ -19,7 +19,7 @@ export class GetTelegramAppByIdOutputDto
 {
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   sessionString: string;
   phone: string;
@@ -36,7 +36,7 @@ export class GetTelegramAppByIdSuccessResponseDto
   id: string;
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   sessionString: string;
   phone: string;

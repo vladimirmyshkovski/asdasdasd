@@ -52,6 +52,8 @@ message CreateTelegramChannelsResponse {
 
 message GetTelegramChannelsByAccountRequest {
   string account = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
 }
 
 message GetTelegramChannelsByAccountChannel {
@@ -85,6 +87,8 @@ message GetTelegramChannelsByAccountResponse {
 
 message GetTelegramChannelsByAppIdRequest {
   string appId = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
 }
 
 message GetTelegramChannelsByAppIdChannel {

@@ -1,25 +1,26 @@
+import { IsUUID, IsNumber } from 'class-validator';
 import {
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
 } from '../../../edgeql/queries';
-
-import { IsArray, IsString, IsUUID, IsNumber } from 'class-validator';
 import {
   GetPublicationsByPlanIdErrorResponse,
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
 } from '../publication.pb';
-import { uuid } from '@apps/backend/cms-service/edgeql/modules/std';
 
 export class GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdArgs
 {
-  planId: string;
-  offset?: number | null | undefined;
-  limit?: number | null | undefined;
   @IsUUID()
-  plan: string;
+  planId: string;
+
+  @IsNumber()
+  offset: number | undefined;
+
+  @IsNumber()
+  limit: number | undefined;
 }
 
 export class GetPublicationsByPlanIdRequestDto
@@ -28,6 +29,12 @@ export class GetPublicationsByPlanIdRequestDto
 {
   @IsUUID()
   id: string;
+
+  @IsNumber()
+  offset: number | undefined;
+
+  @IsNumber()
+  limit: number | undefined;
 }
 
 export class GetPublicationsByPlanIdOutputDto

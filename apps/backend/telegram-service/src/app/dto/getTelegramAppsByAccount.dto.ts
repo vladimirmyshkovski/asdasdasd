@@ -1,3 +1,4 @@
+import { IsUUID } from 'class-validator';
 import type {
   GetTelegramAppsByAccountArgs,
   GetTelegramAppsByAccountReturns,
@@ -16,6 +17,7 @@ type GetTelegramAppsByAccountReturnsApp =
 export class GetTelegramAppsByAccountIntputDto
   implements GetTelegramAppsByAccountArgs
 {
+  @IsUUID()
   account: string;
 }
 
@@ -25,7 +27,7 @@ export class GetTelegramAppsByAccountOutputDto
   id: string;
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   phone: string;
   active: boolean;
@@ -37,7 +39,7 @@ export class GetTelegramAppsByAccountAppDto
   id: string;
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   phone: string;
   active: boolean;

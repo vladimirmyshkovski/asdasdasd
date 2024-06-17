@@ -52,14 +52,11 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: CreateTelegramAppRequestDto,
   ): Promise<CreateTelegramAppResponseDto> {
     try {
-      console.log('request', request);
       const success = await this.telegramAppService.createTelegramApp({
         ...request,
-        apiId: Number(request.apiId),
         sessionString: '',
         phoneCodeHash: '',
       });
-      console.log('success', success);
       if (success) {
         return { success };
       }

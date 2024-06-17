@@ -157,7 +157,9 @@ message GetPublicationByIdResponse {
 
 
 message GetPublicationsByPlanIdRequest {
-    string id = 1;
+    string planId = 1;
+    optional int64 offset = 2;
+    optional int64 limit = 3;
 }
 
 message GetPublicationsByPlanIdSuccessResponse {

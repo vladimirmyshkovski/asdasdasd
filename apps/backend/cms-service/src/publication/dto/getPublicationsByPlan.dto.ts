@@ -16,11 +16,14 @@ import {
 export class GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdArgs
 {
-  planId: string;
-  offset?: number | null | undefined;
-  limit?: number | null | undefined;
   @IsUUID()
-  plan: string;
+  planId: string;
+
+  @IsNumber()
+  offset?: number | undefined;
+
+  @IsNumber()
+  limit?: number | undefined;
 }
 
 export class GetPublicationsByPlanIdRequestDto

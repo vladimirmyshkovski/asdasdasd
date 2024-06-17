@@ -142,7 +142,9 @@ export interface GetPublicationByIdResponse {
 }
 
 export interface GetPublicationsByPlanIdRequest {
-  id: string;
+  planId: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetPublicationsByPlanIdSuccessResponse {

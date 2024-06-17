@@ -162,6 +162,7 @@ services:
       - '9000:9000'
       - '9001:9001'
     networks:
+      - http
       - default
       - backend
     volumes:

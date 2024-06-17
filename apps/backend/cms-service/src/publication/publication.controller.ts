@@ -90,9 +90,9 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdRequest,
   ): Promise<GetPublicationsByPlanIdResponse> {
-    const publications = await this.publicationService.getPublicationsByPlanId({
-      planId: request.id,
-    });
+    const publications = await this.publicationService.getPublicationsByPlanId(
+      request,
+    );
     const success = { publications } as GetPublicationsByPlanIdSuccessResponse;
     if (publications) {
       return {
