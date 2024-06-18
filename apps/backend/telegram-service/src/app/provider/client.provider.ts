@@ -463,33 +463,17 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    // try {
-    //   // const resp = await this.sendMultiMediaToChannel({
-    //   //   sendMessageInput: {
-    //   //     client,
-    //   //     channelId,
-    //   //     accessHash,
-    //   //     message: 'test13',
-    //   //   },
-    //   //   inputFileUrls: [
-    //   //     'src/app/files/photos/mapThumb.jpg',
-    //   //     'src/app/files/photos/dukov.png',
-    //   //   ],
-    //   // });
-    //   // console.log(resp);
-    //   // await this.sendBigPhoto({
-    //   //   sendMessageInput: {
-    //   //     client,
-    //   //     channelId,
-    //   //     accessHash,
-    //   //     message: 'test2',
-    //   //   },
-    //   //   path: 'src/app/files/photos/map.png',
-    //   //   pathPreview: 'src/app/files/photos/mapThumb.jpg',
-    //   // });
-    // } catch (e) {
-    //   console.log('CreateFileMetadata', e);
-    // }
+    try {
+      const response = await client.invoke(
+        new Api.messages.GetSearchCounters({
+          peer: channel,
+          filters: [new Api.InputMessagesFilterDocument()],
+        }),
+      );
+      console.log(response);
+    } catch (e) {
+      console.log('CreateFileMetadata', e);
+    }
 
     const userId: bigInt.BigInteger = await this.getUserIdByUsername({
       client,
@@ -593,16 +577,17 @@ export class TelegramClientProvider {
     fileMetadata,
   }: SendFileDto): Promise<number> {
     const fileSenderFactory = FileSenderFactories.getFactory(fileMetadata);
-    return await fileSenderFactory.createFileSender().sendFile(
-      { sendMessageInput, fileMetadata },
-      this,
-      await fileSenderFactory.getInputMedia({
+    const response = await this.sendMediaToChannel({
+      sendMessageInput,
+      inputMedia: await fileSenderFactory.getInputMedia({
         client: sendMessageInput.client,
         provider: this,
         fileMetadata,
         compressionCoefficient: 2.5,
       }),
-    );
+    });
+
+    return this.constructSendFileResponse(response);
   }
 
   async sendFiles({
@@ -625,20 +610,6 @@ export class TelegramClientProvider {
     });
 
     return this.constructSendFilesResponse(response, files);
-
-    // const res = await fileSenderFactory.createFileSender().sendFiles(
-    //   { client, channelId, accessHash, files },
-    //   this,
-    //   await this.getMultiMedia({
-    //     client,
-    //     channelId,
-    //     accessHash,
-    //     files,
-    //     compressionCoefficient: 2.5,
-    //   }),
-    // );
-
-    // return res;
   }
 
   async getPreviewInputFile({
