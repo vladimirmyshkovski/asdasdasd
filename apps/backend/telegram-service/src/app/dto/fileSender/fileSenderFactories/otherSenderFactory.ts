@@ -1,11 +1,7 @@
-import { TelegramClient } from 'telegram/client/TelegramClient';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { OtherDocumentAttributes } from '../fileAttributes/otherAttributes';
-import FileSender from '../fileSender';
-import OtherSender from '../otherSender';
 import FileSenderFactory from './fileSenderFactory';
-import { TelegramClientProvider } from '../../../provider/client.provider';
-import { FileMetadata, GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 
 class OtherSenderFactory implements FileSenderFactory {
@@ -20,9 +16,6 @@ class OtherSenderFactory implements FileSenderFactory {
       fileReference: document.fileReference,
     });
     return new Api.InputMediaDocument({ id: inputDocument });
-  }
-  createFileSender(): FileSender {
-    return new OtherSender();
   }
 
   createDocumentAttributes(): DocumentAttributes {

@@ -1,8 +1,6 @@
-import { Api, TelegramClient } from 'telegram';
+import { Api } from 'telegram';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
-import FileSender from '../fileSender';
-import GifSender from '../photoSender';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../sendMedia.dto';
 
@@ -18,10 +16,6 @@ class GifSenderFactory implements FileSenderFactory {
       fileReference: document.fileReference,
     });
     return new Api.InputMediaDocument({ id: inputDocument });
-  }
-
-  createFileSender(): FileSender {
-    return new GifSender();
   }
 
   createDocumentAttributes(): DocumentAttributes {

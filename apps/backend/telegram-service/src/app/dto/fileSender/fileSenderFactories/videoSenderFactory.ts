@@ -1,8 +1,6 @@
 import { Api } from 'telegram';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { VideoDocumentAttributes } from '../fileAttributes/videoAttributes';
-import FileSender from '../fileSender';
-import VideoSender from '../videoSender';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../sendMedia.dto';
 import { getVideoPreview } from '@apps/backend/telegram-service/src/common/utils';
@@ -19,9 +17,6 @@ class VideoSenderFactory implements FileSenderFactory {
       fileReference: document.fileReference,
     });
     return new Api.InputMediaDocument({ id: inputDocument });
-  }
-  createFileSender(): FileSender {
-    return new VideoSender();
   }
 
   createDocumentAttributes(): DocumentAttributes {
