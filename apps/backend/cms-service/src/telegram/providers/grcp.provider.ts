@@ -1,0 +1,32 @@
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  SendMessageInChannelByAppIdRequest,
+  SendMessageInChannelByAppIdResponse,
+  TELEGRAM_APP_SERVICE_NAME,
+  TelegramAppServiceController,
+} from '../app.pb';
+import { ClientGrpc } from '@nestjs/microservices';
+import { parseGRPCResponse } from '../../common/helpers';
+
+@Injectable()
+export class TelegramGrcpServiseProvider implements OnModuleInit {
+  private telegramAppGRPCService: TelegramAppServiceController;
+  constructor(
+    @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
+  ) {}
+
+  onModuleInit() {
+    this.telegramAppGRPCService =
+      this.telegramAppClient.getService<TelegramAppServiceController>(
+        TELEGRAM_APP_SERVICE_NAME,
+      );
+  }
+
+  public async PublicPost(
+    post: SendMessageInChannelByAppIdRequest,
+  ): Promise<SendMessageInChannelByAppIdResponse> {
+    return await parseGRPCResponse(
+      this.telegramAppGRPCService.sendMessageInChannelByAppId(post),
+    );
+  }
+}

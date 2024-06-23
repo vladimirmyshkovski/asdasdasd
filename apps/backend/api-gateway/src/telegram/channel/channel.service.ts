@@ -6,18 +6,18 @@ import {
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
+  CreateTelegramChannelsRequest,
+  CreateTelegramChannelsResponse,
+  GetTelegramChannelByIdRequest,
+  GetTelegramChannelByIdResponse,
   GetTelegramChannelsByAccountRequest,
   GetTelegramChannelsByAccountResponse,
   GetTelegramChannelsByAppIdRequest,
   GetTelegramChannelsByAppIdResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
-  CreateTelegramChannelsRequest,
-  CreateTelegramChannelsResponse,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-  GetTelegramChannelByIdRequest,
-  GetTelegramChannelByIdResponse,
 } from './channel.pb';
 import { parseGRPCResponse } from '../../common/helpers';
 

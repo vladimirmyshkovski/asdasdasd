@@ -1,11 +1,11 @@
-import { Resolver, Query, Args, Mutation } from '@nestjs/graphql';
+import { Args, Query, Resolver } from '@nestjs/graphql';
 import { MinioClientService } from '@kvads/minio-client-module';
 import { GqlAuthGuard } from '../auth/guards';
 import { GqlUser } from '../auth';
 import { UseGuards } from '@nestjs/common';
 import {
-  PresignedPutObjectInput,
   PresignedGetObjectInput,
+  PresignedPutObjectInput,
   PresignedUrl,
 } from './models';
 

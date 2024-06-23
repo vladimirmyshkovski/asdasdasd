@@ -33,6 +33,7 @@
     "generate:proto:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:post": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/post --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb post.proto",
     "generate:proto:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
+    "generate:proto:telegram": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb telegram.proto",
     "preinstall": "npx only-allow pnpm",
     "postinstall": "pnpm generate"
   },

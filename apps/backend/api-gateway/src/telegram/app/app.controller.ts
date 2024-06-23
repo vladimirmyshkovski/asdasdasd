@@ -11,7 +11,7 @@ import {
 import { TelegramAppService } from './app.service';
 import { parseGRPCResponse } from '../../common/helpers';
 import { SendCodeByAppIdRequest, SendCodeByAppIdResponse } from './app.pb';
-import { GqlUser, JwtUser } from '../../auth';
+import { JwtUser } from '../../auth';
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')

@@ -33,10 +33,7 @@ export class FileMetadata {
     const type = FileMetadata.GetFileType(mimeType);
     let dementions: MediaDementions | undefined = undefined;
     if (type == 'image' || type == 'video' || type == 'audio')
-      dementions = await getMediaDimensions(
-        url,
-        FileMetadata.GetFileType(mimeType),
-      );
+      dementions = await getMediaDimensions(url, type);
     return new FileMetadata(buffer, url, name, mimeType, dementions);
   };
 

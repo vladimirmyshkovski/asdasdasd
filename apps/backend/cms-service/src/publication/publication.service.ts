@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import type {
@@ -25,15 +25,13 @@ import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRe
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
 
 @Injectable()
-export class PublicationService implements OnModuleInit {
+export class PublicationService {
   private logger = logger;
   constructor(
     private schedulerRegistry: SchedulerRegistry,
     private readonly $edgedb: EdgeDBService,
     private readonly publicationDatabaseProvider: ProviderDatabaseProvider,
   ) {}
-
-  onModuleInit() {}
 
   async createPublication(
     request: CreatePublicationRequestDto,

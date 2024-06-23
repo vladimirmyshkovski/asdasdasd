@@ -6,6 +6,9 @@ import * as path from 'path';
 import SimpleThumbnail from 'simple-thumbnail-ts';
 import { FileMetadata, ImageDementions } from '../app/dto/sendMedia.dto';
 import * as Sharp from 'sharp';
+import * as https from 'https';
+import * as http from 'http';
+import { URL } from 'url';
 
 export const randomBigInteger = (): bigInt.BigInteger => {
   const seed = crypto.randomBytes(8).readBigInt64BE();
@@ -39,11 +42,35 @@ const assert = (cond: boolean, err: string) => {
   }
 };
 
-export const getAllFileData = async (path: string): Promise<Buffer> => {
-  const file = await fsPromise.open(path, 'r');
+export const getAllFileData = async (url: string): Promise<Buffer> => {
+  if (url.startsWith('http')) return await downloadAllFileData(url);
+  const stats = await fsPromise.stat(url);
+  if (!stats.isFile())
+    throw new Error('getAllFileData::wrong file url or path');
+  const file = await fsPromise.open(url, 'r');
   const buffer: Buffer = await file.readFile();
   file.close();
   return buffer;
+};
+
+//'https://ws-cdn-video.rule34.xxx//images/6624/dc1eea34bcb311d5cddb6413edba81c1.mp4'
+
+export const downloadAllFileData = (url: string): Promise<Buffer> => {
+  const get = url.startsWith('https') ? https.get : http.get;
+  return new Promise((resolve, reject) => {
+    const wbf = new WritableBufferStream();
+    get(url, function (response) {
+      response.pipe(wbf);
+      wbf.on('finish', () => {
+        const bf = wbf.buffer;
+        if (bf == null)
+          reject(new Error('DownloadAllFileData buffer was null'));
+        else resolve(bf);
+      });
+    }).on('error', (err) => {
+      reject(err);
+    });
+  });
 };
 
 export const saveFileData = async (
@@ -54,7 +81,9 @@ export const saveFileData = async (
 };
 
 export const getFullNameFromPath = (filePath: string): string => {
-  return path.basename(filePath);
+  const paramsBegining = filePath.indexOf('?');
+  if (paramsBegining != -1) filePath = filePath.substring(0, paramsBegining);
+  return filePath.substring(filePath.lastIndexOf('/') + 1);
 };
 
 export const FILE_PART_SIZE = 65536;

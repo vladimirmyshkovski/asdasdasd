@@ -16,9 +16,11 @@ import { EdgeDBModule } from '@kvads/edgedb-module';
 import { edgedbClient } from './client';
 import { TelegramChannelService } from '../channel/channel.service';
 import { TelegramChannelDatabaseProvider } from '../channel/provider/db.provider';
+import { MinioClientModule } from '@kvads/minio-client-module';
 
 @Module({
   imports: [
+    MinioClientModule,
     ClientsModule.register([
       {
         name: TELEGRAM_APP_SERVICE_NAME,
