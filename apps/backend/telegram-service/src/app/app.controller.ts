@@ -44,13 +44,29 @@ import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
 } from '../auth/auth.pb';
-import { getVideoPreview, saveFileData } from '../common/utils';
+import {
+  downloadAllFileData,
+  getAllFileData,
+  getVideoPreview,
+  saveFileData,
+} from '../common/utils';
 import { Observable } from 'rxjs';
+import SimpleThumbnail from 'simple-thumbnail-ts';
+import * as http from 'https'; // or 'https' for https:// URLs
+import * as stream from 'stream';
+import { WritableBufferStream } from '@myrotvorets/buffer-stream/dist/lib/writablebufferstream';
+import { MinioClientService } from '@kvads/minio-client-module';
+import { FileMetadata } from './dto/sendMedia.dto';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const getMediaDimensions = require('get-media-dimensions');
 
 @Controller()
 @TelegramAppServiceControllerMethods()
 export class TelegramAppController implements TelegramAppServiceController {
-  constructor(private readonly telegramAppService: TelegramAppService) {}
+  constructor(
+    private readonly telegramAppService: TelegramAppService,
+    private readonly minio: MinioClientService,
+  ) {}
 
   async createTelegramApp(
     request: CreateTelegramAppRequestDto,
@@ -247,17 +263,24 @@ export class TelegramAppController implements TelegramAppServiceController {
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
+    // saveFileData(
+    //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
+    //   'src/app/files/videos/blat_copy.mp4',
+    // );
+
+    // const res = await this.minio.presignedGetObject({
+    //   account: '',
+    //   bucketName: 'bucket',
+    //   objectName: 'blat.mp4',
+    // });
+
     // try {
-    //   await new SimpleThumbnail().generate(
-    //     'https://ws-cdn-video.rule34.xxx//images/6624/dc1eea34bcb311d5cddb6413edba81c1.mp4',
-    //     'src/app/files/photos/test_thumb.png',
-    //     '250x?',
-    //     {},
-    //   );
-    //   // do something with the image generated in your root dir
-    //   console.log('Done!');
+    //   // const fmd = await FileMetadata.fromUrl(
+    //   //   'http://localhost:9000/bucket/blat.mp4',
+    //   // );
+    //   console.log(res);
     // } catch (err) {
-    //   console.error(err);
+    //   console.log(err);
     // }
 
     return await this.telegramAppService.getChannelParticipant(request);

@@ -13,23 +13,7 @@ import { PostDatabaseProvider } from '../post/providers/db.provider';
 import { ProviderDatabaseProvider } from './providers/db.provider';
 
 @Module({
-  imports: [
-    EdgeDBModule.register(client),
-    ScheduleModule.forRoot(),
-    /*
-    ClientsModule.register([
-      {
-        name: CHANNEL_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          url: 'channel-service:1234',
-          package: CHANNEL_PACKAGE_NAME,
-          protoPath: join('node_modules/@kvads/proto/proto/channel.proto'),
-        },
-      },
-    ]),
-    */
-  ],
+  imports: [EdgeDBModule.register(client), ScheduleModule.forRoot()],
   controllers: [PublicationController],
   providers: [
     PlanService,

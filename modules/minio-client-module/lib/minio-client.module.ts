@@ -13,10 +13,13 @@ import { MinioClientService } from './minio-client.service';
           endPoint: configService.get('MINIO_ENDPOINT', '127.0.0.1'),
           port: parseInt(configService.get('MINIO_PORT', '9000')),
           useSSL: false,
-          accessKey: configService.get('MINIO_ACCESS_KEY', '5q40rRR2QRVm5HgE'),
+          accessKey: configService.get(
+            'MINIO_ACCESS_KEY',
+            'Vl35TlbT50lr6wqgW85U',
+          ),
           secretKey: configService.get(
             'MINIO_SECRET_KEY',
-            '3WYzo8uBnMrist0YxmQDDqMosBifTyqX',
+            'AbWNafoxGSAKjlu1if9f2Pdm2PiUb7C1iOoCY1yM',
           ),
           signatureVersion: 'v4',
         };

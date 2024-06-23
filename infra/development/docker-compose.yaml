@@ -165,7 +165,6 @@ services:
       - http
       - default
       - backend
-      - http
     volumes:
       - 'minio_data:/data'
     environment:

@@ -463,17 +463,17 @@ export class TelegramClientProvider {
       accessHash,
     });
 
-    try {
-      const response = await client.invoke(
-        new Api.messages.GetSearchCounters({
-          peer: channel,
-          filters: [new Api.InputMessagesFilterDocument()],
-        }),
-      );
-      console.log(response);
-    } catch (e) {
-      console.log('CreateFileMetadata', e);
-    }
+    // try {
+    //   const response = await client.invoke(
+    //     new Api.messages.GetSearchCounters({
+    //       peer: channel,
+    //       filters: [new Api.InputMessagesFilterDocument()],
+    //     }),
+    //   );
+    //   console.log(response);
+    // } catch (e) {
+    //   console.log('CreateFileMetadata', e);
+    // }
 
     const userId: bigInt.BigInteger = await this.getUserIdByUsername({
       client,
