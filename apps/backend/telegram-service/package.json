@@ -30,7 +30,7 @@
     "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../api-gateway/src/telegram/telegram.interfaces.ts --force-overwrite",
     "generate:proto:auth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
     "generate:proto:app:telegram": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/app --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
-    "generate:proto:app:cms": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=../cms-service/src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
+    "generate:proto:app:cms": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=../cms-service/src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
     "generate:proto:app": "pnpm generate:proto:app:telegram && pnpm generate:proto:app:cms",
     "generate:proto:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/bot --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
     "generate:proto:channel1": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",

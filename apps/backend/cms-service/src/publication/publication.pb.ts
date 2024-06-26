@@ -215,6 +215,29 @@ export interface RestorePublicationByIdResponse {
   error?: RestorePublicationByIdErrorResponse | undefined;
 }
 
+export interface PublicPublicationByIdRequest {
+  id: string;
+}
+
+export interface PublicPublicationByIdSuccessResponse {
+  id: string;
+}
+
+export interface PublicPublicationByIdErrorResponse {
+  code: PublicPublicationByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum PublicPublicationByIdErrorResponse_ErrorCode {
+  PUBLICATION_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface PublicPublicationByIdResponse {
+  success?: PublicPublicationByIdSuccessResponse | undefined;
+  error?: PublicPublicationByIdErrorResponse | undefined;
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationServiceClient {
@@ -229,6 +252,8 @@ export interface PublicationServiceClient {
   deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
 
   restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
+
+  publicPublicationById(request: PublicPublicationByIdRequest): Observable<PublicPublicationByIdResponse>;
 }
 
 export interface PublicationServiceController {
@@ -261,6 +286,10 @@ export interface PublicationServiceController {
     | Promise<RestorePublicationByIdResponse>
     | Observable<RestorePublicationByIdResponse>
     | RestorePublicationByIdResponse;
+
+  publicPublicationById(
+    request: PublicPublicationByIdRequest,
+  ): Promise<PublicPublicationByIdResponse> | Observable<PublicPublicationByIdResponse> | PublicPublicationByIdResponse;
 }
 
 export function PublicationServiceControllerMethods() {
@@ -272,6 +301,7 @@ export function PublicationServiceControllerMethods() {
       "updatePublicationById",
       "deletePublicationById",
       "restorePublicationById",
+      "publicPublicationById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

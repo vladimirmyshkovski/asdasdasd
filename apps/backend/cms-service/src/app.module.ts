@@ -4,7 +4,6 @@ import { PublicationModule } from './publication';
 import { PostModule } from './post';
 import { PlanModule } from './plan/';
 import { ContentModule } from './content/';
-import { TelegramModule } from './telegram';
 
 @Module({
   imports: [
@@ -13,7 +12,6 @@ import { TelegramModule } from './telegram';
     PlanModule,
     PostModule,
     ContentModule,
-    TelegramModule,
   ],
 })
 export class AppModule {}

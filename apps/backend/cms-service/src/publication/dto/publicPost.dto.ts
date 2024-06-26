@@ -9,3 +9,7 @@ export class PublicPostInputDto {
   message: string;
   files: FileRequestDto[];
 }
+
+export class PublicPostRequestDto {
+  publicationId: string;
+}

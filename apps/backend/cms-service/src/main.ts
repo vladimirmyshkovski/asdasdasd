@@ -16,7 +16,6 @@ async function bootstrap() {
         join(__dirname, '../../../../proto/cms/content.proto'),
         join(__dirname, '../../../../proto/cms/publication.proto'),
         join(__dirname, '../../../../proto/cms/plan.proto'),
-        join(__dirname, '../../../../proto/cms/telegram.proto'),
       ],
     },
   });

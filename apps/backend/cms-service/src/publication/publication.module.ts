@@ -11,9 +11,27 @@ import { PlanDatabaseProvider } from '../plan/providers/db.provider';
 import { PostService } from '../post';
 import { PostDatabaseProvider } from '../post/providers/db.provider';
 import { ProviderDatabaseProvider } from './providers/db.provider';
+import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
 
 @Module({
-  imports: [EdgeDBModule.register(client), ScheduleModule.forRoot()],
+  imports: [
+    EdgeDBModule.register(client),
+    ScheduleModule.forRoot(),
+    ClientsModule.register([
+      {
+        name: TELEGRAM_APP_SERVICE_NAME,
+        transport: Transport.GRPC,
+        options: {
+          package: TELEGRAM_PACKAGE_NAME,
+          protoPath: '../../../proto/telegram/app.proto',
+          url: 'localhost:4003',
+        },
+      },
+    ]),
+  ],
+
   controllers: [PublicationController],
   providers: [
     PlanService,
@@ -24,6 +42,7 @@ import { ProviderDatabaseProvider } from './providers/db.provider';
     PostDatabaseProvider,
     PublicationService,
     ProviderDatabaseProvider,
+    TelegramAppGrcpServiseProvider,
   ],
   exports: [PublicationService],
 })
