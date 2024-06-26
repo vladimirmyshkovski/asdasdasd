@@ -26,7 +26,10 @@ export class ContentService {
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> {
     try {
-      const success = await this.database.createContent(request);
+      const jsonedRaw = JSON.parse(
+        request.raw.replace(new RegExp("'", 'g'), '"'),
+      );
+      const success = await this.database.createContent({ raw: jsonedRaw });
       if (success) {
         return { success };
       }
@@ -63,7 +66,7 @@ export class ContentService {
     try {
       const success = await this.database.getContentById(request);
       if (success) {
-        return { success: { raw: success.raw as string } };
+        return { success: { raw: JSON.stringify(success.raw) } };
       }
       return {
         error: {
@@ -79,13 +82,13 @@ export class ContentService {
             message: 'invalid id',
           },
         };
-      else
-        return {
-          error: {
-            code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      else console.log(err);
+      return {
+        error: {
+          code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: 'unknown error',
+        },
+      };
     }
   }
 

@@ -9,6 +9,7 @@ service PublicationService {
   rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
   rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
   rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
+  rpc PublicPublicationById(PublicPublicationByIdRequest) returns (PublicPublicationByIdResponse) {}
 }
 
 message Plan {
@@ -267,4 +268,27 @@ message DeletePublicationByIdRequest {
       RestorePublicationByIdSuccessResponse success = 1;
       RestorePublicationByIdErrorResponse error = 2;
     }
-}
+  }
+
+  message PublicPublicationByIdRequest {
+    string id = 1;
+  }
+  
+  message PublicPublicationByIdSuccessResponse {
+    string id = 1;
+  }
+  
+  message PublicPublicationByIdErrorResponse {
+    enum ErrorCode {
+        PUBLICATION_NOT_EXIST = 0;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+  
+  message PublicPublicationByIdResponse {
+    oneof response {
+        PublicPublicationByIdSuccessResponse success = 1;
+        PublicPublicationByIdErrorResponse error = 2;
+    }
+  }

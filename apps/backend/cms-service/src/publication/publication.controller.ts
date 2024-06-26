@@ -15,6 +15,8 @@ import {
   DeletePublicationByIdResponse,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
+  PublicPublicationByIdRequest,
+  PublicPublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
 import { PublicationDirector, StandartPublicationBuilder } from './builder';
@@ -24,6 +26,8 @@ import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
 } from './dto';
+import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -143,5 +147,11 @@ export class PublicationController implements PublicationServiceController {
       id: request.id,
       isDeleted: false,
     });
+  }
+
+  async publicPublicationById(
+    request: PublicPublicationByIdRequest,
+  ): Promise<PublicPublicationByIdResponse> {
+    return await this.publicationService.publicPublicationById(request);
   }
 }

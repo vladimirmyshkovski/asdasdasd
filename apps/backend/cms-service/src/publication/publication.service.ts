@@ -16,13 +16,19 @@ import { logger } from './publication.logger';
 import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
+  PublicPublicationByIdRequest,
+  PublicPublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
+  RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
 } from './publication.pb';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { ProviderDatabaseProvider } from './providers/db.provider';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
+import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
+import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
+import { ContentDatabaseProvider } from '../content/providers/db.provider';
 
 @Injectable()
 export class PublicationService {
@@ -31,6 +37,8 @@ export class PublicationService {
     private schedulerRegistry: SchedulerRegistry,
     private readonly $edgedb: EdgeDBService,
     private readonly publicationDatabaseProvider: ProviderDatabaseProvider,
+    private readonly telegramAppGrcpServiseProvider: TelegramAppGrcpServiseProvider,
+    private readonly contentDatabaseProvider: ContentDatabaseProvider,
   ) {}
 
   async createPublication(
@@ -64,6 +72,37 @@ export class PublicationService {
       throw new Error('Fuck yeah');
     }
     return { id };
+  }
+
+  async publicPublicationById(
+    input: PublicPublicationByIdRequest,
+  ): Promise<PublicPublicationByIdResponse> {
+    await this.getContentByPublication({ publicationId: input.id });
+    return { success: { id: input.id } };
+    //this.telegramAppGrcpServiseProvider.publicPost(input);
+  }
+
+  async getContentByPublication(input: PublicPostRequestDto) {
+    const pbl = await this.getPublicationById({ id: input.publicationId });
+    //console.log(pbl);
+    if (pbl && pbl.content) {
+      const content = await this.contentDatabaseProvider.getContentById({
+        id: pbl.content.id,
+      });
+      if (content) {
+        const postInput = content.raw as PublicPostInputDto;
+        //console.log(postInput.files);
+        console.log(
+          await this.telegramAppGrcpServiseProvider.publicPost({
+            appId: postInput.appId,
+            channelId: postInput.channelId,
+            message: postInput.message,
+            files: postInput.files,
+          }),
+        );
+      }
+    }
+    //this.telegramAppGrcpServiseProvider.publicPost(input);
   }
 
   private async addPublicationTask(opts: {
