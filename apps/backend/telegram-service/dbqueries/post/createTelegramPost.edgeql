@@ -3,5 +3,6 @@ insert TelegramPost {
     select TelegramChannel filter .id = <uuid>$channel
   )),
   platform := Platform.Telegram,
-  url := <str>$url
+  url := <str>$url,
+  raw := <json>$raw
 }

@@ -244,6 +244,7 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
+  url: string;
   groupedId?: string | undefined;
   singleMessageId?: number | undefined;
   fileIds: FileResponse[];
@@ -251,7 +252,7 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
 
 export interface FileResponse {
   fileUrl: string;
-  id: number;
+  id: string;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {

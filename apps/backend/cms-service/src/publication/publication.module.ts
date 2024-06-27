@@ -13,7 +13,15 @@ import { PostDatabaseProvider } from '../post/providers/db.provider';
 import { ProviderDatabaseProvider } from './providers/db.provider';
 import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
+import {
+  TELEGRAM_APP_SERVICE_NAME,
+  TELEGRAM_PACKAGE_NAME as TELEGRAM_APP_PACKAGE_NAME,
+} from './app.pb';
+import {
+  TELEGRAM_POST_SERVICE_NAME,
+  TELEGRAM_PACKAGE_NAME as TELEGRAM_POST_PACKAGE_NAME,
+} from './post.pb';
+import { TelegramPostGrcpServiseProvider } from './providers/postGrcp.provider';
 
 @Module({
   imports: [
@@ -24,8 +32,17 @@ import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
         name: TELEGRAM_APP_SERVICE_NAME,
         transport: Transport.GRPC,
         options: {
-          package: TELEGRAM_PACKAGE_NAME,
+          package: TELEGRAM_APP_PACKAGE_NAME,
           protoPath: '../../../proto/telegram/app.proto',
+          url: 'localhost:4003',
+        },
+      },
+      {
+        name: TELEGRAM_POST_SERVICE_NAME,
+        transport: Transport.GRPC,
+        options: {
+          package: TELEGRAM_POST_PACKAGE_NAME,
+          protoPath: '../../../proto/telegram/post.proto',
           url: 'localhost:4003',
         },
       },
@@ -43,6 +60,7 @@ import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
     PublicationService,
     ProviderDatabaseProvider,
     TelegramAppGrcpServiseProvider,
+    TelegramPostGrcpServiseProvider,
   ],
   exports: [PublicationService],
 })

@@ -9,5 +9,6 @@ import { TelegramChannelDatabaseProvider } from './provider/db.provider';
   imports: [EdgeDBModule.register(edgedbClient)],
   controllers: [TelegramChannelController],
   providers: [TelegramChannelService, TelegramChannelDatabaseProvider],
+  exports: [TelegramChannelService, TelegramChannelDatabaseProvider],
 })
 export class TelegramChannelModule {}

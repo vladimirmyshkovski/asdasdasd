@@ -14,9 +14,9 @@ import { TELEGRAM_PACKAGE_NAME, TELEGRAM_APP_SERVICE_NAME } from './app.pb';
 import { TelegramAppController } from './app.controller';
 import { EdgeDBModule } from '@kvads/edgedb-module';
 import { edgedbClient } from './client';
+import { MinioClientModule } from '@kvads/minio-client-module';
 import { TelegramChannelService } from '../channel/channel.service';
 import { TelegramChannelDatabaseProvider } from '../channel/provider/db.provider';
-import { MinioClientModule } from '@kvads/minio-client-module';
 
 @Module({
   imports: [

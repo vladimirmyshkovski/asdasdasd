@@ -41,14 +41,15 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
+  url: string;
   groupedId?: string | undefined;
   singleMessageId?: number | undefined;
-  fileIds: FileResponse[];
+  fileIds: FileResponseDto[];
 }
 
 export class FileResponseDto implements FileResponse {
   fileUrl: string;
-  id: number;
+  id: string;
 }
 
 export class SendMessageInChannelByAppIdResponseDto

@@ -1,4 +1,4 @@
-import { IsUUID, IsUrl } from 'class-validator';
+import { IsUUID, IsUrl, IsJSON } from 'class-validator';
 import {
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,
@@ -11,6 +11,7 @@ import {
 } from '../post.pb';
 
 export class CreateTelegramPostRequestDto implements CreateTelegramPostRequest {
+  raw: string;
   channel: string;
   url: string;
 }
@@ -34,6 +35,9 @@ export class CreateTelegramPostInputDto implements CreateTelegramPostArgs {
 
   @IsUrl()
   url: string;
+
+  @IsJSON()
+  raw: string;
 }
 
 export class CreateTelegramPostOutputDto implements CreateTelegramPostReturns {

@@ -1,7 +1,10 @@
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import { getFullNameFromPath, getAllFileData } from '../../common/utils';
-import { SendMessageInChannelByAppIdInputDto } from './sendMessageToChannelsByAppId.dto';
+import {
+  FileResponseDto,
+  SendMessageInChannelByAppIdInputDto,
+} from './sendMessageToChannelsByAppId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
 import { TelegramClientProvider } from '../provider';
 import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';
@@ -281,11 +284,17 @@ export class SendFileDto {
   fileMetadata: FileMetadata;
 }
 
-export class SendFilesDto {
+export class SendFilesInputDto {
   client: TelegramClient;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   files: FileDto[];
+}
+
+export class SendFilesOutputDto {
+  groupedId?: string | undefined;
+  singleMessageId?: number | undefined;
+  fileIds: FileResponseDto[];
 }
 
 export class FileDto {

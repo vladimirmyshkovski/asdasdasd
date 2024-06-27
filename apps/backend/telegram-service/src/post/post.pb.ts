@@ -6,6 +6,7 @@ export const protobufPackage = "telegram";
 
 export interface CreateTelegramPostRequest {
   channel: string;
+  raw: string;
   url: string;
 }
 
@@ -35,6 +36,7 @@ export interface GetTelegramPostByIdRequest {
 export interface GetTelegramPostByIdSuccessResponse {
   channel: string;
   url: string;
+  raw: string;
 }
 
 export interface GetTelegramPostByIdErrorResponse {
@@ -55,6 +57,7 @@ export interface GetTelegramPostByIdResponse {
 export interface UpdateTelegramPostByIdRequest {
   id: string;
   channel: string;
+  raw: string;
   url: string;
 }
 

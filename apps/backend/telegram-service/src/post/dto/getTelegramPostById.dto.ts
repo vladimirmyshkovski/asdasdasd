@@ -17,6 +17,7 @@ export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
 export class GetTelegramPostByIdOutputDto
   implements NonNullable<GetTelegramPostByIdReturns>
 {
+  raw: unknown;
   id: string;
   channel: { id: string };
   url: string;
@@ -31,6 +32,7 @@ export class GetTelegramPostByIdRequestDto
 export class GetTelegramPostByIdSuccessResponseDto
   implements GetTelegramPostByIdSuccessResponse
 {
+  raw: string;
   channel: string;
   url: string;
 }

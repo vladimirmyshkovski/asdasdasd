@@ -347,14 +347,15 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  optional string groupedId = 1;
-  optional int64 singleMessageId = 2;
-  repeated FileResponse fileIds = 3;
+  string url = 1;
+  optional string groupedId = 2;
+  optional int64 singleMessageId = 3;
+  repeated FileResponse fileIds = 4;
 }
 
 message FileResponse{
   string fileUrl = 1;
-  int64 id = 2;
+  string id = 2;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {

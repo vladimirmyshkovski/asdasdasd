@@ -4,5 +4,6 @@ set{
   channel := assert_single((
     select TelegramChannel { id } filter .id = <uuid>$channel
   )),
-  url := <str>$url
+  url := <str>$url,
+  raw := <json>$raw
 }
