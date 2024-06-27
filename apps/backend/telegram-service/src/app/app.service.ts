@@ -45,7 +45,7 @@ import {
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from './app.pb';
-import { TelegramChannelService } from '../channel/channel.service';
+
 import {
   SendMessageInChannelByAppIdErrors,
   SendMessageInChannelByAppIdRequestDto,
@@ -81,13 +81,14 @@ import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernam
 import { FileDto, FileMetadata, ImageDementions } from './dto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 import * as Sharp from 'sharp';
+import { TelegramChannelService } from '../channel/channel.service';
 
 @Injectable()
 export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
     @InjectQueue('telegram:auth') private authQueue: Queue,
-    private readonly appDatabase: TelegramAppDatabaseProvider,
+    //private readonly database: TelegramAppDatabaseProvider,
 
     public readonly client: TelegramClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
@@ -128,7 +129,7 @@ export class TelegramAppService {
   ): Promise<SendCodeByAppIdOutputDto> {
     try {
       const { id } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({ id });
       if (!app) {
         return { sent: false };
       }
@@ -162,7 +163,7 @@ export class TelegramAppService {
   ): Promise<VerifyCodeByAppIdOutputDto> {
     try {
       const { id, code } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({ id });
       if (!app) {
         return { verified: false };
       }
@@ -183,7 +184,7 @@ export class TelegramAppService {
   ): Promise<GetAdminedPublicChannelsByAppIdOutputDto> {
     try {
       const { id } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({ id });
       if (!app) {
         throw new Error('app does not exists');
       }
@@ -234,7 +235,7 @@ export class TelegramAppService {
     channelIdStr: string;
     channelErrors: ChannelErrors<T>;
   }): Promise<ChannelCredentialsDto<T>> {
-    const app = await this.appDatabase.getTelegramAppById({ id: appId });
+    const app = await this.database.getTelegramAppById({ id: appId });
     if (!app) {
       return {
         error: {
@@ -266,12 +267,13 @@ export class TelegramAppService {
       };
     }
 
-    const { channelId, accessHash } = channel.success;
+    const { channelId, accessHash, username } = channel.success;
     return {
       channel: {
         client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
+        username,
       },
     };
   }
@@ -334,8 +336,10 @@ export class TelegramAppService {
             channelId: channelCredentialsDto.channel.channelId,
             accessHash: channelCredentialsDto.channel.accessHash,
           });
+
           return {
             success: {
+              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
               singleMessageId: resp,
               fileIds: [],
             },
@@ -353,8 +357,10 @@ export class TelegramAppService {
             },
             fileMetadata,
           });
+
           return {
             success: {
+              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
               singleMessageId: resp,
               fileIds: [],
             },
@@ -448,7 +454,10 @@ export class TelegramAppService {
           });
 
           return {
-            success: resp,
+            success: {
+              ...resp,
+              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].id}`,
+            },
           };
         }
       } catch (e) {

@@ -13,6 +13,7 @@ import {
 export class UpdateTelegramPostByIdInputDto
   implements UpdateTelegramPostByIdArgs
 {
+  raw: unknown;
   id: string;
   url: string;
   channel: string;
@@ -29,6 +30,7 @@ export class UpdateTelegramPostByIdOutputDto
 export class UpdateTelegramPostByIdRequestDto
   implements UpdateTelegramPostByIdRequest
 {
+  raw: string;
   id: string;
   url: string;
   channel: string;

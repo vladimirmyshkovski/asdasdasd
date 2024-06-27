@@ -24,10 +24,13 @@ export class TelegramPostService {
   async createTelegramPost(
     request: CreateTelegramPostRequestDto,
   ): Promise<CreateTelegramPostResponseDto> {
+    //console.log(JSON.parse(request.raw));
     const success = await this.postDatabaseProvider.createTelegramPost({
       ...request,
+      raw: JSON.parse(request.raw),
     });
     return { success };
+    //return { success: { id: request.channel } };
   }
 
   async getTelegramPostById(
@@ -37,10 +40,12 @@ export class TelegramPostService {
       ...request,
     });
     if (success) {
+      console.log(success.raw);
       return {
         success: {
           ...success,
           channel: success.channel.id,
+          raw: JSON.stringify(success.raw),
         },
       };
     } else {
@@ -53,6 +58,7 @@ export class TelegramPostService {
   ): Promise<UpdateTelegramPostByIdResponseDto> {
     const success = await this.postDatabaseProvider.updateTelegramPostById({
       ...request,
+      raw: JSON.parse(request.raw),
     });
     if (success) {
       return {

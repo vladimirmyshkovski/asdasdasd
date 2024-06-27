@@ -51,9 +51,10 @@ import {
   SendMultiMediaDto,
   FileMetadata,
   GetInputMultiMediaDto,
-  SendFilesDto,
+  SendFilesInputDto,
   GetMessageMediaDto,
   FileDto,
+  SendFilesOutputDto,
 } from '../dto/sendMedia.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import FileSenderFactory from '../dto/fileSender/fileSenderFactories/fileSenderFactory';
@@ -595,7 +596,7 @@ export class TelegramClientProvider {
     channelId,
     accessHash,
     files,
-  }: SendFilesDto): Promise<SendMessageInChannelByAppIdSuccessResponseDto> {
+  }: SendFilesInputDto): Promise<SendFilesOutputDto> {
     const response = await this.sendMultiMediaToChannel({
       channelId: channelId,
       accessHash: accessHash,
@@ -739,8 +740,8 @@ export class TelegramClientProvider {
   constructSendFilesResponse(
     response: Api.TypeUpdates,
     files: FileDto[],
-  ): SendMessageInChannelByAppIdSuccessResponseDto {
-    const result: SendMessageInChannelByAppIdSuccessResponseDto = {
+  ): SendFilesOutputDto {
+    const result: SendFilesOutputDto = {
       groupedId: bigInt(-1).toString(),
       fileIds: [],
     };
@@ -759,7 +760,7 @@ export class TelegramClientProvider {
           result.groupedId = msg.groupedId.toString();
         result.fileIds.push({
           fileUrl: files[i].fileMetadata.GetUrl(),
-          id: msg.id,
+          id: msg.id.toString(),
         });
       }
 

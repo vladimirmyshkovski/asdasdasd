@@ -16,6 +16,7 @@ import { logger } from './publication.logger';
 import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
+  PublicPublicationByIdErrorResponse_ErrorCode,
   PublicPublicationByIdRequest,
   PublicPublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
@@ -28,7 +29,9 @@ import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRe
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
 import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
 import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
-import { ContentDatabaseProvider } from '../content/providers/db.provider';
+import { ContentService } from '../content/content.service';
+import { TelegramPostGrcpServiseProvider } from './providers/postGrcp.provider';
+import { GetContentByIdResponse } from '../content/content.pb';
 
 @Injectable()
 export class PublicationService {
@@ -38,7 +41,8 @@ export class PublicationService {
     private readonly $edgedb: EdgeDBService,
     private readonly publicationDatabaseProvider: ProviderDatabaseProvider,
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrcpServiseProvider,
-    private readonly contentDatabaseProvider: ContentDatabaseProvider,
+    private readonly telegramPostGrcpServiseProvider: TelegramPostGrcpServiseProvider,
+    private readonly contentService: ContentService,
   ) {}
 
   async createPublication(
@@ -77,32 +81,97 @@ export class PublicationService {
   async publicPublicationById(
     input: PublicPublicationByIdRequest,
   ): Promise<PublicPublicationByIdResponse> {
-    await this.getContentByPublication({ publicationId: input.id });
-    return { success: { id: input.id } };
+    try {
+      const content = await this.getContentByPublication({
+        publicationId: input.id,
+      });
+
+      if (!content.success) {
+        console.log(content.error);
+        if (content.error) throw new Error(content.error?.message);
+        else throw new Error('UNRECOGNISED');
+      }
+
+      const postInput = JSON.parse(content.success.raw) as PublicPostInputDto;
+      const resp = await this.telegramAppGrcpServiseProvider.publicPost({
+        appId: postInput.appId,
+        channelId: postInput.channelId,
+        message: postInput.message,
+        files: postInput.files,
+      });
+      if (!resp.success) {
+        console.log(resp.error);
+        if (resp.error) throw new Error(resp.error.message);
+        else throw new Error('UNRECOGNISED');
+      }
+      const { groupedId, singleMessageId, fileIds } = resp.success;
+      const postId = await this.telegramPostGrcpServiseProvider.createPost({
+        channel: postInput.channelId,
+        url: resp.success.url,
+        raw: JSON.stringify({ groupedId, singleMessageId, fileIds }),
+      });
+      if (!postId.success) {
+        console.log(postId.error);
+        if (postId.error) throw new Error(postId.error.message);
+        else throw new Error('UNRECOGNISED');
+      }
+
+      return { success: { id: postId.success.id } };
+    } catch (err) {
+      console.log(err);
+      return {
+        error: {
+          code: PublicPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: err,
+        },
+      };
+    }
     //this.telegramAppGrcpServiseProvider.publicPost(input);
   }
 
-  async getContentByPublication(input: PublicPostRequestDto) {
+  async getContentByPublication(
+    input: PublicPostRequestDto,
+  ): Promise<GetContentByIdResponse> {
     const pbl = await this.getPublicationById({ id: input.publicationId });
     //console.log(pbl);
     if (pbl && pbl.content) {
-      const content = await this.contentDatabaseProvider.getContentById({
+      return await this.contentService.getContentById({
         id: pbl.content.id,
       });
-      if (content) {
-        const postInput = content.raw as PublicPostInputDto;
-        //console.log(postInput.files);
-        console.log(
-          await this.telegramAppGrcpServiseProvider.publicPost({
-            appId: postInput.appId,
-            channelId: postInput.channelId,
-            message: postInput.message,
-            files: postInput.files,
-          }),
-        );
-      }
-    }
-    //this.telegramAppGrcpServiseProvider.publicPost(input);
+    } else throw new Error('UNRECOGNISED');
+
+    //   if (content) {
+    //     return content;
+    //   }
+
+    //   if (content) {
+    //     return content;
+    //     const postInput = content.raw as PublicPostInputDto;
+    //     //console.log(postInput.files);
+    //     const resp = await this.telegramAppGrcpServiseProvider.publicPost({
+    //       appId: postInput.appId,
+    //       channelId: postInput.channelId,
+    //       message: postInput.message,
+    //       files: postInput.files,
+    //     });
+    //     if (!resp.success) {
+    //       console.log(resp.error);
+    //       return;
+    //     }
+    //     const { groupedId, singleMessageId, fileIds } = resp.success;
+    //     const postId = await this.telegramPostGrcpServiseProvider.createPost({
+    //       channel: postInput.channelId,
+    //       url: resp.success.url,
+    //       raw: JSON.stringify({ groupedId, singleMessageId, fileIds }),
+    //     });
+    //     if (!postId.success) {
+    //       console.log(postId.error);
+    //       return;
+    //     }
+    //     console.log(postId.success.id);
+    //   }
+    // }
+    // //this.telegramAppGrcpServiseProvider.publicPost(input);
   }
 
   private async addPublicationTask(opts: {

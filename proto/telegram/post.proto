@@ -10,7 +10,8 @@ service TelegramPostService {
 
 message CreateTelegramPostRequest {
     string channel = 1;
-    string url = 2;
+    string raw = 2;
+    string url = 3;
   }
 
   message CreateTelegramPostSuccessResponse {
@@ -41,6 +42,7 @@ message CreateTelegramPostRequest {
   message GetTelegramPostByIdSuccessResponse {
     string channel = 1;
     string url = 2;
+    string raw = 3;
   }
 
   message GetTelegramPostByIdErrorResponse {
@@ -63,7 +65,8 @@ message CreateTelegramPostRequest {
   message UpdateTelegramPostByIdRequest {
     string id = 1;
     string channel = 2;
-    string url = 3;
+    string raw = 3;
+    string url = 4;
   }
 
   message UpdateTelegramPostByIdSuccessResponse {

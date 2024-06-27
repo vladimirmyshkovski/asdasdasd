@@ -17,6 +17,7 @@ export class ChannelCredentials {
   client: TelegramClient;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
+  username: string;
 }
 
 export class ChannelError<T> {
