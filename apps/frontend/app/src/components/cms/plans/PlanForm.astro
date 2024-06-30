@@ -2,11 +2,10 @@
 interface Props {
   id?: string;
   errors?: {
-    name: string;
-    apiId: string;
-    apiHash: string;
-    phone: string;
-    password: string;
+    name: string,
+    channel: string,
+    startAt: string,
+    endAt: string
   }
 }
 const id = Astro.props.id;
@@ -15,38 +14,6 @@ const errors = Astro.props.errors;
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
-      <div class="form-control">
-        <label class="label">
-          <span class="label-text">API ID</span>
-        </label>
-        <input
-          type="text"
-          name="apiId"
-          placeholder="API ID"
-          class="input input-bordered"
-          required
-          minlength="5"
-          maxlength="25"
-          value=""
-        />
-        {errors && errors.apiId && <p>{errors.apiId}</p>}
-      </div>
-      <div class="form-control">
-        <label class="label">
-          <span class="label-text">API Hash</span>
-        </label>
-        <input
-          type="text"
-          name="apiHash"
-          placeholder="API Hash"
-          class="input input-bordered"
-          required
-          minlength="5"
-          maxlength="25"
-          value=""
-        />
-        {errors && errors.apiHash && <p>{errors.apiHash}</p>}
-      </div>
       <div class="form-control">
         <label class="label">
           <span class="label-text">Name</span>
@@ -65,35 +32,35 @@ const errors = Astro.props.errors;
       </div>
       <div class="form-control">
         <label class="label">
-          <span class="label-text">Phone</span>
+          <span class="label-text">Telegram channel</span>
         </label>
         <input
           type="text"
-          name="phone"
-          placeholder="Phone"
+          name="channel"
+          placeholder="Telegram channel"
           class="input input-bordered"
           required
           minlength="5"
           maxlength="25"
           value=""
         />
-        {errors && errors.phone && <p>{errors.phone}</p>}
+        {errors && errors.channel && <p>{errors.channel}</p>}
       </div>
       <div class="form-control">
         <label class="label">
-          <span class="label-text">Password</span>
+          <span class="label-text">Name</span>
         </label>
         <input
-          type="password"
-          name="password"
-          placeholder="Password"
+          type="text"
+          name="name"
+          placeholder="Name"
           class="input input-bordered"
           required
           minlength="5"
           maxlength="25"
           value=""
         />
-        {errors && errors.password && <p>{errors.password}</p>}
+        {errors && errors.name && <p>{errors.name}</p>}
       </div>
       <div class="form-control mt-6">
         <button type="submit" class="btn btn-primary">

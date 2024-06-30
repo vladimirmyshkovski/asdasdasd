@@ -4,8 +4,9 @@
 
 input CreatePlanInput {
   channel: String!
-  id: Int!
+  endAt: DateTime!
   name: String!
+  startAt: DateTime!
 }
 
 input CreatePublicationInput {
@@ -82,6 +83,7 @@ type PublicationModel {
 
 type Query {
   getPlanById(id: String!): PlanModel!
+  getPlansByAccount: [PlanModel!]!
   getPlansByChannel(channel: String!): [PlanModel!]!
   getPublicationById(id: String!): [PublicationModel!]!
   getPublicationsByPlanId(planId: String!): [PublicationModel!]!

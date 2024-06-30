@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import { EdgeDBService } from '@kvads/edgedb-module';
 import type {
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
@@ -20,11 +19,9 @@ import {
   PublicPublicationByIdRequest,
   PublicPublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
-  RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
 } from './publication.pb';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
-import { ProviderDatabaseProvider } from './providers/db.provider';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
 import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
@@ -32,14 +29,18 @@ import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
 import { ContentService } from '../content/content.service';
 import { TelegramPostGrcpServiseProvider } from './providers/postGrcp.provider';
 import { GetContentByIdResponse } from '../content/content.pb';
+import { PublicationDatabaseProvider } from './provider';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 
 @Injectable()
 export class PublicationService {
   private logger = logger;
   constructor(
+    @InjectQueue('publication')
+    private publicationQueue: Queue,
     private schedulerRegistry: SchedulerRegistry,
-    private readonly $edgedb: EdgeDBService,
-    private readonly publicationDatabaseProvider: ProviderDatabaseProvider,
+    private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrcpServiseProvider,
     private readonly telegramPostGrcpServiseProvider: TelegramPostGrcpServiseProvider,
     private readonly contentService: ContentService,
@@ -60,6 +61,7 @@ export class PublicationService {
       startAt,
       endAt,
     });
+    /*
     if (startAt) {
       const callback = () => {
         console.log('need to create publication');
@@ -75,9 +77,53 @@ export class PublicationService {
     } else if (!startAt && !endAt) {
       throw new Error('Fuck yeah');
     }
+    */
     return { id };
   }
 
+  async createPublishTask(input: { id: string }): Promise<void> {
+    const { id } = input;
+    const job = await this.publicationQueue.add(
+      'publish',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 3,
+      },
+    );
+    console.log('job', job);
+  }
+
+  async createUpdateTask(input: { id: string }): Promise<void> {
+    const { id } = input;
+    const job = await this.publicationQueue.add(
+      'update',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 2,
+      },
+    );
+    console.log('job', job);
+  }
+
+  async createUnpublishTask(input: { id: string }): Promise<void> {
+    const { id } = input;
+    const job = await this.publicationQueue.add(
+      'unpublish',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 1,
+      },
+    );
+    console.log('job', job);
+  }
+
+  // TODO: Need to rename from 'public' to 'publish'
   async publicPublicationById(
     input: PublicPublicationByIdRequest,
   ): Promise<PublicPublicationByIdResponse> {

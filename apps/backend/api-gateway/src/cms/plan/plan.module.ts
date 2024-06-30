@@ -6,11 +6,13 @@ import { PlanController } from './plan.controller';
 import { PlanService } from './plan.service';
 import { PlanResolver } from './plan.resolver';
 import { PublicationModule } from '../publication';
+import { TelegramChannelModule } from '../../telegram';
 
 @Module({
   imports: [
     forwardRef(() => PublicationModule),
     AuthModule,
+    TelegramChannelModule,
     ClientsModule.register([
       {
         name: PLAN_SERVICE_NAME,

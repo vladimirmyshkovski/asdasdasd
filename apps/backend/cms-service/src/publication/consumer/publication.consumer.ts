@@ -1,0 +1,52 @@
+import {
+  Processor,
+  Process,
+  OnQueueActive,
+  OnQueueWaiting,
+  OnQueueError,
+} from '@nestjs/bull';
+import { Job } from 'bull';
+import { PublicationService } from '../publication.service';
+
+@Processor('publication')
+export class PublicationConsumer {
+  constructor(private publicationService: PublicationService) {}
+
+  @OnQueueActive()
+  onActive(job: Job) {
+    console.log(
+      `Processing job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
+
+  @OnQueueWaiting()
+  onWaiting(job: Job) {
+    console.log(
+      `Waiting job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
+
+  @OnQueueError()
+  onError(job: Job) {
+    console.error(
+      `Eror job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
+
+  @Process('publish')
+  async publish(job: Job<{ id: string }>) {
+    const data = await this.publicationService.publicPublicationById(job.data);
+    console.log('data in PublicationConsumer.publish', data);
+    return { id: data.success?.id };
+  }
+
+  @Process('update')
+  async update(job: Job<{ id: string }>) {
+    return {};
+  }
+
+  @Process('unpublish')
+  async unpublish(job: Job<{ id: string }>) {
+    return {};
+  }
+}
