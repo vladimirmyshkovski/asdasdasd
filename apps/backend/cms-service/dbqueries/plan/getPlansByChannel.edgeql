@@ -6,6 +6,6 @@ select Plan {
   endAt,
   isDeleted
 }
-filter .channel in <uuid>channels
+filter .channel = <uuid>$channel
 offset <optional int64>$offset
 limit <optional int64>$limit
