@@ -140,6 +140,7 @@ export class PublicationController implements PublicationServiceController {
       isDeleted: true,
     });
   }
+
   async restorePublicationById(
     request: RestorePublicationByIdRequest,
   ): Promise<RestorePublicationByIdResponse> {

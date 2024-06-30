@@ -391,6 +391,9 @@ importers:
       '@kvads/tgstat-module':
         specifier: workspace:^
         version: link:../../../modules/tgstat-module
+      '@nestjs/bull':
+        specifier: ^10.0.1
+        version: 10.0.1(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))(bull@4.11.5)
       '@nestjs/cache-manager':
         specifier: ^2.1.0
         version: 2.1.1(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))(cache-manager@5.3.1)(reflect-metadata@0.1.13)(rxjs@7.8.1)
@@ -409,6 +412,9 @@ importers:
       '@nestjs/schedule':
         specifier: ^3.0.4
         version: 3.0.4(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))(reflect-metadata@0.1.13)
+      bull:
+        specifier: ^4.11.3
+        version: 4.11.5
       cache-manager:
         specifier: ^5.3.1
         version: 5.3.1
@@ -16351,10 +16357,24 @@ snapshots:
       axios: 1.7.2
       rxjs: 7.8.1
 
+  '@nestjs/bull-shared@10.0.1(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))':
+    dependencies:
+      '@nestjs/common': 9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      '@nestjs/core': 9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      tslib: 2.6.0
+
   '@nestjs/bull-shared@10.0.1(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))':
     dependencies:
       '@nestjs/common': 9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1)
       '@nestjs/core': 9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      tslib: 2.6.0
+
+  '@nestjs/bull@10.0.1(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))(bull@4.11.5)':
+    dependencies:
+      '@nestjs/bull-shared': 10.0.1(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1))
+      '@nestjs/common': 9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      '@nestjs/core': 9.4.3(@nestjs/common@9.4.3(cache-manager@5.3.1)(class-transformer@0.5.1)(class-validator@0.14.0)(reflect-metadata@0.1.13)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.13)(rxjs@7.8.1)
+      bull: 4.11.5
       tslib: 2.6.0
 
   '@nestjs/bull@10.0.1(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(bull@4.11.5)':
@@ -16740,7 +16760,7 @@ snapshots:
       tslib: 2.5.3
       uid: 2.0.2
     optionalDependencies:
-      '@nestjs/microservices': 9.4.3(@grpc/grpc-js@1.9.12)(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3)(cache-manager@5.5.3)(ioredis@5.3.2)(kafkajs@2.2.4)(mqtt@5.3.3(bufferutil@4.0.8)(utf-8-validate@5.0.10))(nats@2.18.0)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/microservices': 9.4.3(@grpc/grpc-js@1.10.8)(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3)(cache-manager@5.5.3)(ioredis@5.4.1)(kafkajs@2.2.4)(mqtt@5.3.3(bufferutil@4.0.8)(utf-8-validate@5.0.10))(nats@2.18.0)(reflect-metadata@0.1.14)(rxjs@7.8.1)
     transitivePeerDependencies:
       - encoding
 
@@ -19423,10 +19443,10 @@ snapshots:
     dependencies:
       cron-parser: 4.9.0
       get-port: 5.1.1
-      ioredis: 5.3.2
+      ioredis: 5.4.1
       lodash: 4.17.21
       msgpackr: 1.10.0
-      semver: 7.5.4
+      semver: 7.6.2
       uuid: 8.3.2
     transitivePeerDependencies:
       - supports-color

@@ -15,4 +15,5 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./queries"), exports);
+__exportStar(require("./mutations"), exports);
 //# sourceMappingURL=index.js.map

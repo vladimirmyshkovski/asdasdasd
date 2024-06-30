@@ -21,7 +21,7 @@ import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationById';
 
 @Injectable()
-export class ProviderDatabaseProvider {
+export class PublicationDatabaseProvider {
   constructor(private readonly $edgedb: EdgeDBService) {}
 
   async createPublication(

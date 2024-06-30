@@ -1,1 +1,1 @@
-select global auth::current_account;
+select global current_account;

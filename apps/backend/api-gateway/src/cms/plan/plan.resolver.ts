@@ -5,13 +5,15 @@ import { GqlUser } from '../../auth';
 import { PublicationModel, PublicationService } from '../publication';
 import { CreatePlanInput, PlanModel } from './models';
 import { PlanService } from './plan.service';
+import { TelegramChannelService } from '../../telegram';
 
 @Resolver((of: any) => PlanModel)
 export class PlanResolver {
   constructor(
     private readonly planService: PlanService,
     @Inject(forwardRef(() => PublicationService))
-    private readonly publicationService: PublicationService
+    private readonly publicationService: PublicationService,
+    private readonly telegramChannelService: TelegramChannelService
   ) {}
 
   @Mutation((returns) => PlanModel)
@@ -30,6 +32,25 @@ export class PlanResolver {
     return this.planService.getPlanById({
       id
     });
+  }
+
+  @Query((returns) => [PlanModel])
+  @UseGuards(GqlAuthGuard)
+  async getPlansByAccount(@GqlUser() user: { token: string; account: string }) {
+    const { account } = user;
+    const { success } = await this.telegramChannelService.getTelegramChannelsByAccount({ account });
+    const plans = [];
+    if (success) {
+      for (const channel of success.channels) {
+        const response = await this.planService.getPlansByChannel({
+          channel: channel.id
+        });
+        if (response.success) {
+          plans.push(...response.success.plans);
+        }
+      }
+    }
+    return plans;
   }
 
   @Query((returns) => [PlanModel])

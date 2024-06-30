@@ -36,12 +36,15 @@ export class PlanModel implements Plan {
 
 @InputType()
 export class CreatePlanInput implements CreatePlanRequest {
-  @Field((type) => Int)
-  id: string;
-
   @Field((type) => String)
   name: string;
 
   @Field((type) => String)
   channel: string;
+
+  @Field((type) => Date)
+  startAt: Date;
+
+  @Field((type) => Date)
+  endAt: Date;
 }
