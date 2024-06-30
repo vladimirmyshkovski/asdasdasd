@@ -26,10 +26,8 @@ export class ContentService {
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> {
     try {
-      const jsonedRaw = JSON.parse(
-        request.raw.replace(new RegExp("'", 'g'), '"'),
-      );
-      const success = await this.database.createContent({ raw: jsonedRaw });
+      const raw = JSON.parse(request.raw.replace(new RegExp("'", 'g'), '"'));
+      const success = await this.database.createContent({ raw });
       if (success) {
         return { success };
       }
