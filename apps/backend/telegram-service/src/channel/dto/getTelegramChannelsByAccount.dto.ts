@@ -47,6 +47,7 @@ export class GetTelegramChannelsByAccountSuccessResponseDto
     selected: boolean;
     channelId: string;
     accessHash: string;
+    appId: string;
   }[];
 }
 

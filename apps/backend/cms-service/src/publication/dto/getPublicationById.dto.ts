@@ -40,10 +40,10 @@ export class GetPublicationByIdOutputDto
 
   plan: { id: string };
 
-  post: { id: string };
+  post: { id: string } | null;
 
   // @IsString()
-  content: { id: string };
+  content: { id: string } | null;
 
   // @IsString()
   text: string;

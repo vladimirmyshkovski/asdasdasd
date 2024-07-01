@@ -35,7 +35,7 @@ export class PublicationConsumer {
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
-    const data = await this.publicationService.publicPublicationById(job.data);
+    const data = await this.publicationService.publishPublicationById(job.data);
     console.log('data in PublicationConsumer.publish', data);
     return { id: data.success?.id };
   }

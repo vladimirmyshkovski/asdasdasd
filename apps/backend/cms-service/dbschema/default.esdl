@@ -25,7 +25,7 @@ module default {
     }
 
     type Post extending base::Timestamp {
-        required link publication: Publication
+        required link publication: Publication;
         required platform: Platform;
         required channel: uuid;
         required url: str;
@@ -61,7 +61,7 @@ module default {
 
     type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
       channel: uuid;
-      # link post: Post;
+      post: uuid;
       link content: Content;
       required link plan: Plan;
       required status: PublicationStatus {

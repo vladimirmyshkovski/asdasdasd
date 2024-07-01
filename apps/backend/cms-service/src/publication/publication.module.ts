@@ -6,8 +6,6 @@ import { PlanService } from '../plan/plan.service';
 import { ContentService } from '../content/content.service';
 import { ContentDatabaseProvider } from '../content/providers/db.provider';
 import { PlanDatabaseProvider } from '../plan/providers/db.provider';
-import { PostService } from '../post';
-import { PostDatabaseProvider } from '../post/providers/db.provider';
 import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import {
@@ -60,8 +58,6 @@ import { PublicationConsumer } from './consumer';
     PlanDatabaseProvider,
     ContentService,
     ContentDatabaseProvider,
-    PostService,
-    PostDatabaseProvider,
     PublicationService,
     TelegramAppGrcpServiseProvider,
     TelegramPostGrcpServiseProvider,

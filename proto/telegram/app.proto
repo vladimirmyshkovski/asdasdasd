@@ -347,15 +347,7 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string url = 1;
-  optional string groupedId = 2;
-  optional int64 singleMessageId = 3;
-  repeated FileResponse fileIds = 4;
-}
-
-message FileResponse{
-  string fileUrl = 1;
-  string id = 2;
+  string postId = 1;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {

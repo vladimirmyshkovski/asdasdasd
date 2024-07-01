@@ -27,7 +27,7 @@ export class TelegramPostService {
     //console.log(JSON.parse(request.raw));
     const success = await this.postDatabaseProvider.createTelegramPost({
       ...request,
-      // raw: JSON.parse(request.raw),
+      raw: JSON.parse(request.raw),
     });
     return { success };
     //return { success: { id: request.channel } };

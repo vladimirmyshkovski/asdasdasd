@@ -18,6 +18,7 @@ export class ChannelCredentials {
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   username: string;
+  appId: string;
 }
 
 export class ChannelError<T> {
