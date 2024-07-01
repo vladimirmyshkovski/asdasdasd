@@ -135,7 +135,11 @@ export class TelegramChannelService {
 
       if (channel) {
         return {
-          success: { ...channel, raw: String(channel.raw) },
+          success: {
+            ...channel,
+            raw: String(channel.raw),
+            appId: channel.app.id,
+          },
         };
       }
       return {
@@ -167,10 +171,21 @@ export class TelegramChannelService {
   async getTelegramChannelsByAccount(
     input: GetTelegramChannelsByAccountRequestDto,
   ): Promise<GetTelegramChannelsByAccountResponseDto> {
-    const channels = await this.database.getTelegramChannelsByAccount({
+    const response = await this.database.getTelegramChannelsByAccount({
       account: input.account,
     });
-    if (channels) {
+    if (response) {
+      const channels = response.map((ch) => {
+        return {
+          id: ch.id,
+          username: ch.username,
+          account: ch.account,
+          selected: ch.selected,
+          channelId: ch.channelId,
+          accessHash: ch.accessHash,
+          appId: ch.app.id,
+        };
+      });
       return {
         success: { channels },
       };

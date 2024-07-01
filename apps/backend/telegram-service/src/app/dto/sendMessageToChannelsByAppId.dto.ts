@@ -5,7 +5,6 @@ import {
   SendMessageInChannelByAppIdErrorResponse,
   SendMessageInChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-  FileResponse,
   FileRequest,
 } from '../app.pb';
 import { ChannelErrors } from './errorTypes';
@@ -41,13 +40,17 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
+  postId: string;
+}
+
+export class SendMessageInChannelByAppIdOutputDto {
   url: string;
   groupedId?: string | undefined;
   singleMessageId?: number | undefined;
   fileIds: FileResponseDto[];
 }
 
-export class FileResponseDto implements FileResponse {
+export class FileResponseDto {
   fileUrl: string;
   id: string;
 }

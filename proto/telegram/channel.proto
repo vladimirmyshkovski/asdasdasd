@@ -63,6 +63,7 @@ message GetTelegramChannelsByAccountChannel {
   bool selected = 4;
   string channelId = 5;
   string accessHash = 6;
+  string appId = 7;
 }
 
 message GetTelegramChannelsByAccountSuccessResponse {
@@ -131,6 +132,7 @@ message GetTelegramChannelByIdSuccessResponse {
   bool selected = 4;
   string channelId = 5;
   string accessHash = 6;
+  string appId = 7;
 }
 
 message GetTelegramChannelByIdErrorResponse {

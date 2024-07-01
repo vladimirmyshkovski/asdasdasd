@@ -15,8 +15,8 @@ import {
   DeletePublicationByIdResponse,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
-  PublicPublicationByIdRequest,
-  PublicPublicationByIdResponse,
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
 import { PublicationDirector, StandartPublicationBuilder } from './builder';
@@ -150,9 +150,9 @@ export class PublicationController implements PublicationServiceController {
     });
   }
 
-  async publicPublicationById(
-    request: PublicPublicationByIdRequest,
-  ): Promise<PublicPublicationByIdResponse> {
-    return await this.publicationService.publicPublicationById(request);
+  async publishPublicationById(
+    request: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    return await this.publicationService.createPublishTask(request);
   }
 }
