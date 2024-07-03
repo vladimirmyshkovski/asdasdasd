@@ -1,7 +1,7 @@
 select Publication {
     id,
     plan,
-    post,
+    postId,
     content,
     startDate := to_str(.startAt),
     endDate := to_str(.endAt),

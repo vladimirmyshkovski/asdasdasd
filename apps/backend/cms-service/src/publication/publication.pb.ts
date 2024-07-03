@@ -8,10 +8,6 @@ export interface Plan {
   id: string;
 }
 
-export interface Post {
-  id: string;
-}
-
 export interface Content {
   id: string;
 }
@@ -111,7 +107,7 @@ export interface GetPublicationByIdRequest {
 export interface GetPublicationByIdSuccessResponse {
   id: string;
   content: Content | undefined;
-  post: Post | undefined;
+  postId: string;
   plan: Plan | undefined;
   startDate: string;
   endDate: string;

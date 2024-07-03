@@ -136,14 +136,14 @@ export class PublicationService {
       const postInput = JSON.parse(content) as PublicPostInputDto;
       const postOutput = await this.publicPostAndGetOutput(postInput);
       console.log(postOutput);
-      // this.publicationDatabaseProvider.updatePublicationById({
-      //   id: input.id,
-      //   contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
-      //   postId: postOutput.postId,
-      //   planId: pbl.plan.id,
-      //   startAt: new Date(pbl.startDate),
-      //   endAt: new Date(pbl.endDate),
-      // });
+      await this.publicationDatabaseProvider.updatePublicationById({
+        id: input.id,
+        contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
+        postId: postOutput.postId,
+        planId: pbl.plan.id,
+        startAt: new Date(pbl.startDate),
+        endAt: new Date(pbl.endDate),
+      });
       return { success: { id: postOutput.postId } };
     } catch (err) {
       console.log(err);

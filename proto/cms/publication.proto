@@ -16,10 +16,6 @@ message Plan {
   string id = 1;
 }
 
-message Post {
-  string id = 1;
-}
-
 message Content {
     string id = 1;
   }
@@ -128,7 +124,7 @@ message GetPublicationByIdRequest {
 message GetPublicationByIdSuccessResponse {
     string id = 1;
     Content content = 2;
-    Post post = 3;
+    string postId = 3;
     Plan plan = 4;
     string startDate = 5;
     string endDate = 6;

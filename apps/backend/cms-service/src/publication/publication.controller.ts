@@ -17,6 +17,8 @@ import {
   RestorePublicationByIdResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
+  GetPublicationByIdRequest,
+  GetPublicationByIdResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
 import { PublicationDirector, StandartPublicationBuilder } from './builder';
@@ -26,8 +28,6 @@ import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
 } from './dto';
-import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
-import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -78,7 +78,7 @@ export class PublicationController implements PublicationServiceController {
           ...success,
           text: '',
           content: { id: success?.content?.id || '' },
-          post: { id: success?.post?.id || '' },
+          postId: success?.postId || '',
         },
       };
     } else {
