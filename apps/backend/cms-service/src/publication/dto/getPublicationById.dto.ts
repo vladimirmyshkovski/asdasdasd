@@ -40,7 +40,7 @@ export class GetPublicationByIdOutputDto
 
   plan: { id: string };
 
-  post: { id: string } | null;
+  postId: string | null;
 
   // @IsString()
   content: { id: string } | null;
@@ -64,7 +64,7 @@ export class GetPublicationByIdSuccessResponseDto
   // @IsString()
   id: string;
   text: string;
-  post: { id: string };
+  postId: string;
   plan: { id: string };
   content: { id: string };
   startDate: string;

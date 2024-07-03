@@ -1,4 +1,4 @@
-CREATE MIGRATION m1jqvjfgn6plotjqhntfiwcdg6eoneqkcscijqq67x7l6atue4gffa
+CREATE MIGRATION m16uvupon46yqcifunpxyn27iftr663gzghsbm6bln7dpvayvbeuiq
     ONTO m1cykdftxfkf2riotryy26vz6b6lljwotjukzz57z2xypqso3szblq
 {
   ALTER TYPE default::Content {
@@ -8,17 +8,24 @@ CREATE MIGRATION m1jqvjfgn6plotjqhntfiwcdg6eoneqkcscijqq67x7l6atue4gffa
   };
   ALTER TYPE default::Plan {
       CREATE REQUIRED PROPERTY endDate: std::datetime {
-          SET REQUIRED USING (<std::datetime>{});
+          SET default := (std::datetime_of_statement());
       };
       CREATE REQUIRED PROPERTY startDate: std::datetime {
-          SET REQUIRED USING (<std::datetime>{});
+          SET default := (std::datetime_of_statement());
       };
   };
   ALTER TYPE default::Post {
-      CREATE REQUIRED LINK publication: default::Publication {
-          SET REQUIRED USING (<default::Publication>{});
-      };
+      DROP LINK tags;
+      DROP PROPERTY channel;
+      DROP PROPERTY platform;
+      DROP PROPERTY raw;
+      DROP PROPERTY url;
   };
+  ALTER TYPE default::Publication {
+      DROP LINK post;
+  };
+  DROP TYPE default::TGStatPost;
+  DROP TYPE default::Post;
   CREATE TYPE default::PublicationJob EXTENDING base::Timestamp, base::Event, base::SoftDeleteble {
       CREATE LINK publication: default::Publication;
       CREATE REQUIRED PROPERTY endDate: std::datetime;
@@ -29,11 +36,9 @@ CREATE MIGRATION m1jqvjfgn6plotjqhntfiwcdg6eoneqkcscijqq67x7l6atue4gffa
       CREATE MULTI LINK jobs := (.<publication[IS default::PublicationJob]);
   };
   ALTER TYPE default::Publication {
-      DROP LINK post;
       CREATE PROPERTY channel: std::uuid;
   };
   ALTER TYPE default::Publication {
-      CREATE PROPERTY post: std::uuid;
+      CREATE PROPERTY postId: std::uuid;
   };
-  DROP TYPE default::TGStatPost;
 };

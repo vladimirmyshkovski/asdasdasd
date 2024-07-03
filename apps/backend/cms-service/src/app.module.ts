@@ -3,7 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 import { PublicationModule } from './publication';
-import { PostModule } from './post';
 import { PlanModule } from './plan/';
 import { ContentModule } from './content/';
 
@@ -25,7 +24,6 @@ import { ContentModule } from './content/';
     }),
     PublicationModule,
     PlanModule,
-    PostModule,
     ContentModule,
   ],
 })
