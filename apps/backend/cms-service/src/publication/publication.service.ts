@@ -26,12 +26,13 @@ import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
 import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
-import { TelegramAppGrcpServiseProvider } from './providers/appGrcp.provider';
+import { TelegramAppGrcpServiseProvider } from './grcpProviders/appGrcp.provider';
 import { ContentService } from '../content/content.service';
-import { PublicationDatabaseProvider } from './provider';
+import { PublicationDatabaseProvider } from './dbProviders';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { SendMessageInChannelByAppIdSuccessResponse } from './app.pb';
+import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
 
 @Injectable()
 export class PublicationService {
@@ -41,6 +42,7 @@ export class PublicationService {
     private publicationQueue: Queue,
     private schedulerRegistry: SchedulerRegistry,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
+    private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrcpServiseProvider,
     private readonly contentService: ContentService,
   ) {}
@@ -94,8 +96,18 @@ export class PublicationService {
       },
     );
     console.log('job', job);
-
-    return { success: { id: job.id.toString() } };
+    const startAt = new Date();
+    const endAt = new Date();
+    startAt.setSeconds(startAt.getSeconds() + 2400000);
+    endAt.setSeconds(endAt.getSeconds() + 4800000000);
+    const publicationJobId =
+      await this.publicationJobDatabaseProvider.createJob({
+        jobId: job.id.toString(),
+        publicationId: id,
+        startAt,
+        endAt,
+      });
+    return { success: { id: publicationJobId.id } };
   }
 
   async createUpdateTask(input: { id: string }): Promise<void> {
