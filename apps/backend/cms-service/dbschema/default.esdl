@@ -54,9 +54,13 @@ module default {
 
     type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
       link publication: Publication;
-      required jobId: uuid;
-      required startDate: datetime;
-      required endDate: datetime;
+      required jobId: str;
+      # required startDate: datetime {
+      #       default := datetime_of_statement();
+      #   }
+      # required endDate: datetime {
+      #       default := datetime_of_statement();
+      #   }
     }
 
     type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{

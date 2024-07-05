@@ -4,6 +4,7 @@ import {
   OnQueueActive,
   OnQueueWaiting,
   OnQueueError,
+  OnQueueCompleted,
 } from '@nestjs/bull';
 import { Job } from 'bull';
 import { PublicationService } from '../publication.service';
@@ -11,6 +12,13 @@ import { PublicationService } from '../publication.service';
 @Processor('publication')
 export class PublicationConsumer {
   constructor(private publicationService: PublicationService) {}
+
+  @OnQueueCompleted()
+  onCompleted(job: Job) {
+    console.log(
+      `Completed job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
 
   @OnQueueActive()
   onActive(job: Job) {
@@ -29,7 +37,7 @@ export class PublicationConsumer {
   @OnQueueError()
   onError(job: Job) {
     console.error(
-      `Eror job ${job.id} of type ${job.name} with data ${job.data}...`,
+      `Error job ${job.id} of type ${job.name} with data ${job.data}...`,
     );
   }
 
