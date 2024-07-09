@@ -16,6 +16,7 @@ import { logger } from './publication.logger';
 import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
+  GetPublicationsByPlanChannelErrorResponse_ErrorCode,
   PublishPublicationByIdErrorResponse_ErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
@@ -33,6 +34,11 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { SendMessageInChannelByAppIdSuccessResponse } from './app.pb';
 import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
+import {
+  GetPublicationsByPlanChannelRequestDto,
+  GetPublicationsByPlanChannelResponseDto,
+  GetPublicationsByPlanChannelSuccessResponseDto,
+} from './dto/getPublicationHistory.dto';
 
 @Injectable()
 export class PublicationService {
@@ -50,7 +56,7 @@ export class PublicationService {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { channelId, contentId, planId, postId } = request;
+    const { contentId, planId, postId } = request;
     const startAt = new Date();
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
@@ -155,6 +161,7 @@ export class PublicationService {
         planId: pbl.plan.id,
         startAt: new Date(pbl.startDate),
         endAt: new Date(pbl.endDate),
+        status: 'Published',
       });
       return { success: { id: postOutput.postId } };
     } catch (err) {
@@ -224,6 +231,33 @@ export class PublicationService {
     return { ...response, text: '', tags: [], id: response.id };
   }
 
+  async getPublicationsByPlanChannel(
+    request: GetPublicationsByPlanChannelRequestDto,
+  ): Promise<GetPublicationsByPlanChannelResponseDto> {
+    const publications =
+      await this.publicationDatabaseProvider.getPublicationsByPlanChannel({
+        ...request,
+        offset: Number(request.offset),
+        limit: Number(request.limit),
+      });
+
+    const success = {
+      publications,
+    } as GetPublicationsByPlanChannelSuccessResponseDto;
+    if (publications) {
+      return {
+        success,
+      };
+    } else {
+      return {
+        error: {
+          code: GetPublicationsByPlanChannelErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
+  }
+
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
@@ -235,7 +269,7 @@ export class PublicationService {
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    const { id, contentId, planId, postId } = request;
+    const { id, contentId, planId, postId, status } = request;
     const startAt = new Date(); // request.startDate;
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
@@ -247,6 +281,7 @@ export class PublicationService {
       postId,
       startAt,
       endAt,
+      status: status as 'Archived' | 'Created' | 'Planed' | 'Published',
     });
   }
 

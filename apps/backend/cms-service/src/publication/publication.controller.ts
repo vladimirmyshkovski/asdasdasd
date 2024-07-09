@@ -17,8 +17,8 @@ import {
   RestorePublicationByIdResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-  GetPublicationByIdRequest,
-  GetPublicationByIdResponse,
+  GetPublicationsByPlanChannelRequest,
+  GetPublicationsByPlanChannelResponse,
 } from './publication.pb';
 import { PublicationService } from './publication.service';
 import { PublicationDirector, StandartPublicationBuilder } from './builder';
@@ -89,6 +89,12 @@ export class PublicationController implements PublicationServiceController {
         },
       };
     }
+  }
+
+  async getPublicationsByPlanChannel(
+    request: GetPublicationsByPlanChannelRequest,
+  ): Promise<GetPublicationsByPlanChannelResponse> {
+    return await this.publicationService.getPublicationsByPlanChannel(request);
   }
 
   async getPublicationsByPlanId(
