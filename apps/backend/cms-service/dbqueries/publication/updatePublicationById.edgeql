@@ -6,4 +6,5 @@ set {
   content := (select Content filter Content.id = <uuid>$contentId),
   startAt := <datetime>$startAt,
   endAt := <datetime>$endAt,
+  status := <PublicationStatus>$status
 }

@@ -5,6 +5,8 @@ import {
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
+  GetPublicationsByPlanChannelArgs,
+  GetPublicationsByPlanChannelReturns,
   IsPublicationDeletedByIdArgs,
   IsPublicationDeletedByIdReturns,
   SwitchIsDeletedPublicationByIdArgs,
@@ -12,6 +14,7 @@ import {
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
+  getPublicationsByPlanChannel,
   getPublicationsByPlanId,
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
@@ -19,6 +22,7 @@ import {
 } from '@apps/backend/cms-service/edgeql/queries';
 import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationById';
+import { GetPublicationsByPlanChannelInputDto } from '../dto/getPublicationHistory.dto';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -44,6 +48,18 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationByIdReturns | null> {
     return await getPublicationById(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationsByPlanChannel(
+    request: GetPublicationsByPlanChannelInputDto,
+    auth?: { token: string },
+  ): Promise<GetPublicationsByPlanChannelReturns> {
+    return await getPublicationsByPlanChannel(
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),

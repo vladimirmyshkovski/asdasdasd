@@ -20,6 +20,7 @@ export class UpdatePublicationByIdInputDto
   postId: string;
   startAt: Date;
   endAt: Date;
+  status: 'Archived' | 'Created' | 'Planed' | 'Published';
 }
 
 export class UpdatePublicationByIdRequestDto
@@ -32,6 +33,7 @@ export class UpdatePublicationByIdRequestDto
   postId: string;
   startAt: string;
   endAt: string;
+  status: string;
 }
 
 export class UpdatePublicationByIdOutputDto
