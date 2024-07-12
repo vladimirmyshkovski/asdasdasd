@@ -305,8 +305,7 @@ export enum ReactionEmoji_ReactionTypes {
 }
 
 export interface DeleteMessagesFromChannelByAppIdRequest {
-  appId: string;
-  channelId: string;
+  postId: string;
   messageIds: number[];
 }
 

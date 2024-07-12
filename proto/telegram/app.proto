@@ -404,9 +404,8 @@ message ReactionEmoji {
 }
 
 message DeleteMessagesFromChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  repeated int64 messageIds = 3;
+  string postId = 1;
+  repeated int64 messageIds = 2;
 }
 
 message DeleteMessagesFromChannelByAppIdResponse{

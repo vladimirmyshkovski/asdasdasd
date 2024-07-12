@@ -3,13 +3,13 @@ export class FileRequestDto {
   url: string;
 }
 
-export class PublicPostInputDto {
+export class PublishPostInputDto {
   appId: string;
   channelId: string;
   message: string;
   files: FileRequestDto[];
 }
 
-export class PublicPostRequestDto {
+export class PublishPostRequestDto {
   publicationId: string;
 }

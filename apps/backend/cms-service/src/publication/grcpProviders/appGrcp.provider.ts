@@ -1,5 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
+  DeleteMessagesFromChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
   TELEGRAM_APP_SERVICE_NAME,
@@ -27,6 +29,14 @@ export class TelegramAppGrcpServiseProvider implements OnModuleInit {
   ): Promise<SendMessageInChannelByAppIdResponse> {
     return await parseGRPCResponse(
       this.telegramAppGRPCService.sendMessageInChannelByAppId(post),
+    );
+  }
+
+  public async deletePost(
+    post: DeleteMessagesFromChannelByAppIdRequest,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
+    return await parseGRPCResponse(
+      this.telegramAppGRPCService.deleteMessagesFromChannelByAppId(post),
     );
   }
 }

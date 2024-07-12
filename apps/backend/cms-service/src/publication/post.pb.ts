@@ -81,6 +81,55 @@ export interface UpdateTelegramPostByIdResponse {
   error?: UpdateTelegramPostByIdErrorResponse | undefined;
 }
 
+export interface DeleteTelegramPostByIdRequest {
+  id: string;
+}
+
+export interface DeleteTelegramPostByIdSuccessResponse {
+  id: string;
+}
+
+export interface DeleteTelegramPostByIdErrorResponse {
+  code: DeleteTelegramPostByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum DeleteTelegramPostByIdErrorResponse_ErrorCode {
+  INVALID_ID = 0,
+  POST_DOES_NOT_EXIST = 1,
+  UNRECOGNIZED = -1,
+}
+
+export interface DeleteTelegramPostByIdResponse {
+  success?: DeleteTelegramPostByIdSuccessResponse | undefined;
+  error?: DeleteTelegramPostByIdErrorResponse | undefined;
+}
+
+export interface RestoreTelegramPostByIdRequest {
+  id: string;
+}
+
+export interface RestoreTelegramPostByIdSuccessResponse {
+  id: string;
+}
+
+export interface RestoreTelegramPostByIdErrorResponse {
+  code: RestoreTelegramPostByIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum RestoreTelegramPostByIdErrorResponse_ErrorCode {
+  INVALID_ID = 0,
+  POST_DOES_NOT_EXIST = 1,
+  POST_IS_NOT_DELETED = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface RestoreTelegramPostByIdResponse {
+  success?: DeleteTelegramPostByIdSuccessResponse | undefined;
+  error?: RestoreTelegramPostByIdErrorResponse | undefined;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramPostServiceClient {
@@ -89,6 +138,10 @@ export interface TelegramPostServiceClient {
   getTelegramPostById(request: GetTelegramPostByIdRequest): Observable<GetTelegramPostByIdResponse>;
 
   updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Observable<UpdateTelegramPostByIdResponse>;
+
+  deleteTelegramPostById(request: DeleteTelegramPostByIdRequest): Observable<DeleteTelegramPostByIdResponse>;
+
+  restoreTelegramPostById(request: RestoreTelegramPostByIdRequest): Observable<RestoreTelegramPostByIdResponse>;
 }
 
 export interface TelegramPostServiceController {
@@ -106,11 +159,31 @@ export interface TelegramPostServiceController {
     | Promise<UpdateTelegramPostByIdResponse>
     | Observable<UpdateTelegramPostByIdResponse>
     | UpdateTelegramPostByIdResponse;
+
+  deleteTelegramPostById(
+    request: DeleteTelegramPostByIdRequest,
+  ):
+    | Promise<DeleteTelegramPostByIdResponse>
+    | Observable<DeleteTelegramPostByIdResponse>
+    | DeleteTelegramPostByIdResponse;
+
+  restoreTelegramPostById(
+    request: RestoreTelegramPostByIdRequest,
+  ):
+    | Promise<RestoreTelegramPostByIdResponse>
+    | Observable<RestoreTelegramPostByIdResponse>
+    | RestoreTelegramPostByIdResponse;
 }
 
 export function TelegramPostServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createTelegramPost", "getTelegramPostById", "updateTelegramPostById"];
+    const grpcMethods: string[] = [
+      "createTelegramPost",
+      "getTelegramPostById",
+      "updateTelegramPostById",
+      "deleteTelegramPostById",
+      "restoreTelegramPostById",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("TelegramPostService", method)(constructor.prototype[method], method, descriptor);

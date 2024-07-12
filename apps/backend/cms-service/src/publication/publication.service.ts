@@ -26,13 +26,21 @@ import {
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
-import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
+import {
+  PublishPostInputDto,
+  PublishPostRequestDto,
+} from './dto/publicPost.dto';
 import { TelegramAppGrcpServiseProvider } from './grcpProviders/appGrcp.provider';
 import { ContentService } from '../content/content.service';
 import { PublicationDatabaseProvider } from './dbProviders';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { SendMessageInChannelByAppIdSuccessResponse } from './app.pb';
+import {
+  DeleteMessagesFromChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdResponse,
+  DeleteMessagesFromChannelByAppIdSuccessResponse,
+  SendMessageInChannelByAppIdSuccessResponse,
+} from './app.pb';
 import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
 import {
   GetPublicationsByPlanChannelRequestDto,
@@ -151,8 +159,8 @@ export class PublicationService {
     try {
       const pbl = await this.getPublicationById({ id: input.id });
       const content = await this.getContentByPublication(pbl);
-      const postInput = JSON.parse(content) as PublicPostInputDto;
-      const postOutput = await this.publicPostAndGetOutput(postInput);
+      const postInput = JSON.parse(content) as PublishPostInputDto;
+      const postOutput = await this.publishPostAndGetOutput(postInput);
       console.log(postOutput);
       await this.publicationDatabaseProvider.updatePublicationById({
         id: input.id,
@@ -175,8 +183,8 @@ export class PublicationService {
     }
   }
 
-  private async publicPostAndGetOutput(
-    postInput: PublicPostInputDto,
+  private async publishPostAndGetOutput(
+    postInput: PublishPostInputDto,
   ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
     const resp = await this.telegramAppGrcpServiseProvider.publicPost({
       appId: postInput.appId,
@@ -295,6 +303,15 @@ export class PublicationService {
         });
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
+      const publication = await this.getPublicationById({ id: request.id });
+      if (publication.postId != null) {
+        const deletedPostRes = await this.deletePost({
+          postId: publication.postId,
+          messageIds: [],
+        });
+        console.log('deletedAmount', deletedPostRes.deletedAmount);
+      }
+
       const success =
         await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
@@ -335,6 +352,20 @@ export class PublicationService {
           },
         };
     }
+  }
+
+  private async deletePost(
+    postInput: DeleteMessagesFromChannelByAppIdRequest,
+  ): Promise<DeleteMessagesFromChannelByAppIdSuccessResponse> {
+    const resp = await this.telegramAppGrcpServiseProvider.deletePost({
+      ...postInput,
+    });
+    if (!resp.success) {
+      console.log(resp.error);
+      if (resp.error) throw new Error(resp.error.message);
+      else throw new Error('UNRECOGNISED');
+    }
+    return resp.success;
   }
 
   async restorePublicationById(
