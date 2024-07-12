@@ -7,6 +7,12 @@ import {
   getTelegramPostById,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
+  isTelegramPostDeletedById,
+  IsTelegramPostDeletedByIdArgs,
+  IsTelegramPostDeletedByIdReturns,
+  switchIsDeletedTelegramPostById,
+  SwitchIsDeletedTelegramPostByIdArgs,
+  SwitchIsDeletedTelegramPostByIdReturns,
   updateTelegramPostById,
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
@@ -32,5 +38,27 @@ export class TelegramPostDatabaseProvider {
     args: UpdateTelegramPostByIdArgs,
   ): Promise<UpdateTelegramPostByIdReturns> {
     return updateTelegramPostById(this.$edgedb.client, args);
+  }
+
+  async switchIsDeletedTelegramPostById(
+    input: SwitchIsDeletedTelegramPostByIdArgs,
+  ): Promise<SwitchIsDeletedTelegramPostByIdReturns> {
+    return await switchIsDeletedTelegramPostById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isTelegramPostDeletedById(
+    input: IsTelegramPostDeletedByIdArgs,
+  ): Promise<IsTelegramPostDeletedByIdReturns> {
+    return await isTelegramPostDeletedById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 }

@@ -51,7 +51,7 @@ module default {
     index on (.username);
   }
 
-  type TelegramPost extending base::Timestamp {
+  type TelegramPost extending base::Timestamp, base::SoftDeleteble {
       required channel: TelegramChannel;
       required platform: Platform;
       required url: str;

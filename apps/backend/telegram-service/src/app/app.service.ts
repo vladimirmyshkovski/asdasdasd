@@ -556,12 +556,59 @@ export class TelegramAppService {
   async deleteMessagesFromChannelByAppId(
     deleteMessagesInput: DeleteMessagesFromChannelByAppIdRequestDto,
   ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
+    const post = await this.postService.getTelegramPostById({
+      id: deleteMessagesInput.postId,
+    });
+
+    if (!post.success) {
+      if (!post.error)
+        return {
+          error: {
+            code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      return {
+        error: {
+          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: post.error.message,
+        },
+      };
+    }
+
+    const postData = JSON.parse(post.success.raw);
+    if (
+      postData.singleMessageId !== undefined ||
+      (postData.fileIds !== undefined && postData.fileIds.length == 0,
+      postData.fileIds.length == deleteMessagesInput.messageIds.length)
+    ) {
+      const deletedPostId = await this.deletePostInfo(
+        deleteMessagesInput.postId,
+      );
+      console.log('deletedPostId', deletedPostId);
+    }
+    // const messageIds: number[] = [];
+    // if (postData.singleMessageId !== undefined) {
+    //   messageIds.push(Number(postData.singleMessageId));
+    // } else {
+    //   for (const message of postData.fileIds) {
+    //     messageIds.push(Number(message.id));
+    //   }
+    // }
+    // this.telegramAppService.deleteMessagesFromChannelByAppId({
+    //   appId: '',
+    //   channelId: post.success.channel,
+    //   messageIds: [Number(postData.singleMessageId)],
+    // });
+
+    const channelId = post.success.channel;
+
     const channelErrors: DeleteMessagesFromChannelByAppIdErrors =
       new DeleteMessagesFromChannelByAppIdErrors();
     const channelCredentialsDto: ChannelCredentialsDto<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode>(
         {
-          channelIdStr: deleteMessagesInput.channelId,
+          channelIdStr: channelId,
           channelErrors,
         },
       );
@@ -597,6 +644,19 @@ export class TelegramAppService {
       };
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  private async deletePostInfo(id: string): Promise<string> {
+    const postId = await this.postService.deleteTelegramPostById({
+      id,
+      isDeleted: true,
+    });
+    if (!postId.success) {
+      console.log(postId.error);
+      if (postId.error) throw new Error(postId.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return postId.success.id;
   }
 
   async editMessageToChannelsByAppId(

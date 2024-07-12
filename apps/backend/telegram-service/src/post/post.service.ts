@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
 import {
+  DeleteTelegramPostByIdErrorResponse_ErrorCode,
   GetTelegramPostByIdRequest,
+  RestoreTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
@@ -14,6 +16,14 @@ import {
   UpdateTelegramPostByIdRequestDto,
   UpdateTelegramPostByIdResponseDto,
 } from './dto';
+import {
+  DeleteTelegramPostByIdRequestDto,
+  DeleteTelegramPostByIdResponseDto,
+} from './dto/deleteTelegramPostById.dto';
+import {
+  RestoreTelegramPostByIdRequestDto,
+  RestoreTelegramPostByIdResponseDto,
+} from './dto/restoreTelegramPostById.dto';
 
 @Injectable()
 export class TelegramPostService {
@@ -45,7 +55,7 @@ export class TelegramPostService {
         success: {
           ...success,
           channel: success.channel.id,
-          raw: JSON.stringify({}),
+          raw: JSON.stringify(success.raw),
         },
       };
     } else {
@@ -73,6 +83,107 @@ export class TelegramPostService {
         error: {
           code: UpdateTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
+        },
+      };
+    }
+  }
+
+  async deleteTelegramPostById(
+    request: DeleteTelegramPostByIdRequestDto,
+  ): Promise<DeleteTelegramPostByIdResponseDto> {
+    const result = await this.postDatabaseProvider.isTelegramPostDeletedById({
+      id: request.id,
+    });
+    if (!result || result.isDeleted)
+      return {
+        error: {
+          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          message: 'post does not exist',
+        },
+      };
+
+    // const post = await this.getTelegramPostById({ id: request.id });
+    // if (!post.success) {
+    //   if (!post.error) {
+    //     return {
+    //       error: {
+    //         code: DeleteTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    //         message: 'unrecognized error',
+    //       },
+    //     };
+    //   }
+    //   return {
+    //     error: {
+    //       code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+    //       message: post.error.message,
+    //     },
+    //   };
+    // }
+
+    // const postData = JSON.parse(post.success.raw);
+    // const messageIds: number[] = [];
+    // if (postData.singleMessageId !== undefined) {
+    //   messageIds.push(Number(postData.singleMessageId));
+    // } else {
+    //   for (const message of postData.fileIds) {
+    //     messageIds.push(Number(message.id));
+    //   }
+    // }
+    // this.telegramAppService.deleteMessagesFromChannelByAppId({
+    //   appId: '',
+    //   channelId: post.success.channel,
+    //   messageIds: [Number(postData.singleMessageId)],
+    // });
+
+    const success =
+      await this.postDatabaseProvider.switchIsDeletedTelegramPostById({
+        ...request,
+      });
+    if (success) {
+      return {
+        success: {
+          id: request.id,
+        },
+      };
+    } else {
+      return {
+        error: {
+          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          message: 'post does not exist',
+        },
+      };
+    }
+  }
+
+  async restoreTelegramPostById(
+    request: RestoreTelegramPostByIdRequestDto,
+  ): Promise<RestoreTelegramPostByIdResponseDto> {
+    const result = await this.postDatabaseProvider.isTelegramPostDeletedById({
+      id: request.id,
+    });
+    if (result && !result.isDeleted)
+      return {
+        error: {
+          code: RestoreTelegramPostByIdErrorResponse_ErrorCode.POST_IS_NOT_DELETED,
+          message: 'post is not deleted',
+        },
+      };
+
+    const success =
+      await this.postDatabaseProvider.switchIsDeletedTelegramPostById({
+        ...request,
+      });
+    if (success) {
+      return {
+        success: {
+          id: request.id,
+        },
+      };
+    } else {
+      return {
+        error: {
+          code: RestoreTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          message: 'post does not exist',
         },
       };
     }
