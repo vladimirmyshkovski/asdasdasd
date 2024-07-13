@@ -49,6 +49,7 @@ export class TelegramPostService {
     const success = await this.postDatabaseProvider.getTelegramPostById({
       ...request,
     });
+
     if (success) {
       // console.log(success.raw);
       return {
@@ -59,7 +60,7 @@ export class TelegramPostService {
         },
       };
     } else {
-      throw Error();
+      throw Error('getTelegramPostById::success was null');
     }
   }
 

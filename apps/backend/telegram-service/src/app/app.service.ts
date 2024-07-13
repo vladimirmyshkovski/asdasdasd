@@ -577,15 +577,28 @@ export class TelegramAppService {
     }
 
     const postData = JSON.parse(post.success.raw);
+    console.log('deleteMessagesInput', deleteMessagesInput);
     if (
       postData.singleMessageId !== undefined ||
-      (postData.fileIds !== undefined && postData.fileIds.length == 0,
-      postData.fileIds.length == deleteMessagesInput.messageIds.length)
+      (postData.fileIds !== undefined && postData.fileIds.length == 0) ||
+      deleteMessagesInput.messageIds == undefined ||
+      deleteMessagesInput.messageIds.length == 0 ||
+      postData.fileIds.length == deleteMessagesInput.messageIds.length
     ) {
-      const deletedPostId = await this.deletePostInfo(
-        deleteMessagesInput.postId,
-      );
-      console.log('deletedPostId', deletedPostId);
+      if (
+        deleteMessagesInput.messageIds == undefined ||
+        deleteMessagesInput.messageIds.length == 0
+      ) {
+        deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
+          return x.id;
+        });
+        const deletedPostId = await this.deletePostInfo(
+          deleteMessagesInput.postId,
+        );
+        console.log('deletedPostId', deletedPostId);
+      }
+
+      //console.log('deletedPostId');
     }
     // const messageIds: number[] = [];
     // if (postData.singleMessageId !== undefined) {
@@ -617,6 +630,8 @@ export class TelegramAppService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+        // console.log('deleteMessagesFromChannelByAppId');
+        // result = 2;
         result = await this.client.deleteMessagesFromChannelByAppId({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
