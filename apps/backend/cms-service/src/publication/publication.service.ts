@@ -187,10 +187,7 @@ export class PublicationService {
     postInput: PublishPostInputDto,
   ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
     const resp = await this.telegramAppGrcpServiseProvider.publicPost({
-      appId: postInput.appId,
-      channelId: postInput.channelId,
-      message: postInput.message,
-      files: postInput.files,
+      ...postInput,
     });
     if (!resp.success) {
       console.log(resp.error);

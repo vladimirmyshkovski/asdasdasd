@@ -22,6 +22,7 @@ service TelegramAppService {
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
+  rpc RestoreMessagesByPostId(RestoreMessagesByPostIdRequest) returns (RestoreMessagesByPostIdResponse) {}
 }
 
 
@@ -350,6 +351,32 @@ message SendMessageInChannelByAppIdSuccessResponse{
   string postId = 1;
 }
 
+message RestoreMessagesByPostIdRequest {
+  string postId = 1;
+  string content = 2;
+}
+
+message RestoreMessagesByPostIdResponse{
+  oneof response {
+    RestoreMessagesByPostIdSuccessResponse success = 1;
+    RestoreMessagesByPostIdErrorResponse error = 2;
+  }
+}
+
+message RestoreMessagesByPostIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    POST_IS_NOT_EXISTS = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestoreMessagesByPostIdSuccessResponse{
+  string postId = 1;
+}
+
 message GetMessageHistoryOfChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
@@ -582,4 +609,3 @@ message CheckFileLoadingProgressErrorResponse{
 message CheckFileLoadingProgressSuccessResponse{
   int64 progress = 1;
 }
-

@@ -33,6 +33,8 @@ import {
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
+  RestoreMessagesByPostIdRequest,
+  RestoreMessagesByPostIdResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
   TelegramAppServiceController,
@@ -290,5 +292,11 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: CheckFileLoadingProgressRequest,
   ): Promise<CheckFileLoadingProgressResponse> {
     return this.telegramAppService.checkFileLoadingProgress(request.url);
+  }
+
+  async restoreMessagesByPostId(
+    request: RestoreMessagesByPostIdRequest,
+  ): Promise<RestoreMessagesByPostIdResponse> {
+    throw new Error('restoreMessagesByPostId not implemented');
   }
 }

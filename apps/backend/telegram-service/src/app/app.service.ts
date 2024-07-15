@@ -43,6 +43,7 @@ import {
   InviteToChannelByUsernamesErrorResponse_ErrorCode,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
+  RestoreMessagesByPostIdErrorResponse_ErrorCode,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
 } from './app.pb';
 
@@ -84,6 +85,11 @@ import { Api } from 'telegram/tl/api';
 import * as Sharp from 'sharp';
 import { TelegramChannelService } from '../channel/channel.service';
 import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
+import {
+  RestoreMessagesByPostIdErrors,
+  RestoreMessagesByPostIdRequestDto,
+  RestoreMessagesByPostIdResponseDto,
+} from './dto/restoreMessagesByPostId.dto';
 
 @Injectable()
 export class TelegramAppService {
@@ -848,6 +854,85 @@ export class TelegramAppService {
       };
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  async restoreMessagesByPostId(
+    restoreMessagesRequest: RestoreMessagesByPostIdRequestDto,
+  ): Promise<RestoreMessagesByPostIdResponseDto> {
+    const post = await this.postService.getTelegramPostById({
+      id: restoreMessagesRequest.postId,
+    });
+
+    if (!post.success) {
+      if (!post.error)
+        return {
+          error: {
+            code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      return {
+        error: {
+          code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: post.error.message,
+        },
+      };
+    }
+
+    const postData = JSON.parse(post.success.raw);
+    const content = JSON.parse(restoreMessagesRequest.content);
+
+    const channelId = post.success.channel;
+
+    // const channelErrors: RestoreMessagesByPostIdErrors =
+    //   new RestoreMessagesByPostIdErrors();
+    // const channelCredentialsDto: ChannelCredentialsDto<RestoreMessagesByPostIdErrorResponse_ErrorCode> =
+    //   await this.getChannelCredentialsDto<RestoreMessagesByPostIdErrorResponse_ErrorCode>(
+    //     {
+    //       channelIdStr: channelId,
+    //       channelErrors,
+    //     },
+    //   );
+
+    //if (channelCredentialsDto.channel) {
+    try {
+      const resuest = new SendMessageInChannelByAppIdRequestDto();
+      resuest.appId = '';
+      resuest.channelId = channelId;
+      const messagesInput: SendMessageInChannelByAppIdRequestDto = content;
+      const resp = await this.sendMessageToChannelsByAppId(messagesInput);
+      if (!resp.success) {
+        if (!resp.error)
+          return {
+            error: {
+              code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
+              message: 'UNRECOGNIZED',
+            },
+          };
+        else
+          return {
+            error: {
+              code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
+              message: resp.error.message,
+            },
+          };
+      }
+      return { success: { postId: resp.success.postId } };
+      // if(postData.singleMessageId !== undefined){
+      //   if(content.files !== 0){
+
+      //   }
+      // }
+
+      //await this.sendMessageToChannelsByAppId()
+    } catch (e) {
+      return {
+        error: {
+          code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: String(e),
+        },
+      };
+    }
   }
 
   checkFileLoadingProgress(url: string): CheckFileLoadingProgressResponse {
