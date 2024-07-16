@@ -325,6 +325,7 @@ message SendMessageInChannelByAppIdRequest {
 message FileRequest{
   string text = 1;
   string url = 2;
+  string id = 3;
 }
 
 message SendMessageInChannelByAppIdResponse{

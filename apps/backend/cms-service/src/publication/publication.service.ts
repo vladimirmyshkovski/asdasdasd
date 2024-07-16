@@ -161,7 +161,7 @@ export class PublicationService {
       const content = await this.getContentByPublication(pbl);
       const postInput = JSON.parse(content) as PublishPostInputDto;
       const postOutput = await this.publishPostAndGetOutput(postInput);
-      console.log(postOutput);
+      //console.log(postOutput);
       await this.publicationDatabaseProvider.updatePublicationById({
         id: input.id,
         contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
@@ -379,7 +379,10 @@ export class PublicationService {
         await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
-      if (success) return { success };
+      if (success) {
+        await this.publishPublicationById({ id: request.id });
+        return { success };
+      }
       return {
         error: {
           code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,

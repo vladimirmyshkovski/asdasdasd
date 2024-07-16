@@ -221,6 +221,7 @@ export interface SendMessageInChannelByAppIdRequest {
 export interface FileRequest {
   text: string;
   url: string;
+  id: string;
 }
 
 export interface SendMessageInChannelByAppIdResponse {

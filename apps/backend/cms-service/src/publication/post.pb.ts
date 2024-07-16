@@ -105,31 +105,6 @@ export interface DeleteTelegramPostByIdResponse {
   error?: DeleteTelegramPostByIdErrorResponse | undefined;
 }
 
-export interface RestoreTelegramPostByIdRequest {
-  id: string;
-}
-
-export interface RestoreTelegramPostByIdSuccessResponse {
-  id: string;
-}
-
-export interface RestoreTelegramPostByIdErrorResponse {
-  code: RestoreTelegramPostByIdErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum RestoreTelegramPostByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  POST_DOES_NOT_EXIST = 1,
-  POST_IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface RestoreTelegramPostByIdResponse {
-  success?: DeleteTelegramPostByIdSuccessResponse | undefined;
-  error?: RestoreTelegramPostByIdErrorResponse | undefined;
-}
-
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramPostServiceClient {
@@ -140,8 +115,6 @@ export interface TelegramPostServiceClient {
   updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Observable<UpdateTelegramPostByIdResponse>;
 
   deleteTelegramPostById(request: DeleteTelegramPostByIdRequest): Observable<DeleteTelegramPostByIdResponse>;
-
-  restoreTelegramPostById(request: RestoreTelegramPostByIdRequest): Observable<RestoreTelegramPostByIdResponse>;
 }
 
 export interface TelegramPostServiceController {
@@ -166,13 +139,6 @@ export interface TelegramPostServiceController {
     | Promise<DeleteTelegramPostByIdResponse>
     | Observable<DeleteTelegramPostByIdResponse>
     | DeleteTelegramPostByIdResponse;
-
-  restoreTelegramPostById(
-    request: RestoreTelegramPostByIdRequest,
-  ):
-    | Promise<RestoreTelegramPostByIdResponse>
-    | Observable<RestoreTelegramPostByIdResponse>
-    | RestoreTelegramPostByIdResponse;
 }
 
 export function TelegramPostServiceControllerMethods() {
@@ -182,7 +148,6 @@ export function TelegramPostServiceControllerMethods() {
       "getTelegramPostById",
       "updateTelegramPostById",
       "deleteTelegramPostById",
-      "restoreTelegramPostById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

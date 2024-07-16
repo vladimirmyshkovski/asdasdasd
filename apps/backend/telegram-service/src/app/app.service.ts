@@ -450,6 +450,7 @@ export class TelegramAppService {
             files.push({
               fileMetadata,
               text: caption,
+              id: messageInput.files[i].id,
             });
           }
           if (!hasCaption) {
@@ -670,7 +671,6 @@ export class TelegramAppService {
   private async deletePostInfo(id: string): Promise<string> {
     const postId = await this.postService.deleteTelegramPostById({
       id,
-      isDeleted: true,
     });
     if (!postId.success) {
       console.log(postId.error);
@@ -854,85 +854,6 @@ export class TelegramAppService {
       };
     }
     return { error: channelCredentialsDto.error };
-  }
-
-  async restoreMessagesByPostId(
-    restoreMessagesRequest: RestoreMessagesByPostIdRequestDto,
-  ): Promise<RestoreMessagesByPostIdResponseDto> {
-    const post = await this.postService.getTelegramPostById({
-      id: restoreMessagesRequest.postId,
-    });
-
-    if (!post.success) {
-      if (!post.error)
-        return {
-          error: {
-            code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
-          },
-        };
-      return {
-        error: {
-          code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: post.error.message,
-        },
-      };
-    }
-
-    const postData = JSON.parse(post.success.raw);
-    const content = JSON.parse(restoreMessagesRequest.content);
-
-    const channelId = post.success.channel;
-
-    // const channelErrors: RestoreMessagesByPostIdErrors =
-    //   new RestoreMessagesByPostIdErrors();
-    // const channelCredentialsDto: ChannelCredentialsDto<RestoreMessagesByPostIdErrorResponse_ErrorCode> =
-    //   await this.getChannelCredentialsDto<RestoreMessagesByPostIdErrorResponse_ErrorCode>(
-    //     {
-    //       channelIdStr: channelId,
-    //       channelErrors,
-    //     },
-    //   );
-
-    //if (channelCredentialsDto.channel) {
-    try {
-      const resuest = new SendMessageInChannelByAppIdRequestDto();
-      resuest.appId = '';
-      resuest.channelId = channelId;
-      const messagesInput: SendMessageInChannelByAppIdRequestDto = content;
-      const resp = await this.sendMessageToChannelsByAppId(messagesInput);
-      if (!resp.success) {
-        if (!resp.error)
-          return {
-            error: {
-              code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
-              message: 'UNRECOGNIZED',
-            },
-          };
-        else
-          return {
-            error: {
-              code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
-              message: resp.error.message,
-            },
-          };
-      }
-      return { success: { postId: resp.success.postId } };
-      // if(postData.singleMessageId !== undefined){
-      //   if(content.files !== 0){
-
-      //   }
-      // }
-
-      //await this.sendMessageToChannelsByAppId()
-    } catch (e) {
-      return {
-        error: {
-          code: RestoreMessagesByPostIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: String(e),
-        },
-      };
-    }
   }
 
   checkFileLoadingProgress(url: string): CheckFileLoadingProgressResponse {

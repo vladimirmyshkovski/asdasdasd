@@ -10,7 +10,6 @@ export class DeleteTelegramPostByIdRequestDto
   implements DeleteTelegramPostByIdRequest
 {
   id: string;
-  readonly isDeleted: boolean = true;
 }
 
 export class DeleteTelegramPostByIdSuccessResponseDto

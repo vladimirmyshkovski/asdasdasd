@@ -1,6 +1,7 @@
 export class FileRequestDto {
   text: string;
   url: string;
+  id: string;
 }
 
 export class PublishPostInputDto {

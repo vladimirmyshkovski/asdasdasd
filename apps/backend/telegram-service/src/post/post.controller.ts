@@ -2,8 +2,6 @@ import { Controller } from '@nestjs/common';
 import {
   DeleteTelegramPostByIdRequest,
   DeleteTelegramPostByIdResponse,
-  RestoreTelegramPostByIdRequest,
-  RestoreTelegramPostByIdResponse,
   TelegramPostServiceController,
   TelegramPostServiceControllerMethods,
   UpdateTelegramPostByIdRequest,
@@ -44,17 +42,7 @@ export class TelegramPostController implements TelegramPostServiceController {
     request: DeleteTelegramPostByIdRequest,
   ): Promise<DeleteTelegramPostByIdResponse> {
     return await this.postService.deleteTelegramPostById({
-      id: request.id,
-      isDeleted: true,
-    });
-  }
-
-  async restoreTelegramPostById(
-    request: RestoreTelegramPostByIdRequest,
-  ): Promise<RestoreTelegramPostByIdResponse> {
-    return await this.postService.restoreTelegramPostById({
-      id: request.id,
-      isDeleted: false,
+      ...request,
     });
   }
 }
