@@ -3,7 +3,6 @@ import { TelegramPostDatabaseProvider } from './provider';
 import {
   DeleteTelegramPostByIdErrorResponse_ErrorCode,
   GetTelegramPostByIdRequest,
-  RestoreTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
@@ -20,10 +19,6 @@ import {
   DeleteTelegramPostByIdRequestDto,
   DeleteTelegramPostByIdResponseDto,
 } from './dto/deleteTelegramPostById.dto';
-import {
-  RestoreTelegramPostByIdRequestDto,
-  RestoreTelegramPostByIdResponseDto,
-} from './dto/restoreTelegramPostById.dto';
 
 @Injectable()
 export class TelegramPostService {
@@ -92,10 +87,10 @@ export class TelegramPostService {
   async deleteTelegramPostById(
     request: DeleteTelegramPostByIdRequestDto,
   ): Promise<DeleteTelegramPostByIdResponseDto> {
-    const result = await this.postDatabaseProvider.isTelegramPostDeletedById({
+    const result = await this.postDatabaseProvider.getTelegramPostById({
       id: request.id,
     });
-    if (!result || result.isDeleted)
+    if (!result)
       return {
         error: {
           code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
@@ -136,10 +131,9 @@ export class TelegramPostService {
     //   messageIds: [Number(postData.singleMessageId)],
     // });
 
-    const success =
-      await this.postDatabaseProvider.switchIsDeletedTelegramPostById({
-        ...request,
-      });
+    const success = await this.postDatabaseProvider.deleteTelegramPostById({
+      ...request,
+    });
     if (success) {
       return {
         success: {
@@ -150,40 +144,6 @@ export class TelegramPostService {
       return {
         error: {
           code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
-          message: 'post does not exist',
-        },
-      };
-    }
-  }
-
-  async restoreTelegramPostById(
-    request: RestoreTelegramPostByIdRequestDto,
-  ): Promise<RestoreTelegramPostByIdResponseDto> {
-    const result = await this.postDatabaseProvider.isTelegramPostDeletedById({
-      id: request.id,
-    });
-    if (result && !result.isDeleted)
-      return {
-        error: {
-          code: RestoreTelegramPostByIdErrorResponse_ErrorCode.POST_IS_NOT_DELETED,
-          message: 'post is not deleted',
-        },
-      };
-
-    const success =
-      await this.postDatabaseProvider.switchIsDeletedTelegramPostById({
-        ...request,
-      });
-    if (success) {
-      return {
-        success: {
-          id: request.id,
-        },
-      };
-    } else {
-      return {
-        error: {
-          code: RestoreTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
           message: 'post does not exist',
         },
       };

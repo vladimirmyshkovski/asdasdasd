@@ -28,6 +28,7 @@ export class SendMessageInChannelByAppIdRequestDto
 export class FileRequestDto implements FileRequest {
   text: string;
   url: string;
+  id: string;
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto
@@ -51,7 +52,8 @@ export class SendMessageInChannelByAppIdOutputDto {
 }
 
 export class FileResponseDto {
-  fileUrl: string;
+  //fileUrl: string;
+  contentPartId: string;
   id: string;
 }
 

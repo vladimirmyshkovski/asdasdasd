@@ -7,7 +7,6 @@ service TelegramPostService {
   rpc getTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
   rpc updateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
   rpc deleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) { }
-  rpc restoreTelegramPostById (RestoreTelegramPostByIdRequest) returns (RestoreTelegramPostByIdResponse) { }
 }
 
 message CreateTelegramPostRequest {
@@ -114,33 +113,6 @@ message CreateTelegramPostRequest {
     oneof response {
       DeleteTelegramPostByIdSuccessResponse success = 1;
       DeleteTelegramPostByIdErrorResponse error = 2;
-    }
-  }
-
-  ////////////////////////////////////////////////
-
-  message RestoreTelegramPostByIdRequest {
-    string id = 1;
-  }
-
-  message RestoreTelegramPostByIdSuccessResponse {
-    string id = 1;
-  }
-
-  message RestoreTelegramPostByIdErrorResponse {
-    enum ErrorCode {
-      INVALID_ID = 0;
-      POST_DOES_NOT_EXIST = 1;
-      POST_IS_NOT_DELETED = 2;
-    }
-    ErrorCode code = 1;
-    string message = 2;
-  }
-
-  message RestoreTelegramPostByIdResponse {
-    oneof response {
-      DeleteTelegramPostByIdSuccessResponse success = 1;
-      RestoreTelegramPostByIdErrorResponse error = 2;
     }
   }
 

@@ -4,15 +4,12 @@ import {
   createTelegramPost,
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,
+  deleteTelegramPostById,
+  DeleteTelegramPostByIdArgs,
+  DeleteTelegramPostByIdReturns,
   getTelegramPostById,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
-  isTelegramPostDeletedById,
-  IsTelegramPostDeletedByIdArgs,
-  IsTelegramPostDeletedByIdReturns,
-  switchIsDeletedTelegramPostById,
-  SwitchIsDeletedTelegramPostByIdArgs,
-  SwitchIsDeletedTelegramPostByIdReturns,
   updateTelegramPostById,
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
@@ -40,25 +37,9 @@ export class TelegramPostDatabaseProvider {
     return updateTelegramPostById(this.$edgedb.client, args);
   }
 
-  async switchIsDeletedTelegramPostById(
-    input: SwitchIsDeletedTelegramPostByIdArgs,
-  ): Promise<SwitchIsDeletedTelegramPostByIdReturns> {
-    return await switchIsDeletedTelegramPostById(
-      this.$edgedb.client.withGlobals({
-        'base::enableSoftDeliting': false,
-      }),
-      input,
-    );
-  }
-
-  async isTelegramPostDeletedById(
-    input: IsTelegramPostDeletedByIdArgs,
-  ): Promise<IsTelegramPostDeletedByIdReturns> {
-    return await isTelegramPostDeletedById(
-      this.$edgedb.client.withGlobals({
-        'base::enableSoftDeliting': false,
-      }),
-      input,
-    );
+  async deleteTelegramPostById(
+    input: DeleteTelegramPostByIdArgs,
+  ): Promise<DeleteTelegramPostByIdReturns> {
+    return await deleteTelegramPostById(this.$edgedb.client, input);
   }
 }
