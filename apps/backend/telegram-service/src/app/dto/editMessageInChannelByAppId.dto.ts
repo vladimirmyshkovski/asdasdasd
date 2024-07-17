@@ -4,7 +4,7 @@ import {
   EditMessageInChannelByAppIdErrorResponse,
   EditMessageInChannelByAppIdSuccessResponse,
   EditMessageInChannelByAppIdErrorResponse_ErrorCode,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
 export class EditMessageInChannelByAppIdRequestDto

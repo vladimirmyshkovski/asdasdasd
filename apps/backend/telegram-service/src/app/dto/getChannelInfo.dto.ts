@@ -3,11 +3,8 @@ import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import {
   GetChannelInfoErrorResponse_ErrorCode,
-  GetChannelInfoErrorResponse,
-  GetChannelInfoRequest,
-  GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
 export class GetChannelInfoInputDto {

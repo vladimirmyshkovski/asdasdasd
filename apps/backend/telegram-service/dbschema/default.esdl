@@ -1,3 +1,4 @@
+using extension ai;
 module default {
   scalar type Platform extending enum<Telegram>;
 

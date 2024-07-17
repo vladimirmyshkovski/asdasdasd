@@ -10,10 +10,14 @@ async function bootstrap() {
       url: 'localhost:4003',
       package: 'telegram',
       protoPath: [
-        join(__dirname, '../../../../proto/telegram/app.proto'),
-        join(__dirname, '../../../../proto/telegram/bot.proto'),
-        join(__dirname, '../../../../proto/telegram/channel.proto'),
-        join(__dirname, '../../../../proto/telegram/post.proto'),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/telegram/channel.proto',
+        ),
       ],
     },
   });

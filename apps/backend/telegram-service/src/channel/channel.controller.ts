@@ -4,7 +4,7 @@ import {
   TelegramChannelServiceControllerMethods,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from './channel.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,

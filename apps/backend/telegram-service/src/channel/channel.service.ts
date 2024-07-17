@@ -1,6 +1,7 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './channel.logger';
+import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
   ChannelDto,
   ChannelResponseDto,
@@ -8,28 +9,22 @@ import {
   CreateTelegramChannelsOutputDto,
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
-} from './dto/createTelegramChannel.dto';
-import { TelegramChannelDatabaseProvider } from './provider/db.provider';
-import {
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
   GetTelegramChannelsByAccountResponseDto,
   GetTelegramChannelsByAppIdRequestDto,
   GetTelegramChannelsByAppIdResponseDto,
-} from './dto';
-import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
-} from './dto/updateTelegramChannelById.dto';
+} from './dto';
 import {
   CreateTelegramChannelsErrorResponse_ErrorCode,
   GetTelegramChannelByIdErrorResponse_ErrorCode,
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   GetTelegramChannelsByAppIdErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
-} from './channel.pb';
-
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 @Injectable()
@@ -170,6 +165,7 @@ export class TelegramChannelService {
     const channels = await this.database.getTelegramChannelsByAccount({
       account: input.account,
     });
+    console.log('getTelegramChannelsByAccount', channels);
     if (channels) {
       return {
         success: { channels },

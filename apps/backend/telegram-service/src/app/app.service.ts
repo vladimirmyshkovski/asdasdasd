@@ -1,5 +1,7 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import {
   ChannelCredentialsDto,
   ChannelError,
@@ -9,30 +11,47 @@ import {
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountIntputDto,
   GetTelegramAppsByAccountOutputDto,
-  SendCodeByAppIdInputDto,
-  SendCodeByAppIdOutputDto,
+  SendCodeByIdInputDto,
+  SendCodeByIdOutputDto,
   UpdateTelegramAppByIdInputDto,
   UpdateTelegramAppByIdOutputDto,
-  VerifyCodeByAppIdInputDto,
-  VerifyCodeByAppIdOutputDto,
+  VerifyCodeByIdInputDto,
+  VerifyCodeByIdOutputDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
+  SendMessageInChannelByAppIdErrors,
+  SendMessageInChannelByAppIdRequestDto,
+  SendMessageInChannelByAppIdResponseDto,
+  GetMessageHistoryOfChannelByAppIdErrors,
+  GetMessageHistoryOfChannelByAppIdRequestDto,
+  GetMessageHistoryOfChannelByAppIdResponseDto,
+  DeleteMessagesFromChannelByAppIdErrors,
+  DeleteMessagesFromChannelByAppIdRequestDto,
+  DeleteMessagesFromChannelByAppIdResponseDto,
+  EditMessageInChannelByAppIdErrors,
+  EditMessageInChannelByAppIdRequestDto,
+  EditMessageInChannelByAppIdResponseDto,
+  GetChannelInfoErrors,
+  GetChannelInfoOutputDto,
+  GetChannelParticipantErrors,
+  GetChannelParticipantOutputDto,
+  ChannelErrors,
+  InviteToChannelByUsernamesErrors,
+  FileDto,
+  FileMetadata,
+  ImageDementions,
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
   TelegramClientProvider,
 } from './provider';
 import { logger } from './app.logger';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
-import {
-  GetAdminedPublicChannelsByAppIdInputDto,
-  GetAdminedPublicChannelsByAppIdOutputDto,
-} from './dto/getAdminedPublicChannelsByAppId.dto';
 import {
   CheckFileLoadingProgressErrorResponse_ErrorCode,
   CheckFileLoadingProgressResponse,
   DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
   EditMessageInChannelByAppIdErrorResponse_ErrorCode,
-  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
+  GetAdminedPublicChannelsByIdErrorResponse_ErrorCode,
   GetChannelInfoErrorResponse_ErrorCode,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
@@ -44,44 +63,12 @@ import {
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-} from './app.pb';
-
-import {
-  SendMessageInChannelByAppIdErrors,
-  SendMessageInChannelByAppIdRequestDto,
-  SendMessageInChannelByAppIdResponseDto,
-} from './dto/sendMessageToChannelsByAppId.dto';
-import bigInt = require('big-integer');
-import {
-  GetMessageHistoryOfChannelByAppIdErrors,
-  GetMessageHistoryOfChannelByAppIdRequestDto,
-  GetMessageHistoryOfChannelByAppIdResponseDto,
-} from './dto/getMessageHistoryOfChannelByAppId.dto';
-import {
-  DeleteMessagesFromChannelByAppIdErrors,
-  DeleteMessagesFromChannelByAppIdRequestDto,
-  DeleteMessagesFromChannelByAppIdResponseDto,
-} from './dto/deleteMessagesFromChannelByAppId.dto';
-import {
-  EditMessageInChannelByAppIdErrors,
-  EditMessageInChannelByAppIdRequestDto,
-  EditMessageInChannelByAppIdResponseDto,
-} from './dto/editMessageInChannelByAppId.dto';
-import {
-  GetChannelInfoErrors,
-  GetChannelInfoOutputDto,
-} from './dto/getChannelInfo.dto';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { RPCError } from 'telegram/errors/RPCBaseErrors';
-import { ChannelErrors } from './dto/errorTypes';
-import {
-  GetChannelParticipantErrors,
-  GetChannelParticipantOutputDto,
-} from './dto/getChannelParticipant.dto';
-import { InviteToChannelByUsernamesErrors } from './dto/inviteToChannelByUsernames.dto';
-import { FileDto, FileMetadata, ImageDementions } from './dto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 import * as Sharp from 'sharp';
 import { TelegramChannelService } from '../channel/channel.service';
+import bigInt from 'big-integer';
 
 @Injectable()
 export class TelegramAppService {
@@ -125,8 +112,8 @@ export class TelegramAppService {
   }
 
   async sendCodeByAppId(
-    input: SendCodeByAppIdInputDto,
-  ): Promise<SendCodeByAppIdOutputDto> {
+    input: SendCodeByIdInputDto,
+  ): Promise<SendCodeByIdOutputDto> {
     try {
       const { id } = input;
       const app = await this.database.getTelegramAppById({ id });
@@ -134,11 +121,14 @@ export class TelegramAppService {
         return { sent: false };
       }
 
-      console.log('servce');
-      const job = await this.authQueue.add('sendCode', {
-        id: input.id,
-        ...app,
-      });
+      const job = await this.authQueue.add(
+        'sendCode',
+        {
+          id: input.id,
+          ...app,
+        },
+        { timeout: 30000 },
+      );
 
       /*
       this.authQueue.on('completed', function (result: { id: string }) {
@@ -159,19 +149,24 @@ export class TelegramAppService {
   }
 
   async verifyCodeByAppId(
-    input: VerifyCodeByAppIdInputDto,
-  ): Promise<VerifyCodeByAppIdOutputDto> {
+    input: VerifyCodeByIdInputDto,
+  ): Promise<VerifyCodeByIdOutputDto> {
     try {
       const { id, code } = input;
       const app = await this.database.getTelegramAppById({ id });
+      console.log('app in verifyCodeByAppId', app);
       if (!app) {
         return { verified: false };
       }
-      const job = await this.authQueue.add('verifyCode', {
-        id,
-        code,
-      });
-      console.log('verify job', job);
+      const job = await this.authQueue.add(
+        'verifyCode',
+        {
+          id,
+          code,
+        },
+        { timeout: 30000 },
+      );
+      console.log('verify job in verifyCodeByAppId', job);
       return { verified: true };
     } catch (error) {
       console.error('error', error);
@@ -179,9 +174,9 @@ export class TelegramAppService {
     }
   }
 
-  async getAdminedPublicChannelsByAppId(
-    input: GetAdminedPublicChannelsByAppIdInputDto,
-  ): Promise<GetAdminedPublicChannelsByAppIdOutputDto> {
+  async getAdminedPublicChannelsById(
+    input: GetAdminedPublicChannelsByIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
     try {
       const { id } = input;
       const app = await this.database.getTelegramAppById({ id });
@@ -210,6 +205,8 @@ export class TelegramAppService {
         await this.client.disconnect(client);
       }
 
+      console.log('channels', channels);
+
       return {
         success: {
           channels,
@@ -219,7 +216,7 @@ export class TelegramAppService {
       console.error('error', error);
       return {
         error: {
-          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.CHANNELS_NOT_EXISTS,
+          code: GetAdminedPublicChannelsByIdErrorResponse_ErrorCode.CHANNELS_NOT_EXISTS,
           message: 'CHANNELS_NOT_EXISTS',
         },
       };
@@ -308,7 +305,6 @@ export class TelegramAppService {
       };
     }
   }
-  ////>>>>>>> feature/getParticipant
 
   async sendMessageToChannelsByAppId(
     messageInput: SendMessageInChannelByAppIdRequestDto,

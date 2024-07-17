@@ -18,16 +18,12 @@ import {
   GetTelegramChannelsByAccountOutputDto,
   GetTelegramChannelsByAppIdInputDto,
   GetTelegramChannelsByAppIdOutputDto,
-} from '../dto';
-import { logger } from '../channel.logger';
-import {
-  UpdateTelegramChannelByIdInputDto,
-  UpdateTelegramChannelByIdOutputDto,
-} from '../dto/updateTelegramChannelById.dto';
-import {
   GetExistingChannelsInputDto,
   GetExistingChannelsOutputDto,
-} from '../dto/getExistingChannels.dto';
+  UpdateTelegramChannelByIdInputDto,
+  UpdateTelegramChannelByIdOutputDto,
+} from '../dto';
+import { logger } from '../channel.logger';
 
 @Injectable()
 export class TelegramChannelDatabaseProvider {

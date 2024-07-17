@@ -4,7 +4,7 @@ import {
   TelegramAuthServiceController,
   TelegramAuthServiceControllerMethods,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from './auth.pb';
+} from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TelegramAuthService } from './auth.service';
 import {
   SendCodeByAppIdRequestDto,

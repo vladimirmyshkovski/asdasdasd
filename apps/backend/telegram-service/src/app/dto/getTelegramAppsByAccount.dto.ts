@@ -10,7 +10,7 @@ import type {
   GetTelegramAppsByAccountErrorResponse,
   GetTelegramAppsByAccountApp,
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 type GetTelegramAppsByAccountReturnsApp =
   GetTelegramAppsByAccountReturns[number];

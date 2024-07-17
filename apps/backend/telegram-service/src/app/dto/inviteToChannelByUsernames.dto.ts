@@ -1,4 +1,4 @@
-import { InviteToChannelByUsernamesErrorResponse_ErrorCode } from '../app.pb';
+import { InviteToChannelByUsernamesErrorResponse_ErrorCode } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
 type InviteToChannelByUsernamesErrorsMap = {

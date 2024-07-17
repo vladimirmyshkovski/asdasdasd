@@ -7,7 +7,7 @@ import {
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
   FileResponse,
   FileRequest,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
 export class SendMessageInChannelByAppIdInputDto {
