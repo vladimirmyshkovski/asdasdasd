@@ -1,0 +1,76 @@
+import * as types from './graphql';
+import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+declare const documents: {
+    "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n": DocumentNode<types.CreatePlanMutation, types.Exact<{
+        createPlanData: types.CreatePlanInput;
+    }>>;
+    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n": DocumentNode<types.GetPlanByIdQuery, types.Exact<{
+        id: string;
+    }>>;
+    "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n": DocumentNode<types.GetPlansByChannelQuery, types.Exact<{
+        channel: string;
+    }>>;
+    "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": DocumentNode<types.CreatePublicationMutation, types.Exact<{
+        createPublicationData: types.CreatePublicationInput;
+    }>>;
+    "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id\n    }\n  }\n": DocumentNode<types.GetPublicationByIdQuery, types.Exact<{
+        id: string;
+    }>>;
+    "\n  query getPublicationsByPlanId($planId: String!) {\n    getPublicationsByPlanId(planId: $planId) {\n      id\n    }\n  }\n": DocumentNode<types.GetPublicationsByPlanIdQuery, types.Exact<{
+        planId: string;
+    }>>;
+    "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": DocumentNode<types.PresignedGetObjectQuery, types.Exact<{
+        presignedGetObject: types.PresignedGetObjectInput;
+    }>>;
+    "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": DocumentNode<types.PresignedPutObjectQuery, types.Exact<{
+        presignedPutObject: types.PresignedPutObjectInput;
+    }>>;
+    "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": DocumentNode<types.CreateTelegramAppMutation, types.Exact<{
+        createTelegramAppData: types.CreateTelegramAppInput;
+    }>>;
+    "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n": DocumentNode<types.SendCodeByAppIdMutation, types.Exact<{
+        id: string;
+    }>>;
+    "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n": DocumentNode<types.VerifyCodeByAppIdMutation, types.Exact<{
+        id: string;
+        code: string;
+    }>>;
+    "\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n": DocumentNode<types.GetAdminedPublicChannelsByIdQuery, types.Exact<{
+        id: string;
+    }>>;
+    "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n": DocumentNode<types.GetTelegramAppByIdQuery, types.Exact<{
+        id: string;
+    }>>;
+    "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n": DocumentNode<types.GetTelegramAppsByAccountQuery, types.Exact<{
+        [key: string]: never;
+    }>>;
+    "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n": DocumentNode<types.CreateTelegramChannelsMutation, types.Exact<{
+        createTelegramChannelsData: types.CreateTelegramChannelsInput;
+    }>>;
+    "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n": DocumentNode<types.GetTelegramChannelByIdQuery, types.Exact<{
+        id: string;
+    }>>;
+    "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n": DocumentNode<types.GetTelegramChannelsByAccountQuery, types.Exact<{
+        [key: string]: never;
+    }>>;
+};
+export declare function gql(source: string): unknown;
+export declare function gql(source: "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"): (typeof documents)["\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"];
+export declare function gql(source: "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"];
+export declare function gql(source: "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n"];
+export declare function gql(source: "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id\n    }\n  }\n"];
+export declare function gql(source: "\n  query getPublicationsByPlanId($planId: String!) {\n    getPublicationsByPlanId(planId: $planId) {\n      id\n    }\n  }\n"): (typeof documents)["\n  query getPublicationsByPlanId($planId: String!) {\n    getPublicationsByPlanId(planId: $planId) {\n      id\n    }\n  }\n"];
+export declare function gql(source: "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"];
+export declare function gql(source: "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"): (typeof documents)["\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"): (typeof documents)["\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"];
+export declare function gql(source: "\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"): (typeof documents)["\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"];
+export declare function gql(source: "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"];
+export declare function gql(source: "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"];
+export declare function gql(source: "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n"];
+export declare function gql(source: "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n"];
+export type DocumentType<TDocumentNode extends DocumentNode<any, any>> = TDocumentNode extends DocumentNode<infer TType, any> ? TType : never;
+export {};

@@ -8,14 +8,12 @@ const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = (0, __generated__1.gql)(`
   query getTelegramChannelsByAccount {
     getTelegramChannelsByAccount {
       id,
-      active,
       accessHash,
       account,
       app {
         id
       },
       channelId,
-      raw,
       selected,
       username
     }
@@ -42,7 +40,11 @@ const getTelegramChannelsByAccount = async (options) => {
     }
     catch (error) {
         console.error('Error in getTelegramAppsByAccount', error);
-        throw new graphql_1.GraphQLError(error);
+        let message = 'error';
+        if (error instanceof Error) {
+            message = error.message || error.stack;
+        }
+        throw new graphql_1.GraphQLError(message);
     }
 };
 exports.getTelegramChannelsByAccount = getTelegramChannelsByAccount;

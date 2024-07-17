@@ -1,0 +1,8 @@
+import { QueryGetPlanByIdArgs } from '../../../../__generated__/graphql';
+export declare const getPlanById: (variables: QueryGetPlanByIdArgs, options: {
+    token: string;
+}) => Promise<{
+    __typename?: "PlanModel" | undefined;
+    id: string;
+    name: string;
+} | undefined>;

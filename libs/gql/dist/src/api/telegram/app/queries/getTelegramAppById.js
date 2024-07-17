@@ -38,7 +38,11 @@ const getTelegramAppById = async (variables, options) => {
     }
     catch (error) {
         console.error('Error in getTelegramAppsById', error);
-        throw new graphql_1.GraphQLError(error);
+        let message = 'error';
+        if (error instanceof Error) {
+            message = error.message || error.stack;
+        }
+        throw new graphql_1.GraphQLError(message);
     }
 };
 exports.getTelegramAppById = getTelegramAppById;

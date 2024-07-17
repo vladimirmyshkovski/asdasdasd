@@ -1,0 +1,536 @@
+import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Exact<T extends {
+    [key: string]: unknown;
+}> = {
+    [K in keyof T]: T[K];
+};
+export type MakeOptional<T, K extends keyof T> = Omit<T, K> & {
+    [SubKey in K]?: Maybe<T[SubKey]>;
+};
+export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & {
+    [SubKey in K]: Maybe<T[SubKey]>;
+};
+export type MakeEmpty<T extends {
+    [key: string]: unknown;
+}, K extends keyof T> = {
+    [_ in K]?: never;
+};
+export type Incremental<T> = T | {
+    [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never;
+};
+export type Scalars = {
+    ID: {
+        input: string;
+        output: string;
+    };
+    String: {
+        input: string;
+        output: string;
+    };
+    Boolean: {
+        input: boolean;
+        output: boolean;
+    };
+    Int: {
+        input: number;
+        output: number;
+    };
+    Float: {
+        input: number;
+        output: number;
+    };
+    DateTime: {
+        input: any;
+        output: any;
+    };
+};
+export type AdminedPublicChannelModel = {
+    __typename?: 'AdminedPublicChannelModel';
+    accessHash: Scalars['String']['output'];
+    channelId: Scalars['String']['output'];
+    creator: Scalars['Boolean']['output'];
+    date: Scalars['String']['output'];
+    participantsCount: Scalars['Int']['output'];
+    photo?: Maybe<AdminedPublicChannelPhotoModel>;
+    title: Scalars['String']['output'];
+    username: Scalars['String']['output'];
+};
+export type AdminedPublicChannelPhotoModel = {
+    __typename?: 'AdminedPublicChannelPhotoModel';
+    buffer: Scalars['String']['output'];
+    id: Scalars['String']['output'];
+};
+export type CreatePlanInput = {
+    channel: Scalars['String']['input'];
+    endAt?: InputMaybe<Scalars['DateTime']['input']>;
+    name: Scalars['String']['input'];
+    startAt?: InputMaybe<Scalars['DateTime']['input']>;
+};
+export type CreatePublicationInput = {
+    contentId: Scalars['String']['input'];
+    endDate: Scalars['String']['input'];
+    planId: Scalars['String']['input'];
+    postId: Scalars['String']['input'];
+    startDate: Scalars['String']['input'];
+};
+export type CreateTelegramAppInput = {
+    apiHash: Scalars['String']['input'];
+    apiId: Scalars['String']['input'];
+    name: Scalars['String']['input'];
+    password: Scalars['String']['input'];
+    phone: Scalars['String']['input'];
+};
+export type CreateTelegramChannelByIdInput = {
+    accessHash: Scalars['String']['input'];
+    appId: Scalars['String']['input'];
+    channelId: Scalars['String']['input'];
+    raw: Scalars['String']['input'];
+    selected: Scalars['Boolean']['input'];
+    username: Scalars['String']['input'];
+};
+export type CreateTelegramChannelByIdOutput = {
+    __typename?: 'CreateTelegramChannelByIdOutput';
+    id: Scalars['String']['output'];
+    username: Scalars['String']['output'];
+};
+export type CreateTelegramChannelsInput = {
+    channels: Array<CreateTelegramChannelByIdInput>;
+};
+export type CreateTelegramChannelsOutput = {
+    __typename?: 'CreateTelegramChannelsOutput';
+    channels: Array<CreateTelegramChannelByIdOutput>;
+};
+export type Mutation = {
+    __typename?: 'Mutation';
+    createPlan: PlanModel;
+    createPublication: PublicationModel;
+    createTelegramApp: TelegramAppModel;
+    createTelegramChannels: CreateTelegramChannelsOutput;
+    sendCodeByAppId: SendCodeByIdOutput;
+    updateTelegramChannelById: TelegramChannelModel;
+    verifyCodeByAppId: VerifyCodeByIdOutput;
+};
+export type MutationCreatePlanArgs = {
+    createPlanData: CreatePlanInput;
+};
+export type MutationCreatePublicationArgs = {
+    createPublicationData: CreatePublicationInput;
+};
+export type MutationCreateTelegramAppArgs = {
+    createTelegramAppData: CreateTelegramAppInput;
+};
+export type MutationCreateTelegramChannelsArgs = {
+    createTelegramChannelsData: CreateTelegramChannelsInput;
+};
+export type MutationSendCodeByAppIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type MutationUpdateTelegramChannelByIdArgs = {
+    updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
+};
+export type MutationVerifyCodeByAppIdArgs = {
+    code: Scalars['String']['input'];
+    id: Scalars['String']['input'];
+};
+export type PlanModel = {
+    __typename?: 'PlanModel';
+    channel: Scalars['String']['output'];
+    createdAt?: Maybe<Scalars['DateTime']['output']>;
+    endAt?: Maybe<Scalars['DateTime']['output']>;
+    endDate?: Maybe<Scalars['DateTime']['output']>;
+    getPublications: Array<PublicationModel>;
+    id: Scalars['String']['output'];
+    name: Scalars['String']['output'];
+    publications: Array<PublicationModel>;
+    startAt?: Maybe<Scalars['DateTime']['output']>;
+    startDate?: Maybe<Scalars['DateTime']['output']>;
+    updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+export type PresignedGetObjectInput = {
+    bucketName: Scalars['String']['input'];
+    objectName: Scalars['String']['input'];
+};
+export type PresignedPutObjectInput = {
+    bucketName: Scalars['String']['input'];
+    objectName: Scalars['String']['input'];
+};
+export type PresignedUrl = {
+    __typename?: 'PresignedUrl';
+    url: Scalars['String']['output'];
+};
+export type PublicationJobModel = {
+    __typename?: 'PublicationJobModel';
+    createdAt: Scalars['DateTime']['output'];
+    endAt: Scalars['DateTime']['output'];
+    endDate: Scalars['DateTime']['output'];
+    id: Scalars['String']['output'];
+    isDeleted: Scalars['Boolean']['output'];
+    jobId: Scalars['String']['output'];
+    startAt: Scalars['DateTime']['output'];
+    startDate: Scalars['DateTime']['output'];
+    updatedAt: Scalars['DateTime']['output'];
+};
+export type PublicationModel = {
+    __typename?: 'PublicationModel';
+    createdAt: Scalars['DateTime']['output'];
+    endAt: Scalars['DateTime']['output'];
+    getPlan: PlanModel;
+    id: Scalars['String']['output'];
+    isDeleted: Scalars['Boolean']['output'];
+    jobs: PublicationJobModel;
+    plan: PlanModel;
+    startAt: Scalars['DateTime']['output'];
+    status: Scalars['String']['output'];
+    updatedAt: Scalars['DateTime']['output'];
+};
+export type Query = {
+    __typename?: 'Query';
+    getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
+    getPlanById: PlanModel;
+    getPlansByAccount: Array<PlanModel>;
+    getPlansByChannel: Array<PlanModel>;
+    getPublicationById: Array<PublicationModel>;
+    getPublicationsByPlanId: Array<PublicationModel>;
+    getTelegramAppById: TelegramAppModel;
+    getTelegramAppsByAccount: Array<TelegramAppModel>;
+    getTelegramChannelById: TelegramChannelModel;
+    getTelegramChannelsByAccount: Array<TelegramChannelModel>;
+    presignedGetObject: PresignedUrl;
+    presignedPutObject: PresignedUrl;
+};
+export type QueryGetAdminedPublicChannelsByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryGetPlanByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryGetPlansByChannelArgs = {
+    channel: Scalars['String']['input'];
+};
+export type QueryGetPublicationByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryGetPublicationsByPlanIdArgs = {
+    planId: Scalars['String']['input'];
+};
+export type QueryGetTelegramAppByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryGetTelegramChannelByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryPresignedGetObjectArgs = {
+    presignedGetObject: PresignedGetObjectInput;
+};
+export type QueryPresignedPutObjectArgs = {
+    presignedPutObject: PresignedPutObjectInput;
+};
+export type SendCodeByIdOutput = {
+    __typename?: 'SendCodeByIdOutput';
+    isCodeVIaApp: Scalars['Boolean']['output'];
+    phoneCodeHash: Scalars['String']['output'];
+    sent: Scalars['Boolean']['output'];
+};
+export type TelegramAppModel = {
+    __typename?: 'TelegramAppModel';
+    account: Scalars['String']['output'];
+    active: Scalars['Boolean']['output'];
+    adminedPublicChannels: Array<AdminedPublicChannelModel>;
+    apiHash: Scalars['String']['output'];
+    apiId: Scalars['String']['output'];
+    channels: Array<TelegramChannelModel>;
+    id: Scalars['String']['output'];
+    password: Scalars['String']['output'];
+    phone: Scalars['String']['output'];
+    phoneCodeHash: Scalars['String']['output'];
+    sessionString: Scalars['String']['output'];
+};
+export type TelegramChannelModel = {
+    __typename?: 'TelegramChannelModel';
+    accessHash: Scalars['String']['output'];
+    account: Scalars['String']['output'];
+    app: TelegramAppModel;
+    channelId: Scalars['String']['output'];
+    id: Scalars['String']['output'];
+    selected: Scalars['Boolean']['output'];
+    username: Scalars['String']['output'];
+};
+export type UpdateTelegramChannelByIdInput = {
+    accessHash: Scalars['String']['input'];
+    account: Scalars['String']['input'];
+    active: Scalars['Boolean']['input'];
+    appId: Scalars['String']['input'];
+    channelId: Scalars['String']['input'];
+    id: Scalars['String']['input'];
+    raw: Scalars['String']['input'];
+    selected: Scalars['Boolean']['input'];
+    username: Scalars['String']['input'];
+};
+export type VerifyCodeByIdOutput = {
+    __typename?: 'VerifyCodeByIdOutput';
+    verified: Scalars['Boolean']['output'];
+};
+export type CreatePlanMutationVariables = Exact<{
+    createPlanData: CreatePlanInput;
+}>;
+export type CreatePlanMutation = {
+    __typename?: 'Mutation';
+    createPlan: {
+        __typename?: 'PlanModel';
+        id: string;
+        name: string;
+        channel: string;
+        startAt?: any | null;
+        endAt?: any | null;
+    };
+};
+export type GetPlanByIdQueryVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type GetPlanByIdQuery = {
+    __typename?: 'Query';
+    getPlanById: {
+        __typename?: 'PlanModel';
+        id: string;
+        name: string;
+    };
+};
+export type GetPlansByChannelQueryVariables = Exact<{
+    channel: Scalars['String']['input'];
+}>;
+export type GetPlansByChannelQuery = {
+    __typename?: 'Query';
+    getPlansByChannel: Array<{
+        __typename?: 'PlanModel';
+        id: string;
+        name: string;
+    }>;
+};
+export type CreatePublicationMutationVariables = Exact<{
+    createPublicationData: CreatePublicationInput;
+}>;
+export type CreatePublicationMutation = {
+    __typename?: 'Mutation';
+    createPublication: {
+        __typename?: 'PublicationModel';
+        id: string;
+    };
+};
+export type GetPublicationByIdQueryVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type GetPublicationByIdQuery = {
+    __typename?: 'Query';
+    getPublicationById: Array<{
+        __typename?: 'PublicationModel';
+        id: string;
+    }>;
+};
+export type GetPublicationsByPlanIdQueryVariables = Exact<{
+    planId: Scalars['String']['input'];
+}>;
+export type GetPublicationsByPlanIdQuery = {
+    __typename?: 'Query';
+    getPublicationsByPlanId: Array<{
+        __typename?: 'PublicationModel';
+        id: string;
+    }>;
+};
+export type PresignedGetObjectQueryVariables = Exact<{
+    presignedGetObject: PresignedGetObjectInput;
+}>;
+export type PresignedGetObjectQuery = {
+    __typename?: 'Query';
+    presignedGetObject: {
+        __typename?: 'PresignedUrl';
+        url: string;
+    };
+};
+export type PresignedPutObjectQueryVariables = Exact<{
+    presignedPutObject: PresignedPutObjectInput;
+}>;
+export type PresignedPutObjectQuery = {
+    __typename?: 'Query';
+    presignedPutObject: {
+        __typename?: 'PresignedUrl';
+        url: string;
+    };
+};
+export type CreateTelegramAppMutationVariables = Exact<{
+    createTelegramAppData: CreateTelegramAppInput;
+}>;
+export type CreateTelegramAppMutation = {
+    __typename?: 'Mutation';
+    createTelegramApp: {
+        __typename?: 'TelegramAppModel';
+        id: string;
+    };
+};
+export type SendCodeByAppIdMutationVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type SendCodeByAppIdMutation = {
+    __typename?: 'Mutation';
+    sendCodeByAppId: {
+        __typename?: 'SendCodeByIdOutput';
+        sent: boolean;
+    };
+};
+export type VerifyCodeByAppIdMutationVariables = Exact<{
+    id: Scalars['String']['input'];
+    code: Scalars['String']['input'];
+}>;
+export type VerifyCodeByAppIdMutation = {
+    __typename?: 'Mutation';
+    verifyCodeByAppId: {
+        __typename?: 'VerifyCodeByIdOutput';
+        verified: boolean;
+    };
+};
+export type GetAdminedPublicChannelsByIdQueryVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type GetAdminedPublicChannelsByIdQuery = {
+    __typename?: 'Query';
+    getAdminedPublicChannelsById: Array<{
+        __typename?: 'AdminedPublicChannelModel';
+        title: string;
+        participantsCount: number;
+        username: string;
+        accessHash: string;
+        creator: boolean;
+        channelId: string;
+        date: string;
+    }>;
+};
+export type GetTelegramAppByIdQueryVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type GetTelegramAppByIdQuery = {
+    __typename?: 'Query';
+    getTelegramAppById: {
+        __typename?: 'TelegramAppModel';
+        id: string;
+        apiId: string;
+        apiHash: string;
+        account: string;
+        active: boolean;
+        phone: string;
+    };
+};
+export type GetTelegramAppsByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetTelegramAppsByAccountQuery = {
+    __typename?: 'Query';
+    getTelegramAppsByAccount: Array<{
+        __typename?: 'TelegramAppModel';
+        id: string;
+        apiId: string;
+        apiHash: string;
+        phone: string;
+        active: boolean;
+    }>;
+};
+export type CreateTelegramChannelsMutationVariables = Exact<{
+    createTelegramChannelsData: CreateTelegramChannelsInput;
+}>;
+export type CreateTelegramChannelsMutation = {
+    __typename?: 'Mutation';
+    createTelegramChannels: {
+        __typename?: 'CreateTelegramChannelsOutput';
+        channels: Array<{
+            __typename?: 'CreateTelegramChannelByIdOutput';
+            id: string;
+            username: string;
+        }>;
+    };
+};
+export type GetTelegramChannelByIdQueryVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type GetTelegramChannelByIdQuery = {
+    __typename?: 'Query';
+    getTelegramChannelById: {
+        __typename?: 'TelegramChannelModel';
+        id: string;
+        accessHash: string;
+        account: string;
+        channelId: string;
+        selected: boolean;
+        username: string;
+    };
+};
+export type GetTelegramChannelsByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetTelegramChannelsByAccountQuery = {
+    __typename?: 'Query';
+    getTelegramChannelsByAccount: Array<{
+        __typename?: 'TelegramChannelModel';
+        id: string;
+        accessHash: string;
+        account: string;
+        channelId: string;
+        selected: boolean;
+        username: string;
+        app: {
+            __typename?: 'TelegramAppModel';
+            id: string;
+        };
+    }>;
+};
+export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
+    createPlanData: CreatePlanInput;
+}>>;
+export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const GetPlansByChannelDocument: DocumentNode<GetPlansByChannelQuery, Exact<{
+    channel: Scalars['String']['input'];
+}>>;
+export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMutation, Exact<{
+    createPublicationData: CreatePublicationInput;
+}>>;
+export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const GetPublicationsByPlanIdDocument: DocumentNode<GetPublicationsByPlanIdQuery, Exact<{
+    planId: Scalars['String']['input'];
+}>>;
+export declare const PresignedGetObjectDocument: DocumentNode<PresignedGetObjectQuery, Exact<{
+    presignedGetObject: PresignedGetObjectInput;
+}>>;
+export declare const PresignedPutObjectDocument: DocumentNode<PresignedPutObjectQuery, Exact<{
+    presignedPutObject: PresignedPutObjectInput;
+}>>;
+export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, Exact<{
+    createTelegramAppData: CreateTelegramAppInput;
+}>>;
+export declare const SendCodeByAppIdDocument: DocumentNode<SendCodeByAppIdMutation, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const VerifyCodeByAppIdDocument: DocumentNode<VerifyCodeByAppIdMutation, Exact<{
+    id: Scalars['String']['input'];
+    code: Scalars['String']['input'];
+}>>;
+export declare const GetAdminedPublicChannelsByIdDocument: DocumentNode<GetAdminedPublicChannelsByIdQuery, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppByIdQuery, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const GetTelegramAppsByAccountDocument: DocumentNode<GetTelegramAppsByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;
+export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegramChannelsMutation, Exact<{
+    createTelegramChannelsData: CreateTelegramChannelsInput;
+}>>;
+export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;

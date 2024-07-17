@@ -10,7 +10,8 @@ const GET_TELEGRAM_APPS_BY_ACCOUNT = (0, __generated__1.gql)(`
       id,
       apiId,
       apiHash,
-      phone
+      phone,
+      active
     }
   }
 `);
@@ -35,7 +36,11 @@ const getTelegramAppsByAccount = async (options) => {
     }
     catch (error) {
         console.error('Error in getTelegramAppsByAccount', error);
-        throw new graphql_1.GraphQLError(error);
+        let message = 'error';
+        if (error instanceof Error) {
+            message = error.message || error.stack;
+        }
+        throw new graphql_1.GraphQLError(message);
     }
 };
 exports.getTelegramAppsByAccount = getTelegramAppsByAccount;
