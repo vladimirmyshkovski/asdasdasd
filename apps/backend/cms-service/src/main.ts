@@ -13,9 +13,18 @@ async function bootstrap() {
       url: 'localhost:4002',
       package: 'cms',
       protoPath: [
-        join(__dirname, '../../../../proto/cms/content.proto'),
-        join(__dirname, '../../../../proto/cms/publication.proto'),
-        join(__dirname, '../../../../proto/cms/plan.proto'),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/cms/content.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/cms/publication.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/cms/plan.proto',
+        ),
       ],
     },
   });

@@ -37,7 +37,7 @@ import { Queue } from 'bull';
 export class PublicationService {
   private logger = logger;
   constructor(
-    @InjectQueue('publication')
+    @InjectQueue('cms:publication')
     private publicationQueue: Queue,
     private schedulerRegistry: SchedulerRegistry,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,

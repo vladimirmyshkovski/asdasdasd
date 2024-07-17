@@ -8,7 +8,7 @@ import {
 import { Job } from 'bull';
 import { PublicationService } from '../publication.service';
 
-@Processor('publication')
+@Processor('cms:publication')
 export class PublicationConsumer {
   constructor(private publicationService: PublicationService) {}
 

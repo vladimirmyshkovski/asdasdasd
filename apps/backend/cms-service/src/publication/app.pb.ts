@@ -23,6 +23,8 @@ export interface CreateTelegramAppErrorResponse {
 
 export enum CreateTelegramAppErrorResponse_ErrorCode {
   TELEGRAM_APP_ALREADY_EXISTS = 0,
+  TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 1,
+  TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS = 2,
   UNRECOGNIZED = -1,
 }
 
