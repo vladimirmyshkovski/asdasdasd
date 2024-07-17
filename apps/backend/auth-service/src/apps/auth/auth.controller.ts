@@ -4,7 +4,7 @@ import {
   AuthServiceControllerMethods,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
-} from './auth.pb';
+} from '@kvads/proto/dist/target/auth/auth.pb';
 import { AuthService } from './auth.service';
 
 @Controller()

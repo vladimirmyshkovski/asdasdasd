@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { AuthDatabaseProvider } from '../../providers/db.provider';
-import { GetCurrentAccountErrorResponse_ErrorCode } from './auth.pb';
-import type {
+import { AuthDatabaseProvider } from '../../providers';
+import {
+  GetCurrentAccountErrorResponse_ErrorCode,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
-} from './auth.pb';
+} from '@kvads/proto/dist/target/auth/auth.pb';
 
 @Injectable()
 export class AuthService {
