@@ -20,17 +20,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
-    "generate": "pnpm generate:proto",
-    "generate:proto:auth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/auth --ts_proto_out=src/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
-    "generate:proto:telegram:app": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
-    "generate:proto:telegram:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
-    "generate:proto:telegram:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/telegram/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
-    "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
-    "generate:proto:cms:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
-    "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/cms --ts_proto_out=src/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
-    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:telegram:app && pnpm generate:proto:telegram:bot && pnpm generate:proto:telegram:channel && pnpm generate:proto:cms:content && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:plan",
-    "postinstall": "pnpm generate"
+    "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
     "@apollo/client": "^3.10.4",
@@ -38,6 +28,7 @@
     "@graphql-tools/utils": "^10.2.2",
     "@grpc/grpc-js": "^1.10.8",
     "@kvads/minio-client-module": "workspace:^",
+    "@kvads/proto": "workspace:^",
     "@nestjs/apollo": "^12.1.0",
     "@nestjs/axios": "^3.0.2",
     "@nestjs/common": "^10.3.8",
@@ -112,19 +103,13 @@
     "webpack-node-externals": "^3.0.0"
   },
   "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
+    "moduleFileExtensions": ["js", "json", "ts"],
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
+    "collectCoverageFrom": ["**/*.(t|j)s"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   },

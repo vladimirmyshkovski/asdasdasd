@@ -2,4 +2,5 @@ export * from './createTelegramApp.dto';
 export * from './getAdminedPublicChannels.dto';
 export * from './getTelegramAppsByAccount.dto';
 export * from './getTelegramAppById.dto';
-export * from './sendCodyByAppId.dto';
+export * from './sendCodyById.dto';
+export * from './verifyCodyById.dto';

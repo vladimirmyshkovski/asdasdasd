@@ -6,7 +6,7 @@ import {
   ContentServiceController,
   CreateContentRequest,
   CreateContentResponse,
-} from './content.pb';
+} from '@kvads/proto/dist/target/cms/content.pb';
 
 @Injectable()
 export class ContentService {
@@ -29,6 +29,6 @@ export class ContentService {
     if (response instanceof Observable) {
       return firstValueFrom(response);
     }
-    return response;
+    throw new Error();
   }
 }

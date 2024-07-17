@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { NestFactory } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type {
   CorsConfig,
@@ -14,6 +14,7 @@ import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { printSchema } from 'graphql';
 import { join } from 'path';
 import { writeFileSync } from 'fs';
+// import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 declare const module: any;
 
@@ -21,8 +22,13 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // const { schema } = app.get(GraphQLSchemaHost);
-
-  app.useGlobalPipes(new ValidationPipe());
+  // const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+    }),
+  );
+  // app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
   const configService = app.get(ConfigService);
   const corsConfig = configService.get<CorsConfig>('cors') as CorsConfig;
   const swaggerConfig = configService.get<SwaggerConfig>(

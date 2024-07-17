@@ -38,8 +38,9 @@ export class PublicationResolver {
     @GqlUser() user: { token: string; account: string }
   ) {
     const { account } = user;
-    const { publications } = await this.publicationService.getPublicationsByPlanId({ planId });
-    return publications;
+    const response = await this.publicationService.getPublicationsByPlanId({ planId });
+    console.log('publications', response);
+    return [];
   }
 
   @ResolveField((returns) => PlanModel)

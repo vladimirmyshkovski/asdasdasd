@@ -1,16 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsNumber,
-  IsPhoneNumber,
-  IsString,
-  IsUUID,
-} from 'class-validator';
+import { IsBoolean, IsPhoneNumber, IsString, IsUUID } from 'class-validator';
 import { Transform } from 'class-transformer';
 import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountSuccessResponse,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class AppDto {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
@@ -32,8 +26,8 @@ export class AppDto {
   // @IsString()
   // apiId: string;
   @ApiProperty({ example: 0 })
-  @IsNumber()
-  apiId: number;
+  @IsString()
+  apiId: string;
 
   @ApiProperty({ example: '' })
   @IsString()

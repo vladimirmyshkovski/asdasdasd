@@ -4,7 +4,7 @@ import {
   GetPlansByChannelErrorResponse_ErrorCode,
   GetPlansByChannelRequest,
   GetPlansByChannelResponse,
-  GetPlansByChannelSuccessResponse
+  GetPlansByChannelSuccessResponse,
 } from '../plan.pb';
 
 export class GetPlansByChannelRequestDto implements GetPlansByChannelRequest {
@@ -23,11 +23,15 @@ class Plan {
   name: string;
 }
 
-export class GetPlansByChannelSuccessResponseDto implements GetPlansByChannelSuccessResponse {
+export class GetPlansByChannelSuccessResponseDto
+  implements GetPlansByChannelSuccessResponse
+{
   plans: Plan[];
 }
 
-export class GetPlansByChannelErrorResponseDto implements GetPlansByChannelErrorResponse {
+export class GetPlansByChannelErrorResponseDto
+  implements GetPlansByChannelErrorResponse
+{
   code: GetPlansByChannelErrorResponse_ErrorCode;
   message: string;
 }
