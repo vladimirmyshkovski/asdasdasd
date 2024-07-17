@@ -14,9 +14,10 @@ import {
   RestorePlanByIdResponse,
   GetPlansByChannelRequest,
   GetPlansByChannelResponse,
-} from './plan.pb';
+  GetPlansByChannelsRequest,
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
-import { Observable } from 'rxjs';
+import { GetPlansByChannelsResponse } from './plan.pb';
 
 @Controller()
 @PlanServiceControllerMethods()
@@ -27,6 +28,12 @@ export class PlanController implements PlanServiceController {
     request: GetPlansByChannelRequest,
   ): Promise<GetPlansByChannelResponse> {
     return await this.planService.getPlansByChannel(request);
+  }
+
+  async getPlansByChannels(
+    request: GetPlansByChannelsRequest,
+  ): Promise<GetPlansByChannelsResponse> {
+    return await this.planService.getPlansByChannels(request);
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {

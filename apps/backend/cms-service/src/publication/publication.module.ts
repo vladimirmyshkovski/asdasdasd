@@ -30,7 +30,7 @@ import { PublicationConsumer } from './consumer';
     EdgeDBModule.register(client),
     ScheduleModule.forRoot(),
     BullModule.registerQueue({
-      name: 'publication',
+      name: 'cms:publication',
     }),
     ClientsModule.register([
       {
@@ -67,6 +67,7 @@ import { PublicationConsumer } from './consumer';
     TelegramPostGrcpServiseProvider,
     PublicationDatabaseProvider,
     PublicationConsumer,
+    PublicationService,
   ],
   exports: [PublicationService],
 })

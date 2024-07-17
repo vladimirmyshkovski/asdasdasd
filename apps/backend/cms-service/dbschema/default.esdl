@@ -25,7 +25,7 @@ module default {
     }
 
     type Post extending base::Timestamp {
-        required link publication: Publication
+        # required link publication: Publication;
         required platform: Platform;
         required channel: uuid;
         required url: str;

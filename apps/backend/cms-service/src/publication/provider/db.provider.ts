@@ -27,12 +27,11 @@ export class PublicationDatabaseProvider {
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, postId, startAt, endAt } = request;
+    const { contentId, planId, startAt, endAt } = request;
 
     const { id } = await createPublication(this.$edgedb.client, {
       contentId,
       planId,
-      postId,
       startAt,
       endAt,
     });

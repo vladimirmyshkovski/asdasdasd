@@ -14,9 +14,13 @@ import {
   RestorePlanByIdErrorResponse_ErrorCode,
   GetPlansByChannelResponse,
   GetPlansByChannelRequest,
-} from './plan.pb';
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanDatabaseProvider } from './providers';
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
+import {
+  GetPlansByChannelsRequest,
+  GetPlansByChannelsResponse,
+} from './plan.pb';
 
 @Injectable()
 export class PlanService {
@@ -75,6 +79,13 @@ export class PlanService {
         },
       };
     }
+  }
+
+  async getPlansByChannels(
+    input: GetPlansByChannelsRequest,
+  ): Promise<GetPlansByChannelsResponse> {
+    const plans = await this.planDatabaseProvider.getPlansByChannels(input);
+    return { success: { plans } };
   }
 
   async deletePlanById(

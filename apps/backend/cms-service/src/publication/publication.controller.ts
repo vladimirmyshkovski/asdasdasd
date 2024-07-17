@@ -26,8 +26,6 @@ import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
 } from './dto';
-import { PublicPostInputDto, PublicPostRequestDto } from './dto/publicPost.dto';
-import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -78,7 +76,7 @@ export class PublicationController implements PublicationServiceController {
           ...success,
           text: '',
           content: { id: success?.content?.id || '' },
-          post: { id: success?.post?.id || '' },
+          post: { id: '' },
         },
       };
     } else {
