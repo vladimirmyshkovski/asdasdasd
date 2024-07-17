@@ -1,7 +1,29 @@
 ---
 import Layout from '../../layouts/Dashboard.astro';
+
+let error = ''
+if (Astro.request.method === "POST") {
+  try {
+    console.log('asd');
+    Astro.cookies.delete('edgedb-auth-token')
+    Astro.cookies.delete('edgedb-pkce-verifier')
+    return Astro.redirect('/')
+  } catch (err) {
+    if (err instanceof Error) {
+      error = err.message;
+    }
+    console.error('error', error);
+  }
+}
 ---
 
 <Layout title="Logout page.">
-    <h1>Are you sure?</h1>
+  <div class="flex flex-column justify-center align-center p-5">
+    <div class="text-center" >
+      <h3 class="p-3 mt-10">Are you sure?</h3>
+      <form action="/auth/logout" method="POST">
+        <button type="submit" class="btn btn-error">Log out</button>
+      </form>
+    </div>
+  </div>
 </Layout>

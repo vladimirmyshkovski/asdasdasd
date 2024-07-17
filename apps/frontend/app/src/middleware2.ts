@@ -104,7 +104,6 @@ same user agent/browser that started the authorization flow?`,
       });
     }
   }
-
   // Process `/auth/signin` and `/auth/signup` routes
   if (AUTH_ROUTES.find((route) => context.request.url.includes(route))) {
     const path = context.url.pathname.split('/').slice(-1)[0];
@@ -116,6 +115,7 @@ same user agent/browser that started the authorization flow?`,
     context.cookies.set(`edgedb-pkce-verifier`, verifier);
     return Response.redirect(redirectUrl.href, 302);
   }
+  console.log('before response in middleware');
   return new Response(html, {
     status: 200,
     headers: response.headers

@@ -7,9 +7,34 @@ import {
 } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const channels = await getTelegramChannelsByAccount({ token });
-const apps = await getTelegramAppsByAccount({ token });
+let channels: {
+  id: string;
+  username: string;
+  app: {
+    id: string
+  };
+}[] = [];
+let apps: {
+  apiId: string;
+  apiHash: string;
+  phone: string;
+}[] = [];
+
+try {
+  const appsFromServer = await getTelegramAppsByAccount({ token });
+  const channelsFromServer = await getTelegramChannelsByAccount({ token }) || [];
+  console.log('channels', channelsFromServer);
+  if (appsFromServer) apps = appsFromServer
+  if (channelsFromServer) channels = channelsFromServer
+} catch (error) {
+  console.error('error', error);
+}
 ---
 <Layout title="Telegram channels">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a href="/telegram/channels/create" class="btn btn-primary">Create new Channel</a>
+    </div>
+  </div>
   <ChannelTable channels={channels} />
 </Layout>

@@ -5,6 +5,7 @@ interface Props {
     apiId: string;
     apiHash: string;
     phone: string;
+    active: boolean;
   }[]
 }
 
@@ -18,20 +19,59 @@ const apps = Astro.props.apps || [];
           <th>API ID</th>
           <th>API Hash</th>
           <th>Phone</th>
+          <th>Actions</th>
         </tr>
       :
-        <div>Hello, world!</div>
+        <div class="flex flex-column justify-center align-center p-10">
+          <div>
+            <p>You don't have a single application. </p>
+            <p>Create one new one.</p>
+            <a href="/telegram/apps/create" class="btn btn-primary">Create new App</a>
+          </div>
+        </div>
       }
     </thead>
     <tbody>
     {apps.map((app) =>
-      <tr>
-        <a href={'/telegram/apps/' + app.id}>
-          <td>{ app.apiId }</td>
-          <td>{ app.apiHash }</td>
-          <td>{ app.phone }</td>
-        </a>
-      </tr>
+        <tr>
+          <td>
+            <a href={`/telegram/apps/${app.id}`}>
+              { app.apiId }
+            </a>
+          </td>
+          <td>
+            <a href={`/telegram/apps/${app.id}`}>
+              { app.apiHash }
+            </a>
+          </td>
+          <td>
+            <a href={`/telegram/apps/${app.id}`}>
+              { app.phone }
+            </a>
+          </td>
+          <td>
+            <a
+              class={
+                app.active
+                ? "btn btn-sm btn-error"
+                : "btn btn-sm btn-success"
+              }
+              href={
+                app.active
+                ? `/telegram/apps/${app.id}/deactivate`
+                : `/telegram/apps/${app.id}/send`
+              }
+            >
+              { app.active ? `Deactivate` : `Activete` }
+            </a>
+            <a
+              class="btn btn-sm btn-primary"
+              href={`/telegram/apps/${app.id}/public-channels`}
+            >
+              { `Public Channels` }
+            </a>
+          </td>
+        </tr>
     )}
     </tbody>
   </table>

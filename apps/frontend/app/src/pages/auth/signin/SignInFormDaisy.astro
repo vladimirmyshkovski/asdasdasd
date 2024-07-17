@@ -1,0 +1,54 @@
+---
+---
+<form action="/auth/signin.form" method="POST">
+  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+    <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Email</span>
+        </label>
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Password</span>
+        </label>
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+        <label class="label">
+          <a
+            href="/auth/forgot-password"
+            class="label-text-alt link link-hover"
+          >
+            Forgot password?
+          </a>
+        </label>
+      </div>
+      <div class="form-control mt-6">
+        <button
+          type="submit"
+          class="btn btn-primary"
+        >
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+</form>

@@ -9,6 +9,7 @@ import {
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const errors = {
   id: "",
+  name: "",
   username: "",
   selected: "",
   accessHash: "",
@@ -24,14 +25,13 @@ const apps = await getTelegramAppsByAccount({ token }) || [];
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
-    const username = data.get("username") as string;
     const appId = data.get("appId") as string;
+    const username = data.get("name") as string;
     const apiHash = data.get("apiHash") as string;
-    const accessHash = data.get("accessHash") as string;
-    const phone = data.get("phone") as string;
-    const password = data.get("password") as string;
+    const accessHash = data.get("accessHash") || 'TEST ACCESS HASH' as string;
+    const channelId = data.get("channel") as string;
 
+    /*
     if (typeof username !== "string" || username.length < 1) {
       errors.username += "Please enter a username. ";
     }
@@ -42,28 +42,24 @@ if (Astro.request.method === "POST") {
 
     if (typeof apiHash !== "string" || apiHash.length < 1) {
       errors.apiHash+= "Please enter a API Hash. ";
-    }
+      }
+    */
+    console.log('errors', errors);
     const hasErrors = Object.values(errors).some(msg => msg)
+    console.log('hasErrors', hasErrors);
     if (!hasErrors) {
       const response = await createTelegramChannels({
         createTelegramChannelsData: {
-          account: '',
           channels: [
             {
-              id: 0,
+              appId,
               username,
-              selected: false,
-              accessHash,
-              account: '',
-              active: true,
-              appId: '',
-              raw: '',
-              channelId: '',
             }
           ]
         }
       },
       { token })
+      console.log('response', response);
     }
   } catch (error) {
     if (error instanceof Error) {

@@ -3,14 +3,47 @@ import Layout from '../../../layouts/Dashboard.astro';
 import PlanTable from '../../../components/cms/plans/PlanTable.astro';
 import {
   getTelegramChannelsByAccount,
-  getPlansByChannel
+  getPlansByChannel,
+  getTelegramChannelById
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const channels = await getTelegramChannelsByAccount({ token });
-const channelId = channels[0].id || '';
-const plans = await getPlansByChannel({ token })
+const channelId = Astro.url.searchParams.get('channelId') || '';
+let channels: { id: string }[] = [];
+let channel: string = '';
+let plans: {
+    id: string | number;
+    name: string;
+}[] = []
+
+try {
+  if (channelId) {
+    const response = await getTelegramChannelById({ id: channelId }, { token })
+    if (response) channel = response.id
+  } else {
+    channels = await getTelegramChannelsByAccount({ token }) || [];
+    console.log('channels', channels);
+    channel = channels.length > 0 ? channels[0].id : '';
+    console.log('channel', channel);
+  }
+  if (channel) {
+    plans = await getPlansByChannel({ channel }, { token }) || [];
+  }
+  console.log('plans', plans);
+} catch (error) {
+  console.error('error', error);
+}
 ---
 <Layout title="CMS plans">
+    <div class="flex flex-column justify-end align-center p-5">
+      <div>
+        <a
+            href="/cms/plans/create"
+            class="btn btn-primary"
+        >
+            Create new Plan
+        </a>
+      </div>
+    </div>
     <div class="flex flex-column justify-center align-center p-20">
       <PlanTable plans={plans} />
     </div>
