@@ -29,6 +29,9 @@ importers:
       '@kvads/minio-client-module':
         specifier: workspace:^
         version: link:../../../modules/minio-client-module
+      '@kvads/proto':
+        specifier: workspace:^
+        version: link:../../../libs/proto
       '@nestjs/apollo':
         specifier: ^12.1.0
         version: 12.1.0(@apollo/server@4.10.4(encoding@0.1.13)(graphql@16.8.1))(@nestjs/common@10.3.8(class-transformer@0.5.1)(class-validator@0.13.2)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@10.3.8(@nestjs/common@10.3.8(class-transformer@0.5.1)(class-validator@0.13.2)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@10.3.8)(@nestjs/platform-express@10.3.8)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/graphql@12.1.1(@nestjs/common@10.3.8(class-transformer@0.5.1)(class-validator@0.13.2)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@10.3.8(@nestjs/common@10.3.8(class-transformer@0.5.1)(class-validator@0.13.2)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@10.3.8)(@nestjs/platform-express@10.3.8)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(bufferutil@4.0.8)(class-transformer@0.5.1)(class-validator@0.13.2)(graphql@16.8.1)(reflect-metadata@0.1.14)(ts-morph@20.0.0)(utf-8-validate@5.0.10))(graphql@16.8.1)
@@ -249,6 +252,9 @@ importers:
       '@kvads/edgedb-module':
         specifier: workspace:^
         version: link:../../../modules/edgedb-module
+      '@kvads/proto':
+        specifier: workspace:^
+        version: link:../../../libs/proto
       '@nestjs/cache-manager':
         specifier: ^2.1.0
         version: 2.1.1(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(cache-manager@5.5.3)(reflect-metadata@0.1.14)(rxjs@7.8.1)
@@ -388,6 +394,9 @@ importers:
       '@kvads/logger-module':
         specifier: workspace:^
         version: link:../../../modules/logger-module
+      '@kvads/proto':
+        specifier: workspace:^
+        version: link:../../../libs/proto
       '@kvads/tgstat-module':
         specifier: workspace:^
         version: link:../../../modules/tgstat-module
@@ -552,6 +561,9 @@ importers:
       '@kvads/minio-client-module':
         specifier: workspace:^
         version: link:../../../modules/minio-client-module
+      '@kvads/proto':
+        specifier: workspace:^
+        version: link:../../../libs/proto
       '@myrotvorets/buffer-stream':
         specifier: ^1.4.0
         version: 1.4.0
@@ -938,6 +950,21 @@ importers:
       ts-graphql-plugin:
         specifier: ^4.0.2
         version: 4.0.2(graphql@16.8.1)(typescript@5.4.5)
+      typescript:
+        specifier: ^5.3.3
+        version: 5.4.5
+
+  libs/proto:
+    devDependencies:
+      '@grpc/proto-loader':
+        specifier: ^0.7.13
+        version: 0.7.13
+      prettier:
+        specifier: ^3.0.0
+        version: 3.1.0
+      ts-proto:
+        specifier: ^1.176.1
+        version: 1.176.1
       typescript:
         specifier: ^5.3.3
         version: 5.4.5
@@ -25601,7 +25628,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.0
-      '@types/node': 16.18.97
+      '@types/node': 16.18.98
       long: 5.2.3
 
   proxy-addr@2.0.7:

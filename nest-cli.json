@@ -4,10 +4,30 @@
   "monorepo": true,
   "root": "apps/backend/api-gateway",
   "compilerOptions": {
+    "assets": ["**/*.proto"],
+    "watchAssets": true,
     "webpack": true,
     "tsConfigPath": "apps/backend/api-gateway/tsconfig.json"
   },
   "projects": {
+    "@app/api-gateway": {
+      "type": "application",
+      "root": "apps/backend/api-gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/backend/api-gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/backend/api-gateway/tsconfig.app.json"
+      }
+    },
+    "@app/auth-service": {
+      "type": "application",
+      "root": "apps/backend/auth-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/backend/auth-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/backend/auth-service/tsconfig.app.json"
+      }
+    },
     "@app/cms-service": {
       "type": "application",
       "root": "apps/backend/cms-service",
@@ -15,6 +35,15 @@
       "sourceRoot": "apps/backend/cms-service/src",
       "compilerOptions": {
         "tsConfigPath": "apps/backend/cms-service/tsconfig.app.json"
+      }
+    },
+    "@app/telegram-service": {
+      "type": "application",
+      "root": "apps/backend/telegram-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/backend/telegram-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/backend/telegram-service/tsconfig.app.json"
       }
     }
   }

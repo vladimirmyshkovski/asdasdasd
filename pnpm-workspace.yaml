@@ -13,3 +13,4 @@ packages:
   - 'proto/**/*'
   # exclude packages that are inside test directories
   - '!**/test/**'
+  - '!**/tests/**'
