@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+package cms;
+
+service PlanService {
+  rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
+  rpc GetPlansByChannel(GetPlansByChannelRequest) returns (GetPlansByChannelResponse) {}
+  rpc GetPlansByChannels(GetPlansByChannelsRequest) returns (GetPlansByChannelsResponse) {}
+  // rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {}
+  rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
+  rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
+  rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
+  rpc RestorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
+}
+
+////////////////////////////////////////////////
+
+message CreatePlanRequest {
+  string channel = 1;
+  string name = 2;
+}
+
+message CreatePlanSuccessResponse {
+  string id = 1;
+}
+
+message CreatePlanErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePlanResponse {
+  oneof response {
+    CreatePlanSuccessResponse success = 1;
+    CreatePlanErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlansByChannelRequest {
+  string channel = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByChannelSuccessResponseItem {
+  string id = 1;
+  string name = 2;
+  string channel = 3;
+}
+
+message GetPlansByChannelSuccessResponse {
+  repeated GetPlansByChannelSuccessResponseItem plans = 1;
+}
+
+message GetPlansByChannelErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByChannelResponse {
+  oneof response {
+    GetPlansByChannelSuccessResponse success = 1;
+    GetPlansByChannelErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+/*
+message GetPlansByAccountRequest {
+  string account = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByAccountSuccessResponseItem {
+  string id = 1;
+  string name = 2;
+  string channel = 3;
+}
+
+message GetPlansByAccountSuccessResponse {
+  repeated GetPlansByAccountSuccessResponseItem plans = 1;
+}
+
+message GetPlansByAccountErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByAccountResponse {
+  oneof response {
+    GetPlansByAccountSuccessResponse success = 1;
+    GetPlansByAccountErrorResponse error = 2;
+  }
+}
+*/
+////////////////////////////////////////////////
+
+message GetPlansByChannelsRequest {
+  repeated string channels = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByChannelsSuccessResponseItem {
+  string id = 1;
+  string name = 2;
+  string channel = 3;
+}
+
+message GetPlansByChannelsSuccessResponse {
+  repeated GetPlansByChannelsSuccessResponseItem plans = 1;
+}
+
+message GetPlansByChannelsErrorResponse {
+  enum ErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByChannelsResponse {
+  oneof response {
+    GetPlansByChannelsSuccessResponse success = 1;
+    GetPlansByChannelsErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlanByIdRequest {
+  string id = 1;
+}
+
+message GetPlanByIdSuccessResponse {
+  string channel = 1;
+  string name = 2;
+}
+
+message GetPlanByIdErrorResponse {
+  enum ErrorCode {
+    PLAN_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlanByIdResponse {
+  oneof response {
+    GetPlanByIdSuccessResponse success = 1;
+    GetPlanByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message UpdatePlanByIdRequest {
+  string id = 1;
+  string channel = 2;
+  string name = 3;
+}
+
+message UpdatePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+
+message UpdatePlanByIdErrorResponse {
+  enum ErrorCode {
+    PLAN_DOES_NOT_EXIST = 0;
+    CHANNEL_DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePlanByIdResponse {
+  oneof response {
+    UpdatePlanByIdSuccessResponse success = 1;
+    UpdatePlanByIdErrorResponse error = 2;
+  }
+}
+
+message DeletePlanByIdRequest {
+  string id = 1;
+}
+
+message DeletePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeletePlanByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePlanByIdResponse {
+  oneof response {
+    DeletePlanByIdSuccessResponse success = 1;
+    DeletePlanByIdErrorResponse error = 2;
+  }
+}
+
+message RestorePlanByIdRequest {
+  string id = 1;
+}
+
+message RestorePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestorePlanByIdErrorResponse {
+  enum ErrorCode {
+    INVALID_ID = 0;
+    DOES_NOT_EXIST = 1;
+    IS_NOT_DELETED = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestorePlanByIdResponse {
+  oneof response {
+    RestorePlanByIdSuccessResponse success = 1;
+    RestorePlanByIdErrorResponse error = 2;
+  }
+}
