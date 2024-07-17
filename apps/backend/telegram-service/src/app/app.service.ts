@@ -333,6 +333,8 @@ export class TelegramAppService {
         },
       );
 
+    console.log('messageInput', messageInput);
+
     messageInput.message =
       messageInput.message === undefined ? '' : messageInput.message;
     if (channelCredentialsDto.channel) {
@@ -466,7 +468,7 @@ export class TelegramAppService {
 
           response = {
             ...resp,
-            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].id}`,
+            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].messageId}`,
           };
         }
 
@@ -597,7 +599,7 @@ export class TelegramAppService {
         deleteMessagesInput.messageIds.length == 0
       ) {
         deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
-          return x.id;
+          return x.messageId;
         });
         const deletedPostId = await this.deletePostInfo(
           deleteMessagesInput.postId,

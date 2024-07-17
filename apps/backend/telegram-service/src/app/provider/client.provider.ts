@@ -759,8 +759,8 @@ export class TelegramClientProvider {
         )
           result.groupedId = msg.groupedId.toString();
         result.fileIds.push({
-          contentPartId: files[i].id,
-          id: msg.id.toString(),
+          id: files[i].id,
+          messageId: msg.id.toString(),
         });
       }
 

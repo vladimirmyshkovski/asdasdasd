@@ -159,9 +159,10 @@ export class PublicationService {
     try {
       const pbl = await this.getPublicationById({ id: input.id });
       const content = await this.getContentByPublication(pbl);
+      console.log(content);
       const postInput = JSON.parse(content) as PublishPostInputDto;
       const postOutput = await this.publishPostAndGetOutput(postInput);
-      //console.log(postOutput);
+      console.log(postOutput);
       await this.publicationDatabaseProvider.updatePublicationById({
         id: input.id,
         contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
@@ -172,6 +173,7 @@ export class PublicationService {
         status: 'Published',
       });
       return { success: { id: postOutput.postId } };
+      //return { success: { id: 'id' } };
     } catch (err) {
       console.log(err);
       return {
@@ -200,6 +202,7 @@ export class PublicationService {
   async getContentByPublication(
     input: GetPublicationByIdOutputDto,
   ): Promise<string> {
+    //console.log('content', input);
     if (input.content) {
       const content = await this.contentService.getContentById({
         id: input.content.id,
@@ -386,7 +389,7 @@ export class PublicationService {
       return {
         error: {
           code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
+          message: 'publication does not exist',
         },
       };
     } catch (err) {
@@ -398,7 +401,7 @@ export class PublicationService {
         return {
           error: {
             code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
+            message: 'publication does not exist',
           },
         };
       else if (
@@ -417,7 +420,7 @@ export class PublicationService {
         return {
           error: {
             code: RestorePublicationByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
-            message: 'content is not deleted',
+            message: 'publication is not deleted',
           },
         };
       else
