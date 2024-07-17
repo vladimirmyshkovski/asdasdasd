@@ -33,6 +33,10 @@ export const getPlanById = async (variables: QueryGetPlanByIdArgs, options: { to
     }
   } catch (error) {
     console.error('Error in getPlanById', error);
-    throw new GraphQLError(error);
+    let message = 'error';
+    if (error instanceof Error) {
+      message = error.message || (error.stack as string);
+    }
+    throw new GraphQLError(message);
   }
 };

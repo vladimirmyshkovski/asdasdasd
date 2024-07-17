@@ -22,11 +22,14 @@ const documents = {
     "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": types.PresignedGetObjectDocument,
     "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": types.PresignedPutObjectDocument,
     "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": types.CreateTelegramAppDocument,
+    "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n": types.SendCodeByAppIdDocument,
+    "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n": types.VerifyCodeByAppIdDocument,
+    "\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n": types.GetAdminedPublicChannelsByIdDocument,
     "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n": types.GetTelegramAppByIdDocument,
-    "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone\n    }\n  }\n": types.GetTelegramAppsByAccountDocument,
-    "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.CreateTelegramChannelsDocument,
-    "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelByIdDocument,
-    "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelsByAccountDocument,
+    "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n": types.GetTelegramAppsByAccountDocument,
+    "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n": types.CreateTelegramChannelsDocument,
+    "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelByIdDocument,
+    "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelsByAccountDocument,
 };
 
 /**
@@ -82,23 +85,35 @@ export function gql(source: "\n  mutation createTelegramApp($createTelegramAppDa
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"): (typeof documents)["\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"): (typeof documents)["\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"): (typeof documents)["\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone\n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone\n    }\n  }\n"];
+export function gql(source: "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      id,\n      active,\n      accessHash,\n      account,\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+export function gql(source: "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+export function gql(source: "\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelById($id: String!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      active,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      raw,\n      selected,\n      username\n    }\n  }\n"];
+export function gql(source: "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n"): (typeof documents)["\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

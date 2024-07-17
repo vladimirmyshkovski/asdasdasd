@@ -36,6 +36,10 @@ export const getPlansByChannel = async (
     }
   } catch (error) {
     console.error('Error in getPlansByChannel', error);
-    throw new GraphQLError(error);
+    let message = 'error';
+    if (error instanceof Error) {
+      message = error.message || (error.stack as string);
+    }
+    throw new GraphQLError(message);
   }
 };

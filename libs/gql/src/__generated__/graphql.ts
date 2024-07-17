@@ -18,11 +18,29 @@ export type Scalars = {
   DateTime: { input: any; output: any; }
 };
 
+export type AdminedPublicChannelModel = {
+  __typename?: 'AdminedPublicChannelModel';
+  accessHash: Scalars['String']['output'];
+  channelId: Scalars['String']['output'];
+  creator: Scalars['Boolean']['output'];
+  date: Scalars['String']['output'];
+  participantsCount: Scalars['Int']['output'];
+  photo?: Maybe<AdminedPublicChannelPhotoModel>;
+  title: Scalars['String']['output'];
+  username: Scalars['String']['output'];
+};
+
+export type AdminedPublicChannelPhotoModel = {
+  __typename?: 'AdminedPublicChannelPhotoModel';
+  buffer: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+};
+
 export type CreatePlanInput = {
   channel: Scalars['String']['input'];
-  endAt: Scalars['DateTime']['input'];
+  endAt?: InputMaybe<Scalars['DateTime']['input']>;
   name: Scalars['String']['input'];
-  startAt: Scalars['DateTime']['input'];
+  startAt?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
 export type CreatePublicationInput = {
@@ -41,9 +59,28 @@ export type CreateTelegramAppInput = {
   phone: Scalars['String']['input'];
 };
 
+export type CreateTelegramChannelByIdInput = {
+  accessHash: Scalars['String']['input'];
+  appId: Scalars['String']['input'];
+  channelId: Scalars['String']['input'];
+  raw: Scalars['String']['input'];
+  selected: Scalars['Boolean']['input'];
+  username: Scalars['String']['input'];
+};
+
+export type CreateTelegramChannelByIdOutput = {
+  __typename?: 'CreateTelegramChannelByIdOutput';
+  id: Scalars['String']['output'];
+  username: Scalars['String']['output'];
+};
+
 export type CreateTelegramChannelsInput = {
-  account: Scalars['String']['input'];
-  channels: Array<UpdateTelegramChannelByIdInput>;
+  channels: Array<CreateTelegramChannelByIdInput>;
+};
+
+export type CreateTelegramChannelsOutput = {
+  __typename?: 'CreateTelegramChannelsOutput';
+  channels: Array<CreateTelegramChannelByIdOutput>;
 };
 
 export type Mutation = {
@@ -51,8 +88,10 @@ export type Mutation = {
   createPlan: PlanModel;
   createPublication: PublicationModel;
   createTelegramApp: TelegramAppModel;
-  createTelegramChannels: TelegramChannelModel;
+  createTelegramChannels: CreateTelegramChannelsOutput;
+  sendCodeByAppId: SendCodeByIdOutput;
   updateTelegramChannelById: TelegramChannelModel;
+  verifyCodeByAppId: VerifyCodeByIdOutput;
 };
 
 
@@ -76,21 +115,34 @@ export type MutationCreateTelegramChannelsArgs = {
 };
 
 
+export type MutationSendCodeByAppIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateTelegramChannelByIdArgs = {
   updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
+};
+
+
+export type MutationVerifyCodeByAppIdArgs = {
+  code: Scalars['String']['input'];
+  id: Scalars['String']['input'];
 };
 
 export type PlanModel = {
   __typename?: 'PlanModel';
   channel: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  endAt: Scalars['DateTime']['output'];
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  endAt?: Maybe<Scalars['DateTime']['output']>;
+  endDate?: Maybe<Scalars['DateTime']['output']>;
   getPublications: Array<PublicationModel>;
-  id: Scalars['Int']['output'];
+  id: Scalars['String']['output'];
   name: Scalars['String']['output'];
   publications: Array<PublicationModel>;
-  startAt: Scalars['DateTime']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  startAt?: Maybe<Scalars['DateTime']['output']>;
+  startDate?: Maybe<Scalars['DateTime']['output']>;
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
 export type PresignedGetObjectInput = {
@@ -108,13 +160,27 @@ export type PresignedUrl = {
   url: Scalars['String']['output'];
 };
 
+export type PublicationJobModel = {
+  __typename?: 'PublicationJobModel';
+  createdAt: Scalars['DateTime']['output'];
+  endAt: Scalars['DateTime']['output'];
+  endDate: Scalars['DateTime']['output'];
+  id: Scalars['String']['output'];
+  isDeleted: Scalars['Boolean']['output'];
+  jobId: Scalars['String']['output'];
+  startAt: Scalars['DateTime']['output'];
+  startDate: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type PublicationModel = {
   __typename?: 'PublicationModel';
   createdAt: Scalars['DateTime']['output'];
   endAt: Scalars['DateTime']['output'];
   getPlan: PlanModel;
-  id: Scalars['Int']['output'];
+  id: Scalars['String']['output'];
   isDeleted: Scalars['Boolean']['output'];
+  jobs: PublicationJobModel;
   plan: PlanModel;
   startAt: Scalars['DateTime']['output'];
   status: Scalars['String']['output'];
@@ -123,7 +189,9 @@ export type PublicationModel = {
 
 export type Query = {
   __typename?: 'Query';
+  getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
   getPlanById: PlanModel;
+  getPlansByAccount: Array<PlanModel>;
   getPlansByChannel: Array<PlanModel>;
   getPublicationById: Array<PublicationModel>;
   getPublicationsByPlanId: Array<PublicationModel>;
@@ -133,6 +201,11 @@ export type Query = {
   getTelegramChannelsByAccount: Array<TelegramChannelModel>;
   presignedGetObject: PresignedUrl;
   presignedPutObject: PresignedUrl;
+};
+
+
+export type QueryGetAdminedPublicChannelsByIdArgs = {
+  id: Scalars['String']['input'];
 };
 
 
@@ -175,14 +248,21 @@ export type QueryPresignedPutObjectArgs = {
   presignedPutObject: PresignedPutObjectInput;
 };
 
+export type SendCodeByIdOutput = {
+  __typename?: 'SendCodeByIdOutput';
+  isCodeVIaApp: Scalars['Boolean']['output'];
+  phoneCodeHash: Scalars['String']['output'];
+  sent: Scalars['Boolean']['output'];
+};
+
 export type TelegramAppModel = {
   __typename?: 'TelegramAppModel';
   account: Scalars['String']['output'];
   active: Scalars['Boolean']['output'];
+  adminedPublicChannels: Array<AdminedPublicChannelModel>;
   apiHash: Scalars['String']['output'];
   apiId: Scalars['String']['output'];
   channels: Array<TelegramChannelModel>;
-  getTelegramChannelsByAppId: Array<TelegramChannelModel>;
   id: Scalars['String']['output'];
   password: Scalars['String']['output'];
   phone: Scalars['String']['output'];
@@ -194,12 +274,9 @@ export type TelegramChannelModel = {
   __typename?: 'TelegramChannelModel';
   accessHash: Scalars['String']['output'];
   account: Scalars['String']['output'];
-  active: Scalars['Boolean']['output'];
   app: TelegramAppModel;
   channelId: Scalars['String']['output'];
-  getTelegramChannelsByAppId: Array<TelegramChannelModel>;
   id: Scalars['String']['output'];
-  raw: Scalars['String']['output'];
   selected: Scalars['Boolean']['output'];
   username: Scalars['String']['output'];
 };
@@ -216,47 +293,52 @@ export type UpdateTelegramChannelByIdInput = {
   username: Scalars['String']['input'];
 };
 
+export type VerifyCodeByIdOutput = {
+  __typename?: 'VerifyCodeByIdOutput';
+  verified: Scalars['Boolean']['output'];
+};
+
 export type CreatePlanMutationVariables = Exact<{
   createPlanData: CreatePlanInput;
 }>;
 
 
-export type CreatePlanMutation = { __typename?: 'Mutation', createPlan: { __typename?: 'PlanModel', id: number, name: string, channel: string, startAt: any, endAt: any } };
+export type CreatePlanMutation = { __typename?: 'Mutation', createPlan: { __typename?: 'PlanModel', id: string, name: string, channel: string, startAt?: any | null, endAt?: any | null } };
 
 export type GetPlanByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetPlanByIdQuery = { __typename?: 'Query', getPlanById: { __typename?: 'PlanModel', id: number, name: string } };
+export type GetPlanByIdQuery = { __typename?: 'Query', getPlanById: { __typename?: 'PlanModel', id: string, name: string } };
 
 export type GetPlansByChannelQueryVariables = Exact<{
   channel: Scalars['String']['input'];
 }>;
 
 
-export type GetPlansByChannelQuery = { __typename?: 'Query', getPlansByChannel: Array<{ __typename?: 'PlanModel', id: number, name: string }> };
+export type GetPlansByChannelQuery = { __typename?: 'Query', getPlansByChannel: Array<{ __typename?: 'PlanModel', id: string, name: string }> };
 
 export type CreatePublicationMutationVariables = Exact<{
   createPublicationData: CreatePublicationInput;
 }>;
 
 
-export type CreatePublicationMutation = { __typename?: 'Mutation', createPublication: { __typename?: 'PublicationModel', id: number } };
+export type CreatePublicationMutation = { __typename?: 'Mutation', createPublication: { __typename?: 'PublicationModel', id: string } };
 
 export type GetPublicationByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetPublicationByIdQuery = { __typename?: 'Query', getPublicationById: Array<{ __typename?: 'PublicationModel', id: number }> };
+export type GetPublicationByIdQuery = { __typename?: 'Query', getPublicationById: Array<{ __typename?: 'PublicationModel', id: string }> };
 
 export type GetPublicationsByPlanIdQueryVariables = Exact<{
   planId: Scalars['String']['input'];
 }>;
 
 
-export type GetPublicationsByPlanIdQuery = { __typename?: 'Query', getPublicationsByPlanId: Array<{ __typename?: 'PublicationModel', id: number }> };
+export type GetPublicationsByPlanIdQuery = { __typename?: 'Query', getPublicationsByPlanId: Array<{ __typename?: 'PublicationModel', id: string }> };
 
 export type PresignedGetObjectQueryVariables = Exact<{
   presignedGetObject: PresignedGetObjectInput;
@@ -279,6 +361,28 @@ export type CreateTelegramAppMutationVariables = Exact<{
 
 export type CreateTelegramAppMutation = { __typename?: 'Mutation', createTelegramApp: { __typename?: 'TelegramAppModel', id: string } };
 
+export type SendCodeByAppIdMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type SendCodeByAppIdMutation = { __typename?: 'Mutation', sendCodeByAppId: { __typename?: 'SendCodeByIdOutput', sent: boolean } };
+
+export type VerifyCodeByAppIdMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  code: Scalars['String']['input'];
+}>;
+
+
+export type VerifyCodeByAppIdMutation = { __typename?: 'Mutation', verifyCodeByAppId: { __typename?: 'VerifyCodeByIdOutput', verified: boolean } };
+
+export type GetAdminedPublicChannelsByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type GetAdminedPublicChannelsByIdQuery = { __typename?: 'Query', getAdminedPublicChannelsById: Array<{ __typename?: 'AdminedPublicChannelModel', title: string, participantsCount: number, username: string, accessHash: string, creator: boolean, channelId: string, date: string }> };
+
 export type GetTelegramAppByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -289,26 +393,26 @@ export type GetTelegramAppByIdQuery = { __typename?: 'Query', getTelegramAppById
 export type GetTelegramAppsByAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetTelegramAppsByAccountQuery = { __typename?: 'Query', getTelegramAppsByAccount: Array<{ __typename?: 'TelegramAppModel', id: string, apiId: string, apiHash: string, phone: string }> };
+export type GetTelegramAppsByAccountQuery = { __typename?: 'Query', getTelegramAppsByAccount: Array<{ __typename?: 'TelegramAppModel', id: string, apiId: string, apiHash: string, phone: string, active: boolean }> };
 
 export type CreateTelegramChannelsMutationVariables = Exact<{
   createTelegramChannelsData: CreateTelegramChannelsInput;
 }>;
 
 
-export type CreateTelegramChannelsMutation = { __typename?: 'Mutation', createTelegramChannels: { __typename?: 'TelegramChannelModel', id: string, active: boolean, accessHash: string, account: string, channelId: string, raw: string, selected: boolean, username: string } };
+export type CreateTelegramChannelsMutation = { __typename?: 'Mutation', createTelegramChannels: { __typename?: 'CreateTelegramChannelsOutput', channels: Array<{ __typename?: 'CreateTelegramChannelByIdOutput', id: string, username: string }> } };
 
 export type GetTelegramChannelByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetTelegramChannelByIdQuery = { __typename?: 'Query', getTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, active: boolean, accessHash: string, account: string, channelId: string, raw: string, selected: boolean, username: string, app: { __typename?: 'TelegramAppModel', id: string } } };
+export type GetTelegramChannelByIdQuery = { __typename?: 'Query', getTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, accessHash: string, account: string, channelId: string, selected: boolean, username: string } };
 
 export type GetTelegramChannelsByAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetTelegramChannelsByAccountQuery = { __typename?: 'Query', getTelegramChannelsByAccount: Array<{ __typename?: 'TelegramChannelModel', id: string, active: boolean, accessHash: string, account: string, channelId: string, raw: string, selected: boolean, username: string, app: { __typename?: 'TelegramAppModel', id: string } }> };
+export type GetTelegramChannelsByAccountQuery = { __typename?: 'Query', getTelegramChannelsByAccount: Array<{ __typename?: 'TelegramChannelModel', id: string, accessHash: string, account: string, channelId: string, selected: boolean, username: string, app: { __typename?: 'TelegramAppModel', id: string } }> };
 
 
 export const CreatePlanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPlan"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPlanData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePlanInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPlanData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPlanData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"channel"}},{"kind":"Field","name":{"kind":"Name","value":"startAt"}},{"kind":"Field","name":{"kind":"Name","value":"endAt"}}]}}]}}]} as unknown as DocumentNode<CreatePlanMutation, CreatePlanMutationVariables>;
@@ -320,8 +424,11 @@ export const GetPublicationsByPlanIdDocument = {"kind":"Document","definitions":
 export const PresignedGetObjectDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"presignedGetObject"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"presignedGetObject"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PresignedGetObjectInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"presignedGetObject"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"presignedGetObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"presignedGetObject"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PresignedGetObjectQuery, PresignedGetObjectQueryVariables>;
 export const PresignedPutObjectDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"presignedPutObject"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PresignedPutObjectInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"presignedPutObject"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"presignedPutObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PresignedPutObjectQuery, PresignedPutObjectQueryVariables>;
 export const CreateTelegramAppDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramApp"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramAppInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramApp"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramAppData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreateTelegramAppMutation, CreateTelegramAppMutationVariables>;
+export const SendCodeByAppIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"sendCodeByAppId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sendCodeByAppId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sent"}}]}}]}}]} as unknown as DocumentNode<SendCodeByAppIdMutation, SendCodeByAppIdMutationVariables>;
+export const VerifyCodeByAppIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"verifyCodeByAppId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"code"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"verifyCodeByAppId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"code"},"value":{"kind":"Variable","name":{"kind":"Name","value":"code"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"verified"}}]}}]}}]} as unknown as DocumentNode<VerifyCodeByAppIdMutation, VerifyCodeByAppIdMutationVariables>;
+export const GetAdminedPublicChannelsByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getAdminedPublicChannelsById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAdminedPublicChannelsById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"participantsCount"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"creator"}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"date"}}]}}]}}]} as unknown as DocumentNode<GetAdminedPublicChannelsByIdQuery, GetAdminedPublicChannelsByIdQueryVariables>;
 export const GetTelegramAppByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"apiId"}},{"kind":"Field","name":{"kind":"Name","value":"apiHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"active"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppByIdQuery, GetTelegramAppByIdQueryVariables>;
-export const GetTelegramAppsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"apiId"}},{"kind":"Field","name":{"kind":"Name","value":"apiHash"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppsByAccountQuery, GetTelegramAppsByAccountQueryVariables>;
-export const CreateTelegramChannelsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramChannels"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramChannelsInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramChannels"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramChannelsData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"active"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"raw"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<CreateTelegramChannelsMutation, CreateTelegramChannelsMutationVariables>;
-export const GetTelegramChannelByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"active"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"app"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"raw"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelByIdQuery, GetTelegramChannelByIdQueryVariables>;
-export const GetTelegramChannelsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"active"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"app"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"raw"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelsByAccountQuery, GetTelegramChannelsByAccountQueryVariables>;
+export const GetTelegramAppsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"apiId"}},{"kind":"Field","name":{"kind":"Name","value":"apiHash"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"active"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppsByAccountQuery, GetTelegramAppsByAccountQueryVariables>;
+export const CreateTelegramChannelsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramChannels"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramChannelsInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramChannels"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramChannelsData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"channels"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]}}]} as unknown as DocumentNode<CreateTelegramChannelsMutation, CreateTelegramChannelsMutationVariables>;
+export const GetTelegramChannelByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelByIdQuery, GetTelegramChannelByIdQueryVariables>;
+export const GetTelegramChannelsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"app"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelsByAccountQuery, GetTelegramChannelsByAccountQueryVariables>;

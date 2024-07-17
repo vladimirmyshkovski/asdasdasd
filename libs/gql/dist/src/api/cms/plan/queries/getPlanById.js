@@ -34,7 +34,11 @@ const getPlanById = async (variables, options) => {
     }
     catch (error) {
         console.error('Error in getPlanById', error);
-        throw new graphql_1.GraphQLError(error);
+        let message = 'error';
+        if (error instanceof Error) {
+            message = error.message || error.stack;
+        }
+        throw new graphql_1.GraphQLError(message);
     }
 };
 exports.getPlanById = getPlanById;

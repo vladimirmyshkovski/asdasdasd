@@ -7,14 +7,10 @@ const client_1 = require("../../../client");
 const CREATE_TELEGRAM_CHANNELS = (0, __generated__1.gql)(`
   mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {
     createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {
-      id,
-      active,
-      accessHash,
-      account,
-      channelId,
-      raw,
-      selected,
-      username
+      channels {
+        id,
+        username
+      }
     }
   }
 `);
@@ -36,7 +32,11 @@ const createTelegramChannels = async (variables, options) => {
     }
     catch (error) {
         console.error('Error in createTelegramChannels', error);
-        throw new graphql_1.GraphQLError(error);
+        let message = 'error';
+        if (error instanceof Error) {
+            message = error.message || error.stack;
+        }
+        throw new graphql_1.GraphQLError(message);
     }
 };
 exports.createTelegramChannels = createTelegramChannels;

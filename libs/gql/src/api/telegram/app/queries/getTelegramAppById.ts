@@ -20,9 +20,12 @@ export const getTelegramAppById = async (
   variables: QueryGetTelegramAppByIdArgs,
   options: {
     token: string;
+    withAdminedPublicChannels?: boolean;
+    withChannels?: boolean;
   }
 ) => {
   const { token } = options;
+
   try {
     const { loading, error, data } = await client.query({
       query: GET_TELEGRAM_APP_BY_ID,
@@ -42,6 +45,10 @@ export const getTelegramAppById = async (
     }
   } catch (error) {
     console.error('Error in getTelegramAppsById', error);
-    throw new GraphQLError(error);
+    let message = 'error';
+    if (error instanceof Error) {
+      message = error.message || (error.stack as string);
+    }
+    throw new GraphQLError(message);
   }
 };

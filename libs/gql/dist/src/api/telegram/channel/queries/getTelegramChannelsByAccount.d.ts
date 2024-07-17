@@ -1,0 +1,15 @@
+export declare const getTelegramChannelsByAccount: (options: {
+    token: string;
+}) => Promise<{
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+    accessHash: string;
+    account: string;
+    channelId: string;
+    selected: boolean;
+    username: string;
+    app: {
+        __typename?: "TelegramAppModel" | undefined;
+        id: string;
+    };
+}[] | undefined>;

@@ -1,30 +1,30 @@
 import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
+import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/graphql';
 
 const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
   query getTelegramChannelById($id: String!) {
     getTelegramChannelById(id: $id) {
       id,
-      active,
       accessHash,
       account,
-      app {
-        id
-      },
       channelId,
-      raw,
       selected,
       username
     }
   }
 `);
 
-export const getTelegramChannelById = async (options: { token: string }) => {
+export const getTelegramChannelById = async (
+  variables: QueryGetTelegramChannelByIdArgs,
+  options: { token: string }
+) => {
   const { token } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_TELEGRAM_CHANNEL_BY_ID,
+      variables,
       context: {
         headers: {
           Authorization: `Bearer ${token}`
@@ -40,6 +40,10 @@ export const getTelegramChannelById = async (options: { token: string }) => {
     }
   } catch (error) {
     console.error('Error in getTelegramChannelById', error);
-    throw new GraphQLError(error);
+    let message = 'error';
+    if (error instanceof Error) {
+      message = error.message || (error.stack as string);
+    }
+    throw new GraphQLError(message);
   }
 };
