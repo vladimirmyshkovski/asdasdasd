@@ -87,6 +87,7 @@ export class TelegramPostService {
   async deleteTelegramPostById(
     request: DeleteTelegramPostByIdRequestDto,
   ): Promise<DeleteTelegramPostByIdResponseDto> {
+    console.log('deleteTelegramPostById request', request);
     const result = await this.postDatabaseProvider.getTelegramPostById({
       id: request.id,
     });

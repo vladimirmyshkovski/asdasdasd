@@ -53,8 +53,8 @@ export class SendMessageInChannelByAppIdOutputDto {
 
 export class FileResponseDto {
   //fileUrl: string;
-  contentPartId: string;
   id: string;
+  messageId: string;
 }
 
 export class SendMessageInChannelByAppIdResponseDto
