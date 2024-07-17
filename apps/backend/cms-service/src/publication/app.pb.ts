@@ -223,6 +223,7 @@ export interface SendMessageInChannelByAppIdRequest {
 export interface FileRequest {
   text: string;
   url: string;
+  id: string;
 }
 
 export interface SendMessageInChannelByAppIdResponse {
@@ -246,15 +247,33 @@ export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
-  url: string;
-  groupedId?: string | undefined;
-  singleMessageId?: number | undefined;
-  fileIds: FileResponse[];
+  postId: string;
 }
 
-export interface FileResponse {
-  fileUrl: string;
-  id: string;
+export interface RestoreMessagesByPostIdRequest {
+  postId: string;
+  content: string;
+}
+
+export interface RestoreMessagesByPostIdResponse {
+  success?: RestoreMessagesByPostIdSuccessResponse | undefined;
+  error?: RestoreMessagesByPostIdErrorResponse | undefined;
+}
+
+export interface RestoreMessagesByPostIdErrorResponse {
+  code: RestoreMessagesByPostIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum RestoreMessagesByPostIdErrorResponse_ErrorCode {
+  TELEGRAM_APP_IS_NOT_EXISTS = 0,
+  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
+  POST_IS_NOT_EXISTS = 2,
+  UNRECOGNIZED = -1,
+}
+
+export interface RestoreMessagesByPostIdSuccessResponse {
+  postId: string;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {
@@ -315,8 +334,7 @@ export enum ReactionEmoji_ReactionTypes {
 }
 
 export interface DeleteMessagesFromChannelByAppIdRequest {
-  appId: string;
-  channelId: string;
+  postId: string;
   messageIds: number[];
 }
 
@@ -546,6 +564,8 @@ export interface TelegramAppServiceClient {
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
 
   checkFileLoadingProgress(request: CheckFileLoadingProgressRequest): Observable<CheckFileLoadingProgressResponse>;
+
+  restoreMessagesByPostId(request: RestoreMessagesByPostIdRequest): Observable<RestoreMessagesByPostIdResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -638,6 +658,13 @@ export interface TelegramAppServiceController {
     | Promise<CheckFileLoadingProgressResponse>
     | Observable<CheckFileLoadingProgressResponse>
     | CheckFileLoadingProgressResponse;
+
+  restoreMessagesByPostId(
+    request: RestoreMessagesByPostIdRequest,
+  ):
+    | Promise<RestoreMessagesByPostIdResponse>
+    | Observable<RestoreMessagesByPostIdResponse>
+    | RestoreMessagesByPostIdResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -658,6 +685,7 @@ export function TelegramAppServiceControllerMethods() {
       "getChannelInfo",
       "getChannelParticipant",
       "checkFileLoadingProgress",
+      "restoreMessagesByPostId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

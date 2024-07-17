@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
 import {
+  DeleteTelegramPostByIdErrorResponse_ErrorCode,
   GetTelegramPostByIdRequest,
   UpdateTelegramPostByIdErrorResponse_ErrorCode,
   UpdateTelegramPostByIdRequest,
@@ -14,6 +15,10 @@ import {
   UpdateTelegramPostByIdRequestDto,
   UpdateTelegramPostByIdResponseDto,
 } from './dto';
+import {
+  DeleteTelegramPostByIdRequestDto,
+  DeleteTelegramPostByIdResponseDto,
+} from './dto/deleteTelegramPostById.dto';
 
 @Injectable()
 export class TelegramPostService {
@@ -27,7 +32,7 @@ export class TelegramPostService {
     //console.log(JSON.parse(request.raw));
     const success = await this.postDatabaseProvider.createTelegramPost({
       ...request,
-      // raw: JSON.parse(request.raw),
+      raw: JSON.parse(request.raw),
     });
     return { success };
     //return { success: { id: request.channel } };
@@ -39,17 +44,18 @@ export class TelegramPostService {
     const success = await this.postDatabaseProvider.getTelegramPostById({
       ...request,
     });
+
     if (success) {
       // console.log(success.raw);
       return {
         success: {
           ...success,
           channel: success.channel.id,
-          raw: JSON.stringify({}),
+          raw: JSON.stringify(success.raw),
         },
       };
     } else {
-      throw Error();
+      throw Error('getTelegramPostById::success was null');
     }
   }
 
@@ -73,6 +79,73 @@ export class TelegramPostService {
         error: {
           code: UpdateTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
+        },
+      };
+    }
+  }
+
+  async deleteTelegramPostById(
+    request: DeleteTelegramPostByIdRequestDto,
+  ): Promise<DeleteTelegramPostByIdResponseDto> {
+    console.log('deleteTelegramPostById request', request);
+    const result = await this.postDatabaseProvider.getTelegramPostById({
+      id: request.id,
+    });
+    if (!result)
+      return {
+        error: {
+          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          message: 'post does not exist',
+        },
+      };
+
+    // const post = await this.getTelegramPostById({ id: request.id });
+    // if (!post.success) {
+    //   if (!post.error) {
+    //     return {
+    //       error: {
+    //         code: DeleteTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    //         message: 'unrecognized error',
+    //       },
+    //     };
+    //   }
+    //   return {
+    //     error: {
+    //       code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+    //       message: post.error.message,
+    //     },
+    //   };
+    // }
+
+    // const postData = JSON.parse(post.success.raw);
+    // const messageIds: number[] = [];
+    // if (postData.singleMessageId !== undefined) {
+    //   messageIds.push(Number(postData.singleMessageId));
+    // } else {
+    //   for (const message of postData.fileIds) {
+    //     messageIds.push(Number(message.id));
+    //   }
+    // }
+    // this.telegramAppService.deleteMessagesFromChannelByAppId({
+    //   appId: '',
+    //   channelId: post.success.channel,
+    //   messageIds: [Number(postData.singleMessageId)],
+    // });
+
+    const success = await this.postDatabaseProvider.deleteTelegramPostById({
+      ...request,
+    });
+    if (success) {
+      return {
+        success: {
+          id: request.id,
+        },
+      };
+    } else {
+      return {
+        error: {
+          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          message: 'post does not exist',
         },
       };
     }

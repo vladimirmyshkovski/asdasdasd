@@ -15,9 +15,11 @@ import {
   DeletePublicationByIdResponse,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
-  PublicPublicationByIdRequest,
-  PublicPublicationByIdResponse,
-} from './publication.pb';
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
+  GetPublicationsByPlanChannelRequest,
+  GetPublicationsByPlanChannelResponse,
+} from '@kvads/proto/dist/target/cms/publication.pb';
 import { PublicationService } from './publication.service';
 import { PublicationDirector, StandartPublicationBuilder } from './builder';
 import {
@@ -76,7 +78,7 @@ export class PublicationController implements PublicationServiceController {
           ...success,
           text: '',
           content: { id: success?.content?.id || '' },
-          post: { id: '' },
+          postId: success?.postId || '',
         },
       };
     } else {
@@ -87,6 +89,12 @@ export class PublicationController implements PublicationServiceController {
         },
       };
     }
+  }
+
+  async getPublicationsByPlanChannel(
+    request: GetPublicationsByPlanChannelRequest,
+  ): Promise<GetPublicationsByPlanChannelResponse> {
+    return await this.publicationService.getPublicationsByPlanChannel(request);
   }
 
   async getPublicationsByPlanId(
@@ -148,9 +156,9 @@ export class PublicationController implements PublicationServiceController {
     });
   }
 
-  async publicPublicationById(
-    request: PublicPublicationByIdRequest,
-  ): Promise<PublicPublicationByIdResponse> {
-    return await this.publicationService.publicPublicationById(request);
+  async publishPublicationById(
+    request: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    return await this.publicationService.createPublishTask(request);
   }
 }

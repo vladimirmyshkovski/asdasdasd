@@ -52,7 +52,7 @@ module default {
     index on (.username);
   }
 
-  type TelegramPost extending base::Timestamp {
+  type TelegramPost extending base::Timestamp{
       required channel: TelegramChannel;
       required platform: Platform;
       required url: str;

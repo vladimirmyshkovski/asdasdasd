@@ -298,6 +298,7 @@ export class SendFilesOutputDto {
 }
 
 export class FileDto {
+  id: string;
   fileMetadata: FileMetadata;
   text: string;
 }

@@ -740,8 +740,8 @@ export class TelegramClientProvider {
         )
           result.groupedId = msg.groupedId.toString();
         result.fileIds.push({
-          fileUrl: files[i].fileMetadata.GetUrl(),
-          id: msg.id.toString(),
+          id: files[i].id,
+          messageId: msg.id.toString(),
         });
       }
 

@@ -14,6 +14,8 @@ import { edgedbClient } from './client';
 import { MinioClientModule } from '@kvads/minio-client-module';
 import { TelegramChannelService } from '../channel/channel.service';
 import { TelegramChannelDatabaseProvider } from '../channel/provider/db.provider';
+import { TelegramPostService } from '../post';
+import { TelegramPostDatabaseProvider } from '../post/provider';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { TelegramChannelDatabaseProvider } from '../channel/provider/db.provider
     TelegramClientProvider,
     TelegramAppClientParser,
     TelegramLegacyAppAuthenticationProvider,
+    TelegramPostService,
+    TelegramPostDatabaseProvider,
   ],
   exports: [
     TelegramAppService,

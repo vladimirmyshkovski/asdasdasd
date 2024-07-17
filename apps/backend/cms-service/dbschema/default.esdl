@@ -24,24 +24,6 @@ module default {
       required raw: json;
     }
 
-    type Post extending base::Timestamp {
-        # required link publication: Publication;
-        required platform: Platform;
-        required channel: uuid;
-        required url: str;
-
-        raw: json;
-        # required externalId: str;
-        # required platform: Platform;
-        # required link: str;
-        # required link price: base::Amount;
-        # pricePerView := .tgstatStat.viewsCount / to_float64(.price.value);
-        # link tgstatInfo := .<post[is TGStatPostInfo];
-        # link tgstatStat := .<post[is TGStatPostStat];
-        multi link tags: Tag;
-        # multi link publications := .<post[is Publication];
-    }
-
     type PublicationChannelSetting extending base::Event {
       # required date: datetime;
       required verifiable: bool {
@@ -61,7 +43,7 @@ module default {
 
     type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
       channel: uuid;
-      # link post: Post;
+      postId: uuid;
       link content: Content;
       required link plan: Plan;
       required status: PublicationStatus {
@@ -72,16 +54,18 @@ module default {
 
     type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
       link publication: Publication;
-      required jobId: uuid;
-      required startDate: datetime;
-      required endDate: datetime;
+      required jobId: str;
     }
 
     type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
       required channel: uuid;
       required name: str;
-      required startDate: datetime;
-      required endDate: datetime;
+      required startDate: datetime {
+            default := datetime_of_statement();
+        }
+      required endDate: datetime {
+            default := datetime_of_statement();
+        }
       multi link publications := .<plan[is Publication];
     }
 }

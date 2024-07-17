@@ -46,6 +46,7 @@ export class GetTelegramChannelByIdSuccessResponseDto
   selected: boolean;
   channelId: string;
   accessHash: string;
+  appId: string;
 }
 
 export class GetTelegramChannelByIdErrorResponseDto

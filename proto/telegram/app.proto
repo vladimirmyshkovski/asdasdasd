@@ -22,6 +22,7 @@ service TelegramAppService {
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
+  rpc RestoreMessagesByPostId(RestoreMessagesByPostIdRequest) returns (RestoreMessagesByPostIdResponse) {}
 }
 
 
@@ -324,6 +325,7 @@ message SendMessageInChannelByAppIdRequest {
 message FileRequest{
   string text = 1;
   string url = 2;
+  string id = 3;
 }
 
 message SendMessageInChannelByAppIdResponse{
@@ -347,15 +349,33 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string url = 1;
-  optional string groupedId = 2;
-  optional int64 singleMessageId = 3;
-  repeated FileResponse fileIds = 4;
+  string postId = 1;
 }
 
-message FileResponse{
-  string fileUrl = 1;
-  string id = 2;
+message RestoreMessagesByPostIdRequest {
+  string postId = 1;
+  string content = 2;
+}
+
+message RestoreMessagesByPostIdResponse{
+  oneof response {
+    RestoreMessagesByPostIdSuccessResponse success = 1;
+    RestoreMessagesByPostIdErrorResponse error = 2;
+  }
+}
+
+message RestoreMessagesByPostIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    POST_IS_NOT_EXISTS = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestoreMessagesByPostIdSuccessResponse{
+  string postId = 1;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {
@@ -412,9 +432,8 @@ message ReactionEmoji {
 }
 
 message DeleteMessagesFromChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  repeated int64 messageIds = 3;
+  string postId = 1;
+  repeated int64 messageIds = 2;
 }
 
 message DeleteMessagesFromChannelByAppIdResponse{
@@ -591,4 +610,3 @@ message CheckFileLoadingProgressErrorResponse{
 message CheckFileLoadingProgressSuccessResponse{
   int64 progress = 1;
 }
-

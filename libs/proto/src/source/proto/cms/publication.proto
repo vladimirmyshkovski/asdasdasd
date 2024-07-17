@@ -9,30 +9,17 @@ service PublicationService {
   rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
   rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
   rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
-  rpc PublicPublicationById(PublicPublicationByIdRequest) returns (PublicPublicationByIdResponse) {}
+  rpc PublishPublicationById(PublishPublicationByIdRequest) returns (PublishPublicationByIdResponse) {}
+  rpc GetPublicationsByPlanChannel (GetPublicationsByPlanChannelRequest) returns (GetPublicationsByPlanChannelResponse) {}
 }
 
 message Plan {
   string id = 1;
 }
 
-message Post {
-  string id = 1;
-}
-
 message Content {
     string id = 1;
   }
-
-// message Currency {
-//   string name = 1;
-//   string symbol = 2;
-// }
-//
-// message Amount {
-//   float value = 1;
-//   Currency currency = 2;
-// }
 
 message UpdatePublicationByIdRequest {
     string id = 1;
@@ -42,12 +29,13 @@ message UpdatePublicationByIdRequest {
     string contentId = 5;
     string startAt = 6;
     string endAt = 7;
-    // string content = 1;
-    // string text = 2;
-    // repeated string tags = 3;
-    // optional string publicationDate = 4;
-    // optional string deletionDate = 5;
-    // optional string channel = 6;
+    string status = 8;
+    enum PublicationStatus {
+      ARCHIVED = 0;
+      CREATED = 1;
+      PLANED = 2;
+      PUBLISHED = 3;
+    }
 }
 
 
@@ -57,9 +45,6 @@ message UpdatePublicationByIdErrorResponse {
         PLAN_DOES_NOT_EXIST = 1;
         CONTENT_DOES_NOT_EXIST = 2;
         INVALID_DATE = 3;
-        // INVALID_CONTENT = 0;
-        // INVALID_TEXT = 1;
-        // TO_MANY_TAGS = 2;
     }
 
     ErrorCode code = 1;
@@ -86,12 +71,6 @@ message CreatePublicationRequest {
     string contentId = 4;
     string startDate = 5;
     string endDate = 6;
-    // string content = 1;
-    // string text = 2;
-    // repeated string tags = 3;
-    // optional string publicationDate = 4;
-    // optional string deletionDate = 5;
-    // optional string channel = 6;
 }
 
 
@@ -100,9 +79,6 @@ message CreatePublicationErrorResponse {
         POST_DOES_NOT_EXIST = 0;
         PLAN_DOES_NOT_EXIST = 1;
         INVALID_DATE = 2;
-        // INVALID_CONTENT = 0;
-        // INVALID_TEXT = 1;
-        // TO_MANY_TAGS = 2;
     }
 
     ErrorCode code = 1;
@@ -128,17 +104,11 @@ message GetPublicationByIdRequest {
 message GetPublicationByIdSuccessResponse {
     string id = 1;
     Content content = 2;
-    Post post = 3;
+    string postId = 3;
     Plan plan = 4;
     string startDate = 5;
     string endDate = 6;
     string status = 7;
-    // string content = 2;
-    // string text = 3;
-    // repeated string tags = 4;
-    // optional string publicationDate = 5;
-    // optional string deletionDate = 6;
-    // optional string channel = 7;
 }
 
 message GetPublicationByIdErrorResponse {
@@ -183,43 +153,7 @@ message GetPublicationsByPlanIdResponse {
         GetPublicationsByPlanIdErrorResponse error = 2;
     }
 }
-//
-// enum GetPublicationsStatByTagsErrorCode {
-//     TOO_MANY_TAGS = 0;
-// }
-//
-// message GetPublicationsStatByTagsRequest {
-//     repeated string tags = 1;
-// }
-//
-// message GetPublicationsStatView {
-//   string date = 1;
-//   int64 viewsGrowth = 2;
-// }
-//
-// message GetPublicationsStat {
-//   int64 viewsCount = 1;
-//   int64 pricePerView = 2;
-//   int64 amount = 3;
-//   repeated GetPublicationsStatView views = 4;
-//   Currency currency = 5;
-// }
-//
-// message GetPublicationsStatByTagsSuccessResponse {
-//     repeated GetPublicationsStat stat = 1;
-// }
-//
-// message GetPublicationsStatByTagsErrorResponse {
-//     GetPublicationsStatByTagsErrorCode code = 1;
-//     string message = 2;
-// }
-//
-// message GetPublicationsStatByTagsResponse {
-//     oneof response {
-//         GetPublicationsStatByTagsSuccessResponse success = 1;
-//         GetPublicationsStatByTagsErrorResponse error = 2;
-//     }
-// }
+
 
 message DeletePublicationByIdRequest {
     string id = 1;
@@ -270,25 +204,52 @@ message DeletePublicationByIdRequest {
     }
   }
 
-  message PublicPublicationByIdRequest {
+  message PublishPublicationByIdRequest {
     string id = 1;
   }
-  
-  message PublicPublicationByIdSuccessResponse {
+
+  message PublishPublicationByIdSuccessResponse {
     string id = 1;
   }
-  
-  message PublicPublicationByIdErrorResponse {
+
+  message PublishPublicationByIdErrorResponse {
     enum ErrorCode {
         PUBLICATION_NOT_EXIST = 0;
     }
     ErrorCode code = 1;
     string message = 2;
   }
-  
-  message PublicPublicationByIdResponse {
+
+  message PublishPublicationByIdResponse {
     oneof response {
-        PublicPublicationByIdSuccessResponse success = 1;
-        PublicPublicationByIdErrorResponse error = 2;
+        PublishPublicationByIdSuccessResponse success = 1;
+        PublishPublicationByIdErrorResponse error = 2;
+    }
+  }
+
+  ///////////////////////////////////////////
+
+  message GetPublicationsByPlanChannelRequest {
+    string channel = 1;
+    int64 offset = 2;
+    int64 limit = 3;
+  }
+
+  message GetPublicationsByPlanChannelSuccessResponse {
+    repeated GetPublicationByIdSuccessResponse publications = 1;
+  }
+
+  message GetPublicationsByPlanChannelErrorResponse {
+    enum ErrorCode {
+        CHANNEL_NOT_EXIST = 0;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+
+  message GetPublicationsByPlanChannelResponse {
+    oneof response {
+        GetPublicationsByPlanChannelSuccessResponse success = 1;
+        GetPublicationsByPlanChannelErrorResponse error = 2;
     }
   }

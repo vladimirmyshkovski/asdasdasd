@@ -5,7 +5,6 @@ import {
   SendMessageInChannelByAppIdErrorResponse,
   SendMessageInChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-  FileResponse,
   FileRequest,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
@@ -29,6 +28,7 @@ export class SendMessageInChannelByAppIdRequestDto
 export class FileRequestDto implements FileRequest {
   text: string;
   url: string;
+  id: string;
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto
@@ -41,15 +41,20 @@ export class SendMessageInChannelByAppIdErrorResponseDto
 export class SendMessageInChannelByAppIdSuccessResponseDto
   implements SendMessageInChannelByAppIdSuccessResponse
 {
+  postId: string;
+}
+
+export class SendMessageInChannelByAppIdOutputDto {
   url: string;
   groupedId?: string | undefined;
   singleMessageId?: number | undefined;
   fileIds: FileResponseDto[];
 }
 
-export class FileResponseDto implements FileResponse {
-  fileUrl: string;
+export class FileResponseDto {
+  //fileUrl: string;
   id: string;
+  messageId: string;
 }
 
 export class SendMessageInChannelByAppIdResponseDto

@@ -18,6 +18,7 @@ export class ChannelCredentials {
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   username: string;
+  appId: string;
 }
 
 export class ChannelError<T> {
@@ -61,6 +62,7 @@ export * from './updateTelegramAppById.dto';
 export * from './sendMessageToChannelsByAppId.dto';
 export * from './sendCodeById.dto';
 export * from './verifyCodeById.dto';
+export * from './restoreMessagesByPostId.dto';
 export * from './getAdminedPublicChannelsById.dto';
 export * from './getMessageHistoryOfChannelByAppId.dto';
 export * from './updateTelegramAppPhoneCodeHashById.dto';
