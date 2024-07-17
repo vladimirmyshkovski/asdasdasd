@@ -1,35 +1,41 @@
+import { GraphQLError } from 'graphql';
 import {
   BadRequestException,
+  ConsoleLogger,
   Inject,
   Injectable,
+  Logger,
   OnModuleInit,
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { Observable, firstValueFrom } from 'rxjs';
-import { parseGRPCResponse } from '../../common/helpers';
 import {
-  SignInByAppIdRequest,
-  SignInByAppIdResponse,
-  SignInWithPasswordByAppIdRequest,
-  SignInWithPasswordByAppIdResponse,
   TELEGRAM_APP_SERVICE_NAME,
+  GetTelegramAppByIdErrorResponse_ErrorCode,
   TelegramAppServiceController,
-} from './app.pb';
+  CreateTelegramAppErrorResponse_ErrorCode,
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
-  GetAdminedPublicChannelsByAppIdInputDto,
-  GetAdminedPublicChannelsByAppIdOutputDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
   GetTelegramAppByIdInputDto,
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountInputDto,
   GetTelegramAppsByAccountOutputDto,
+  VerifyCodeByIdInputDto,
+  VerifyCodeByIdOutputDto,
+  SendCodeByIdInputDto,
+  SendCodeByIdOutputDto,
 } from './dtos';
-import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
+import { logger } from './app.logger';
+import { parseGRPCResponse } from '../../common/helpers';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {
   private telegramAppGRPCService: TelegramAppServiceController;
+  private logger: Logger | ConsoleLogger = logger;
 
   constructor(
     @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
@@ -44,20 +50,34 @@ export class TelegramAppService implements OnModuleInit {
   async createTelegramApp(
     request: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    const response = await this.telegramAppGRPCService.createTelegramApp({
-      ...request,
-      apiId: Number(request.apiId),
-    });
+    this.logger.log(`request ${JSON.stringify(request)}`);
+    const response = await this.telegramAppGRPCService.createTelegramApp(
+      request,
+    );
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
+
+      this.logger.log(`success ${JSON.stringify(success)}`);
+      this.logger.log(`error ${JSON.stringify(error)}`);
+
+      if (error) {
+        if (
+          error.code ===
+          CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS
+        )
+          throw new GraphQLError(`Invalid value in 'apiHash' field`);
+        else if (
+          error.code ===
+          CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS
+        )
+          throw new GraphQLError(`Invalid value in 'apiId' field`);
+      }
+
       if (success) {
         return { ...success };
       }
       throw new Error();
     } else {
-      if (response.success) {
-        return { ...response.success };
-      }
       throw new Error();
     }
   }
@@ -65,11 +85,22 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppById(
     request: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto> {
-    const response = await parseGRPCResponse(
-      this.telegramAppGRPCService.getTelegramAppById(request),
+    const response = await this.telegramAppGRPCService.getTelegramAppById(
+      request,
     );
-    if (response.success) {
-      return response.success;
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { ...success };
+      }
+      if (error) {
+        this.logger.log('error', error);
+        if (
+          error.code ===
+          GetTelegramAppByIdErrorResponse_ErrorCode.APP_DOES_NOT_EXIST
+        )
+          throw new GraphQLError(``);
+      }
     }
     throw new BadRequestException();
   }
@@ -77,43 +108,60 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppsByAccount(
     request: GetTelegramAppsByAccountInputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto> {
-    const response = await this.telegramAppGRPCService.getTelegramAppsByAccount(
-      request,
-    );
-    if (response instanceof Observable) {
-      const { success } = await firstValueFrom(response);
-      return { apps: success ? success.apps : [] };
-    } else {
-      return { apps: response.success ? response.success.apps : [] };
+    this.logger.log(`request ${JSON.stringify(request)}`);
+    console.log('request', request);
+    try {
+      const response =
+        await this.telegramAppGRPCService.getTelegramAppsByAccount(request);
+      this.logger.log('response', response);
+      console.log('response', response);
+      if (response instanceof Observable) {
+        const { success, error } = await firstValueFrom(response);
+        this.logger.log('success', success);
+        this.logger.log('error', error);
+        const apps = success && success.apps ? success.apps : [];
+        return { apps };
+      } else {
+        this.logger.log('response', response);
+        // const apps =
+        //   response.success && response.success.apps ? response.success.apps : [];
+        // return { apps };
+        throw new GraphQLError('ERRRRRROR');
+      }
+    } catch (error) {
+      throw new GraphQLError('ERRRRRROR');
     }
   }
 
-  async getAdminedPublicChannelsByAppId(
-    request: GetAdminedPublicChannelsByAppIdInputDto,
-  ): Promise<GetAdminedPublicChannelsByAppIdOutputDto> {
+  async getAdminedPublicChannelsById(
+    request: GetAdminedPublicChannelsByIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
+    // throw new BadRequestException();
+
+    /*
     const response = await parseGRPCResponse(
-      this.telegramAppGRPCService.getAdminedPublicChannelsByAppId(request),
+      this.telegramAppGRPCService.getAdminedPublicChannelsById(request),
     );
     if (response.success) {
       return response.success;
     }
     throw new BadRequestException();
-    /*
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { ...success };
-      }
-    } else {
-      return response;
-    }
     */
+    const response =
+      await this.telegramAppGRPCService.getAdminedPublicChannelsById(request);
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { ...success };
+      }
+    }
+    throw new BadRequestException();
   }
 
-  async sendCodeByAppId(
-    request: SendCodeByAppIdInputDto,
-  ): Promise<SendCodeByAppIdOutputDto> {
-    const response = await this.telegramAppGRPCService.sendCodeByAppId(request);
+  async sendCodeById(
+    request: SendCodeByIdInputDto,
+  ): Promise<SendCodeByIdOutputDto> {
+    const response = await this.telegramAppGRPCService.sendCodeById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -121,25 +169,57 @@ export class TelegramAppService implements OnModuleInit {
       }
       throw new Error();
     } else {
-      const { success, error } = response;
-      if (success) {
-        return { ...success };
-      }
+      // const { success, error } = response;
+      // if (success) {
+      //   return { ...success };
+      // }
       throw new Error();
     }
   }
 
-  async signInByAppId(
-    input: SignInByAppIdRequest,
-  ): Promise<SignInByAppIdResponse> {
-    return parseGRPCResponse(this.telegramAppGRPCService.signInByAppId(input));
+  async verifyCodeById(
+    request: VerifyCodeByIdInputDto,
+  ): Promise<VerifyCodeByIdOutputDto> {
+    console.log('request in verifyCodeById', request);
+    const response = await this.telegramAppGRPCService.verifyCodeById(request);
+    if (response instanceof Observable) {
+      const res = firstValueFrom(response);
+      console.log('res', res);
+      const xxxx = await res;
+      console.log('xxxx', xxxx);
+      const { success, error } = await firstValueFrom(response);
+      console.log('success in verifyCodeById', success);
+      console.log('error in verifyCodeById', error);
+      if (success) {
+        return { ...success, verified: false };
+      }
+      throw new Error();
+    } else {
+      console.log('request in verifyCodeById after else', request);
+      if ('error' in response) {
+      }
+      if ('success' in response) {
+        return { ...response.success, verified: false };
+      }
+      // if (success) {
+      //   return { ...success };
+      // }
+      throw new Error();
+    }
+  }
+  /*
+  async signInById(
+    input: SignInByIdRequest,
+  ): Promise<SignInByIdResponse> {
+    return parseGRPCResponse(this.telegramAppGRPCService.signInById(input));
   }
 
-  async signInWithPasswordByAppId(
-    input: SignInWithPasswordByAppIdRequest,
-  ): Promise<SignInWithPasswordByAppIdResponse> {
+  async signInWithPasswordById(
+    input: SignInWithPasswordByIdRequest,
+  ): Promise<SignInWithPasswordByIdResponse> {
     return parseGRPCResponse(
-      this.telegramAppGRPCService.signInWithPasswordByAppId(input),
+      this.telegramAppGRPCService.signInWithPasswordById(input),
     );
   }
+  */
 }

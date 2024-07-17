@@ -1,4 +1,11 @@
-import { Resolver, Args, Query, Mutation, ResolveField, Parent } from '@nestjs/graphql';
+import {
+  Resolver,
+  Args,
+  Query,
+  Mutation,
+  ResolveField,
+  Parent,
+} from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
 import { GqlAuthGuard } from '../../auth';
 import { GqlUser } from '../../auth';
@@ -13,38 +20,51 @@ export class PlanResolver {
     private readonly planService: PlanService,
     @Inject(forwardRef(() => PublicationService))
     private readonly publicationService: PublicationService,
-    private readonly telegramChannelService: TelegramChannelService
+    private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
   @Mutation((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
   async createPlan(
     @Args('createPlanData') input: CreatePlanInput,
-    @GqlUser() user: { token: string; account: string }
+    @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    return this.planService.createPlan({ ...input });
+    const { success, error } = await this.planService.createPlan({ ...input });
+    if (success && success.id) {
+      const plan = await this.planService.getPlanById({ id: success.id });
+      if (plan.success) {
+        return { ...success, ...plan.success };
+      }
+    }
   }
 
   @Query((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
   async getPlanById(@Args('id', { type: () => String }) id: string) {
-    return this.planService.getPlanById({
-      id
+    const { success, error } = await this.planService.getPlanById({
+      id,
     });
+    return { id, ...success };
   }
 
   @Query((returns) => [PlanModel])
   @UseGuards(GqlAuthGuard)
   async getPlansByAccount(@GqlUser() user: { token: string; account: string }) {
     const { account } = user;
-    const { success } = await this.telegramChannelService.getTelegramChannelsByAccount({ account });
+    const { success } =
+      await this.telegramChannelService.getTelegramChannelsByAccount({
+        account,
+      });
+    console.log('succeses in getPlansByAccount', success);
     const plans = [];
     if (success) {
       for (const channel of success.channels) {
+        console.log('channel', channel);
         const response = await this.planService.getPlansByChannel({
-          channel: channel.id
+          channel: channel.id,
         });
+        console.log('response', response);
         if (response.success) {
           plans.push(...response.success.plans);
         }
@@ -57,23 +77,28 @@ export class PlanResolver {
   @UseGuards(GqlAuthGuard)
   async getPlansByChannel(
     @Args('channel', { type: () => String }) channel: string,
-    @GqlUser() user: { token: string; account: string }
+    @GqlUser() user: { token: string; account: string },
   ) {
-    return this.planService.getPlansByChannel({
-      channel
+    console.log('channel in getPlansByChannel', channel);
+    const { success, error } = await this.planService.getPlansByChannel({
+      channel,
     });
+    if (success) {
+      return success.plans || [];
+    }
   }
 
   @ResolveField((returns) => [PublicationModel])
   @UseGuards(GqlAuthGuard)
   async getPublications(
     @Parent() plan: PlanModel,
-    @GqlUser() user: { token: string; account: string }
+    @GqlUser() user: { token: string; account: string },
   ) {
     const planId = plan.id;
-    const { publications } = await this.publicationService.getPublicationsByPlanId({
-      planId
-    });
+    const { publications } =
+      await this.publicationService.getPublicationsByPlanId({
+        planId,
+      });
     return publications;
   }
 }

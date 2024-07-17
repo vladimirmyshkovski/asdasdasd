@@ -1,1 +1,7 @@
-export { TelegramAppModel, CreateTelegramAppInput } from './app.model';
+export {
+  TelegramAppModel,
+  CreateTelegramAppInput,
+  SendCodeByIdOutput,
+  VerifyCodeByIdOutput,
+  AdminedPublicChannelModel,
+} from './app.model';

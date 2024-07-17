@@ -2,6 +2,7 @@ import { join } from 'path';
 import { Transport } from '@nestjs/microservices';
 import { ConfigService } from '@nestjs/config';
 import { BaseServiceConfig } from '../configs/config.interface';
+export * from './client.options';
 
 export const getClientProxyFactoryOptions = (
   config: ConfigService<BaseServiceConfig>,

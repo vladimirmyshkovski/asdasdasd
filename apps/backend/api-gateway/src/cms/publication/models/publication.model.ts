@@ -1,11 +1,24 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Publication, PublicationStatus } from '../../cms.interfaces';
+import type { Publication, PublicationStatus, PublicationJob } from '../../cms.interfaces';
 import { PlanModel } from '../../plan';
 import { CreatePublicationRequest } from '../publication.pb';
 
 @ObjectType()
+export class PublicationJobModel implements PublicationJob {
+  id: string;
+  jobId: string;
+  startDate: Date;
+  endDate: Date;
+  updatedAt: Date;
+  createdAt: Date;
+  startAt: Date;
+  endAt: Date;
+  isDeleted: boolean;
+}
+
+@ObjectType()
 export class PublicationModel implements Publication {
-  @Field((type) => Int)
+  @Field((type) => String)
   id: string;
 
   @Field((type) => PlanModel)
@@ -26,6 +39,9 @@ export class PublicationModel implements Publication {
   @Field((type) => Date)
   endAt: Date;
 
+  @Field((type) => PublicationJobModel)
+  jobs: Array<PublicationJob>;
+
   @Field((type) => Boolean)
   isDeleted: boolean;
 }
@@ -41,9 +57,9 @@ export class CreatePublicationInput implements CreatePublicationRequest {
   @Field((type) => String!)
   contentId: string;
 
-  @Field((type) => String!)
+  @Field((type) => String!, { nullable: true })
   startDate: string;
 
-  @Field((type) => String!)
+  @Field((type) => String!, { nullable: true })
   endDate: string;
 }

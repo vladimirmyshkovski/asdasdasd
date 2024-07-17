@@ -59,6 +59,7 @@ export class GqlAuthGuard implements CanActivate {
     } catch (error) {
       throw new UnauthorizedException();
     }
+    console.log('req.user', req.user);
 
     // return canActivate(new ExecutionContextHost([req])) as boolean;
     return true;

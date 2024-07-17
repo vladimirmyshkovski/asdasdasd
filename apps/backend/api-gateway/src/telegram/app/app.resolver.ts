@@ -6,34 +6,66 @@ import {
   Parent,
   ResolveField,
 } from '@nestjs/graphql';
-import { CreateTelegramAppInput, TelegramAppModel } from './models';
-import { TelegramAppService } from './app.service';
-import { GqlAuthGuard } from '../../auth';
-import { GqlUser } from '../../auth';
-import { UseGuards } from '@nestjs/common';
+import { ConsoleLogger, Logger, UseGuards } from '@nestjs/common';
+import { GqlUser, GqlAuthGuard } from '../../auth';
 import { TelegramChannelModel, TelegramChannelService } from '../channel';
+import {
+  CreateTelegramAppInput,
+  TelegramAppModel,
+  AdminedPublicChannelModel,
+  SendCodeByIdOutput,
+  VerifyCodeByIdOutput,
+} from './models/app.model';
+import { TelegramAppService } from './app.service';
+import { logger } from './app.logger';
 
 @Resolver((of: any) => TelegramAppModel)
 export class TelegramAppResolver {
+  private logger: Logger | ConsoleLogger = logger;
   constructor(
     private readonly telegramAppService: TelegramAppService,
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
-  @Mutation((returns) => TelegramAppModel)
+  @Mutation(() => TelegramAppModel)
   @UseGuards(GqlAuthGuard)
   async createTelegramApp(
     @Args('createTelegramAppData') input: CreateTelegramAppInput,
     @GqlUser() user: { account: string },
   ) {
+    this.logger.log('input', input);
+    this.logger.log('user', user);
     const { account } = user;
     const success = await this.telegramAppService.createTelegramApp({
       ...input,
-      apiId: Number(input.apiId),
       account,
     });
-    console.log('successss', success);
-    return { id: '' };
+    this.logger.log('successss', success);
+    return { ...success };
+  }
+
+  @Mutation((returns) => SendCodeByIdOutput)
+  @UseGuards(GqlAuthGuard)
+  async sendCodeByAppId(
+    @Args('id', { type: () => String }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    return await this.telegramAppService.sendCodeById({
+      id,
+    });
+  }
+
+  @Mutation((returns) => VerifyCodeByIdOutput)
+  @UseGuards(GqlAuthGuard)
+  async verifyCodeByAppId(
+    @Args('id', { type: () => String }) id: string,
+    @Args('code', { type: () => String }) code: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    return await this.telegramAppService.verifyCodeById({
+      id,
+      code,
+    });
   }
 
   @Query((returns) => TelegramAppModel)
@@ -50,22 +82,56 @@ export class TelegramAppResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    const { apps } = await this.telegramAppService.getTelegramAppsByAccount({
+    const response = await this.telegramAppService.getTelegramAppsByAccount({
       account,
     });
-    console.log('apps in getTelegramAppsByAccount', apps);
-    return apps;
+    return response.apps || [];
+  }
+
+  @Query((returns) => [AdminedPublicChannelModel])
+  @UseGuards(GqlAuthGuard)
+  async getAdminedPublicChannelsById(
+    @Args('id', { type: () => String }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<AdminedPublicChannelModel[]> {
+    const { channels } =
+      await this.telegramAppService.getAdminedPublicChannelsById({
+        id,
+      });
+    return channels;
+  }
+
+  @ResolveField((returns) => [AdminedPublicChannelModel])
+  @UseGuards(GqlAuthGuard)
+  async adminedPublicChannels(
+    @Parent() app: TelegramAppModel,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<AdminedPublicChannelModel[]> {
+    const { id } = app;
+    if (app.active) {
+      const { channels } =
+        await this.telegramAppService.getAdminedPublicChannelsById({
+          id,
+        });
+      return channels;
+    }
+    return [];
   }
 
   @ResolveField((returns) => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)
-  async getTelegramChannelsByAppId(
+  async channels(
     @Parent() app: TelegramAppModel,
     @GqlUser() user: { token: string; account: string },
   ) {
-    const { id } = app;
-    return this.telegramChannelService.getTelegramChannelsByAppId({
-      appId: id,
-    });
+    const appId = app.id;
+    const { success, error } =
+      await this.telegramChannelService.getTelegramChannelsByAppId({
+        appId,
+      });
+    if (success) {
+      return success?.channels;
+    }
+    return [];
   }
 }

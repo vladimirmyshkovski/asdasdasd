@@ -3,14 +3,17 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
-  GetAdminedPublicChannelsByAppIdRequestDto,
-  GetAdminedPublicChannelsByAppIdResponseDto,
+  GetAdminedPublicChannelsByIdRequestDto,
+  GetAdminedPublicChannelsByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
 } from './dtos';
 import { TelegramAppService } from './app.service';
 import { parseGRPCResponse } from '../../common/helpers';
-import { SendCodeByAppIdRequest, SendCodeByAppIdResponse } from './app.pb';
+import {
+  SendCodeByIdRequest,
+  SendCodeByIdResponse,
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { JwtUser } from '../../auth';
 
 @Controller('telegram/apps')
@@ -28,7 +31,6 @@ export class TelegramAppController {
   })
   async createTelegramApp(@Body() payload: CreateTelegramAppRequestDto) {
     const response = await this.telegramAppService.createTelegramApp(payload);
-    console.log('response in controller', response);
     const success = response;
     return { success };
   }
@@ -84,23 +86,23 @@ export class TelegramAppController {
   @Get(':id/adminedPublicChannels')
   @ApiOkResponse({
     description: 'Admined public channels',
-    type: GetAdminedPublicChannelsByAppIdResponseDto,
+    type: GetAdminedPublicChannelsByIdResponseDto,
   })
   async getAdminPublicChannels(
-    @Param() params: GetAdminedPublicChannelsByAppIdRequestDto,
+    @Param() params: GetAdminedPublicChannelsByIdRequestDto,
   ) {
     const response = await parseGRPCResponse(
-      this.telegramAppService.getAdminedPublicChannelsByAppId(params),
+      this.telegramAppService.getAdminedPublicChannelsById(params),
     );
     // return { success };
   }
 
   @Post('sendCode/:id')
   async sendCodeByAppId(
-    request: SendCodeByAppIdRequest,
-  ): Promise<SendCodeByAppIdResponse> {
+    request: SendCodeByIdRequest,
+  ): Promise<SendCodeByIdResponse> {
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
-      this.telegramAppService.sendCodeByAppId(request),
+      this.telegramAppService.sendCodeById(request),
     );
     if (phoneCodeHash && isCodeViaApp) {
       return {};
