@@ -1,0 +1,598 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramAppService {
+  rpc CreateTelegramApp (CreateTelegramAppRequest) returns (CreateTelegramAppResponse) {}
+  rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
+  rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
+  rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
+
+  rpc SendCodeById(SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
+  rpc VerifyCodeById (VerifyCodeByIdRequest) returns (VerifyCodeByIdResponse) {}
+  // rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
+  // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
+  // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
+  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+  rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+  rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+  rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+  rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
+  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
+}
+
+
+message CreateTelegramAppRequest {
+  string account = 1;
+  string phone = 2;
+  string apiId = 4;
+  string apiHash = 5;
+  string password = 6;
+}
+
+message CreateTelegramAppSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramAppErrorResponse {
+  enum ErrorCode {
+    TELEGRAM_APP_ALREADY_EXISTS = 0;
+    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 1;
+    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 2;
+    TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS = 3;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramAppResponse {
+  oneof response {
+    CreateTelegramAppSuccessResponse success = 1;
+    CreateTelegramAppErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramAppByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramAppByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  optional string password = 8;
+}
+
+message GetTelegramAppByIdErrorResponse {
+  enum ErrorCode  {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppByIdResponse {
+  oneof response {
+    GetTelegramAppByIdSuccessResponse success = 1;
+    GetTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+message UpdateTelegramAppByIdRequest {
+  string id = 1;
+  optional string sessionString = 2;
+  optional string password = 3;
+  optional bool active = 4;
+}
+
+message UpdateTelegramAppByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramAppByIdErrorResponse {
+  enum ErrorCode {
+    APP_NOT_EXIST = 0;
+    INVALID_APP_SESSION = 1;
+    INVALID_APP_PASSWORD = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramAppByIdResponse {
+  oneof response {
+    UpdateTelegramAppByIdSuccessResponse success = 1;
+    UpdateTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramAppsByAccountRequest {
+  string account = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetTelegramAppsByAccountApp {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  string password = 8;
+}
+
+message GetTelegramAppsByAccountSuccessResponse {
+  repeated GetTelegramAppsByAccountApp apps = 1;
+}
+
+message GetTelegramAppsByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsByAccountResponse {
+  oneof response {
+    GetTelegramAppsByAccountSuccessResponse success = 1;
+    GetTelegramAppsByAccountErrorResponse error  = 2;
+  }
+}
+
+
+message SendCodeByIdRequest {
+  string id = 1;
+}
+
+message SendCodeByIdSuccessResponse {
+  bool sent = 1;
+}
+
+message SendCodeByIdErrorResponse {
+  enum SendCodeByIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  SendCodeByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message SendCodeByIdResponse {
+  oneof response {
+    SendCodeByIdSuccessResponse success = 1;
+    SendCodeByIdErrorResponse error = 2;
+  }
+}
+
+
+message VerifyCodeByIdRequest {
+  string id = 1;
+  string code = 2;
+}
+
+message VerifyCodeByIdSuccessResponse {
+  bool verified = 1;
+}
+
+message VerifyCodeByIdErrorResponse {
+  enum VerifyCodeByIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+    INVALID_CODE = 1;
+  }
+  VerifyCodeByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message VerifyCodeByIdResponse {
+  oneof response {
+    VerifyCodeByIdSuccessResponse success = 1;
+    VerifyCodeByIdErrorResponse error = 2;
+  }
+}
+
+/*
+message SendCodeByIdRequest {
+  string id = 1;
+}
+
+message SendCodeByIdSuccessResponse {
+  string phoneCodeHash = 1;
+  bool isCodeViaApp = 2;
+}
+
+message SendCodeByIdErrorResponse {
+  enum SendCodeByIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  SendCodeByIdErrorCode code = 1;
+  string message = 2;
+}
+
+message SendCodeByIdResponse {
+  oneof response {
+    SendCodeByIdSuccessResponse success = 1;
+    SendCodeByIdErrorResponse error = 2;
+  }
+}
+
+
+
+message SignInByAppIdRequest {
+  string id = 1;
+  string code = 2;
+}
+
+message SignInByAppIdSuccessResponse {
+  bool passwordRequired = 1;
+}
+
+message SignInByAppIdErrorResponse {
+  enum SignInByAppIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  SignInByAppIdErrorCode code = 1;
+  string message = 2;
+}
+
+message SignInByAppIdResponse {
+  oneof response {
+    SignInByAppIdSuccessResponse success = 1;
+    SignInByAppIdErrorResponse error = 2;
+  }
+}
+
+
+message SignInWithPasswordByAppIdRequest {
+  string id = 1;
+  string password = 2;
+}
+
+message SignInWithPasswordByAppIdSuccessResponse {
+  bool authenticated = 1;
+}
+
+message SignInWithPasswordByAppIdErrorResponse {
+  enum SignInWithPasswordByAppIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  SignInWithPasswordByAppIdErrorCode code = 1;
+  string message = 2;
+}
+
+message SignInWithPasswordByAppIdResponse {
+  oneof response {
+    SignInWithPasswordByAppIdSuccessResponse success = 1;
+    SignInWithPasswordByAppIdErrorResponse error = 2;
+  }
+}
+*/
+
+message GetAdminedPublicChannelsByIdRequest {
+  string id = 1;
+  optional bool byLocation = 2;
+  optional bool checkLimit = 3;
+}
+
+message GetAdminedPublicChannelsByIdPhoto {
+  string id = 1;
+  string buffer = 2;
+}
+
+message GetAdminedPublicChannelByIdSuccessResponse {
+  string title = 1;
+  int32 participantsCount = 2;
+  bool creator = 3;
+  string date = 4;
+  string username = 5;
+  string channelId = 6;
+  string accessHash = 7;
+  GetAdminedPublicChannelsByIdPhoto photo = 8;
+}
+
+message GetAdminedPublicChannelsByIdSuccessResponse {
+  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
+}
+
+message GetAdminedPublicChannelsByIdErrorResponse {
+  enum ErrorCode {
+    CHANNELS_NOT_EXISTS = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAdminedPublicChannelsByIdResponse {
+  oneof response {
+    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
+    GetAdminedPublicChannelsByIdErrorResponse error = 2;
+  }
+}
+
+message SendMessageInChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  string message = 3;
+  repeated FileRequest files = 4;
+}
+
+message FileRequest{
+  string text = 1;
+  string url = 2;
+}
+
+message SendMessageInChannelByAppIdResponse{
+  oneof response {
+    SendMessageInChannelByAppIdSuccessResponse success = 1;
+    SendMessageInChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message SendMessageInChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    FILE_IS_TOO_BIG = 2;
+    CAN_NOT_GROUP_DIFFERENT_FILES = 3;
+    WRONG_FILE_URL = 4;
+    CAN_NOT_SEND_EMPTY_FILE = 5;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message SendMessageInChannelByAppIdSuccessResponse{
+  string url = 1;
+  optional string groupedId = 2;
+  optional int64 singleMessageId = 3;
+  repeated FileResponse fileIds = 4;
+}
+
+message FileResponse{
+  string fileUrl = 1;
+  string id = 2;
+}
+
+message GetMessageHistoryOfChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  int64 limit = 3;
+  int64 offset = 4;
+}
+
+message GetMessageHistoryOfChannelByAppIdResponse{
+  oneof response {
+    MessagesHistoryOfChannelByAppIdSuccessResponse success = 1;
+    GetMessageHistoryOfChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message GetMessageHistoryOfChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message MessagesHistoryOfChannelByAppIdSuccessResponse{
+  repeated GetMessageHistoryOfChannelByAppIdSuccessResponse messages = 1;
+}
+
+message GetMessageHistoryOfChannelByAppIdSuccessResponse{
+  enum MessageType {
+    REGULAR = 0;
+    SERVICE = 1;
+  }
+  int64 id = 1;
+  MessageType type = 2;
+  string text = 3;
+  repeated ReactionFromMessage reactions = 4;
+}
+
+message ReactionFromMessage{
+  int64 count = 1;
+  ReactionEmoji reactionEmoji = 2;
+}
+
+message ReactionEmoji {
+  enum ReactionTypes{
+    EMPTY = 0;
+    STANDART = 1;
+    CUSTOM = 2;
+  }
+  ReactionTypes type = 1;
+  optional string emoji = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  repeated int64 messageIds = 3;
+}
+
+message DeleteMessagesFromChannelByAppIdResponse{
+  oneof response {
+    DeleteMessagesFromChannelByAppIdSuccessResponse success = 1;
+    DeleteMessagesFromChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message DeleteMessagesFromChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    MESSAGE_ID_INVALID = 2;
+    MESSAGE_DELETE_FORBIDDEN = 3;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdSuccessResponse{
+  int64 deletedAmount = 1;
+}
+////////
+message EditMessageInChannelByAppIdRequest {
+  string appId = 1;
+  string channelId = 2;
+  int64 messageId = 3;
+  optional string newMessage = 4;
+  optional string newFileUrl = 5;
+}
+
+message EditMessageInChannelByAppIdResponse{
+  oneof response {
+    EditMessageInChannelByAppIdSuccessResponse success = 1;
+    EditMessageInChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message EditMessageInChannelByAppIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    MESSAGE_IS_NOT_EXISTS = 2;
+    MESSAGE_IS_NOT_MODIFIED = 3;
+    CAN_NOT_CHANGE_ON_THIS_FILE = 4;
+    WRONG_FILE_URL = 5;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message EditMessageInChannelByAppIdSuccessResponse{
+  string appId = 1;
+  string channelId = 2;
+}
+////////
+message InviteToChannelByUsernamesRequest {
+  string appId = 1;
+  string channelId = 2;
+  repeated string usernames = 3;
+}
+
+message InviteToChannelByUsernamesResponse{
+  oneof response {
+    InviteToChannelByUsernamesSuccessResponse success = 1;
+    InviteToChannelByUsernamesErrorResponse error = 2;
+  }
+}
+
+message InviteToChannelByUsernamesErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    USER_IS_NOT_EXISTS = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message InviteToChannelByUsernamesSuccessResponse{
+  string appId = 1;
+  string channelId = 2;
+}
+////////
+message GetChannelInfoRequest {
+  string appId = 1;
+  string channelId = 2;
+
+}
+
+message GetChannelInfoResponse{
+  oneof response {
+    GetChannelInfoSuccessResponse success = 1;
+    GetChannelInfoErrorResponse error = 2;
+  }
+}
+
+message GetChannelInfoErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelInfoSuccessResponse{
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  int64 participantsCount = 6;
+  int64 adminsCount = 7;
+  int64 kickedCount = 8;
+  int64 bannedCount = 9;
+  optional int64 onlineCount = 10;
+  int64 unreadCount = 11;
+  optional int64 pinnedMsgId = 12;
+  optional int64 linkedChatId = 13;
+}
+///////
+message GetChannelParticipantRequest {
+  string appId = 1;
+  string channelId = 2;
+  string username = 3;
+}
+
+message GetChannelParticipantResponse{
+  oneof response {
+    GetChannelParticipantSuccessResponse success = 1;
+    GetChannelParticipantErrorResponse error = 2;
+  }
+}
+
+message GetChannelParticipantErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    USER_IS_NOT_EXISTS = 2;
+    USER_IS_NOT_PARTICIPANT = 3;
+    CHAT_ADMIN_REQUIRED = 4;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelParticipantSuccessResponse{
+  string dateJoined = 1;
+}
+
+///////////////////////////////////////////////
+
+message CheckFileLoadingProgressRequest{
+  string url = 1;
+}
+
+message CheckFileLoadingProgressResponse{
+  oneof response {
+    CheckFileLoadingProgressSuccessResponse success = 1;
+    CheckFileLoadingProgressErrorResponse error = 2;
+  }
+}
+
+message CheckFileLoadingProgressErrorResponse{
+  enum ErrorCode {
+    FILES_ARE_NOT_LOADING_NOW = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message CheckFileLoadingProgressSuccessResponse{
+  int64 progress = 1;
+}
+
