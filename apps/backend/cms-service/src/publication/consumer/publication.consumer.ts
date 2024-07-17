@@ -4,6 +4,7 @@ import {
   OnQueueActive,
   OnQueueWaiting,
   OnQueueError,
+  OnQueueCompleted,
 } from '@nestjs/bull';
 import { Job } from 'bull';
 import { PublicationService } from '../publication.service';
@@ -11,6 +12,13 @@ import { PublicationService } from '../publication.service';
 @Processor('cms:publication')
 export class PublicationConsumer {
   constructor(private publicationService: PublicationService) {}
+
+  @OnQueueCompleted()
+  onCompleted(job: Job) {
+    console.log(
+      `Completed job ${job.id} of type ${job.name} with data ${job.data}...`,
+    );
+  }
 
   @OnQueueActive()
   onActive(job: Job) {
@@ -29,13 +37,13 @@ export class PublicationConsumer {
   @OnQueueError()
   onError(job: Job) {
     console.error(
-      `Eror job ${job.id} of type ${job.name} with data ${job.data}...`,
+      `Error job ${job.id} of type ${job.name} with data ${job.data}...`,
     );
   }
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
-    const data = await this.publicationService.publicPublicationById(job.data);
+    const data = await this.publicationService.publishPublicationById(job.data);
     console.log('data in PublicationConsumer.publish', data);
     return { id: data.success?.id };
   }

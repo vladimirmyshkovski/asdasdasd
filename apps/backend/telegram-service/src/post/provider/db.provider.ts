@@ -4,6 +4,9 @@ import {
   createTelegramPost,
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,
+  deleteTelegramPostById,
+  DeleteTelegramPostByIdArgs,
+  DeleteTelegramPostByIdReturns,
   getTelegramPostById,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
@@ -32,5 +35,11 @@ export class TelegramPostDatabaseProvider {
     args: UpdateTelegramPostByIdArgs,
   ): Promise<UpdateTelegramPostByIdReturns> {
     return updateTelegramPostById(this.$edgedb.client, args);
+  }
+
+  async deleteTelegramPostById(
+    input: DeleteTelegramPostByIdArgs,
+  ): Promise<DeleteTelegramPostByIdReturns> {
+    return await deleteTelegramPostById(this.$edgedb.client, input);
   }
 }

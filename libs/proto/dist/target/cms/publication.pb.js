@@ -1,8 +1,16 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PUBLICATION_SERVICE_NAME = exports.PublicationServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.PublicPublicationByIdErrorResponse_ErrorCode = exports.RestorePublicationByIdErrorResponse_ErrorCode = exports.DeletePublicationByIdErrorResponse_ErrorCode = exports.GetPublicationsByPlanIdErrorResponse_ErrorCode = exports.GetPublicationByIdErrorResponse_ErrorCode = exports.CreatePublicationErrorResponse_ErrorCode = exports.UpdatePublicationByIdErrorResponse_ErrorCode = exports.protobufPackage = void 0;
+exports.PUBLICATION_SERVICE_NAME = exports.PublicationServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.GetPublicationsByPlanChannelErrorResponse_ErrorCode = exports.PublishPublicationByIdErrorResponse_ErrorCode = exports.RestorePublicationByIdErrorResponse_ErrorCode = exports.DeletePublicationByIdErrorResponse_ErrorCode = exports.GetPublicationsByPlanIdErrorResponse_ErrorCode = exports.GetPublicationByIdErrorResponse_ErrorCode = exports.CreatePublicationErrorResponse_ErrorCode = exports.UpdatePublicationByIdErrorResponse_ErrorCode = exports.UpdatePublicationByIdRequest_PublicationStatus = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "cms";
+var UpdatePublicationByIdRequest_PublicationStatus;
+(function (UpdatePublicationByIdRequest_PublicationStatus) {
+    UpdatePublicationByIdRequest_PublicationStatus[UpdatePublicationByIdRequest_PublicationStatus["ARCHIVED"] = 0] = "ARCHIVED";
+    UpdatePublicationByIdRequest_PublicationStatus[UpdatePublicationByIdRequest_PublicationStatus["CREATED"] = 1] = "CREATED";
+    UpdatePublicationByIdRequest_PublicationStatus[UpdatePublicationByIdRequest_PublicationStatus["PLANED"] = 2] = "PLANED";
+    UpdatePublicationByIdRequest_PublicationStatus[UpdatePublicationByIdRequest_PublicationStatus["PUBLISHED"] = 3] = "PUBLISHED";
+    UpdatePublicationByIdRequest_PublicationStatus[UpdatePublicationByIdRequest_PublicationStatus["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(UpdatePublicationByIdRequest_PublicationStatus || (exports.UpdatePublicationByIdRequest_PublicationStatus = UpdatePublicationByIdRequest_PublicationStatus = {}));
 var UpdatePublicationByIdErrorResponse_ErrorCode;
 (function (UpdatePublicationByIdErrorResponse_ErrorCode) {
     UpdatePublicationByIdErrorResponse_ErrorCode[UpdatePublicationByIdErrorResponse_ErrorCode["POST_DOES_NOT_EXIST"] = 0] = "POST_DOES_NOT_EXIST";
@@ -41,11 +49,16 @@ var RestorePublicationByIdErrorResponse_ErrorCode;
     RestorePublicationByIdErrorResponse_ErrorCode[RestorePublicationByIdErrorResponse_ErrorCode["IS_NOT_DELETED"] = 2] = "IS_NOT_DELETED";
     RestorePublicationByIdErrorResponse_ErrorCode[RestorePublicationByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(RestorePublicationByIdErrorResponse_ErrorCode || (exports.RestorePublicationByIdErrorResponse_ErrorCode = RestorePublicationByIdErrorResponse_ErrorCode = {}));
-var PublicPublicationByIdErrorResponse_ErrorCode;
-(function (PublicPublicationByIdErrorResponse_ErrorCode) {
-    PublicPublicationByIdErrorResponse_ErrorCode[PublicPublicationByIdErrorResponse_ErrorCode["PUBLICATION_NOT_EXIST"] = 0] = "PUBLICATION_NOT_EXIST";
-    PublicPublicationByIdErrorResponse_ErrorCode[PublicPublicationByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(PublicPublicationByIdErrorResponse_ErrorCode || (exports.PublicPublicationByIdErrorResponse_ErrorCode = PublicPublicationByIdErrorResponse_ErrorCode = {}));
+var PublishPublicationByIdErrorResponse_ErrorCode;
+(function (PublishPublicationByIdErrorResponse_ErrorCode) {
+    PublishPublicationByIdErrorResponse_ErrorCode[PublishPublicationByIdErrorResponse_ErrorCode["PUBLICATION_NOT_EXIST"] = 0] = "PUBLICATION_NOT_EXIST";
+    PublishPublicationByIdErrorResponse_ErrorCode[PublishPublicationByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(PublishPublicationByIdErrorResponse_ErrorCode || (exports.PublishPublicationByIdErrorResponse_ErrorCode = PublishPublicationByIdErrorResponse_ErrorCode = {}));
+var GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+(function (GetPublicationsByPlanChannelErrorResponse_ErrorCode) {
+    GetPublicationsByPlanChannelErrorResponse_ErrorCode[GetPublicationsByPlanChannelErrorResponse_ErrorCode["CHANNEL_NOT_EXIST"] = 0] = "CHANNEL_NOT_EXIST";
+    GetPublicationsByPlanChannelErrorResponse_ErrorCode[GetPublicationsByPlanChannelErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetPublicationsByPlanChannelErrorResponse_ErrorCode || (exports.GetPublicationsByPlanChannelErrorResponse_ErrorCode = GetPublicationsByPlanChannelErrorResponse_ErrorCode = {}));
 exports.CMS_PACKAGE_NAME = "cms";
 function PublicationServiceControllerMethods() {
     return function (constructor) {
@@ -56,7 +69,8 @@ function PublicationServiceControllerMethods() {
             "updatePublicationById",
             "deletePublicationById",
             "restorePublicationById",
-            "publicPublicationById",
+            "publishPublicationById",
+            "getPublicationsByPlanChannel",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

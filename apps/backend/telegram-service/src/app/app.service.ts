@@ -40,6 +40,7 @@ import {
   FileDto,
   FileMetadata,
   ImageDementions,
+  SendMessageInChannelByAppIdOutputDto,
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
@@ -68,6 +69,7 @@ import { RPCError } from 'telegram/errors/RPCBaseErrors';
 import { Api } from 'telegram/tl/api';
 import * as Sharp from 'sharp';
 import { TelegramChannelService } from '../channel/channel.service';
+import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
 import bigInt from 'big-integer';
 
 @Injectable()
@@ -75,11 +77,10 @@ export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
     @InjectQueue('telegram:auth') private authQueue: Queue,
-    //private readonly database: TelegramAppDatabaseProvider,
-
     public readonly client: TelegramClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
     private readonly channelService: TelegramChannelService,
+    private readonly postService: TelegramPostService,
   ) {}
 
   async createTelegramApp(
@@ -224,14 +225,27 @@ export class TelegramAppService {
   }
 
   async getChannelCredentialsDto<T>({
-    appId,
     channelIdStr,
     channelErrors,
   }: {
-    appId: string;
     channelIdStr: string;
     channelErrors: ChannelErrors<T>;
   }): Promise<ChannelCredentialsDto<T>> {
+    const channel = await this.channelService.getTelegramChannelById({
+      id: channelIdStr,
+    });
+    if (!channel.success) {
+      console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
+      return {
+        error: {
+          code: channelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash, username, appId } = channel.success;
+
     const app = await this.database.getTelegramAppById({ id: appId });
     if (!app) {
       return {
@@ -251,26 +265,14 @@ export class TelegramAppService {
         connectionRetries: 5,
       },
     });
-    const channel = await this.channelService.getTelegramChannelById({
-      id: channelIdStr,
-    });
-    if (!channel.success) {
-      console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
-      return {
-        error: {
-          code: channelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
-        },
-      };
-    }
 
-    const { channelId, accessHash, username } = channel.success;
     return {
       channel: {
         client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
         username,
+        appId,
       },
     };
   }
@@ -314,17 +316,23 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<SendMessageInChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<SendMessageInChannelByAppIdErrorResponse_ErrorCode>(
         {
-          appId: messageInput.appId,
           channelIdStr: messageInput.channelId,
           channelErrors,
         },
       );
+
+    console.log('messageInput', messageInput);
 
     messageInput.message =
       messageInput.message === undefined ? '' : messageInput.message;
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+        let response: SendMessageInChannelByAppIdOutputDto = {
+          url: ``,
+          singleMessageId: -1,
+          fileIds: [],
+        };
         if (!messageInput.files || messageInput.files.length == 0) {
           const resp = await this.client.sendMessageInChannelByAppId({
             client: channelCredentialsDto.channel.client,
@@ -333,12 +341,10 @@ export class TelegramAppService {
             accessHash: channelCredentialsDto.channel.accessHash,
           });
 
-          return {
-            success: {
-              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
-              singleMessageId: resp,
-              fileIds: [],
-            },
+          response = {
+            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
+            singleMessageId: resp,
+            fileIds: [],
           };
         } else if (messageInput.files.length == 1) {
           const fileMetadata = await FileMetadata.fromUrl(
@@ -354,12 +360,10 @@ export class TelegramAppService {
             fileMetadata,
           });
 
-          return {
-            success: {
-              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
-              singleMessageId: resp,
-              fileIds: [],
-            },
+          response = {
+            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
+            singleMessageId: resp,
+            fileIds: [],
           };
         } else {
           const files: FileDto[] = [];
@@ -436,6 +440,7 @@ export class TelegramAppService {
             files.push({
               fileMetadata,
               text: caption,
+              id: messageInput.files[i].id,
             });
           }
           if (!hasCaption) {
@@ -449,13 +454,20 @@ export class TelegramAppService {
             files,
           });
 
-          return {
-            success: {
-              ...resp,
-              url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].id}`,
-            },
+          response = {
+            ...resp,
+            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].messageId}`,
           };
         }
+
+        const { groupedId, singleMessageId, fileIds } = response;
+        const postId = await this.savePostInfoAndGetId({
+          channel: messageInput.channelId,
+          url: response.url,
+          raw: JSON.stringify({ groupedId, singleMessageId, fileIds }),
+        });
+
+        return { success: { postId } };
       } catch (e) {
         return {
           error:
@@ -473,6 +485,22 @@ export class TelegramAppService {
     return { error: channelCredentialsDto.error };
   }
 
+  private async savePostInfoAndGetId(
+    postInput: CreateTelegramPostRequestDto,
+  ): Promise<string> {
+    const postId = await this.postService.createTelegramPost({
+      channel: postInput.channel,
+      url: postInput.url,
+      raw: postInput.raw,
+    });
+    if (!postId.success) {
+      console.log(postId.error);
+      if (postId.error) throw new Error(postId.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return postId.success.id;
+  }
+
   async getMessageHistoryOfChannelByAppId(
     getMessagesInput: GetMessageHistoryOfChannelByAppIdRequestDto,
   ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
@@ -482,7 +510,6 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode>(
         {
-          appId: getMessagesInput.appId,
           channelIdStr: getMessagesInput.channelId,
           channelErrors,
         },
@@ -526,13 +553,72 @@ export class TelegramAppService {
   async deleteMessagesFromChannelByAppId(
     deleteMessagesInput: DeleteMessagesFromChannelByAppIdRequestDto,
   ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
+    const post = await this.postService.getTelegramPostById({
+      id: deleteMessagesInput.postId,
+    });
+
+    if (!post.success) {
+      if (!post.error)
+        return {
+          error: {
+            code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      return {
+        error: {
+          code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: post.error.message,
+        },
+      };
+    }
+
+    const postData = JSON.parse(post.success.raw);
+    console.log('deleteMessagesInput', deleteMessagesInput);
+    if (
+      postData.singleMessageId !== undefined ||
+      (postData.fileIds !== undefined && postData.fileIds.length == 0) ||
+      deleteMessagesInput.messageIds == undefined ||
+      deleteMessagesInput.messageIds.length == 0 ||
+      postData.fileIds.length == deleteMessagesInput.messageIds.length
+    ) {
+      if (
+        deleteMessagesInput.messageIds == undefined ||
+        deleteMessagesInput.messageIds.length == 0
+      ) {
+        deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
+          return x.messageId;
+        });
+        const deletedPostId = await this.deletePostInfo(
+          deleteMessagesInput.postId,
+        );
+        console.log('deletedPostId', deletedPostId);
+      }
+
+      //console.log('deletedPostId');
+    }
+    // const messageIds: number[] = [];
+    // if (postData.singleMessageId !== undefined) {
+    //   messageIds.push(Number(postData.singleMessageId));
+    // } else {
+    //   for (const message of postData.fileIds) {
+    //     messageIds.push(Number(message.id));
+    //   }
+    // }
+    // this.telegramAppService.deleteMessagesFromChannelByAppId({
+    //   appId: '',
+    //   channelId: post.success.channel,
+    //   messageIds: [Number(postData.singleMessageId)],
+    // });
+
+    const channelId = post.success.channel;
+
     const channelErrors: DeleteMessagesFromChannelByAppIdErrors =
       new DeleteMessagesFromChannelByAppIdErrors();
     const channelCredentialsDto: ChannelCredentialsDto<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode>(
         {
-          appId: deleteMessagesInput.appId,
-          channelIdStr: deleteMessagesInput.channelId,
+          channelIdStr: channelId,
           channelErrors,
         },
       );
@@ -541,6 +627,8 @@ export class TelegramAppService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+        // console.log('deleteMessagesFromChannelByAppId');
+        // result = 2;
         result = await this.client.deleteMessagesFromChannelByAppId({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
@@ -570,6 +658,18 @@ export class TelegramAppService {
     return { error: channelCredentialsDto.error };
   }
 
+  private async deletePostInfo(id: string): Promise<string> {
+    const postId = await this.postService.deleteTelegramPostById({
+      id,
+    });
+    if (!postId.success) {
+      console.log(postId.error);
+      if (postId.error) throw new Error(postId.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return postId.success.id;
+  }
+
   async editMessageToChannelsByAppId(
     newMessageInput: EditMessageInChannelByAppIdRequestDto,
   ): Promise<EditMessageInChannelByAppIdResponseDto> {
@@ -578,7 +678,6 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<EditMessageInChannelByAppIdErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<EditMessageInChannelByAppIdErrorResponse_ErrorCode>(
         {
-          appId: newMessageInput.appId,
           channelIdStr: newMessageInput.channelId,
           channelErrors,
         },
@@ -625,7 +724,6 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<InviteToChannelByUsernamesErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<InviteToChannelByUsernamesErrorResponse_ErrorCode>(
         {
-          appId: inviteInput.appId,
           channelIdStr: inviteInput.channelId,
           channelErrors,
         },
@@ -670,7 +768,6 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<GetChannelInfoErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<GetChannelInfoErrorResponse_ErrorCode>(
         {
-          appId: getMessagesInput.appId,
           channelIdStr: getMessagesInput.channelId,
           channelErrors,
         },
@@ -712,7 +809,6 @@ export class TelegramAppService {
     const channelCredentialsDto: ChannelCredentialsDto<GetChannelParticipantErrorResponse_ErrorCode> =
       await this.getChannelCredentialsDto<GetChannelParticipantErrorResponse_ErrorCode>(
         {
-          appId: getParticipantInput.appId,
           channelIdStr: getParticipantInput.channelId,
           channelErrors,
         },

@@ -6,12 +6,8 @@ export namespace std {
     "id": string;
   }
   export interface $Object extends BaseObject {}
-  export type Endian = "Little" | "Big";
   export interface FreeObject extends BaseObject {}
   export type JsonEmpty = "ReturnEmpty" | "ReturnTarget" | "Error" | "UseNull" | "DeleteKey";
-  export namespace enc {
-    export type Base64Alphabet = "standard" | "urlsafe";
-  }
 }
 export namespace base {
   export interface Amount extends std.$Object {
@@ -62,9 +58,6 @@ export namespace cfg {
     "allow_bare_ddl"?: AllowBareDDL | null;
     "apply_access_policies"?: boolean | null;
     "allow_user_specified_id"?: boolean | null;
-    "cors_allow_origins": string[];
-    "auto_rebuild_query_cache"?: boolean | null;
-    "query_cache_mode"?: QueryCacheMode | null;
     "shared_buffers"?: edgedb.ConfigMemory | null;
     "query_work_mem"?: edgedb.ConfigMemory | null;
     "maintenance_work_mem"?: edgedb.ConfigMemory | null;
@@ -84,28 +77,17 @@ export namespace cfg {
   export interface AuthMethod extends ConfigObject {
     "transports": ConnectionTransport[];
   }
-  export interface DatabaseConfig extends AbstractConfig {}
-  export interface BranchConfig extends DatabaseConfig {}
   export interface Config extends AbstractConfig {}
-  export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP" | "SIMPLE_HTTP" | "HTTP_METRICS" | "HTTP_HEALTH";
-  export interface ExtensionConfig extends ConfigObject {
-    "cfg": AbstractConfig;
-  }
+  export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP";
+  export interface DatabaseConfig extends AbstractConfig {}
   export interface InstanceConfig extends AbstractConfig {}
   export interface JWT extends AuthMethod {
     "transports": ConnectionTransport[];
   }
-  export interface Password extends AuthMethod {
-    "transports": ConnectionTransport[];
-  }
-  export type QueryCacheMode = "InMemory" | "RegInline" | "PgFunc" | "Default";
   export interface SCRAM extends AuthMethod {
     "transports": ConnectionTransport[];
   }
   export interface Trust extends AuthMethod {}
-  export interface mTLS extends AuthMethod {
-    "transports": ConnectionTransport[];
-  }
 }
 export namespace $default {
   export interface Content extends base.Timestamp, base.SoftDeleteble {
@@ -133,10 +115,16 @@ export namespace $default {
   }
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
     "plan": Plan;
+<<<<<<< HEAD
     "content"?: Content | null;
     "status": PublicationStatus;
     "jobs": PublicationJob[];
     "channel"?: string | null;
+=======
+    "post"?: Post | null;
+    "content"?: Content | null;
+    "status": PublicationStatus;
+>>>>>>> 46f2a33ddb7c70eaa2f0b6259017c1f7b3304b4b
   }
   export interface PublicationChannel extends std.$Object {
     "settings": PublicationChannelSetting[];
@@ -183,13 +171,6 @@ export type {
   PublicationStatus,
   Tag
 };
-export namespace fts {
-  export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
-  export type Language = "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tur";
-  export type LuceneLanguage = "ara" | "ben" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "est" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "lit" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "srp" | "swe" | "tha" | "tur" | "edb_Brazilian" | "edb_ChineseJapaneseKorean" | "edb_Indian";
-  export type PGLanguage = "xxx_simple" | "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "lit" | "npi" | "nor" | "por" | "ron" | "rus" | "srp" | "spa" | "swe" | "tam" | "tur" | "yid";
-  export type Weight = "A" | "B" | "C" | "D";
-}
 export namespace schema {
   export type AccessKind = "Select" | "UpdateRead" | "UpdateWrite" | "Delete" | "Insert";
   export interface $Object extends std.BaseObject {
@@ -300,7 +281,6 @@ export namespace schema {
     "readonly"?: boolean | null;
     "default"?: string | null;
     "expr"?: string | null;
-    "secret"?: boolean | null;
     "source"?: Source | null;
     "target"?: Type | null;
     "rewrites": Rewrite[];
@@ -323,10 +303,6 @@ export namespace schema {
   }
   export type MigrationGeneratedBy = "DevMode" | "DDLStatement";
   export interface Module extends AnnotationSubject, $Object {}
-  export interface MultiRange extends CollectionType {
-    "element_type": Type;
-  }
-  export interface MultiRangeExprAlias extends MultiRange {}
   export interface ObjectType extends Source, ConsistencySubject, InheritingObject, Type, AnnotationSubject {
     "union_of": ObjectType[];
     "intersection_of": ObjectType[];
@@ -376,7 +352,10 @@ export namespace schema {
     "kinds": TriggerKind[];
     "scope": TriggerScope;
     "expr"?: string | null;
+<<<<<<< HEAD
     "condition"?: string | null;
+=======
+>>>>>>> 46f2a33ddb7c70eaa2f0b6259017c1f7b3304b4b
   }
   export type TriggerKind = "Update" | "Delete" | "Insert";
   export type TriggerScope = "All" | "Each";
@@ -417,12 +396,8 @@ export interface types {
   "std": {
     "BaseObject": std.BaseObject;
     "Object": std.$Object;
-    "Endian": std.Endian;
     "FreeObject": std.FreeObject;
     "JsonEmpty": std.JsonEmpty;
-    "enc": {
-      "Base64Alphabet": std.enc.Base64Alphabet;
-    };
   };
   "base": {
     "Amount": base.Amount;
@@ -442,18 +417,13 @@ export interface types {
     "AllowBareDDL": cfg.AllowBareDDL;
     "Auth": cfg.Auth;
     "AuthMethod": cfg.AuthMethod;
-    "DatabaseConfig": cfg.DatabaseConfig;
-    "BranchConfig": cfg.BranchConfig;
     "Config": cfg.Config;
     "ConnectionTransport": cfg.ConnectionTransport;
-    "ExtensionConfig": cfg.ExtensionConfig;
+    "DatabaseConfig": cfg.DatabaseConfig;
     "InstanceConfig": cfg.InstanceConfig;
     "JWT": cfg.JWT;
-    "Password": cfg.Password;
-    "QueryCacheMode": cfg.QueryCacheMode;
     "SCRAM": cfg.SCRAM;
     "Trust": cfg.Trust;
-    "mTLS": cfg.mTLS;
   };
   "default": {
     "Content": $default.Content;
@@ -467,13 +437,6 @@ export interface types {
     "PublicationJob": $default.PublicationJob;
     "PublicationStatus": $default.PublicationStatus;
     "Tag": $default.Tag;
-  };
-  "fts": {
-    "ElasticLanguage": fts.ElasticLanguage;
-    "Language": fts.Language;
-    "LuceneLanguage": fts.LuceneLanguage;
-    "PGLanguage": fts.PGLanguage;
-    "Weight": fts.Weight;
   };
   "schema": {
     "AccessKind": schema.AccessKind;
@@ -508,8 +471,6 @@ export interface types {
     "Migration": schema.Migration;
     "MigrationGeneratedBy": schema.MigrationGeneratedBy;
     "Module": schema.Module;
-    "MultiRange": schema.MultiRange;
-    "MultiRangeExprAlias": schema.MultiRangeExprAlias;
     "ObjectType": schema.ObjectType;
     "Operator": schema.Operator;
     "OperatorKind": schema.OperatorKind;

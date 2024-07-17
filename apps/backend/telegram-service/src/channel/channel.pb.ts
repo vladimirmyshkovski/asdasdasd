@@ -55,6 +55,7 @@ export interface GetTelegramChannelsByAccountChannel {
   selected: boolean;
   channelId: string;
   accessHash: string;
+  appId: string;
 }
 
 export interface GetTelegramChannelsByAccountSuccessResponse {
@@ -121,6 +122,7 @@ export interface GetTelegramChannelByIdSuccessResponse {
   selected: boolean;
   channelId: string;
   accessHash: string;
+  appId: string;
 }
 
 export interface GetTelegramChannelByIdErrorResponse {

@@ -59,37 +59,6 @@ export interface GetPlansByChannelResponse {
   error?: GetPlansByChannelErrorResponse | undefined;
 }
 
-export interface GetPlansByChannelsRequest {
-  channels: string[];
-  offset?: number | undefined;
-  limit?: number | undefined;
-}
-
-export interface GetPlansByChannelsSuccessResponseItem {
-  id: string;
-  name: string;
-  channel: string;
-}
-
-export interface GetPlansByChannelsSuccessResponse {
-  plans: GetPlansByChannelsSuccessResponseItem[];
-}
-
-export interface GetPlansByChannelsErrorResponse {
-  code: GetPlansByChannelsErrorResponse_ErrorCode;
-  message: string;
-}
-
-export enum GetPlansByChannelsErrorResponse_ErrorCode {
-  CHANNEL_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
-}
-
-export interface GetPlansByChannelsResponse {
-  success?: GetPlansByChannelsSuccessResponse | undefined;
-  error?: GetPlansByChannelsErrorResponse | undefined;
-}
-
 export interface GetPlanByIdRequest {
   id: string;
 }
@@ -196,9 +165,10 @@ export interface PlanServiceClient {
 
   getPlansByChannel(request: GetPlansByChannelRequest): Observable<GetPlansByChannelResponse>;
 
-  getPlansByChannels(request: GetPlansByChannelsRequest): Observable<GetPlansByChannelsResponse>;
-
-  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
+  /**
+   * rpc GetPlansByChannels(GetPlansByChannelsRequest) returns (GetPlansByChannelsResponse) {}
+   * rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {}
+   */
 
   getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 
@@ -218,11 +188,10 @@ export interface PlanServiceController {
     request: GetPlansByChannelRequest,
   ): Promise<GetPlansByChannelResponse> | Observable<GetPlansByChannelResponse> | GetPlansByChannelResponse;
 
-  getPlansByChannels(
-    request: GetPlansByChannelsRequest,
-  ): Promise<GetPlansByChannelsResponse> | Observable<GetPlansByChannelsResponse> | GetPlansByChannelsResponse;
-
-  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
+  /**
+   * rpc GetPlansByChannels(GetPlansByChannelsRequest) returns (GetPlansByChannelsResponse) {}
+   * rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {}
+   */
 
   getPlanById(
     request: GetPlanByIdRequest,
@@ -246,7 +215,6 @@ export function PlanServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createPlan",
       "getPlansByChannel",
-      "getPlansByChannels",
       "getPlanById",
       "updatePlanById",
       "deletePlanById",

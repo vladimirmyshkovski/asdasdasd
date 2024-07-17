@@ -3,9 +3,6 @@ export declare const protobufPackage = "cms";
 export interface Plan {
     id: string;
 }
-export interface Post {
-    id: string;
-}
 export interface Content {
     id: string;
 }
@@ -17,6 +14,14 @@ export interface UpdatePublicationByIdRequest {
     contentId: string;
     startAt: string;
     endAt: string;
+    status: string;
+}
+export declare enum UpdatePublicationByIdRequest_PublicationStatus {
+    ARCHIVED = 0,
+    CREATED = 1,
+    PLANED = 2,
+    PUBLISHED = 3,
+    UNRECOGNIZED = -1
 }
 export interface UpdatePublicationByIdErrorResponse {
     code: UpdatePublicationByIdErrorResponse_ErrorCode;
@@ -67,7 +72,7 @@ export interface GetPublicationByIdRequest {
 export interface GetPublicationByIdSuccessResponse {
     id: string;
     content: Content | undefined;
-    post: Post | undefined;
+    postId: string;
     plan: Plan | undefined;
     startDate: string;
     endDate: string;
@@ -144,23 +149,43 @@ export interface RestorePublicationByIdResponse {
     success?: RestorePublicationByIdSuccessResponse | undefined;
     error?: RestorePublicationByIdErrorResponse | undefined;
 }
-export interface PublicPublicationByIdRequest {
+export interface PublishPublicationByIdRequest {
     id: string;
 }
-export interface PublicPublicationByIdSuccessResponse {
+export interface PublishPublicationByIdSuccessResponse {
     id: string;
 }
-export interface PublicPublicationByIdErrorResponse {
-    code: PublicPublicationByIdErrorResponse_ErrorCode;
+export interface PublishPublicationByIdErrorResponse {
+    code: PublishPublicationByIdErrorResponse_ErrorCode;
     message: string;
 }
-export declare enum PublicPublicationByIdErrorResponse_ErrorCode {
+export declare enum PublishPublicationByIdErrorResponse_ErrorCode {
     PUBLICATION_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
-export interface PublicPublicationByIdResponse {
-    success?: PublicPublicationByIdSuccessResponse | undefined;
-    error?: PublicPublicationByIdErrorResponse | undefined;
+export interface PublishPublicationByIdResponse {
+    success?: PublishPublicationByIdSuccessResponse | undefined;
+    error?: PublishPublicationByIdErrorResponse | undefined;
+}
+export interface GetPublicationsByPlanChannelRequest {
+    channel: string;
+    offset: number;
+    limit: number;
+}
+export interface GetPublicationsByPlanChannelSuccessResponse {
+    publications: GetPublicationByIdSuccessResponse[];
+}
+export interface GetPublicationsByPlanChannelErrorResponse {
+    code: GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+    message: string;
+}
+export declare enum GetPublicationsByPlanChannelErrorResponse_ErrorCode {
+    CHANNEL_NOT_EXIST = 0,
+    UNRECOGNIZED = -1
+}
+export interface GetPublicationsByPlanChannelResponse {
+    success?: GetPublicationsByPlanChannelSuccessResponse | undefined;
+    error?: GetPublicationsByPlanChannelErrorResponse | undefined;
 }
 export declare const CMS_PACKAGE_NAME = "cms";
 export interface PublicationServiceClient {
@@ -170,7 +195,8 @@ export interface PublicationServiceClient {
     updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
     deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
     restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
-    publicPublicationById(request: PublicPublicationByIdRequest): Observable<PublicPublicationByIdResponse>;
+    publishPublicationById(request: PublishPublicationByIdRequest): Observable<PublishPublicationByIdResponse>;
+    getPublicationsByPlanChannel(request: GetPublicationsByPlanChannelRequest): Observable<GetPublicationsByPlanChannelResponse>;
 }
 export interface PublicationServiceController {
     createPublication(request: CreatePublicationRequest): Promise<CreatePublicationResponse> | Observable<CreatePublicationResponse> | CreatePublicationResponse;
@@ -179,7 +205,8 @@ export interface PublicationServiceController {
     updatePublicationById(request: UpdatePublicationByIdRequest): Promise<UpdatePublicationByIdResponse> | Observable<UpdatePublicationByIdResponse> | UpdatePublicationByIdResponse;
     deletePublicationById(request: DeletePublicationByIdRequest): Promise<DeletePublicationByIdResponse> | Observable<DeletePublicationByIdResponse> | DeletePublicationByIdResponse;
     restorePublicationById(request: RestorePublicationByIdRequest): Promise<RestorePublicationByIdResponse> | Observable<RestorePublicationByIdResponse> | RestorePublicationByIdResponse;
-    publicPublicationById(request: PublicPublicationByIdRequest): Promise<PublicPublicationByIdResponse> | Observable<PublicPublicationByIdResponse> | PublicPublicationByIdResponse;
+    publishPublicationById(request: PublishPublicationByIdRequest): Promise<PublishPublicationByIdResponse> | Observable<PublishPublicationByIdResponse> | PublishPublicationByIdResponse;
+    getPublicationsByPlanChannel(request: GetPublicationsByPlanChannelRequest): Promise<GetPublicationsByPlanChannelResponse> | Observable<GetPublicationsByPlanChannelResponse> | GetPublicationsByPlanChannelResponse;
 }
 export declare function PublicationServiceControllerMethods(): (constructor: Function) => void;
 export declare const PUBLICATION_SERVICE_NAME = "PublicationService";
