@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { AuthDatabaseProvider } from '../../providers/db.provider';
-import { EdgeDBModule } from 'modules/edgedb-module/dist';
+import { EdgeDBModule } from '@kvads/edgedb-module';
 import { edgedbClient as client } from '../../clients';
 
 @Module({

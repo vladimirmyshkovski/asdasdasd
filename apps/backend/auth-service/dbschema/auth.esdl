@@ -1,4 +1,4 @@
-using extension auth;
+sing extension auth;
 using extension ai;
 
 module auth {
