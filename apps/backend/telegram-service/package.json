@@ -28,19 +28,7 @@
     "generate:edgeql:queries": "npx @edgedb/generate queries --file ./edgeql/queries --target cjs --force-overwrite",
     "generate:edgeql:interfaces": "npx @edgedb/generate interfaces --file src/app.interfaces.ts --force-overwrite",
     "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../api-gateway/src/telegram/telegram.interfaces.ts --force-overwrite",
-    "generate:proto:auth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
-    "generate:proto:app:telegram": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/app --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
-    "generate:proto:app:cms": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=../cms-service/src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb app.proto",
-    "generate:proto:app": "pnpm generate:proto:app:telegram && pnpm generate:proto:app:cms",
-    "generate:proto:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/bot --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bot.proto",
-    "generate:proto:channel1": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/channel --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
-    "generate:proto:channel2": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=../cms-service/src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb channel.proto",
-    "generate:proto:channel": "pnpm generate:proto:channel1 && pnpm generate:proto:channel2",
-    "generate:proto:post:telegram": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=src/post --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb post.proto",
-    "generate:proto:post:cms": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=../../../proto/telegram --ts_proto_out=../cms-service/src/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb post.proto",
-    "generate:proto:post": "pnpm generate:proto:post:telegram && pnpm generate:proto:post:cms",
-    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:app && pnpm generate:proto:bot && pnpm generate:proto:post && generate:proto:channel",
-    "generate": "pnpm generate:proto && pnpm generate:edgeql"
+    "generate": "pnpm generate:edgeql"
   },
   "husky": {
     "pre-commit": "pnpm lint:fix"
@@ -49,6 +37,7 @@
     "@ffprobe-installer/ffprobe": "^2.1.2",
     "@grpc/grpc-js": "^1.9.5",
     "@kvads/edgedb-module": "workspace:^",
+    "@kvads/proto": "workspace:^",
     "@kvads/minio-client-module": "workspace:^",
     "@myrotvorets/buffer-stream": "^1.4.0",
     "@nestjs/bull": "^10.0.1",
@@ -106,19 +95,13 @@
     "webpack-node-externals": "^3.0.0"
   },
   "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
+    "moduleFileExtensions": ["js", "json", "ts"],
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
+    "collectCoverageFrom": ["**/*.(t|j)s"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   },

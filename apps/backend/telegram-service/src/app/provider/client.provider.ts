@@ -5,41 +5,14 @@ import {
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
   InviteToChannelInputDto,
-} from '../dto/';
-import {
   GetChannelInfoInputDto,
   GetChannelInfoOutputDto,
-} from '../dto/getChannelInfo.dto';
-import { TelegramAppClientParser } from '../parser/';
-import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
-import { StringSession } from 'telegram/sessions/StringSession';
-import * as Sharp from 'sharp';
-
-import {
+  GetAdminedPublicChannelsByIdInputDto,
   GetMessageHistoryOfChannelByAppIdInputDto,
   GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
-} from '../dto/getMessageHistoryOfChannelByAppId.dto';
-
-import {
   GetChannelParticipantInputDto,
   GetChannelParticipantOutputDto,
-} from '../dto/getChannelParticipant.dto';
-
-import {
   SendMessageInChannelByAppIdInputDto,
-  SendMessageInChannelByAppIdSuccessResponseDto,
-} from '../dto/sendMessageToChannelsByAppId.dto';
-
-import {
-  FILE_PART_SIZE,
-  chunks,
-  compressBigImage,
-  md5,
-  randomBigInteger,
-  saveFileData,
-} from '../../common/utils';
-import bigInt = require('big-integer');
-import {
   GetInputFileBigDto,
   GetInputFileDto,
   GetInputMediaUploadedDocumentDto,
@@ -47,7 +20,6 @@ import {
   GetInputPreviewDto,
   SendMediaDto,
   SendFileDto,
-  ImageDementions,
   SendMultiMediaDto,
   FileMetadata,
   GetInputMultiMediaDto,
@@ -55,9 +27,18 @@ import {
   GetMessageMediaDto,
   FileDto,
   SendFilesOutputDto,
-} from '../dto/sendMedia.dto';
+} from '../dto/';
+import { TelegramAppClientParser } from '../parser/';
+import { StringSession } from 'telegram/sessions/StringSession';
+import {
+  FILE_PART_SIZE,
+  chunks,
+  compressBigImage,
+  md5,
+  randomBigInteger,
+} from '../../common/utils';
+import bigInt from 'big-integer';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
-import FileSenderFactory from '../dto/fileSender/fileSenderFactories/fileSenderFactory';
 import { GetMessageByIdInput } from '../dto/getMessageById.dto';
 
 @Injectable()
@@ -185,7 +166,7 @@ export class TelegramClientProvider {
   }
 
   async getAdminedPublicChannels(
-    payload: GetAdminedPublicChannelsByAppIdInputDto & {
+    payload: GetAdminedPublicChannelsByIdInputDto & {
       client: TelegramClient;
     },
   ) {

@@ -9,7 +9,7 @@ import type {
   CreateTelegramAppErrorResponse,
   CreateTelegramAppSuccessResponse,
   CreateTelegramAppErrorResponse_ErrorCode,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
   @IsUUID()

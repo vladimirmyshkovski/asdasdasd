@@ -6,7 +6,7 @@ import {
   GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
   GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';

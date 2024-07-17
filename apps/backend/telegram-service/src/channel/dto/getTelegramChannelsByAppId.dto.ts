@@ -8,7 +8,7 @@ import {
   GetTelegramChannelsByAppIdRequest,
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsByAppIdSuccessResponse,
-} from '../channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 type GetTelegramChannelsByAppIdChannel =
   GetTelegramChannelsByAppIdReturns[number];
@@ -42,6 +42,7 @@ export class GetTelegramChannelsByAppIdSuccessResponseDto
 {
   channels: {
     id: string;
+    app: { id: string };
     username: string;
     account: string;
     selected: boolean;

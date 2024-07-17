@@ -2,7 +2,7 @@ import { TelegramClient } from 'telegram/client/TelegramClient';
 import {
   GetChannelParticipantErrorResponse_ErrorCode,
   GetChannelParticipantSuccessResponse,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { Api } from 'telegram/tl/api';
 import { ChannelErrors } from './errorTypes';
 

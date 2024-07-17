@@ -2,6 +2,7 @@ import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import { TelegramAppClientParser } from '../../app/parser';
 import { StringSession } from 'telegram/sessions';
+import { FloodWaitError } from 'telegram/errors';
 
 function generatePromise() {
   let resolve: (value: unknown) => void;
@@ -105,7 +106,7 @@ export class TelegramAuthenticationClientProvider {
     );
   }
 
-  private async startClient({
+  private async start({
     client,
     id,
     phone,
@@ -133,12 +134,20 @@ export class TelegramAuthenticationClientProvider {
         throw new Error('key does not exist in this.globalPhoneCodePromises');
       },
       onError: (err: any) => {
-        console.error('error', err);
+        console.error(
+          'error in TelegramAuthenticationClientProvider.startClient',
+          err,
+        );
+        if (err instanceof FloodWaitError) {
+          throw Error('Flood');
+        }
+        console.error(err);
+        throw Error('InvalidPhoneCIde');
       },
     });
   }
 
-  async create(params: {
+  async getSession(params: {
     id: string;
     apiId: number | string;
     apiHash: string;
@@ -158,12 +167,20 @@ export class TelegramAuthenticationClientProvider {
     });
     */
     const client = new TelegramClient(new StringSession(''), apiId, apiHash, {
-      connectionRetries: 5,
+      connectionRetries: 1,
     });
 
     console.log('client', client);
 
-    await this.startClient({ client, id, phone, password });
+    try {
+      await this.start({ client, id, phone, password });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Flood') {
+          throw Error('Flood 2');
+        }
+      }
+    }
 
     const credentials = {
       apiId,
@@ -184,11 +201,15 @@ export class TelegramAuthenticationClientProvider {
     const { id, code } = params;
     console.log('id', id);
     console.log('code', code);
-    if (id in this.globalPhoneCodePromises) {
-      this.globalPhoneCodePromises[id].resolve(code);
-      return { verified: true };
+    try {
+      if (id in this.globalPhoneCodePromises) {
+        this.globalPhoneCodePromises[id].resolve(code);
+        return { verified: true };
+      }
+      return { verified: false };
+    } catch (error) {
+      return { verified: false };
     }
-    return { verified: false };
   }
   /*
   async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {

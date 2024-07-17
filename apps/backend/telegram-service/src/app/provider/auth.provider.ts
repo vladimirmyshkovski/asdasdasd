@@ -35,6 +35,7 @@ export class TelegramLegacyAppAuthenticationProvider {
   }): Promise<{ session: string }> {
     const { id, apiHash, phone, password } = params;
     const apiId = Number(params.apiId);
+    console.log('params', params);
     /*
     const client = this.getClient({
       apiId: apiId,

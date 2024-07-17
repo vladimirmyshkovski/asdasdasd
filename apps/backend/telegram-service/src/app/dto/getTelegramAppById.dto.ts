@@ -8,7 +8,7 @@ import type {
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdResponse,
   GetTelegramAppByIdSuccessResponse,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
   id: string;

@@ -2,7 +2,6 @@ import {
   CreateTelegramChannelsArgs,
   CreateTelegramChannelsReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
-
 import {
   CreateTelegramChannelsErrorResponse,
   CreateTelegramChannelsSuccessResponse,
@@ -11,7 +10,7 @@ import {
   CreateTelegramChannelsErrorResponse_ErrorCode,
   Channel,
   ChannelResponse,
-} from '../channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class CreateTelegramChannelsRequestDto
   implements CreateTelegramChannelsRequest

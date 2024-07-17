@@ -1,7 +1,9 @@
 select TelegramChannel {
   id,
 	account,
-	app,
+	app: {
+    id
+  },
   username,
   raw,
   selected,

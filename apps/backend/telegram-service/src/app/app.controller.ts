@@ -6,12 +6,12 @@ import {
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
-  SendCodeByAppIdRequestDto,
-  SendCodeByAppIdResponseDto,
+  SendCodeByIdRequestDto,
+  SendCodeByIdResponseDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
-  VerifyCodeByAppIdRequestDto,
-  VerifyCodeByAppIdResponseDto,
+  VerifyCodeByIdRequestDto,
+  VerifyCodeByIdResponseDto,
 } from './dto';
 import {
   CheckFileLoadingProgressRequest,
@@ -21,8 +21,8 @@ import {
   DeleteMessagesFromChannelByAppIdResponse,
   EditMessageInChannelByAppIdRequest,
   EditMessageInChannelByAppIdResponse,
-  GetAdminedPublicChannelsByAppIdRequest,
-  GetAdminedPublicChannelsByAppIdResponse,
+  GetAdminedPublicChannelsByIdRequest,
+  GetAdminedPublicChannelsByIdResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
@@ -38,27 +38,12 @@ import {
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
-} from './app.pb';
+  SendCodeByIdErrorResponse_SendCodeByIdErrorCode,
+  VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode,
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
-import {
-  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
-  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '../auth/auth.pb';
-import {
-  downloadAllFileData,
-  getAllFileData,
-  getVideoPreview,
-  saveFileData,
-} from '../common/utils';
-import { Observable } from 'rxjs';
-import SimpleThumbnail from 'simple-thumbnail-ts';
-import * as http from 'https'; // or 'https' for https:// URLs
-import * as stream from 'stream';
-import { WritableBufferStream } from '@myrotvorets/buffer-stream/dist/lib/writablebufferstream';
 import { MinioClientService } from '@kvads/minio-client-module';
-import { FileMetadata } from './dto/sendMedia.dto';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const getMediaDimensions = require('get-media-dimensions');
+import { ConstraintViolationError } from 'edgedb';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -71,12 +56,14 @@ export class TelegramAppController implements TelegramAppServiceController {
   async createTelegramApp(
     request: CreateTelegramAppRequestDto,
   ): Promise<CreateTelegramAppResponseDto> {
+    console.log('request in createTelegramApp', request);
     try {
       const success = await this.telegramAppService.createTelegramApp({
         ...request,
         sessionString: '',
         phoneCodeHash: '',
       });
+      console.log('success in createTelegramApp', success);
       if (success) {
         return { success };
       }
@@ -89,6 +76,43 @@ export class TelegramAppController implements TelegramAppServiceController {
       };
     } catch (error) {
       console.error('error', error);
+      console.error('error.stack', error.stack);
+      console.error('error.message', error.message);
+      if (error instanceof ConstraintViolationError) {
+        if (error.stack?.includes(`apiId violates exclusivity constraint`)) {
+          return {
+            error: {
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else if (
+          error.stack?.includes(`apiHash violates exclusivity constraint`)
+        ) {
+          return {
+            error: {
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else if (
+          error.stack?.includes(`phoneNumber violates exclusivity constraint`)
+        ) {
+          return {
+            error: {
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else {
+          return {
+            error: {
+              code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+              message: error.message,
+            },
+          };
+        }
+      }
       return {
         error: {
           code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
@@ -158,6 +182,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       const apps = await this.telegramAppService.getTelegramAppsByAccount(
         request,
       );
+      console.log('apps', apps);
       if (apps) {
         return { success: { apps } };
       }
@@ -169,6 +194,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     } catch {
+      console.log('error');
       return {
         error: {
           code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
@@ -178,27 +204,27 @@ export class TelegramAppController implements TelegramAppServiceController {
     }
   }
 
-  async sendCodeByAppId(
-    request: SendCodeByAppIdRequestDto,
-  ): Promise<SendCodeByAppIdResponseDto> {
+  async sendCodeById(
+    request: SendCodeByIdRequestDto,
+  ): Promise<SendCodeByIdResponseDto> {
     try {
-      console.log('controller');
       const { sent } = await this.telegramAppService.sendCodeByAppId(request);
       return { success: { sent } };
     } catch {
       return {
         error: {
           message: '',
-          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
+          code: SendCodeByIdErrorResponse_SendCodeByIdErrorCode.UNRECOGNIZED,
         },
       };
     }
   }
 
-  async verifyCodeByAppId(
-    request: VerifyCodeByAppIdRequestDto,
-  ): Promise<VerifyCodeByAppIdResponseDto> {
+  async verifyCodeById(
+    request: VerifyCodeByIdRequestDto,
+  ): Promise<VerifyCodeByIdResponseDto> {
     try {
+      console.log('request in verifyCodeByAppId in TelegramService', request);
       const { verified } = await this.telegramAppService.verifyCodeByAppId(
         request,
       );
@@ -207,18 +233,16 @@ export class TelegramAppController implements TelegramAppServiceController {
       return {
         error: {
           message: '',
-          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
+          code: VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode.UNRECOGNIZED,
         },
       };
     }
   }
 
-  async getAdminedPublicChannelsByAppId(
-    request: GetAdminedPublicChannelsByAppIdRequest,
-  ): Promise<GetAdminedPublicChannelsByAppIdResponse> {
-    return await this.telegramAppService.getAdminedPublicChannelsByAppId(
-      request,
-    );
+  async getAdminedPublicChannelsById(
+    request: GetAdminedPublicChannelsByIdRequest,
+  ): Promise<GetAdminedPublicChannelsByIdResponse> {
+    return await this.telegramAppService.getAdminedPublicChannelsById(request);
   }
 
   async sendMessageInChannelByAppId(

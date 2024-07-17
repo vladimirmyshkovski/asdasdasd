@@ -1,6 +1,8 @@
-CREATE MIGRATION m1uwg3qaimjtnkv6tsdulxwnkbgruothk2mlghcre74gvwerousyiq
-    ONTO m1vanlqy6zr35rduovw5hoihctfbzwoeebeew7ybqykxhg4se26jzq
+CREATE MIGRATION m1qbs3bpjjzixz5leg4qrxkhnjfaiqbbhwykn3ciko2nm3zdqi6yuq
+    ONTO initial
 {
+  CREATE EXTENSION pgvector VERSION '0.5';
+  CREATE EXTENSION ai VERSION '1.0';
   CREATE MODULE base IF NOT EXISTS;
   CREATE REQUIRED GLOBAL base::enableSoftDeliting -> std::bool {
       SET default := true;
@@ -54,7 +56,6 @@ CREATE MIGRATION m1uwg3qaimjtnkv6tsdulxwnkbgruothk2mlghcre74gvwerousyiq
   CREATE ABSTRACT TYPE base::TimestampEvent EXTENDING base::Timestamp, base::Event;
   CREATE SCALAR TYPE default::Platform EXTENDING enum<Telegram>;
   CREATE TYPE default::TelegramPost EXTENDING base::Timestamp {
-      CREATE REQUIRED PROPERTY channel: std::uuid;
       CREATE REQUIRED PROPERTY platform: default::Platform;
       CREATE PROPERTY raw: std::json;
       CREATE REQUIRED PROPERTY url: std::str;
@@ -64,4 +65,54 @@ CREATE MIGRATION m1uwg3qaimjtnkv6tsdulxwnkbgruothk2mlghcre74gvwerousyiq
           SET default := false;
       };
   };
+  CREATE TYPE default::TelegramApp {
+      CREATE REQUIRED PROPERTY account: std::uuid;
+      CREATE INDEX ON (.account);
+      CREATE REQUIRED PROPERTY active: std::bool {
+          SET default := false;
+      };
+      CREATE REQUIRED PROPERTY apiHash: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE REQUIRED PROPERTY apiId: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE REQUIRED PROPERTY password: std::str;
+      CREATE REQUIRED PROPERTY phone: std::str;
+      CREATE REQUIRED PROPERTY phoneCodeHash: std::str;
+      CREATE REQUIRED PROPERTY sessionString: std::str;
+  };
+  CREATE TYPE default::TelegramChannel {
+      CREATE REQUIRED LINK app: default::TelegramApp;
+      CREATE INDEX ON (.app);
+      CREATE REQUIRED PROPERTY account: std::uuid;
+      CREATE INDEX ON (.account);
+      CREATE REQUIRED PROPERTY username: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE INDEX ON (.username);
+      CREATE REQUIRED PROPERTY accessHash: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE REQUIRED PROPERTY channelId: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE REQUIRED PROPERTY raw: std::json;
+      CREATE REQUIRED PROPERTY selected: std::bool {
+          SET default := false;
+      };
+  };
+  ALTER TYPE default::TelegramApp {
+      CREATE MULTI LINK channels := (.<app[IS default::TelegramChannel]);
+  };
+  CREATE TYPE default::TelegramBot {
+      CREATE REQUIRED PROPERTY account: std::uuid;
+      CREATE INDEX ON (.account);
+      CREATE REQUIRED PROPERTY name: std::str;
+      CREATE REQUIRED PROPERTY token: std::str;
+  };
+  ALTER TYPE default::TelegramPost {
+      CREATE REQUIRED LINK channel: default::TelegramChannel;
+  };
+  CREATE SCALAR TYPE base::Platform EXTENDING enum<Telegram>;
 };

@@ -4,6 +4,7 @@ import {
   updateTelegramAppPhoneCodeHashById,
   updateTelegramAppPasswordById,
   updateTelegramAppSessionById,
+  updateTelegramAppActiveById,
   createTelegramApp,
   createMultipleChannels,
   getTelegramAppById,
@@ -24,6 +25,8 @@ import {
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountIntputDto,
   GetTelegramAppsByAccountOutputDto,
+  UpdateTelegramAppActiveByIdInputDto,
+  UpdateTelegramAppActiveByIdOutputDto,
 } from '../dto';
 import { logger } from '../app.logger';
 import { EdgeDBService } from '@kvads/edgedb-module';
@@ -57,7 +60,7 @@ export class TelegramAppDatabaseProvider {
   async updateTelegramAppById(
     input: UpdateTelegramAppByIdInputDto,
   ): Promise<UpdateTelegramAppByIdOutputDto | null> {
-    const { id, sessionString, password, phoneCodeHash } = input;
+    const { id, sessionString, password, phoneCodeHash, active } = input;
     if (sessionString) {
       return await this.updateTelegramAppSessionById({
         id,
@@ -74,6 +77,11 @@ export class TelegramAppDatabaseProvider {
         phoneCodeHash: input.phoneCodeHash
           ? input.phoneCodeHash.toString()
           : '',
+      });
+    } else if (typeof active === 'boolean') {
+      return await this.updateTelegramAppActiveById({
+        ...input,
+        active: Boolean(input.active),
       });
     } else {
       return null;
@@ -104,6 +112,15 @@ export class TelegramAppDatabaseProvider {
     // const { id, password } = input;
     // await this.telegramAppModel.updateOne({ _id: id }, { password });
     return await updateTelegramAppPasswordById(this.$edgedb.client, input);
+    // return { id };
+  }
+
+  private async updateTelegramAppActiveById(
+    input: UpdateTelegramAppActiveByIdInputDto,
+  ): Promise<UpdateTelegramAppActiveByIdOutputDto | null> {
+    // const { id, password } = input;
+    // await this.telegramAppModel.updateOne({ _id: id }, { password });
+    return await updateTelegramAppActiveById(this.$edgedb.client, input);
     // return { id };
   }
 
