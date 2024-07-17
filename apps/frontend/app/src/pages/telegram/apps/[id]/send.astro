@@ -1,0 +1,63 @@
+
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { sendCodeByAppId, getTelegramAppById } from '@kvads/gql/src';
+
+interface Props {
+  id: string;
+}
+
+const id = Astro.params.id || '';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+
+let app: {
+  id: string;
+  apiId: string;
+  apiHash: string;
+  phone: string;
+  active: boolean;
+} = {
+  id: '',
+  apiId:  '',
+  apiHash:  '',
+  phone: '',
+  active: false
+};
+
+try {
+  const appFromServer = await getTelegramAppById({ id }, { token })
+  if (appFromServer) app = appFromServer
+  if (!app.id) {
+    return Astro.redirect(`/telegram/apps`);
+  }
+} catch (error) {
+  console.error('error', error);
+  return Astro.redirect(`/telegram/apps`);
+}
+
+const redirectUrl = `/telegram/apps/${id}/verify`;
+
+if (Astro.request.method === "POST" && Astro.params.id && app.id) {
+  try {
+    const response = await sendCodeByAppId({ id }, { token })
+    return Astro.redirect(redirectUrl)
+  } catch (error) {
+    return Astro.redirect(redirectUrl)
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    <form method="POST">
+      <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+        <div class="card-body">
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">
+             Send code
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</Dashboard>

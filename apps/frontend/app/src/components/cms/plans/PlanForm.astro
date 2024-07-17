@@ -1,6 +1,10 @@
 ---
 interface Props {
   id?: string;
+  channels: {
+    id: string;
+    username: string;
+  }[],
   errors?: {
     name: string,
     channel: string,
@@ -9,7 +13,9 @@ interface Props {
   }
 }
 const id = Astro.props.id;
+const channels  = Astro.props.channels || [];
 const errors = Astro.props.errors;
+console.log('channels in PlanForm', channels);
 ---
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
@@ -30,6 +36,17 @@ const errors = Astro.props.errors;
         />
         {errors && errors.name && <p>{errors.name}</p>}
       </div>
+      { channels.length > 0 ?
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Channel</span>
+        </label>
+        <select name="channel" class="select select-bordered">
+          <option disabled selected>Pick Telegram Channel</option>
+          { channels.map((channel) => <option value={channel.id}>{channel.username}</option>) }
+        </select>
+      </div>
+      :
       <div class="form-control">
         <label class="label">
           <span class="label-text">Telegram channel</span>
@@ -46,22 +63,7 @@ const errors = Astro.props.errors;
         />
         {errors && errors.channel && <p>{errors.channel}</p>}
       </div>
-      <div class="form-control">
-        <label class="label">
-          <span class="label-text">Name</span>
-        </label>
-        <input
-          type="text"
-          name="name"
-          placeholder="Name"
-          class="input input-bordered"
-          required
-          minlength="5"
-          maxlength="25"
-          value=""
-        />
-        {errors && errors.name && <p>{errors.name}</p>}
-      </div>
+      }
       <div class="form-control mt-6">
         <button type="submit" class="btn btn-primary">
          { id ? 'Update' : 'Create' }

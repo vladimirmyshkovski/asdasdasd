@@ -19,32 +19,36 @@ const channels = Astro.props.channels;
         <th>Application</th>
       </tr>
     :
-      <div>Hello, world!</div>
+      <div class="flex flex-column justify-center align-center p-10">
+        <div>
+          <p>You don't have a single channel. </p>
+          <p>Create one new one.</p>
+          <a href="/telegram/channels/create" class="btn btn-primary">Create new Channel</a>
+        </div>
+      </div>
     }
     </thead>
     <tbody>
-      {channels.map((channel) => {
-      <tr>
-        <a href={'/telegram/channels/' + channel.id}>
+    {channels.map((channel) =>
+        <tr>
           <td>
-            <div class="flex items-center space-x-4">
-              <div class="mask mask-squircle w-12 h-12">
-                {channel.username}
-              </div>
-            </div>
+            <a
+              class="link link-primary"
+              href={`https://t.me/${channel.username}`}
+             >
+              { channel.username}
+             </a>
           </td>
           <td>
-            <a href={'/telegram/apps/' + channel.app.id}>
-              <div class="flex items-center space-x-4">
-                <div class="mask mask-squircle w-12 h-12">
-                  {channel.app.id}
-                </div>
-              </div>
-            </a>
+            <a
+              class="link link-primary"
+              href={`/telegram/apps/${channel.app.id}`}
+             >
+              { channel.app.id }
+             </a>
           </td>
-        </a>
-      </tr>
-      })}
+        </tr>
+    )}
     </tbody>
   </table>
 </div>

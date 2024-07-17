@@ -1,0 +1,57 @@
+---
+interface Props {
+  id?: string;
+  errors?: {
+    postId: string,
+    contentId: string,
+    startDate: string,
+    endDate: string
+  }
+}
+const id = Astro.props.id;
+const errors = Astro.props.errors;
+---
+<form method="POST">
+  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+    <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Content</span>
+        </label>
+        <input
+          type="text"
+          name="contentId"
+          placeholder="Content"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+        {errors && errors.contentId && <p>{errors.contentId}</p>}
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Post</span>
+        </label>
+        <input
+          type="text"
+          name="postId"
+          placeholder="Post"
+          class="input input-bordered"
+          required
+          minlength="5"
+          maxlength="25"
+          value=""
+        />
+        {errors && errors.postId && <p>{errors.postId}</p>}
+      </div>
+      <div class="form-control mt-6">
+        <button type="submit" class="btn btn-primary">
+         { id ? 'Update' : 'Create' }
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+

@@ -1,0 +1,40 @@
+---
+import Layout from '../../../../layouts/Dashboard.astro';
+import AppCard from '../../../../components/telegram/apps/AppCard.astro';
+import { getTelegramAppById } from '@kvads/gql/src';
+
+const id = Astro.params.id || '';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+let app: {
+  id: string;
+  apiId: string;
+  apiHash: string;
+  phone: string;
+  active: boolean;
+} = {
+  id: '',
+  apiId:  '',
+  apiHash:  '',
+  phone: '',
+  active: false
+};
+
+try {
+  const appFromServer = await getTelegramAppById({ id }, { token })
+  if (appFromServer) app = appFromServer
+  console.log('app', app);
+  if (!app.id) {
+    return Astro.redirect(`/telegram/apps`);
+  }
+} catch (error) {
+  console.error('error', error);
+  return Astro.redirect(`/telegram/apps`);
+}
+---
+<Layout title="Telegram application">
+  { app.id ?
+    <AppCard app={app} /> :
+    <div>Not found</div>
+  }
+</Layout>
+

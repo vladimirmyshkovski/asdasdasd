@@ -1,7 +1,7 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
 import PlanForm from '../../../components/cms/plans/PlanForm.astro';
-import { createPlan } from '@kvads/gql/src/api/cms/plan/mutations';
+import { createPlan, getTelegramChannelsByAccount } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const errors = {
@@ -11,7 +11,15 @@ const errors = {
   endAt: ''
 };
 let error = '';
-
+let channels: {
+  id: string; username: string
+}[] = []
+try {
+  const channelsFromServer = await getTelegramChannelsByAccount({ token })
+  if (channelsFromServer) channels = channelsFromServer
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
@@ -38,12 +46,14 @@ if (Astro.request.method === "POST") {
         }
       },
       { token })
+      console.log('response', response);
       if (response && response.id) {
         return Astro.redirect(`/cms/plans/${response.id}`)
       }
       error = `Something's wrong! Try again later.`
     }
   } catch (error) {
+    console.error('error', error);
     if (error instanceof Error) {
       error = error.message;
       console.error(error.message);
@@ -54,7 +64,7 @@ if (Astro.request.method === "POST") {
 <Dashboard title="Crete new Telegram Application">
   <div class="flex flex-column justify-center align-center p-20">
     {error && <p>{ error }</p>}
-    <PlanForm errors={errors} />
+    <PlanForm {errors} {channels} />
   </div>
 </Dashboard>
 

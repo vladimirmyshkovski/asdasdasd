@@ -1,0 +1,73 @@
+---
+import Dashboard from '../../../../../layouts/Dashboard.astro';
+import PublicationForm from '../../../../../components/cms/publications/PublicationForm.astro';
+import { createPublication, getPlanById } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const id = Astro.params.id as string;;
+const errors = {
+  name: '',
+  channel: '',
+  startAt: '',
+  endAt: ''
+};
+let error = '';
+let plan: { id: string };
+try {
+  const planFromServer = await getPlanById({ id }, { token });
+  if (planFromServer) plan = planFromServer;
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const postId = data.get("postId") as string;
+    const contentId = data.get("contentId") as string;
+    const startDate = data.get("startDate") as string;
+    const endDate= data.get("endDate") as string;
+    /*
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+    if (typeof channel!== "string" || channel.length < 1) {
+      errors.channel += "Please enter a password. ";
+    }
+    */
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const response = await createPublication({
+        createPublicationData: {
+          planId: id,
+          contentId,
+          postId,
+          startDate,
+          endDate,
+        }
+      },
+      { token })
+      console.log('response', response);
+      if (response && response.id) {
+        return Astro.redirect(`/cms/publications/${response.id}`)
+      }
+      error = `Something's wrong! Try again later.`
+    }
+  } catch (error) {
+    console.error('error', error);
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    <PublicationForm {errors} />
+  </div>
+</Dashboard>
+
+
