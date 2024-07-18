@@ -8,7 +8,10 @@ import {
   TelegramBotClientProvider,
   TelegramBotDatabaseProvider,
 } from './providers';
-import { TELEGRAM_PACKAGE_NAME, TELEGRAM_BOT_SERVICE_NAME } from './bot.pb';
+import {
+  TELEGRAM_PACKAGE_NAME,
+  TELEGRAM_BOT_SERVICE_NAME,
+} from '@kvads/proto/dist/target/telegram/bot.pb';
 
 @Module({
   imports: [

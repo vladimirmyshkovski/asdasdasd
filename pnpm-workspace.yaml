@@ -11,6 +11,7 @@ packages:
   - 'components/**/*'
   # all packages in subdirs of proto/
   - 'proto/**/*'
+  # all packages in subdirs of proto/
+  - 'tests/**/*'
   # exclude packages that are inside test directories
   - '!**/test/**'
-  - '!**/tests/**'

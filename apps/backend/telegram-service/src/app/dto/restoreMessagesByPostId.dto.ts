@@ -4,7 +4,7 @@ import {
   RestoreMessagesByPostIdRequest,
   RestoreMessagesByPostIdResponse,
   RestoreMessagesByPostIdSuccessResponse,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
 export class RestoreMessagesByPostIdRequestDto

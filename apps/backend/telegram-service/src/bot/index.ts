@@ -4,4 +4,3 @@ export {
   TelegramBotDatabaseProvider,
 } from './providers';
 export { TelegramBotService } from './bot.service';
-export * from './bot.pb';

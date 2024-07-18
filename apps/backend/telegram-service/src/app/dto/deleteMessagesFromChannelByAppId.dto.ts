@@ -10,7 +10,8 @@ import { ChannelErrors } from './errorTypes';
 export class DeleteMessagesFromChannelByAppIdRequestDto
   implements DeleteMessagesFromChannelByAppIdRequest
 {
-  postId: string;
+  appId: string;
+  channelId: string;
   messageIds: number[];
 }
 

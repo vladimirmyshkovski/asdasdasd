@@ -17,7 +17,7 @@ import {
   GetPlansByChannelsRequest,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
-import { GetPlansByChannelsResponse } from './plan.pb';
+import { GetPlansByChannelsResponse } from '@kvads/proto/dist/target/cms/plan.pb';
 
 @Controller()
 @PlanServiceControllerMethods()
