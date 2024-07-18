@@ -20,7 +20,7 @@ import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 import {
   GetPlansByChannelsRequest,
   GetPlansByChannelsResponse,
-} from './plan.pb';
+} from '@kvads/proto/dist/target/cms/plan.pb';
 
 @Injectable()
 export class PlanService {

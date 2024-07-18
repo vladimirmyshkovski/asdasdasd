@@ -13,7 +13,7 @@ service TelegramAppService {
   // rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
   // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
@@ -22,6 +22,7 @@ service TelegramAppService {
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
+  rpc RestoreMessagesByPostId(RestoreMessagesByPostIdRequest) returns (RestoreMessagesByPostIdResponse) {}
 }
 
 
@@ -40,9 +41,6 @@ message CreateTelegramAppSuccessResponse {
 message CreateTelegramAppErrorResponse {
   enum ErrorCode {
     TELEGRAM_APP_ALREADY_EXISTS = 0;
-    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 1;
-    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 2;
-    TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS = 3;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -72,7 +70,7 @@ message GetTelegramAppByIdSuccessResponse {
 
 message GetTelegramAppByIdErrorResponse {
   enum ErrorCode  {
-    APP_DOES_NOT_EXIST = 0;
+    ACCOUNT_DOES_NOT_EXIST = 0;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -88,9 +86,8 @@ message GetTelegramAppByIdResponse {
 
 message UpdateTelegramAppByIdRequest {
   string id = 1;
-  optional string sessionString = 2;
-  optional string password = 3;
-  optional bool active = 4;
+  string sessionString = 2;
+  string password = 3;
 }
 
 message UpdateTelegramAppByIdSuccessResponse {
@@ -277,33 +274,33 @@ message SignInWithPasswordByAppIdResponse {
 }
 */
 
-message GetAdminedPublicChannelsByIdRequest {
+message GetAdminedPublicChannelsByAppIdRequest {
   string id = 1;
   optional bool byLocation = 2;
   optional bool checkLimit = 3;
 }
 
-message GetAdminedPublicChannelsByIdPhoto {
+message GetAdminedPublicChannelsByAppIdPhoto {
   string id = 1;
   string buffer = 2;
 }
 
-message GetAdminedPublicChannelByIdSuccessResponse {
+message GetAdminedPublicChannelByAppIdSuccessResponse {
   string title = 1;
-  int32 participantsCount = 2;
+  int64 participantsCount = 2;
   bool creator = 3;
   string date = 4;
   string username = 5;
   string channelId = 6;
   string accessHash = 7;
-  GetAdminedPublicChannelsByIdPhoto photo = 8;
+  GetAdminedPublicChannelsByAppIdPhoto photo = 8;
 }
 
-message GetAdminedPublicChannelsByIdSuccessResponse {
-  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
+message GetAdminedPublicChannelsByAppIdSuccessResponse {
+  repeated GetAdminedPublicChannelByAppIdSuccessResponse channels = 1;
 }
 
-message GetAdminedPublicChannelsByIdErrorResponse {
+message GetAdminedPublicChannelsByAppIdErrorResponse {
   enum ErrorCode {
     CHANNELS_NOT_EXISTS = 0;
   }
@@ -311,10 +308,10 @@ message GetAdminedPublicChannelsByIdErrorResponse {
   string message = 2;
 }
 
-message GetAdminedPublicChannelsByIdResponse {
+message GetAdminedPublicChannelsByAppIdResponse {
   oneof response {
-    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
-    GetAdminedPublicChannelsByIdErrorResponse error = 2;
+    GetAdminedPublicChannelsByAppIdSuccessResponse success = 1;
+    GetAdminedPublicChannelsByAppIdErrorResponse error = 2;
   }
 }
 
@@ -328,6 +325,7 @@ message SendMessageInChannelByAppIdRequest {
 message FileRequest{
   string text = 1;
   string url = 2;
+  string id = 3;
 }
 
 message SendMessageInChannelByAppIdResponse{
@@ -351,15 +349,33 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string url = 1;
-  optional string groupedId = 2;
-  optional int64 singleMessageId = 3;
-  repeated FileResponse fileIds = 4;
+  string postId = 1;
 }
 
-message FileResponse{
-  string fileUrl = 1;
-  string id = 2;
+message RestoreMessagesByPostIdRequest {
+  string postId = 1;
+  string content = 2;
+}
+
+message RestoreMessagesByPostIdResponse{
+  oneof response {
+    RestoreMessagesByPostIdSuccessResponse success = 1;
+    RestoreMessagesByPostIdErrorResponse error = 2;
+  }
+}
+
+message RestoreMessagesByPostIdErrorResponse{
+  enum ErrorCode {
+    TELEGRAM_APP_IS_NOT_EXISTS = 0;
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
+    POST_IS_NOT_EXISTS = 2;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message RestoreMessagesByPostIdSuccessResponse{
+  string postId = 1;
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {
@@ -416,9 +432,8 @@ message ReactionEmoji {
 }
 
 message DeleteMessagesFromChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  repeated int64 messageIds = 3;
+  string postId = 1;
+  repeated int64 messageIds = 2;
 }
 
 message DeleteMessagesFromChannelByAppIdResponse{
@@ -595,4 +610,3 @@ message CheckFileLoadingProgressErrorResponse{
 message CheckFileLoadingProgressSuccessResponse{
   int64 progress = 1;
 }
-
