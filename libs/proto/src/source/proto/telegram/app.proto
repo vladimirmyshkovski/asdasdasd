@@ -13,7 +13,7 @@ service TelegramAppService {
   // rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
   // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-  rpc GetAdminedPublicChannelsByAppId (GetAdminedPublicChannelsByAppIdRequest) returns (GetAdminedPublicChannelsByAppIdResponse) {}
+  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
@@ -22,7 +22,6 @@ service TelegramAppService {
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
-  rpc RestoreMessagesByPostId(RestoreMessagesByPostIdRequest) returns (RestoreMessagesByPostIdResponse) {}
 }
 
 
@@ -86,8 +85,8 @@ message GetTelegramAppByIdResponse {
 
 message UpdateTelegramAppByIdRequest {
   string id = 1;
-  string sessionString = 2;
-  string password = 3;
+  optional string sessionString = 2;
+  optional string password = 3;
 }
 
 message UpdateTelegramAppByIdSuccessResponse {
@@ -146,7 +145,6 @@ message GetTelegramAppsByAccountResponse {
     GetTelegramAppsByAccountErrorResponse error  = 2;
   }
 }
-
 
 message SendCodeByIdRequest {
   string id = 1;
@@ -274,18 +272,18 @@ message SignInWithPasswordByAppIdResponse {
 }
 */
 
-message GetAdminedPublicChannelsByAppIdRequest {
+message GetAdminedPublicChannelsByIdRequest {
   string id = 1;
   optional bool byLocation = 2;
   optional bool checkLimit = 3;
 }
 
-message GetAdminedPublicChannelsByAppIdPhoto {
+message GetAdminedPublicChannelsByIdPhoto {
   string id = 1;
   string buffer = 2;
 }
 
-message GetAdminedPublicChannelByAppIdSuccessResponse {
+message GetAdminedPublicChannelByIdSuccessResponse {
   string title = 1;
   int64 participantsCount = 2;
   bool creator = 3;
@@ -293,14 +291,14 @@ message GetAdminedPublicChannelByAppIdSuccessResponse {
   string username = 5;
   string channelId = 6;
   string accessHash = 7;
-  GetAdminedPublicChannelsByAppIdPhoto photo = 8;
+  GetAdminedPublicChannelsByIdPhoto photo = 8;
 }
 
-message GetAdminedPublicChannelsByAppIdSuccessResponse {
-  repeated GetAdminedPublicChannelByAppIdSuccessResponse channels = 1;
+message GetAdminedPublicChannelsByIdSuccessResponse {
+  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
 }
 
-message GetAdminedPublicChannelsByAppIdErrorResponse {
+message GetAdminedPublicChannelsByIdErrorResponse {
   enum ErrorCode {
     CHANNELS_NOT_EXISTS = 0;
   }
@@ -308,10 +306,10 @@ message GetAdminedPublicChannelsByAppIdErrorResponse {
   string message = 2;
 }
 
-message GetAdminedPublicChannelsByAppIdResponse {
+message GetAdminedPublicChannelsByIdResponse {
   oneof response {
-    GetAdminedPublicChannelsByAppIdSuccessResponse success = 1;
-    GetAdminedPublicChannelsByAppIdErrorResponse error = 2;
+    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
+    GetAdminedPublicChannelsByIdErrorResponse error = 2;
   }
 }
 
@@ -349,32 +347,6 @@ message SendMessageInChannelByAppIdErrorResponse{
 }
 
 message SendMessageInChannelByAppIdSuccessResponse{
-  string postId = 1;
-}
-
-message RestoreMessagesByPostIdRequest {
-  string postId = 1;
-  string content = 2;
-}
-
-message RestoreMessagesByPostIdResponse{
-  oneof response {
-    RestoreMessagesByPostIdSuccessResponse success = 1;
-    RestoreMessagesByPostIdErrorResponse error = 2;
-  }
-}
-
-message RestoreMessagesByPostIdErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    POST_IS_NOT_EXISTS = 2;
-  }
-  ErrorCode code = 1;
-  string message = 2;
-}
-
-message RestoreMessagesByPostIdSuccessResponse{
   string postId = 1;
 }
 

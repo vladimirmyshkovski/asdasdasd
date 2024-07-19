@@ -16,9 +16,6 @@ export interface CreateTelegramAppErrorResponse {
 }
 export declare enum CreateTelegramAppErrorResponse_ErrorCode {
     TELEGRAM_APP_ALREADY_EXISTS = 0,
-    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 1,
-    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 2,
-    TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS = 3,
     UNRECOGNIZED = -1
 }
 export interface CreateTelegramAppResponse {
@@ -42,7 +39,7 @@ export interface GetTelegramAppByIdErrorResponse {
     message: string;
 }
 export declare enum GetTelegramAppByIdErrorResponse_ErrorCode {
-    APP_DOES_NOT_EXIST = 0,
+    ACCOUNT_DOES_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
 export interface GetTelegramAppByIdResponse {
@@ -53,7 +50,6 @@ export interface UpdateTelegramAppByIdRequest {
     id: string;
     sessionString?: string | undefined;
     password?: string | undefined;
-    active?: boolean | undefined;
 }
 export interface UpdateTelegramAppByIdSuccessResponse {
     id: string;
@@ -182,6 +178,7 @@ export interface SendMessageInChannelByAppIdRequest {
 export interface FileRequest {
     text: string;
     url: string;
+    id: string;
 }
 export interface SendMessageInChannelByAppIdResponse {
     success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
@@ -201,14 +198,7 @@ export declare enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
     UNRECOGNIZED = -1
 }
 export interface SendMessageInChannelByAppIdSuccessResponse {
-    url: string;
-    groupedId?: string | undefined;
-    singleMessageId?: number | undefined;
-    fileIds: FileResponse[];
-}
-export interface FileResponse {
-    fileUrl: string;
-    id: string;
+    postId: string;
 }
 export interface GetMessageHistoryOfChannelByAppIdRequest {
     appId: string;
@@ -258,8 +248,7 @@ export declare enum ReactionEmoji_ReactionTypes {
     UNRECOGNIZED = -1
 }
 export interface DeleteMessagesFromChannelByAppIdRequest {
-    appId: string;
-    channelId: string;
+    postId: string;
     messageIds: number[];
 }
 export interface DeleteMessagesFromChannelByAppIdResponse {
