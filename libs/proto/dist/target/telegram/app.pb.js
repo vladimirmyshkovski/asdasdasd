@@ -6,14 +6,11 @@ exports.protobufPackage = "telegram";
 var CreateTelegramAppErrorResponse_ErrorCode;
 (function (CreateTelegramAppErrorResponse_ErrorCode) {
     CreateTelegramAppErrorResponse_ErrorCode[CreateTelegramAppErrorResponse_ErrorCode["TELEGRAM_APP_ALREADY_EXISTS"] = 0] = "TELEGRAM_APP_ALREADY_EXISTS";
-    CreateTelegramAppErrorResponse_ErrorCode[CreateTelegramAppErrorResponse_ErrorCode["TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS"] = 1] = "TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS";
-    CreateTelegramAppErrorResponse_ErrorCode[CreateTelegramAppErrorResponse_ErrorCode["TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS"] = 2] = "TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS";
-    CreateTelegramAppErrorResponse_ErrorCode[CreateTelegramAppErrorResponse_ErrorCode["TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS"] = 3] = "TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS";
     CreateTelegramAppErrorResponse_ErrorCode[CreateTelegramAppErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(CreateTelegramAppErrorResponse_ErrorCode || (exports.CreateTelegramAppErrorResponse_ErrorCode = CreateTelegramAppErrorResponse_ErrorCode = {}));
 var GetTelegramAppByIdErrorResponse_ErrorCode;
 (function (GetTelegramAppByIdErrorResponse_ErrorCode) {
-    GetTelegramAppByIdErrorResponse_ErrorCode[GetTelegramAppByIdErrorResponse_ErrorCode["APP_DOES_NOT_EXIST"] = 0] = "APP_DOES_NOT_EXIST";
+    GetTelegramAppByIdErrorResponse_ErrorCode[GetTelegramAppByIdErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";
     GetTelegramAppByIdErrorResponse_ErrorCode[GetTelegramAppByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(GetTelegramAppByIdErrorResponse_ErrorCode || (exports.GetTelegramAppByIdErrorResponse_ErrorCode = GetTelegramAppByIdErrorResponse_ErrorCode = {}));
 var UpdateTelegramAppByIdErrorResponse_ErrorCode;

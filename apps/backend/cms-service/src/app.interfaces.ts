@@ -73,7 +73,6 @@ export namespace cfg {
     "default_statistics_target"?: number | null;
     "force_database_error"?: string | null;
     "_pg_prepared_statement_cache_size": number;
-    "auto_rebuild_query_cache_timeout"?: edgedb.Duration | null;
   }
   export type AllowBareDDL = "AlwaysAllow" | "NeverAllow";
   export interface Auth extends ConfigObject {
@@ -125,19 +124,13 @@ export namespace $default {
     "startDate": Date;
   }
   export type Platform = "Telegram";
-  export interface Post extends base.Timestamp {
-    "tags": Tag[];
-    "channel": string;
-    "platform": Platform;
-    "raw"?: unknown | null;
-    "url": string;
-  }
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
-    "plan": Plan;
     "content"?: Content | null;
+    "plan": Plan;
     "status": PublicationStatus;
     "jobs": PublicationJob[];
     "channel"?: string | null;
+    "postId"?: string | null;
   }
   export interface PublicationChannel extends std.$Object {
     "settings": PublicationChannelSetting[];
@@ -149,9 +142,7 @@ export namespace $default {
   }
   export interface PublicationJob extends base.Timestamp, base.Event, base.SoftDeleteble {
     "publication"?: Publication | null;
-    "endDate": Date;
     "jobId": string;
-    "startDate": Date;
   }
   export type PublicationStatus = "Archived" | "Created" | "Planed" | "Published";
   export interface Tag extends std.$Object {
@@ -164,7 +155,6 @@ import Content = $default.Content;
 import Language = $default.Language;
 import Plan = $default.Plan;
 import Platform = $default.Platform;
-import Post = $default.Post;
 import Publication = $default.Publication;
 import PublicationChannel = $default.PublicationChannel;
 import PublicationChannelSetting = $default.PublicationChannelSetting;
@@ -176,7 +166,6 @@ export type {
   Language,
   Plan,
   Platform,
-  Post,
   Publication,
   PublicationChannel,
   PublicationChannelSetting,
@@ -461,7 +450,6 @@ export interface types {
     "Language": $default.Language;
     "Plan": $default.Plan;
     "Platform": $default.Platform;
-    "Post": $default.Post;
     "Publication": $default.Publication;
     "PublicationChannel": $default.PublicationChannel;
     "PublicationChannelSetting": $default.PublicationChannelSetting;

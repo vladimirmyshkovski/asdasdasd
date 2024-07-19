@@ -33,8 +33,6 @@ import {
   GetTelegramAppsByAccountErrorResponse_ErrorCode,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
-  RestoreMessagesByPostIdRequest,
-  RestoreMessagesByPostIdResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
   TelegramAppServiceController,
@@ -84,7 +82,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         if (error.stack?.includes(`apiId violates exclusivity constraint`)) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS,
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
@@ -93,7 +91,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         ) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS,
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
@@ -102,7 +100,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         ) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_PHONE_NUMBER_ALREADY_EXISTS,
+              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
@@ -316,11 +314,5 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: CheckFileLoadingProgressRequest,
   ): Promise<CheckFileLoadingProgressResponse> {
     return this.telegramAppService.checkFileLoadingProgress(request.url);
-  }
-
-  async restoreMessagesByPostId(
-    request: RestoreMessagesByPostIdRequest,
-  ): Promise<RestoreMessagesByPostIdResponse> {
-    throw new Error('restoreMessagesByPostId not implemented');
   }
 }

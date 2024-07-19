@@ -178,7 +178,7 @@ export class TelegramChannelService {
           selected: ch.selected,
           channelId: ch.channelId,
           accessHash: ch.accessHash,
-          appId: ch.app.id,
+          app: ch.app,
         };
       });
       return {

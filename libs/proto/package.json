@@ -38,11 +38,15 @@
   "husky": {
     "pre-commit": "yarn lint:fix && yarn format"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@nestjs/microservices": "^10.3.10",
+    "rimraf": "^3.0.2",
+    "rxjs": "^7.8.1"
+  },
   "devDependencies": {
-    "ts-proto": "^1.176.1",
     "@grpc/proto-loader": "^0.7.13",
     "prettier": "^3.0.0",
+    "ts-proto": "^1.176.1",
     "typescript": "^5.3.3"
   },
   "engines": {
@@ -52,13 +56,19 @@
     "yarn": "please-use-pnpm"
   },
   "jest": {
-    "moduleFileExtensions": ["js", "json", "ts"],
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
     "rootDir": "lib",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": ["**/*.(t|j)s"],
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   }
