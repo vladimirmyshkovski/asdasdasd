@@ -71,21 +71,30 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationById(
     request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
-    const success = await this.publicationService.getPublicationById(request);
-    if (success) {
-      return {
-        success: {
-          ...success,
-          text: '',
-          content: { id: success?.content?.id || '' },
-          postId: success?.postId || '',
-        },
-      };
-    } else {
+    try {
+      const success = await this.publicationService.getPublicationById(request);
+      if (success) {
+        return {
+          success: {
+            ...success,
+            text: '',
+            content: { id: success?.content?.id || '' },
+            postId: success?.postId || '',
+          },
+        };
+      } else {
+        return {
+          error: {
+            code: GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: '',
+          },
+        };
+      }
+    } catch (err) {
       return {
         error: {
           code: GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
+          message: err,
         },
       };
     }
