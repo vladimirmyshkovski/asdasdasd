@@ -13,6 +13,7 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
+    "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n": types.CreatePlanDocument,
     "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n": types.GetPlanByIdDocument,
     "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n": types.GetPlansByChannelDocument,
@@ -46,6 +47,10 @@ const documents = {
  */
 export function gql(source: string): unknown;
 
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"): (typeof documents)["\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

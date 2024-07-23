@@ -1,6 +1,9 @@
 import * as types from './graphql';
 import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 declare const documents: {
+    "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": DocumentNode<types.CreateContentMutation, types.Exact<{
+        createContentData: types.CreateContentInput;
+    }>>;
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n": DocumentNode<types.CreatePlanMutation, types.Exact<{
         createPlanData: types.CreatePlanInput;
     }>>;
@@ -55,6 +58,7 @@ declare const documents: {
     }>>;
 };
 export declare function gql(source: string): unknown;
+export declare function gql(source: "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"): (typeof documents)["\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"];
 export declare function gql(source: "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"): (typeof documents)["\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"];
 export declare function gql(source: "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"];
 export declare function gql(source: "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"];

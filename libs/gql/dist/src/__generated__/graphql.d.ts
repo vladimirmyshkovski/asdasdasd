@@ -62,6 +62,20 @@ export type AdminedPublicChannelPhotoModel = {
     buffer: Scalars['String']['output'];
     id: Scalars['String']['output'];
 };
+export type ContentModel = {
+    __typename?: 'ContentModel';
+    createdAt: Scalars['DateTime']['output'];
+    id: Scalars['String']['output'];
+    isDeleted: Scalars['Boolean']['output'];
+    raw: Scalars['String']['output'];
+    updatedAt: Scalars['DateTime']['output'];
+    versionId: Scalars['String']['output'];
+};
+export type CreateContentInput = {
+    id: Scalars['String']['input'];
+    raw: Scalars['String']['input'];
+    versionId: Scalars['String']['input'];
+};
 export type CreatePlanInput = {
     channel: Scalars['String']['input'];
     endAt?: InputMaybe<Scalars['DateTime']['input']>;
@@ -70,10 +84,10 @@ export type CreatePlanInput = {
 };
 export type CreatePublicationInput = {
     contentId: Scalars['String']['input'];
-    endDate: Scalars['String']['input'];
+    endDate?: InputMaybe<Scalars['String']['input']>;
     planId: Scalars['String']['input'];
     postId: Scalars['String']['input'];
-    startDate: Scalars['String']['input'];
+    startDate?: InputMaybe<Scalars['String']['input']>;
 };
 export type CreateTelegramAppInput = {
     apiHash: Scalars['String']['input'];
@@ -104,6 +118,7 @@ export type CreateTelegramChannelsOutput = {
 };
 export type Mutation = {
     __typename?: 'Mutation';
+    createContent: ContentModel;
     createPlan: PlanModel;
     createPublication: PublicationModel;
     createTelegramApp: TelegramAppModel;
@@ -111,6 +126,9 @@ export type Mutation = {
     sendCodeByAppId: SendCodeByIdOutput;
     updateTelegramChannelById: TelegramChannelModel;
     verifyCodeByAppId: VerifyCodeByIdOutput;
+};
+export type MutationCreateContentArgs = {
+    createContentData: CreateContentInput;
 };
 export type MutationCreatePlanArgs = {
     createPlanData: CreatePlanInput;
@@ -188,6 +206,7 @@ export type PublicationModel = {
 export type Query = {
     __typename?: 'Query';
     getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
+    getContentById: ContentModel;
     getPlanById: PlanModel;
     getPlansByAccount: Array<PlanModel>;
     getPlansByChannel: Array<PlanModel>;
@@ -201,6 +220,9 @@ export type Query = {
     presignedPutObject: PresignedUrl;
 };
 export type QueryGetAdminedPublicChannelsByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type QueryGetContentByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type QueryGetPlanByIdArgs = {
@@ -271,6 +293,18 @@ export type UpdateTelegramChannelByIdInput = {
 export type VerifyCodeByIdOutput = {
     __typename?: 'VerifyCodeByIdOutput';
     verified: Scalars['Boolean']['output'];
+};
+export type CreateContentMutationVariables = Exact<{
+    createContentData: CreateContentInput;
+}>;
+export type CreateContentMutation = {
+    __typename?: 'Mutation';
+    createContent: {
+        __typename?: 'ContentModel';
+        id: string;
+        versionId: string;
+        raw: string;
+    };
 };
 export type CreatePlanMutationVariables = Exact<{
     createPlanData: CreatePlanInput;
@@ -482,6 +516,9 @@ export type GetTelegramChannelsByAccountQuery = {
         };
     }>;
 };
+export declare const CreateContentDocument: DocumentNode<CreateContentMutation, Exact<{
+    createContentData: CreateContentInput;
+}>>;
 export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
     createPlanData: CreatePlanInput;
 }>>;
