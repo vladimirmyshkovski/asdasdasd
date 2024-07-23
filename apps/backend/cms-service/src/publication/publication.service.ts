@@ -22,7 +22,7 @@ import {
   PublishPublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
   RestorePublicationByIdResponse,
-} from './publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';

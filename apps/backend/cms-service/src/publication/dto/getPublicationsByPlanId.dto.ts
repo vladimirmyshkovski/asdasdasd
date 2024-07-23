@@ -8,7 +8,7 @@ import {
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
-} from '../publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 export class GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdArgs

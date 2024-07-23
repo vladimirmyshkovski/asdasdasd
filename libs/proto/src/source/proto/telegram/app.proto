@@ -40,6 +40,8 @@ message CreateTelegramAppSuccessResponse {
 message CreateTelegramAppErrorResponse {
   enum ErrorCode {
     TELEGRAM_APP_ALREADY_EXISTS = 0;
+    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1;
+    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 3;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -69,7 +71,7 @@ message GetTelegramAppByIdSuccessResponse {
 
 message GetTelegramAppByIdErrorResponse {
   enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
+    APP_DOES_NOT_EXIST = 0;
   }
   ErrorCode code = 1;
   string message = 2;

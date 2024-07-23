@@ -3,13 +3,13 @@ import { IsUUID } from 'class-validator';
 import {
   Content,
   GetPublicationsByPlanIdRequest,
-  GetPublicationsByPlanIdSuccessResponse
-} from '../publication.pb';
+  GetPublicationsByPlanIdSuccessResponse,
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 class PlanDto {
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Plan ID (UUID4)'
+    description: 'Plan ID (UUID4)',
   })
   @IsUUID()
   id: string;
@@ -18,7 +18,7 @@ class PlanDto {
 class PostDto {
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Post ID (UUID4)'
+    description: 'Post ID (UUID4)',
   })
   @IsUUID()
   id: string;
@@ -29,7 +29,10 @@ class PublicationDto {
   @IsUUID()
   id: string;
 
-  post: PostDto | undefined;
+  // post: PostDto | undefined;
+  @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  @IsUUID()
+  postId: string;
   plan: PlanDto | undefined;
   content: Content | undefined;
   status: string;
@@ -37,16 +40,20 @@ class PublicationDto {
   endDate: string;
 }
 
-export class GetPublicationsByPlanIdInputDto implements GetPublicationsByPlanIdRequest {
+export class GetPublicationsByPlanIdInputDto
+  implements GetPublicationsByPlanIdRequest
+{
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Plan ID (UUID4)'
+    description: 'Plan ID (UUID4)',
   })
   @IsUUID()
   planId: string;
 }
 
-export class GetPublicationsByPlanIdOutputDto implements GetPublicationsByPlanIdSuccessResponse {
+export class GetPublicationsByPlanIdOutputDto
+  implements GetPublicationsByPlanIdSuccessResponse
+{
   publications: PublicationDto[];
 }
 

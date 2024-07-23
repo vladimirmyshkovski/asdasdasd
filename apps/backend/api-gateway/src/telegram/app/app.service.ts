@@ -165,7 +165,7 @@ export class TelegramAppService implements OnModuleInit {
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
-        return { ...success };
+        return { ...success, isCodeViaApp: false, phoneCodeHash: '' };
       }
       throw new Error();
     } else {

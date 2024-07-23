@@ -3,7 +3,7 @@ import {
   RestorePublicationByIdErrorResponse_ErrorCode,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
-} from '../publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 export class RestorePublicationByIdRequestDto
   implements RestorePublicationByIdRequest

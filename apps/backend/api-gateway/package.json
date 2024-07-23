@@ -46,6 +46,7 @@
     "@trpc/server": "^10.45.2",
     "apollo-server-core": "^3.13.0",
     "axios": "^1.7.2",
+    "rxjs": "^7.8.1",
     "bcrypt": "^5.1.1",
     "body-parser": "^1.20.2",
     "class-transformer": "^0.5.1",
@@ -59,7 +60,6 @@
     "passport-local": "^1.0.0",
     "reflect-metadata": "^0.1.14",
     "rimraf": "^3.0.2",
-    "rxjs": "^7.8.1",
     "swagger-ui-express": "^4.6.3",
     "telegram": "^2.21.2",
     "zod": "^3.23.8"
