@@ -1,11 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
-import { Content, GetPublicationByIdRequest, GetPublicationByIdSuccessResponse } from '../publication.pb';
+import {
+  Content,
+  GetPublicationByIdRequest,
+  GetPublicationByIdSuccessResponse,
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 class PlanDto {
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Plan ID (UUID4)'
+    description: 'Plan ID (UUID4)',
   })
   @IsUUID()
   id: string;
@@ -14,7 +18,7 @@ class PlanDto {
 class PostDto {
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Post ID (UUID4)'
+    description: 'Post ID (UUID4)',
   })
   @IsUUID()
   id: string;
@@ -23,19 +27,23 @@ class PostDto {
 export class GetPublicationByIdInputDto implements GetPublicationByIdRequest {
   @ApiProperty({
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
-    description: 'Publication ID (UUID4)'
+    description: 'Publication ID (UUID4)',
   })
   @IsUUID()
   id: string;
 }
 
-export class GetPublicationByIdOutputDto implements GetPublicationByIdSuccessResponse {
-  
+export class GetPublicationByIdOutputDto
+  implements GetPublicationByIdSuccessResponse
+{
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
 
-  post: PostDto;
+  @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  @IsUUID()
+  postId: string;
+  // post: PostDto;
   plan: PlanDto;
   content: Content;
   status: string;

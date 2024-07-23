@@ -1,4 +1,4 @@
-import { CMS_PACKAGE_NAME } from '../../publication';
+import { CMS_PACKAGE_NAME } from '@kvads/proto/dist/target/cms/publication.pb';
 
 export const options = {
   url: 'localhost:4003',

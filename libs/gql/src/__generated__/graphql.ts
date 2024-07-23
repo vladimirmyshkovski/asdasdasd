@@ -36,6 +36,22 @@ export type AdminedPublicChannelPhotoModel = {
   id: Scalars['String']['output'];
 };
 
+export type ContentModel = {
+  __typename?: 'ContentModel';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['String']['output'];
+  isDeleted: Scalars['Boolean']['output'];
+  raw: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  versionId: Scalars['String']['output'];
+};
+
+export type CreateContentInput = {
+  id: Scalars['String']['input'];
+  raw: Scalars['String']['input'];
+  versionId: Scalars['String']['input'];
+};
+
 export type CreatePlanInput = {
   channel: Scalars['String']['input'];
   endAt?: InputMaybe<Scalars['DateTime']['input']>;
@@ -45,10 +61,10 @@ export type CreatePlanInput = {
 
 export type CreatePublicationInput = {
   contentId: Scalars['String']['input'];
-  endDate: Scalars['String']['input'];
+  endDate?: InputMaybe<Scalars['String']['input']>;
   planId: Scalars['String']['input'];
   postId: Scalars['String']['input'];
-  startDate: Scalars['String']['input'];
+  startDate?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateTelegramAppInput = {
@@ -85,6 +101,7 @@ export type CreateTelegramChannelsOutput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  createContent: ContentModel;
   createPlan: PlanModel;
   createPublication: PublicationModel;
   createTelegramApp: TelegramAppModel;
@@ -92,6 +109,11 @@ export type Mutation = {
   sendCodeByAppId: SendCodeByIdOutput;
   updateTelegramChannelById: TelegramChannelModel;
   verifyCodeByAppId: VerifyCodeByIdOutput;
+};
+
+
+export type MutationCreateContentArgs = {
+  createContentData: CreateContentInput;
 };
 
 
@@ -190,6 +212,7 @@ export type PublicationModel = {
 export type Query = {
   __typename?: 'Query';
   getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
+  getContentById: ContentModel;
   getPlanById: PlanModel;
   getPlansByAccount: Array<PlanModel>;
   getPlansByChannel: Array<PlanModel>;
@@ -205,6 +228,11 @@ export type Query = {
 
 
 export type QueryGetAdminedPublicChannelsByIdArgs = {
+  id: Scalars['String']['input'];
+};
+
+
+export type QueryGetContentByIdArgs = {
   id: Scalars['String']['input'];
 };
 

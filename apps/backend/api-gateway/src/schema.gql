@@ -18,6 +18,21 @@ type AdminedPublicChannelPhotoModel {
   id: String!
 }
 
+type ContentModel {
+  createdAt: DateTime!
+  id: String!
+  isDeleted: Boolean!
+  raw: String!
+  updatedAt: DateTime!
+  versionId: String!
+}
+
+input CreateContentInput {
+  id: String!
+  raw: String!
+  versionId: String!
+}
+
 input CreatePlanInput {
   channel: String!
   endAt: DateTime
@@ -69,6 +84,7 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 scalar DateTime
 
 type Mutation {
+  createContent(createContentData: CreateContentInput!): ContentModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
@@ -133,6 +149,7 @@ type PublicationModel {
 
 type Query {
   getAdminedPublicChannelsById(id: String!): [AdminedPublicChannelModel!]!
+  getContentById(id: String!): ContentModel!
   getPlanById(id: String!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannel(channel: String!): [PlanModel!]!

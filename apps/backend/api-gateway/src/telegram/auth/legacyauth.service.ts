@@ -40,7 +40,7 @@ export class TelegramLegacyAuthService implements OnModuleInit {
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
-        return { ...success };
+        return { ...success, isCodeViaApp: false, phoneCodeHash: '' };
       }
       throw new Error();
     } else {
@@ -64,7 +64,7 @@ export class TelegramLegacyAuthService implements OnModuleInit {
       console.log('success in verifyCodeByAppId', success);
       console.log('error in verifyCodeByAppId', error);
       if (success) {
-        return { ...success };
+        return { ...success, verified: success.sent };
       }
       throw new Error();
     } else {

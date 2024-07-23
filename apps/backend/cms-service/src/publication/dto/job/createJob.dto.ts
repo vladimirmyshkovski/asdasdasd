@@ -1,7 +1,4 @@
-import {
-  CreateJobArgs,
-  CreateJobReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
+import { CreateJobArgs, CreateJobReturns } from '../../../../edgeql/queries';
 
 export class CreateJobInputDto implements CreateJobArgs {
   jobId: string;

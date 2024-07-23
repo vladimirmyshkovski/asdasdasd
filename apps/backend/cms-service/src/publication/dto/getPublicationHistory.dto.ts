@@ -10,7 +10,7 @@ import {
   GetPublicationsByPlanChannelRequest,
   GetPublicationsByPlanChannelResponse,
   GetPublicationsByPlanChannelSuccessResponse,
-} from '../publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 export class GetPublicationsByPlanChannelInputDto
   implements GetPublicationsByPlanChannelArgs

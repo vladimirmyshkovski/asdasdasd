@@ -1,7 +1,11 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Publication, PublicationStatus, PublicationJob } from '../../cms.interfaces';
+import type {
+  Publication,
+  PublicationStatus,
+  PublicationJob,
+} from '../../cms.interfaces';
 import { PlanModel } from '../../plan';
-import { CreatePublicationRequest } from '../publication.pb';
+import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication.pb';
 
 @ObjectType()
 export class PublicationJobModel implements PublicationJob {

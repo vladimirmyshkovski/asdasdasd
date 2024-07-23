@@ -5,7 +5,7 @@ import {
   CreatePublicationRequest,
   CreatePublicationResponse,
   CreatePublicationSuccessResponse,
-} from '../publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 import {
   CreatePublicationArgs,
   CreatePublicationReturns,

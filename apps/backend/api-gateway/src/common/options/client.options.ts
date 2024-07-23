@@ -11,8 +11,8 @@ import { PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/cms/plan.pb';
 import {
   CMS_PACKAGE_NAME,
   PUBLICATION_SERVICE_NAME,
-} from '../../cms/publication/publication.pb';
-import { CONTENT_SERVICE_NAME } from '../../cms/content/content.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
+import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content.pb';
 
 export const options = {
   [TELEGRAM_AUTH_SERVICE_NAME]: {

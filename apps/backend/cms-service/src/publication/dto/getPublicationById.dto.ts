@@ -10,7 +10,7 @@ import {
   GetPublicationByIdRequest,
   GetPublicationByIdResponse,
   GetPublicationByIdSuccessResponse,
-} from '../publication.pb';
+} from '@kvads/proto/dist/target/cms/publication.pb';
 
 export class GetPublicationByIdInputDto implements GetPublicationByIdArgs {
   // @IsUUID()

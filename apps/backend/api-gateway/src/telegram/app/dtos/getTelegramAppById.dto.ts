@@ -24,9 +24,9 @@ export class GetTelegramAppByIdOutputDto
   @IsUUID()
   id: string;
 
-  @ApiProperty({ example: '' })
-  @IsString()
-  name: string;
+  // @ApiProperty({ example: '' })
+  // @IsString()
+  // name: string;
 
   @ApiProperty({ example: '' })
   @IsString()

@@ -16,6 +16,8 @@ export interface CreateTelegramAppErrorResponse {
 }
 export declare enum CreateTelegramAppErrorResponse_ErrorCode {
     TELEGRAM_APP_ALREADY_EXISTS = 0,
+    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1,
+    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 3,
     UNRECOGNIZED = -1
 }
 export interface CreateTelegramAppResponse {
@@ -39,7 +41,7 @@ export interface GetTelegramAppByIdErrorResponse {
     message: string;
 }
 export declare enum GetTelegramAppByIdErrorResponse_ErrorCode {
-    ACCOUNT_DOES_NOT_EXIST = 0,
+    APP_DOES_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
 export interface GetTelegramAppByIdResponse {
