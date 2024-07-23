@@ -70,7 +70,7 @@ import { Api } from 'telegram/tl/api';
 import * as Sharp from 'sharp';
 import { TelegramChannelService } from '../channel/channel.service';
 import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
-import bigInt from 'big-integer';
+import * as bigInt from 'big-integer';
 
 @Injectable()
 export class TelegramAppService {
@@ -587,7 +587,7 @@ export class TelegramAppService {
         deleteMessagesInput.messageIds.length == 0
       ) {
         deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
-          return x.messageId;
+          return Number(x.messageId);
         });
         const deletedPostId = await this.deletePostInfo(
           deleteMessagesInput.postId,

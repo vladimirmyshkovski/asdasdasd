@@ -37,7 +37,7 @@ import {
   md5,
   randomBigInteger,
 } from '../../common/utils';
-import bigInt from 'big-integer';
+import * as bigInt from 'big-integer';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import { GetMessageByIdInput } from '../dto/getMessageById.dto';
 
