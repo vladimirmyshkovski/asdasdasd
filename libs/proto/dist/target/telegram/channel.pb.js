@@ -39,6 +39,7 @@ function TelegramChannelServiceControllerMethods() {
         const grpcMethods = [
             "createTelegramChannels",
             "getTelegramChannelsByAccount",
+            "getTelegramChannelsCountByAccount",
             "getTelegramChannelsByAppId",
             "getTelegramChannelById",
             "updateTelegramChannelById",

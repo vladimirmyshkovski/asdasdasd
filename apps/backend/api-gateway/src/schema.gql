@@ -85,6 +85,14 @@ type DeactivateByIdOutput {
   active: Boolean!
 }
 
+type GetTelegramAppsCountByAccountOutput {
+  coun: Int!
+}
+
+type GetTelegramChannelsCountByAccountOutput {
+  count: Int!
+}
+
 type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
@@ -160,8 +168,10 @@ type Query {
   getPublicationsByPlanId(planId: String!): [PublicationModel!]!
   getTelegramAppById(id: String!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
+  getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput!
   getTelegramChannelById(id: String!): TelegramChannelModel!
   getTelegramChannelsByAccount: [TelegramChannelModel!]!
+  getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput!
   presignedGetObject(presignedGetObject: PresignedGetObjectInput!): PresignedUrl!
   presignedPutObject(presignedPutObject: PresignedPutObjectInput!): PresignedUrl!
 }

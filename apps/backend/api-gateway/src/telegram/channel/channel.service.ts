@@ -12,6 +12,8 @@ import {
   GetTelegramChannelByIdResponse,
   GetTelegramChannelsByAccountRequest,
   GetTelegramChannelsByAccountResponse,
+  GetTelegramChannelsCountByAccountRequest,
+  GetTelegramChannelsCountByAccountResponse,
   GetTelegramChannelsByAppIdRequest,
   GetTelegramChannelsByAppIdResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
@@ -20,9 +22,8 @@ import {
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
-import { parseGRPCResponse } from '../../common/helpers';
 import { Observable, firstValueFrom } from 'rxjs';
-import { GraphQLError, GraphQLID } from 'graphql';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class TelegramChannelService implements OnModuleInit {
@@ -92,6 +93,32 @@ export class TelegramChannelService implements OnModuleInit {
     } catch (error) {
       console.error('error in getTelegramChannelsByAccount', error);
       throw new GraphQLError(`Error in getTelegramChannelsByAccount: ${error}`);
+    }
+  }
+
+  async getTelegramChannelsCountByAccount(
+    request: GetTelegramChannelsCountByAccountRequest,
+  ): Promise<GetTelegramChannelsCountByAccountResponse> {
+    try {
+      const response =
+        await this.telegramChannelGRPCService.getTelegramChannelsCountByAccount(
+          request,
+        );
+      if (response instanceof Observable) {
+        const { success, error } = await firstValueFrom(response);
+        if (success) {
+          return { success };
+        } else if (error) {
+        }
+      }
+      throw new GraphQLError(
+        `Error in getTelegramChannelsCountByAccount: Unknown error`,
+      );
+    } catch (error) {
+      console.error('error in getTelegramChannelsCountByAccount', error);
+      throw new GraphQLError(
+        `Error in getTelegramChannelsCountByAccount: ${error}`,
+      );
     }
   }
 

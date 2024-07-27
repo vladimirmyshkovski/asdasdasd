@@ -58,6 +58,12 @@ export class CreateTelegramAppInput {
 }
 
 @ObjectType()
+export class GetTelegramAppsCountByAccountOutput {
+  @Field((type) => Int)
+  coun: number;
+}
+
+@ObjectType()
 export class SendCodeByIdOutput extends SendCodeByIdOutputDto {
   @Field((type) => Boolean)
   sent: boolean;
