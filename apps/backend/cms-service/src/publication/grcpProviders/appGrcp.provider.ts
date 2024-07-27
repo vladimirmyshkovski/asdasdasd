@@ -6,7 +6,7 @@ import {
   SendMessageInChannelByAppIdResponse,
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
-} from '../app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
 

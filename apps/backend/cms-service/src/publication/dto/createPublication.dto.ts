@@ -1,4 +1,3 @@
-// import { IsArray, IsString, IsUUID, IsNumber } from 'class-validator';
 import {
   CreatePublicationErrorResponse,
   CreatePublicationErrorResponse_ErrorCode,
@@ -10,6 +9,7 @@ import {
   CreatePublicationArgs,
   CreatePublicationReturns,
 } from '../../../edgeql/queries';
+import { IsDate, IsString, IsUUID } from 'class-validator';
 
 // export type CreatePublicationParamsType = Parameters<
 //   typeof createPublication
@@ -19,10 +19,19 @@ import {
 // >;
 
 export class CreatePublicationInputDto implements CreatePublicationArgs {
+  @IsUUID()
   contentId: string;
+
+  @IsUUID()
   planId: string;
+
+  @IsUUID()
   postId: string;
+
+  @IsDate()
   startAt: Date;
+
+  @IsDate()
   endAt: Date;
   /*
   @IsString()
@@ -46,12 +55,23 @@ export class CreatePublicationInputDto implements CreatePublicationArgs {
 }
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
-  channelId: string; //
+  @IsUUID()
+  channelId: string;
+
+  @IsUUID()
   contentId: string;
+
+  @IsUUID()
   planId: string;
-  postId: string; //
-  startDate: string; //
-  endDate: string; //
+
+  @IsUUID()
+  postId: string;
+
+  @IsString()
+  startDate: string;
+
+  @IsString()
+  endDate: string;
   /*
   @IsString()
   content: string;

@@ -5,7 +5,6 @@ import {
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-  GetPublicationsByPlanChannelArgs,
   GetPublicationsByPlanChannelReturns,
   IsPublicationDeletedByIdArgs,
   IsPublicationDeletedByIdReturns,

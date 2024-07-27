@@ -6,7 +6,7 @@ import {
   CreateTelegramPostResponse,
   TELEGRAM_POST_SERVICE_NAME,
   TelegramPostServiceController,
-} from '../post.pb';
+} from '@kvads/proto/dist/target/telegram/post.pb';
 
 @Injectable()
 export class TelegramPostGrcpServiseProvider implements OnModuleInit {

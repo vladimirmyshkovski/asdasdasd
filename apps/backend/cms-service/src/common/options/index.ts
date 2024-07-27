@@ -1,12 +1,22 @@
-import { CMS_PACKAGE_NAME } from '@kvads/proto/dist/target/cms/publication.pb';
+import { join } from 'path';
+import { CMS_PACKAGE_NAME } from '@kvads/proto/dist/target/cms/content.pb';
+export * from './client.options';
 
 export const options = {
-  url: 'localhost:4003',
-  package: CMS_PACKAGE_NAME,
+  url: 'localhost:4002' as const,
+  package: CMS_PACKAGE_NAME as string,
   protoPath: [
-    '../../../proto/cms/publication.proto',
-    '../../../proto/cms/plan.proto',
-    '../../../proto/cms/post.proto',
-    '../../../proto/cms/content.proto',
-  ],
-};
+    join(
+      __dirname,
+      '../../../node_modules/@kvads/proto/src/source/proto/cms/content.proto',
+    ),
+    join(
+      __dirname,
+      '../../../node_modules/@kvads/proto/src/source/proto/cms/publication.proto',
+    ),
+    join(
+      __dirname,
+      '../../../node_modules/@kvads/proto/src/source/proto/cms/plan.proto',
+    ),
+  ] as string[],
+} as const;

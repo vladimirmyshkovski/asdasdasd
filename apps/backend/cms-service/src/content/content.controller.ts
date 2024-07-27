@@ -23,7 +23,6 @@ export class ContentController implements ContentServiceController {
   async createContent(
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> {
-    console.log('request', request);
     return await this.contentService.createContent(request);
   }
 
