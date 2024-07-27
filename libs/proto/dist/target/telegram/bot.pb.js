@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_BOT_SERVICE_NAME = exports.TelegramBotServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.HandleWebhookByBotIdErrorResponse_ErrorCode = exports.GetTelegramBotByIdErrorCode = exports.GetTelegramBotsByAccountErrorCode = exports.CreateTelegramBotErrorCode = exports.protobufPackage = void 0;
+exports.TELEGRAM_BOT_SERVICE_NAME = exports.TelegramBotServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.HandleWebhookByBotIdErrorResponse_ErrorCode = exports.GetTelegramBotsCountByAccountErrorResponse_ErrorCode = exports.GetTelegramBotByIdErrorCode = exports.GetTelegramBotsByAccountErrorCode = exports.CreateTelegramBotErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var CreateTelegramBotErrorCode;
@@ -18,6 +18,11 @@ var GetTelegramBotByIdErrorCode;
     GetTelegramBotByIdErrorCode[GetTelegramBotByIdErrorCode["BOT_ACCOUNT_DOES_NOT_EXIST"] = 0] = "BOT_ACCOUNT_DOES_NOT_EXIST";
     GetTelegramBotByIdErrorCode[GetTelegramBotByIdErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(GetTelegramBotByIdErrorCode || (exports.GetTelegramBotByIdErrorCode = GetTelegramBotByIdErrorCode = {}));
+var GetTelegramBotsCountByAccountErrorResponse_ErrorCode;
+(function (GetTelegramBotsCountByAccountErrorResponse_ErrorCode) {
+    GetTelegramBotsCountByAccountErrorResponse_ErrorCode[GetTelegramBotsCountByAccountErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";
+    GetTelegramBotsCountByAccountErrorResponse_ErrorCode[GetTelegramBotsCountByAccountErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetTelegramBotsCountByAccountErrorResponse_ErrorCode || (exports.GetTelegramBotsCountByAccountErrorResponse_ErrorCode = GetTelegramBotsCountByAccountErrorResponse_ErrorCode = {}));
 var HandleWebhookByBotIdErrorResponse_ErrorCode;
 (function (HandleWebhookByBotIdErrorResponse_ErrorCode) {
     HandleWebhookByBotIdErrorResponse_ErrorCode[HandleWebhookByBotIdErrorResponse_ErrorCode["BOT_DOES_NOTXIST"] = 0] = "BOT_DOES_NOTXIST";
@@ -29,6 +34,7 @@ function TelegramBotServiceControllerMethods() {
         const grpcMethods = [
             "createTelegramBot",
             "getTelegramBotsByAccount",
+            "getTelegramBotsCountByAccount",
             "getTelegramBotById",
             "handleWebhookByBotId",
         ];

@@ -9,6 +9,7 @@ import {
   createMultipleChannels,
   getTelegramAppById,
   getTelegramAppsByAccount,
+  getTelegramAppsCountByAccount,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramAppInputDto,
@@ -27,6 +28,8 @@ import {
   GetTelegramAppsByAccountOutputDto,
   UpdateTelegramAppActiveByIdInputDto,
   UpdateTelegramAppActiveByIdOutputDto,
+  GetTelegramAppsCountByAccountIntputDto,
+  GetTelegramAppsCountByAccountOutputDto,
 } from '../dto';
 import { logger } from '../app.logger';
 import { EdgeDBService } from '@kvads/edgedb-module';
@@ -55,6 +58,14 @@ export class TelegramAppDatabaseProvider {
     input: GetTelegramAppsByAccountIntputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto[]> {
     return await getTelegramAppsByAccount(this.$edgedb.client, input);
+  }
+
+  async getTelegramAppsCountByAccount(
+    input: GetTelegramAppsCountByAccountIntputDto,
+  ): Promise<GetTelegramAppsCountByAccountOutputDto> {
+    const count =
+      (await getTelegramAppsCountByAccount(this.$edgedb.client, input)) || 0;
+    return { count };
   }
 
   async updateTelegramAppById(

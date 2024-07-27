@@ -48,6 +48,29 @@ export interface CreateTelegramChannelsResponse {
   error?: CreateTelegramChannelsErrorResponse | undefined;
 }
 
+export interface GetTelegramChannelsCountByAccountRequest {
+  account: string;
+}
+
+export interface GetTelegramChannelsCountByAccountSuccessResponse {
+  count: number;
+}
+
+export interface GetTelegramChannelsCountByAccountErrorResponse {
+  code: GetTelegramChannelsCountByAccountErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetTelegramChannelsCountByAccountErrorResponse_ErrorCode {
+  ACCOUNT_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetTelegramChannelsCountByAccountResponse {
+  success?: GetTelegramChannelsCountByAccountSuccessResponse | undefined;
+  error?: GetTelegramChannelsCountByAccountErrorResponse | undefined;
+}
+
 export interface GetTelegramChannelsByAccountRequest {
   account: string;
   offset?: number | undefined;

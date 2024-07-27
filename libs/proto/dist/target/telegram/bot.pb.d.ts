@@ -28,6 +28,24 @@ export interface CreateTelegramBotResponse {
     success?: CreateTelegramBotSuccessResponse | undefined;
     error?: CreateTelegramBotErrorResponse | undefined;
 }
+export interface GetTelegramBotsCountByAccountRequest {
+    account: string;
+}
+export interface GetTelegramBotsCountByAccountSuccessResponse {
+    count: number;
+}
+export interface GetTelegramBotsCountByAccountErrorResponse {
+    code: GetTelegramBotsCountByAccountErrorResponse_ErrorCode;
+    message: string;
+}
+export declare enum GetTelegramBotsCountByAccountErrorResponse_ErrorCode {
+    ACCOUNT_DOES_NOT_EXIST = 0,
+    UNRECOGNIZED = -1
+}
+export interface GetTelegramBotsCountByAccountResponse {
+    success?: GetTelegramBotsCountByAccountSuccessResponse | undefined;
+    error?: GetTelegramBotsCountByAccountErrorResponse | undefined;
+}
 export interface GetTelegramBotsByAccountRequest {
     account: string;
 }
@@ -88,12 +106,14 @@ export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramBotServiceClient {
     createTelegramBot(request: CreateTelegramBotRequest): Observable<CreateTelegramBotResponse>;
     getTelegramBotsByAccount(request: GetTelegramBotsByAccountRequest): Observable<GetTelegramBotsByAccountResponse>;
+    getTelegramBotsCountByAccount(request: GetTelegramBotsCountByAccountRequest): Observable<GetTelegramBotsCountByAccountResponse>;
     getTelegramBotById(request: GetTelegramBotByIdRequest): Observable<GetTelegramBotByIdResponse>;
     handleWebhookByBotId(request: HandleWebhookByBotIdRequest): Observable<HandleWebhookByBotIdResponse>;
 }
 export interface TelegramBotServiceController {
     createTelegramBot(request: CreateTelegramBotRequest): Promise<CreateTelegramBotResponse> | Observable<CreateTelegramBotResponse> | CreateTelegramBotResponse;
     getTelegramBotsByAccount(request: GetTelegramBotsByAccountRequest): Promise<GetTelegramBotsByAccountResponse> | Observable<GetTelegramBotsByAccountResponse> | GetTelegramBotsByAccountResponse;
+    getTelegramBotsCountByAccount(request: GetTelegramBotsCountByAccountRequest): Promise<GetTelegramBotsCountByAccountResponse> | Observable<GetTelegramBotsCountByAccountResponse> | GetTelegramBotsCountByAccountResponse;
     getTelegramBotById(request: GetTelegramBotByIdRequest): Promise<GetTelegramBotByIdResponse> | Observable<GetTelegramBotByIdResponse> | GetTelegramBotByIdResponse;
     handleWebhookByBotId(request: HandleWebhookByBotIdRequest): Promise<HandleWebhookByBotIdResponse> | Observable<HandleWebhookByBotIdResponse> | HandleWebhookByBotIdResponse;
 }

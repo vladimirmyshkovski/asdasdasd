@@ -45,6 +45,29 @@ export interface CreateTelegramBotResponse {
   error?: CreateTelegramBotErrorResponse | undefined;
 }
 
+export interface GetTelegramBotsCountByAccountRequest {
+  account: string;
+}
+
+export interface GetTelegramBotsCountByAccountSuccessResponse {
+  count: number;
+}
+
+export interface GetTelegramBotsCountByAccountErrorResponse {
+  code: GetTelegramBotsCountByAccountErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetTelegramBotsCountByAccountErrorResponse_ErrorCode {
+  ACCOUNT_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetTelegramBotsCountByAccountResponse {
+  success?: GetTelegramBotsCountByAccountSuccessResponse | undefined;
+  error?: GetTelegramBotsCountByAccountErrorResponse | undefined;
+}
+
 export interface GetTelegramBotsByAccountRequest {
   account: string;
 }
@@ -122,6 +145,10 @@ export interface TelegramBotServiceClient {
 
   getTelegramBotsByAccount(request: GetTelegramBotsByAccountRequest): Observable<GetTelegramBotsByAccountResponse>;
 
+  getTelegramBotsCountByAccount(
+    request: GetTelegramBotsCountByAccountRequest,
+  ): Observable<GetTelegramBotsCountByAccountResponse>;
+
   getTelegramBotById(request: GetTelegramBotByIdRequest): Observable<GetTelegramBotByIdResponse>;
 
   handleWebhookByBotId(request: HandleWebhookByBotIdRequest): Observable<HandleWebhookByBotIdResponse>;
@@ -139,6 +166,13 @@ export interface TelegramBotServiceController {
     | Observable<GetTelegramBotsByAccountResponse>
     | GetTelegramBotsByAccountResponse;
 
+  getTelegramBotsCountByAccount(
+    request: GetTelegramBotsCountByAccountRequest,
+  ):
+    | Promise<GetTelegramBotsCountByAccountResponse>
+    | Observable<GetTelegramBotsCountByAccountResponse>
+    | GetTelegramBotsCountByAccountResponse;
+
   getTelegramBotById(
     request: GetTelegramBotByIdRequest,
   ): Promise<GetTelegramBotByIdResponse> | Observable<GetTelegramBotByIdResponse> | GetTelegramBotByIdResponse;
@@ -153,6 +187,7 @@ export function TelegramBotServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createTelegramBot",
       "getTelegramBotsByAccount",
+      "getTelegramBotsCountByAccount",
       "getTelegramBotById",
       "handleWebhookByBotId",
     ];

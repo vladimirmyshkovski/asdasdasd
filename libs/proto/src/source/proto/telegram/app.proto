@@ -7,6 +7,7 @@ service TelegramAppService {
   rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
   rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
   rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
+  rpc GetTelegramAppsCountByAccount (GetTelegramAppsCountByAccountRequest) returns (GetTelegramAppsCountByAccountResponse) {}
 
   rpc SendCodeById(SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
   rpc VerifyCodeById (VerifyCodeByIdRequest) returns (VerifyCodeByIdResponse) {}
@@ -150,6 +151,31 @@ message GetTelegramAppsByAccountResponse {
     GetTelegramAppsByAccountErrorResponse error  = 2;
   }
 }
+
+
+message GetTelegramAppsCountByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramAppsCountByAccountSuccessResponse {
+  int32 count = 1;
+}
+
+message GetTelegramAppsCountByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsCountByAccountResponse {
+  oneof response {
+    GetTelegramAppsCountByAccountSuccessResponse success = 1;
+    GetTelegramAppsCountByAccountErrorResponse error  = 2;
+  }
+}
+
 
 message SendCodeByIdRequest {
   string id = 1;

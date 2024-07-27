@@ -40,6 +40,24 @@ export interface GetTelegramPostByIdResponse {
     success?: GetTelegramPostByIdSuccessResponse | undefined;
     error?: GetTelegramPostByIdErrorResponse | undefined;
 }
+export interface GetTelegramPostsCountByChannelIdRequest {
+    id: string;
+}
+export interface GetTelegramPostsCountByChannelIdSuccessResponse {
+    count: number;
+}
+export interface GetTelegramPostsCountByChannelIdErrorResponse {
+    code: GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode;
+    message: string;
+}
+export declare enum GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode {
+    POST_DOES_NOT_EXIST = 0,
+    UNRECOGNIZED = -1
+}
+export interface GetTelegramPostsCountByChannelIdResponse {
+    success?: GetTelegramPostsCountByChannelIdSuccessResponse | undefined;
+    error?: GetTelegramPostsCountByChannelIdErrorResponse | undefined;
+}
 export interface UpdateTelegramPostByIdRequest {
     id: string;
     channel: string;
@@ -66,11 +84,13 @@ export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramPostServiceClient {
     createTelegramPost(request: CreateTelegramPostRequest): Observable<CreateTelegramPostResponse>;
     getTelegramPostById(request: GetTelegramPostByIdRequest): Observable<GetTelegramPostByIdResponse>;
+    getTelegramPostsCountByChannelId(request: GetTelegramPostsCountByChannelIdRequest): Observable<GetTelegramPostsCountByChannelIdResponse>;
     updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Observable<UpdateTelegramPostByIdResponse>;
 }
 export interface TelegramPostServiceController {
     createTelegramPost(request: CreateTelegramPostRequest): Promise<CreateTelegramPostResponse> | Observable<CreateTelegramPostResponse> | CreateTelegramPostResponse;
     getTelegramPostById(request: GetTelegramPostByIdRequest): Promise<GetTelegramPostByIdResponse> | Observable<GetTelegramPostByIdResponse> | GetTelegramPostByIdResponse;
+    getTelegramPostsCountByChannelId(request: GetTelegramPostsCountByChannelIdRequest): Promise<GetTelegramPostsCountByChannelIdResponse> | Observable<GetTelegramPostsCountByChannelIdResponse> | GetTelegramPostsCountByChannelIdResponse;
     updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Promise<UpdateTelegramPostByIdResponse> | Observable<UpdateTelegramPostByIdResponse> | UpdateTelegramPostByIdResponse;
 }
 export declare function TelegramPostServiceControllerMethods(): (constructor: Function) => void;

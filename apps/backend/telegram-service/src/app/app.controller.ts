@@ -6,6 +6,9 @@ import {
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
+  GetTelegramAppsCountByAccountErrorResponseDto,
+  GetTelegramAppsCountByAccountRequestDto,
+  GetTelegramAppsCountByAccountResponseDto,
   SendCodeByIdRequestDto,
   SendCodeByIdResponseDto,
   UpdateTelegramAppByIdRequestDto,
@@ -40,6 +43,9 @@ import {
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
   SendCodeByIdErrorResponse_SendCodeByIdErrorCode,
   VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode,
+  GetTelegramAppsCountByAccountRequest,
+  GetTelegramAppsCountByAccountResponse,
+  GetTelegramAppsCountByAccountErrorResponse_ErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { MinioClientService } from '@kvads/minio-client-module';
@@ -198,6 +204,33 @@ export class TelegramAppController implements TelegramAppServiceController {
       return {
         error: {
           code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
+  }
+
+  async getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountRequestDto,
+  ): Promise<GetTelegramAppsCountByAccountResponseDto> {
+    try {
+      const { count } =
+        await this.telegramAppService.getTelegramAppsCountByAccount(request);
+      if (count) {
+        return { success: { count } };
+      }
+
+      return {
+        error: {
+          code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      console.log('error');
+      return {
+        error: {
+          code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
           message: '',
         },
       };

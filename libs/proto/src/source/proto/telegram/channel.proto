@@ -50,6 +50,30 @@ message CreateTelegramChannelsResponse {
 }
 
 
+message GetTelegramChannelsCountByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramChannelsCountByAccountSuccessResponse {
+  int32 count = 1;
+}
+
+message GetTelegramChannelsCountByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsCountByAccountResponse {
+  oneof response {
+    GetTelegramChannelsCountByAccountSuccessResponse success = 1;
+    GetTelegramChannelsCountByAccountErrorResponse error = 2;
+  }
+}
+
+
 message GetTelegramChannelsByAccountRequest {
   string account = 1;
   optional int64 offset = 2;

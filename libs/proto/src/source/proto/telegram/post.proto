@@ -3,9 +3,10 @@ syntax = "proto3";
 package telegram;
 
 service TelegramPostService {
-  rpc createTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) { }
-  rpc getTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
-  rpc updateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
+  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) { }
+  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
+  rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
+  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
 }
 
 message CreateTelegramPostRequest {
@@ -57,6 +58,31 @@ message CreateTelegramPostRequest {
     oneof response {
       GetTelegramPostByIdSuccessResponse success = 1;
       GetTelegramPostByIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message GetTelegramPostsCountByChannelIdRequest {
+    string id = 1;
+  }
+
+  message GetTelegramPostsCountByChannelIdSuccessResponse {
+    int32 count = 1;
+  }
+
+  message GetTelegramPostsCountByChannelIdErrorResponse {
+    enum ErrorCode {
+      POST_DOES_NOT_EXIST = 0;
+    }
+    ErrorCode code = 1;
+    string message = 2;
+  }
+
+  message GetTelegramPostsCountByChannelIdResponse {
+    oneof response {
+      GetTelegramPostsCountByChannelIdSuccessResponse success = 1;
+      GetTelegramPostsCountByChannelIdErrorResponse error = 2;
     }
   }
 

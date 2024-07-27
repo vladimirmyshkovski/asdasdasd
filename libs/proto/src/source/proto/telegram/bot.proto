@@ -5,6 +5,7 @@ package telegram;
 service TelegramBotService {
   rpc CreateTelegramBot (CreateTelegramBotRequest) returns (CreateTelegramBotResponse) {}
   rpc GetTelegramBotsByAccount (GetTelegramBotsByAccountRequest) returns (GetTelegramBotsByAccountResponse) {}
+  rpc GetTelegramBotsCountByAccount (GetTelegramBotsCountByAccountRequest) returns (GetTelegramBotsCountByAccountResponse) {}
   rpc GetTelegramBotById (GetTelegramBotByIdRequest) returns (GetTelegramBotByIdResponse) {}
   rpc HandleWebhookByBotId (HandleWebhookByBotIdRequest) returns (HandleWebhookByBotIdResponse) {}
 }
@@ -32,6 +33,30 @@ message CreateTelegramBotResponse {
   oneof response {
     CreateTelegramBotSuccessResponse success = 1;
     CreateTelegramBotErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramBotsCountByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramBotsCountByAccountSuccessResponse {
+  int32 count = 1;
+}
+
+message GetTelegramBotsCountByAccountErrorResponse {
+  enum ErrorCode  {
+    ACCOUNT_DOES_NOT_EXIST = 0;
+  }
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramBotsCountByAccountResponse {
+  oneof response {
+    GetTelegramBotsCountByAccountSuccessResponse success = 1;
+    GetTelegramBotsCountByAccountErrorResponse error = 2;
   }
 }
 

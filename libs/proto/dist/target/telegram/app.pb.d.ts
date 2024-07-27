@@ -102,6 +102,24 @@ export interface GetTelegramAppsByAccountResponse {
     success?: GetTelegramAppsByAccountSuccessResponse | undefined;
     error?: GetTelegramAppsByAccountErrorResponse | undefined;
 }
+export interface GetTelegramAppsCountByAccountRequest {
+    account: string;
+}
+export interface GetTelegramAppsCountByAccountSuccessResponse {
+    count: number;
+}
+export interface GetTelegramAppsCountByAccountErrorResponse {
+    code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode;
+    message: string;
+}
+export declare enum GetTelegramAppsCountByAccountErrorResponse_ErrorCode {
+    ACCOUNT_DOES_NOT_EXIST = 0,
+    UNRECOGNIZED = -1
+}
+export interface GetTelegramAppsCountByAccountResponse {
+    success?: GetTelegramAppsCountByAccountSuccessResponse | undefined;
+    error?: GetTelegramAppsCountByAccountErrorResponse | undefined;
+}
 export interface SendCodeByIdRequest {
     id: string;
 }
@@ -405,6 +423,7 @@ export interface TelegramAppServiceClient {
     getTelegramAppById(request: GetTelegramAppByIdRequest): Observable<GetTelegramAppByIdResponse>;
     updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Observable<UpdateTelegramAppByIdResponse>;
     getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Observable<GetTelegramAppsByAccountResponse>;
+    getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Observable<GetTelegramAppsCountByAccountResponse>;
     sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
     verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
     getAdminedPublicChannelsById(request: GetAdminedPublicChannelsByIdRequest): Observable<GetAdminedPublicChannelsByIdResponse>;
@@ -422,6 +441,7 @@ export interface TelegramAppServiceController {
     getTelegramAppById(request: GetTelegramAppByIdRequest): Promise<GetTelegramAppByIdResponse> | Observable<GetTelegramAppByIdResponse> | GetTelegramAppByIdResponse;
     updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Promise<UpdateTelegramAppByIdResponse> | Observable<UpdateTelegramAppByIdResponse> | UpdateTelegramAppByIdResponse;
     getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Promise<GetTelegramAppsByAccountResponse> | Observable<GetTelegramAppsByAccountResponse> | GetTelegramAppsByAccountResponse;
+    getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Promise<GetTelegramAppsCountByAccountResponse> | Observable<GetTelegramAppsCountByAccountResponse> | GetTelegramAppsCountByAccountResponse;
     sendCodeById(request: SendCodeByIdRequest): Promise<SendCodeByIdResponse> | Observable<SendCodeByIdResponse> | SendCodeByIdResponse;
     verifyCodeById(request: VerifyCodeByIdRequest): Promise<VerifyCodeByIdResponse> | Observable<VerifyCodeByIdResponse> | VerifyCodeByIdResponse;
     getAdminedPublicChannelsById(request: GetAdminedPublicChannelsByIdRequest): Promise<GetAdminedPublicChannelsByIdResponse> | Observable<GetAdminedPublicChannelsByIdResponse> | GetAdminedPublicChannelsByIdResponse;

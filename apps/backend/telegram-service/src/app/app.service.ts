@@ -41,6 +41,8 @@ import {
   FileMetadata,
   ImageDementions,
   SendMessageInChannelByAppIdOutputDto,
+  GetTelegramAppsCountByAccountIntputDto,
+  GetTelegramAppsCountByAccountOutputDto,
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
@@ -110,6 +112,12 @@ export class TelegramAppService {
     input: GetTelegramAppsByAccountIntputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto[]> {
     return await this.database.getTelegramAppsByAccount(input);
+  }
+
+  async getTelegramAppsCountByAccount(
+    input: GetTelegramAppsCountByAccountIntputDto,
+  ): Promise<GetTelegramAppsCountByAccountOutputDto> {
+    return await this.database.getTelegramAppsCountByAccount(input);
   }
 
   async sendCodeByAppId(

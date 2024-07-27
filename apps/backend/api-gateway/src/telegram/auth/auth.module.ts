@@ -10,7 +10,7 @@ import { TelegramAuthResolver } from './auth.resolver';
 import { TelegramChannelModule } from '../channel';
 import { AuthModule } from '../../auth';
 import { join } from 'path';
-import { TELEGRAM_LEGACY_AUTH_SERVICE_NAME } from 'libs/proto/dist/target/telegram/legacyauth.pb';
+import { TELEGRAM_LEGACY_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/legacyauth.pb';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { TelegramLegacyAuthResolver } from './legacyauth.resolver';
 import { TelegramLegacyAuthController } from './legacyauth.controller';
