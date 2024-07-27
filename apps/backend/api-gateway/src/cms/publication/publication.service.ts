@@ -23,6 +23,7 @@ import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
 } from './dto';
+import { GraphQLError } from 'graphql';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
@@ -42,17 +43,29 @@ export class PublicationService implements OnModuleInit {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
     try {
-      const response = this.publicationGRPCService.createPublication(request);
+      console.log('request in createPublication', request);
+      const response = this.publicationGRPCService.createPublication({
+        ...request,
+        // contentId: 'asdasdsadsadasdasdasdasdasd',
+        contentId: 'zxczxczxczxczxcxzczxczxczxczxczxc',
+      });
       const { success, error } = await firstValueFrom(response);
       if (success) {
         return { ...success };
       } else if (error) {
         if (
-          error.code == CreatePublicationErrorResponse_ErrorCode.INVALID_DATE
+          error.code ==
+          CreatePublicationErrorResponse_ErrorCode.INVALID_START_DATE
         ) {
-          // Need to create separete errors for start and end date
           throw new BadRequestException(
-            `Invalid date ${request.startDate} or ${request.endDate}`,
+            `Invalid start date ${request.startDate} or ${request.endDate}`,
+          );
+        } else if (
+          error.code ==
+          CreatePublicationErrorResponse_ErrorCode.INVALID_END_DATE
+        ) {
+          throw new BadRequestException(
+            `Invalid end date ${request.startDate} or ${request.endDate}`,
           );
         } else if (
           error.code ===
@@ -83,7 +96,7 @@ export class PublicationService implements OnModuleInit {
       }
     } catch (error) {
       console.error('error', error);
-      throw new BadGatewayException(`Critical Error.`);
+      throw new GraphQLError(`Critical Error.`);
     }
   }
 
