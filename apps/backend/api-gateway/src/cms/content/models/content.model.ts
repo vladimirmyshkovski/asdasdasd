@@ -13,21 +13,18 @@ export class ContentModel implements Content {
   @Field((type) => String)
   versionId: string;
 
-  @Field((type) => Date)
+  @Field((type) => Date, { nullable: true })
   createdAt: Date;
 
-  @Field((type) => Date)
+  @Field((type) => Date, { nullable: true })
   updatedAt: Date;
 
-  @Field((type) => Boolean)
+  @Field((type) => Date, { nullable: true })
   isDeleted: boolean;
 }
 
 @InputType()
 export class CreateContentInput implements CreateContentRequest {
-  @Field((type) => String)
-  id: string;
-
   @Field((type) => String)
   raw: string;
 

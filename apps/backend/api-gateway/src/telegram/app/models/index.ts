@@ -4,4 +4,5 @@ export {
   SendCodeByIdOutput,
   VerifyCodeByIdOutput,
   AdminedPublicChannelModel,
+  DeactivateByIdOutput,
 } from './app.model';

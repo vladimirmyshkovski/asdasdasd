@@ -19,16 +19,15 @@ type AdminedPublicChannelPhotoModel {
 }
 
 type ContentModel {
-  createdAt: DateTime!
+  createdAt: DateTime
   id: String!
-  isDeleted: Boolean!
+  isDeleted: DateTime
   raw: String!
-  updatedAt: DateTime!
+  updatedAt: DateTime
   versionId: String!
 }
 
 input CreateContentInput {
-  id: String!
   raw: String!
   versionId: String!
 }
@@ -44,7 +43,6 @@ input CreatePublicationInput {
   contentId: String!
   endDate: String
   planId: String!
-  postId: String!
   startDate: String
 }
 
@@ -83,15 +81,20 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type DeactivateByIdOutput {
+  active: Boolean!
+}
+
 type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
-  sendCodeByAppId(id: String!): SendCodeByIdOutput!
+  deactivateById(id: String!): DeactivateByIdOutput!
+  sendCodeById(id: String!): SendCodeByIdOutput!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
-  verifyCodeByAppId(code: String!, id: String!): VerifyCodeByIdOutput!
+  verifyCodeById(code: String!, id: String!): VerifyCodeByIdOutput!
 }
 
 type PlanModel {

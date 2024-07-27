@@ -15,6 +15,7 @@ import {
   AdminedPublicChannelModel,
   SendCodeByIdOutput,
   VerifyCodeByIdOutput,
+  DeactivateByIdOutput,
 } from './models/app.model';
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
@@ -46,7 +47,7 @@ export class TelegramAppResolver {
 
   @Mutation((returns) => SendCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async sendCodeByAppId(
+  async sendCodeById(
     @Args('id', { type: () => String }) id: string,
     @GqlUser() user: { token: string; account: string },
   ) {
@@ -57,7 +58,7 @@ export class TelegramAppResolver {
 
   @Mutation((returns) => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async verifyCodeByAppId(
+  async verifyCodeById(
     @Args('id', { type: () => String }) id: string,
     @Args('code', { type: () => String }) code: string,
     @GqlUser() user: { token: string; account: string },
@@ -65,6 +66,17 @@ export class TelegramAppResolver {
     return await this.telegramAppService.verifyCodeById({
       id,
       code,
+    });
+  }
+
+  @Mutation((returns) => DeactivateByIdOutput)
+  @UseGuards(GqlAuthGuard)
+  async deactivateById(
+    @Args('id', { type: () => String }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const response = await this.telegramAppService.deactivateById({
+      id,
     });
   }
 
