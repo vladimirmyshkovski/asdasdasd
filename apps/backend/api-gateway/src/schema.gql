@@ -86,7 +86,7 @@ type DeactivateByIdOutput {
 }
 
 type GetTelegramAppsCountByAccountOutput {
-  coun: Int!
+  count: Int!
 }
 
 type GetTelegramChannelsCountByAccountOutput {
