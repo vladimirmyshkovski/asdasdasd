@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_CHANNEL_SERVICE_NAME = exports.TelegramChannelServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.UpdateTelegramChannelByIdErrorResponse_ErrorCode = exports.GetTelegramChannelByIdErrorResponse_ErrorCode = exports.GetTelegramChannelsByAppIdErrorResponse_ErrorCode = exports.GetTelegramChannelsByAccountErrorResponse_ErrorCode = exports.CreateTelegramChannelsErrorResponse_ErrorCode = exports.protobufPackage = void 0;
+exports.TELEGRAM_CHANNEL_SERVICE_NAME = exports.TelegramChannelServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.UpdateTelegramChannelByIdErrorResponse_ErrorCode = exports.GetTelegramChannelByIdErrorResponse_ErrorCode = exports.GetTelegramChannelsByAppIdErrorResponse_ErrorCode = exports.GetTelegramChannelsByAccountErrorResponse_ErrorCode = exports.GetTelegramChannelsCountByAccountErrorResponse_ErrorCode = exports.CreateTelegramChannelsErrorResponse_ErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var CreateTelegramChannelsErrorResponse_ErrorCode;
@@ -8,6 +8,11 @@ var CreateTelegramChannelsErrorResponse_ErrorCode;
     CreateTelegramChannelsErrorResponse_ErrorCode[CreateTelegramChannelsErrorResponse_ErrorCode["ALREADY_EXISTS"] = 0] = "ALREADY_EXISTS";
     CreateTelegramChannelsErrorResponse_ErrorCode[CreateTelegramChannelsErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(CreateTelegramChannelsErrorResponse_ErrorCode || (exports.CreateTelegramChannelsErrorResponse_ErrorCode = CreateTelegramChannelsErrorResponse_ErrorCode = {}));
+var GetTelegramChannelsCountByAccountErrorResponse_ErrorCode;
+(function (GetTelegramChannelsCountByAccountErrorResponse_ErrorCode) {
+    GetTelegramChannelsCountByAccountErrorResponse_ErrorCode[GetTelegramChannelsCountByAccountErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";
+    GetTelegramChannelsCountByAccountErrorResponse_ErrorCode[GetTelegramChannelsCountByAccountErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetTelegramChannelsCountByAccountErrorResponse_ErrorCode || (exports.GetTelegramChannelsCountByAccountErrorResponse_ErrorCode = GetTelegramChannelsCountByAccountErrorResponse_ErrorCode = {}));
 var GetTelegramChannelsByAccountErrorResponse_ErrorCode;
 (function (GetTelegramChannelsByAccountErrorResponse_ErrorCode) {
     GetTelegramChannelsByAccountErrorResponse_ErrorCode[GetTelegramChannelsByAccountErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";

@@ -12,7 +12,7 @@ import {
 } from '@kvads/proto/dist/target/telegram/legacyauth.pb';
 import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
-import { TELEGRAM_POST_SERVICE_NAME } from 'libs/proto/dist/target/telegram/post.pb';
+import { TELEGRAM_POST_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/post.pb';
 
 export const options = {
   [TELEGRAM_AUTH_SERVICE_NAME]: {

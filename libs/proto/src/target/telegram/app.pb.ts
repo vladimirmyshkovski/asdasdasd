@@ -133,6 +133,29 @@ export interface GetTelegramAppsByAccountResponse {
   error?: GetTelegramAppsByAccountErrorResponse | undefined;
 }
 
+export interface GetTelegramAppsCountByAccountRequest {
+  account: string;
+}
+
+export interface GetTelegramAppsCountByAccountSuccessResponse {
+  count: number;
+}
+
+export interface GetTelegramAppsCountByAccountErrorResponse {
+  code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetTelegramAppsCountByAccountErrorResponse_ErrorCode {
+  ACCOUNT_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetTelegramAppsCountByAccountResponse {
+  success?: GetTelegramAppsCountByAccountSuccessResponse | undefined;
+  error?: GetTelegramAppsCountByAccountErrorResponse | undefined;
+}
+
 export interface SendCodeByIdRequest {
   id: string;
 }
@@ -508,6 +531,10 @@ export interface TelegramAppServiceClient {
 
   getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Observable<GetTelegramAppsByAccountResponse>;
 
+  getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountRequest,
+  ): Observable<GetTelegramAppsCountByAccountResponse>;
+
   sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
 
   verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
@@ -568,6 +595,13 @@ export interface TelegramAppServiceController {
     | Promise<GetTelegramAppsByAccountResponse>
     | Observable<GetTelegramAppsByAccountResponse>
     | GetTelegramAppsByAccountResponse;
+
+  getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountRequest,
+  ):
+    | Promise<GetTelegramAppsCountByAccountResponse>
+    | Observable<GetTelegramAppsCountByAccountResponse>
+    | GetTelegramAppsCountByAccountResponse;
 
   sendCodeById(
     request: SendCodeByIdRequest,
@@ -648,6 +682,7 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppById",
       "updateTelegramAppById",
       "getTelegramAppsByAccount",
+      "getTelegramAppsCountByAccount",
       "sendCodeById",
       "verifyCodeById",
       "getAdminedPublicChannelsById",

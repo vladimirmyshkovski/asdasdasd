@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_APP_SERVICE_NAME = exports.TelegramAppServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.CheckFileLoadingProgressErrorResponse_ErrorCode = exports.GetChannelParticipantErrorResponse_ErrorCode = exports.GetChannelInfoErrorResponse_ErrorCode = exports.InviteToChannelByUsernamesErrorResponse_ErrorCode = exports.EditMessageInChannelByAppIdErrorResponse_ErrorCode = exports.DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode = exports.ReactionEmoji_ReactionTypes = exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = exports.GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode = exports.SendMessageInChannelByAppIdErrorResponse_ErrorCode = exports.GetAdminedPublicChannelsByIdErrorResponse_ErrorCode = exports.VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode = exports.SendCodeByIdErrorResponse_SendCodeByIdErrorCode = exports.GetTelegramAppsByAccountErrorResponse_ErrorCode = exports.UpdateTelegramAppByIdErrorResponse_ErrorCode = exports.GetTelegramAppByIdErrorResponse_ErrorCode = exports.CreateTelegramAppErrorResponse_ErrorCode = exports.protobufPackage = void 0;
+exports.TELEGRAM_APP_SERVICE_NAME = exports.TelegramAppServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.CheckFileLoadingProgressErrorResponse_ErrorCode = exports.GetChannelParticipantErrorResponse_ErrorCode = exports.GetChannelInfoErrorResponse_ErrorCode = exports.InviteToChannelByUsernamesErrorResponse_ErrorCode = exports.EditMessageInChannelByAppIdErrorResponse_ErrorCode = exports.DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode = exports.ReactionEmoji_ReactionTypes = exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = exports.GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode = exports.SendMessageInChannelByAppIdErrorResponse_ErrorCode = exports.GetAdminedPublicChannelsByIdErrorResponse_ErrorCode = exports.VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode = exports.SendCodeByIdErrorResponse_SendCodeByIdErrorCode = exports.GetTelegramAppsCountByAccountErrorResponse_ErrorCode = exports.GetTelegramAppsByAccountErrorResponse_ErrorCode = exports.UpdateTelegramAppByIdErrorResponse_ErrorCode = exports.GetTelegramAppByIdErrorResponse_ErrorCode = exports.CreateTelegramAppErrorResponse_ErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var CreateTelegramAppErrorResponse_ErrorCode;
@@ -29,6 +29,11 @@ var GetTelegramAppsByAccountErrorResponse_ErrorCode;
     GetTelegramAppsByAccountErrorResponse_ErrorCode[GetTelegramAppsByAccountErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";
     GetTelegramAppsByAccountErrorResponse_ErrorCode[GetTelegramAppsByAccountErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(GetTelegramAppsByAccountErrorResponse_ErrorCode || (exports.GetTelegramAppsByAccountErrorResponse_ErrorCode = GetTelegramAppsByAccountErrorResponse_ErrorCode = {}));
+var GetTelegramAppsCountByAccountErrorResponse_ErrorCode;
+(function (GetTelegramAppsCountByAccountErrorResponse_ErrorCode) {
+    GetTelegramAppsCountByAccountErrorResponse_ErrorCode[GetTelegramAppsCountByAccountErrorResponse_ErrorCode["ACCOUNT_DOES_NOT_EXIST"] = 0] = "ACCOUNT_DOES_NOT_EXIST";
+    GetTelegramAppsCountByAccountErrorResponse_ErrorCode[GetTelegramAppsCountByAccountErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetTelegramAppsCountByAccountErrorResponse_ErrorCode || (exports.GetTelegramAppsCountByAccountErrorResponse_ErrorCode = GetTelegramAppsCountByAccountErrorResponse_ErrorCode = {}));
 var SendCodeByIdErrorResponse_SendCodeByIdErrorCode;
 (function (SendCodeByIdErrorResponse_SendCodeByIdErrorCode) {
     SendCodeByIdErrorResponse_SendCodeByIdErrorCode[SendCodeByIdErrorResponse_SendCodeByIdErrorCode["APP_DOES_NOT_EXIST"] = 0] = "APP_DOES_NOT_EXIST";
@@ -127,6 +132,7 @@ function TelegramAppServiceControllerMethods() {
             "getTelegramAppById",
             "updateTelegramAppById",
             "getTelegramAppsByAccount",
+            "getTelegramAppsCountByAccount",
             "sendCodeById",
             "verifyCodeById",
             "getAdminedPublicChannelsById",

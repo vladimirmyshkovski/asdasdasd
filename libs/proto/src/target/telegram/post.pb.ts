@@ -60,6 +60,29 @@ export interface GetTelegramPostByIdResponse {
   error?: GetTelegramPostByIdErrorResponse | undefined;
 }
 
+export interface GetTelegramPostsCountByChannelIdRequest {
+  id: string;
+}
+
+export interface GetTelegramPostsCountByChannelIdSuccessResponse {
+  count: number;
+}
+
+export interface GetTelegramPostsCountByChannelIdErrorResponse {
+  code: GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode;
+  message: string;
+}
+
+export enum GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode {
+  POST_DOES_NOT_EXIST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export interface GetTelegramPostsCountByChannelIdResponse {
+  success?: GetTelegramPostsCountByChannelIdSuccessResponse | undefined;
+  error?: GetTelegramPostsCountByChannelIdErrorResponse | undefined;
+}
+
 export interface UpdateTelegramPostByIdRequest {
   id: string;
   channel: string;
@@ -94,6 +117,10 @@ export interface TelegramPostServiceClient {
 
   getTelegramPostById(request: GetTelegramPostByIdRequest): Observable<GetTelegramPostByIdResponse>;
 
+  getTelegramPostsCountByChannelId(
+    request: GetTelegramPostsCountByChannelIdRequest,
+  ): Observable<GetTelegramPostsCountByChannelIdResponse>;
+
   updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Observable<UpdateTelegramPostByIdResponse>;
 }
 
@@ -106,6 +133,13 @@ export interface TelegramPostServiceController {
     request: GetTelegramPostByIdRequest,
   ): Promise<GetTelegramPostByIdResponse> | Observable<GetTelegramPostByIdResponse> | GetTelegramPostByIdResponse;
 
+  getTelegramPostsCountByChannelId(
+    request: GetTelegramPostsCountByChannelIdRequest,
+  ):
+    | Promise<GetTelegramPostsCountByChannelIdResponse>
+    | Observable<GetTelegramPostsCountByChannelIdResponse>
+    | GetTelegramPostsCountByChannelIdResponse;
+
   updateTelegramPostById(
     request: UpdateTelegramPostByIdRequest,
   ):
@@ -116,7 +150,12 @@ export interface TelegramPostServiceController {
 
 export function TelegramPostServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createTelegramPost", "getTelegramPostById", "updateTelegramPostById"];
+    const grpcMethods: string[] = [
+      "createTelegramPost",
+      "getTelegramPostById",
+      "getTelegramPostsCountByChannelId",
+      "updateTelegramPostById",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("TelegramPostService", method)(constructor.prototype[method], method, descriptor);

@@ -15,6 +15,8 @@ import {
   GetTelegramChannelsByAccountResponseDto,
   GetTelegramChannelsByAppIdRequestDto,
   GetTelegramChannelsByAppIdResponseDto,
+  GetTelegramChannelsCountByAccountRequestDto,
+  GetTelegramChannelsCountByAccountResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './dto';
@@ -24,6 +26,7 @@ import {
   GetTelegramChannelsByAccountErrorResponse_ErrorCode,
   GetTelegramChannelsByAppIdErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdErrorResponse_ErrorCode,
+  GetTelegramChannelsCountByAccountErrorResponse_ErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -161,6 +164,25 @@ export class TelegramChannelService {
         };
       }
     }
+  }
+
+  async getTelegramChannelsCountByAccount(
+    input: GetTelegramChannelsCountByAccountRequestDto,
+  ): Promise<GetTelegramChannelsCountByAccountResponseDto> {
+    const response = await this.database.getTelegramChannelsCountByAccount({
+      account: input.account,
+    });
+    if (response) {
+      return {
+        success: { ...response },
+      };
+    }
+    return {
+      error: {
+        message: '',
+        code: GetTelegramChannelsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+      },
+    };
   }
 
   async getTelegramChannelsByAccount(

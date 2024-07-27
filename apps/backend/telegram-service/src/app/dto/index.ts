@@ -55,6 +55,7 @@ export class GetMessagesViewsInputDto {
 
 export * from './createTelegramApp.dto';
 export * from './getTelegramAppsByAccount.dto';
+export * from './getTelegramAppsCountByAccount.dto';
 export * from './getTelegramAppById.dto';
 export * from './updateTelegramAppSessionById.dto';
 export * from './updateTelegramAppPasswordById.dto';
