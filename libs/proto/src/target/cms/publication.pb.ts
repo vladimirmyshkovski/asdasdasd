@@ -61,11 +61,11 @@ export interface UpdatePublicationByIdResponse {
 
 export interface CreatePublicationRequest {
   planId: string;
-  channelId?: string | undefined;
-  postId: string;
   contentId: string;
-  startDate: string;
-  endDate: string;
+  channelId?: string | undefined;
+  postId?: string | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
 }
 
 export interface CreatePublicationErrorResponse {

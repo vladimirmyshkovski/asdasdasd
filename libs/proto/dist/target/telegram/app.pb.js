@@ -20,6 +20,8 @@ var UpdateTelegramAppByIdErrorResponse_ErrorCode;
     UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["APP_NOT_EXIST"] = 0] = "APP_NOT_EXIST";
     UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["INVALID_APP_SESSION"] = 1] = "INVALID_APP_SESSION";
     UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["INVALID_APP_PASSWORD"] = 2] = "INVALID_APP_PASSWORD";
+    UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["ALREADY_ACTIVATED"] = 3] = "ALREADY_ACTIVATED";
+    UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["ALREADY_DEACTIVATED"] = 4] = "ALREADY_DEACTIVATED";
     UpdateTelegramAppByIdErrorResponse_ErrorCode[UpdateTelegramAppByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(UpdateTelegramAppByIdErrorResponse_ErrorCode || (exports.UpdateTelegramAppByIdErrorResponse_ErrorCode = UpdateTelegramAppByIdErrorResponse_ErrorCode = {}));
 var GetTelegramAppsByAccountErrorResponse_ErrorCode;

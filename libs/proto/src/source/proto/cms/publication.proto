@@ -66,11 +66,11 @@ message UpdatePublicationByIdResponse {
 
 message CreatePublicationRequest {
     string planId = 1;
-    optional string channelId = 2;
-    string postId = 3;
-    string contentId = 4;
-    string startDate = 5;
-    string endDate = 6;
+    string contentId = 2;
+    optional string channelId = 3;
+    optional string postId = 4;
+    optional string startDate = 5;
+    optional string endDate = 6;
 }
 
 
