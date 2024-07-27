@@ -196,6 +196,16 @@ export class TelegramAppService {
       });
 
       let channels: any;
+      /*{
+        username: string;
+        title: string;
+        channelId: string;
+        photo: { id: string; buffer: string };
+        creator: boolean;
+        accessHash?: string;
+        participantsCount: number;
+      }[] = [];
+      */
       try {
         await this.client.connect(client);
         channels = await this.client.getAdminedPublicChannels({
