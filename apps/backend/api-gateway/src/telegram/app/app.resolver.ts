@@ -16,6 +16,7 @@ import {
   SendCodeByIdOutput,
   VerifyCodeByIdOutput,
   DeactivateByIdOutput,
+  GetTelegramAppsCountByAccountOutput,
 } from './models/app.model';
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
@@ -98,6 +99,19 @@ export class TelegramAppResolver {
       account,
     });
     return response.apps || [];
+  }
+
+  @Query((returns) => GetTelegramAppsCountByAccountOutput)
+  @UseGuards(GqlAuthGuard)
+  async getTelegramAppsCountByAccount(
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account } = user;
+    const response =
+      await this.telegramAppService.getTelegramAppsCountByAccount({
+        account,
+      });
+    return { count: response.count || 0 };
   }
 
   @Query((returns) => [AdminedPublicChannelModel])

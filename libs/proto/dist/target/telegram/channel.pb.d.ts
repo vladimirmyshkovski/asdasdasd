@@ -163,6 +163,7 @@ export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
     getTelegramChannelsByAccount(request: GetTelegramChannelsByAccountRequest): Observable<GetTelegramChannelsByAccountResponse>;
+    getTelegramChannelsCountByAccount(request: GetTelegramChannelsCountByAccountRequest): Observable<GetTelegramChannelsCountByAccountResponse>;
     getTelegramChannelsByAppId(request: GetTelegramChannelsByAppIdRequest): Observable<GetTelegramChannelsByAppIdResponse>;
     getTelegramChannelById(request: GetTelegramChannelByIdRequest): Observable<GetTelegramChannelByIdResponse>;
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
@@ -170,6 +171,7 @@ export interface TelegramChannelServiceClient {
 export interface TelegramChannelServiceController {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Promise<CreateTelegramChannelsResponse> | Observable<CreateTelegramChannelsResponse> | CreateTelegramChannelsResponse;
     getTelegramChannelsByAccount(request: GetTelegramChannelsByAccountRequest): Promise<GetTelegramChannelsByAccountResponse> | Observable<GetTelegramChannelsByAccountResponse> | GetTelegramChannelsByAccountResponse;
+    getTelegramChannelsCountByAccount(request: GetTelegramChannelsCountByAccountRequest): Promise<GetTelegramChannelsCountByAccountResponse> | Observable<GetTelegramChannelsCountByAccountResponse> | GetTelegramChannelsCountByAccountResponse;
     getTelegramChannelsByAppId(request: GetTelegramChannelsByAppIdRequest): Promise<GetTelegramChannelsByAppIdResponse> | Observable<GetTelegramChannelsByAppIdResponse> | GetTelegramChannelsByAppIdResponse;
     getTelegramChannelById(request: GetTelegramChannelByIdRequest): Promise<GetTelegramChannelByIdResponse> | Observable<GetTelegramChannelByIdResponse> | GetTelegramChannelByIdResponse;
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Promise<UpdateTelegramChannelByIdResponse> | Observable<UpdateTelegramChannelByIdResponse> | UpdateTelegramChannelByIdResponse;

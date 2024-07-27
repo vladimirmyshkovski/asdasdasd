@@ -45,6 +45,12 @@ export class CreateTelegramChannelsOutput {
   channels: CreateTelegramChannelByIdOutput[];
 }
 
+@ObjectType()
+export class GetTelegramChannelsCountByAccountOutput {
+  @Field((type) => Int)
+  count: number;
+}
+
 @InputType()
 export class CreateTelegramChannelByIdInput {
   @Field((type) => String)

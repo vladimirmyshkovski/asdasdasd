@@ -18,6 +18,7 @@ import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppModel, TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
+import { GetTelegramChannelsCountByAccountOutput } from './models/channel.model';
 
 @Resolver((of: any) => TelegramChannelModel)
 export class TelegramChannelResolver {
@@ -97,6 +98,25 @@ export class TelegramChannelResolver {
       });
     if (success) {
       return success.channels;
+    }
+
+    if (error) {
+      throw new GraphQLError(error.message);
+    }
+  }
+
+  @Query((returns) => GetTelegramChannelsCountByAccountOutput)
+  @UseGuards(GqlAuthGuard)
+  async getTelegramChannelsCountByAccount(
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account } = user;
+    const { success, error } =
+      await this.telegramChannelService.getTelegramChannelsCountByAccount({
+        account,
+      });
+    if (success) {
+      return { count: success.count };
     }
 
     if (error) {

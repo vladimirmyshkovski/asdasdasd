@@ -14,6 +14,8 @@ import {
   GetTelegramAppByIdErrorResponse_ErrorCode,
   TelegramAppServiceController,
   CreateTelegramAppErrorResponse_ErrorCode,
+  GetTelegramAppsCountByAccountRequest,
+  GetTelegramAppsCountByAccountResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
@@ -33,6 +35,10 @@ import {
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
+import {
+  GetTelegramAppsCountByAccountInputDto,
+  GetTelegramAppsCountByAccountOutputDto,
+} from './dtos/getTelegramAppsCountByAccount.dto';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {
@@ -123,6 +129,35 @@ export class TelegramAppService implements OnModuleInit {
         this.logger.log('error', error);
         const apps = success && success.apps ? success.apps : [];
         return { apps };
+      } else {
+        this.logger.log('response', response);
+        // const apps =
+        //   response.success && response.success.apps ? response.success.apps : [];
+        // return { apps };
+        throw new GraphQLError('ERRRRRROR');
+      }
+    } catch (error) {
+      throw new GraphQLError('ERRRRRROR');
+    }
+  }
+
+  async getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountInputDto,
+  ): Promise<GetTelegramAppsCountByAccountOutputDto> {
+    this.logger.log(`request ${JSON.stringify(request)}`);
+    console.log('request', request);
+    try {
+      const response =
+        await this.telegramAppGRPCService.getTelegramAppsCountByAccount(
+          request,
+        );
+      this.logger.log('response', response);
+      console.log('response', response);
+      if (response instanceof Observable) {
+        const { success, error } = await firstValueFrom(response);
+        this.logger.log('success', success);
+        this.logger.log('error', error);
+        return { count: success?.count || 0 };
       } else {
         this.logger.log('response', response);
         // const apps =

@@ -5,6 +5,7 @@ package telegram;
 service TelegramChannelService {
   rpc CreateTelegramChannels (CreateTelegramChannelsRequest) returns (CreateTelegramChannelsResponse) {}
   rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
+  rpc GetTelegramChannelsCountByAccount (GetTelegramChannelsCountByAccountRequest) returns (GetTelegramChannelsCountByAccountResponse) {}
   rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}

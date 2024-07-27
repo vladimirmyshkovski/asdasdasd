@@ -214,6 +214,10 @@ export interface TelegramChannelServiceClient {
     request: GetTelegramChannelsByAccountRequest,
   ): Observable<GetTelegramChannelsByAccountResponse>;
 
+  getTelegramChannelsCountByAccount(
+    request: GetTelegramChannelsCountByAccountRequest,
+  ): Observable<GetTelegramChannelsCountByAccountResponse>;
+
   getTelegramChannelsByAppId(
     request: GetTelegramChannelsByAppIdRequest,
   ): Observable<GetTelegramChannelsByAppIdResponse>;
@@ -237,6 +241,13 @@ export interface TelegramChannelServiceController {
     | Promise<GetTelegramChannelsByAccountResponse>
     | Observable<GetTelegramChannelsByAccountResponse>
     | GetTelegramChannelsByAccountResponse;
+
+  getTelegramChannelsCountByAccount(
+    request: GetTelegramChannelsCountByAccountRequest,
+  ):
+    | Promise<GetTelegramChannelsCountByAccountResponse>
+    | Observable<GetTelegramChannelsCountByAccountResponse>
+    | GetTelegramChannelsCountByAccountResponse;
 
   getTelegramChannelsByAppId(
     request: GetTelegramChannelsByAppIdRequest,
@@ -265,6 +276,7 @@ export function TelegramChannelServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createTelegramChannels",
       "getTelegramChannelsByAccount",
+      "getTelegramChannelsCountByAccount",
       "getTelegramChannelsByAppId",
       "getTelegramChannelById",
       "updateTelegramChannelById",
