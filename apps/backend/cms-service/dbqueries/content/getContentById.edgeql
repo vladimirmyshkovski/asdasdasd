@@ -1,5 +1,6 @@
 select Content {
-  raw
+  raw,
+  versionId
 }
 filter .id = <uuid>$id
 limit 1
