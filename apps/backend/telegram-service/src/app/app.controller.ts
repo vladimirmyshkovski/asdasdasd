@@ -6,7 +6,6 @@ import {
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
-  GetTelegramAppsCountByAccountErrorResponseDto,
   GetTelegramAppsCountByAccountRequestDto,
   GetTelegramAppsCountByAccountResponseDto,
   SendCodeByIdRequestDto,

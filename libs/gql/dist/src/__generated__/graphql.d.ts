@@ -118,6 +118,14 @@ export type DeactivateByIdOutput = {
     __typename?: 'DeactivateByIdOutput';
     active: Scalars['Boolean']['output'];
 };
+export type GetTelegramAppsCountByAccountOutput = {
+    __typename?: 'GetTelegramAppsCountByAccountOutput';
+    count: Scalars['Int']['output'];
+};
+export type GetTelegramChannelsCountByAccountOutput = {
+    __typename?: 'GetTelegramChannelsCountByAccountOutput';
+    count: Scalars['Int']['output'];
+};
 export type Mutation = {
     __typename?: 'Mutation';
     createContent: ContentModel;
@@ -220,8 +228,10 @@ export type Query = {
     getPublicationsByPlanId: Array<PublicationModel>;
     getTelegramAppById: TelegramAppModel;
     getTelegramAppsByAccount: Array<TelegramAppModel>;
+    getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput;
     getTelegramChannelById: TelegramChannelModel;
     getTelegramChannelsByAccount: Array<TelegramChannelModel>;
+    getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput;
     presignedGetObject: PresignedUrl;
     presignedPutObject: PresignedUrl;
 };
@@ -484,6 +494,16 @@ export type GetTelegramAppsByAccountQuery = {
         active: boolean;
     }>;
 };
+export type GetTelegramAppsCountByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetTelegramAppsCountByAccountQuery = {
+    __typename?: 'Query';
+    getTelegramAppsCountByAccount: {
+        __typename?: 'GetTelegramAppsCountByAccountOutput';
+        count: number;
+    };
+};
 export type CreateTelegramChannelsMutationVariables = Exact<{
     createTelegramChannelsData: CreateTelegramChannelsInput;
 }>;
@@ -531,6 +551,16 @@ export type GetTelegramChannelsByAccountQuery = {
             id: string;
         };
     }>;
+};
+export type GetTelegramChannelsCountByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetTelegramChannelsCountByAccountQuery = {
+    __typename?: 'Query';
+    getTelegramChannelsCountByAccount: {
+        __typename?: 'GetTelegramChannelsCountByAccountOutput';
+        count: number;
+    };
 };
 export declare const CreateContentDocument: DocumentNode<CreateContentMutation, Exact<{
     createContentData: CreateContentInput;
@@ -581,6 +611,9 @@ export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppById
 export declare const GetTelegramAppsByAccountDocument: DocumentNode<GetTelegramAppsByAccountQuery, Exact<{
     [key: string]: never;
 }>>;
+export declare const GetTelegramAppsCountByAccountDocument: DocumentNode<GetTelegramAppsCountByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;
 export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegramChannelsMutation, Exact<{
     createTelegramChannelsData: CreateTelegramChannelsInput;
 }>>;
@@ -588,5 +621,8 @@ export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramCha
     id: Scalars['String']['input'];
 }>>;
 export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;
+export declare const GetTelegramChannelsCountByAccountDocument: DocumentNode<GetTelegramChannelsCountByAccountQuery, Exact<{
     [key: string]: never;
 }>>;

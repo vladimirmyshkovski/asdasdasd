@@ -47,8 +47,7 @@ export class TelegramChannelController
   async getTelegramChannelsCountByAccount(
     request: GetTelegramChannelsCountByAccountRequestDto,
   ): Promise<GetTelegramChannelsCountByAccountResponseDto> {
-    // return await this.service.getTelegramChannelsCountByAccount(request);
-    return { success: { count: 0 }, error: { message: '', code: 0 } };
+    return await this.service.getTelegramChannelsCountByAccount(request);
   }
 
   async getTelegramChannelsByAppId(
