@@ -21,9 +21,12 @@ var UpdatePublicationByIdErrorResponse_ErrorCode;
 })(UpdatePublicationByIdErrorResponse_ErrorCode || (exports.UpdatePublicationByIdErrorResponse_ErrorCode = UpdatePublicationByIdErrorResponse_ErrorCode = {}));
 var CreatePublicationErrorResponse_ErrorCode;
 (function (CreatePublicationErrorResponse_ErrorCode) {
-    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["POST_DOES_NOT_EXIST"] = 0] = "POST_DOES_NOT_EXIST";
-    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["PLAN_DOES_NOT_EXIST"] = 1] = "PLAN_DOES_NOT_EXIST";
-    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["INVALID_DATE"] = 2] = "INVALID_DATE";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["PLAN_DOES_NOT_EXIST"] = 0] = "PLAN_DOES_NOT_EXIST";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["CONTENT_DOES_NOT_EXIST"] = 1] = "CONTENT_DOES_NOT_EXIST";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 2] = "CHANNEL_DOES_NOT_EXIST";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["POST_DOES_NOT_EXIST"] = 3] = "POST_DOES_NOT_EXIST";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["INVALID_START_DATE"] = 4] = "INVALID_START_DATE";
+    CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["INVALID_END_DATE"] = 5] = "INVALID_END_DATE";
     CreatePublicationErrorResponse_ErrorCode[CreatePublicationErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(CreatePublicationErrorResponse_ErrorCode || (exports.CreatePublicationErrorResponse_ErrorCode = CreatePublicationErrorResponse_ErrorCode = {}));
 var GetPublicationByIdErrorResponse_ErrorCode;

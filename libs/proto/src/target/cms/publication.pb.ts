@@ -74,9 +74,12 @@ export interface CreatePublicationErrorResponse {
 }
 
 export enum CreatePublicationErrorResponse_ErrorCode {
-  POST_DOES_NOT_EXIST = 0,
-  PLAN_DOES_NOT_EXIST = 1,
-  INVALID_DATE = 2,
+  PLAN_DOES_NOT_EXIST = 0,
+  CONTENT_DOES_NOT_EXIST = 1,
+  CHANNEL_DOES_NOT_EXIST = 2,
+  POST_DOES_NOT_EXIST = 3,
+  INVALID_START_DATE = 4,
+  INVALID_END_DATE = 5,
   UNRECOGNIZED = -1,
 }
 
