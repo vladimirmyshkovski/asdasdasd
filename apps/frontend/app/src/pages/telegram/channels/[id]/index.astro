@@ -1,6 +1,9 @@
 ---
 import Layout from '../../../../layouts/Dashboard.astro';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const id = Astro.params.id || ''
 ---
 <Layout title={id}>

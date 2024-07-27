@@ -4,6 +4,9 @@ import AppForm from '../../../components/telegram/apps/AppForm.astro';
 import { createTelegramApp } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const errors = {
   name: '',
   apiId: '',
