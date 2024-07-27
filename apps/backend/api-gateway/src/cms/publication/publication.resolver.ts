@@ -12,6 +12,7 @@ import { GqlUser } from '../../auth';
 import { PlanModel, PlanService } from '../plan';
 import { CreatePublicationInput, PublicationModel } from './models';
 import { PublicationService } from './publication.service';
+import { GraphQLError } from 'graphql';
 
 @Resolver((of: any) => PublicationModel)
 export class PublicationResolver {
@@ -28,7 +29,12 @@ export class PublicationResolver {
   ) {
     const { account } = user;
     console.log('input in createPublicationData', input);
-    return this.publicationService.createPublication(input);
+    try {
+      return this.publicationService.createPublication(input);
+    } catch (error) {
+      console.error('error', error);
+      throw new GraphQLError('ERROR!!!!');
+    }
   }
 
   @Query((returns) => [PublicationModel])
