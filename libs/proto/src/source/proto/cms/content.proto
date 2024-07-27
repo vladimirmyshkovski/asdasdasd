@@ -68,6 +68,7 @@ message GetContentByIdRequest {
 
 message GetContentByIdSuccessResponse {
   string raw = 1;
+  string versionId = 2;
 }
 
 message GetContentByIdErrorResponse {

@@ -65,6 +65,7 @@ export interface GetContentByIdRequest {
 
 export interface GetContentByIdSuccessResponse {
   raw: string;
+  versionId: string;
 }
 
 export interface GetContentByIdErrorResponse {

@@ -52,6 +52,7 @@ export interface UpdateTelegramAppByIdRequest {
     id: string;
     sessionString?: string | undefined;
     password?: string | undefined;
+    active?: boolean | undefined;
 }
 export interface UpdateTelegramAppByIdSuccessResponse {
     id: string;
@@ -64,6 +65,8 @@ export declare enum UpdateTelegramAppByIdErrorResponse_ErrorCode {
     APP_NOT_EXIST = 0,
     INVALID_APP_SESSION = 1,
     INVALID_APP_PASSWORD = 2,
+    ALREADY_ACTIVATED = 3,
+    ALREADY_DEACTIVATED = 4,
     UNRECOGNIZED = -1
 }
 export interface UpdateTelegramAppByIdResponse {
