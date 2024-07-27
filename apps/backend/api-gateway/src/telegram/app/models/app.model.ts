@@ -76,6 +76,12 @@ export class VerifyCodeByIdOutput extends VerifyCodeByIdOutputDto {
 }
 
 @ObjectType()
+export class DeactivateByIdOutput {
+  @Field((type) => Boolean)
+  active: boolean;
+}
+
+@ObjectType()
 export class AdminedPublicChannelPhotoModel {
   @Field((type) => String)
   id: string;

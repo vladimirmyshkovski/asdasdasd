@@ -1,4 +1,4 @@
-import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
+import { Field, HideField, InputType, Int, ObjectType } from '@nestjs/graphql';
 import type {
   Publication,
   PublicationStatus,
@@ -55,7 +55,7 @@ export class CreatePublicationInput implements CreatePublicationRequest {
   @Field((type) => String)
   planId: string;
 
-  @Field((type) => String!)
+  @HideField()
   postId: string;
 
   @Field((type) => String!)

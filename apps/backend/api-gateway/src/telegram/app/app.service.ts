@@ -28,6 +28,8 @@ import {
   VerifyCodeByIdOutputDto,
   SendCodeByIdInputDto,
   SendCodeByIdOutputDto,
+  DeactivateByIdInputDto,
+  DeactivateByIdOutputDto,
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
@@ -200,6 +202,35 @@ export class TelegramAppService implements OnModuleInit {
       }
       if ('success' in response) {
         return { ...response.success, verified: false };
+      }
+      // if (success) {
+      //   return { ...success };
+      // }
+      throw new Error();
+    }
+  }
+
+  async deactivateById(
+    request: DeactivateByIdInputDto,
+  ): Promise<DeactivateByIdOutputDto> {
+    const response = await this.telegramAppGRPCService.updateTelegramAppById({
+      ...request,
+      active: false,
+    });
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      console.log('success in deactivateById', success);
+      console.log('error in deactivateById', error);
+      if (success) {
+        return { ...success, active: false };
+      }
+      throw new Error();
+    } else {
+      console.log('request in deactivateById after else', request);
+      if ('error' in response) {
+      }
+      if ('success' in response) {
+        return { ...response.success, active: false };
       }
       // if (success) {
       //   return { ...success };
