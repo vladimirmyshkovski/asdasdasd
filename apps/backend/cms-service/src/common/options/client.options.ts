@@ -1,0 +1,108 @@
+import { join } from 'path';
+import { Transport } from '@nestjs/microservices';
+import {
+  CONTENT_SERVICE_NAME,
+  CMS_PACKAGE_NAME,
+} from '@kvads/proto/dist/target/cms/content.pb';
+import { PUBLICATION_SERVICE_NAME } from '@kvads/proto/dist/target/cms/publication.pb';
+import { PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/cms/plan.pb';
+import {
+  TELEGRAM_PACKAGE_NAME,
+  TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
+} from '@kvads/proto/dist/target/telegram/legacyauth.pb';
+import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
+import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
+import { TELEGRAM_POST_SERVICE_NAME } from 'libs/proto/dist/target/telegram/post.pb';
+
+export const options = {
+  [TELEGRAM_AUTH_SERVICE_NAME]: {
+    name: TELEGRAM_AUTH_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: TELEGRAM_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/telegram/auth.proto',
+      ),
+    },
+  } as const,
+  [TELEGRAM_LEGACY_AUTH_SERVICE_NAME]: {
+    name: TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: TELEGRAM_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/telegram/legacyauth.proto',
+      ),
+    },
+  } as const,
+  [TELEGRAM_APP_SERVICE_NAME]: {
+    name: TELEGRAM_APP_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: TELEGRAM_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
+      ),
+    },
+  } as const,
+  [TELEGRAM_POST_SERVICE_NAME]: {
+    name: TELEGRAM_POST_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: TELEGRAM_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/telegram/post.proto',
+      ),
+    },
+  } as const,
+  [CONTENT_SERVICE_NAME]: {
+    name: CONTENT_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: CMS_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/cms/content.proto',
+      ),
+    },
+  } as const,
+  [PLAN_SERVICE_NAME]: {
+    name: PLAN_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: CMS_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/cms/plan.proto',
+      ),
+    },
+  } as const,
+  [PUBLICATION_SERVICE_NAME]: {
+    name: PLAN_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: CMS_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/cms/publbication.proto',
+      ),
+    },
+  } as const,
+} as const;
+
+export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
+export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
+export const PUBLICATION_SERVICE_CLIENT_OPTIONS =
+  options[PUBLICATION_SERVICE_NAME];
+export const TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS =
+  options[TELEGRAM_AUTH_SERVICE_NAME];
+export const TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS =
+  options[TELEGRAM_LEGACY_AUTH_SERVICE_NAME];
+export const TELEGRAM_APP_SERVICE_CLIENT_OPTIONS =
+  options[TELEGRAM_APP_SERVICE_NAME];
+export const TELEGRAM_POST_SERVICE_CLIENT_OPTIONS =
+  options[TELEGRAM_POST_SERVICE_NAME];

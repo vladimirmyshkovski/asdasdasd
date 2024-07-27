@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import type {
-  GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
   UpdatePublicationByIdReturns,
@@ -26,10 +25,7 @@ import {
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
 import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
 import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
-import {
-  PublishPostInputDto,
-  PublishPostRequestDto,
-} from './dto/publicPost.dto';
+import { PublishPostInputDto } from './dto/publicPost.dto';
 import { TelegramAppGrcpServiseProvider } from './grcpProviders/appGrcp.provider';
 import { ContentService } from '../content/content.service';
 import { PublicationDatabaseProvider } from './dbProviders';
@@ -37,10 +33,9 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import {
   DeleteMessagesFromChannelByAppIdRequest,
-  DeleteMessagesFromChannelByAppIdResponse,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdSuccessResponse,
-} from './app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
 import {
   GetPublicationsByPlanChannelRequestDto,
