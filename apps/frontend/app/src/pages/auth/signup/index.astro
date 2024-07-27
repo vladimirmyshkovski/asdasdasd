@@ -15,8 +15,8 @@ const { verifier, challenge } = generatePKCE();
 const redirectUrl = new URL('ui/signup', EDGEDB_AUTH_BASE_URL);
 redirectUrl.searchParams.set('challenge', challenge);
 
-console.log('verifier', verifier);
-console.log('challenge', challenge);
+console.log('verifier in authh/signup', verifier);
+console.log('challenge in auth/signup', challenge);
 console.log('signup URL', redirectUrl.href);
 
 Astro.cookies.set(`edgedb-pkce-verifier`, `${verifier}`, {

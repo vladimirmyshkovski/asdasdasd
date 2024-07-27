@@ -1,15 +1,13 @@
 ---
 import Dashboard from '../../../../../layouts/Dashboard.astro';
 import PublicationForm from '../../../../../components/cms/publications/PublicationForm.astro';
-import { createPublication, getPlanById } from '@kvads/gql/src';
+import { createContent , createPublication, getPlanById } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const id = Astro.params.id as string;;
 const errors = {
-  name: '',
-  channel: '',
-  startAt: '',
-  endAt: ''
+  raw: '',
+  versionId: ''
 };
 let error = '';
 let plan: { id: string };
@@ -24,10 +22,24 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     console.log('data', data)
-    const postId = data.get("postId") as string;
-    const contentId = data.get("contentId") as string;
-    const startDate = data.get("startDate") as string;
-    const endDate= data.get("endDate") as string;
+    const text = data.get("text") as string;
+    const versionId = '1';
+    const raw = JSON.stringify({
+      text
+    })
+    const response = await createContent(
+    {
+      createContentData: { raw, versionId }
+    },
+    {
+      token
+    });
+    console.log('response after createContent', response);
+    const planId = id
+    const contentId = response.id as string;
+    // const contentId = data.get("contentId") as string;
+    // const startDate = data.get("startDate") as string;
+    // const endDate= data.get("endDate") as string;
     /*
     if (typeof name !== "string" || name.length < 1) {
       errors.name += "Please enter a name. ";
@@ -38,14 +50,13 @@ if (Astro.request.method === "POST") {
     */
     const hasErrors = Object.values(errors).some(msg => msg)
     if (!hasErrors) {
+      const createPublicationData = {
+        planId,
+        contentId,
+      }
+      console.log('createPublicationData', createPublicationData);
       const response = await createPublication({
-        createPublicationData: {
-          planId: id,
-          contentId,
-          postId,
-          startDate,
-          endDate,
-        }
+        createPublicationData
       },
       { token })
       console.log('response', response);

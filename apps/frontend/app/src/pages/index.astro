@@ -1,6 +1,11 @@
 ---
 import Layout from "@layouts/Dashboard.astro";
 import PresigedGetObjectButton from "../components/media/PresignedGetObjectButton.astro"
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+console.log('token', token);
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 ---
 <Layout title="Welcome to Astro.">
   <div class="flex flex-column justify-center align-center p-20">

@@ -4,6 +4,9 @@ import AppTable from '../../../components/telegram/apps/AppTable.astro';
 import { getTelegramAppsByAccount } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 let apps: {
   id: string;
   apiId: string;

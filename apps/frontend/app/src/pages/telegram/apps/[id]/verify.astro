@@ -8,6 +8,9 @@ interface Props {
 
 const id = Astro.params.id || '';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const errors = {
   code: '',
 };
