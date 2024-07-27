@@ -80,7 +80,7 @@ export class TelegramAppDatabaseProvider {
       });
     } else if (typeof active === 'boolean') {
       return await this.updateTelegramAppActiveById({
-        ...input,
+        id,
         active: Boolean(input.active),
       });
     } else {

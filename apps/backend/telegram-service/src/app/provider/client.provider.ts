@@ -180,7 +180,10 @@ export class TelegramClientProvider {
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
 
-      //console.error('response', response);
+      console.error(
+        'response in `TelegramClientProvider.getAdminedPublicChannels`',
+        response,
+      );
 
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
@@ -191,8 +194,11 @@ export class TelegramClientProvider {
 
       return channels;
     } catch (error) {
-      console.error('error', error);
-      return { channels: [] };
+      console.error(
+        'error in `TelegramClientProvider.getAdminedPublicChannels`',
+        error,
+      );
+      return [];
     }
   }
 
