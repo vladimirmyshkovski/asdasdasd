@@ -38,16 +38,15 @@ export type AdminedPublicChannelPhotoModel = {
 
 export type ContentModel = {
   __typename?: 'ContentModel';
-  createdAt: Scalars['DateTime']['output'];
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['String']['output'];
-  isDeleted: Scalars['Boolean']['output'];
+  isDeleted?: Maybe<Scalars['DateTime']['output']>;
   raw: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
   versionId: Scalars['String']['output'];
 };
 
 export type CreateContentInput = {
-  id: Scalars['String']['input'];
   raw: Scalars['String']['input'];
   versionId: Scalars['String']['input'];
 };
