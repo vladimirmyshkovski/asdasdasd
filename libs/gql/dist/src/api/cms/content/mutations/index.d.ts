@@ -1,1 +1,1 @@
-export * from './createContent';
+export { createContent } from './createContent';

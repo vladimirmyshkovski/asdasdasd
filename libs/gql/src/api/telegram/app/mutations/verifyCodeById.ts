@@ -1,21 +1,23 @@
 import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
-import { MutationCreateTelegramAppArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
 
-const SEND_CODE_BY_APP_ID = gql(`
-  mutation sendCodeByAppId($id: String!) {
-    sendCodeByAppId(id: $id) {
-      sent
+const VERIFY_CODE_BY_ID = gql(`
+  mutation verifyCodeById($id: String!, $code: String!) {
+    verifyCodeById(id: $id, code: $code) {
+      verified
     }
   }
 `);
 
-export const sendCodeByAppId = async (variables: { id: string }, options: { token: string }) => {
+export const verifyCodeByAppId = async (
+  variables: { id: string; code: string },
+  options: { token: string }
+) => {
   const { token } = options;
   try {
     const { data } = await client.mutate({
-      mutation: SEND_CODE_BY_APP_ID,
+      mutation: VERIFY_CODE_BY_ID,
       variables,
       context: {
         headers: {
@@ -24,10 +26,10 @@ export const sendCodeByAppId = async (variables: { id: string }, options: { toke
       }
     });
     if (data) {
-      return data.sendCodeByAppId;
+      return data.verifyCodeById;
     }
   } catch (error) {
-    console.error('Error in sendCodeByAppId', error);
+    console.error('Error in verifyCodeByAppId', error);
     let message = 'error';
     if (error instanceof Error) {
       message = error.message || (error.stack as string);

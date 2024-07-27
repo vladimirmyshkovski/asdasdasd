@@ -4,9 +4,9 @@ exports.verifyCodeByAppId = void 0;
 const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
-const VERIFY_CODE_BY_APP_ID = (0, __generated__1.gql)(`
-  mutation verifyCodeByAppId($id: String!, $code: String!) {
-    verifyCodeByAppId(id: $id, code: $code) {
+const VERIFY_CODE_BY_ID = (0, __generated__1.gql)(`
+  mutation verifyCodeById($id: String!, $code: String!) {
+    verifyCodeById(id: $id, code: $code) {
       verified
     }
   }
@@ -15,7 +15,7 @@ const verifyCodeByAppId = async (variables, options) => {
     const { token } = options;
     try {
         const { data } = await client_1.client.mutate({
-            mutation: VERIFY_CODE_BY_APP_ID,
+            mutation: VERIFY_CODE_BY_ID,
             variables,
             context: {
                 headers: {
@@ -24,7 +24,7 @@ const verifyCodeByAppId = async (variables, options) => {
             }
         });
         if (data) {
-            return data.verifyCodeByAppId;
+            return data.verifyCodeById;
         }
     }
     catch (error) {
@@ -37,4 +37,4 @@ const verifyCodeByAppId = async (variables, options) => {
     }
 };
 exports.verifyCodeByAppId = verifyCodeByAppId;
-//# sourceMappingURL=verifyCodeByAppId.js.map
+//# sourceMappingURL=verifyCodeById.js.map
