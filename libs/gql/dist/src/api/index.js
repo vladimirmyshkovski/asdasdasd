@@ -14,7 +14,19 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.GraphApiClient = void 0;
+const cms_1 = require("./cms");
 __exportStar(require("./media"), exports);
 __exportStar(require("./cms"), exports);
 __exportStar(require("./telegram"), exports);
+class GraphApiClient {
+    constructor(options) {
+        this.token = options.token;
+        this.cmsClient = new cms_1.CmsGraphApiClient(options);
+    }
+    async createContent(variables) {
+        return await this.cmsClient.createContent(variables);
+    }
+}
+exports.GraphApiClient = GraphApiClient;
 //# sourceMappingURL=index.js.map

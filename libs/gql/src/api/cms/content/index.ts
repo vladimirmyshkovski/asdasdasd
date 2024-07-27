@@ -12,3 +12,5 @@ export class ContentGraphApiClient {
     return await createContent(variables, { token: this.token });
   }
 }
+
+export { createContent };

@@ -31,10 +31,13 @@ declare const documents: {
     "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": DocumentNode<types.CreateTelegramAppMutation, types.Exact<{
         createTelegramAppData: types.CreateTelegramAppInput;
     }>>;
-    "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n": DocumentNode<types.SendCodeByAppIdMutation, types.Exact<{
+    "\n  mutation deactivateById($id: String!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n": DocumentNode<types.DeactivateByIdMutation, types.Exact<{
         id: string;
     }>>;
-    "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n": DocumentNode<types.VerifyCodeByAppIdMutation, types.Exact<{
+    "\n  mutation sendCodeById($id: String!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n": DocumentNode<types.SendCodeByIdMutation, types.Exact<{
+        id: string;
+    }>>;
+    "\n  mutation verifyCodeById($id: String!, $code: String!) {\n    verifyCodeById(id: $id, code: $code) {\n      verified\n    }\n  }\n": DocumentNode<types.VerifyCodeByIdMutation, types.Exact<{
         id: string;
         code: string;
     }>>;
@@ -68,8 +71,9 @@ export declare function gql(source: "\n  query getPublicationsByPlanId($planId: 
 export declare function gql(source: "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n"];
 export declare function gql(source: "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"];
 export declare function gql(source: "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n"];
-export declare function gql(source: "\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"): (typeof documents)["\n  mutation sendCodeByAppId($id: String!) {\n    sendCodeByAppId(id: $id) {\n      sent\n    }\n  }\n"];
-export declare function gql(source: "\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"): (typeof documents)["\n  mutation verifyCodeByAppId($id: String!, $code: String!) {\n    verifyCodeByAppId(id: $id, code: $code) {\n      verified\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation deactivateById($id: String!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n"): (typeof documents)["\n  mutation deactivateById($id: String!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n"];
+export declare function gql(source: "\n  mutation sendCodeById($id: String!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n"): (typeof documents)["\n  mutation sendCodeById($id: String!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n"];
+export declare function gql(source: "\n  mutation verifyCodeById($id: String!, $code: String!) {\n    verifyCodeById(id: $id, code: $code) {\n      verified\n    }\n  }\n"): (typeof documents)["\n  mutation verifyCodeById($id: String!, $code: String!) {\n    verifyCodeById(id: $id, code: $code) {\n      verified\n    }\n  }\n"];
 export declare function gql(source: "\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"): (typeof documents)["\n  query getAdminedPublicChannelsById($id: String!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n"];
 export declare function gql(source: "\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppById($id: String!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n"];
 export declare function gql(source: "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"): (typeof documents)["\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n"];

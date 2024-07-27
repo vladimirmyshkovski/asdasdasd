@@ -4,9 +4,9 @@ exports.sendCodeByAppId = void 0;
 const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
-const SEND_CODE_BY_APP_ID = (0, __generated__1.gql)(`
-  mutation sendCodeByAppId($id: String!) {
-    sendCodeByAppId(id: $id) {
+const SEND_CODE_BY_ID = (0, __generated__1.gql)(`
+  mutation sendCodeById($id: String!) {
+    sendCodeById(id: $id) {
       sent
     }
   }
@@ -15,7 +15,7 @@ const sendCodeByAppId = async (variables, options) => {
     const { token } = options;
     try {
         const { data } = await client_1.client.mutate({
-            mutation: SEND_CODE_BY_APP_ID,
+            mutation: SEND_CODE_BY_ID,
             variables,
             context: {
                 headers: {
@@ -24,7 +24,7 @@ const sendCodeByAppId = async (variables, options) => {
             }
         });
         if (data) {
-            return data.sendCodeByAppId;
+            return data.sendCodeById;
         }
     }
     catch (error) {
@@ -37,4 +37,4 @@ const sendCodeByAppId = async (variables, options) => {
     }
 };
 exports.sendCodeByAppId = sendCodeByAppId;
-//# sourceMappingURL=sendCodeByAppId.js.map
+//# sourceMappingURL=sendCodeById.js.map

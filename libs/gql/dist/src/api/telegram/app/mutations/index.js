@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.verifyCodeByAppId = exports.sendCodeByAppId = exports.createTelegramApp = void 0;
+exports.deactivateById = exports.verifyCodeByAppId = exports.sendCodeByAppId = exports.createTelegramApp = void 0;
 var createTelegramApp_1 = require("./createTelegramApp");
 Object.defineProperty(exports, "createTelegramApp", { enumerable: true, get: function () { return createTelegramApp_1.createTelegramApp; } });
-var sendCodeByAppId_1 = require("./sendCodeByAppId");
-Object.defineProperty(exports, "sendCodeByAppId", { enumerable: true, get: function () { return sendCodeByAppId_1.sendCodeByAppId; } });
-var verifyCodeByAppId_1 = require("./verifyCodeByAppId");
-Object.defineProperty(exports, "verifyCodeByAppId", { enumerable: true, get: function () { return verifyCodeByAppId_1.verifyCodeByAppId; } });
+var sendCodeById_1 = require("./sendCodeById");
+Object.defineProperty(exports, "sendCodeByAppId", { enumerable: true, get: function () { return sendCodeById_1.sendCodeByAppId; } });
+var verifyCodeById_1 = require("./verifyCodeById");
+Object.defineProperty(exports, "verifyCodeByAppId", { enumerable: true, get: function () { return verifyCodeById_1.verifyCodeByAppId; } });
+var deactivateById_1 = require("./deactivateById");
+Object.defineProperty(exports, "deactivateById", { enumerable: true, get: function () { return deactivateById_1.deactivateById; } });
 //# sourceMappingURL=index.js.map

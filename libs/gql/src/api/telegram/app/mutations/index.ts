@@ -1,3 +1,4 @@
 export { createTelegramApp } from './createTelegramApp';
-export { sendCodeByAppId } from './sendCodeByAppId';
-export { verifyCodeByAppId } from './verifyCodeByAppId';
+export { sendCodeByAppId } from './sendCodeById';
+export { verifyCodeByAppId } from './verifyCodeById';
+export { deactivateById } from './deactivateById';

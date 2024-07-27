@@ -86,7 +86,6 @@ export type CreatePublicationInput = {
     contentId: Scalars['String']['input'];
     endDate?: InputMaybe<Scalars['String']['input']>;
     planId: Scalars['String']['input'];
-    postId: Scalars['String']['input'];
     startDate?: InputMaybe<Scalars['String']['input']>;
 };
 export type CreateTelegramAppInput = {
@@ -116,6 +115,10 @@ export type CreateTelegramChannelsOutput = {
     __typename?: 'CreateTelegramChannelsOutput';
     channels: Array<CreateTelegramChannelByIdOutput>;
 };
+export type DeactivateByIdOutput = {
+    __typename?: 'DeactivateByIdOutput';
+    active: Scalars['Boolean']['output'];
+};
 export type Mutation = {
     __typename?: 'Mutation';
     createContent: ContentModel;
@@ -123,9 +126,10 @@ export type Mutation = {
     createPublication: PublicationModel;
     createTelegramApp: TelegramAppModel;
     createTelegramChannels: CreateTelegramChannelsOutput;
-    sendCodeByAppId: SendCodeByIdOutput;
+    deactivateById: DeactivateByIdOutput;
+    sendCodeById: SendCodeByIdOutput;
     updateTelegramChannelById: TelegramChannelModel;
-    verifyCodeByAppId: VerifyCodeByIdOutput;
+    verifyCodeById: VerifyCodeByIdOutput;
 };
 export type MutationCreateContentArgs = {
     createContentData: CreateContentInput;
@@ -142,13 +146,16 @@ export type MutationCreateTelegramAppArgs = {
 export type MutationCreateTelegramChannelsArgs = {
     createTelegramChannelsData: CreateTelegramChannelsInput;
 };
-export type MutationSendCodeByAppIdArgs = {
+export type MutationDeactivateByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type MutationSendCodeByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type MutationUpdateTelegramChannelByIdArgs = {
     updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
 };
-export type MutationVerifyCodeByAppIdArgs = {
+export type MutationVerifyCodeByIdArgs = {
     code: Scalars['String']['input'];
     id: Scalars['String']['input'];
 };
@@ -402,23 +409,33 @@ export type CreateTelegramAppMutation = {
         id: string;
     };
 };
-export type SendCodeByAppIdMutationVariables = Exact<{
+export type DeactivateByIdMutationVariables = Exact<{
     id: Scalars['String']['input'];
 }>;
-export type SendCodeByAppIdMutation = {
+export type DeactivateByIdMutation = {
     __typename?: 'Mutation';
-    sendCodeByAppId: {
+    deactivateById: {
+        __typename?: 'DeactivateByIdOutput';
+        active: boolean;
+    };
+};
+export type SendCodeByIdMutationVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type SendCodeByIdMutation = {
+    __typename?: 'Mutation';
+    sendCodeById: {
         __typename?: 'SendCodeByIdOutput';
         sent: boolean;
     };
 };
-export type VerifyCodeByAppIdMutationVariables = Exact<{
+export type VerifyCodeByIdMutationVariables = Exact<{
     id: Scalars['String']['input'];
     code: Scalars['String']['input'];
 }>;
-export type VerifyCodeByAppIdMutation = {
+export type VerifyCodeByIdMutation = {
     __typename?: 'Mutation';
-    verifyCodeByAppId: {
+    verifyCodeById: {
         __typename?: 'VerifyCodeByIdOutput';
         verified: boolean;
     };
@@ -546,10 +563,13 @@ export declare const PresignedPutObjectDocument: DocumentNode<PresignedPutObject
 export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, Exact<{
     createTelegramAppData: CreateTelegramAppInput;
 }>>;
-export declare const SendCodeByAppIdDocument: DocumentNode<SendCodeByAppIdMutation, Exact<{
+export declare const DeactivateByIdDocument: DocumentNode<DeactivateByIdMutation, Exact<{
     id: Scalars['String']['input'];
 }>>;
-export declare const VerifyCodeByAppIdDocument: DocumentNode<VerifyCodeByAppIdMutation, Exact<{
+export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const VerifyCodeByIdDocument: DocumentNode<VerifyCodeByIdMutation, Exact<{
     id: Scalars['String']['input'];
     code: Scalars['String']['input'];
 }>>;
