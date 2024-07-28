@@ -73,6 +73,11 @@ import * as Sharp from 'sharp';
 import { TelegramChannelService } from '../channel/channel.service';
 import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
 import * as bigInt from 'big-integer';
+import {
+  ContentDto,
+  UpdatePostByIdRequestDto,
+  UpdatePostByIdResponseDto,
+} from './dto/updatePostById.dto';
 
 @Injectable()
 export class TelegramAppService {
@@ -688,7 +693,7 @@ export class TelegramAppService {
     return postId.success.id;
   }
 
-  async editMessageToChannelsByAppId(
+  async editMessageInChannelsByAppId(
     newMessageInput: EditMessageInChannelByAppIdRequestDto,
   ): Promise<EditMessageInChannelByAppIdResponseDto> {
     const channelErrors: EditMessageInChannelByAppIdErrors =
@@ -860,6 +865,81 @@ export class TelegramAppService {
       return {
         success: result,
       };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async updatePostById(
+    updatePostInput: UpdatePostByIdRequestDto,
+  ): Promise<UpdatePostByIdResponseDto> {
+    const oldContent: ContentDto = updatePostInput.oldContent!;
+    const newContent: ContentDto = updatePostInput.newContent!;
+
+    const post = await this.postService.getTelegramPostById({
+      id: updatePostInput.postId,
+    });
+
+    if (!post.success) {
+      if (!post.error)
+        return {
+          error: {
+            code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      return {
+        error: {
+          code: EditMessageInChannelByAppIdErrorResponse_ErrorCode.POST_IS_NOT_EXISTS,
+          message: post.error.message,
+        },
+      };
+    }
+
+    const channelErrors: EditMessageInChannelByAppIdErrors =
+      new EditMessageInChannelByAppIdErrors();
+    const channelCredentialsDto: ChannelCredentialsDto<EditMessageInChannelByAppIdErrorResponse_ErrorCode> =
+      await this.getChannelCredentialsDto<EditMessageInChannelByAppIdErrorResponse_ErrorCode>(
+        {
+          channelIdStr: post.success.channel,
+          channelErrors,
+        },
+      );
+
+    if (channelCredentialsDto.channel) {
+      try {
+        const diff = oldContent.calcDiff(newContent);
+        await this.client.connect(channelCredentialsDto.channel.client);
+        await this.deleteMessagesFromChannelByAppId({
+          postId: updatePostInput.postId,
+          messageIds: diff.deletedFiles.map((file) => Number(file.id)),
+        });
+
+        for (const file of diff.mutatedFiles) {
+          await this.editMessageInChannelsByAppId({
+            appId: '',
+            channelId: post.success.channel,
+            messageId: Number(file.id),
+            newMessage: file.text !== '' ? file.text : undefined,
+            newFileUrl: file.url !== '' ? file.url : undefined,
+          });
+        }
+
+        return {
+          success: { postId: updatePostInput.postId },
+        };
+      } catch (e) {
+        return {
+          error:
+            this.providerErrorsHandler<EditMessageInChannelByAppIdErrorResponse_ErrorCode>(
+              {
+                channelErrors,
+                error: e,
+              },
+            ),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
     }
     return { error: channelCredentialsDto.error };
   }

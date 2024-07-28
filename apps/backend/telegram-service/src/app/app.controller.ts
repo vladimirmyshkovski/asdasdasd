@@ -2,6 +2,7 @@ import { Controller } from '@nestjs/common';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
+  FileRequestDto,
   GetTelegramAppByIdRequestDto,
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
@@ -10,6 +11,7 @@ import {
   GetTelegramAppsCountByAccountResponseDto,
   SendCodeByIdRequestDto,
   SendCodeByIdResponseDto,
+  SendMessageInChannelByAppIdRequestDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
   VerifyCodeByIdRequestDto,
@@ -45,10 +47,14 @@ import {
   GetTelegramAppsCountByAccountRequest,
   GetTelegramAppsCountByAccountResponse,
   GetTelegramAppsCountByAccountErrorResponse_ErrorCode,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { MinioClientService } from '@kvads/minio-client-module';
 import { ConstraintViolationError } from 'edgedb';
+import { Observable } from 'rxjs';
+import { UpdatePostByIdRequestDto } from './dto/updatePostById.dto';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -280,7 +286,9 @@ export class TelegramAppController implements TelegramAppServiceController {
   async sendMessageInChannelByAppId(
     request: SendMessageInChannelByAppIdRequest,
   ): Promise<SendMessageInChannelByAppIdResponse> {
-    return await this.telegramAppService.sendMessageToChannelsByAppId(request);
+    return await this.telegramAppService.sendMessageToChannelsByAppId(
+      new SendMessageInChannelByAppIdRequestDto(request),
+    );
   }
 
   async getMessageHistoryOfChannelByAppId(
@@ -301,7 +309,7 @@ export class TelegramAppController implements TelegramAppServiceController {
   async editMessageInChannelByAppId(
     request: EditMessageInChannelByAppIdRequest,
   ): Promise<EditMessageInChannelByAppIdResponse> {
-    return await this.telegramAppService.editMessageToChannelsByAppId(request);
+    return await this.telegramAppService.editMessageInChannelsByAppId(request);
   }
 
   async inviteToChannelByUsernames(
@@ -340,6 +348,14 @@ export class TelegramAppController implements TelegramAppServiceController {
     // }
 
     return await this.telegramAppService.getChannelParticipant(request);
+  }
+
+  async updatePostById(
+    request: UpdatePostByIdRequest,
+  ): Promise<UpdatePostByIdResponse> {
+    return await this.telegramAppService.updatePostById(
+      new UpdatePostByIdRequestDto(request),
+    );
   }
 
   async checkFileLoadingProgress(
