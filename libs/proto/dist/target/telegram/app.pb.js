@@ -95,6 +95,7 @@ var EditMessageInChannelByAppIdErrorResponse_ErrorCode;
     EditMessageInChannelByAppIdErrorResponse_ErrorCode[EditMessageInChannelByAppIdErrorResponse_ErrorCode["MESSAGE_IS_NOT_MODIFIED"] = 3] = "MESSAGE_IS_NOT_MODIFIED";
     EditMessageInChannelByAppIdErrorResponse_ErrorCode[EditMessageInChannelByAppIdErrorResponse_ErrorCode["CAN_NOT_CHANGE_ON_THIS_FILE"] = 4] = "CAN_NOT_CHANGE_ON_THIS_FILE";
     EditMessageInChannelByAppIdErrorResponse_ErrorCode[EditMessageInChannelByAppIdErrorResponse_ErrorCode["WRONG_FILE_URL"] = 5] = "WRONG_FILE_URL";
+    EditMessageInChannelByAppIdErrorResponse_ErrorCode[EditMessageInChannelByAppIdErrorResponse_ErrorCode["POST_IS_NOT_EXISTS"] = 6] = "POST_IS_NOT_EXISTS";
     EditMessageInChannelByAppIdErrorResponse_ErrorCode[EditMessageInChannelByAppIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(EditMessageInChannelByAppIdErrorResponse_ErrorCode || (exports.EditMessageInChannelByAppIdErrorResponse_ErrorCode = EditMessageInChannelByAppIdErrorResponse_ErrorCode = {}));
 var InviteToChannelByUsernamesErrorResponse_ErrorCode;
@@ -140,6 +141,7 @@ function TelegramAppServiceControllerMethods() {
             "getMessageHistoryOfChannelByAppId",
             "deleteMessagesFromChannelByAppId",
             "editMessageInChannelByAppId",
+            "updatePostById",
             "inviteToChannelByUsernames",
             "getChannelInfo",
             "getChannelParticipant",

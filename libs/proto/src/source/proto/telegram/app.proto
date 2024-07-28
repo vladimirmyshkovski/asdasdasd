@@ -19,6 +19,7 @@ service TelegramAppService {
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+  rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
@@ -344,6 +345,11 @@ message GetAdminedPublicChannelsByIdResponse {
   }
 }
 
+message Content{
+  string message = 1;
+  repeated FileRequest files = 2;
+}
+
 message SendMessageInChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
@@ -484,6 +490,7 @@ message EditMessageInChannelByAppIdErrorResponse{
     MESSAGE_IS_NOT_MODIFIED = 3;
     CAN_NOT_CHANGE_ON_THIS_FILE = 4;
     WRONG_FILE_URL = 5;
+    POST_IS_NOT_EXISTS = 6;
   }
   ErrorCode code = 1;
   string message = 2;
@@ -492,6 +499,29 @@ message EditMessageInChannelByAppIdErrorResponse{
 message EditMessageInChannelByAppIdSuccessResponse{
   string appId = 1;
   string channelId = 2;
+}
+////////
+message UpdatePostByIdRequest {
+  string appId = 1;
+  string postId = 2;
+  Content oldContent = 3;
+  Content newContent = 4;
+}
+
+message UpdatePostByIdResponse{
+  oneof response {
+    UpdatePostByIdSuccessResponse success = 1;
+    UpdatePostByIdErrorResponse error = 2;
+  }
+}
+
+message UpdatePostByIdErrorResponse{
+  EditMessageInChannelByAppIdErrorResponse.ErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePostByIdSuccessResponse{
+  string postId = 1;
 }
 ////////
 message InviteToChannelByUsernamesRequest {

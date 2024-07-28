@@ -19,6 +19,13 @@ export class SendMessageInChannelByAppIdInputDto {
 export class SendMessageInChannelByAppIdRequestDto
   implements SendMessageInChannelByAppIdRequest
 {
+  constructor(request: SendMessageInChannelByAppIdRequest) {
+    this.appId = request.appId;
+    this.channelId = request.channelId;
+    this.message = request.message;
+    this.files = request.files.map((file) => new FileRequestDto(file));
+  }
+
   files: FileRequestDto[];
   appId: string;
   channelId: string;
@@ -29,6 +36,22 @@ export class FileRequestDto implements FileRequest {
   text: string;
   url: string;
   id: string;
+
+  constructor(file: FileRequest) {
+    this.text = file.text;
+    this.url = file.url;
+    this.id = file.id;
+  }
+
+  public equals(file: FileRequestDto): boolean {
+    if (
+      this.text.localeCompare(file.text) == 0 &&
+      this.url.localeCompare(file.url) == 0 &&
+      this.id.localeCompare(file.id) == 0
+    )
+      return true;
+    else return false;
+  }
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto

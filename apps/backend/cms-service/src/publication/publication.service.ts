@@ -42,6 +42,7 @@ import {
   GetPublicationsByPlanChannelResponseDto,
   GetPublicationsByPlanChannelSuccessResponseDto,
 } from './dto/getPublicationHistory.dto';
+import { uuid } from '../../edgeql/modules/std';
 
 @Injectable()
 export class PublicationService {
@@ -104,11 +105,12 @@ export class PublicationService {
         priority: 3,
       },
     );
-    console.log('job', job);
+    console.log('createPublishTask::job', job);
     const startAt = new Date();
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
+    //job.opts = { jobId: };
     const publicationJobId =
       await this.publicationJobDatabaseProvider.createJob({
         jobId: job.id.toString(),
