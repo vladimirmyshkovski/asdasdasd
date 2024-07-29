@@ -3,12 +3,12 @@ import { ContentSchemaVersion1, IContentSchemaVersion1 } from './schemas';
 
 export interface ParseRawInput {
   raw: string;
-  versionId: '1';
+  versionId: '1' | '2';
 }
 
 export interface ParseObjectInput {
   data: IContentSchemaVersion1;
-  versionId: '1';
+  versionId: '1' | '2';
 }
 
 export class ContentParser {
