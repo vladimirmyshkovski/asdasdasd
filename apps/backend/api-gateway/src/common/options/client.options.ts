@@ -1,9 +1,9 @@
 import { join } from 'path';
+import { Transport } from '@nestjs/microservices';
 import {
   TELEGRAM_PACKAGE_NAME,
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
 } from '@kvads/proto/dist/target/telegram/legacyauth.pb';
-import { Transport } from '@nestjs/microservices';
 import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TELEGRAM_CHANNEL_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/channel.pb';

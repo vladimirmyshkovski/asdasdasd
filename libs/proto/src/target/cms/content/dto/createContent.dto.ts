@@ -1,6 +1,6 @@
 import {
   CreateContentErrorResponse,
-  CreateContentErrorResponse_ErrorCode,
+  ErrorCode,
   CreateContentRequest,
   CreateContentResponse
 } from '../content.pb';
@@ -14,7 +14,7 @@ export class CreateContentSuccessResponseDto implements CreateContentSuccessResp
 }
 
 export class CreateContentErrorResponseDto implements CreateContentErrorResponse {
-  code: CreateContentErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

@@ -6,17 +6,35 @@ import type {
 } from '../../cms.interfaces';
 import { PlanModel } from '../../plan';
 import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication.pb';
+import { ContentModel } from '../../content/models';
 
 @ObjectType()
 export class PublicationJobModel implements PublicationJob {
+  @Field((type) => String)
   id: string;
+
+  @Field((type) => String)
   jobId: string;
+
+  @Field((type) => Date, { nullable: true })
   startDate: Date;
+
+  @Field((type) => Date, { nullable: true })
   endDate: Date;
+
+  @Field((type) => Date, { nullable: true })
   updatedAt: Date;
+
+  @Field((type) => Date, { nullable: true })
   createdAt: Date;
+
+  @Field((type) => Date, { nullable: true })
   startAt: Date;
+
+  @Field((type) => Date, { nullable: true })
   endAt: Date;
+
+  @Field((type) => Boolean!)
   isDeleted: boolean;
 }
 
@@ -31,23 +49,35 @@ export class PublicationModel implements Publication {
   @Field((type) => String)
   status: PublicationStatus;
 
-  @Field((type) => Date)
-  createdAt: Date;
-
-  @Field((type) => Date)
-  updatedAt: Date;
-
-  @Field((type) => Date)
-  startAt: Date;
-
-  @Field((type) => Date)
-  endAt: Date;
-
   @Field((type) => PublicationJobModel)
   jobs: Array<PublicationJob>;
 
   @Field((type) => Boolean)
   isDeleted: boolean;
+
+  @Field((type) => ContentModel, { nullable: true })
+  content: ContentModel;
+
+  @Field((type) => String, { nullable: true })
+  postId: string;
+
+  @Field((type) => Date, { nullable: true })
+  startDate?: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endDate?: Date;
+
+  @Field((type) => Date, { nullable: true })
+  createdAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  updatedAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  startAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endAt: Date;
 }
 
 @InputType()

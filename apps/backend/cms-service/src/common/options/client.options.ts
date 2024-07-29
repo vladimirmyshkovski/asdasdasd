@@ -24,6 +24,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/auth.proto',
       ),
+      url: 'localhost:4003',
     },
   } as const,
   [TELEGRAM_LEGACY_AUTH_SERVICE_NAME]: {
@@ -35,6 +36,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/legacyauth.proto',
       ),
+      url: 'localhost:4003',
     },
   } as const,
   [TELEGRAM_APP_SERVICE_NAME]: {
@@ -46,6 +48,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
       ),
+      url: 'localhost:4003',
     },
   } as const,
   [TELEGRAM_POST_SERVICE_NAME]: {
@@ -57,6 +60,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/post.proto',
       ),
+      url: 'localhost:4003',
     },
   } as const,
   [CONTENT_SERVICE_NAME]: {
@@ -68,6 +72,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/cms/content.proto',
       ),
+      url: 'localhost:4002',
     },
   } as const,
   [PLAN_SERVICE_NAME]: {
@@ -79,6 +84,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/cms/plan.proto',
       ),
+      url: 'localhost:4002',
     },
   } as const,
   [PUBLICATION_SERVICE_NAME]: {
@@ -90,6 +96,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/cms/publbication.proto',
       ),
+      url: 'localhost:4002',
     },
   } as const,
 } as const;

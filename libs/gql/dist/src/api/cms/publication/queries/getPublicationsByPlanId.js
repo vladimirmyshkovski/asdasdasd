@@ -7,7 +7,15 @@ const client_1 = require("../../../client");
 const GET_PUBLICATIONS_BY_PLAN_ID = (0, __generated__1.gql)(`
   query getPublicationsByPlanId($planId: String!) {
     getPublicationsByPlanId(planId: $planId) {
-      id
+      id,
+      content {
+        id
+      },
+      postId,
+      plan {
+        id 
+      },
+      status 
     }
   }
 `);
@@ -41,4 +49,4 @@ const getPublicationsByPlanId = async (variables, options) => {
     }
 };
 exports.getPublicationsByPlanId = getPublicationsByPlanId;
-//# sourceMappingURL=getPublicationsByPlan.js.map
+//# sourceMappingURL=getPublicationsByPlanId.js.map

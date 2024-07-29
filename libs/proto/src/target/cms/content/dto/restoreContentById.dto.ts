@@ -1,6 +1,6 @@
 import {
   RestoreContentByIdErrorResponse,
-  RestoreContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   RestoreContentByIdRequest,
   RestoreContentByIdResponse
 } from '../content.pb';
@@ -17,7 +17,7 @@ export class RestoreContentByIdSuccessResponseDto implements RestoreContentByIdS
 }
 
 export class RestoreContentByIdErrorResponseDto implements RestoreContentByIdErrorResponse {
-  code: RestoreContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

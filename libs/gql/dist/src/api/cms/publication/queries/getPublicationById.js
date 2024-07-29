@@ -7,7 +7,15 @@ const client_1 = require("../../../client");
 const GET_PUBLICATION_BY_ID = (0, __generated__1.gql)(`
   query getPublicationById($id: String!) {
     getPublicationById(id: $id) {
-      id
+      id,
+      content {
+        id
+      },
+      postId,
+      plan {
+        id 
+      },
+      status 
     }
   }
 `);
@@ -28,6 +36,7 @@ const getPublicationById = async (variables, options) => {
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
+            console.log('getPublicationById', data.getPublicationById);
             return data.getPublicationById;
         }
     }

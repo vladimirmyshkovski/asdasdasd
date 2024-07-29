@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "prebuild": "rimraf .astro",
     "start:dev": "astro dev",
     "dev": "astro dev",
     "start": "astro dev",

@@ -1,1 +1,30 @@
-<div />
+---
+import Layout from '../../../../../layouts/Dashboard.astro';
+import PublicationTable from '../../../../../components/cms/publications/PublicationTable.astro';
+
+import {
+  getPublicationsByPlanId,
+  getPlanById,
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const id = Astro.params.id as string;
+let publications: { id: string; status: string; }[] = [];
+let plan: object;
+
+try {
+  const planFromServer = await getPlanById({ id }, { token });
+  if (planFromServer) plan = planFromServer
+  publications = await getPublicationsByPlanId({ planId: id }, { token }) || [];
+  console.log('publications', publications);
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="CMS plans">
+    <div class="flex flex-column justify-center align-center p-20">
+      <PublicationTable planId={id} {publications} />
+    </div>
+</Layout>
+
+
+

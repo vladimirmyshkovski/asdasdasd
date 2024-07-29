@@ -11,7 +11,7 @@ import {
   PublishPublicationByIdResponse,
   RestorePublicationByIdErrorResponse_ErrorCode,
   RestorePublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
@@ -151,6 +151,7 @@ export class PublicationService {
     input: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
     try {
+      console.log('input', input);
       const pbl = await this.getPublicationById({ id: input.id });
       const content = await this.getContentByPublication(pbl);
       console.log(content);

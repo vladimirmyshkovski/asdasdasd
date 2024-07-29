@@ -1,6 +1,6 @@
 import {
   UpdateContentByIdErrorResponse,
-  UpdateContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse
 } from '../content.pb';
@@ -21,7 +21,7 @@ export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuc
 }
 
 export class UpdateContentByIdErrorResponseDto implements UpdateContentByIdErrorResponse {
-  code: UpdateContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

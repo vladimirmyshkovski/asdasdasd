@@ -1,4 +1,4 @@
-import { UpdateContentByIdErrorResponse, UpdateContentByIdErrorResponse_ErrorCode, UpdateContentByIdRequest, UpdateContentByIdResponse } from '../content.pb';
+import { UpdateContentByIdErrorResponse, ErrorCode, UpdateContentByIdRequest, UpdateContentByIdResponse } from '../content.pb';
 export declare class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
     id: string;
     raw: string;
@@ -8,7 +8,7 @@ export declare class UpdateContentByIdSuccessResponseDto implements UpdateConten
     id: string;
 }
 export declare class UpdateContentByIdErrorResponseDto implements UpdateContentByIdErrorResponse {
-    code: UpdateContentByIdErrorResponse_ErrorCode;
+    code: ErrorCode;
     message: string;
 }
 export declare class UpdateContentByIdResponseDto implements UpdateContentByIdResponse {

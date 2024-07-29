@@ -1,2 +1,2 @@
-export { getPublicationsByPlanId } from './getPublicationsByPlan';
+export { getPublicationsByPlanId } from './getPublicationsByPlanId';
 export { getPublicationById } from './getPublicationById';

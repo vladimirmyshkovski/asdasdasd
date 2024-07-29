@@ -6,7 +6,15 @@ import { client } from '../../../client';
 const GET_PUBLICATION_BY_ID = gql(`
   query getPublicationById($id: String!) {
     getPublicationById(id: $id) {
-      id
+      id,
+      content {
+        id
+      },
+      postId,
+      plan {
+        id 
+      },
+      status 
     }
   }
 `);
@@ -31,6 +39,7 @@ export const getPublicationById = async (
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
+      console.log('getPublicationById', data.getPublicationById);
       return data.getPublicationById;
     }
   } catch (error) {

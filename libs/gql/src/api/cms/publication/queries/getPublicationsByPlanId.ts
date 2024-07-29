@@ -6,7 +6,15 @@ import { client } from '../../../client';
 const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
   query getPublicationsByPlanId($planId: String!) {
     getPublicationsByPlanId(planId: $planId) {
-      id
+      id,
+      content {
+        id
+      },
+      postId,
+      plan {
+        id 
+      },
+      status 
     }
   }
 `);

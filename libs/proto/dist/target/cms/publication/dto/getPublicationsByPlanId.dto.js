@@ -1,0 +1,64 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.GetPublicationsByPlanIdResponseDto = exports.GetPublicationsByPlanIdErrorResponseDto = exports.GetPublicationsByPlanIdSuccessResponseDto = exports.GetPublicationsByPlanIdOutputDto = exports.GetPublicationsByPlanIdRequestDto = exports.GetPublicationsByPlanIdInputDto = void 0;
+const class_validator_1 = require("class-validator");
+class GetPublicationsByPlanIdInputDto {
+}
+exports.GetPublicationsByPlanIdInputDto = GetPublicationsByPlanIdInputDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], GetPublicationsByPlanIdInputDto.prototype, "planId", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanIdInputDto.prototype, "offset", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanIdInputDto.prototype, "limit", void 0);
+class GetPublicationsByPlanIdRequestDto extends GetPublicationsByPlanIdInputDto {
+}
+exports.GetPublicationsByPlanIdRequestDto = GetPublicationsByPlanIdRequestDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], GetPublicationsByPlanIdRequestDto.prototype, "id", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanIdRequestDto.prototype, "offset", void 0);
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanIdRequestDto.prototype, "limit", void 0);
+class GetPublicationsByPlanIdOutputDto {
+}
+exports.GetPublicationsByPlanIdOutputDto = GetPublicationsByPlanIdOutputDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], GetPublicationsByPlanIdOutputDto.prototype, "id", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GetPublicationsByPlanIdOutputDto.prototype, "text", void 0);
+class GetPublicationsByPlanIdSuccessResponseDto {
+}
+exports.GetPublicationsByPlanIdSuccessResponseDto = GetPublicationsByPlanIdSuccessResponseDto;
+class GetPublicationsByPlanIdErrorResponseDto {
+}
+exports.GetPublicationsByPlanIdErrorResponseDto = GetPublicationsByPlanIdErrorResponseDto;
+class GetPublicationsByPlanIdResponseDto {
+}
+exports.GetPublicationsByPlanIdResponseDto = GetPublicationsByPlanIdResponseDto;
+//# sourceMappingURL=getPublicationsByPlanId.dto.js.map

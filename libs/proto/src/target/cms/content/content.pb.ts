@@ -10,6 +10,14 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "cms";
 
+export enum ErrorCode {
+  INVALID_ID = 0,
+  INVALID_RAW = 1,
+  DOES_NOT_EXIST = 2,
+  IS_NOT_DELETED = 3,
+  UNRECOGNIZED = -1,
+}
+
 export interface CreateContentRequest {
   raw: string;
 }
@@ -19,13 +27,8 @@ export interface CreateContentSuccessResponse {
 }
 
 export interface CreateContentErrorResponse {
-  code: CreateContentErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
-}
-
-export enum CreateContentErrorResponse_ErrorCode {
-  INVALID_RAW = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface CreateContentResponse {
@@ -43,15 +46,8 @@ export interface UpdateContentByIdSuccessResponse {
 }
 
 export interface UpdateContentByIdErrorResponse {
-  code: UpdateContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
-}
-
-export enum UpdateContentByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  INVALID_RAW = 2,
-  UNRECOGNIZED = -1,
 }
 
 export interface UpdateContentByIdResponse {
@@ -69,14 +65,8 @@ export interface GetContentByIdSuccessResponse {
 }
 
 export interface GetContentByIdErrorResponse {
-  code: GetContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
-}
-
-export enum GetContentByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetContentByIdResponse {
@@ -93,14 +83,8 @@ export interface DeleteContentByIdSuccessResponse {
 }
 
 export interface DeleteContentByIdErrorResponse {
-  code: DeleteContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
-}
-
-export enum DeleteContentByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface DeleteContentByIdResponse {
@@ -117,15 +101,8 @@ export interface RestoreContentByIdSuccessResponse {
 }
 
 export interface RestoreContentByIdErrorResponse {
-  code: RestoreContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
-}
-
-export enum RestoreContentByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
 }
 
 export interface RestoreContentByIdResponse {
