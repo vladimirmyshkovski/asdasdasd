@@ -287,7 +287,7 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: SendMessageInChannelByAppIdRequest,
   ): Promise<SendMessageInChannelByAppIdResponse> {
     return await this.telegramAppService.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByAppIdRequestDto(request),
+      new SendMessageInChannelByAppIdRequestDto({ ...request }),
     );
   }
 
