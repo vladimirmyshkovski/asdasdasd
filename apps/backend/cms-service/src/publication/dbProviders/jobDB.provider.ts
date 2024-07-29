@@ -5,10 +5,7 @@ import {
   CreateJobInputDto,
   CreateJobOutputDto,
 } from '../dto/job/createJob.dto';
-import {
-  createJob,
-  getJobById,
-} from '@apps/backend/cms-service/edgeql/queries';
+import { createJob, getJobById } from '../../../edgeql/queries';
 import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,

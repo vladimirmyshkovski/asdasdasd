@@ -1,7 +1,7 @@
 import {
   GetPlansByChannelArgs,
   GetPlansByChannelReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
+} from '../../../edgeql/queries';
 
 type GetPlansByChannelReturnsItem = GetPlansByChannelReturns[number];
 

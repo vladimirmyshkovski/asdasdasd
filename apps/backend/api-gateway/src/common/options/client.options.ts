@@ -12,7 +12,7 @@ import {
   CMS_PACKAGE_NAME,
   PUBLICATION_SERVICE_NAME,
 } from '@kvads/proto/dist/target/cms/publication.pb';
-import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content.pb';
+import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content/content.pb';
 
 const baseProtoPath = join(
   __dirname,

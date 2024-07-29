@@ -11,7 +11,7 @@ import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
 
 @Injectable()
-export class TelegramAppGrcpServiseProvider implements OnModuleInit {
+export class TelegramAppGrpcServiseProvider implements OnModuleInit {
   private telegramAppGRPCService: TelegramAppServiceController;
   constructor(
     @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,

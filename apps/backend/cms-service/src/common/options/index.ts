@@ -1,5 +1,5 @@
 import { join } from 'path';
-import { CMS_PACKAGE_NAME } from '@kvads/proto/dist/target/cms/content.pb';
+import { CMS_PACKAGE_NAME } from '@kvads/proto/dist/target/cms/content/content.pb';
 export * from './client.options';
 
 export const options = {

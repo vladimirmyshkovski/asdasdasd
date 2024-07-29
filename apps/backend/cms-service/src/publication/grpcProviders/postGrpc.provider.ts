@@ -9,7 +9,7 @@ import {
 } from '@kvads/proto/dist/target/telegram/post.pb';
 
 @Injectable()
-export class TelegramPostGrcpServiseProvider implements OnModuleInit {
+export class TelegramPostGrpcServiseProvider implements OnModuleInit {
   private telegramPostGRPCService: TelegramPostServiceController;
   constructor(
     @Inject(TELEGRAM_POST_SERVICE_NAME) private telegramPostClient: ClientGrpc,
