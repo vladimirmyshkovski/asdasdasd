@@ -13,12 +13,14 @@ import { PlanModel, PlanService } from '../plan';
 import { CreatePublicationInput, PublicationModel } from './models';
 import { PublicationService } from './publication.service';
 import { GraphQLError } from 'graphql';
+import { ContentService } from '../content';
 
 @Resolver((of: any) => PublicationModel)
 export class PublicationResolver {
   constructor(
     private readonly planService: PlanService,
     private readonly publicationService: PublicationService,
+    private readonly contentService: ContentService,
   ) {}
 
   @Mutation((returns) => PublicationModel)
@@ -37,7 +39,23 @@ export class PublicationResolver {
     }
   }
 
-  @Query((returns) => [PublicationModel])
+  @Mutation((returns) => PublicationModel)
+  @UseGuards(GqlAuthGuard)
+  async publishPublicationById(@Args('id', { type: () => String }) id: string) {
+    return await this.publicationService.publishPublicationById({
+      id,
+    });
+  }
+
+  @Mutation((returns) => PublicationModel)
+  @UseGuards(GqlAuthGuard)
+  async deletePublicationById(@Args('id', { type: () => String }) id: string) {
+    return await this.publicationService.deletePublicationById({
+      id,
+    });
+  }
+
+  @Query((returns) => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationById(@Args('id', { type: () => String }) id: string) {
     return await this.publicationService.getPublicationById({
@@ -52,16 +70,16 @@ export class PublicationResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     const { account } = user;
-    const response = await this.publicationService.getPublicationsByPlanId({
-      planId,
-    });
-    console.log('publications', response);
-    return [];
+    const { publications } =
+      await this.publicationService.getPublicationsByPlanId({
+        planId,
+      });
+    return publications;
   }
 
   @ResolveField((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async getPlan(
+  async plan(
     @Parent() publication: PublicationModel,
     @GqlUser() user: { token: string; account: string },
   ) {
@@ -71,6 +89,27 @@ export class PublicationResolver {
     const { success, error } = await this.planService.getPlanById({
       id,
     });
+    console.log('success in plan', success);
+    console.log('error in plan', error);
+    if (success) {
+      return { id, ...success };
+    }
+  }
+
+  @ResolveField((returns) => PlanModel)
+  @UseGuards(GqlAuthGuard)
+  async content(
+    @Parent() publication: PublicationModel,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const {
+      content: { id },
+    } = publication;
+    const { success, error } = await this.contentService.getContentById({
+      id,
+    });
+    console.log('success in content', success);
+    console.log('error in content', error);
     if (success) {
       return success;
     }

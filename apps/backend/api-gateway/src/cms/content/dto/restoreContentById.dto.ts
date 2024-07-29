@@ -1,6 +1,6 @@
 import {
   RestoreContentByIdErrorResponse,
-  RestoreContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   RestoreContentByIdRequest,
   RestoreContentByIdResponse,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
@@ -21,7 +21,7 @@ export class RestoreContentByIdSuccessResponseDto
 export class RestoreContentByIdErrorResponseDto
   implements RestoreContentByIdErrorResponse
 {
-  code: RestoreContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

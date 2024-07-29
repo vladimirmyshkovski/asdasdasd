@@ -1,4 +1,4 @@
-import { RestoreContentByIdErrorResponse, RestoreContentByIdErrorResponse_ErrorCode, RestoreContentByIdRequest, RestoreContentByIdResponse } from '../content.pb';
+import { RestoreContentByIdErrorResponse, ErrorCode, RestoreContentByIdRequest, RestoreContentByIdResponse } from '../content.pb';
 export declare class RestoreContentByIdRequestDto implements RestoreContentByIdRequest {
     id: string;
     readonly isDeleted: boolean;
@@ -7,7 +7,7 @@ export declare class RestoreContentByIdSuccessResponseDto implements RestoreCont
     id: string;
 }
 export declare class RestoreContentByIdErrorResponseDto implements RestoreContentByIdErrorResponse {
-    code: RestoreContentByIdErrorResponse_ErrorCode;
+    code: ErrorCode;
     message: string;
 }
 export declare class RestoreContentByIdResponseDto implements RestoreContentByIdResponse {

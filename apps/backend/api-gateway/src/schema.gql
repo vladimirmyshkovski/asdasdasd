@@ -100,6 +100,8 @@ type Mutation {
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
   deactivateById(id: String!): DeactivateByIdOutput!
+  deletePublicationById(id: String!): PublicationModel!
+  publishPublicationById(id: String!): PublicationModel!
   sendCodeById(id: String!): SendCodeByIdOutput!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
   verifyCodeById(code: String!, id: String!): VerifyCodeByIdOutput!
@@ -134,28 +136,31 @@ type PresignedUrl {
 }
 
 type PublicationJobModel {
-  createdAt: DateTime!
-  endAt: DateTime!
-  endDate: DateTime!
+  createdAt: DateTime
+  endAt: DateTime
+  endDate: DateTime
   id: String!
   isDeleted: Boolean!
   jobId: String!
-  startAt: DateTime!
-  startDate: DateTime!
-  updatedAt: DateTime!
+  startAt: DateTime
+  startDate: DateTime
+  updatedAt: DateTime
 }
 
 type PublicationModel {
-  createdAt: DateTime!
-  endAt: DateTime!
-  getPlan: PlanModel!
+  content: ContentModel
+  createdAt: DateTime
+  endAt: DateTime
+  endDate: DateTime
   id: String!
   isDeleted: Boolean!
   jobs: PublicationJobModel!
   plan: PlanModel!
-  startAt: DateTime!
+  postId: String
+  startAt: DateTime
+  startDate: DateTime
   status: String!
-  updatedAt: DateTime!
+  updatedAt: DateTime
 }
 
 type Query {
@@ -164,7 +169,7 @@ type Query {
   getPlanById(id: String!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannel(channel: String!): [PlanModel!]!
-  getPublicationById(id: String!): [PublicationModel!]!
+  getPublicationById(id: String!): PublicationModel!
   getPublicationsByPlanId(planId: String!): [PublicationModel!]!
   getTelegramAppById(id: String!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!

@@ -134,6 +134,8 @@ export type Mutation = {
     createTelegramApp: TelegramAppModel;
     createTelegramChannels: CreateTelegramChannelsOutput;
     deactivateById: DeactivateByIdOutput;
+    deletePublicationById: PublicationModel;
+    publishPublicationById: PublicationModel;
     sendCodeById: SendCodeByIdOutput;
     updateTelegramChannelById: TelegramChannelModel;
     verifyCodeById: VerifyCodeByIdOutput;
@@ -154,6 +156,12 @@ export type MutationCreateTelegramChannelsArgs = {
     createTelegramChannelsData: CreateTelegramChannelsInput;
 };
 export type MutationDeactivateByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type MutationDeletePublicationByIdArgs = {
+    id: Scalars['String']['input'];
+};
+export type MutationPublishPublicationByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type MutationSendCodeByIdArgs = {
@@ -194,28 +202,31 @@ export type PresignedUrl = {
 };
 export type PublicationJobModel = {
     __typename?: 'PublicationJobModel';
-    createdAt: Scalars['DateTime']['output'];
-    endAt: Scalars['DateTime']['output'];
-    endDate: Scalars['DateTime']['output'];
+    createdAt?: Maybe<Scalars['DateTime']['output']>;
+    endAt?: Maybe<Scalars['DateTime']['output']>;
+    endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['String']['output'];
     isDeleted: Scalars['Boolean']['output'];
     jobId: Scalars['String']['output'];
-    startAt: Scalars['DateTime']['output'];
-    startDate: Scalars['DateTime']['output'];
-    updatedAt: Scalars['DateTime']['output'];
+    startAt?: Maybe<Scalars['DateTime']['output']>;
+    startDate?: Maybe<Scalars['DateTime']['output']>;
+    updatedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 export type PublicationModel = {
     __typename?: 'PublicationModel';
-    createdAt: Scalars['DateTime']['output'];
-    endAt: Scalars['DateTime']['output'];
-    getPlan: PlanModel;
+    content?: Maybe<ContentModel>;
+    createdAt?: Maybe<Scalars['DateTime']['output']>;
+    endAt?: Maybe<Scalars['DateTime']['output']>;
+    endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['String']['output'];
     isDeleted: Scalars['Boolean']['output'];
     jobs: PublicationJobModel;
     plan: PlanModel;
-    startAt: Scalars['DateTime']['output'];
+    postId?: Maybe<Scalars['String']['output']>;
+    startAt?: Maybe<Scalars['DateTime']['output']>;
+    startDate?: Maybe<Scalars['DateTime']['output']>;
     status: Scalars['String']['output'];
-    updatedAt: Scalars['DateTime']['output'];
+    updatedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 export type Query = {
     __typename?: 'Query';
@@ -224,7 +235,7 @@ export type Query = {
     getPlanById: PlanModel;
     getPlansByAccount: Array<PlanModel>;
     getPlansByChannel: Array<PlanModel>;
-    getPublicationById: Array<PublicationModel>;
+    getPublicationById: PublicationModel;
     getPublicationsByPlanId: Array<PublicationModel>;
     getTelegramAppById: TelegramAppModel;
     getTelegramAppsByAccount: Array<TelegramAppModel>;
@@ -368,15 +379,45 @@ export type CreatePublicationMutation = {
         id: string;
     };
 };
+export type DeletePublicationByIdMutationVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type DeletePublicationByIdMutation = {
+    __typename?: 'Mutation';
+    deletePublicationById: {
+        __typename?: 'PublicationModel';
+        id: string;
+    };
+};
+export type PublishPublicationByIdMutationVariables = Exact<{
+    id: Scalars['String']['input'];
+}>;
+export type PublishPublicationByIdMutation = {
+    __typename?: 'Mutation';
+    publishPublicationById: {
+        __typename?: 'PublicationModel';
+        id: string;
+    };
+};
 export type GetPublicationByIdQueryVariables = Exact<{
     id: Scalars['String']['input'];
 }>;
 export type GetPublicationByIdQuery = {
     __typename?: 'Query';
-    getPublicationById: Array<{
+    getPublicationById: {
         __typename?: 'PublicationModel';
         id: string;
-    }>;
+        postId?: string | null;
+        status: string;
+        content?: {
+            __typename?: 'ContentModel';
+            id: string;
+        } | null;
+        plan: {
+            __typename?: 'PlanModel';
+            id: string;
+        };
+    };
 };
 export type GetPublicationsByPlanIdQueryVariables = Exact<{
     planId: Scalars['String']['input'];
@@ -386,6 +427,16 @@ export type GetPublicationsByPlanIdQuery = {
     getPublicationsByPlanId: Array<{
         __typename?: 'PublicationModel';
         id: string;
+        postId?: string | null;
+        status: string;
+        content?: {
+            __typename?: 'ContentModel';
+            id: string;
+        } | null;
+        plan: {
+            __typename?: 'PlanModel';
+            id: string;
+        };
     }>;
 };
 export type PresignedGetObjectQueryVariables = Exact<{
@@ -576,6 +627,12 @@ export declare const GetPlansByChannelDocument: DocumentNode<GetPlansByChannelQu
 }>>;
 export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMutation, Exact<{
     createPublicationData: CreatePublicationInput;
+}>>;
+export declare const DeletePublicationByIdDocument: DocumentNode<DeletePublicationByIdMutation, Exact<{
+    id: Scalars['String']['input'];
+}>>;
+export declare const PublishPublicationByIdDocument: DocumentNode<PublishPublicationByIdMutation, Exact<{
+    id: Scalars['String']['input'];
 }>>;
 export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, Exact<{
     id: Scalars['String']['input'];

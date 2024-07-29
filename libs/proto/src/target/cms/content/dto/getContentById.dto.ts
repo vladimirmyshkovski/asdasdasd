@@ -1,6 +1,6 @@
 import {
   GetContentByIdErrorResponse,
-  GetContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   GetContentByIdRequest,
   GetContentByIdResponse
 } from '../content.pb';
@@ -22,7 +22,7 @@ export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessRe
 }
 
 export class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {
-  code: GetContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

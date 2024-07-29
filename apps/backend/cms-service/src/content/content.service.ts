@@ -1,11 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CreateContentErrorResponse_ErrorCode,
-  DeleteContentByIdErrorResponse_ErrorCode,
-  GetContentByIdErrorResponse_ErrorCode,
-  RestoreContentByIdErrorResponse_ErrorCode,
-  UpdateContentByIdErrorResponse_ErrorCode,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+import { ErrorCode } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { ContentDatabaseProvider } from './providers';
 import {
   CreateContentRequestDto,
@@ -36,7 +30,7 @@ export class ContentService {
       console.log(success);
       return {
         error: {
-          code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -44,7 +38,7 @@ export class ContentService {
       if (err.errorMessage === 'INVALID_RAW')
         return {
           error: {
-            code: CreateContentErrorResponse_ErrorCode.INVALID_RAW,
+            code: ErrorCode.INVALID_RAW,
             message: 'invalid data',
           },
         };
@@ -52,7 +46,7 @@ export class ContentService {
         console.log(err);
         return {
           error: {
-            code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
@@ -76,7 +70,7 @@ export class ContentService {
       }
       return {
         error: {
-          code: GetContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: ErrorCode.DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
@@ -84,14 +78,14 @@ export class ContentService {
       if (err.errorMessage === 'INVALID_ID')
         return {
           error: {
-            code: GetContentByIdErrorResponse_ErrorCode.INVALID_ID,
+            code: ErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
       else console.log(err);
       return {
         error: {
-          code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: ErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -108,33 +102,29 @@ export class ContentService {
       }
       return {
         error: {
-          code: UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: ErrorCode.DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
     } catch (err) {
-      if (
-        err.message === UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
-      )
+      if (err.message === ErrorCode.DOES_NOT_EXIST)
         return {
           error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            code: ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (
-        err.message === UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW
-      )
+      else if (err.message === ErrorCode.INVALID_RAW)
         return {
           error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW,
+            code: ErrorCode.INVALID_RAW,
             message: 'invalid row',
           },
         };
       else
         return {
           error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
@@ -154,34 +144,30 @@ export class ContentService {
       if (success) return { success };
       return {
         error: {
-          code: DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: ErrorCode.DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
     } catch (err) {
       console.log(err);
-      if (
-        err.message === DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
-      )
+      if (err.message === ErrorCode.DOES_NOT_EXIST)
         return {
           error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            code: ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (
-        err.message === DeleteContentByIdErrorResponse_ErrorCode.INVALID_ID
-      )
+      else if (err.message === ErrorCode.INVALID_ID)
         return {
           error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.INVALID_ID,
+            code: ErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
       else
         return {
           error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
@@ -201,43 +187,37 @@ export class ContentService {
       if (success) return { success };
       return {
         error: {
-          code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: ErrorCode.DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
     } catch (err) {
       console.log(err);
-      if (
-        err.message === RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
-      )
+      if (err.message === ErrorCode.DOES_NOT_EXIST)
         return {
           error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            code: ErrorCode.DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (
-        err.message === RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID
-      )
+      else if (err.message === ErrorCode.INVALID_ID)
         return {
           error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID,
+            code: ErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
-      else if (
-        err.message === RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED
-      )
+      else if (err.message === ErrorCode.IS_NOT_DELETED)
         return {
           error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
+            code: ErrorCode.IS_NOT_DELETED,
             message: 'content is not deleted',
           },
         };
       else
         return {
           error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: ErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };

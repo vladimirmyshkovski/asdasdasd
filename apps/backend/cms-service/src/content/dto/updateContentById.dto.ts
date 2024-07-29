@@ -1,6 +1,6 @@
 import {
   UpdateContentByIdErrorResponse,
-  UpdateContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
@@ -25,7 +25,7 @@ export class UpdateContentByIdSuccessResponseDto
 export class UpdateContentByIdErrorResponseDto
   implements UpdateContentByIdErrorResponse
 {
-  code: UpdateContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 

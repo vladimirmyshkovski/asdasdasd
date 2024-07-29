@@ -4,4 +4,14 @@ export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs
 }) => Promise<{
     __typename?: "PublicationModel" | undefined;
     id: string;
-}[] | undefined>;
+    postId?: string | null | undefined;
+    status: string;
+    content?: {
+        __typename?: "ContentModel" | undefined;
+        id: string;
+    } | null | undefined;
+    plan: {
+        __typename?: "PlanModel" | undefined;
+        id: string;
+    };
+} | undefined>;

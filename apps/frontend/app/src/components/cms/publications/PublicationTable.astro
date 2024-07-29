@@ -1,13 +1,50 @@
 ---
 import PublicationTableNavBar from "./PublicationTableNavBar.astro";
+interface Props {
+  planId: string;
+  publications: {
+    id: string
+    status: string;
+  }[];
+}
+
+const planId = Astro.props.planId;
+const publications = Astro.props.publications;
+console.log('publications', publications);
 ---
-<section class="bg-gray-50 dark:bg-gray-900 py-3 sm:py-5">
-  <div class="px-4 mx-auto max-w-screen-2xl lg:px-12">
-      <div class="relative overflow-hidden bg-white shadow-md dark:bg-gray-800 sm:rounded-lg">
-          <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              </table>
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+      { publications.length > 0 ? () =>
+        <tr>
+          <th>ID</th>
+          <th>Status</th>
+        </tr>
+      :
+        <div class="flex flex-column justify-center align-center p-10 text-center">
+          <div>
+            <p>You don't have a single publication. </p>
+            <p>Create one new one.</p>
+            <a href={`/cms/plans/${planId}/publications/create`} class="btn btn-primary">
+              Create new Plan
+            </a>
           </div>
-      </div>
-  </div>
-</section>
+        </div>
+      }
+    </thead>
+    <tbody>
+    {publications.map((publication) =>
+      <tr>
+        <td>
+          <a class="link link-primary" href={`/cms/plans/${planId}/publications/${publication.id}`}>
+            { publication.id }
+          </a>
+        </td>
+        <td>
+          { publication.status}
+        </td>
+      </tr>
+    )}
+    </tbody>
+  </table>
+</div>

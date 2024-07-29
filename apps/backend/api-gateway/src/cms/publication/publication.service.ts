@@ -10,10 +10,16 @@ import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import {
   CreatePublicationErrorResponse_ErrorCode,
+  DeletePublicationByIdErrorResponse_ErrorCode,
+  DeletePublicationByIdRequest,
+  DeletePublicationByIdResponse,
   GetPublicationByIdErrorResponse_ErrorCode,
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   PUBLICATION_SERVICE_NAME,
   PublicationServiceClient,
+  PublishPublicationByIdErrorResponse_ErrorCode,
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication.pb';
 import {
   CreatePublicationRequestDto,
@@ -47,7 +53,7 @@ export class PublicationService implements OnModuleInit {
       const response = this.publicationGRPCService.createPublication({
         ...request,
         // contentId: 'asdasdsadsadasdasdasdasdasd',
-        contentId: 'zxczxczxczxczxcxzczxczxczxczxczxc',
+        // contentId: 'zxczxczxczxczxcxzczxczxczxczxczxc',
       });
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -158,6 +164,72 @@ export class PublicationService implements OnModuleInit {
       } else if (
         error.code ===
         GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED
+      ) {
+        throw new BadGatewayException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`,
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
+      );
+    }
+  }
+
+  async publishPublicationById(
+    request: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    const response =
+      this.publicationGRPCService.publishPublicationById(request);
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return {
+        success,
+      };
+    } else if (error) {
+      if (
+        error.code ==
+        PublishPublicationByIdErrorResponse_ErrorCode.PUBLICATION_NOT_EXIST
+      ) {
+        throw new NotFoundException(
+          `Publication with id ${request.id} not found`,
+        );
+      } else if (
+        error.code ===
+        PublishPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED
+      ) {
+        throw new BadGatewayException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`,
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
+      );
+    }
+  }
+
+  async deletePublicationById(
+    request: DeletePublicationByIdRequest,
+  ): Promise<DeletePublicationByIdResponse> {
+    const response = this.publicationGRPCService.deletePublicationById(request);
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return {
+        success,
+      };
+    } else if (error) {
+      if (
+        error.code ==
+        DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+      ) {
+        throw new NotFoundException(
+          `Publication with id ${request.id} not found`,
+        );
+      } else if (
+        error.code === DeletePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED
       ) {
         throw new BadGatewayException(`Unexpected behavior`);
       }

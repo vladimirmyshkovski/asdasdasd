@@ -38,19 +38,22 @@ export class PublicationController implements PublicationServiceController {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
     const publicationDirector: PublicationDirector = new PublicationDirector();
+    /*
     const createPublicationRequestDto: CreatePublicationRequestDto =
       publicationDirector.makeStandartPublication(
         new StandartPublicationBuilder(),
         {
+          ...request,
           channelId: request.channelId,
           postId: request.postId,
           startDate: request.startDate,
           endDate: request.endDate,
         },
       );
-
+    */
     const success = await this.publicationService.createPublication({
-      ...createPublicationRequestDto,
+      // ...createPublicationRequestDto,
+      ...request,
     });
     // const success = await this.publicationService.getPublicationById({
     //   id,

@@ -1,6 +1,6 @@
 import {
   DeleteContentByIdErrorResponse,
-  DeleteContentByIdErrorResponse_ErrorCode,
+  ErrorCode,
   DeleteContentByIdRequest,
   DeleteContentByIdResponse
 } from '../content.pb';
@@ -17,7 +17,7 @@ export class DeleteContentByIdSuccessResponseDto implements DeleteContentByIdSuc
 }
 
 export class DeleteContentByIdErrorResponseDto implements DeleteContentByIdErrorResponse {
-  code: DeleteContentByIdErrorResponse_ErrorCode;
+  code: ErrorCode;
   message: string;
 }
 
