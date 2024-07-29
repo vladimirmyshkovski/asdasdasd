@@ -45,16 +45,25 @@ export class PublicationConsumer {
   async publish(job: Job<{ id: string }>) {
     const data = await this.publicationService.publishPublicationById(job.data);
     console.log('data in PublicationConsumer.publish', data);
-    return { id: data.success?.id };
+    if (data.success) {
+      return { ...data.success };
+    }
+    if (data.error) {
+      return { ...data.error };
+    }
   }
 
   @Process('update')
   async update(job: Job<{ id: string }>) {
-    return {};
+    return {
+      ...job,
+    };
   }
 
   @Process('unpublish')
   async unpublish(job: Job<{ id: string }>) {
-    return {};
+    return {
+      ...job,
+    };
   }
 }

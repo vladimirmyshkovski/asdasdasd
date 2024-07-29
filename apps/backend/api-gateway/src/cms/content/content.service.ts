@@ -4,11 +4,17 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
-  CreateContentRequest,
-  CreateContentResponse,
-  GetContentByIdRequest,
-  GetContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content.pb';
+} from '@kvads/proto/dist/target/cms/content/content.pb';
+import {
+  CreateContentRequestDto,
+  CreateContentResponseDto,
+  DeleteContentByIdRequestDto,
+  DeleteContentByIdResponseDto,
+  GetContentByIdRequestDto,
+  GetContentByIdResponseDto,
+  UpdateContentByIdRequestDto,
+  UpdateContentByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/content/dto';
 
 @Injectable()
 export class ContentService {
@@ -25,8 +31,8 @@ export class ContentService {
   }
 
   async createContent(
-    request: CreateContentRequest,
-  ): Promise<CreateContentResponse> {
+    request: CreateContentRequestDto,
+  ): Promise<CreateContentResponseDto> {
     const response = await this.contentGRPCService.createContent(request);
     if (response instanceof Observable) {
       return firstValueFrom(response);
@@ -35,9 +41,33 @@ export class ContentService {
   }
 
   async getContentById(
-    request: GetContentByIdRequest,
-  ): Promise<GetContentByIdResponse> {
+    request: GetContentByIdRequestDto,
+  ): Promise<GetContentByIdResponseDto> {
     const response = await this.contentGRPCService.getContentById(request);
+    if (response instanceof Observable) {
+      const value = await firstValueFrom(response);
+      const success = value.success
+        ? { ...value.success, id: request.id }
+        : undefined;
+      return { success, error: value.error };
+    }
+    throw new Error();
+  }
+
+  async updateContentById(
+    request: UpdateContentByIdRequestDto,
+  ): Promise<UpdateContentByIdResponseDto> {
+    const response = await this.contentGRPCService.updateContentById(request);
+    if (response instanceof Observable) {
+      return firstValueFrom(response);
+    }
+    throw new Error();
+  }
+
+  async deleteContentById(
+    request: DeleteContentByIdRequestDto,
+  ): Promise<DeleteContentByIdResponseDto> {
+    const response = await this.contentGRPCService.deleteContentById(request);
     if (response instanceof Observable) {
       return firstValueFrom(response);
     }

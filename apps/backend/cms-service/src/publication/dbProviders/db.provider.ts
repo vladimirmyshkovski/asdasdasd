@@ -18,10 +18,13 @@ import {
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
   updatePublicationById,
-} from '@apps/backend/cms-service/edgeql/queries';
-import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
-import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationById';
-import { GetPublicationsByPlanChannelInputDto } from '../dto/getPublicationHistory.dto';
+} from '../../../edgeql/queries';
+import {
+  CreatePublicationInputDto,
+  CreatePublicationOutputDto,
+  UpdatePublicationByIdInputDto,
+  GetPublicationsByPlanChannelInputDto,
+} from '../dto';
 
 @Injectable()
 export class PublicationDatabaseProvider {

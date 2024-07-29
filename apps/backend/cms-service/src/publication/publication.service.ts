@@ -1,17 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import type {
-  GetPublicationsByPlanIdArgs,
-  GetPublicationsByPlanIdReturns,
-  UpdatePublicationByIdReturns,
-} from '../../edgeql/queries';
-import {
-  CreatePublicationOutputDto,
-  CreatePublicationRequestDto,
-  GetPublicationByIdInputDto,
-  GetPublicationByIdOutputDto,
-} from './dto';
-import { logger } from './publication.logger';
+import { Queue } from 'bull';
+import { InjectQueue } from '@nestjs/bull';
 import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
@@ -22,27 +12,34 @@ import {
   RestorePublicationByIdErrorResponse_ErrorCode,
   RestorePublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication.pb';
-import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
-import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
-import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
-import { PublishPostInputDto } from './dto/publicPost.dto';
-import { TelegramAppGrcpServiseProvider } from './grcpProviders/appGrcp.provider';
-import { ContentService } from '../content/content.service';
-import { PublicationDatabaseProvider } from './dbProviders';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
 import {
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
   SendMessageInChannelByAppIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
-import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
+import type {
+  GetPublicationsByPlanIdArgs,
+  GetPublicationsByPlanIdReturns,
+  UpdatePublicationByIdReturns,
+} from '../../edgeql/queries';
+import { ContentService } from '../content/content.service';
 import {
+  CreatePublicationOutputDto,
+  CreatePublicationRequestDto,
+  GetPublicationByIdInputDto,
+  GetPublicationByIdOutputDto,
+  UpdatePublicationByIdRequestDto,
+  RestorePublicationByIdRequestDto,
+  DeletePublicationByIdRequestDto,
+  PublishPostInputDto,
   GetPublicationsByPlanChannelRequestDto,
   GetPublicationsByPlanChannelResponseDto,
   GetPublicationsByPlanChannelSuccessResponseDto,
-} from './dto/getPublicationHistory.dto';
-import { uuid } from '../../edgeql/modules/std';
+} from './dto';
+import { logger } from './publication.logger';
+import { TelegramAppGrpcServiseProvider } from './grpcProviders';
+import { PublicationDatabaseProvider } from './dbProviders';
+import { PublicationJobDatabaseProvider } from './dbProviders';
 
 @Injectable()
 export class PublicationService {
@@ -53,7 +50,7 @@ export class PublicationService {
     private schedulerRegistry: SchedulerRegistry,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
-    private readonly telegramAppGrcpServiseProvider: TelegramAppGrcpServiseProvider,
+    private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}
 

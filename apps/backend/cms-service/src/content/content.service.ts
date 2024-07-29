@@ -1,30 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import {
   CreateContentErrorResponse_ErrorCode,
-  CreateContentRequest,
-  CreateContentResponse,
   DeleteContentByIdErrorResponse_ErrorCode,
-  DeleteContentByIdResponse,
   GetContentByIdErrorResponse_ErrorCode,
-  GetContentByIdRequest,
-  GetContentByIdResponse,
   RestoreContentByIdErrorResponse_ErrorCode,
-  RestoreContentByIdResponse,
   UpdateContentByIdErrorResponse_ErrorCode,
-  UpdateContentByIdRequest,
-  UpdateContentByIdResponse,
-} from './content.pb';
-import { ContentDatabaseProvider } from './providers/db.provider';
-import { DeleteContentByIdRequestDto } from './dto/deleteContentById.dto';
-import { RestoreContentByIdRequestDto } from './dto/restoreContentByIdRequest.dto';
+} from '@kvads/proto/dist/target/cms/content/content.pb';
+import { ContentDatabaseProvider } from './providers';
+import {
+  CreateContentRequestDto,
+  CreateContentResponseDto,
+  DeleteContentByIdRequestDto,
+  DeleteContentByIdResponseDto,
+  GetContentByIdRequestDto,
+  GetContentByIdResponseDto,
+  RestoreContentByIdRequestDto,
+  RestoreContentByIdResponseDto,
+  UpdateContentByIdRequestDto,
+  UpdateContentByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/content/dto';
 
 @Injectable()
 export class ContentService {
   constructor(private readonly database: ContentDatabaseProvider) {}
 
   async createContent(
-    request: CreateContentRequest,
-  ): Promise<CreateContentResponse> {
+    request: CreateContentRequestDto,
+  ): Promise<CreateContentResponseDto> {
     try {
       const raw = JSON.parse(request.raw.replace(new RegExp("'", 'g'), '"'));
       const success = await this.database.createContent({ raw });
@@ -59,12 +61,18 @@ export class ContentService {
   }
 
   async getContentById(
-    request: GetContentByIdRequest,
-  ): Promise<GetContentByIdResponse> {
+    request: GetContentByIdRequestDto,
+  ): Promise<GetContentByIdResponseDto> {
     try {
       const success = await this.database.getContentById(request);
       if (success) {
-        return { success: { raw: JSON.stringify(success.raw) } };
+        return {
+          success: {
+            id: request.id,
+            raw: JSON.stringify(success.raw),
+            versionId: success.versionId,
+          },
+        };
       }
       return {
         error: {
@@ -91,8 +99,8 @@ export class ContentService {
   }
 
   async updateContentById(
-    request: UpdateContentByIdRequest,
-  ): Promise<UpdateContentByIdResponse> {
+    request: UpdateContentByIdRequestDto,
+  ): Promise<UpdateContentByIdResponseDto> {
     try {
       const success = await this.database.updateContentById(request);
       if (success) {
@@ -135,7 +143,7 @@ export class ContentService {
 
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
-  ): Promise<DeleteContentByIdResponse> {
+  ): Promise<DeleteContentByIdResponseDto> {
     try {
       const result = await this.database.isContentDeletedById({
         id: request.id,
@@ -182,7 +190,7 @@ export class ContentService {
 
   async restoreContentById(
     request: RestoreContentByIdRequestDto,
-  ): Promise<RestoreContentByIdResponse> {
+  ): Promise<RestoreContentByIdResponseDto> {
     try {
       const result = await this.database.isContentDeletedById({
         id: request.id,

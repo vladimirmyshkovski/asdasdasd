@@ -1,4 +1,3 @@
-// import { IsArray, IsString, IsUUID, IsNumber } from 'class-validator';
 import {
   UpdatePublicationByIdErrorResponse,
   UpdatePublicationByIdErrorResponse_ErrorCode,
@@ -10,16 +9,30 @@ import {
   UpdatePublicationByIdArgs,
   UpdatePublicationByIdReturns,
 } from '../../../edgeql/queries';
+import { IsDate, IsNumber, IsString, IsUUID } from 'class-validator';
 
 export class UpdatePublicationByIdInputDto
   implements UpdatePublicationByIdArgs
 {
+  @IsUUID()
   id: string;
+
+  @IsUUID()
   contentId: string;
+
+  @IsUUID()
   planId: string;
+
+  @IsUUID()
   postId: string;
+
+  @IsDate()
   startAt: Date;
+
+  @IsDate()
   endAt: Date;
+
+  @IsString()
   status: 'Archived' | 'Created' | 'Planed' | 'Published';
 }
 
@@ -39,7 +52,7 @@ export class UpdatePublicationByIdRequestDto
 export class UpdatePublicationByIdOutputDto
   implements NonNullable<UpdatePublicationByIdReturns>
 {
-  // @IsUUID()
+  @IsUUID()
   id: string;
 }
 
@@ -50,10 +63,10 @@ export class UpdatePublicationByIdSuccessResponseDto
 export class UpdatePublicationByIdErrorResponseDto
   implements UpdatePublicationByIdErrorResponse
 {
-  // @IsNumber()
+  @IsNumber()
   code: UpdatePublicationByIdErrorResponse_ErrorCode;
 
-  // @IsString()
+  @IsString()
   message: string;
 }
 

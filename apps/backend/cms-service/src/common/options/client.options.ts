@@ -3,7 +3,7 @@ import { Transport } from '@nestjs/microservices';
 import {
   CONTENT_SERVICE_NAME,
   CMS_PACKAGE_NAME,
-} from '@kvads/proto/dist/target/cms/content.pb';
+} from '@kvads/proto/dist/target/cms/content/content.pb';
 import { PUBLICATION_SERVICE_NAME } from '@kvads/proto/dist/target/cms/publication.pb';
 import { PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/cms/plan.pb';
 import {

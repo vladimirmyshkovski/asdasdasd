@@ -1,4 +1,7 @@
 export { ContentModule } from './content.module';
 export { ContentService } from './content.service';
 export { ContentController } from './content.controller';
-export { CONTENT_SERVICE_NAME } from './content.pb';
+export * from './dto';
+export * from './clients';
+export * from './providers';
+export * from './types';
