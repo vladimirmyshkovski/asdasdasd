@@ -64,7 +64,6 @@ export namespace cfg {
     "allow_user_specified_id"?: boolean | null;
     "cors_allow_origins": string[];
     "auto_rebuild_query_cache"?: boolean | null;
-    "auto_rebuild_query_cache_timeout"?: edgedb.Duration | null;
     "query_cache_mode"?: QueryCacheMode | null;
     "shared_buffers"?: edgedb.ConfigMemory | null;
     "query_work_mem"?: edgedb.ConfigMemory | null;
@@ -126,8 +125,8 @@ export namespace $default {
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
-    "plan": Plan;
     "content"?: Content | null;
+    "plan": Plan;
     "status": PublicationStatus;
     "jobs": PublicationJob[];
     "postId"?: string | null;

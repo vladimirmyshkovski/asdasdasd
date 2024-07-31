@@ -23,7 +23,10 @@ export class SendMessageInChannelByAppIdRequestDto
     this.appId = request.appId;
     this.channelId = request.channelId;
     this.message = request.message;
-    this.files = request.files.map((file) => new FileRequestDto(file));
+    this.files =
+      request.files == undefined
+        ? []
+        : request.files.map((file) => new FileRequestDto(file));
   }
 
   files: FileRequestDto[];
