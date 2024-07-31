@@ -4,7 +4,7 @@ import {
   CreatePublicationRequest,
   CreatePublicationResponse,
   CreatePublicationSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationArgs,
   CreatePublicationReturns,
@@ -27,6 +27,9 @@ export class CreatePublicationInputDto implements CreatePublicationArgs {
 
   @IsUUID()
   postId: string;
+
+  @IsUUID()
+  channelId: string;
 
   @IsDate()
   startAt: Date;

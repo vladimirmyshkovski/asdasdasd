@@ -61,8 +61,9 @@ export class PlanResolver {
     if (success) {
       for (const channel of success.channels) {
         console.log('channel', channel);
-        const response = await this.planService.getPlansByChannel({
-          channel: channel.id,
+        const channelId = channel.id;
+        const response = await this.planService.getPlansByChannelId({
+          channelId,
         });
         console.log('response', response);
         if (response.success) {
@@ -75,13 +76,13 @@ export class PlanResolver {
 
   @Query((returns) => [PlanModel])
   @UseGuards(GqlAuthGuard)
-  async getPlansByChannel(
-    @Args('channel', { type: () => String }) channel: string,
+  async getPlansByChannelId(
+    @Args('channelId', { type: () => String }) channelId: string,
     @GqlUser() user: { token: string; account: string },
   ) {
-    console.log('channel in getPlansByChannel', channel);
-    const { success, error } = await this.planService.getPlansByChannel({
-      channel,
+    console.log('channelId in getPlansByChannel', channelId);
+    const { success, error } = await this.planService.getPlansByChannelId({
+      channelId,
     });
     if (success) {
       return success.plans || [];
@@ -100,5 +101,24 @@ export class PlanResolver {
         planId,
       });
     return publications;
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async channel(
+    @Parent() plan: PlanModel,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const id = plan.channelId;
+
+    if (id) {
+      const { success, error } =
+        await this.telegramChannelService.getTelegramChannelById({
+          id,
+        });
+      if (success) {
+        return success;
+      }
+    }
   }
 }

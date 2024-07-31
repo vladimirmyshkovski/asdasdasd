@@ -134,6 +134,7 @@ message GetPublicationByIdSuccessResponse {
     Content content = 2;
     string postId = 3;
     Plan plan = 4;
+    optional string channelId = 2;
     string startDate = 5;
     string endDate = 6;
     string status = 7;
@@ -277,11 +278,11 @@ message DeletePublicationByIdRequest {
   message PublishPublicationByIdRequest {
     string id = 1;
   }
-  
+
   message PublishPublicationByIdSuccessResponse {
     string id = 1;
   }
-  
+
   message PublishPublicationByIdErrorResponse {
     enum ErrorCode {
         PUBLICATION_NOT_EXIST = 0;
@@ -289,7 +290,7 @@ message DeletePublicationByIdRequest {
     ErrorCode code = 1;
     string message = 2;
   }
-  
+
   message PublishPublicationByIdResponse {
     oneof response {
         PublishPublicationByIdSuccessResponse success = 1;
@@ -299,16 +300,16 @@ message DeletePublicationByIdRequest {
 
   ///////////////////////////////////////////
 
-  message GetPublicationsByPlanChannelRequest {
-    string channel = 1;
+  message GetPublicationsByPlanChannelIdRequest {
+    string channelId = 1;
     int64 offset = 2;
     int64 limit = 3;
   }
-  
+
   message GetPublicationsByPlanChannelSuccessResponse {
     repeated GetPublicationByIdSuccessResponse publications = 1;
   }
-  
+
   message GetPublicationsByPlanChannelErrorResponse {
     enum ErrorCode {
         CHANNEL_NOT_EXIST = 0;
@@ -316,7 +317,7 @@ message DeletePublicationByIdRequest {
     ErrorCode code = 1;
     string message = 2;
   }
-  
+
   message GetPublicationsByPlanChannelResponse {
     oneof response {
         GetPublicationsByPlanChannelSuccessResponse success = 1;

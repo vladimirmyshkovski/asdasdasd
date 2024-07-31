@@ -4,6 +4,9 @@ import PublicationForm from '../../../../../components/cms/publications/Publicat
 import { createContent , createPublication, getPlanById } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const id = Astro.params.id as string;;
 const errors = {
   raw: '',
@@ -22,10 +25,11 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     console.log('data', data)
-    const text = data.get("text") as string;
+    const message = data.get("text") as string;
     const versionId = '1';
     const raw = JSON.stringify({
-      text
+      message ,
+      files: []
     })
     const response = await createContent(
     {

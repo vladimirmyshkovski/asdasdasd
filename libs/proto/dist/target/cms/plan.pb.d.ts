@@ -1,7 +1,7 @@
 import { Observable } from "rxjs";
 export declare const protobufPackage = "cms";
 export interface CreatePlanRequest {
-    channel: string;
+    channelId: string;
     name: string;
 }
 export interface CreatePlanSuccessResponse {
@@ -19,61 +19,61 @@ export interface CreatePlanResponse {
     success?: CreatePlanSuccessResponse | undefined;
     error?: CreatePlanErrorResponse | undefined;
 }
-export interface GetPlansByChannelRequest {
-    channel: string;
+export interface GetPlansByChannelIdRequest {
+    channelId: string;
     offset?: number | undefined;
     limit?: number | undefined;
 }
-export interface GetPlansByChannelSuccessResponseItem {
+export interface GetPlansByChannelIdSuccessResponseItem {
     id: string;
     name: string;
-    channel: string;
+    channelId: string;
 }
-export interface GetPlansByChannelSuccessResponse {
-    plans: GetPlansByChannelSuccessResponseItem[];
+export interface GetPlansByChannelIdSuccessResponse {
+    plans: GetPlansByChannelIdSuccessResponseItem[];
 }
-export interface GetPlansByChannelErrorResponse {
-    code: GetPlansByChannelErrorResponse_ErrorCode;
+export interface GetPlansByChannelIdErrorResponse {
+    code: GetPlansByChannelIdErrorResponse_ErrorCode;
     message: string;
 }
-export declare enum GetPlansByChannelErrorResponse_ErrorCode {
+export declare enum GetPlansByChannelIdErrorResponse_ErrorCode {
     CHANNEL_DOES_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
-export interface GetPlansByChannelResponse {
-    success?: GetPlansByChannelSuccessResponse | undefined;
-    error?: GetPlansByChannelErrorResponse | undefined;
+export interface GetPlansByChannelIdResponse {
+    success?: GetPlansByChannelIdSuccessResponse | undefined;
+    error?: GetPlansByChannelIdErrorResponse | undefined;
 }
-export interface GetPlansByChannelsRequest {
-    channels: string[];
+export interface GetPlansByChannelIdsRequest {
+    channelIds: string[];
     offset?: number | undefined;
     limit?: number | undefined;
 }
-export interface GetPlansByChannelsSuccessResponseItem {
+export interface GetPlansByChannelIdsSuccessResponseItem {
     id: string;
     name: string;
-    channel: string;
+    channelId: string;
 }
-export interface GetPlansByChannelsSuccessResponse {
-    plans: GetPlansByChannelsSuccessResponseItem[];
+export interface GetPlansByChannelIdsSuccessResponse {
+    plans: GetPlansByChannelIdsSuccessResponseItem[];
 }
-export interface GetPlansByChannelsErrorResponse {
-    code: GetPlansByChannelsErrorResponse_ErrorCode;
+export interface GetPlansByChannelIdsErrorResponse {
+    code: GetPlansByChannelIdsErrorResponse_ErrorCode;
     message: string;
 }
-export declare enum GetPlansByChannelsErrorResponse_ErrorCode {
+export declare enum GetPlansByChannelIdsErrorResponse_ErrorCode {
     CHANNEL_DOES_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
-export interface GetPlansByChannelsResponse {
-    success?: GetPlansByChannelsSuccessResponse | undefined;
-    error?: GetPlansByChannelsErrorResponse | undefined;
+export interface GetPlansByChannelIdsResponse {
+    success?: GetPlansByChannelIdsSuccessResponse | undefined;
+    error?: GetPlansByChannelIdsErrorResponse | undefined;
 }
 export interface GetPlanByIdRequest {
     id: string;
 }
 export interface GetPlanByIdSuccessResponse {
-    channel: string;
+    channelId: string;
     name: string;
 }
 export interface GetPlanByIdErrorResponse {
@@ -90,7 +90,7 @@ export interface GetPlanByIdResponse {
 }
 export interface UpdatePlanByIdRequest {
     id: string;
-    channel: string;
+    channelId: string;
     name: string;
 }
 export interface UpdatePlanByIdSuccessResponse {
@@ -151,8 +151,8 @@ export interface RestorePlanByIdResponse {
 export declare const CMS_PACKAGE_NAME = "cms";
 export interface PlanServiceClient {
     createPlan(request: CreatePlanRequest): Observable<CreatePlanResponse>;
-    getPlansByChannel(request: GetPlansByChannelRequest): Observable<GetPlansByChannelResponse>;
-    getPlansByChannels(request: GetPlansByChannelsRequest): Observable<GetPlansByChannelsResponse>;
+    getPlansByChannelId(request: GetPlansByChannelIdRequest): Observable<GetPlansByChannelIdResponse>;
+    getPlansByChannelIds(request: GetPlansByChannelIdsRequest): Observable<GetPlansByChannelIdsResponse>;
     getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
     updatePlanById(request: UpdatePlanByIdRequest): Observable<UpdatePlanByIdResponse>;
     deletePlanById(request: DeletePlanByIdRequest): Observable<DeletePlanByIdResponse>;
@@ -160,8 +160,8 @@ export interface PlanServiceClient {
 }
 export interface PlanServiceController {
     createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> | Observable<CreatePlanResponse> | CreatePlanResponse;
-    getPlansByChannel(request: GetPlansByChannelRequest): Promise<GetPlansByChannelResponse> | Observable<GetPlansByChannelResponse> | GetPlansByChannelResponse;
-    getPlansByChannels(request: GetPlansByChannelsRequest): Promise<GetPlansByChannelsResponse> | Observable<GetPlansByChannelsResponse> | GetPlansByChannelsResponse;
+    getPlansByChannelId(request: GetPlansByChannelIdRequest): Promise<GetPlansByChannelIdResponse> | Observable<GetPlansByChannelIdResponse> | GetPlansByChannelIdResponse;
+    getPlansByChannelIds(request: GetPlansByChannelIdsRequest): Promise<GetPlansByChannelIdsResponse> | Observable<GetPlansByChannelIdsResponse> | GetPlansByChannelIdsResponse;
     getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> | Observable<GetPlanByIdResponse> | GetPlanByIdResponse;
     updatePlanById(request: UpdatePlanByIdRequest): Promise<UpdatePlanByIdResponse> | Observable<UpdatePlanByIdResponse> | UpdatePlanByIdResponse;
     deletePlanById(request: DeletePlanByIdRequest): Promise<DeletePlanByIdResponse> | Observable<DeletePlanByIdResponse> | DeletePlanByIdResponse;

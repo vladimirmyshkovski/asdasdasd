@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { EdgeDBService } from '@kvads/edgedb-module';
 import {
-  getPlansByChannel,
-  getPlansByChannels,
+  getPlansByChannelId,
+  getPlansByChannelIds,
   createPlan,
   CreatePlanArgs,
   CreatePlanReturns,
@@ -18,26 +18,26 @@ import {
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
-  GetPlansByChannelReturns,
-  GetPlansByChannelArgs,
-  GetPlansByChannelsArgs,
-  GetPlansByChannelsReturns,
+  GetPlansByChannelIdReturns,
+  GetPlansByChannelIdArgs,
+  GetPlansByChannelIdsArgs,
+  GetPlansByChannelIdsReturns,
 } from '../../../edgeql/queries';
 
 @Injectable()
 export class PlanDatabaseProvider {
   constructor(private readonly $edgedb: EdgeDBService) {}
 
-  async getPlansByChannel(
-    args: GetPlansByChannelArgs,
-  ): Promise<GetPlansByChannelReturns> {
-    return getPlansByChannel(this.$edgedb.client, args);
+  async getPlansByChannelId(
+    args: GetPlansByChannelIdArgs,
+  ): Promise<GetPlansByChannelIdReturns> {
+    return getPlansByChannelId(this.$edgedb.client, args);
   }
 
-  async getPlansByChannels(
-    args: GetPlansByChannelsArgs,
-  ): Promise<GetPlansByChannelsReturns> {
-    return getPlansByChannels(this.$edgedb.client, args);
+  async getPlansByChannelIds(
+    args: GetPlansByChannelIdsArgs,
+  ): Promise<GetPlansByChannelIdsReturns> {
+    return getPlansByChannelIds(this.$edgedb.client, args);
   }
 
   async createPlan(args: CreatePlanArgs): Promise<CreatePlanReturns> {

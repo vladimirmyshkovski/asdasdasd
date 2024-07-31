@@ -11,14 +11,14 @@ import {
   PLAN_SERVICE_NAME,
   DeletePlanByIdRequest,
   DeletePlanByIdResponse,
-} from './plan.pb';
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import {
   CreatePlanRequestDto,
   CreatePlanResponseDto,
   GetPlanByIdRequestDto,
   GetPlanByIdResponseDto,
-  GetPlansByChannelRequestDto,
-  GetPlansByChannelResponseDto,
+  GetPlansByChannelIdRequestDto,
+  GetPlansByChannelIdResponseDto,
 } from './dto';
 
 @Injectable()
@@ -79,10 +79,10 @@ export class PlanService implements OnModuleInit {
     }
   }
 
-  async getPlansByChannel(
-    request: GetPlansByChannelRequestDto,
-  ): Promise<GetPlansByChannelResponseDto> {
-    const response = await this.planGrpcService.getPlansByChannel(request);
+  async getPlansByChannelId(
+    request: GetPlansByChannelIdRequestDto,
+  ): Promise<GetPlansByChannelIdResponseDto> {
+    const response = await this.planGrpcService.getPlansByChannelId(request);
 
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);

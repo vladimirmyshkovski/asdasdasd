@@ -5,7 +5,7 @@ import { InjectQueue } from '@nestjs/bull';
 import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdResponse,
-  GetPublicationsByPlanChannelErrorResponse_ErrorCode,
+  GetPublicationsByPlanChannelIdErrorResponse_ErrorCode,
   PublishPublicationByIdErrorResponse_ErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
@@ -22,7 +22,7 @@ import type {
   GetPublicationsByPlanIdReturns,
   UpdatePublicationByIdReturns,
 } from '../../edgeql/queries';
-import { ContentService } from '../content/content.service';
+import { ContentService } from '../content';
 import {
   CreatePublicationOutputDto,
   CreatePublicationRequestDto,
@@ -32,9 +32,9 @@ import {
   RestorePublicationByIdRequestDto,
   DeletePublicationByIdRequestDto,
   PublishPostInputDto,
-  GetPublicationsByPlanChannelRequestDto,
-  GetPublicationsByPlanChannelResponseDto,
-  GetPublicationsByPlanChannelSuccessResponseDto,
+  GetPublicationsByPlanChannelIdRequestDto,
+  GetPublicationsByPlanChannelIdResponseDto,
+  GetPublicationsByPlanChannelIdSuccessResponseDto,
 } from './dto';
 import { logger } from './publication.logger';
 import { TelegramAppGrpcServiseProvider } from './grpcProviders';
@@ -57,12 +57,13 @@ export class PublicationService {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, postId } = request;
+    const { contentId, planId, channelId, postId } = request;
     const startAt = new Date();
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
     const { id } = await this.publicationDatabaseProvider.createPublication({
+      channelId,
       contentId,
       planId,
       postId,
@@ -160,6 +161,7 @@ export class PublicationService {
       console.log(postOutput);
       await this.publicationDatabaseProvider.updatePublicationById({
         id: input.id,
+        channelId: '',
         contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
         postId: postOutput.postId,
         planId: pbl.plan.id,
@@ -231,14 +233,21 @@ export class PublicationService {
     );
 
     if (!response) throw new Error('getPublicationById::response was null');
-    return { ...response, text: '', tags: [], id: response.id };
+    return {
+      ...response,
+      text: '',
+      tags: [],
+      id: response.id,
+      channelId: '',
+      postId: '',
+    };
   }
 
-  async getPublicationsByPlanChannel(
-    request: GetPublicationsByPlanChannelRequestDto,
-  ): Promise<GetPublicationsByPlanChannelResponseDto> {
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequestDto,
+  ): Promise<GetPublicationsByPlanChannelIdResponseDto> {
     const publications =
-      await this.publicationDatabaseProvider.getPublicationsByPlanChannel({
+      await this.publicationDatabaseProvider.getPublicationsByPlanChannelId({
         ...request,
         offset: Number(request.offset),
         limit: Number(request.limit),
@@ -246,7 +255,7 @@ export class PublicationService {
 
     const success = {
       publications,
-    } as GetPublicationsByPlanChannelSuccessResponseDto;
+    } as GetPublicationsByPlanChannelIdSuccessResponseDto;
     if (publications) {
       return {
         success,
@@ -254,7 +263,7 @@ export class PublicationService {
     } else {
       return {
         error: {
-          code: GetPublicationsByPlanChannelErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: GetPublicationsByPlanChannelIdErrorResponse_ErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -272,13 +281,14 @@ export class PublicationService {
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    const { id, contentId, planId, postId, status } = request;
+    const { id, contentId, channelId, planId, postId, status } = request;
     const startAt = new Date(); // request.startDate;
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
     return await this.publicationDatabaseProvider.updatePublicationById({
       id,
+      channelId,
       contentId,
       planId,
       postId,

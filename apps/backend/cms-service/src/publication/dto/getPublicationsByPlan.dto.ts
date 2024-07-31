@@ -11,7 +11,7 @@ import {
   GetPublicationByIdResponse,
   GetPublicationByIdSuccessResponse,
   GetPublicationsByPlanIdRequest,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 export class GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdArgs
@@ -30,35 +30,40 @@ export class GetPublicationsByPlanIdRequestDto
   extends GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdRequest
 {
+  @IsUUID()
   id: string;
-  // @IsString()
+
+  @IsString()
   content: string;
 
-  // @IsString()
+  @IsString()
   text: string;
 
-  // @IsArray()
+  @IsArray()
   tags: string[];
 }
 
 export class GetPublicationByIdOutputDto
   implements NonNullable<GetPublicationByIdReturns>
 {
-  // @IsUUID()
-
+  @IsUUID()
   id: string;
 
   plan: { id: string };
 
+  @IsUUID()
   postId: string;
+
+  @IsUUID()
+  channelId: string;
 
   // @IsString()
   content: { id: string };
 
-  // @IsString()
+  @IsString()
   text: string;
 
-  // @IsArray()
+  @IsArray()
   tags: string[];
 
   startDate: string;
@@ -72,6 +77,7 @@ export class GetPublicationByIdSuccessResponseDto
   implements GetPublicationByIdSuccessResponse
 {
   // @IsString()
+  @IsUUID()
   id: string;
   text: string;
   postId: string;

@@ -1,5 +1,5 @@
 select Plan {
-  channel,
+  channelId,
   name,
 }
 filter .id = <uuid>$id

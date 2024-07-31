@@ -5,6 +5,9 @@ import {
   getPublicationsByPlanId,
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const id = Astro.params.id as string;
 let plan: {
     id: string | number;

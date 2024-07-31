@@ -4,7 +4,7 @@ import {
   Content,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 class PlanDto {
   @ApiProperty({

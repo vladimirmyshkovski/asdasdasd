@@ -10,7 +10,7 @@ service PublicationService {
   rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
   rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
   rpc PublishPublicationById(PublishPublicationByIdRequest) returns (PublishPublicationByIdResponse) {}
-  rpc GetPublicationsByPlanChannel (GetPublicationsByPlanChannelRequest) returns (GetPublicationsByPlanChannelResponse) {}
+  rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
 }
 
 message Plan {
@@ -232,17 +232,17 @@ message DeletePublicationByIdRequest {
 
   ///////////////////////////////////////////
 
-  message GetPublicationsByPlanChannelRequest {
-    string channel = 1;
+  message GetPublicationsByPlanChannelIdRequest {
+    string channelId = 1;
     int64 offset = 2;
     int64 limit = 3;
   }
 
-  message GetPublicationsByPlanChannelSuccessResponse {
+  message GetPublicationsByPlanChannelIdSuccessResponse {
     repeated GetPublicationByIdSuccessResponse publications = 1;
   }
 
-  message GetPublicationsByPlanChannelErrorResponse {
+  message GetPublicationsByPlanChannelIdErrorResponse {
     enum ErrorCode {
         CHANNEL_NOT_EXIST = 0;
     }
@@ -250,9 +250,9 @@ message DeletePublicationByIdRequest {
     string message = 2;
   }
 
-  message GetPublicationsByPlanChannelResponse {
+  message GetPublicationsByPlanChannelIdResponse {
     oneof response {
-        GetPublicationsByPlanChannelSuccessResponse success = 1;
-        GetPublicationsByPlanChannelErrorResponse error = 2;
+        GetPublicationsByPlanChannelIdSuccessResponse success = 1;
+        GetPublicationsByPlanChannelIdErrorResponse error = 2;
     }
   }

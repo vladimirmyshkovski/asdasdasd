@@ -76,7 +76,7 @@ export type CreateContentInput = {
     versionId: Scalars['String']['input'];
 };
 export type CreatePlanInput = {
-    channel: Scalars['String']['input'];
+    channelId: Scalars['String']['input'];
     endAt?: InputMaybe<Scalars['DateTime']['input']>;
     name: Scalars['String']['input'];
     startAt?: InputMaybe<Scalars['DateTime']['input']>;
@@ -176,7 +176,8 @@ export type MutationVerifyCodeByIdArgs = {
 };
 export type PlanModel = {
     __typename?: 'PlanModel';
-    channel: Scalars['String']['output'];
+    channel?: Maybe<TelegramChannelModel>;
+    channelId: Scalars['String']['output'];
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
@@ -214,6 +215,8 @@ export type PublicationJobModel = {
 };
 export type PublicationModel = {
     __typename?: 'PublicationModel';
+    channel?: Maybe<TelegramChannelModel>;
+    channelId?: Maybe<Scalars['String']['output']>;
     content?: Maybe<ContentModel>;
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
@@ -234,7 +237,7 @@ export type Query = {
     getContentById: ContentModel;
     getPlanById: PlanModel;
     getPlansByAccount: Array<PlanModel>;
-    getPlansByChannel: Array<PlanModel>;
+    getPlansByChannelId: Array<PlanModel>;
     getPublicationById: PublicationModel;
     getPublicationsByPlanId: Array<PublicationModel>;
     getTelegramAppById: TelegramAppModel;
@@ -255,8 +258,8 @@ export type QueryGetContentByIdArgs = {
 export type QueryGetPlanByIdArgs = {
     id: Scalars['String']['input'];
 };
-export type QueryGetPlansByChannelArgs = {
-    channel: Scalars['String']['input'];
+export type QueryGetPlansByChannelIdArgs = {
+    channelId: Scalars['String']['input'];
 };
 export type QueryGetPublicationByIdArgs = {
     id: Scalars['String']['input'];
@@ -301,6 +304,7 @@ export type TelegramChannelModel = {
     accessHash: Scalars['String']['output'];
     account: Scalars['String']['output'];
     app: TelegramAppModel;
+    channel: TelegramChannelModel;
     channelId: Scalars['String']['output'];
     id: Scalars['String']['output'];
     selected: Scalars['Boolean']['output'];
@@ -342,9 +346,12 @@ export type CreatePlanMutation = {
         __typename?: 'PlanModel';
         id: string;
         name: string;
-        channel: string;
         startAt?: any | null;
         endAt?: any | null;
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            id: string;
+        } | null;
     };
 };
 export type GetPlanByIdQueryVariables = Exact<{
@@ -356,14 +363,18 @@ export type GetPlanByIdQuery = {
         __typename?: 'PlanModel';
         id: string;
         name: string;
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            id: string;
+        } | null;
     };
 };
-export type GetPlansByChannelQueryVariables = Exact<{
-    channel: Scalars['String']['input'];
+export type GetPlansByChannelIdQueryVariables = Exact<{
+    channelId: Scalars['String']['input'];
 }>;
-export type GetPlansByChannelQuery = {
+export type GetPlansByChannelIdQuery = {
     __typename?: 'Query';
-    getPlansByChannel: Array<{
+    getPlansByChannelId: Array<{
         __typename?: 'PlanModel';
         id: string;
         name: string;
@@ -622,8 +633,8 @@ export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<
 export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, Exact<{
     id: Scalars['String']['input'];
 }>>;
-export declare const GetPlansByChannelDocument: DocumentNode<GetPlansByChannelQuery, Exact<{
-    channel: Scalars['String']['input'];
+export declare const GetPlansByChannelIdDocument: DocumentNode<GetPlansByChannelIdQuery, Exact<{
+    channelId: Scalars['String']['input'];
 }>>;
 export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMutation, Exact<{
     createPublicationData: CreatePublicationInput;

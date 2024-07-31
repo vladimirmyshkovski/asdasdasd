@@ -20,7 +20,7 @@ import {
   PublishPublicationByIdErrorResponse_ErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,

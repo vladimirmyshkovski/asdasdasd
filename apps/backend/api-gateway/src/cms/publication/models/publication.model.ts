@@ -7,6 +7,7 @@ import type {
 import { PlanModel } from '../../plan';
 import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication.pb';
 import { ContentModel } from '../../content/models';
+import { TelegramChannelModel } from '../../../telegram';
 
 @ObjectType()
 export class PublicationJobModel implements PublicationJob {
@@ -57,6 +58,12 @@ export class PublicationModel implements Publication {
 
   @Field((type) => ContentModel, { nullable: true })
   content: ContentModel;
+
+  @Field((type) => String, { nullable: true })
+  channelId: string;
+
+  @Field((type) => TelegramChannelModel, { nullable: true })
+  channel: TelegramChannelModel;
 
   @Field((type) => String, { nullable: true })
   postId: string;

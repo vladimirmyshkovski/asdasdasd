@@ -1,7 +1,8 @@
 import { Field, HideField, InputType, Int, ObjectType } from '@nestjs/graphql';
 import type { Plan } from '../../cms.interfaces';
 import { PublicationModel } from '../../publication';
-import { CreatePlanRequest } from '../plan.pb';
+import { CreatePlanRequest } from '@kvads/proto/dist/target/cms/plan.pb';
+import { TelegramChannelModel } from '../../../telegram';
 
 @ObjectType()
 export class PlanModel implements Plan {
@@ -12,7 +13,10 @@ export class PlanModel implements Plan {
   name: string;
 
   @Field((type) => String)
-  channel: string;
+  channelId: string;
+
+  @Field((type) => TelegramChannelModel, { nullable: true })
+  channel: TelegramChannelModel;
 
   @Field((type) => [PublicationModel])
   publications: Array<PublicationModel>;
@@ -45,7 +49,7 @@ export class CreatePlanInput implements CreatePlanRequest {
   name: string;
 
   @Field((type) => String)
-  channel: string;
+  channelId: string;
 
   @Field((type) => Date, { nullable: true })
   startAt: Date;

@@ -16,7 +16,7 @@ import { TelegramChannelService } from './channel.service';
 import { GqlAuthGuard } from '../../auth/guards';
 import { GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
-import { TelegramAppModel, TelegramAppService } from '../app';
+import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
 import { GetTelegramChannelsCountByAccountOutput } from './models/channel.model';
 

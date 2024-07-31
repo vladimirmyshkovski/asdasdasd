@@ -11,6 +11,9 @@ export class TelegramChannelModel implements TelegramChannel {
   @Field((type) => TelegramAppModel)
   app: TelegramAppModel;
 
+  @Field((type) => TelegramChannelModel)
+  channel: TelegramChannelModel;
+
   @Field((type) => String)
   account: string;
 

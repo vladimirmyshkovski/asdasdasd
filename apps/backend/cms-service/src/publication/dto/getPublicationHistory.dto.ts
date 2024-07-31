@@ -1,22 +1,23 @@
+import { IsString, IsUUID } from 'class-validator';
 import {
-  GetPublicationsByPlanChannelArgs,
-  GetPublicationsByPlanChannelReturns,
+  GetPublicationsByPlanChannelIdArgs,
+  GetPublicationsByPlanChannelIdReturns,
 } from '../../../edgeql/queries';
 
 import {
   GetPublicationByIdSuccessResponse,
-  GetPublicationsByPlanChannelErrorResponse,
-  GetPublicationsByPlanChannelErrorResponse_ErrorCode,
-  GetPublicationsByPlanChannelRequest,
-  GetPublicationsByPlanChannelResponse,
-  GetPublicationsByPlanChannelSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+  GetPublicationsByPlanChannelIdErrorResponse,
+  GetPublicationsByPlanChannelIdErrorResponse_ErrorCode,
+  GetPublicationsByPlanChannelIdRequest,
+  GetPublicationsByPlanChannelIdResponse,
+  GetPublicationsByPlanChannelIdSuccessResponse,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
-export class GetPublicationsByPlanChannelInputDto
-  implements GetPublicationsByPlanChannelArgs
+export class GetPublicationsByPlanChannelIdInputDto
+  implements GetPublicationsByPlanChannelIdArgs
 {
-  //@IsUUID()
-  channel: string;
+  @IsUUID()
+  channelId: string;
 
   //@IsNumber()
   offset?: number | undefined;
@@ -25,21 +26,24 @@ export class GetPublicationsByPlanChannelInputDto
   limit?: number | undefined;
 }
 
-export class GetPublicationsByPlanChannelOutputDto
-  implements NonNullable<GetPublicationsByPlanChannelReturns[number]>
+export class GetPublicationsByPlanChannelIdOutputDto
+  implements NonNullable<GetPublicationsByPlanChannelIdReturns[number]>
 {
-  // @IsUUID()
-
+  @IsUUID()
   id: string;
 
   plan: { id: string };
 
+  @IsUUID()
   postId: string;
+
+  @IsUUID()
+  channelId: string;
 
   // @IsString()
   content: { id: string };
 
-  // @IsString()
+  @IsString()
   text: string;
 
   // @IsArray()
@@ -52,33 +56,33 @@ export class GetPublicationsByPlanChannelOutputDto
   status: 'Archived' | 'Created' | 'Planed' | 'Published';
 }
 
-export class GetPublicationsByPlanChannelRequestDto
-  implements GetPublicationsByPlanChannelRequest
+export class GetPublicationsByPlanChannelIdRequestDto
+  implements GetPublicationsByPlanChannelIdRequest
 {
   offset: number;
   limit: number;
-  channel: string;
+  channelId: string;
 }
 
-export class GetPublicationsByPlanChannelSuccessResponseDto
-  implements GetPublicationsByPlanChannelSuccessResponse
+export class GetPublicationsByPlanChannelIdSuccessResponseDto
+  implements GetPublicationsByPlanChannelIdSuccessResponse
 {
   publications: GetPublicationByIdSuccessResponse[];
 }
 
-export class GetPublicationsByPlanChannelErrorResponseDto
-  implements GetPublicationsByPlanChannelErrorResponse
+export class GetPublicationsByPlanChannelIdErrorResponseDto
+  implements GetPublicationsByPlanChannelIdErrorResponse
 {
   // @IsNumber()
-  code: GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+  code: GetPublicationsByPlanChannelIdErrorResponse_ErrorCode;
 
   // @IsString()
   message: string;
 }
 
-export class GetPublicationsByPlanChannelResponseDto
-  implements GetPublicationsByPlanChannelResponse
+export class GetPublicationsByPlanChannelIdResponseDto
+  implements GetPublicationsByPlanChannelIdResponse
 {
-  success?: GetPublicationsByPlanChannelSuccessResponseDto;
-  error?: GetPublicationsByPlanChannelErrorResponseDto;
+  success?: GetPublicationsByPlanChannelIdSuccessResponseDto;
+  error?: GetPublicationsByPlanChannelIdErrorResponseDto;
 }

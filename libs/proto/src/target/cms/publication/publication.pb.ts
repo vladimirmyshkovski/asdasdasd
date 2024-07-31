@@ -218,29 +218,29 @@ export interface PublishPublicationByIdResponse {
   error?: PublishPublicationByIdErrorResponse | undefined;
 }
 
-export interface GetPublicationsByPlanChannelRequest {
-  channel: string;
+export interface GetPublicationsByPlanChannelIdRequest {
+  channelId: string;
   offset: number;
   limit: number;
 }
 
-export interface GetPublicationsByPlanChannelSuccessResponse {
+export interface GetPublicationsByPlanChannelIdSuccessResponse {
   publications: GetPublicationByIdSuccessResponse[];
 }
 
-export interface GetPublicationsByPlanChannelErrorResponse {
-  code: GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+export interface GetPublicationsByPlanChannelIdErrorResponse {
+  code: GetPublicationsByPlanChannelIdErrorResponse_ErrorCode;
   message: string;
 }
 
-export enum GetPublicationsByPlanChannelErrorResponse_ErrorCode {
+export enum GetPublicationsByPlanChannelIdErrorResponse_ErrorCode {
   CHANNEL_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 
-export interface GetPublicationsByPlanChannelResponse {
-  success?: GetPublicationsByPlanChannelSuccessResponse | undefined;
-  error?: GetPublicationsByPlanChannelErrorResponse | undefined;
+export interface GetPublicationsByPlanChannelIdResponse {
+  success?: GetPublicationsByPlanChannelIdSuccessResponse | undefined;
+  error?: GetPublicationsByPlanChannelIdErrorResponse | undefined;
 }
 
 export const CMS_PACKAGE_NAME = "cms";
@@ -260,9 +260,9 @@ export interface PublicationServiceClient {
 
   publishPublicationById(request: PublishPublicationByIdRequest): Observable<PublishPublicationByIdResponse>;
 
-  getPublicationsByPlanChannel(
-    request: GetPublicationsByPlanChannelRequest,
-  ): Observable<GetPublicationsByPlanChannelResponse>;
+  getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequest,
+  ): Observable<GetPublicationsByPlanChannelIdResponse>;
 }
 
 export interface PublicationServiceController {
@@ -303,12 +303,12 @@ export interface PublicationServiceController {
     | Observable<PublishPublicationByIdResponse>
     | PublishPublicationByIdResponse;
 
-  getPublicationsByPlanChannel(
-    request: GetPublicationsByPlanChannelRequest,
+  getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequest,
   ):
-    | Promise<GetPublicationsByPlanChannelResponse>
-    | Observable<GetPublicationsByPlanChannelResponse>
-    | GetPublicationsByPlanChannelResponse;
+    | Promise<GetPublicationsByPlanChannelIdResponse>
+    | Observable<GetPublicationsByPlanChannelIdResponse>
+    | GetPublicationsByPlanChannelIdResponse;
 }
 
 export function PublicationServiceControllerMethods() {
@@ -321,7 +321,7 @@ export function PublicationServiceControllerMethods() {
       "deletePublicationById",
       "restorePublicationById",
       "publishPublicationById",
-      "getPublicationsByPlanChannel",
+      "getPublicationsByPlanChannelId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

@@ -1,18 +1,18 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { AuthModule } from '../../auth';
+import { TelegramChannelModule } from '../../telegram';
+import { PLAN_SERVICE_CLIENT_OPTIONS } from '../../common';
+import { PublicationModule } from '../publication';
 import { PlanController } from './plan.controller';
 import { PlanService } from './plan.service';
 import { PlanResolver } from './plan.resolver';
-import { PublicationModule } from '../publication';
-import { TelegramChannelModule } from '../../telegram';
-import { PLAN_SERVICE_CLIENT_OPTIONS } from '../../common';
 
 @Module({
   imports: [
     forwardRef(() => PublicationModule),
+    forwardRef(() => TelegramChannelModule),
     AuthModule,
-    TelegramChannelModule,
     ClientsModule.register([PLAN_SERVICE_CLIENT_OPTIONS]),
   ],
   controllers: [PlanController],

@@ -19,6 +19,7 @@ __exportStar(require("./updatePublicationById.dto"), exports);
 __exportStar(require("./deletePublicationById.dto"), exports);
 __exportStar(require("./restorePublicationByIdRequest.dto"), exports);
 __exportStar(require("./getPublicationById.dto"), exports);
+__exportStar(require("./getPublicationsByPlanId.dto"), exports);
 __exportStar(require("./getPublicationHistory.dto"), exports);
 __exportStar(require("./publication.dto"), exports);
 __exportStar(require("./publishPost.dto"), exports);

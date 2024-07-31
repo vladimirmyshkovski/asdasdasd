@@ -1,0 +1,41 @@
+---
+import Layout from '../../../../../../layouts/Dashboard.astro';
+import {
+  getPublicationById,
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const id = Astro.params.id as string;
+const publicationId = Astro.params.publicationId as string;
+let publication: {
+    id: string;
+    name: string;
+} | undefined;
+
+try {
+  const publicationFromServer = await getPublicationById({ id: publicationId }, { token });
+  if (publicationFromServer) publication = publicationFromServer;
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title={`CMS publicationo #${publicationId}`}>
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href={`/cms/plans/${id}/publications/create`}
+          class="btn btn-primary"
+      >
+          Create new Publication
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center p-20">
+    {publicationId ? publicationId : ''}
+  </div>
+</Layout>
+
+
+

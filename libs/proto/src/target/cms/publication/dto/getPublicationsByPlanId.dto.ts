@@ -71,10 +71,10 @@ export class GetPublicationsByPlanIdSuccessResponseDto {
 export class GetPublicationsByPlanIdErrorResponseDto
   implements GetPublicationsByPlanIdErrorResponse
 {
-  // @IsNumber()
+  @IsNumber()
   code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
 
-  // @IsString()
+  @IsString()
   message: string;
 }
 
