@@ -7,11 +7,13 @@ import { PublicationResolver } from './publication.resolver';
 import { PlanModule } from '../plan';
 import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '../../common';
 import { ContentModule } from '../content';
+import { TelegramChannelModule } from '../../telegram';
 
 @Module({
   imports: [
     forwardRef(() => PlanModule),
     forwardRef(() => ContentModule),
+    forwardRef(() => TelegramChannelModule),
     AuthModule,
     ClientsModule.register([PUBLICATION_SERVICE_CLIENT_OPTIONS]),
   ],

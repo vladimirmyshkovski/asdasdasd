@@ -12,15 +12,13 @@ import {
   RestorePlanByIdResponse,
   DeletePlanByIdErrorResponse_ErrorCode,
   RestorePlanByIdErrorResponse_ErrorCode,
-  GetPlansByChannelResponse,
-  GetPlansByChannelRequest,
+  GetPlansByChannelIdResponse,
+  GetPlansByChannelIdRequest,
+  GetPlansByChannelIdsRequest,
+  GetPlansByChannelIdsResponse,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanDatabaseProvider } from './providers';
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
-import {
-  GetPlansByChannelsRequest,
-  GetPlansByChannelsResponse,
-} from '@kvads/proto/dist/target/cms/plan.pb';
 
 @Injectable()
 export class PlanService {
@@ -52,11 +50,11 @@ export class PlanService {
     }
   }
 
-  async getPlansByChannel(
-    input: GetPlansByChannelRequest,
-  ): Promise<GetPlansByChannelResponse> {
+  async getPlansByChannelId(
+    input: GetPlansByChannelIdRequest,
+  ): Promise<GetPlansByChannelIdResponse> {
     // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
-    const plans = await this.planDatabaseProvider.getPlansByChannel(input);
+    const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
     return { success: { plans } };
   }
 
@@ -81,10 +79,10 @@ export class PlanService {
     }
   }
 
-  async getPlansByChannels(
-    input: GetPlansByChannelsRequest,
-  ): Promise<GetPlansByChannelsResponse> {
-    const plans = await this.planDatabaseProvider.getPlansByChannels(input);
+  async getPlansByChannelIds(
+    input: GetPlansByChannelIdsRequest,
+  ): Promise<GetPlansByChannelIdsResponse> {
+    const plans = await this.planDatabaseProvider.getPlansByChannelIds(input);
     return { success: { plans } };
   }
 

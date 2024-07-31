@@ -32,7 +32,7 @@
     "generate:proto:telegram:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb channel.proto",
     "generate:proto:telegram:post": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb post.proto",
     "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content",
-    "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
+    "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
     "generate:proto:cms:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/ --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto"
   },

@@ -8,7 +8,7 @@ interface Props {
   }[];
 }
 
-const planId = Astro.props.planId;
+const id = Astro.props.planId;
 const publications = Astro.props.publications;
 console.log('publications', publications);
 ---
@@ -19,13 +19,14 @@ console.log('publications', publications);
         <tr>
           <th>ID</th>
           <th>Status</th>
+          <th>Actions</th>
         </tr>
       :
         <div class="flex flex-column justify-center align-center p-10 text-center">
           <div>
             <p>You don't have a single publication. </p>
             <p>Create one new one.</p>
-            <a href={`/cms/plans/${planId}/publications/create`} class="btn btn-primary">
+            <a href={`/cms/plans/${id}/publications/create`} class="btn btn-primary">
               Create new Plan
             </a>
           </div>
@@ -36,12 +37,23 @@ console.log('publications', publications);
     {publications.map((publication) =>
       <tr>
         <td>
-          <a class="link link-primary" href={`/cms/plans/${planId}/publications/${publication.id}`}>
+          <a
+            class="link link-primary"
+            href={`/cms/plans/${id}/publications/${publication.id}`}
+          >
             { publication.id }
           </a>
         </td>
         <td>
           { publication.status}
+        </td>
+        <td>
+          <a
+            class="btn btn-success btn-sm"
+            href={`/cms/plans/${id}/publications/${publication.id}/publish`}
+          >
+            Publish
+          </a>
         </td>
       </tr>
     )}

@@ -1,22 +1,22 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getPlansByChannel = void 0;
+exports.getPlansByChannelId = void 0;
 const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
-const GET_PLANS_BY_CHANNEL = (0, __generated__1.gql)(`
-  query getPlansByChannel($channel: String!) {
-    getPlansByChannel(channel: $channel) {
+const GET_PLANS_BY_CHANNEL_ID = (0, __generated__1.gql)(`
+  query getPlansByChannelId($channelId: String!) {
+    getPlansByChannelId(channelId: $channelId) {
       id,
       name
     }
   }
 `);
-const getPlansByChannel = async (variables, options) => {
+const getPlansByChannelId = async (variables, options) => {
     const { token } = options;
     try {
         const { loading, error, data } = await client_1.client.query({
-            query: GET_PLANS_BY_CHANNEL,
+            query: GET_PLANS_BY_CHANNEL_ID,
             variables,
             context: {
                 headers: {
@@ -29,7 +29,7 @@ const getPlansByChannel = async (variables, options) => {
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
-            return data.getPlansByChannel;
+            return data.getPlansByChannelId;
         }
     }
     catch (error) {
@@ -41,5 +41,5 @@ const getPlansByChannel = async (variables, options) => {
         throw new graphql_1.GraphQLError(message);
     }
 };
-exports.getPlansByChannel = getPlansByChannel;
-//# sourceMappingURL=getPlansByChannel.js.map
+exports.getPlansByChannelId = getPlansByChannelId;
+//# sourceMappingURL=getPlansByChannelId.js.map

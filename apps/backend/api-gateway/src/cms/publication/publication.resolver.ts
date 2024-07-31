@@ -7,13 +7,14 @@ import {
   ResolveField,
   Parent,
 } from '@nestjs/graphql';
+import { GraphQLError } from 'graphql';
+import { TelegramChannelService } from '../../telegram';
 import { GqlAuthGuard } from '../../auth';
 import { GqlUser } from '../../auth';
 import { PlanModel, PlanService } from '../plan';
+import { ContentService } from '../content';
 import { CreatePublicationInput, PublicationModel } from './models';
 import { PublicationService } from './publication.service';
-import { GraphQLError } from 'graphql';
-import { ContentService } from '../content';
 
 @Resolver((of: any) => PublicationModel)
 export class PublicationResolver {
@@ -21,6 +22,7 @@ export class PublicationResolver {
     private readonly planService: PlanService,
     private readonly publicationService: PublicationService,
     private readonly contentService: ContentService,
+    private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
   @Mutation((returns) => PublicationModel)
@@ -112,6 +114,25 @@ export class PublicationResolver {
     console.log('error in content', error);
     if (success) {
       return success;
+    }
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async channel(
+    @Parent() publication: PublicationModel,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const id = publication.channelId;
+
+    if (id) {
+      const { success, error } =
+        await this.telegramChannelService.getTelegramChannelById({
+          id,
+        });
+      if (success) {
+        return success;
+      }
     }
   }
 }

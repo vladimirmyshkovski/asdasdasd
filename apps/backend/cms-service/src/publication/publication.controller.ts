@@ -8,25 +8,29 @@ import {
   GetPublicationsByPlanIdErrorResponse_ErrorCode,
   GetPublicationByIdErrorResponse_ErrorCode,
   CreatePublicationErrorResponse_ErrorCode,
+  UpdatePublicationByIdErrorResponse_ErrorCode,
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
-  UpdatePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-  GetPublicationsByPlanChannelRequest,
-  GetPublicationsByPlanChannelResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+  GetPublicationsByPlanChannelIdRequest,
+  GetPublicationsByPlanChannelIdResponse,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { PublicationService } from './publication.service';
-import { PublicationDirector, StandartPublicationBuilder } from './builder';
+import { PublicationDirector } from './builder';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
+  DeletePublicationByIdRequestDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  RestorePublicationByIdRequestDto,
+  UpdatePublicationByIdRequestDto,
+  UpdatePublicationByIdResponseDto,
 } from './dto';
 
 @Controller()
@@ -103,10 +107,12 @@ export class PublicationController implements PublicationServiceController {
     }
   }
 
-  async getPublicationsByPlanChannel(
-    request: GetPublicationsByPlanChannelRequest,
-  ): Promise<GetPublicationsByPlanChannelResponse> {
-    return await this.publicationService.getPublicationsByPlanChannel(request);
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequest,
+  ): Promise<GetPublicationsByPlanChannelIdResponse> {
+    return await this.publicationService.getPublicationsByPlanChannelId(
+      request,
+    );
   }
 
   async getPublicationsByPlanId(
@@ -131,8 +137,8 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async updatePublicationById(
-    request: UpdatePublicationByIdRequest,
-  ): Promise<UpdatePublicationByIdResponse> {
+    request: UpdatePublicationByIdRequestDto,
+  ): Promise<UpdatePublicationByIdResponseDto> {
     const success = await this.publicationService.updatePublicationById({
       ...request,
     });
@@ -151,7 +157,7 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async deletePublicationById(
-    request: DeletePublicationByIdRequest,
+    request: DeletePublicationByIdRequestDto,
   ): Promise<DeletePublicationByIdResponse> {
     return await this.publicationService.deletePublicationById({
       id: request.id,
@@ -160,7 +166,7 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async restorePublicationById(
-    request: RestorePublicationByIdRequest,
+    request: RestorePublicationByIdRequestDto,
   ): Promise<RestorePublicationByIdResponse> {
     return await this.publicationService.restorePublicationById({
       id: request.id,

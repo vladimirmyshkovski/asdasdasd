@@ -1,11 +1,12 @@
 ---
 import Layout from '../../../layouts/Dashboard.astro';
-import PublicationTable from '../../../components/cms/publications/PublicationTable.astro';
 import {
   getTelegramChannelsByAccount,
-  getPublicationsByPlanId,
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 let channels: {id: string}[];
 let channel: string;
 

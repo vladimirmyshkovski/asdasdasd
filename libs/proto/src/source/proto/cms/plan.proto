@@ -4,8 +4,8 @@ package cms;
 
 service PlanService {
   rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
-  rpc GetPlansByChannel(GetPlansByChannelRequest) returns (GetPlansByChannelResponse) {}
-  rpc GetPlansByChannels(GetPlansByChannelsRequest) returns (GetPlansByChannelsResponse) {}
+  rpc GetPlansByChannelId(GetPlansByChannelIdRequest) returns (GetPlansByChannelIdResponse) {}
+  rpc GetPlansByChannelIds(GetPlansByChannelIdsRequest) returns (GetPlansByChannelIdsResponse) {}
   // rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {}
   rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
   rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
@@ -16,7 +16,7 @@ service PlanService {
 ////////////////////////////////////////////////
 
 message CreatePlanRequest {
-  string channel = 1;
+  string channelId = 1;
   string name = 2;
 }
 
@@ -41,23 +41,23 @@ message CreatePlanResponse {
 
 ////////////////////////////////////////////////
 
-message GetPlansByChannelRequest {
-  string channel = 1;
+message GetPlansByChannelIdRequest {
+  string channelId = 1;
   optional int64 offset = 2;
   optional int64 limit = 3;
 }
 
-message GetPlansByChannelSuccessResponseItem {
+message GetPlansByChannelIdSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channel = 3;
+  string channelId = 3;
 }
 
-message GetPlansByChannelSuccessResponse {
-  repeated GetPlansByChannelSuccessResponseItem plans = 1;
+message GetPlansByChannelIdSuccessResponse {
+  repeated GetPlansByChannelIdSuccessResponseItem plans = 1;
 }
 
-message GetPlansByChannelErrorResponse {
+message GetPlansByChannelIdErrorResponse {
   enum ErrorCode {
     CHANNEL_DOES_NOT_EXIST = 0;
   }
@@ -65,10 +65,10 @@ message GetPlansByChannelErrorResponse {
   string message = 2;
 }
 
-message GetPlansByChannelResponse {
+message GetPlansByChannelIdResponse {
   oneof response {
-    GetPlansByChannelSuccessResponse success = 1;
-    GetPlansByChannelErrorResponse error = 2;
+    GetPlansByChannelIdSuccessResponse success = 1;
+    GetPlansByChannelIdErrorResponse error = 2;
   }
 }
 
@@ -83,7 +83,7 @@ message GetPlansByAccountRequest {
 message GetPlansByAccountSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channel = 3;
+  string channelId = 3;
 }
 
 message GetPlansByAccountSuccessResponse {
@@ -107,23 +107,23 @@ message GetPlansByAccountResponse {
 */
 ////////////////////////////////////////////////
 
-message GetPlansByChannelsRequest {
-  repeated string channels = 1;
+message GetPlansByChannelIdsRequest {
+  repeated string channelIds = 1;
   optional int64 offset = 2;
   optional int64 limit = 3;
 }
 
-message GetPlansByChannelsSuccessResponseItem {
+message GetPlansByChannelIdsSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channel = 3;
+  string channelId = 3;
 }
 
-message GetPlansByChannelsSuccessResponse {
-  repeated GetPlansByChannelsSuccessResponseItem plans = 1;
+message GetPlansByChannelIdsSuccessResponse {
+  repeated GetPlansByChannelIdsSuccessResponseItem plans = 1;
 }
 
-message GetPlansByChannelsErrorResponse {
+message GetPlansByChannelIdsErrorResponse {
   enum ErrorCode {
     CHANNEL_DOES_NOT_EXIST = 0;
   }
@@ -131,10 +131,10 @@ message GetPlansByChannelsErrorResponse {
   string message = 2;
 }
 
-message GetPlansByChannelsResponse {
+message GetPlansByChannelIdsResponse {
   oneof response {
-    GetPlansByChannelsSuccessResponse success = 1;
-    GetPlansByChannelsErrorResponse error = 2;
+    GetPlansByChannelIdsSuccessResponse success = 1;
+    GetPlansByChannelIdsErrorResponse error = 2;
   }
 }
 
@@ -145,7 +145,7 @@ message GetPlanByIdRequest {
 }
 
 message GetPlanByIdSuccessResponse {
-  string channel = 1;
+  string channelId = 1;
   string name = 2;
 }
 
@@ -168,7 +168,7 @@ message GetPlanByIdResponse {
 
 message UpdatePlanByIdRequest {
   string id = 1;
-  string channel = 2;
+  string channelId = 2;
   string name = 3;
 }
 

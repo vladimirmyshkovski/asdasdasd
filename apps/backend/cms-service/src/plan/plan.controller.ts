@@ -12,28 +12,28 @@ import {
   DeletePlanByIdResponse,
   RestorePlanByIdRequest,
   RestorePlanByIdResponse,
-  GetPlansByChannelRequest,
-  GetPlansByChannelResponse,
-  GetPlansByChannelsRequest,
+  GetPlansByChannelIdRequest,
+  GetPlansByChannelIdResponse,
+  GetPlansByChannelIdsRequest,
+  GetPlansByChannelIdsResponse,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
-import { GetPlansByChannelsResponse } from '@kvads/proto/dist/target/cms/plan.pb';
 
 @Controller()
 @PlanServiceControllerMethods()
 export class PlanController implements PlanServiceController {
   constructor(private readonly planService: PlanService) {}
 
-  async getPlansByChannel(
-    request: GetPlansByChannelRequest,
-  ): Promise<GetPlansByChannelResponse> {
-    return await this.planService.getPlansByChannel(request);
+  async getPlansByChannelId(
+    request: GetPlansByChannelIdRequest,
+  ): Promise<GetPlansByChannelIdResponse> {
+    return await this.planService.getPlansByChannelId(request);
   }
 
-  async getPlansByChannels(
-    request: GetPlansByChannelsRequest,
-  ): Promise<GetPlansByChannelsResponse> {
-    return await this.planService.getPlansByChannels(request);
+  async getPlansByChannelIds(
+    request: GetPlansByChannelIdsRequest,
+  ): Promise<GetPlansByChannelIdsResponse> {
+    return await this.planService.getPlansByChannelIds(request);
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {

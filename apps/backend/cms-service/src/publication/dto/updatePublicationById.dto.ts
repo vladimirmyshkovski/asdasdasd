@@ -21,6 +21,9 @@ export class UpdatePublicationByIdInputDto
   contentId: string;
 
   @IsUUID()
+  channelId: string;
+
+  @IsUUID()
   planId: string;
 
   @IsUUID()
@@ -40,7 +43,7 @@ export class UpdatePublicationByIdRequestDto
   implements UpdatePublicationByIdRequest
 {
   id: string;
-  channelId?: string | undefined;
+  channelId: string;
   contentId: string;
   planId: string;
   postId: string;

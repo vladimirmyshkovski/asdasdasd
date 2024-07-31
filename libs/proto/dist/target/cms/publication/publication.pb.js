@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PUBLICATION_SERVICE_NAME = exports.PublicationServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.GetPublicationsByPlanChannelErrorResponse_ErrorCode = exports.PublishPublicationByIdErrorResponse_ErrorCode = exports.RestorePublicationByIdErrorResponse_ErrorCode = exports.DeletePublicationByIdErrorResponse_ErrorCode = exports.GetPublicationsByPlanIdErrorResponse_ErrorCode = exports.GetPublicationByIdErrorResponse_ErrorCode = exports.CreatePublicationErrorResponse_ErrorCode = exports.UpdatePublicationByIdErrorResponse_ErrorCode = exports.UpdatePublicationByIdRequest_PublicationStatus = exports.protobufPackage = void 0;
+exports.PUBLICATION_SERVICE_NAME = exports.PublicationServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.GetPublicationsByPlanChannelIdErrorResponse_ErrorCode = exports.PublishPublicationByIdErrorResponse_ErrorCode = exports.RestorePublicationByIdErrorResponse_ErrorCode = exports.DeletePublicationByIdErrorResponse_ErrorCode = exports.GetPublicationsByPlanIdErrorResponse_ErrorCode = exports.GetPublicationByIdErrorResponse_ErrorCode = exports.CreatePublicationErrorResponse_ErrorCode = exports.UpdatePublicationByIdErrorResponse_ErrorCode = exports.UpdatePublicationByIdRequest_PublicationStatus = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "cms";
 var UpdatePublicationByIdRequest_PublicationStatus;
@@ -57,11 +57,11 @@ var PublishPublicationByIdErrorResponse_ErrorCode;
     PublishPublicationByIdErrorResponse_ErrorCode[PublishPublicationByIdErrorResponse_ErrorCode["PUBLICATION_NOT_EXIST"] = 0] = "PUBLICATION_NOT_EXIST";
     PublishPublicationByIdErrorResponse_ErrorCode[PublishPublicationByIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(PublishPublicationByIdErrorResponse_ErrorCode || (exports.PublishPublicationByIdErrorResponse_ErrorCode = PublishPublicationByIdErrorResponse_ErrorCode = {}));
-var GetPublicationsByPlanChannelErrorResponse_ErrorCode;
-(function (GetPublicationsByPlanChannelErrorResponse_ErrorCode) {
-    GetPublicationsByPlanChannelErrorResponse_ErrorCode[GetPublicationsByPlanChannelErrorResponse_ErrorCode["CHANNEL_NOT_EXIST"] = 0] = "CHANNEL_NOT_EXIST";
-    GetPublicationsByPlanChannelErrorResponse_ErrorCode[GetPublicationsByPlanChannelErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(GetPublicationsByPlanChannelErrorResponse_ErrorCode || (exports.GetPublicationsByPlanChannelErrorResponse_ErrorCode = GetPublicationsByPlanChannelErrorResponse_ErrorCode = {}));
+var GetPublicationsByPlanChannelIdErrorResponse_ErrorCode;
+(function (GetPublicationsByPlanChannelIdErrorResponse_ErrorCode) {
+    GetPublicationsByPlanChannelIdErrorResponse_ErrorCode[GetPublicationsByPlanChannelIdErrorResponse_ErrorCode["CHANNEL_NOT_EXIST"] = 0] = "CHANNEL_NOT_EXIST";
+    GetPublicationsByPlanChannelIdErrorResponse_ErrorCode[GetPublicationsByPlanChannelIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetPublicationsByPlanChannelIdErrorResponse_ErrorCode || (exports.GetPublicationsByPlanChannelIdErrorResponse_ErrorCode = GetPublicationsByPlanChannelIdErrorResponse_ErrorCode = {}));
 exports.CMS_PACKAGE_NAME = "cms";
 function PublicationServiceControllerMethods() {
     return function (constructor) {
@@ -73,7 +73,7 @@ function PublicationServiceControllerMethods() {
             "deletePublicationById",
             "restorePublicationById",
             "publishPublicationById",
-            "getPublicationsByPlanChannel",
+            "getPublicationsByPlanChannelId",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

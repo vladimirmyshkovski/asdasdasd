@@ -8,7 +8,10 @@ const GET_PLAN_BY_ID = (0, __generated__1.gql)(`
   query getPlanById($id: String!) {
     getPlanById(id: $id) {
       id,
-      name
+      name,
+      channel {
+        id 
+      }
     }
   }
 `);

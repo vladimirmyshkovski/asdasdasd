@@ -1,0 +1,56 @@
+---
+import Layout from '../../../../../../layouts/Dashboard.astro';
+import {
+  getPublicationById,
+  publishPublicationById
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const planId = Astro.params.id as string;
+const id = Astro.params.publicationId as string;
+let publication: {
+    id: string;
+    name: string;
+} | undefined;
+
+try {
+  const publicationFromServer = await getPublicationById({ id }, { token });
+  if (publicationFromServer) publication = publicationFromServer;
+} catch (error) {
+  console.error('error', error);
+}
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const text = data.get("text") as string;
+    const versionId = '1';
+    const raw = JSON.stringify({
+      text
+    })
+    const response = await publishPublicationById({ id }, { token });
+    console.log('response', response);
+    } catch (error) {
+  }
+}
+---
+<Layout title={`Publish publication ${id}`}>
+  <div class="flex flex-column justify-center align-center p-20">
+    <form method="POST">
+      <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+        <div class="card-body">
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">
+              Publish
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</Layout>
+
+
+

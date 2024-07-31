@@ -4,12 +4,12 @@ import {
   CreatePlanErrorResponse_ErrorCode,
   CreatePlanRequest,
   CreatePlanResponse,
-  CreatePlanSuccessResponse
-} from '../plan.pb';
+  CreatePlanSuccessResponse,
+} from '@kvads/proto/dist/target/cms/plan.pb';
 
 export class CreatePlanRequestDto implements CreatePlanRequest {
   @IsUUID()
-  channel: string;
+  channelId: string;
 
   @IsUUID()
   name: string;

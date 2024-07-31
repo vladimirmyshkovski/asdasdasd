@@ -5,9 +5,9 @@ import {
   CreatePlanResponse,
   GetPlanByIdRequest,
   GetPlanByIdResponse,
-  GetPlansByChannelRequest,
-  GetPlansByChannelResponse
-} from './plan.pb';
+  GetPlansByChannelIdRequest,
+  GetPlansByChannelIdResponse,
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
 
 @Controller('plans')
@@ -20,7 +20,7 @@ export class PlanController {
    */
   @Get(':id')
   @ApiOkResponse({
-    description: 'Get plan by id'
+    description: 'Get plan by id',
   })
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
     return await this.planService.getPlanById(request);
@@ -31,10 +31,12 @@ export class PlanController {
    */
   @Post(':channel')
   @ApiCreatedResponse({
-    description: 'Get plans'
+    description: 'Get plans',
   })
-  async getPlansByChannel(request: GetPlansByChannelRequest): Promise<GetPlansByChannelResponse> {
-    return await this.planService.getPlansByChannel(request);
+  async getPlansByChannelId(
+    request: GetPlansByChannelIdRequest,
+  ): Promise<GetPlansByChannelIdResponse> {
+    return await this.planService.getPlansByChannelId(request);
   }
 
   /**
@@ -42,7 +44,7 @@ export class PlanController {
    */
   @Post('create')
   @ApiCreatedResponse({
-    description: 'Create plan'
+    description: 'Create plan',
   })
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
     return await this.planService.createPlan(request);

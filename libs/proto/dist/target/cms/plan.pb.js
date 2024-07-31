@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PLAN_SERVICE_NAME = exports.PlanServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.RestorePlanByIdErrorResponse_ErrorCode = exports.DeletePlanByIdErrorResponse_ErrorCode = exports.UpdatePlanByIdErrorResponse_ErrorCode = exports.GetPlanByIdErrorResponse_ErrorCode = exports.GetPlansByChannelsErrorResponse_ErrorCode = exports.GetPlansByChannelErrorResponse_ErrorCode = exports.CreatePlanErrorResponse_ErrorCode = exports.protobufPackage = void 0;
+exports.PLAN_SERVICE_NAME = exports.PlanServiceControllerMethods = exports.CMS_PACKAGE_NAME = exports.RestorePlanByIdErrorResponse_ErrorCode = exports.DeletePlanByIdErrorResponse_ErrorCode = exports.UpdatePlanByIdErrorResponse_ErrorCode = exports.GetPlanByIdErrorResponse_ErrorCode = exports.GetPlansByChannelIdsErrorResponse_ErrorCode = exports.GetPlansByChannelIdErrorResponse_ErrorCode = exports.CreatePlanErrorResponse_ErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "cms";
 var CreatePlanErrorResponse_ErrorCode;
@@ -8,16 +8,16 @@ var CreatePlanErrorResponse_ErrorCode;
     CreatePlanErrorResponse_ErrorCode[CreatePlanErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 0] = "CHANNEL_DOES_NOT_EXIST";
     CreatePlanErrorResponse_ErrorCode[CreatePlanErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(CreatePlanErrorResponse_ErrorCode || (exports.CreatePlanErrorResponse_ErrorCode = CreatePlanErrorResponse_ErrorCode = {}));
-var GetPlansByChannelErrorResponse_ErrorCode;
-(function (GetPlansByChannelErrorResponse_ErrorCode) {
-    GetPlansByChannelErrorResponse_ErrorCode[GetPlansByChannelErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 0] = "CHANNEL_DOES_NOT_EXIST";
-    GetPlansByChannelErrorResponse_ErrorCode[GetPlansByChannelErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(GetPlansByChannelErrorResponse_ErrorCode || (exports.GetPlansByChannelErrorResponse_ErrorCode = GetPlansByChannelErrorResponse_ErrorCode = {}));
-var GetPlansByChannelsErrorResponse_ErrorCode;
-(function (GetPlansByChannelsErrorResponse_ErrorCode) {
-    GetPlansByChannelsErrorResponse_ErrorCode[GetPlansByChannelsErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 0] = "CHANNEL_DOES_NOT_EXIST";
-    GetPlansByChannelsErrorResponse_ErrorCode[GetPlansByChannelsErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(GetPlansByChannelsErrorResponse_ErrorCode || (exports.GetPlansByChannelsErrorResponse_ErrorCode = GetPlansByChannelsErrorResponse_ErrorCode = {}));
+var GetPlansByChannelIdErrorResponse_ErrorCode;
+(function (GetPlansByChannelIdErrorResponse_ErrorCode) {
+    GetPlansByChannelIdErrorResponse_ErrorCode[GetPlansByChannelIdErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 0] = "CHANNEL_DOES_NOT_EXIST";
+    GetPlansByChannelIdErrorResponse_ErrorCode[GetPlansByChannelIdErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetPlansByChannelIdErrorResponse_ErrorCode || (exports.GetPlansByChannelIdErrorResponse_ErrorCode = GetPlansByChannelIdErrorResponse_ErrorCode = {}));
+var GetPlansByChannelIdsErrorResponse_ErrorCode;
+(function (GetPlansByChannelIdsErrorResponse_ErrorCode) {
+    GetPlansByChannelIdsErrorResponse_ErrorCode[GetPlansByChannelIdsErrorResponse_ErrorCode["CHANNEL_DOES_NOT_EXIST"] = 0] = "CHANNEL_DOES_NOT_EXIST";
+    GetPlansByChannelIdsErrorResponse_ErrorCode[GetPlansByChannelIdsErrorResponse_ErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetPlansByChannelIdsErrorResponse_ErrorCode || (exports.GetPlansByChannelIdsErrorResponse_ErrorCode = GetPlansByChannelIdsErrorResponse_ErrorCode = {}));
 var GetPlanByIdErrorResponse_ErrorCode;
 (function (GetPlanByIdErrorResponse_ErrorCode) {
     GetPlanByIdErrorResponse_ErrorCode[GetPlanByIdErrorResponse_ErrorCode["PLAN_DOES_NOT_EXIST"] = 0] = "PLAN_DOES_NOT_EXIST";
@@ -47,8 +47,8 @@ function PlanServiceControllerMethods() {
     return function (constructor) {
         const grpcMethods = [
             "createPlan",
-            "getPlansByChannel",
-            "getPlansByChannels",
+            "getPlansByChannelId",
+            "getPlansByChannelIds",
             "getPlanById",
             "updatePlanById",
             "deletePlanById",

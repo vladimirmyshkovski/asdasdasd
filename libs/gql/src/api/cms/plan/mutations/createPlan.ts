@@ -8,7 +8,7 @@ const CREATE_PLAN = gql(`
     createPlan(createPlanData: $createPlanData) {
       id,
       name,
-      channel,
+      channel { id },
       startAt,
       endAt
     }

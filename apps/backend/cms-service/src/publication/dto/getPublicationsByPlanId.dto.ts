@@ -1,4 +1,4 @@
-import { IsUUID, IsNumber } from 'class-validator';
+import { IsUUID, IsNumber, IsString, IsDate, IsArray } from 'class-validator';
 import {
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
@@ -40,27 +40,32 @@ export class GetPublicationsByPlanIdRequestDto
 export class GetPublicationsByPlanIdOutputDto
   implements NonNullable<GetPublicationsByPlanIdReturns[number]>
 {
-  // @IsUUID()
-
+  @IsUUID()
   id: string;
 
   plan: { id: string };
 
+  @IsUUID()
   postId: string;
 
-  // @IsString()
+  @IsUUID()
+  channelId: string;
+
   content: { id: string };
 
-  // @IsString()
+  @IsString()
   text: string;
 
-  // @IsArray()
+  @IsArray()
   tags: string[];
 
+  @IsDate()
   startDate: string;
 
+  @IsDate()
   endDate: string;
 
+  @IsString()
   status: 'Archived' | 'Created' | 'Planed' | 'Published';
 }
 
@@ -80,10 +85,10 @@ export class GetPublicationsByPlanIdSuccessResponseDto {
 export class GetPublicationsByPlanIdErrorResponseDto
   implements GetPublicationsByPlanIdErrorResponse
 {
-  // @IsNumber()
+  @IsNumber()
   code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
 
-  // @IsString()
+  @IsString()
   message: string;
 }
 

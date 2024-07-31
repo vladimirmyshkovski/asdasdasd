@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetPublicationsByPlanIdResponseDto = exports.GetPublicationsByPlanIdErrorResponseDto = exports.GetPublicationsByPlanIdSuccessResponseDto = exports.GetPublicationsByPlanIdOutputDto = exports.GetPublicationsByPlanIdRequestDto = exports.GetPublicationsByPlanIdInputDto = void 0;
 const class_validator_1 = require("class-validator");
+const publication_pb_1 = require("../publication.pb");
 class GetPublicationsByPlanIdInputDto {
 }
 exports.GetPublicationsByPlanIdInputDto = GetPublicationsByPlanIdInputDto;
@@ -58,6 +59,14 @@ exports.GetPublicationsByPlanIdSuccessResponseDto = GetPublicationsByPlanIdSucce
 class GetPublicationsByPlanIdErrorResponseDto {
 }
 exports.GetPublicationsByPlanIdErrorResponseDto = GetPublicationsByPlanIdErrorResponseDto;
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GetPublicationsByPlanIdErrorResponseDto.prototype, "code", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GetPublicationsByPlanIdErrorResponseDto.prototype, "message", void 0);
 class GetPublicationsByPlanIdResponseDto {
 }
 exports.GetPublicationsByPlanIdResponseDto = GetPublicationsByPlanIdResponseDto;

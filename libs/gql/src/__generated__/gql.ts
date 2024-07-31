@@ -14,9 +14,9 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  */
 const documents = {
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
-    "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n": types.CreatePlanDocument,
-    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n": types.GetPlanByIdDocument,
-    "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n": types.GetPlansByChannelDocument,
+    "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startAt,\n      endAt\n    }\n  }\n": types.CreatePlanDocument,
+    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      channel {\n        id \n      }\n    }\n  }\n": types.GetPlanByIdDocument,
+    "\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name\n    }\n  }\n": types.GetPlansByChannelIdDocument,
     "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": types.CreatePublicationDocument,
     "\n  mutation deletePublicationById($id: String!) {\n    deletePublicationById(id: $id) {\n      id\n    }\n  }\n": types.DeletePublicationByIdDocument,
     "\n  mutation publishPublicationById($id: String!) {\n    publishPublicationById(id: $id) {\n      id\n    }\n  }\n": types.PublishPublicationByIdDocument,
@@ -59,15 +59,15 @@ export function gql(source: "\n  mutation createContent($createContentData: Crea
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"): (typeof documents)["\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel,\n      startAt,\n      endAt\n    }\n  }\n"];
+export function gql(source: "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startAt,\n      endAt\n    }\n  }\n"): (typeof documents)["\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startAt,\n      endAt\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name\n    }\n  }\n"];
+export function gql(source: "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      channel {\n        id \n      }\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      channel {\n        id \n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlansByChannel($channel: String!) {\n    getPlansByChannel(channel: $channel) {\n      id,\n      name\n    }\n  }\n"];
+export function gql(source: "\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name\n    }\n  }\n"): (typeof documents)["\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

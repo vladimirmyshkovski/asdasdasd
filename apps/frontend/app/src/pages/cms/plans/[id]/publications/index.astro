@@ -7,13 +7,21 @@ import {
   getPlanById,
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
 const id = Astro.params.id as string;
-let publications: { id: string; status: string; }[] = [];
+let publications: {
+  id: string;
+  status: string;
+}[] = [];
 let plan: object;
 
 try {
   const planFromServer = await getPlanById({ id }, { token });
-  if (planFromServer) plan = planFromServer
+  if (planFromServer) {
+    plan = planFromServer
+  }
   publications = await getPublicationsByPlanId({ planId: id }, { token }) || [];
   console.log('publications', publications);
 } catch (error) {

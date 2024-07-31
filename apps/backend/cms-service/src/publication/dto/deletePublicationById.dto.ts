@@ -3,7 +3,7 @@ import {
   DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 export class DeletePublicationByIdRequestDto
   implements DeletePublicationByIdRequest

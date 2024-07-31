@@ -5,7 +5,10 @@ export declare const createPlan: (variables: MutationCreatePlanArgs, options: {
     __typename?: "PlanModel" | undefined;
     id: string;
     name: string;
-    channel: string;
     startAt?: any;
     endAt?: any;
+    channel?: {
+        __typename?: "TelegramChannelModel" | undefined;
+        id: string;
+    } | null | undefined;
 } | undefined>;

@@ -33,7 +33,7 @@ input CreateContentInput {
 }
 
 input CreatePlanInput {
-  channel: String!
+  channelId: String!
   endAt: DateTime
   name: String!
   startAt: DateTime
@@ -108,7 +108,8 @@ type Mutation {
 }
 
 type PlanModel {
-  channel: String!
+  channel: TelegramChannelModel
+  channelId: String!
   createdAt: DateTime
   endAt: DateTime
   endDate: DateTime
@@ -148,6 +149,8 @@ type PublicationJobModel {
 }
 
 type PublicationModel {
+  channel: TelegramChannelModel
+  channelId: String
   content: ContentModel
   createdAt: DateTime
   endAt: DateTime
@@ -168,7 +171,7 @@ type Query {
   getContentById(id: String!): ContentModel!
   getPlanById(id: String!): PlanModel!
   getPlansByAccount: [PlanModel!]!
-  getPlansByChannel(channel: String!): [PlanModel!]!
+  getPlansByChannelId(channelId: String!): [PlanModel!]!
   getPublicationById(id: String!): PublicationModel!
   getPublicationsByPlanId(planId: String!): [PublicationModel!]!
   getTelegramAppById(id: String!): TelegramAppModel!
@@ -205,6 +208,7 @@ type TelegramChannelModel {
   accessHash: String!
   account: String!
   app: TelegramAppModel!
+  channel: TelegramChannelModel!
   channelId: String!
   id: String!
   selected: Boolean!

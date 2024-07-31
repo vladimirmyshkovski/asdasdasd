@@ -16,7 +16,7 @@ service PlanService {
 ////////////////////////////////////////////////
 
 message CreatePlanRequest {
-  string channel = 1;
+  string channelId = 1;
   string name = 2;
 }
 
@@ -42,7 +42,7 @@ message CreatePlanResponse {
 ////////////////////////////////////////////////
 
 message GetPlansByChannelRequest {
-  string channel = 1;
+  string channelId = 1;
   optional int64 offset = 2;
   optional int64 limit = 3;
 }
@@ -50,7 +50,7 @@ message GetPlansByChannelRequest {
 message GetPlansByChannelSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channel = 3;
+  string channelId = 3;
 }
 
 message GetPlansByChannelSuccessResponse {
@@ -145,7 +145,7 @@ message GetPlanByIdRequest {
 }
 
 message GetPlanByIdSuccessResponse {
-  string channel = 1;
+  string channelId = 1;
   string name = 2;
 }
 
@@ -168,7 +168,7 @@ message GetPlanByIdResponse {
 
 message UpdatePlanByIdRequest {
   string id = 1;
-  string channel = 2;
+  string channelId = 2;
   string name = 3;
 }
 

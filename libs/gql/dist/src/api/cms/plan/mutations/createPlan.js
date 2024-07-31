@@ -9,7 +9,7 @@ const CREATE_PLAN = (0, __generated__1.gql)(`
     createPlan(createPlanData: $createPlanData) {
       id,
       name,
-      channel,
+      channel { id },
       startAt,
       endAt
     }

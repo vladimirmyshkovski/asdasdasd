@@ -5,7 +5,7 @@ import {
   GetPublicationByIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-  GetPublicationsByPlanChannelReturns,
+  GetPublicationsByPlanChannelIdReturns,
   IsPublicationDeletedByIdArgs,
   IsPublicationDeletedByIdReturns,
   SwitchIsDeletedPublicationByIdArgs,
@@ -13,7 +13,7 @@ import {
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
-  getPublicationsByPlanChannel,
+  getPublicationsByPlanChannelId,
   getPublicationsByPlanId,
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
@@ -23,8 +23,8 @@ import {
   CreatePublicationInputDto,
   CreatePublicationOutputDto,
   UpdatePublicationByIdInputDto,
-  GetPublicationsByPlanChannelInputDto,
 } from '../dto';
+import { GetPublicationsByPlanChannelIdInputDto } from '../dto/getPublicationsByPlanChannelId.dto';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -33,10 +33,11 @@ export class PublicationDatabaseProvider {
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, startAt, endAt } = request;
+    const { contentId, planId, channelId, startAt, endAt } = request;
 
     const { id } = await createPublication(this.$edgedb.client, {
       contentId,
+      channelId,
       planId,
       startAt,
       endAt,
@@ -56,11 +57,11 @@ export class PublicationDatabaseProvider {
     );
   }
 
-  async getPublicationsByPlanChannel(
-    request: GetPublicationsByPlanChannelInputDto,
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdInputDto,
     auth?: { token: string },
-  ): Promise<GetPublicationsByPlanChannelReturns> {
-    return await getPublicationsByPlanChannel(
+  ): Promise<GetPublicationsByPlanChannelIdReturns> {
+    return await getPublicationsByPlanChannelId(
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),

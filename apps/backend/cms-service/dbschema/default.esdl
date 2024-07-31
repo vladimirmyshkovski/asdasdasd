@@ -42,7 +42,7 @@ module default {
     }
 
     type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
-      channel: uuid;
+      channelId: uuid;
       postId: uuid;
       link content: Content;
       required link plan: Plan;
@@ -58,7 +58,7 @@ module default {
     }
 
     type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
-      required channel: uuid;
+      required channelId: uuid;
       required name: str;
       required startDate: datetime {
             default := datetime_of_statement();
