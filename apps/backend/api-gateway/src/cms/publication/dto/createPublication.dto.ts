@@ -3,7 +3,7 @@ import { IsUUID } from 'class-validator';
 import {
   CreatePublicationRequest,
   CreatePublicationSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 export class CreatePublicationInputDto implements CreatePublicationRequest {
   @ApiProperty({
