@@ -5,7 +5,7 @@ import type {
   PublicationJob,
 } from '../../cms.interfaces';
 import { PlanModel } from '../../plan';
-import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication.pb';
+import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram';
 

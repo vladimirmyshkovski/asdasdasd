@@ -48,8 +48,9 @@ export class GetPublicationByIdOutputDto
   @IsUUID()
   postId: string | null;
 
+  @IsOptional()
   @IsUUID()
-  channelId: string;
+  channelId: string | null;
 
   // @IsString()
   content: { id: string } | null;
@@ -79,11 +80,12 @@ export class GetPublicationByIdSuccessResponseDto
   @IsString()
   text: string;
 
-  @IsUUID()
-  channelId: string;
-
-  @IsUUID()
+  @IsOptional()
   postId: string;
+
+  @IsOptional()
+  @IsUUID()
+  channelId: string | null;
 
   plan: { id: string };
 

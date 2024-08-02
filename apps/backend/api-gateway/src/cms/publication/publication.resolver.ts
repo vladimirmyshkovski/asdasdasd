@@ -85,16 +85,20 @@ export class PublicationResolver {
     @Parent() publication: PublicationModel,
     @GqlUser() user: { token: string; account: string },
   ) {
+    console.log('publication in plan', publication);
     const {
       plan: { id },
     } = publication;
-    const { success, error } = await this.planService.getPlanById({
-      id,
-    });
-    console.log('success in plan', success);
-    console.log('error in plan', error);
-    if (success) {
-      return { id, ...success };
+    console.log('id in plan', id);
+    if (id) {
+      const { success, error } = await this.planService.getPlanById({
+        id,
+      });
+      console.log('success in plan', success);
+      console.log('error in plan', error);
+      if (success) {
+        return { id, ...success };
+      }
     }
   }
 

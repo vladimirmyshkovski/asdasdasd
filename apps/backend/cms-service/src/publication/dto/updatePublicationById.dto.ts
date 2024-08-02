@@ -4,7 +4,7 @@ import {
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
   UpdatePublicationByIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   UpdatePublicationByIdArgs,
   UpdatePublicationByIdReturns,

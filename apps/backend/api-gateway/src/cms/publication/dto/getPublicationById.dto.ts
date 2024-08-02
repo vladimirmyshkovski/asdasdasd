@@ -4,7 +4,7 @@ import {
   Content,
   GetPublicationByIdRequest,
   GetPublicationByIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/publication.pb';
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 class PlanDto {
   @ApiProperty({
@@ -44,7 +44,9 @@ export class GetPublicationByIdOutputDto
   @IsUUID()
   postId: string;
   // post: PostDto;
+
   plan: PlanDto;
+
   content: Content;
   status: string;
   startDate: string;

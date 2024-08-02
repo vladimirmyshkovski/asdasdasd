@@ -28,7 +28,7 @@ import {
   GetPublicationByIdResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
-} from './dto';
+} from '@kvads/proto/dist/target/cms/publication/dto';
 import { GraphQLError } from 'graphql';
 
 @Injectable()
@@ -113,13 +113,7 @@ export class PublicationService implements OnModuleInit {
     const { success, error } = await firstValueFrom(response);
     if (success) {
       return {
-        id: request.id,
-        postId: '',
-        content: { id: '' }, // success?.post as GetPublicationByIdResponseDto['content'],
-        plan: { id: '' }, // success?.post as GetPublicationByIdResponseDto['plan'],
-        status: success?.status,
-        startDate: success?.startDate,
-        endDate: success?.endDate,
+        ...success,
       };
     } else if (error) {
       if (
