@@ -40,6 +40,7 @@ input CreatePlanInput {
 }
 
 input CreatePublicationInput {
+  channelId: String!
   contentId: String!
   endDate: String
   planId: String!

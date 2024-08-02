@@ -89,7 +89,7 @@ export class PublicationModel implements Publication {
 
 @InputType()
 export class CreatePublicationInput implements CreatePublicationRequest {
-  @Field((type) => String)
+  @Field((type) => String!)
   planId: string;
 
   @HideField()
@@ -97,6 +97,9 @@ export class CreatePublicationInput implements CreatePublicationRequest {
 
   @Field((type) => String!)
   contentId: string;
+
+  @Field((type) => String!)
+  channelId: string;
 
   @Field((type) => String!, { nullable: true })
   startDate: string;

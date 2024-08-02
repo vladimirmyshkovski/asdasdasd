@@ -5,7 +5,7 @@ const types = require("./graphql");
 const documents = {
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startAt,\n      endAt\n    }\n  }\n": types.CreatePlanDocument,
-    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      channel {\n        id \n      }\n    }\n  }\n": types.GetPlanByIdDocument,
+    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n": types.GetPlanByIdDocument,
     "\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name\n    }\n  }\n": types.GetPlansByChannelIdDocument,
     "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": types.CreatePublicationDocument,
     "\n  mutation deletePublicationById($id: String!) {\n    deletePublicationById(id: $id) {\n      id\n    }\n  }\n": types.DeletePublicationByIdDocument,
