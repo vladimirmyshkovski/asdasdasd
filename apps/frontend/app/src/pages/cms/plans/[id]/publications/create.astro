@@ -13,7 +13,7 @@ const errors = {
   versionId: ''
 };
 let error = '';
-let plan: { id: string };
+let plan: { id: string; channel?: { id: string; app?: { id: string } } } = { id };
 try {
   const planFromServer = await getPlanById({ id }, { token });
   if (planFromServer) plan = planFromServer;
@@ -27,9 +27,13 @@ if (Astro.request.method === "POST") {
     console.log('data', data)
     const message = data.get("text") as string;
     const versionId = '1';
+    const channelId = plan.channel?.id || '';
+    const appId = plan.channel?.app?.id || '';
     const raw = JSON.stringify({
+      appId,
       message ,
-      files: []
+      files: [],
+      channelId,
     })
     const response = await createContent(
     {
@@ -57,6 +61,7 @@ if (Astro.request.method === "POST") {
       const createPublicationData = {
         planId,
         contentId,
+        channelId,
       }
       console.log('createPublicationData', createPublicationData);
       const response = await createPublication({

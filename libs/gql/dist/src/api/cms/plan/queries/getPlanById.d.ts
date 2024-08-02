@@ -8,5 +8,9 @@ export declare const getPlanById: (variables: QueryGetPlanByIdArgs, options: {
     channel?: {
         __typename?: "TelegramChannelModel" | undefined;
         id: string;
+        app: {
+            __typename?: "TelegramAppModel" | undefined;
+            id: string;
+        };
     } | null | undefined;
 } | undefined>;

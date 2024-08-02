@@ -49,10 +49,18 @@ console.log('publications', publications);
         </td>
         <td>
           <a
-            class="btn btn-success btn-sm"
-            href={`/cms/plans/${id}/publications/${publication.id}/publish`}
+            class={
+              publication.status === 'Published' ?
+              `btn btn-sm btn-error` :
+              `btn btn-sm btn-success`
+            }
+            href={
+              publication.status === 'Published' ?
+              `/cms/plans/${id}/publications/${publication.id}/unpublish` :
+              `/cms/plans/${id}/publications/${publication.id}/publish`
+            }
           >
-            Publish
+          { publication.status === 'Published' ? 'Unpublish' : 'Publish' }
           </a>
         </td>
       </tr>

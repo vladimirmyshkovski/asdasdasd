@@ -82,6 +82,7 @@ export type CreatePlanInput = {
     startAt?: InputMaybe<Scalars['DateTime']['input']>;
 };
 export type CreatePublicationInput = {
+    channelId: Scalars['String']['input'];
     contentId: Scalars['String']['input'];
     endDate?: InputMaybe<Scalars['String']['input']>;
     planId: Scalars['String']['input'];
@@ -366,6 +367,10 @@ export type GetPlanByIdQuery = {
         channel?: {
             __typename?: 'TelegramChannelModel';
             id: string;
+            app: {
+                __typename?: 'TelegramAppModel';
+                id: string;
+            };
         } | null;
     };
 };

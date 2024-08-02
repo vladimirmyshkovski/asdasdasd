@@ -153,22 +153,32 @@ export class PublicationService {
   ): Promise<PublishPublicationByIdResponse> {
     try {
       console.log('input', input);
-      const pbl = await this.getPublicationById({ id: input.id });
-      const content = await this.getContentByPublication(pbl);
-      console.log(content);
+      const { id } = input;
+      const publication = await this.getPublicationById({ id });
+      console.log('publication', publication);
+      const content = await this.getContentByPublication(publication);
+      console.log('content', content);
+
+      const channelId = publication.channelId || JSON.parse(content).channelId;
       const postInput = JSON.parse(content) as PublishPostInputDto;
       const postOutput = await this.publishPostAndGetOutput(postInput);
-      console.log(postOutput);
-      await this.publicationDatabaseProvider.updatePublicationById({
-        id: input.id,
-        channelId: '',
-        contentId: pbl.content?.id == undefined ? '' : pbl.content?.id,
+      console.log('postOutput', postOutput);
+
+      const data = {
+        id,
+        channelId,
+        contentId:
+          publication.content?.id == undefined ? '' : publication.content?.id,
         postId: postOutput.postId,
-        planId: pbl.plan.id,
-        startAt: new Date(pbl.startDate),
-        endAt: new Date(pbl.endDate),
+        planId: publication.plan.id,
+        startAt: new Date(publication.startDate),
+        endAt: new Date(publication.endDate),
         status: 'Published',
-      });
+      } as const;
+
+      console.log('data', data);
+
+      await this.publicationDatabaseProvider.updatePublicationById(data);
       return { success: { id: postOutput.postId } };
       //return { success: { id: 'id' } };
     } catch (err) {
@@ -228,9 +238,11 @@ export class PublicationService {
   async getPublicationById(
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
+    console.log('request in getPublicationById', request);
     const response = await this.publicationDatabaseProvider.getPublicationById(
       request,
     );
+    console.log('response in getPublicationById', response);
 
     if (!response) throw new Error('getPublicationById::response was null');
     return {
@@ -238,8 +250,8 @@ export class PublicationService {
       text: '',
       tags: [],
       id: response.id,
-      channelId: '',
-      postId: '',
+      // channelId: '',
+      // postId: '',
     };
   }
 

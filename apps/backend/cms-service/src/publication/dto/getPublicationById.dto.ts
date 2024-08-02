@@ -2,7 +2,13 @@ import {
   GetPublicationByIdArgs,
   GetPublicationByIdReturns,
 } from '../../../edgeql/queries';
-import { IsArray, IsString, IsUUID, IsNumber } from 'class-validator';
+import {
+  IsArray,
+  IsString,
+  IsUUID,
+  IsNumber,
+  IsOptional,
+} from 'class-validator';
 import {
   GetPublicationByIdErrorResponse,
   GetPublicationByIdErrorResponse_ErrorCode,
@@ -38,8 +44,9 @@ export class GetPublicationByIdOutputDto
 
   plan: { id: string };
 
+  @IsOptional()
   @IsUUID()
-  postId: string;
+  postId: string | null;
 
   @IsUUID()
   channelId: string;

@@ -10,7 +10,10 @@ const GET_PLAN_BY_ID = (0, __generated__1.gql)(`
       id,
       name,
       channel {
-        id 
+        id
+        app {
+          id
+        }
       }
     }
   }
