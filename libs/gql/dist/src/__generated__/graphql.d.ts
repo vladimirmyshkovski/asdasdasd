@@ -433,10 +433,13 @@ export type GetPublicationByIdQuery = {
         content?: {
             __typename?: 'ContentModel';
             id: string;
+            versionId: string;
+            raw: string;
         } | null;
         plan: {
             __typename?: 'PlanModel';
             id: string;
+            name: string;
         };
     };
 };

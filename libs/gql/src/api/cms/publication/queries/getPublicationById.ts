@@ -9,11 +9,14 @@ const GET_PUBLICATION_BY_ID = gql(`
     getPublicationById(id: $id) {
       id,
       content {
-        id
+        id,
+        versionId,
+        raw
       },
       postId,
       plan {
-        id 
+        id,
+        name
       },
       status 
     }

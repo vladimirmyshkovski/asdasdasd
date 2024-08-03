@@ -10,13 +10,32 @@ if (!token) {
 const id = Astro.params.id as string;
 const publicationId = Astro.params.publicationId as string;
 let publication: {
+  __typename?: "PublicationModel" | undefined;
+  id: string;
+  postId?: string | null | undefined;
+  status: string;
+  content?: {
+    __typename?: "ContentModel" | undefined;
     id: string;
-    name: string;
+    raw: string;
+    versionId: string;
+  } | null | undefined;
+  plan?: {
+    __typename?: "PlanModel" | undefined;
+    id: string;
+  } | null | undefined;
 } | undefined;
 
+let raw = { text: '', message: '' };
+const fetchPolicy = 'cache-first'
+
 try {
-  const publicationFromServer = await getPublicationById({ id: publicationId }, { token });
+  const publicationFromServer = await getPublicationById(
+    { id: publicationId },
+    { token , fetchPolicy }
+  );
   if (publicationFromServer) publication = publicationFromServer;
+  raw = JSON.parse(publication?.content?.raw || '{}')
 } catch (error) {
   console.error('error', error);
 }
@@ -33,7 +52,23 @@ try {
     </div>
   </div>
   <div class="flex flex-column justify-center align-center p-20">
-    {publicationId ? publicationId : ''}
+    { raw.message || raw.text }
+  </div>
+  <div class="flex flex-column justify-center align-center p-20">
+    <a
+      class="link link-primary"
+      href={`/cms/plans/${id}/publications/${publicationId}`}
+    >
+      Publication
+    </a>
+  </div>
+  <div class="flex flex-column justify-center align-center p-20">
+    <a
+      class="link link-primary"
+      href={`/cms/plans/${id}`}
+    >
+      Plan
+    </a>
   </div>
 </Layout>
 
