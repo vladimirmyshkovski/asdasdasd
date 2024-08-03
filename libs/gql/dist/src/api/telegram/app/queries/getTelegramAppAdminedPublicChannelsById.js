@@ -18,7 +18,7 @@ const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = (0, __generated__1.gql)(`
   }
 `);
 const getTelegramAppAdminedPublicChannelsById = async (variables, options) => {
-    const { token } = options;
+    const { token, fetchPolicy } = options;
     try {
         const { loading, error, data } = await client_1.client.query({
             query: GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID,
@@ -27,7 +27,8 @@ const getTelegramAppAdminedPublicChannelsById = async (variables, options) => {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }
+            },
+            fetchPolicy
         });
         if (error) {
             console.error('Error in getTelegramAppsByAccount', error);
