@@ -12,7 +12,7 @@ const GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT = (0, __generated__1.gql)(`
   }
 `);
 const getTelegramChannelsCountByAccount = async (options) => {
-    const { token } = options;
+    const { token, fetchPolicy } = options;
     try {
         const { loading, error, data } = await client_1.client.query({
             query: GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT,
@@ -20,7 +20,8 @@ const getTelegramChannelsCountByAccount = async (options) => {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }
+            },
+            fetchPolicy
         });
         if (error) {
             console.error('Error in getTelegramChannelsCountByAccount', error);

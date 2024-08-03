@@ -60,9 +60,12 @@ export class PublicationResolver {
   @Query((returns) => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationById(@Args('id', { type: () => String }) id: string) {
-    return await this.publicationService.getPublicationById({
-      id,
-    });
+    const { success, error } = await this.publicationService.getPublicationById(
+      {
+        id,
+      },
+    );
+    return success;
   }
 
   @Query((returns) => [PublicationModel])
@@ -80,7 +83,7 @@ export class PublicationResolver {
         offset,
         limit,
       });
-    return success?.publications;
+    return success?.publications || [];
   }
 
   @ResolveField((returns) => PlanModel)

@@ -1,6 +1,8 @@
 import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
+import { FetchPolicy } from '@apollo/client/core';
 export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs, options: {
     token: string;
+    fetchPolicy: FetchPolicy;
 }) => Promise<{
     __typename?: "PublicationModel" | undefined;
     id: string;

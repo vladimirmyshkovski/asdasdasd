@@ -182,13 +182,16 @@ export type PlanModel = {
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
-    getPublications: Array<PublicationModel>;
     id: Scalars['String']['output'];
     name: Scalars['String']['output'];
     publications: Array<PublicationModel>;
     startAt?: Maybe<Scalars['DateTime']['output']>;
     startDate?: Maybe<Scalars['DateTime']['output']>;
     updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+export type PlanModelPublicationsArgs = {
+    limit?: InputMaybe<Scalars['Float']['input']>;
+    offset?: InputMaybe<Scalars['Float']['input']>;
 };
 export type PresignedGetObjectInput = {
     bucketName: Scalars['String']['input'];
@@ -266,6 +269,8 @@ export type QueryGetPublicationByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type QueryGetPublicationsByPlanIdArgs = {
+    limit?: InputMaybe<Scalars['Float']['input']>;
+    offset?: InputMaybe<Scalars['Float']['input']>;
     planId: Scalars['String']['input'];
 };
 export type QueryGetTelegramAppByIdArgs = {

@@ -1,5 +1,7 @@
+import { FetchPolicy } from '@apollo/client/core';
 export declare const getTelegramChannelsByAccount: (options: {
     token: string;
+    fetchPolicy: FetchPolicy;
 }) => Promise<{
     __typename?: "TelegramChannelModel" | undefined;
     id: string;

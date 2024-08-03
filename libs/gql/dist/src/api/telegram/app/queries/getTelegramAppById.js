@@ -17,7 +17,7 @@ const GET_TELEGRAM_APP_BY_ID = (0, __generated__1.gql)(`
   }
 `);
 const getTelegramAppById = async (variables, options) => {
-    const { token } = options;
+    const { token, fetchPolicy } = options;
     try {
         const { loading, error, data } = await client_1.client.query({
             query: GET_TELEGRAM_APP_BY_ID,
@@ -26,7 +26,8 @@ const getTelegramAppById = async (variables, options) => {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }
+            },
+            fetchPolicy
         });
         if (error) {
             console.error('Error in getTelegramAppsByAccount', error);
