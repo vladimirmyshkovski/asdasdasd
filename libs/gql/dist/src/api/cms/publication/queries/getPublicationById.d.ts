@@ -11,9 +11,12 @@ export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs
     content?: {
         __typename?: "ContentModel" | undefined;
         id: string;
+        versionId: string;
+        raw: string;
     } | null | undefined;
     plan: {
         __typename?: "PlanModel" | undefined;
         id: string;
+        name: string;
     };
 } | undefined>;

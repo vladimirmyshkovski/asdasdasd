@@ -20,7 +20,7 @@ const documents = {
     "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": types.CreatePublicationDocument,
     "\n  mutation deletePublicationById($id: String!) {\n    deletePublicationById(id: $id) {\n      id\n    }\n  }\n": types.DeletePublicationByIdDocument,
     "\n  mutation publishPublicationById($id: String!) {\n    publishPublicationById(id: $id) {\n      id\n    }\n  }\n": types.PublishPublicationByIdDocument,
-    "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id \n      },\n      status \n    }\n  }\n": types.GetPublicationByIdDocument,
+    "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id,\n        versionId,\n        raw\n      },\n      postId,\n      plan {\n        id,\n        name\n      },\n      status \n    }\n  }\n": types.GetPublicationByIdDocument,
     "\n  query getPublicationsByPlanId($planId: String!) {\n    getPublicationsByPlanId(planId: $planId) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id\n      },\n      status\n    }\n  }\n": types.GetPublicationsByPlanIdDocument,
     "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": types.PresignedGetObjectDocument,
     "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": types.PresignedPutObjectDocument,
@@ -83,7 +83,7 @@ export function gql(source: "\n  mutation publishPublicationById($id: String!) {
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id \n      },\n      status \n    }\n  }\n"): (typeof documents)["\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id \n      },\n      status \n    }\n  }\n"];
+export function gql(source: "\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id,\n        versionId,\n        raw\n      },\n      postId,\n      plan {\n        id,\n        name\n      },\n      status \n    }\n  }\n"): (typeof documents)["\n  query getPublicationById($id: String!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id,\n        versionId,\n        raw\n      },\n      postId,\n      plan {\n        id,\n        name\n      },\n      status \n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
