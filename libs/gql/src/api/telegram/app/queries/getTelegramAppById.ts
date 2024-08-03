@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import type { QueryGetTelegramAppByIdArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_APP_BY_ID = gql(`
   query getTelegramAppById($id: String!) {
@@ -22,9 +23,10 @@ export const getTelegramAppById = async (
     token: string;
     withAdminedPublicChannels?: boolean;
     withChannels?: boolean;
+    fetchPolicy: FetchPolicy;
   }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
 
   try {
     const { loading, error, data } = await client.query({
@@ -34,7 +36,8 @@ export const getTelegramAppById = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getTelegramAppsByAccount', error);

@@ -1,6 +1,5 @@
 import {
   DeletePublicationByIdErrorResponse,
-  DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse
 } from '../publication.pb';

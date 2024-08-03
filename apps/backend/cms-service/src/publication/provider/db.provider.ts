@@ -1,0 +1,137 @@
+import { Injectable } from '@nestjs/common';
+import { EdgeDBService } from '@kvads/edgedb-module';
+import {
+  GetPublicationByIdArgs,
+  GetPublicationByIdReturns,
+  GetPublicationsByPlanIdArgs,
+  GetPublicationsByPlanIdReturns,
+  GetPublicationsByPlanChannelIdReturns,
+  IsPublicationDeletedByIdArgs,
+  IsPublicationDeletedByIdReturns,
+  SwitchIsDeletedPublicationByIdArgs,
+  SwitchIsDeletedPublicationByIdReturns,
+  UpdatePublicationByIdReturns,
+  createPublication,
+  getPublicationById,
+  getPublicationsByPlanChannelId,
+  getPublicationsByPlanId,
+  isPublicationDeletedById,
+  switchIsDeletedPublicationById,
+  updatePublicationById,
+  createJob,
+  getJobById,
+} from '../../../edgeql/queries';
+import {
+  CreatePublicationInputDto,
+  CreatePublicationOutputDto,
+  UpdatePublicationByIdInputDto,
+  GetPublicationsByPlanChannelIdInputDto,
+  CreateJobInputDto,
+  CreateJobOutputDto,
+  GetJobByIdInputDto,
+  GetJobByIdOutputDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
+import { PublicationStatus } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+
+@Injectable()
+export class PublicationDatabaseProvider {
+  constructor(private readonly $edgedb: EdgeDBService) {}
+
+  async createPublication(
+    request: CreatePublicationInputDto,
+  ): Promise<CreatePublicationOutputDto> {
+    const { contentId, planId, channelId, startAt, endAt } = request;
+
+    const { id } = await createPublication(this.$edgedb.client, {
+      contentId,
+      channelId,
+      planId,
+      startAt,
+      endAt,
+    });
+    return { id };
+  }
+
+  async getPublicationById(
+    request: GetPublicationByIdArgs,
+    auth?: { token: string },
+  ): Promise<GetPublicationByIdReturns | null> {
+    return await getPublicationById(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdInputDto,
+    auth?: { token: string },
+  ): Promise<GetPublicationsByPlanChannelIdReturns> {
+    return await getPublicationsByPlanChannelId(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationsByPlanId(
+    request: GetPublicationsByPlanIdArgs,
+    auth?: { token: string },
+  ): Promise<GetPublicationsByPlanIdReturns> {
+    return await getPublicationsByPlanId(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+
+      request,
+    );
+  }
+
+  async updatePublicationById(
+    request: UpdatePublicationByIdInputDto,
+  ): Promise<UpdatePublicationByIdReturns> {
+    return await updatePublicationById(this.$edgedb.client, {
+      ...request,
+      status: request.status as unknown as 'Archived' | 'Published',
+    });
+  }
+
+  async switchIsDeletedPublicationById(
+    input: SwitchIsDeletedPublicationByIdArgs,
+  ): Promise<SwitchIsDeletedPublicationByIdReturns> {
+    return await switchIsDeletedPublicationById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isPublicationDeletedById(
+    input: IsPublicationDeletedByIdArgs,
+  ): Promise<IsPublicationDeletedByIdReturns> {
+    return await isPublicationDeletedById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+}
+
+@Injectable()
+export class PublicationJobDatabaseProvider {
+  constructor(private readonly $edgedb: EdgeDBService) {}
+
+  async createJob(request: CreateJobInputDto): Promise<CreateJobOutputDto> {
+    return await createJob(this.$edgedb.client, request);
+  }
+
+  async getJobById(
+    request: GetJobByIdInputDto,
+  ): Promise<GetJobByIdOutputDto | null> {
+    return await getJobById(this.$edgedb.client, request);
+  }
+}

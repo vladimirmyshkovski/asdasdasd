@@ -1,73 +1,78 @@
-import { IsString, IsUUID } from 'class-validator';
+import { IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
 import {
   GetPublicationByIdSuccessResponse,
-  GetPublicationsByPlanChannelErrorResponse,
-  GetPublicationsByPlanChannelErrorResponse_ErrorCode,
-  GetPublicationsByPlanChannelRequest,
-  GetPublicationsByPlanChannelResponse,
-  GetPublicationsByPlanChannelSuccessResponse
+  GetPublicationsByPlanChannelIdErrorResponse,
+  PublicationServiceErrorCode,
+  GetPublicationsByPlanChannelIdRequest,
+  GetPublicationsByPlanChannelIdResponse,
+  GetPublicationsByPlanChannelIdSuccessResponse
 } from '../publication.pb';
 
-export class GetPublicationsByPlanChannelInputDto {
+export class GetPublicationsByPlanChannelIdInputDto
+  implements GetPublicationsByPlanChannelIdRequest
+{
   @IsUUID()
-  channel: string;
+  channelId: string;
 
-  //@IsNumber()
+  @IsOptional()
+  @IsNumber()
   offset?: number | undefined;
 
-  //@IsNumber()
+  @IsOptional()
+  @IsNumber()
   limit?: number | undefined;
 }
 
-export class GetPublicationsByPlanChannelOutputDto {
-  @IsUUID()
-  id: string;
+export class GetPublicationsByPlanChannelIdOutputDto
+  implements NonNullable<GetPublicationsByPlanChannelIdSuccessResponse>
+{
+  publications: {
+    id: string;
 
-  plan: { id: string };
+    plan: { id: string };
 
-  postId: string;
+    postId: string;
 
-  // @IsString()
-  content: { id: string };
+    channelId: string;
 
-  @IsString()
-  text: string;
+    // @IsString()
+    content: { id: string };
 
-  // @IsArray()
-  tags: string[];
+    startDate: string;
 
-  startDate: string;
+    endDate: string;
 
-  endDate: string;
-
-  status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+  }[];
 }
 
-export class GetPublicationsByPlanChannelRequestDto implements GetPublicationsByPlanChannelRequest {
+export class GetPublicationsByPlanChannelIdRequestDto
+  implements GetPublicationsByPlanChannelIdRequest
+{
   offset: number;
   limit: number;
-  channel: string;
+  channelId: string;
 }
 
-export class GetPublicationsByPlanChannelSuccessResponseDto
-  implements GetPublicationsByPlanChannelSuccessResponse
+export class GetPublicationsByPlanChannelIdSuccessResponseDto
+  implements GetPublicationsByPlanChannelIdSuccessResponse
 {
   publications: GetPublicationByIdSuccessResponse[];
 }
 
-export class GetPublicationsByPlanChannelErrorResponseDto
-  implements GetPublicationsByPlanChannelErrorResponse
+export class GetPublicationsByPlanChannelIdErrorResponseDto
+  implements GetPublicationsByPlanChannelIdErrorResponse
 {
-  // @IsNumber()
-  code: GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+  @IsNumber()
+  code: PublicationServiceErrorCode;
 
-  // @IsString()
+  @IsString()
   message: string;
 }
 
-export class GetPublicationsByPlanChannelResponseDto
-  implements GetPublicationsByPlanChannelResponse
+export class GetPublicationsByPlanChannelIdResponseDto
+  implements GetPublicationsByPlanChannelIdResponse
 {
-  success?: GetPublicationsByPlanChannelSuccessResponseDto;
-  error?: GetPublicationsByPlanChannelErrorResponseDto;
+  success?: GetPublicationsByPlanChannelIdSuccessResponseDto;
+  error?: GetPublicationsByPlanChannelIdErrorResponseDto;
 }

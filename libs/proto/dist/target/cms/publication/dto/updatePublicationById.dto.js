@@ -9,12 +9,63 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdatePublicationByIdResponseDto = exports.UpdatePublicationByIdErrorResponseDto = exports.UpdatePublicationByIdSuccessResponseDto = exports.UpdatePublicationByIdOutputDto = exports.UpdatePublicationByIdRequestDto = void 0;
-const publication_pb_1 = require("../publication.pb");
+exports.UpdatePublicationByIdResponseDto = exports.UpdatePublicationByIdErrorResponseDto = exports.UpdatePublicationByIdSuccessResponseDto = exports.UpdatePublicationByIdOutputDto = exports.UpdatePublicationByIdInputDto = exports.UpdatePublicationByIdRequestDto = void 0;
 const class_validator_1 = require("class-validator");
+const publication_pb_1 = require("../publication.pb");
 class UpdatePublicationByIdRequestDto {
 }
 exports.UpdatePublicationByIdRequestDto = UpdatePublicationByIdRequestDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "id", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "channelId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "contentId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "planId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "postId", void 0);
+class UpdatePublicationByIdInputDto {
+}
+exports.UpdatePublicationByIdInputDto = UpdatePublicationByIdInputDto;
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "id", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "channelId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "contentId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "planId", void 0);
+__decorate([
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "postId", void 0);
+__decorate([
+    (0, class_validator_1.IsDate)(),
+    __metadata("design:type", Date)
+], UpdatePublicationByIdInputDto.prototype, "startAt", void 0);
+__decorate([
+    (0, class_validator_1.IsDate)(),
+    __metadata("design:type", Date)
+], UpdatePublicationByIdInputDto.prototype, "endAt", void 0);
 class UpdatePublicationByIdOutputDto {
 }
 exports.UpdatePublicationByIdOutputDto = UpdatePublicationByIdOutputDto;

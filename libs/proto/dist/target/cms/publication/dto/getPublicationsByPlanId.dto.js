@@ -10,13 +10,46 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetPublicationsByPlanIdResponseDto = exports.GetPublicationsByPlanIdErrorResponseDto = exports.GetPublicationsByPlanIdSuccessResponseDto = exports.GetPublicationsByPlanIdOutputDto = exports.GetPublicationsByPlanIdRequestDto = exports.GetPublicationsByPlanIdInputDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const publication_pb_1 = require("../publication.pb");
+class PlanDto {
+}
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Plan ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], PlanDto.prototype, "id", void 0);
+class ContentDto {
+}
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Content ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], ContentDto.prototype, "id", void 0);
 class GetPublicationsByPlanIdInputDto {
 }
 exports.GetPublicationsByPlanIdInputDto = GetPublicationsByPlanIdInputDto;
 __decorate([
-    (0, class_validator_1.IsUUID)(),
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Plan ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
     __metadata("design:type", String)
 ], GetPublicationsByPlanIdInputDto.prototype, "planId", void 0);
 __decorate([
@@ -31,14 +64,22 @@ class GetPublicationsByPlanIdRequestDto extends GetPublicationsByPlanIdInputDto 
 }
 exports.GetPublicationsByPlanIdRequestDto = GetPublicationsByPlanIdRequestDto;
 __decorate([
-    (0, class_validator_1.IsUUID)(),
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Publication ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
     __metadata("design:type", String)
-], GetPublicationsByPlanIdRequestDto.prototype, "id", void 0);
+], GetPublicationsByPlanIdRequestDto.prototype, "planId", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Object)
 ], GetPublicationsByPlanIdRequestDto.prototype, "offset", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Object)
 ], GetPublicationsByPlanIdRequestDto.prototype, "limit", void 0);
@@ -46,13 +87,15 @@ class GetPublicationsByPlanIdOutputDto {
 }
 exports.GetPublicationsByPlanIdOutputDto = GetPublicationsByPlanIdOutputDto;
 __decorate([
-    (0, class_validator_1.IsUUID)(),
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Publication ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
     __metadata("design:type", String)
 ], GetPublicationsByPlanIdOutputDto.prototype, "id", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GetPublicationsByPlanIdOutputDto.prototype, "text", void 0);
 class GetPublicationsByPlanIdSuccessResponseDto {
 }
 exports.GetPublicationsByPlanIdSuccessResponseDto = GetPublicationsByPlanIdSuccessResponseDto;

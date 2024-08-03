@@ -10,6 +10,28 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "cms";
 
+export enum PublicationStatus {
+  ARCHIVED = 0,
+  CREATED = 1,
+  PLANED = 2,
+  PUBLISHED = 3,
+  UNRECOGNIZED = -1,
+}
+
+/** ////////////////////////////////////////////// */
+export enum PublicationServiceErrorCode {
+  PUBLICATION_DOES_NOT_EXIST = 0,
+  PLAN_DOES_NOT_EXIST = 1,
+  CONTENT_DOES_NOT_EXIST = 2,
+  CHANNEL_DOES_NOT_EXIST = 3,
+  POST_DOES_NOT_EXIST = 4,
+  INVALID_START_DATE = 5,
+  INVALID_END_DATE = 6,
+  INVALID_ID = 7,
+  IS_NOT_DELETED = 8,
+  UNRECOGNIZED = -1,
+}
+
 export interface Plan {
   id: string;
 }
@@ -29,25 +51,10 @@ export interface UpdatePublicationByIdRequest {
   status: string;
 }
 
-export enum UpdatePublicationByIdRequest_PublicationStatus {
-  ARCHIVED = 0,
-  CREATED = 1,
-  PLANED = 2,
-  PUBLISHED = 3,
-  UNRECOGNIZED = -1,
-}
-
+/** ////////////////////////////////////////////// */
 export interface UpdatePublicationByIdErrorResponse {
-  code: UpdatePublicationByIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum UpdatePublicationByIdErrorResponse_ErrorCode {
-  POST_DOES_NOT_EXIST = 0,
-  PLAN_DOES_NOT_EXIST = 1,
-  CONTENT_DOES_NOT_EXIST = 2,
-  INVALID_DATE = 3,
-  UNRECOGNIZED = -1,
 }
 
 export interface UpdatePublicationByIdSuccessResponse {
@@ -59,9 +66,10 @@ export interface UpdatePublicationByIdResponse {
   error?: UpdatePublicationByIdErrorResponse | undefined;
 }
 
+/** ////////////////////////////////////////////// */
 export interface CreatePublicationRequest {
   planId: string;
-  contentId: string;
+  contentId?: string | undefined;
   channelId?: string | undefined;
   postId?: string | undefined;
   startDate?: string | undefined;
@@ -69,18 +77,8 @@ export interface CreatePublicationRequest {
 }
 
 export interface CreatePublicationErrorResponse {
-  code: CreatePublicationErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum CreatePublicationErrorResponse_ErrorCode {
-  PLAN_DOES_NOT_EXIST = 0,
-  CONTENT_DOES_NOT_EXIST = 1,
-  CHANNEL_DOES_NOT_EXIST = 2,
-  POST_DOES_NOT_EXIST = 3,
-  INVALID_START_DATE = 4,
-  INVALID_END_DATE = 5,
-  UNRECOGNIZED = -1,
 }
 
 export interface CreatePublicationSuccessResponse {
@@ -92,28 +90,25 @@ export interface CreatePublicationResponse {
   error?: CreatePublicationErrorResponse | undefined;
 }
 
+/** ////////////////////////////////////////////// */
 export interface GetPublicationByIdRequest {
   id: string;
 }
 
 export interface GetPublicationByIdSuccessResponse {
   id: string;
-  content: Content | undefined;
-  postId: string;
   plan: Plan | undefined;
+  content?: Content | undefined;
+  postId?: string | undefined;
+  channelId?: string | undefined;
   startDate: string;
   endDate: string;
   status: string;
 }
 
 export interface GetPublicationByIdErrorResponse {
-  code: GetPublicationByIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum GetPublicationByIdErrorResponse_ErrorCode {
-  PUBLICATION_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPublicationByIdResponse {
@@ -121,6 +116,7 @@ export interface GetPublicationByIdResponse {
   error?: GetPublicationByIdErrorResponse | undefined;
 }
 
+/** ////////////////////////////////////////////// */
 export interface GetPublicationsByPlanIdRequest {
   planId: string;
   offset?: number | undefined;
@@ -131,14 +127,10 @@ export interface GetPublicationsByPlanIdSuccessResponse {
   publications: GetPublicationByIdSuccessResponse[];
 }
 
+/** ////////////////////////////////////////////// */
 export interface GetPublicationsByPlanIdErrorResponse {
-  code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum GetPublicationsByPlanIdErrorResponse_ErrorCode {
-  PLAN_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPublicationsByPlanIdResponse {
@@ -155,14 +147,8 @@ export interface DeletePublicationByIdSuccessResponse {
 }
 
 export interface DeletePublicationByIdErrorResponse {
-  code: DeletePublicationByIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum DeletePublicationByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface DeletePublicationByIdResponse {
@@ -170,6 +156,7 @@ export interface DeletePublicationByIdResponse {
   error?: DeletePublicationByIdErrorResponse | undefined;
 }
 
+/** ///////////////////////////////////////// */
 export interface RestorePublicationByIdRequest {
   id: string;
 }
@@ -179,15 +166,8 @@ export interface RestorePublicationByIdSuccessResponse {
 }
 
 export interface RestorePublicationByIdErrorResponse {
-  code: RestorePublicationByIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum RestorePublicationByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
 }
 
 export interface RestorePublicationByIdResponse {
@@ -195,6 +175,7 @@ export interface RestorePublicationByIdResponse {
   error?: RestorePublicationByIdErrorResponse | undefined;
 }
 
+/** ///////////////////////////////////////// */
 export interface PublishPublicationByIdRequest {
   id: string;
 }
@@ -204,13 +185,8 @@ export interface PublishPublicationByIdSuccessResponse {
 }
 
 export interface PublishPublicationByIdErrorResponse {
-  code: PublishPublicationByIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum PublishPublicationByIdErrorResponse_ErrorCode {
-  PUBLICATION_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface PublishPublicationByIdResponse {
@@ -218,10 +194,11 @@ export interface PublishPublicationByIdResponse {
   error?: PublishPublicationByIdErrorResponse | undefined;
 }
 
+/** ///////////////////////////////////////// */
 export interface GetPublicationsByPlanChannelIdRequest {
   channelId: string;
-  offset: number;
-  limit: number;
+  offset?: number | undefined;
+  limit?: number | undefined;
 }
 
 export interface GetPublicationsByPlanChannelIdSuccessResponse {
@@ -229,13 +206,8 @@ export interface GetPublicationsByPlanChannelIdSuccessResponse {
 }
 
 export interface GetPublicationsByPlanChannelIdErrorResponse {
-  code: GetPublicationsByPlanChannelIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
   message: string;
-}
-
-export enum GetPublicationsByPlanChannelIdErrorResponse_ErrorCode {
-  CHANNEL_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPublicationsByPlanChannelIdResponse {

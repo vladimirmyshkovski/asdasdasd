@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
 import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/graphql';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
   query getTelegramChannelById($id: String!) {
@@ -18,9 +19,12 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
 
 export const getTelegramChannelById = async (
   variables: QueryGetTelegramChannelByIdArgs,
-  options: { token: string }
+  options: {
+    token: string;
+    fetchPolicy: FetchPolicy;
+  }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_TELEGRAM_CHANNEL_BY_ID,
@@ -29,7 +33,8 @@ export const getTelegramChannelById = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getTelegramChannelById', error);

@@ -9,15 +9,11 @@ import {
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import {
-  CreatePublicationErrorResponse_ErrorCode,
-  DeletePublicationByIdErrorResponse_ErrorCode,
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
-  GetPublicationByIdErrorResponse_ErrorCode,
-  GetPublicationsByPlanIdErrorResponse_ErrorCode,
   PUBLICATION_SERVICE_NAME,
   PublicationServiceClient,
-  PublishPublicationByIdErrorResponse_ErrorCode,
+  PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
@@ -30,10 +26,12 @@ import {
   GetPublicationsByPlanIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { GraphQLError } from 'graphql';
+import { logger } from './publication.logger';
 
 @Injectable()
 export class PublicationService implements OnModuleInit {
   private publicationGRPCService: PublicationServiceClient;
+  private readonly logger = logger;
   constructor(
     @Inject(PUBLICATION_SERVICE_NAME) private publicationClient: ClientGrpc,
   ) {}
@@ -49,7 +47,7 @@ export class PublicationService implements OnModuleInit {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
     try {
-      console.log('request in createPublication', request);
+      this.logger.log('request in createPublication', request);
       const response = this.publicationGRPCService.createPublication({
         ...request,
         // contentId: 'asdasdsadsadasdasdasdasdasd',
@@ -57,39 +55,29 @@ export class PublicationService implements OnModuleInit {
       });
       const { success, error } = await firstValueFrom(response);
       if (success) {
-        return { ...success };
+        return { success };
       } else if (error) {
-        if (
-          error.code ==
-          CreatePublicationErrorResponse_ErrorCode.INVALID_START_DATE
-        ) {
+        if (error.code == PublicationServiceErrorCode.INVALID_START_DATE) {
           throw new BadRequestException(
             `Invalid start date ${request.startDate} or ${request.endDate}`,
           );
-        } else if (
-          error.code ==
-          CreatePublicationErrorResponse_ErrorCode.INVALID_END_DATE
-        ) {
+        } else if (error.code == PublicationServiceErrorCode.INVALID_END_DATE) {
           throw new BadRequestException(
             `Invalid end date ${request.startDate} or ${request.endDate}`,
           );
         } else if (
-          error.code ===
-          CreatePublicationErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST
+          error.code === PublicationServiceErrorCode.PLAN_DOES_NOT_EXIST
         ) {
           throw new NotFoundException(
             `Plan with id ${request.planId} does not exist`,
           );
         } else if (
-          error.code ===
-          CreatePublicationErrorResponse_ErrorCode.POST_DOES_NOT_EXIST
+          error.code === PublicationServiceErrorCode.POST_DOES_NOT_EXIST
         ) {
           throw new NotFoundException(
             `Post with id ${request.postId} does not exist`,
           );
-        } else if (
-          error.code === CreatePublicationErrorResponse_ErrorCode.UNRECOGNIZED
-        ) {
+        } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
           throw new BadRequestException(`Unexpected behavior`);
         }
         throw new BadGatewayException(
@@ -113,19 +101,16 @@ export class PublicationService implements OnModuleInit {
     const { success, error } = await firstValueFrom(response);
     if (success) {
       return {
-        ...success,
+        success,
       };
     } else if (error) {
       if (
-        error.code ==
-        GetPublicationByIdErrorResponse_ErrorCode.PUBLICATION_NOT_EXIST
+        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
       ) {
         throw new NotFoundException(
           `Publication by id ${request.id} not found`,
         );
-      } else if (
-        error.code === GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED
-      ) {
+      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }
       throw new BadGatewayException(
@@ -147,18 +132,12 @@ export class PublicationService implements OnModuleInit {
     const { success, error } = await firstValueFrom(response);
     if (success) {
       return {
-        publications: success.publications,
+        success,
       };
     } else if (error) {
-      if (
-        error.code ==
-        GetPublicationsByPlanIdErrorResponse_ErrorCode.PLAN_DOES_NOT_EXIST
-      ) {
+      if (error.code == PublicationServiceErrorCode.PLAN_DOES_NOT_EXIST) {
         throw new NotFoundException(`Plan with id ${request.planId} not found`);
-      } else if (
-        error.code ===
-        GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED
-      ) {
+      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }
       throw new BadGatewayException(
@@ -183,16 +162,12 @@ export class PublicationService implements OnModuleInit {
       };
     } else if (error) {
       if (
-        error.code ==
-        PublishPublicationByIdErrorResponse_ErrorCode.PUBLICATION_NOT_EXIST
+        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
       ) {
         throw new NotFoundException(
           `Publication with id ${request.id} not found`,
         );
-      } else if (
-        error.code ===
-        PublishPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED
-      ) {
+      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }
       throw new BadGatewayException(
@@ -216,15 +191,12 @@ export class PublicationService implements OnModuleInit {
       };
     } else if (error) {
       if (
-        error.code ==
-        DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST
+        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
       ) {
         throw new NotFoundException(
           `Publication with id ${request.id} not found`,
         );
-      } else if (
-        error.code === DeletePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED
-      ) {
+      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }
       throw new BadGatewayException(

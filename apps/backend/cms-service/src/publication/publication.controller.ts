@@ -5,23 +5,12 @@ import {
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
   GetPublicationsByPlanIdSuccessResponse,
-  GetPublicationsByPlanIdErrorResponse_ErrorCode,
-  GetPublicationByIdErrorResponse_ErrorCode,
-  CreatePublicationErrorResponse_ErrorCode,
-  UpdatePublicationByIdErrorResponse_ErrorCode,
-  UpdatePublicationByIdRequest,
-  UpdatePublicationByIdResponse,
-  DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
-  RestorePublicationByIdRequest,
   RestorePublicationByIdResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-  GetPublicationsByPlanChannelIdRequest,
-  GetPublicationsByPlanChannelIdResponse,
+  PublicationServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import { PublicationService } from './publication.service';
-import { PublicationDirector } from './builder';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
@@ -31,7 +20,11 @@ import {
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
-} from './dto';
+  GetPublicationsByPlanChannelIdRequestDto,
+  GetPublicationsByPlanChannelIdResponseDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
+import { PublicationService } from './publication.service';
+import { PublicationDirector } from './builder';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -69,7 +62,7 @@ export class PublicationController implements PublicationServiceController {
     }
     return {
       error: {
-        code: CreatePublicationErrorResponse_ErrorCode.UNRECOGNIZED,
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
         message: '',
       },
     };
@@ -84,7 +77,7 @@ export class PublicationController implements PublicationServiceController {
         return {
           success: {
             ...success,
-            text: '',
+            channelId: success.channelId ? success.channelId : '',
             content: { id: success?.content?.id || '' },
             postId: success?.postId || '',
           },
@@ -92,7 +85,7 @@ export class PublicationController implements PublicationServiceController {
       } else {
         return {
           error: {
-            code: GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
             message: '',
           },
         };
@@ -100,7 +93,7 @@ export class PublicationController implements PublicationServiceController {
     } catch (err) {
       return {
         error: {
-          code: GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
           message: err,
         },
       };
@@ -108,8 +101,8 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async getPublicationsByPlanChannelId(
-    request: GetPublicationsByPlanChannelIdRequest,
-  ): Promise<GetPublicationsByPlanChannelIdResponse> {
+    request: GetPublicationsByPlanChannelIdRequestDto,
+  ): Promise<GetPublicationsByPlanChannelIdResponseDto> {
     return await this.publicationService.getPublicationsByPlanChannelId(
       request,
     );
@@ -129,7 +122,7 @@ export class PublicationController implements PublicationServiceController {
     } else {
       return {
         error: {
-          code: GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -149,7 +142,7 @@ export class PublicationController implements PublicationServiceController {
     } else {
       return {
         error: {
-          code: UpdatePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };

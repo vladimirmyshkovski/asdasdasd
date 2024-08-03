@@ -1,46 +1,41 @@
-import { GetPublicationByIdErrorResponse, GetPublicationByIdErrorResponse_ErrorCode, GetPublicationByIdRequest, GetPublicationByIdResponse, GetPublicationByIdSuccessResponse } from '../publication.pb';
+import { GetPublicationByIdErrorResponse, PublicationServiceErrorCode, GetPublicationByIdRequest, GetPublicationByIdResponse, GetPublicationByIdSuccessResponse } from '../publication.pb';
+declare class PlanDto {
+    id: string;
+}
+declare class ContentDto {
+    id: string;
+}
 export declare class GetPublicationByIdInputDto {
     id: string;
 }
 export declare class GetPublicationByIdRequestDto extends GetPublicationByIdInputDto implements GetPublicationByIdRequest {
-    content: string;
-    text: string;
-    tags: string[];
 }
 export declare class GetPublicationByIdOutputDto {
     id: string;
-    plan: {
-        id: string;
-    };
+    plan: PlanDto;
     postId: string | null;
-    content: {
-        id: string;
-    } | null;
-    text: string;
-    tags: string[];
+    channelId: string | null;
+    content: ContentDto | null;
     startDate: string;
     endDate: string;
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
 }
 export declare class GetPublicationByIdSuccessResponseDto implements GetPublicationByIdSuccessResponse {
     id: string;
-    text: string;
-    postId: string;
-    plan: {
-        id: string;
-    };
-    content: {
-        id: string;
-    };
+    plan: PlanDto | undefined;
+    content?: ContentDto | undefined;
+    channelId?: string | undefined;
+    postId?: string | undefined;
     startDate: string;
     endDate: string;
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
 }
 export declare class GetPublicationByIdErrorResponseDto implements GetPublicationByIdErrorResponse {
-    code: GetPublicationByIdErrorResponse_ErrorCode;
+    code: PublicationServiceErrorCode;
     message: string;
 }
 export declare class GetPublicationByIdResponseDto implements GetPublicationByIdResponse {
     success?: GetPublicationByIdSuccessResponseDto;
     error?: GetPublicationByIdErrorResponseDto;
 }
+export {};

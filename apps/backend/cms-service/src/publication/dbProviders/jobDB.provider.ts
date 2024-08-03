@@ -4,12 +4,10 @@ import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   CreateJobInputDto,
   CreateJobOutputDto,
-} from '../dto/job/createJob.dto';
-import { createJob, getJobById } from '../../../edgeql/queries';
-import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
-} from '../dto/job/getJobById.dto';
+} from '@kvads/proto/dist/target/cms/publication/dto';
+import { createJob, getJobById } from '../../../edgeql/queries';
 
 @Injectable()
 export class PublicationJobDatabaseProvider {

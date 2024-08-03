@@ -10,51 +10,140 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetPublicationByIdResponseDto = exports.GetPublicationByIdErrorResponseDto = exports.GetPublicationByIdSuccessResponseDto = exports.GetPublicationByIdOutputDto = exports.GetPublicationByIdRequestDto = exports.GetPublicationByIdInputDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const publication_pb_1 = require("../publication.pb");
+class PlanDto {
+}
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Plan ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], PlanDto.prototype, "id", void 0);
+class PostDto {
+}
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Post ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], PostDto.prototype, "id", void 0);
+class ContentDto {
+}
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Content ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", String)
+], ContentDto.prototype, "id", void 0);
 class GetPublicationByIdInputDto {
 }
 exports.GetPublicationByIdInputDto = GetPublicationByIdInputDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Publication ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], GetPublicationByIdInputDto.prototype, "id", void 0);
 class GetPublicationByIdRequestDto extends GetPublicationByIdInputDto {
 }
 exports.GetPublicationByIdRequestDto = GetPublicationByIdRequestDto;
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GetPublicationByIdRequestDto.prototype, "content", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GetPublicationByIdRequestDto.prototype, "text", void 0);
 class GetPublicationByIdOutputDto {
 }
 exports.GetPublicationByIdOutputDto = GetPublicationByIdOutputDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Publication ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], GetPublicationByIdOutputDto.prototype, "id", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GetPublicationByIdOutputDto.prototype, "text", void 0);
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Post ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], GetPublicationByIdOutputDto.prototype, "postId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)(),
+    __metadata("design:type", Object)
+], GetPublicationByIdOutputDto.prototype, "channelId", void 0);
 class GetPublicationByIdSuccessResponseDto {
 }
 exports.GetPublicationByIdSuccessResponseDto = GetPublicationByIdSuccessResponseDto;
 __decorate([
-    (0, class_validator_1.IsUUID)(),
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Pubkication ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: true
+    }),
     __metadata("design:type", String)
 ], GetPublicationByIdSuccessResponseDto.prototype, "id", void 0);
 __decorate([
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GetPublicationByIdSuccessResponseDto.prototype, "text", void 0);
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Post ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    __metadata("design:type", Object)
+], GetPublicationByIdSuccessResponseDto.prototype, "plan", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Channel ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    __metadata("design:type", Object)
+], GetPublicationByIdSuccessResponseDto.prototype, "channelId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+        description: 'Post ID (UUID4)',
+        format: 'string',
+        type: String,
+        required: false
+    }),
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
+    __metadata("design:type", Object)
 ], GetPublicationByIdSuccessResponseDto.prototype, "postId", void 0);
 class GetPublicationByIdErrorResponseDto {
 }

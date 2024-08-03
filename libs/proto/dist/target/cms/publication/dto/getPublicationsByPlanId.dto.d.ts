@@ -1,50 +1,33 @@
-import { GetPublicationsByPlanIdErrorResponse, GetPublicationsByPlanIdErrorResponse_ErrorCode, GetPublicationsByPlanIdRequest, GetPublicationsByPlanIdResponse } from '../publication.pb';
+import { GetPublicationsByPlanIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanIdRequest, GetPublicationsByPlanIdResponse } from '../publication.pb';
+declare class PlanDto {
+    id: string;
+}
 export declare class GetPublicationsByPlanIdInputDto {
     planId: string;
     offset: number | undefined;
     limit: number | undefined;
 }
 export declare class GetPublicationsByPlanIdRequestDto extends GetPublicationsByPlanIdInputDto implements GetPublicationsByPlanIdRequest {
-    id: string;
+    planId: string;
     offset: number | undefined;
     limit: number | undefined;
 }
 export declare class GetPublicationsByPlanIdOutputDto {
     id: string;
-    plan: {
-        id: string;
-    };
-    postId: string;
-    content: {
-        id: string;
-    };
-    text: string;
-    tags: string[];
+    plan: PlanDto | undefined;
     startDate: string;
     endDate: string;
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
 }
 export declare class GetPublicationsByPlanIdSuccessResponseDto {
-    publications: {
-        id: string;
-        text: string;
-        postId: string;
-        plan: {
-            id: string;
-        };
-        content: {
-            id: string;
-        };
-        startDate: string;
-        endDate: string;
-        status: 'Archived' | 'Created' | 'Planed' | 'Published';
-    }[];
+    publications: GetPublicationsByPlanIdOutputDto[];
 }
 export declare class GetPublicationsByPlanIdErrorResponseDto implements GetPublicationsByPlanIdErrorResponse {
-    code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
+    code: PublicationServiceErrorCode;
     message: string;
 }
 export declare class GetPublicationsByPlanIdResponseDto implements GetPublicationsByPlanIdResponse {
     success?: GetPublicationsByPlanIdSuccessResponseDto;
     error?: GetPublicationsByPlanIdErrorResponseDto;
 }
+export {};

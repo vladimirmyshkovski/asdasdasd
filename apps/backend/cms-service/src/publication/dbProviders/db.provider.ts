@@ -23,8 +23,9 @@ import {
   CreatePublicationInputDto,
   CreatePublicationOutputDto,
   UpdatePublicationByIdInputDto,
-} from '../dto';
-import { GetPublicationsByPlanChannelIdInputDto } from '../dto/getPublicationsByPlanChannelId.dto';
+  GetPublicationsByPlanChannelIdInputDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
+import { PublicationStatus } from '../../app.interfaces';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -85,7 +86,10 @@ export class PublicationDatabaseProvider {
   async updatePublicationById(
     request: UpdatePublicationByIdInputDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    return await updatePublicationById(this.$edgedb.client, request);
+    return await updatePublicationById(this.$edgedb.client, {
+      ...request,
+      status: request.status as PublicationStatus,
+    });
   }
 
   async switchIsDeletedPublicationById(

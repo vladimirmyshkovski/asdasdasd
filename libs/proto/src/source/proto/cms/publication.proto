@@ -13,246 +13,230 @@ service PublicationService {
   rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
 }
 
+enum PublicationStatus {
+  ARCHIVED = 0;
+  CREATED = 1;
+  PLANED = 2;
+  PUBLISHED = 3;
+}
+
+
+////////////////////////////////////////////////
+enum PublicationServiceErrorCode {
+  PUBLICATION_DOES_NOT_EXIST = 0;
+  PLAN_DOES_NOT_EXIST = 1;
+  CONTENT_DOES_NOT_EXIST = 2;
+  CHANNEL_DOES_NOT_EXIST = 3;
+  POST_DOES_NOT_EXIST = 4;
+  INVALID_START_DATE = 5;
+  INVALID_END_DATE = 6;
+  INVALID_ID = 7;
+  IS_NOT_DELETED = 8;
+}
+
 message Plan {
   string id = 1;
 }
 
 message Content {
-    string id = 1;
-  }
+  string id = 1;
+}
 
 message UpdatePublicationByIdRequest {
-    string id = 1;
-    string planId = 2;
-    optional string channelId = 3;
-    string postId = 4;
-    string contentId = 5;
-    string startAt = 6;
-    string endAt = 7;
-    string status = 8;
-    enum PublicationStatus {
-      ARCHIVED = 0;
-      CREATED = 1;
-      PLANED = 2;
-      PUBLISHED = 3;
-    }
+  string id = 1;
+  string planId = 2;
+  optional string channelId = 3;
+  string postId = 4;
+  string contentId = 5;
+  string startAt = 6;
+  string endAt = 7;
+  string status = 8;
 }
 
 
+////////////////////////////////////////////////
 message UpdatePublicationByIdErrorResponse {
-    enum ErrorCode {
-        POST_DOES_NOT_EXIST = 0;
-        PLAN_DOES_NOT_EXIST = 1;
-        CONTENT_DOES_NOT_EXIST = 2;
-        INVALID_DATE = 3;
-    }
-
-    ErrorCode code = 1;
-    string message = 2;
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
 }
 
 message UpdatePublicationByIdSuccessResponse {
-    string id = 1;
+  string id = 1;
 }
 
 message UpdatePublicationByIdResponse {
-    oneof response {
-        UpdatePublicationByIdSuccessResponse success = 1;
-        UpdatePublicationByIdErrorResponse error = 2;
-    }
+  oneof response {
+    UpdatePublicationByIdSuccessResponse success = 1;
+    UpdatePublicationByIdErrorResponse error = 2;
+  }
 }
+
 
 ////////////////////////////////////////////////
-
 message CreatePublicationRequest {
-    string planId = 1;
-    string contentId = 2;
-    optional string channelId = 3;
-    optional string postId = 4;
-    optional string startDate = 5;
-    optional string endDate = 6;
+  string planId = 1;
+  optional string contentId = 2;
+  optional string channelId = 3;
+  optional string postId = 4;
+  optional string startDate = 5;
+  optional string endDate = 6;
 }
 
-
 message CreatePublicationErrorResponse {
-    enum ErrorCode {
-        PLAN_DOES_NOT_EXIST = 0;
-        CONTENT_DOES_NOT_EXIST = 1;
-        CHANNEL_DOES_NOT_EXIST = 2;
-        POST_DOES_NOT_EXIST = 3;
-        INVALID_START_DATE = 4;
-        INVALID_END_DATE = 5;
-    }
-
-    ErrorCode code = 1;
-    string message = 2;
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
 }
 
 message CreatePublicationSuccessResponse {
-    string id = 1;
+  string id = 1;
 }
 
 message CreatePublicationResponse {
-    oneof response {
-        CreatePublicationSuccessResponse success = 1;
-        CreatePublicationErrorResponse error = 2;
-    }
+  oneof response {
+    CreatePublicationSuccessResponse success = 1;
+    CreatePublicationErrorResponse error = 2;
+  }
 }
 
 
+////////////////////////////////////////////////
 message GetPublicationByIdRequest {
-    string id = 1;
+  string id = 1;
 }
 
 message GetPublicationByIdSuccessResponse {
-    string id = 1;
-    Content content = 2;
-    string postId = 3;
-    Plan plan = 4;
-    string startDate = 5;
-    string endDate = 6;
-    string status = 7;
+  string id = 1;
+  Plan plan = 5;
+  optional Content content = 2;
+  optional string postId = 3;
+  optional string channelId = 4;
+  string startDate = 6;
+  string endDate = 7;
+  string status = 8;
 }
 
 message GetPublicationByIdErrorResponse {
-    enum ErrorCode {
-        PUBLICATION_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
-    string message = 2;
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
 }
 
 message GetPublicationByIdResponse {
-    oneof response {
-        GetPublicationByIdSuccessResponse success = 1;
-        GetPublicationByIdErrorResponse error = 2;
-    }
+  oneof response {
+    GetPublicationByIdSuccessResponse success = 1;
+    GetPublicationByIdErrorResponse error = 2;
+  }
 }
 
 
+////////////////////////////////////////////////
 message GetPublicationsByPlanIdRequest {
-    string planId = 1;
-    optional int64 offset = 2;
-    optional int64 limit = 3;
+  string planId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
 }
 
 message GetPublicationsByPlanIdSuccessResponse {
-    repeated GetPublicationByIdSuccessResponse publications = 1;
+  repeated GetPublicationByIdSuccessResponse publications = 1;
 }
 
 
-
+////////////////////////////////////////////////
 message GetPublicationsByPlanIdErrorResponse {
-    enum ErrorCode {
-        PLAN_DOES_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
-    string message = 2;
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
 }
 
 message GetPublicationsByPlanIdResponse {
-    oneof response {
-        GetPublicationsByPlanIdSuccessResponse success = 1;
-        GetPublicationsByPlanIdErrorResponse error = 2;
-    }
+  oneof response {
+    GetPublicationsByPlanIdSuccessResponse success = 1;
+    GetPublicationsByPlanIdErrorResponse error = 2;
+  }
 }
 
 
 message DeletePublicationByIdRequest {
-    string id = 1;
-  }
+  string id = 1;
+}
 
-  message DeletePublicationByIdSuccessResponse {
-    string id = 1;
-  }
+message DeletePublicationByIdSuccessResponse {
+  string id = 1;
+}
 
-  message DeletePublicationByIdErrorResponse {
-    enum ErrorCode {
-      INVALID_ID = 0;
-      DOES_NOT_EXIST = 1;
-    }
-    ErrorCode code = 1;
-    string message = 2;
-  }
+message DeletePublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
 
-  message DeletePublicationByIdResponse {
-    oneof response {
-      DeletePublicationByIdSuccessResponse success = 1;
-      DeletePublicationByIdErrorResponse error = 2;
-    }
+message DeletePublicationByIdResponse {
+  oneof response {
+    DeletePublicationByIdSuccessResponse success = 1;
+    DeletePublicationByIdErrorResponse error = 2;
   }
+}
 
-  message RestorePublicationByIdRequest {
-    string id = 1;
+///////////////////////////////////////////
+message RestorePublicationByIdRequest {
+  string id = 1;
+}
+
+message RestorePublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestorePublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RestorePublicationByIdResponse {
+  oneof response {
+    RestorePublicationByIdSuccessResponse success = 1;
+    RestorePublicationByIdErrorResponse error = 2;
   }
+}
 
-  message RestorePublicationByIdSuccessResponse {
-    string id = 1;
+
+///////////////////////////////////////////
+message PublishPublicationByIdRequest {
+  string id = 1;
+}
+
+message PublishPublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message PublishPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message PublishPublicationByIdResponse {
+  oneof response {
+    PublishPublicationByIdSuccessResponse success = 1;
+    PublishPublicationByIdErrorResponse error = 2;
   }
+}
 
-  message RestorePublicationByIdErrorResponse {
-    enum ErrorCode {
-      INVALID_ID = 0;
-      DOES_NOT_EXIST = 1;
-      IS_NOT_DELETED = 2;
-    }
-    ErrorCode code = 1;
-    string message = 2;
+
+///////////////////////////////////////////
+message GetPublicationsByPlanChannelIdRequest {
+  string channelId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPublicationsByPlanChannelIdSuccessResponse {
+  repeated GetPublicationByIdSuccessResponse publications = 1;
+}
+
+message GetPublicationsByPlanChannelIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationsByPlanChannelIdResponse {
+  oneof response {
+    GetPublicationsByPlanChannelIdSuccessResponse success = 1;
+    GetPublicationsByPlanChannelIdErrorResponse error = 2;
   }
-
-  message RestorePublicationByIdResponse {
-    oneof response {
-      RestorePublicationByIdSuccessResponse success = 1;
-      RestorePublicationByIdErrorResponse error = 2;
-    }
-  }
-
-  message PublishPublicationByIdRequest {
-    string id = 1;
-  }
-
-  message PublishPublicationByIdSuccessResponse {
-    string id = 1;
-  }
-
-  message PublishPublicationByIdErrorResponse {
-    enum ErrorCode {
-        PUBLICATION_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
-    string message = 2;
-  }
-
-  message PublishPublicationByIdResponse {
-    oneof response {
-        PublishPublicationByIdSuccessResponse success = 1;
-        PublishPublicationByIdErrorResponse error = 2;
-    }
-  }
-
-  ///////////////////////////////////////////
-
-  message GetPublicationsByPlanChannelIdRequest {
-    string channelId = 1;
-    int64 offset = 2;
-    int64 limit = 3;
-  }
-
-  message GetPublicationsByPlanChannelIdSuccessResponse {
-    repeated GetPublicationByIdSuccessResponse publications = 1;
-  }
-
-  message GetPublicationsByPlanChannelIdErrorResponse {
-    enum ErrorCode {
-        CHANNEL_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
-    string message = 2;
-  }
-
-  message GetPublicationsByPlanChannelIdResponse {
-    oneof response {
-        GetPublicationsByPlanChannelIdSuccessResponse success = 1;
-        GetPublicationsByPlanChannelIdErrorResponse error = 2;
-    }
-  }
+}

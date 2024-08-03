@@ -9,36 +9,47 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetPublicationsByPlanChannelResponseDto = exports.GetPublicationsByPlanChannelErrorResponseDto = exports.GetPublicationsByPlanChannelSuccessResponseDto = exports.GetPublicationsByPlanChannelRequestDto = exports.GetPublicationsByPlanChannelOutputDto = exports.GetPublicationsByPlanChannelInputDto = void 0;
+exports.GetPublicationsByPlanChannelIdResponseDto = exports.GetPublicationsByPlanChannelIdErrorResponseDto = exports.GetPublicationsByPlanChannelIdSuccessResponseDto = exports.GetPublicationsByPlanChannelIdRequestDto = exports.GetPublicationsByPlanChannelIdOutputDto = exports.GetPublicationsByPlanChannelIdInputDto = void 0;
 const class_validator_1 = require("class-validator");
-class GetPublicationsByPlanChannelInputDto {
+const publication_pb_1 = require("../publication.pb");
+class GetPublicationsByPlanChannelIdInputDto {
 }
-exports.GetPublicationsByPlanChannelInputDto = GetPublicationsByPlanChannelInputDto;
+exports.GetPublicationsByPlanChannelIdInputDto = GetPublicationsByPlanChannelIdInputDto;
 __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
-], GetPublicationsByPlanChannelInputDto.prototype, "channel", void 0);
-class GetPublicationsByPlanChannelOutputDto {
-}
-exports.GetPublicationsByPlanChannelOutputDto = GetPublicationsByPlanChannelOutputDto;
+], GetPublicationsByPlanChannelIdInputDto.prototype, "channelId", void 0);
 __decorate([
-    (0, class_validator_1.IsUUID)(),
-    __metadata("design:type", String)
-], GetPublicationsByPlanChannelOutputDto.prototype, "id", void 0);
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanChannelIdInputDto.prototype, "offset", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Object)
+], GetPublicationsByPlanChannelIdInputDto.prototype, "limit", void 0);
+class GetPublicationsByPlanChannelIdOutputDto {
+}
+exports.GetPublicationsByPlanChannelIdOutputDto = GetPublicationsByPlanChannelIdOutputDto;
+class GetPublicationsByPlanChannelIdRequestDto {
+}
+exports.GetPublicationsByPlanChannelIdRequestDto = GetPublicationsByPlanChannelIdRequestDto;
+class GetPublicationsByPlanChannelIdSuccessResponseDto {
+}
+exports.GetPublicationsByPlanChannelIdSuccessResponseDto = GetPublicationsByPlanChannelIdSuccessResponseDto;
+class GetPublicationsByPlanChannelIdErrorResponseDto {
+}
+exports.GetPublicationsByPlanChannelIdErrorResponseDto = GetPublicationsByPlanChannelIdErrorResponseDto;
+__decorate([
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GetPublicationsByPlanChannelIdErrorResponseDto.prototype, "code", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
-], GetPublicationsByPlanChannelOutputDto.prototype, "text", void 0);
-class GetPublicationsByPlanChannelRequestDto {
+], GetPublicationsByPlanChannelIdErrorResponseDto.prototype, "message", void 0);
+class GetPublicationsByPlanChannelIdResponseDto {
 }
-exports.GetPublicationsByPlanChannelRequestDto = GetPublicationsByPlanChannelRequestDto;
-class GetPublicationsByPlanChannelSuccessResponseDto {
-}
-exports.GetPublicationsByPlanChannelSuccessResponseDto = GetPublicationsByPlanChannelSuccessResponseDto;
-class GetPublicationsByPlanChannelErrorResponseDto {
-}
-exports.GetPublicationsByPlanChannelErrorResponseDto = GetPublicationsByPlanChannelErrorResponseDto;
-class GetPublicationsByPlanChannelResponseDto {
-}
-exports.GetPublicationsByPlanChannelResponseDto = GetPublicationsByPlanChannelResponseDto;
+exports.GetPublicationsByPlanChannelIdResponseDto = GetPublicationsByPlanChannelIdResponseDto;
 //# sourceMappingURL=getPublicationHistory.dto.js.map
