@@ -114,10 +114,9 @@ type PlanModel {
   createdAt: DateTime
   endAt: DateTime
   endDate: DateTime
-  getPublications: [PublicationModel!]!
   id: String!
   name: String!
-  publications: [PublicationModel!]!
+  publications(limit: Float, offset: Float): [PublicationModel!]!
   startAt: DateTime
   startDate: DateTime
   updatedAt: DateTime
@@ -174,7 +173,7 @@ type Query {
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!
   getPublicationById(id: String!): PublicationModel!
-  getPublicationsByPlanId(planId: String!): [PublicationModel!]!
+  getPublicationsByPlanId(limit: Float, offset: Float, planId: String!): [PublicationModel!]!
   getTelegramAppById(id: String!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
   getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput!

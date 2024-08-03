@@ -1,37 +1,38 @@
-import { GetPublicationByIdSuccessResponse, GetPublicationsByPlanChannelErrorResponse, GetPublicationsByPlanChannelErrorResponse_ErrorCode, GetPublicationsByPlanChannelRequest, GetPublicationsByPlanChannelResponse, GetPublicationsByPlanChannelSuccessResponse } from '../publication.pb';
-export declare class GetPublicationsByPlanChannelInputDto {
-    channel: string;
+import { GetPublicationByIdSuccessResponse, GetPublicationsByPlanChannelIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanChannelIdRequest, GetPublicationsByPlanChannelIdResponse, GetPublicationsByPlanChannelIdSuccessResponse } from '../publication.pb';
+export declare class GetPublicationsByPlanChannelIdInputDto implements GetPublicationsByPlanChannelIdRequest {
+    channelId: string;
     offset?: number | undefined;
     limit?: number | undefined;
 }
-export declare class GetPublicationsByPlanChannelOutputDto {
-    id: string;
-    plan: {
+export declare class GetPublicationsByPlanChannelIdOutputDto implements NonNullable<GetPublicationsByPlanChannelIdSuccessResponse> {
+    publications: {
         id: string;
-    };
-    postId: string;
-    content: {
-        id: string;
-    };
-    text: string;
-    tags: string[];
-    startDate: string;
-    endDate: string;
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+        plan: {
+            id: string;
+        };
+        postId: string;
+        channelId: string;
+        content: {
+            id: string;
+        };
+        startDate: string;
+        endDate: string;
+        status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    }[];
 }
-export declare class GetPublicationsByPlanChannelRequestDto implements GetPublicationsByPlanChannelRequest {
+export declare class GetPublicationsByPlanChannelIdRequestDto implements GetPublicationsByPlanChannelIdRequest {
     offset: number;
     limit: number;
-    channel: string;
+    channelId: string;
 }
-export declare class GetPublicationsByPlanChannelSuccessResponseDto implements GetPublicationsByPlanChannelSuccessResponse {
+export declare class GetPublicationsByPlanChannelIdSuccessResponseDto implements GetPublicationsByPlanChannelIdSuccessResponse {
     publications: GetPublicationByIdSuccessResponse[];
 }
-export declare class GetPublicationsByPlanChannelErrorResponseDto implements GetPublicationsByPlanChannelErrorResponse {
-    code: GetPublicationsByPlanChannelErrorResponse_ErrorCode;
+export declare class GetPublicationsByPlanChannelIdErrorResponseDto implements GetPublicationsByPlanChannelIdErrorResponse {
+    code: PublicationServiceErrorCode;
     message: string;
 }
-export declare class GetPublicationsByPlanChannelResponseDto implements GetPublicationsByPlanChannelResponse {
-    success?: GetPublicationsByPlanChannelSuccessResponseDto;
-    error?: GetPublicationsByPlanChannelErrorResponseDto;
+export declare class GetPublicationsByPlanChannelIdResponseDto implements GetPublicationsByPlanChannelIdResponse {
+    success?: GetPublicationsByPlanChannelIdSuccessResponseDto;
+    error?: GetPublicationsByPlanChannelIdErrorResponseDto;
 }

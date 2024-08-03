@@ -1,13 +1,44 @@
-import { IsUUID, IsNumber, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsUUID, IsNumber, IsString, IsOptional } from 'class-validator';
 import {
   GetPublicationsByPlanIdErrorResponse,
-  GetPublicationsByPlanIdErrorResponse_ErrorCode,
+  PublicationServiceErrorCode,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse
 } from '../publication.pb';
 
-export class GetPublicationsByPlanIdInputDto {
+class PlanDto {
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Plan ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
   @IsUUID()
+  id: string;
+}
+
+class ContentDto {
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Content ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
+  @IsUUID()
+  id: string;
+}
+
+export class GetPublicationsByPlanIdInputDto {
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Plan ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
   planId: string;
 
   @IsNumber()
@@ -21,58 +52,77 @@ export class GetPublicationsByPlanIdRequestDto
   extends GetPublicationsByPlanIdInputDto
   implements GetPublicationsByPlanIdRequest
 {
-  @IsUUID()
-  id: string;
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Publication ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
+  planId: string;
 
+  @IsOptional()
   @IsNumber()
   offset: number | undefined;
 
+  @IsOptional()
   @IsNumber()
   limit: number | undefined;
 }
 
 export class GetPublicationsByPlanIdOutputDto {
-  @IsUUID()
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Publication ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
   id: string;
 
-  plan: { id: string };
+  plan: PlanDto | undefined;
 
-  postId: string;
+  /*
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Post ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
+  postId: string | undefined;
 
-  // @IsString()
-  content: { id: string };
+  @ApiProperty({
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    description: 'Channel ID (UUID4)',
+    format: 'string',
+    type: String,
+    required: false
+  })
+  channelId: string | undefined;
+  */
 
-  @IsString()
-  text: string;
+  // content: ContentDto | undefined;
 
   // @IsArray()
-  tags: string[];
+  // tags: string[];
 
   startDate: string;
 
   endDate: string;
 
-  status: 'Archived' | 'Created' | 'Planed' | 'Published';
+  status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
 }
 
 export class GetPublicationsByPlanIdSuccessResponseDto {
-  publications: {
-    id: string;
-    text: string;
-    postId: string;
-    plan: { id: string };
-    content: { id: string };
-    startDate: string;
-    endDate: string;
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
-  }[];
+  publications: GetPublicationsByPlanIdOutputDto[];
 }
 
 export class GetPublicationsByPlanIdErrorResponseDto
   implements GetPublicationsByPlanIdErrorResponse
 {
   @IsNumber()
-  code: GetPublicationsByPlanIdErrorResponse_ErrorCode;
+  code: PublicationServiceErrorCode;
 
   @IsString()
   message: string;

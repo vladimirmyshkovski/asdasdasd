@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { QueryGetPlanByIdArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_PLAN_BY_ID = gql(`
   query getPlanById($id: String!) {
@@ -18,8 +19,14 @@ const GET_PLAN_BY_ID = gql(`
   }
 `);
 
-export const getPlanById = async (variables: QueryGetPlanByIdArgs, options: { token: string }) => {
-  const { token } = options;
+export const getPlanById = async (
+  variables: QueryGetPlanByIdArgs,
+  options: {
+    token: string;
+    fetchPolicy: FetchPolicy;
+  }
+) => {
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_PLAN_BY_ID,
@@ -28,7 +35,8 @@ export const getPlanById = async (variables: QueryGetPlanByIdArgs, options: { to
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getPlanById', error);

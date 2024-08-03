@@ -1,13 +1,18 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
-} from './dto/createPublication.dto';
-import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
-} from './dto/getPublicationById.dto';
+} from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
 
 @Controller('cms/publications')
@@ -26,7 +31,13 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
-    return await this.publicationService.getPublicationById(request);
+    const { success, error } = await this.publicationService.getPublicationById(
+      request,
+    );
+    if (success) {
+      return { success };
+    }
+    throw new BadRequestException();
   }
 
   /**
@@ -40,6 +51,6 @@ export class PublicationController {
   async createPublication(
     @Body() request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
-    return { id: '' };
+    return { success: { id: '' } };
   }
 }

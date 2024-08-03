@@ -1,0 +1,41 @@
+import type { Publication, PublicationStatus, PublicationJob } from '../../cms.interfaces';
+import { PlanModel } from '../../plan/model';
+import { CreatePublicationRequest } from '../../publication.pb';
+import { ContentModel } from '../../content/model';
+import { TelegramChannelModel } from '../../../telegram/model';
+export declare class PublicationJobModel implements PublicationJob {
+    id: string;
+    jobId: string;
+    startDate: Date;
+    endDate: Date;
+    updatedAt: Date;
+    createdAt: Date;
+    startAt: Date;
+    endAt: Date;
+    isDeleted: boolean;
+}
+export declare class PublicationModel implements Publication {
+    id: string;
+    plan: PlanModel;
+    status: PublicationStatus;
+    jobs: Array<PublicationJob>;
+    isDeleted: boolean;
+    content: ContentModel;
+    channelId: string;
+    channel: TelegramChannelModel;
+    postId: string;
+    startDate?: Date;
+    endDate?: Date;
+    createdAt: Date;
+    updatedAt: Date;
+    startAt: Date;
+    endAt: Date;
+}
+export declare class CreatePublicationInput implements CreatePublicationRequest {
+    planId: string;
+    postId: string;
+    contentId: string;
+    channelId: string;
+    startDate: string;
+    endDate: string;
+}

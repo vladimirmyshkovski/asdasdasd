@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_PUBLICATION_BY_ID = gql(`
   query getPublicationById($id: String!) {
@@ -21,9 +22,9 @@ const GET_PUBLICATION_BY_ID = gql(`
 
 export const getPublicationById = async (
   variables: QueryGetPublicationByIdArgs,
-  options: { token: string }
+  options: { token: string; fetchPolicy: FetchPolicy }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_PUBLICATION_BY_ID,
@@ -32,7 +33,8 @@ export const getPublicationById = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getPublicationById', error);

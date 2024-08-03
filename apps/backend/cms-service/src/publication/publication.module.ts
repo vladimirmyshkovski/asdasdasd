@@ -10,13 +10,15 @@ import { PlanDatabaseProvider } from '../plan/providers/db.provider';
 import {
   TelegramPostGrpcServiseProvider,
   TelegramAppGrpcServiseProvider,
-} from './grpcProviders';
-import { PublicationDatabaseProvider } from './dbProviders/db.provider';
+} from './provider/';
+import {
+  PublicationDatabaseProvider,
+  PublicationJobDatabaseProvider,
+} from './provider/db.provider';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
 import { edgedbClient as client } from './client';
 import { PublicationConsumer } from './consumer';
-import { PublicationJobDatabaseProvider } from './dbProviders/jobDB.provider';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,

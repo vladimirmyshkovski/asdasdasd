@@ -1,6 +1,7 @@
 import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT = gql(`
   query getTelegramChannelsCountByAccount {
@@ -10,8 +11,12 @@ const GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT = gql(`
   }
 `);
 
-export const getTelegramChannelsCountByAccount = async (options: { token: string }) => {
-  const { token } = options;
+export const getTelegramChannelsCountByAccount = async (options: {
+  token: string;
+
+  fetchPolicy: FetchPolicy;
+}) => {
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT,
@@ -19,7 +24,8 @@ export const getTelegramChannelsCountByAccount = async (options: { token: string
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getTelegramChannelsCountByAccount', error);

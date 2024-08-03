@@ -1,6 +1,5 @@
 import {
   RestorePublicationByIdErrorResponse,
-  RestorePublicationByIdErrorResponse_ErrorCode,
   RestorePublicationByIdRequest,
   RestorePublicationByIdResponse
 } from '../publication.pb';

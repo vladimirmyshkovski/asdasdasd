@@ -1,24 +1,24 @@
 import {
   CreatePublicationErrorResponse,
-  CreatePublicationErrorResponse_ErrorCode,
+  PublicationServiceErrorCode,
   CreatePublicationRequest,
   CreatePublicationResponse,
   CreatePublicationSuccessResponse
 } from '../publication.pb';
-import { IsDate, IsString, IsUUID } from 'class-validator';
+import { IsDate, IsNumber, IsString, IsUUID } from 'class-validator';
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsUUID()
-  channelId: string;
+  planId: string;
 
   @IsUUID()
   contentId: string;
 
   @IsUUID()
-  planId: string;
+  channelId: string | undefined;
 
   @IsUUID()
-  postId: string;
+  postId: string | undefined;
 
   @IsString()
   startDate: string;
@@ -36,17 +36,29 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   tags: string[];
   */
 }
+export class CreatePublicationInputDto extends CreatePublicationRequestDto {
+  @IsDate()
+  startAt: Date;
+
+  @IsDate()
+  endAt: Date;
+}
 
 export class CreatePublicationSuccessResponseDto implements CreatePublicationSuccessResponse {
   @IsUUID()
   id: string;
 }
 
-export class CreatePublicationErrorResponseDto implements CreatePublicationErrorResponse {
-  // @IsNumber()
-  code: CreatePublicationErrorResponse_ErrorCode;
+export class CreatePublicationOutputDto {
+  @IsUUID()
+  id: string;
+}
 
-  // @IsString()
+export class CreatePublicationErrorResponseDto implements CreatePublicationErrorResponse {
+  @IsNumber()
+  code: PublicationServiceErrorCode;
+
+  @IsString()
   message: string;
 }
 

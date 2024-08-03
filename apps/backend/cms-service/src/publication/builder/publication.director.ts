@@ -1,4 +1,4 @@
-import { CreatePublicationRequestDto } from '../dto';
+import { CreatePublicationRequestDto } from '@kvads/proto/dist/target/cms/publication/dto';
 import PublicationBuilder from './publication.builder';
 
 export class PublicationDirector {

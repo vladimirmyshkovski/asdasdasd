@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-const TEST_USER_EMAIL = process.env.TEST_USER_EMAIL || 'vladimirmyshkovski@gmail.com';
-const TEST_USER_PASSWORD = process.env.TEST_USER_EMAIL || 'iddqd3133122';
+const TEST_USER_EMAIL = process.env.TEST_USER_EMAIL || '';
+const TEST_USER_PASSWORD = process.env.TEST_USER_EMAIL || '';
 
 test("Sign in page has title 'Sign in to Telegram Web Client'", async ({ page }) => {
   await page.goto('http://localhost:3000/auth/signin');

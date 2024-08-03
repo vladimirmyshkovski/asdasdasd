@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { QueryGetPublicationsByPlanIdArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
   query getPublicationsByPlanId($planId: String!) {
@@ -12,18 +13,18 @@ const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
       },
       postId,
       plan {
-        id 
+        id
       },
-      status 
+      status
     }
   }
 `);
 
 export const getPublicationsByPlanId = async (
   variables: QueryGetPublicationsByPlanIdArgs,
-  options: { token: string }
+  options: { token: string; fetchPolicy: FetchPolicy }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_PUBLICATIONS_BY_PLAN_ID,
@@ -32,7 +33,8 @@ export const getPublicationsByPlanId = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getPublicationsByPlan', error);

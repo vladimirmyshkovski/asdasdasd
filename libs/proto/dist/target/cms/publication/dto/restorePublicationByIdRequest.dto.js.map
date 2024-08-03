@@ -1,1 +1,1 @@
-{"version":3,"file":"restorePublicationByIdRequest.dto.js","sourceRoot":"","sources":["../../../../../src/target/cms/publication/dto/restorePublicationByIdRequest.dto.ts"],"names":[],"mappings":";;;AAOA,MAAa,gCAAgC;IAA7C;QAEW,cAAS,GAAY,KAAK,CAAC;IACtC,CAAC;CAAA;AAHD,4EAGC"}
+{"version":3,"file":"restorePublicationByIdRequest.dto.js","sourceRoot":"","sources":["../../../../../src/target/cms/publication/dto/restorePublicationByIdRequest.dto.ts"],"names":[],"mappings":";;;AAMA,MAAa,gCAAgC;IAA7C;QAEW,cAAS,GAAY,KAAK,CAAC;IACtC,CAAC;CAAA;AAHD,4EAGC"}

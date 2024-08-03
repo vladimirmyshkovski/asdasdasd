@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { QueryGetPlansByChannelIdArgs } from '../../../../__generated__/graphql';
 import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const GET_PLANS_BY_CHANNEL_ID = gql(`
   query getPlansByChannelId($channelId: String!) {
@@ -14,9 +15,9 @@ const GET_PLANS_BY_CHANNEL_ID = gql(`
 
 export const getPlansByChannelId = async (
   variables: QueryGetPlansByChannelIdArgs,
-  options: { token: string }
+  options: { token: string; fetchPolicy: FetchPolicy }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: GET_PLANS_BY_CHANNEL_ID,
@@ -25,7 +26,8 @@ export const getPlansByChannelId = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     if (error) {
       console.error('Error in getPlansByChannel', error);

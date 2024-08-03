@@ -27,7 +27,7 @@
     "generate:edgeql:client": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
     "generate:edgeql:queries": "npx @edgedb/generate queries --file ./edgeql/queries --target cjs --force-overwrite",
     "generate:edgeql:interfaces": "npx @edgedb/generate interfaces --file src/app.interfaces.ts --force-overwrite",
-    "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../api-gateway/src/telegram/telegram.interfaces.ts --force-overwrite",
+    "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../../../libs/proto/src/target/telegram/telegram.interfaces.ts --force-overwrite",
     "generate": "pnpm generate:edgeql"
   },
   "husky": {

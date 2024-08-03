@@ -91,16 +91,20 @@ export class PlanResolver {
 
   @ResolveField((returns) => [PublicationModel])
   @UseGuards(GqlAuthGuard)
-  async getPublications(
+  async publications(
     @Parent() plan: PlanModel,
+    @Args('offset', { type: () => Number, nullable: true }) offset: number,
+    @Args('limit', { type: () => Number, nullable: true }) limit: number,
     @GqlUser() user: { token: string; account: string },
   ) {
     const planId = plan.id;
-    const { publications } =
+    const { success, error } =
       await this.publicationService.getPublicationsByPlanId({
         planId,
+        offset,
+        limit,
       });
-    return publications;
+    return success?.publications;
   }
 
   @ResolveField()
