@@ -6,6 +6,7 @@ import { TelegramChannelResolver } from './channel.resolver';
 import { AuthModule } from '../../auth';
 import { TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS } from '../../common';
 import { TelegramAppModule } from '../app';
+// import { PlanModule, PublicationModule } from '../../cms';
 
 @Module({
   imports: [

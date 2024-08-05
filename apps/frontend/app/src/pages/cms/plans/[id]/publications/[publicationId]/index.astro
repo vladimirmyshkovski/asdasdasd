@@ -51,10 +51,13 @@ try {
       </a>
     </div>
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
+  <div class="flex flex-column justify-center align-center">
     { raw.message || raw.text }
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
+  <div class="flex flex-column justify-center align-center">
+    Status: { publication?.status }
+  </div>
+  <div class="flex flex-column justify-center align-center">
     <a
       class="link link-primary"
       href={`/cms/plans/${id}/publications/${publicationId}`}
@@ -62,7 +65,7 @@ try {
       Publication
     </a>
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
+  <div class="flex flex-column justify-center align-center">
     <a
       class="link link-primary"
       href={`/cms/plans/${id}`}

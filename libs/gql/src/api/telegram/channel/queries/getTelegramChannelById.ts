@@ -5,14 +5,41 @@ import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/grap
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
-  query getTelegramChannelById($id: String!) {
+  query getTelegramChannelById($id: ID!, $offset: Int, $limit: Int) {
     getTelegramChannelById(id: $id) {
       id,
       accessHash,
       account,
       channelId,
       selected,
-      username
+      username,
+      info {
+        blocked,
+        hiddenPrehistory,
+        antispam,
+        participantsHidden,
+        about,
+        participantsCount,
+        adminsCount,
+        kickedCount,
+        bannedCount,
+        onlineCount,
+        unreadCount,
+        pinnedMsgId,
+        linkedChatId
+      },
+      history (offset: $offset, limit: $limit){
+        id,
+        type,
+        text,
+        reactions {
+          count,
+          reactionEmoji {
+            type,
+            emoji
+          }
+        }
+      }
     }
   }
 `);

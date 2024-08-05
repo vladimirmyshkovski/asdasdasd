@@ -6,4 +6,3 @@ export * from './legacyauth.service';
 export * from './legacyauth.resolver';
 export * from './auth.module';
 export * from './dtos';
-export * from './models';

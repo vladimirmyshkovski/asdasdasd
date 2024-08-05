@@ -11,6 +11,6 @@ import { ContentResolver } from './content.resolver';
     ClientsModule.register([CONTENT_SERVICE_CLIENT_OPTIONS]),
   ],
   providers: [ContentService, ContentResolver],
-  exports: [ContentService],
+  exports: [ContentService, ContentResolver],
 })
 export class ContentModule {}

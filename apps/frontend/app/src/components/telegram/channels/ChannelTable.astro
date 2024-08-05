@@ -15,6 +15,7 @@ const channels = Astro.props.channels;
     <thead>
     { channels.length > 0 ? () =>
       <tr>
+        <th>ID</th>
         <th>Username</th>
         <th>Application</th>
       </tr>
@@ -31,6 +32,14 @@ const channels = Astro.props.channels;
     <tbody>
     {channels.map((channel) =>
         <tr>
+          <td>
+            <a
+              class="link link-primary"
+              href={`/telegram/channels/${channel.id}`}
+             >
+              { channel.id }
+             </a>
+          </td>
           <td>
             <a
               class="link link-primary"

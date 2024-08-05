@@ -120,8 +120,8 @@ message UpdateTelegramAppByIdResponse {
 
 message GetTelegramAppsByAccountRequest {
   string account = 1;
-  optional int64 offset = 2;
-  optional int64 limit = 3;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
 }
 
 message GetTelegramAppsByAccountApp {
@@ -390,8 +390,8 @@ message SendMessageInChannelByAppIdSuccessResponse{
 message GetMessageHistoryOfChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
-  int64 limit = 3;
-  int64 offset = 4;
+  int32 limit = 3;
+  int32 offset = 4;
 }
 
 message GetMessageHistoryOfChannelByAppIdResponse{
@@ -419,14 +419,14 @@ message GetMessageHistoryOfChannelByAppIdSuccessResponse{
     REGULAR = 0;
     SERVICE = 1;
   }
-  int64 id = 1;
+  int32 id = 1;
   MessageType type = 2;
   string text = 3;
   repeated ReactionFromMessage reactions = 4;
 }
 
 message ReactionFromMessage{
-  int64 count = 1;
+  int32 count = 1;
   ReactionEmoji reactionEmoji = 2;
 }
 
@@ -442,7 +442,7 @@ message ReactionEmoji {
 
 message DeleteMessagesFromChannelByAppIdRequest {
   string postId = 1;
-  repeated int64 messageIds = 2;
+  repeated int32 messageIds = 2;
 }
 
 message DeleteMessagesFromChannelByAppIdResponse{
@@ -464,13 +464,13 @@ message DeleteMessagesFromChannelByAppIdErrorResponse{
 }
 
 message DeleteMessagesFromChannelByAppIdSuccessResponse{
-  int64 deletedAmount = 1;
+  int32 deletedAmount = 1;
 }
 ////////
 message EditMessageInChannelByAppIdRequest {
   string appId = 1;
   string channelId = 2;
-  int64 messageId = 3;
+  int32 messageId = 3;
   optional string newMessage = 4;
   optional string newFileUrl = 5;
 }
@@ -580,14 +580,14 @@ message GetChannelInfoSuccessResponse{
   bool antispam = 3;
   bool participantsHidden = 4;
   string about = 5;
-  int64 participantsCount = 6;
-  int64 adminsCount = 7;
-  int64 kickedCount = 8;
-  int64 bannedCount = 9;
-  optional int64 onlineCount = 10;
-  int64 unreadCount = 11;
-  optional int64 pinnedMsgId = 12;
-  optional int64 linkedChatId = 13;
+  int32 participantsCount = 6;
+  int32 adminsCount = 7;
+  int32 kickedCount = 8;
+  int32 bannedCount = 9;
+  optional int32 onlineCount = 10;
+  int32 unreadCount = 11;
+  optional int32 pinnedMsgId = 12;
+  optional int32 linkedChatId = 13;
 }
 ///////
 message GetChannelParticipantRequest {
@@ -641,5 +641,5 @@ message CheckFileLoadingProgressErrorResponse{
 }
 
 message CheckFileLoadingProgressSuccessResponse{
-  int64 progress = 1;
+  int32 progress = 1;
 }

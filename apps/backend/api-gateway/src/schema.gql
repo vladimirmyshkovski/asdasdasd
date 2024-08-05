@@ -15,7 +15,7 @@ type AdminedPublicChannelModel {
 
 type AdminedPublicChannelPhotoModel {
   buffer: String!
-  id: String!
+  id: ID!
 }
 
 type ContentModel {
@@ -65,7 +65,7 @@ input CreateTelegramChannelByIdInput {
 }
 
 type CreateTelegramChannelByIdOutput {
-  id: String!
+  id: ID!
   username: String!
 }
 
@@ -94,18 +94,28 @@ type GetTelegramChannelsCountByAccountOutput {
   count: Int!
 }
 
+type MessagesHistoryModel {
+  id: Int!
+  reactions: [ReactionFromMessageModel!]
+  text: String!
+  type: String!
+}
+
 type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
-  deactivateById(id: String!): DeactivateByIdOutput!
-  deletePublicationById(id: String!): PublicationModel!
-  publishPublicationById(id: String!): PublicationModel!
-  sendCodeById(id: String!): SendCodeByIdOutput!
+  deactivateById(id: ID!): DeactivateByIdOutput!
+  deletePlanById(id: String!): PlanModel!
+  deletePublicationById(id: ID!): PublicationModel!
+  publishPublicationById(id: ID!): PublicationModel!
+  sendCodeById(id: ID!): SendCodeByIdOutput!
+  updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
+  updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
-  verifyCodeById(code: String!, id: String!): VerifyCodeByIdOutput!
+  verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
 }
 
 type PlanModel {
@@ -114,7 +124,7 @@ type PlanModel {
   createdAt: DateTime
   endAt: DateTime
   endDate: DateTime
-  id: String!
+  id: ID!
   name: String!
   publications(limit: Float, offset: Float): [PublicationModel!]!
   startAt: DateTime
@@ -140,7 +150,7 @@ type PublicationJobModel {
   createdAt: DateTime
   endAt: DateTime
   endDate: DateTime
-  id: String!
+  id: ID!
   isDeleted: Boolean!
   jobId: String!
   startAt: DateTime
@@ -155,7 +165,7 @@ type PublicationModel {
   createdAt: DateTime
   endAt: DateTime
   endDate: DateTime
-  id: String!
+  id: ID!
   isDeleted: Boolean!
   jobs: PublicationJobModel!
   plan: PlanModel!
@@ -167,21 +177,32 @@ type PublicationModel {
 }
 
 type Query {
-  getAdminedPublicChannelsById(id: String!): [AdminedPublicChannelModel!]!
+  getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
   getContentById(id: String!): ContentModel!
   getPlanById(id: String!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!
-  getPublicationById(id: String!): PublicationModel!
+  getPublicationById(id: ID!): PublicationModel!
+  getPublicationsByChannelId(channelId: String!, limit: Float, offset: Float): [PublicationModel!]!
   getPublicationsByPlanId(limit: Float, offset: Float, planId: String!): [PublicationModel!]!
-  getTelegramAppById(id: String!): TelegramAppModel!
+  getTelegramAppById(id: ID!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
   getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput!
-  getTelegramChannelById(id: String!): TelegramChannelModel!
+  getTelegramChannelById(id: ID!): TelegramChannelModel!
   getTelegramChannelsByAccount: [TelegramChannelModel!]!
   getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput!
   presignedGetObject(presignedGetObject: PresignedGetObjectInput!): PresignedUrl!
   presignedPutObject(presignedPutObject: PresignedPutObjectInput!): PresignedUrl!
+}
+
+type ReactionEmojiModel {
+  emoji: String
+  type: String!
+}
+
+type ReactionFromMessageModel {
+  count: Int!
+  reactionEmoji: ReactionEmojiModel
 }
 
 type SendCodeByIdOutput {
@@ -197,11 +218,27 @@ type TelegramAppModel {
   apiHash: String!
   apiId: String!
   channels: [TelegramChannelModel!]!
-  id: String!
+  id: ID!
   password: String!
   phone: String!
   phoneCodeHash: String!
   sessionString: String!
+}
+
+type TelegramChannelInfoModel {
+  about: String!
+  adminsCount: Int!
+  antispam: Boolean!
+  bannedCount: Int!
+  blocked: Boolean!
+  hiddenPrehistory: Boolean!
+  kickedCount: Int!
+  linkedChatId: Int
+  onlineCount: Int
+  participantsCount: Int!
+  participantsHidden: Boolean!
+  pinnedMsgId: Int
+  unreadCount: Int!
 }
 
 type TelegramChannelModel {
@@ -210,9 +247,28 @@ type TelegramChannelModel {
   app: TelegramAppModel!
   channel: TelegramChannelModel!
   channelId: String!
-  id: String!
+  history(limit: Int, offset: Int): [MessagesHistoryModel!]
+  id: ID!
+  info: TelegramChannelInfoModel
   selected: Boolean!
   username: String!
+}
+
+input UpdatePlanInput {
+  channelId: String!
+  endAt: DateTime
+  id: ID!
+  name: String!
+  startAt: DateTime
+}
+
+input UpdatePublicationInput {
+  channelId: String!
+  contentId: String!
+  endDate: String
+  id: ID!
+  planId: String!
+  startDate: String
 }
 
 input UpdateTelegramChannelByIdInput {
@@ -221,7 +277,7 @@ input UpdateTelegramChannelByIdInput {
   active: Boolean!
   appId: String!
   channelId: String!
-  id: String!
+  id: ID!
   raw: String!
   selected: Boolean!
   username: String!

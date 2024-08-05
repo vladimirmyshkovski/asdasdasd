@@ -18,8 +18,11 @@ import {
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
   updatePublicationById,
+  getPublicationsByChannelId,
   createJob,
   getJobById,
+  GetPublicationsByChannelIdArgs,
+  GetPublicationsByChannelIdReturns,
 } from '../../../edgeql/queries';
 import {
   CreatePublicationInputDto,
@@ -31,7 +34,6 @@ import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
-import { PublicationStatus } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -76,6 +78,18 @@ export class PublicationDatabaseProvider {
     );
   }
 
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdArgs,
+    auth?: { token: string },
+  ): Promise<GetPublicationsByChannelIdReturns> {
+    return await getPublicationsByPlanChannelId(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
+  }
+
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
     auth?: { token: string },
@@ -84,7 +98,6 @@ export class PublicationDatabaseProvider {
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
-
       request,
     );
   }

@@ -5,7 +5,7 @@ import type { QueryGetAdminedPublicChannelsByIdArgs } from '../../../../__genera
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = gql(`
-  query getAdminedPublicChannelsById($id: String!) {
+  query getAdminedPublicChannelsById($id: ID!) {
     getAdminedPublicChannelsById (id: $id) {
       title,
       participantsCount,

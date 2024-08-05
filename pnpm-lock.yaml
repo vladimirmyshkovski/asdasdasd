@@ -16,7 +16,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
       '@apollo/server':
         specifier: ^4.10.4
         version: 4.10.4(encoding@0.1.13)(graphql@16.8.1)
@@ -726,7 +726,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
       '@astrojs/check':
         specifier: ^0.2.0
         version: 0.2.1(prettier-plugin-astro@0.11.1)(prettier@3.1.0)(typescript@5.3.3)
@@ -760,6 +760,9 @@ importers:
       daisyui:
         specifier: ^2.52.0
         version: 2.52.0(autoprefixer@10.4.16(postcss@8.4.32))(postcss@8.4.32)(ts-node@10.9.2(@types/node@20.14.11)(typescript@5.3.3))
+      flowbite:
+        specifier: ^2.4.1
+        version: 2.4.1(rollup@3.29.4)
       nanostores:
         specifier: ^0.7.4
         version: 0.7.4
@@ -910,7 +913,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
       '@apollo/server':
         specifier: ^4.10.4
         version: 4.10.4(encoding@0.1.13)(graphql@16.8.1)
@@ -4536,6 +4539,9 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  '@popperjs/core@2.11.8':
+    resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
+
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
 
@@ -4614,6 +4620,15 @@ packages:
     engines: {node: '>= 10.0.0'}
     peerDependencies:
       rollup: ^1.20.0||^2.0.0
+
+  '@rollup/plugin-node-resolve@15.2.3':
+    resolution: {integrity: sha512-j/lym8nf5E21LwBT4Df1VD6hRO2L2iwUeUmP7litikRsVp1H6NWx20NEp0Y7su+7XGc476GnXXc4kFeZNGmaSQ==}
+    engines: {node: '>=14.0.0'}
+    peerDependencies:
+      rollup: ^2.78.0||^3.0.0||^4.0.0
+    peerDependenciesMeta:
+      rollup:
+        optional: true
 
   '@rollup/plugin-replace@2.4.2':
     resolution: {integrity: sha512-IGcu+cydlUMZ5En85jxHH4qj2hta/11BHq95iHEyb2sbgiN0eCdzvUcHw5gt9pBL5lTi4JDYJ1acCoMGpTvEZg==}
@@ -5072,6 +5087,9 @@ packages:
 
   '@types/resolve@1.17.1':
     resolution: {integrity: sha512-yy7HuzQhj0dhGpD8RLXSZWEkLsV9ibvxvi6EiJ3bkqLAO1RGo0WbkWQiwpRlSFymTJRz0d3k5LM3kkx8ArDbLw==}
+
+  '@types/resolve@1.20.2':
+    resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
 
   '@types/responselike@1.0.3':
     resolution: {integrity: sha512-H/+L+UkTV33uf49PH5pCAUBVPNj2nDBXTN+qS1dOwyyg24l3CcicicCA7ca+HMvJBZcFgl5r8e+RR6elsb4Lyw==}
@@ -7571,6 +7589,12 @@ packages:
     resolution: {integrity: sha512-xU99gDEnciIwJdGcBmNHnzTJ/w5AT+VFJOu6sTB6WM8diOYNA3Sa+K1DiEBQ7XH4QikQq3iFW1U+jRVcotQnBw==}
     engines: {node: '>=8'}
 
+  flowbite-datepicker@1.3.0:
+    resolution: {integrity: sha512-CLVqzuoE2vkUvWYK/lJ6GzT0be5dlTbH3uuhVwyB67+PjqJWABm2wv68xhBf5BqjpBxvTSQ3mrmLHpPJ2tvrSQ==}
+
+  flowbite@2.4.1:
+    resolution: {integrity: sha512-I++vDsSOOlzHNuxY2OcFMNVC4CNzpPU2K14YHJ81cYrANXdzgizqniMB/1KQ219x8fqw+S0msY9Q45ZSXDqAPw==}
+
   fn.name@1.1.0:
     resolution: {integrity: sha512-GRnmB5gPyJpAhTQdSZTSp9uaPSvl09KoYcMQtsB9rQoOmzs9dH6ffeccH+Z+cv6P68Hu5bC6JjRh4Ah/mHSNRw==}
 
@@ -8296,6 +8320,10 @@ packages:
   is-buffer@2.0.5:
     resolution: {integrity: sha512-i2R6zNFDwgEHJyQUtJEk0XFi1i0dPFn/oqjK3/vPCcDeJvW5NQ83V8QbicfF1SupOaB0h8ntgBC2YiE7dfyctQ==}
     engines: {node: '>=4'}
+
+  is-builtin-module@3.2.1:
+    resolution: {integrity: sha512-BSLE3HnV2syZ0FK0iMA/yUGplUeMmNz4AW5fnTunbCIqZi4vG3WjJT9FHMy5D69xmAYBHXQhJdALdpwVxV501A==}
+    engines: {node: '>=6'}
 
   is-callable@1.2.7:
     resolution: {integrity: sha512-1BC0BVFhS/p0qtw6enp8e+8OD0UrK0oFLztSjNzhcKA3WDuJxxAPXzPuPtKkjEY9UUoEWlX/8fgKeu2S8i9JTA==}
@@ -9588,6 +9616,10 @@ packages:
   mimic-response@3.1.0:
     resolution: {integrity: sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==}
     engines: {node: '>=10'}
+
+  mini-svg-data-uri@1.4.4:
+    resolution: {integrity: sha512-r9deDe9p5FJUPZAk3A59wGH7Ii9YrjjWw0jmw/liSbHl2CHiyXj6FcDXDu2K3TjVAXqiJdaw3xxwlZZr9E6nHg==}
+    hasBin: true
 
   minimatch@3.1.2:
     resolution: {integrity: sha512-J7p63hRiAjw1NDEww1W7i37+ByIrOWO5XQQAzZ3VOcL0PNybwpfmV/N05zFAzwQ9USyEcX6t3UO+K5aqBQOIHw==}
@@ -13083,7 +13115,7 @@ snapshots:
     dependencies:
       graphql: 16.8.1
 
-  '@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))':
+  '@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.8.1)
       '@wry/caches': 1.0.1
@@ -15474,7 +15506,7 @@ snapshots:
 
   '@graphql-tools/links@9.0.1(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(encoding@0.1.13)(graphql@16.8.1)':
     dependencies:
-      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
       '@graphql-tools/delegate': 10.0.11(graphql@16.8.1)
       '@graphql-tools/utils': 10.2.2(graphql@16.8.1)
       apollo-upload-client: 17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1)
@@ -17334,6 +17366,8 @@ snapshots:
     dependencies:
       playwright: 1.45.2
 
+  '@popperjs/core@2.11.8': {}
+
   '@protobufjs/aspromise@1.1.2': {}
 
   '@protobufjs/base64@1.1.2': {}
@@ -17403,6 +17437,17 @@ snapshots:
       is-module: 1.0.0
       resolve: 1.22.8
       rollup: 2.79.1
+
+  '@rollup/plugin-node-resolve@15.2.3(rollup@3.29.4)':
+    dependencies:
+      '@rollup/pluginutils': 5.1.0(rollup@3.29.4)
+      '@types/resolve': 1.20.2
+      deepmerge: 4.3.1
+      is-builtin-module: 3.2.1
+      is-module: 1.0.0
+      resolve: 1.22.8
+    optionalDependencies:
+      rollup: 3.29.4
 
   '@rollup/plugin-replace@2.4.2(rollup@2.79.1)':
     dependencies:
@@ -17859,6 +17904,8 @@ snapshots:
   '@types/resolve@1.17.1':
     dependencies:
       '@types/node': 16.18.98
+
+  '@types/resolve@1.20.2': {}
 
   '@types/responselike@1.0.3':
     dependencies:
@@ -18843,7 +18890,7 @@ snapshots:
 
   apollo-upload-client@17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1):
     dependencies:
-      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
       extract-files: 11.0.0
       graphql: 16.8.1
 
@@ -21519,6 +21566,21 @@ snapshots:
 
   flattie@1.1.0: {}
 
+  flowbite-datepicker@1.3.0(rollup@3.29.4):
+    dependencies:
+      '@rollup/plugin-node-resolve': 15.2.3(rollup@3.29.4)
+      flowbite: 2.4.1(rollup@3.29.4)
+    transitivePeerDependencies:
+      - rollup
+
+  flowbite@2.4.1(rollup@3.29.4):
+    dependencies:
+      '@popperjs/core': 2.11.8
+      flowbite-datepicker: 1.3.0(rollup@3.29.4)
+      mini-svg-data-uri: 1.4.4
+    transitivePeerDependencies:
+      - rollup
+
   fn.name@1.1.0: {}
 
   follow-redirects@1.15.6: {}
@@ -22493,6 +22555,10 @@ snapshots:
       has-tostringtag: 1.0.0
 
   is-buffer@2.0.5: {}
+
+  is-builtin-module@3.2.1:
+    dependencies:
+      builtin-modules: 3.3.0
 
   is-callable@1.2.7: {}
 
@@ -24878,6 +24944,8 @@ snapshots:
   mimic-response@1.0.1: {}
 
   mimic-response@3.1.0: {}
+
+  mini-svg-data-uri@1.4.4: {}
 
   minimatch@3.1.2:
     dependencies:

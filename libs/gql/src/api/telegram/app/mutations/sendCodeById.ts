@@ -3,7 +3,7 @@ import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
 
 const SEND_CODE_BY_ID = gql(`
-  mutation sendCodeById($id: String!) {
+  mutation sendCodeById($id: ID!) {
     sendCodeById(id: $id) {
       sent
     }

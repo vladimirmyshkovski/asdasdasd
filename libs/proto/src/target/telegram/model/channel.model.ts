@@ -1,35 +1,35 @@
-import { InputType, Field, Int, ObjectType, HideField } from '@nestjs/graphql';
-import type { TelegramChannel } from '../telegram.interfaces';
+import { InputType, Field, Int, ObjectType, HideField, ID } from '@nestjs/graphql';
+import { TelegramChannel } from '../telegram.interfaces';
 import { TelegramAppModel } from './app.model';
 import { UpdateTelegramChannelByIdRequest } from '../channel.pb';
 
 @ObjectType()
 export class TelegramChannelModel implements TelegramChannel {
-  @Field((type) => String)
+  @Field(() => ID)
   id: string;
 
-  @Field((type) => TelegramAppModel)
+  @Field(() => TelegramAppModel)
   app: TelegramAppModel;
 
-  @Field((type) => TelegramChannelModel)
+  @Field(() => TelegramChannelModel)
   channel: TelegramChannelModel;
 
-  @Field((type) => String)
+  @Field(() => String)
   account: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
   @HideField()
   raw: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 }
 
@@ -38,78 +38,78 @@ export class CreateTelegramChannelsInput {
   @HideField()
   account: string;
 
-  @Field((type) => [CreateTelegramChannelByIdInput])
+  @Field(() => [CreateTelegramChannelByIdInput])
   channels: CreateTelegramChannelByIdInput[];
 }
 
 @ObjectType()
 export class CreateTelegramChannelsOutput {
-  @Field((type) => [CreateTelegramChannelByIdOutput])
+  @Field(() => [CreateTelegramChannelByIdOutput])
   channels: CreateTelegramChannelByIdOutput[];
 }
 
 @ObjectType()
 export class GetTelegramChannelsCountByAccountOutput {
-  @Field((type) => Int)
+  @Field(() => Int!)
   count: number;
 }
 
 @InputType()
 export class CreateTelegramChannelByIdInput {
-  @Field((type) => String)
+  @Field(() => String)
   appId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: false;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 }
 
 @ObjectType()
 export class CreateTelegramChannelByIdOutput {
-  @Field((type) => String)
+  @Field(() => ID)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 }
 
 @InputType()
 export class UpdateTelegramChannelByIdInput implements UpdateTelegramChannelByIdRequest {
-  @Field((type) => String)
+  @Field(() => String)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   appId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   account: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   active: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 }

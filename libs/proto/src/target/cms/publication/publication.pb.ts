@@ -156,6 +156,27 @@ export interface DeletePublicationByIdResponse {
   error?: DeletePublicationByIdErrorResponse | undefined;
 }
 
+/** ////////////////////////////////////////////// */
+export interface GetPublicationsByChannelIdRequest {
+  channelId: string;
+  offset?: number | undefined;
+  limit?: number | undefined;
+}
+
+export interface GetPublicationsByChannelIdSuccessResponse {
+  publications: GetPublicationByIdSuccessResponse[];
+}
+
+export interface GetPublicationsByChannelIdErrorResponse {
+  code: PublicationServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationsByChannelIdResponse {
+  success?: GetPublicationsByChannelIdSuccessResponse | undefined;
+  error?: GetPublicationsByChannelIdErrorResponse | undefined;
+}
+
 /** ///////////////////////////////////////// */
 export interface RestorePublicationByIdRequest {
   id: string;
@@ -224,6 +245,10 @@ export interface PublicationServiceClient {
 
   getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
 
+  getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdRequest,
+  ): Observable<GetPublicationsByChannelIdResponse>;
+
   updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
 
   deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
@@ -252,6 +277,13 @@ export interface PublicationServiceController {
     | Promise<GetPublicationsByPlanIdResponse>
     | Observable<GetPublicationsByPlanIdResponse>
     | GetPublicationsByPlanIdResponse;
+
+  getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdRequest,
+  ):
+    | Promise<GetPublicationsByChannelIdResponse>
+    | Observable<GetPublicationsByChannelIdResponse>
+    | GetPublicationsByChannelIdResponse;
 
   updatePublicationById(
     request: UpdatePublicationByIdRequest,
@@ -289,6 +321,7 @@ export function PublicationServiceControllerMethods() {
       "createPublication",
       "getPublicationById",
       "getPublicationsByPlanId",
+      "getPublicationsByChannelId",
       "updatePublicationById",
       "deletePublicationById",
       "restorePublicationById",

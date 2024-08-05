@@ -5,7 +5,7 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = (0, __generated__1.gql)(`
-  query getAdminedPublicChannelsById($id: String!) {
+  query getAdminedPublicChannelsById($id: ID!) {
     getAdminedPublicChannelsById (id: $id) {
       title,
       participantsCount,

@@ -1,36 +1,102 @@
-import { InputType, Field, Int, ObjectType, HideField } from '@nestjs/graphql';
-import type { TelegramChannel } from '../../telegram.interfaces';
-import { TelegramAppModel } from '../../app';
+import {
+  InputType,
+  Field,
+  Int,
+  ObjectType,
+  HideField,
+  ID,
+} from '@nestjs/graphql';
+import { TelegramChannel } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
+import { TelegramAppModel } from '../../app/models';
 import { UpdateTelegramChannelByIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  GetChannelInfoSuccessResponse,
+  GetMessageHistoryOfChannelByAppIdSuccessResponse,
+  GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
+  ReactionEmoji,
+  ReactionEmoji_ReactionTypes,
+  ReactionFromMessage,
+} from '@kvads/proto/dist/target/telegram/app.pb';
+
+@ObjectType()
+export class TelegramChannelInfoModel implements GetChannelInfoSuccessResponse {
+  @Field(() => Boolean)
+  blocked: boolean;
+
+  @Field(() => Boolean)
+  hiddenPrehistory: boolean;
+
+  @Field(() => Boolean)
+  antispam: boolean;
+
+  @Field(() => Boolean)
+  participantsHidden: boolean;
+
+  @Field(() => String!)
+  about: string;
+
+  @Field(() => Int)
+  participantsCount: number;
+
+  @Field(() => Int)
+  adminsCount: number;
+
+  @Field(() => Int)
+  kickedCount: number;
+
+  @Field(() => Int)
+  bannedCount: number;
+
+  @Field(() => Int, { nullable: true })
+  onlineCount?: number | undefined;
+
+  @Field(() => Int)
+  unreadCount: number;
+
+  @Field(() => Int, { nullable: true })
+  pinnedMsgId?: number | undefined;
+
+  @Field(() => Int, { nullable: true })
+  linkedChatId?: number | undefined;
+}
 
 @ObjectType()
 export class TelegramChannelModel implements TelegramChannel {
-  @Field((type) => String)
+  @Field(() => ID!)
   id: string;
 
-  @Field((type) => TelegramAppModel)
+  @Field(() => TelegramAppModel)
   app: TelegramAppModel;
 
-  @Field((type) => TelegramChannelModel)
+  @Field(() => TelegramChannelModel)
   channel: TelegramChannelModel;
 
-  @Field((type) => String)
+  @Field(() => String)
   account: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
   @HideField()
   raw: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
+
+  @Field(() => TelegramChannelInfoModel, { nullable: true })
+  info?: TelegramChannelInfoModel;
+
+  @Field(() => [MessagesHistoryModel], { nullable: true })
+  history?: MessagesHistoryModel[];
+
+  // @Field(() => [PublicationModel], { nullable: true })
+  // publications?: PublicationModel[];
 }
 
 @InputType()
@@ -38,49 +104,49 @@ export class CreateTelegramChannelsInput {
   @HideField()
   account: string;
 
-  @Field((type) => [CreateTelegramChannelByIdInput])
+  @Field(() => [CreateTelegramChannelByIdInput])
   channels: CreateTelegramChannelByIdInput[];
 }
 
 @ObjectType()
 export class CreateTelegramChannelsOutput {
-  @Field((type) => [CreateTelegramChannelByIdOutput])
+  @Field(() => [CreateTelegramChannelByIdOutput])
   channels: CreateTelegramChannelByIdOutput[];
 }
 
 @ObjectType()
 export class GetTelegramChannelsCountByAccountOutput {
-  @Field((type) => Int)
+  @Field(() => Int!)
   count: number;
 }
 
 @InputType()
 export class CreateTelegramChannelByIdInput {
-  @Field((type) => String)
+  @Field(() => String)
   appId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: false;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 }
 
 @ObjectType()
 export class CreateTelegramChannelByIdOutput {
-  @Field((type) => String)
+  @Field(() => ID!)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 }
 
@@ -88,30 +154,65 @@ export class CreateTelegramChannelByIdOutput {
 export class UpdateTelegramChannelByIdInput
   implements UpdateTelegramChannelByIdRequest
 {
-  @Field((type) => String)
+  @Field(() => ID!)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   appId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   account: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   active: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   selected: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
+}
+
+@ObjectType()
+export class MessagesHistoryModel
+  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
+{
+  @Field(() => Int!)
+  id: number;
+
+  @Field(() => String!)
+  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+
+  @Field(() => String!)
+  text: string;
+
+  @Field(() => [ReactionFromMessageModel], { nullable: true })
+  reactions: ReactionFromMessageModel[];
+}
+
+@ObjectType()
+export class ReactionFromMessageModel implements ReactionFromMessage {
+  @Field(() => Int!)
+  count: number;
+
+  @Field(() => ReactionEmojiModel, { nullable: true })
+  reactionEmoji: ReactionEmojiModel | undefined;
+}
+
+@ObjectType()
+export class ReactionEmojiModel implements ReactionEmoji {
+  @Field(() => String!)
+  type: ReactionEmoji_ReactionTypes;
+
+  @Field(() => String!)
+  emoji?: string | undefined;
 }

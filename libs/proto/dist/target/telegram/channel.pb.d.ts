@@ -1,5 +1,12 @@
 import { Observable } from "rxjs";
 export declare const protobufPackage = "telegram";
+export declare enum TelegramChannelServiceErrorCode {
+    TELEGRAM_CHANNEL_ALREADY_EXISTS = 0,
+    TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1,
+    TELEGRAM_APP_DOES_NOT_EXIST = 2,
+    TELEGRAM_USER_DOES_NOT_EXISTS = 3,
+    UNRECOGNIZED = -1
+}
 export interface CreateTelegramChannelsRequest {
     account: string;
     channels: Channel[];
@@ -12,20 +19,20 @@ export interface Channel {
     channelId: string;
     accessHash: string;
 }
-export interface CreateTelegramChannelsSuccessResponse {
-    channelsRespons: ChannelResponse[];
+export interface TelegramChannelMessage {
+    id: number;
+    text: string;
 }
-export interface ChannelResponse {
+export interface CreateTelegramChannelsSuccessResponse {
+    channels: TelegramChannelResponse[];
+}
+export interface TelegramChannelResponse {
     username: string;
     id: string;
 }
 export interface CreateTelegramChannelsErrorResponse {
-    code: CreateTelegramChannelsErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum CreateTelegramChannelsErrorResponse_ErrorCode {
-    ALREADY_EXISTS = 0,
-    UNRECOGNIZED = -1
 }
 export interface CreateTelegramChannelsResponse {
     success?: CreateTelegramChannelsSuccessResponse | undefined;
@@ -38,12 +45,8 @@ export interface GetTelegramChannelsCountByAccountSuccessResponse {
     count: number;
 }
 export interface GetTelegramChannelsCountByAccountErrorResponse {
-    code: GetTelegramChannelsCountByAccountErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramChannelsCountByAccountErrorResponse_ErrorCode {
-    ACCOUNT_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramChannelsCountByAccountResponse {
     success?: GetTelegramChannelsCountByAccountSuccessResponse | undefined;
@@ -70,12 +73,8 @@ export interface GetTelegramChannelsByAccountSuccessResponse {
     channels: GetTelegramChannelsByAccountChannel[];
 }
 export interface GetTelegramChannelsByAccountErrorResponse {
-    code: GetTelegramChannelsByAccountErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramChannelsByAccountErrorResponse_ErrorCode {
-    ACCOUNT_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramChannelsByAccountResponse {
     success?: GetTelegramChannelsByAccountSuccessResponse | undefined;
@@ -99,12 +98,8 @@ export interface GetTelegramChannelsByAppIdSuccessResponse {
     channels: GetTelegramChannelsByAppIdChannel[];
 }
 export interface GetTelegramChannelsByAppIdErrorResponse {
-    code: GetTelegramChannelsByAppIdErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramChannelsByAppIdErrorResponse_ErrorCode {
-    APP_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramChannelsByAppIdResponse {
     success?: GetTelegramChannelsByAppIdSuccessResponse | undefined;
@@ -123,12 +118,8 @@ export interface GetTelegramChannelByIdSuccessResponse {
     app?: GetTelegramChannelsByAccountChannelApp | undefined;
 }
 export interface GetTelegramChannelByIdErrorResponse {
-    code: GetTelegramChannelByIdErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramChannelByIdErrorResponse_ErrorCode {
-    CHANNEL_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramChannelByIdResponse {
     success?: GetTelegramChannelByIdSuccessResponse | undefined;
@@ -148,16 +139,69 @@ export interface UpdateTelegramChannelByIdSuccessResponse {
     id: string;
 }
 export interface UpdateTelegramChannelByIdErrorResponse {
-    code: UpdateTelegramChannelByIdErrorResponse_ErrorCode;
+    code: TelegramChannelServiceErrorCode;
     message: string;
-}
-export declare enum UpdateTelegramChannelByIdErrorResponse_ErrorCode {
-    CHANNEL_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface UpdateTelegramChannelByIdResponse {
     success?: UpdateTelegramChannelByIdSuccessResponse | undefined;
     error?: UpdateTelegramChannelByIdErrorResponse | undefined;
+}
+export interface GetTelegramChannelInfoByIdRequest {
+    id: string;
+}
+export interface GetTelegramChannelInfoByIdResponse {
+    success?: GetTelegramChannelInfoByIdSuccessResponse | undefined;
+    error?: GetTelegramChannelInfoByIdErrorResponse | undefined;
+}
+export interface GetTelegramChannelInfoByIdErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface GetTelegramChannelInfoByIdSuccessResponse {
+    blocked: boolean;
+    hiddenPrehistory: boolean;
+    antispam: boolean;
+    participantsHidden: boolean;
+    about: string;
+    participantsCount: number;
+    adminsCount: number;
+    kickedCount: number;
+    bannedCount: number;
+    onlineCount?: number | undefined;
+    unreadCount: number;
+    pinnedMsgId?: number | undefined;
+    linkedChatId?: number | undefined;
+}
+export interface InviteToTelegramChannelByUsernamesRequest {
+    id: string;
+    usernames: string[];
+}
+export interface InviteToTelegramChannelByUsernamesResponse {
+    success?: InviteToTelegramChannelByUsernamesSuccessResponse | undefined;
+    error?: InviteToTelegramChannelByUsernamesErrorResponse | undefined;
+}
+export interface InviteToTelegramChannelByUsernamesErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface InviteToTelegramChannelByUsernamesSuccessResponse {
+    id: string;
+}
+export interface GetTelegramChannelMessagesByIdRequest {
+    id: string;
+    limit: number;
+    offset: number;
+}
+export interface GetTelegramChannelMessagesByIdResponse {
+    success?: GetTelegramChannelMessagesByIdSuccessResponse | undefined;
+    error?: GetTelegramChannelMessagesByIdErrorResponse | undefined;
+}
+export interface GetTelegramChannelMessagesByIdErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface GetTelegramChannelMessagesByIdSuccessResponse {
+    messages: TelegramChannelMessage[];
 }
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {

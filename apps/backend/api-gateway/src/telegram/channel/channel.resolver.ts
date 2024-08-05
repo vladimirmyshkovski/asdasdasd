@@ -5,29 +5,33 @@ import {
   Parent,
   Args,
   Mutation,
+  ID,
+  Int,
 } from '@nestjs/graphql';
 import {
   CreateTelegramChannelsInput,
   CreateTelegramChannelsOutput,
   TelegramChannelModel,
   UpdateTelegramChannelByIdInput,
+  GetTelegramChannelsCountByAccountOutput,
+  TelegramChannelInfoModel,
+  MessagesHistoryModel,
 } from './models';
 import { TelegramChannelService } from './channel.service';
-import { GqlAuthGuard } from '../../auth/guards';
-import { GqlUser } from '../../auth';
+import { GqlUser, GqlAuthGuard } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
-import { GetTelegramChannelsCountByAccountOutput } from './models/channel.model';
+import { TelegramAppModel } from '../app/models';
 
-@Resolver((of: any) => TelegramChannelModel)
+@Resolver(() => TelegramChannelModel)
 export class TelegramChannelResolver {
   constructor(
     private readonly telegramChannelService: TelegramChannelService,
     private readonly telegramAppService: TelegramAppService,
   ) {}
 
-  @Mutation((returns) => CreateTelegramChannelsOutput)
+  @Mutation(() => CreateTelegramChannelsOutput)
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
@@ -56,12 +60,12 @@ export class TelegramChannelResolver {
     console.log('success', success);
     console.log('error', error);
     if (success) {
-      return { channels: success?.channelsRespons };
+      return { channels: success?.channels || [] };
     }
     throw new GraphQLError(`ERROR: ${error}`);
   }
 
-  @Mutation((returns) => TelegramChannelModel)
+  @Mutation(() => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
@@ -71,11 +75,11 @@ export class TelegramChannelResolver {
     return this.telegramChannelService.updateTelegramChannelById(input);
   }
 
-  @Query((returns) => TelegramChannelModel)
+  @Query(() => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
-    @Args('id', { type: () => String }) id: string,
     @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID! }) id: string,
   ) {
     const { success, error } =
       await this.telegramChannelService.getTelegramChannelById({
@@ -86,7 +90,7 @@ export class TelegramChannelResolver {
     }
   }
 
-  @Query((returns) => [TelegramChannelModel])
+  @Query(() => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelsByAccount(
     @GqlUser() user: { token: string; account: string },
@@ -105,11 +109,11 @@ export class TelegramChannelResolver {
     }
   }
 
-  @Query((returns) => GetTelegramChannelsCountByAccountOutput)
+  @Query(() => GetTelegramChannelsCountByAccountOutput)
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelsCountByAccount(
     @GqlUser() user: { token: string; account: string },
-  ) {
+  ): Promise<GetTelegramChannelsCountByAccountOutput> {
     const { account } = user;
     const { success, error } =
       await this.telegramChannelService.getTelegramChannelsCountByAccount({
@@ -122,6 +126,43 @@ export class TelegramChannelResolver {
     if (error) {
       throw new GraphQLError(error.message);
     }
+    throw new GraphQLError('');
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async history(
+    @GqlUser() user: { token: string; account: string },
+    @Parent() channel: TelegramChannelModel,
+    @Args('offset', { type: () => Int, nullable: true })
+    offset?: number | undefined,
+    @Args('limit', { type: () => Int, nullable: true })
+    limit?: number | undefined,
+  ): Promise<MessagesHistoryModel[]> {
+    console.log('offset in history', offset);
+    console.log('limit in history', limit);
+    const { id, app } = channel;
+    const { messages } =
+      await this.telegramAppService.getMessageHistoryOfChannelByAppId({
+        appId: app.id,
+        channelId: id,
+        offset: offset || 0,
+        limit: limit || 10,
+      });
+    return messages;
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async info(
+    @Parent() channel: TelegramChannelModel,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<TelegramChannelInfoModel> {
+    const { id, app } = channel;
+    return await this.telegramAppService.getChannelInfo({
+      appId: app.id,
+      channelId: id,
+    });
   }
 
   @ResolveField()
@@ -129,7 +170,7 @@ export class TelegramChannelResolver {
   async app(
     @Parent() channel: TelegramChannelModel,
     @GqlUser() user: { token: string; account: string },
-  ) {
+  ): Promise<TelegramAppModel> {
     const { id } = channel?.app;
 
     if (id) {
@@ -137,9 +178,36 @@ export class TelegramChannelResolver {
         id,
       });
       if (app) {
-        return app;
+        return {
+          ...app,
+          password: '',
+          phoneCodeHash: '',
+          sessionString: '',
+          channels: [],
+          adminedPublicChannels: [],
+        };
       }
     }
-    return { id: '', channels: [] };
+    throw new GraphQLError('');
   }
+
+  /*
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async publications(
+    @Parent() channel: TelegramChannelModel,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<PublicationModel[]> {
+    const channelId = channel.id;
+
+    if (channelId) {
+      const { success } =
+        await this.publicationService.getPublicationsByChannelId({
+          channelId,
+        });
+      return success?.publications || [];
+    }
+    return [];
+  }
+  */
 }

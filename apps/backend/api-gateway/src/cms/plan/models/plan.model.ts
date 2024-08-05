@@ -1,42 +1,42 @@
-import { Field, HideField, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Plan } from '../../cms.interfaces';
-import { PublicationModel } from '../../publication';
+import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
+import { Plan } from '@kvads/proto/dist/target/cms/cms.interfaces';
+import { PublicationModel } from '../../publication/models';
 import { CreatePlanRequest } from '@kvads/proto/dist/target/cms/plan.pb';
-import { TelegramChannelModel } from '../../../telegram';
+import { TelegramChannelModel } from '../../../telegram/channel/models';
 
 @ObjectType()
 export class PlanModel implements Plan {
-  @Field((type) => String)
+  @Field(() => ID!)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   name: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 
-  @Field((type) => TelegramChannelModel, { nullable: true })
+  @Field(() => TelegramChannelModel, { nullable: true })
   channel: TelegramChannelModel;
 
-  @Field((type) => [PublicationModel])
+  @Field(() => [PublicationModel])
   publications: Array<PublicationModel>;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   createdAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   updatedAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   startAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   startDate: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   endAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   endDate: Date;
 
   @HideField()
@@ -45,15 +45,21 @@ export class PlanModel implements Plan {
 
 @InputType()
 export class CreatePlanInput implements CreatePlanRequest {
-  @Field((type) => String)
+  @Field(() => String)
   name: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   startAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   endAt: Date;
+}
+
+@InputType()
+export class UpdatePlanInput extends CreatePlanInput {
+  @Field(() => ID!)
+  id: string;
 }

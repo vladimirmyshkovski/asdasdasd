@@ -5,7 +5,7 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const GET_TELEGRAM_APP_BY_ID = (0, __generated__1.gql)(`
-  query getTelegramAppById($id: String!) {
+  query getTelegramAppById($id: ID!) {
     getTelegramAppById (id: $id) {
       id,
       apiId,

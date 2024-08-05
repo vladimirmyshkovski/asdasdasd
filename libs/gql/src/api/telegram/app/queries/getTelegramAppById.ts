@@ -5,7 +5,7 @@ import { client } from '../../../client';
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_APP_BY_ID = gql(`
-  query getTelegramAppById($id: String!) {
+  query getTelegramAppById($id: ID!) {
     getTelegramAppById (id: $id) {
       id,
       apiId,

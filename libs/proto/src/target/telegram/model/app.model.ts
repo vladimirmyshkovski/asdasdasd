@@ -1,10 +1,10 @@
-import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
+import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
 import type { TelegramApp } from '../telegram.interfaces';
 import { TelegramChannelModel } from './channel.model';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {
-  @Field(() => String)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -34,90 +34,90 @@ export class TelegramAppModel implements TelegramApp {
   @Field(() => [TelegramChannelModel])
   channels: TelegramChannelModel[];
 
-  @Field(() => [AdminedPublicChannelModel])
-  adminedPublicChannels: AdminedPublicChannelModel[];
+  // @Field(() => [AdminedPublicChannelModel])
+  // adminedPublicChannels: AdminedPublicChannelModel[];
 }
 
 @InputType()
 export class CreateTelegramAppInput {
-  @Field((type) => String)
+  @Field(() => String)
   name: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   apiHash: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   apiId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   phone: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   password: string;
 }
 
 @ObjectType()
 export class GetTelegramAppsCountByAccountOutput {
-  @Field((type) => Int)
+  @Field(() => Int!)
   count: number;
 }
 
 @ObjectType()
 export class SendCodeByIdOutput {
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   sent: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   phoneCodeHash: string;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   isCodeVIaApp: boolean;
 }
 
 @ObjectType()
 export class VerifyCodeByIdOutput {
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   verified: boolean;
 }
 
 @ObjectType()
 export class DeactivateByIdOutput {
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   active: boolean;
 }
 
 @ObjectType()
 export class AdminedPublicChannelPhotoModel {
-  @Field((type) => String)
+  @Field(() => ID)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   buffer: string;
 }
 
 @ObjectType()
 export class AdminedPublicChannelModel {
-  @Field((type) => String)
+  @Field(() => String)
   title: string;
 
-  @Field((type) => Int)
-  participantsCount: number;
+  // @Field(() => Int!)
+  // participantsCount: number;
 
-  @Field((type) => Boolean)
+  @Field(() => Boolean)
   creator: boolean;
 
-  @Field((type) => String)
+  @Field(() => String)
   date: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   username: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   channelId: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   accessHash: string;
 
-  @Field((type) => AdminedPublicChannelPhotoModel)
+  @Field(() => AdminedPublicChannelPhotoModel)
   photo?: AdminedPublicChannelPhotoModel;
 }

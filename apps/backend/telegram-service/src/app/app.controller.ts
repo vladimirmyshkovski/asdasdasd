@@ -294,9 +294,9 @@ export class TelegramAppController implements TelegramAppServiceController {
   async getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,
   ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-    return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
-      request,
-    );
+    const response =
+      await this.telegramAppService.getMessageHistoryOfChannelByAppId(request);
+    return response;
   }
 
   async deleteMessagesFromChannelByAppId(

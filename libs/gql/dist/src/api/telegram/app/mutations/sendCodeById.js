@@ -5,7 +5,7 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const SEND_CODE_BY_ID = (0, __generated__1.gql)(`
-  mutation sendCodeById($id: String!) {
+  mutation sendCodeById($id: ID!) {
     sendCodeById(id: $id) {
       sent
     }

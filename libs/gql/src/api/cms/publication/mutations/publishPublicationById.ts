@@ -3,7 +3,7 @@ import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
 
 const PUBLISH_PUBLICATION_BY_ID = gql(`
-  mutation publishPublicationById($id: String!) {
+  mutation publishPublicationById($id: ID!) {
     publishPublicationById(id: $id) {
       id
     }

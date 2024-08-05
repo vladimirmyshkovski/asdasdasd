@@ -16,7 +16,7 @@ let TelegramAppModel = class TelegramAppModel {
 };
 exports.TelegramAppModel = TelegramAppModel;
 __decorate([
-    (0, graphql_1.Field)(() => String),
+    (0, graphql_1.Field)(() => graphql_1.ID),
     __metadata("design:type", String)
 ], TelegramAppModel.prototype, "id", void 0);
 __decorate([
@@ -55,10 +55,6 @@ __decorate([
     (0, graphql_1.Field)(() => [channel_model_1.TelegramChannelModel]),
     __metadata("design:type", Array)
 ], TelegramAppModel.prototype, "channels", void 0);
-__decorate([
-    (0, graphql_1.Field)(() => [AdminedPublicChannelModel]),
-    __metadata("design:type", Array)
-], TelegramAppModel.prototype, "adminedPublicChannels", void 0);
 exports.TelegramAppModel = TelegramAppModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], TelegramAppModel);
@@ -66,23 +62,23 @@ let CreateTelegramAppInput = class CreateTelegramAppInput {
 };
 exports.CreateTelegramAppInput = CreateTelegramAppInput;
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], CreateTelegramAppInput.prototype, "name", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], CreateTelegramAppInput.prototype, "apiHash", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], CreateTelegramAppInput.prototype, "apiId", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], CreateTelegramAppInput.prototype, "phone", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], CreateTelegramAppInput.prototype, "password", void 0);
 exports.CreateTelegramAppInput = CreateTelegramAppInput = __decorate([
@@ -92,7 +88,7 @@ let GetTelegramAppsCountByAccountOutput = class GetTelegramAppsCountByAccountOut
 };
 exports.GetTelegramAppsCountByAccountOutput = GetTelegramAppsCountByAccountOutput;
 __decorate([
-    (0, graphql_1.Field)((type) => graphql_1.Int),
+    (0, graphql_1.Field)(() => graphql_1.Int),
     __metadata("design:type", Number)
 ], GetTelegramAppsCountByAccountOutput.prototype, "count", void 0);
 exports.GetTelegramAppsCountByAccountOutput = GetTelegramAppsCountByAccountOutput = __decorate([
@@ -102,15 +98,15 @@ let SendCodeByIdOutput = class SendCodeByIdOutput {
 };
 exports.SendCodeByIdOutput = SendCodeByIdOutput;
 __decorate([
-    (0, graphql_1.Field)((type) => Boolean),
+    (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
 ], SendCodeByIdOutput.prototype, "sent", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], SendCodeByIdOutput.prototype, "phoneCodeHash", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => Boolean),
+    (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
 ], SendCodeByIdOutput.prototype, "isCodeVIaApp", void 0);
 exports.SendCodeByIdOutput = SendCodeByIdOutput = __decorate([
@@ -120,7 +116,7 @@ let VerifyCodeByIdOutput = class VerifyCodeByIdOutput {
 };
 exports.VerifyCodeByIdOutput = VerifyCodeByIdOutput;
 __decorate([
-    (0, graphql_1.Field)((type) => Boolean),
+    (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
 ], VerifyCodeByIdOutput.prototype, "verified", void 0);
 exports.VerifyCodeByIdOutput = VerifyCodeByIdOutput = __decorate([
@@ -130,7 +126,7 @@ let DeactivateByIdOutput = class DeactivateByIdOutput {
 };
 exports.DeactivateByIdOutput = DeactivateByIdOutput;
 __decorate([
-    (0, graphql_1.Field)((type) => Boolean),
+    (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
 ], DeactivateByIdOutput.prototype, "active", void 0);
 exports.DeactivateByIdOutput = DeactivateByIdOutput = __decorate([
@@ -140,11 +136,11 @@ let AdminedPublicChannelPhotoModel = class AdminedPublicChannelPhotoModel {
 };
 exports.AdminedPublicChannelPhotoModel = AdminedPublicChannelPhotoModel;
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => graphql_1.ID),
     __metadata("design:type", String)
 ], AdminedPublicChannelPhotoModel.prototype, "id", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelPhotoModel.prototype, "buffer", void 0);
 exports.AdminedPublicChannelPhotoModel = AdminedPublicChannelPhotoModel = __decorate([
@@ -154,35 +150,31 @@ let AdminedPublicChannelModel = class AdminedPublicChannelModel {
 };
 exports.AdminedPublicChannelModel = AdminedPublicChannelModel;
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelModel.prototype, "title", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => graphql_1.Int),
-    __metadata("design:type", Number)
-], AdminedPublicChannelModel.prototype, "participantsCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Boolean),
+    (0, graphql_1.Field)(() => Boolean),
     __metadata("design:type", Boolean)
 ], AdminedPublicChannelModel.prototype, "creator", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelModel.prototype, "date", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelModel.prototype, "username", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelModel.prototype, "channelId", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => String),
+    (0, graphql_1.Field)(() => String),
     __metadata("design:type", String)
 ], AdminedPublicChannelModel.prototype, "accessHash", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => AdminedPublicChannelPhotoModel),
+    (0, graphql_1.Field)(() => AdminedPublicChannelPhotoModel),
     __metadata("design:type", AdminedPublicChannelPhotoModel)
 ], AdminedPublicChannelModel.prototype, "photo", void 0);
 exports.AdminedPublicChannelModel = AdminedPublicChannelModel = __decorate([

@@ -7,6 +7,7 @@ import {
 } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -24,8 +25,12 @@ let apps: {
 }[] = [];
 
 try {
-  const appsFromServer = await getTelegramAppsByAccount({ token });
-  const channelsFromServer = await getTelegramChannelsByAccount({ token }) || [];
+  const appsFromServer = await getTelegramAppsByAccount(
+    { token, fetchPolicy }
+  );
+  const channelsFromServer = await getTelegramChannelsByAccount(
+    { token , fetchPolicy }
+  ) || [];
   console.log('channels', channelsFromServer);
   if (appsFromServer) apps = appsFromServer
   if (channelsFromServer) channels = channelsFromServer

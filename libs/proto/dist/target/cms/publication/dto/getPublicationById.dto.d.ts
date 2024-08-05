@@ -15,7 +15,7 @@ export declare class GetPublicationByIdOutputDto {
     plan: PlanDto;
     postId: string | null;
     channelId: string | null;
-    content: ContentDto | null;
+    content?: ContentDto | null;
     startDate: string;
     endDate: string;
     status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;

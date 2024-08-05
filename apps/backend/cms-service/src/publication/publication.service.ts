@@ -15,6 +15,8 @@ import {
   SendMessageInChannelByAppIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import type {
+  GetPublicationsByChannelIdArgs,
+  GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
   UpdatePublicationByIdReturns,
@@ -282,6 +284,14 @@ export class PublicationService {
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
     return await this.publicationDatabaseProvider.getPublicationsByPlanId(
+      request,
+    );
+  }
+
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdArgs,
+  ): Promise<GetPublicationsByChannelIdReturns> {
+    return await this.publicationDatabaseProvider.getPublicationsByChannelId(
       request,
     );
   }

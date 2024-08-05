@@ -88,7 +88,7 @@ export class GetPublicationByIdOutputDto {
   @IsUUID()
   channelId: string | null;
 
-  content: ContentDto | null;
+  content?: ContentDto | null;
 
   startDate: string;
 

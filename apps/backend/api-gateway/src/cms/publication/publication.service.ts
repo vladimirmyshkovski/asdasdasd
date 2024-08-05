@@ -16,14 +16,20 @@ import {
   PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
+  GetPublicationsByChannelIdRequest,
+  GetPublicationsByChannelIdResponse,
+  UpdatePublicationByIdRequest,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
+  UpdatePublicationByIdRequestDto,
+  UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { GraphQLError } from 'graphql';
 import { logger } from './publication.logger';
@@ -94,6 +100,16 @@ export class PublicationService implements OnModuleInit {
     }
   }
 
+  async updatePublicationById(
+    request: UpdatePublicationByIdRequestDto,
+  ): Promise<UpdatePublicationByIdResponseDto> {
+    const response = this.publicationGRPCService.updatePublicationById({
+      ...request,
+    });
+    const { success, error } = await firstValueFrom(response);
+    return { success };
+  }
+
   async getPublicationById(
     request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
@@ -137,6 +153,35 @@ export class PublicationService implements OnModuleInit {
     } else if (error) {
       if (error.code == PublicationServiceErrorCode.PLAN_DOES_NOT_EXIST) {
         throw new NotFoundException(`Plan with id ${request.planId} not found`);
+      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
+        throw new BadGatewayException(`Unexpected behavior`);
+      }
+      throw new BadGatewayException(
+        `Critical Error. Can't parse error response of 'gRPC' service.`,
+      );
+    } else {
+      throw new BadGatewayException(
+        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
+      );
+    }
+  }
+
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdRequest,
+  ): Promise<GetPublicationsByChannelIdResponse> {
+    const response =
+      this.publicationGRPCService.getPublicationsByChannelId(request);
+
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return {
+        success,
+      };
+    } else if (error) {
+      if (error.code == PublicationServiceErrorCode.CHANNEL_DOES_NOT_EXIST) {
+        throw new NotFoundException(
+          `Channel with id ${request.channelId} not found`,
+        );
       } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException(`Unexpected behavior`);
       }
