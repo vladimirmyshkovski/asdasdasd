@@ -17,6 +17,6 @@ import { PlanResolver } from './plan.resolver';
   ],
   controllers: [PlanController],
   providers: [PlanResolver, PlanService],
-  exports: [PlanService],
+  exports: [PlanResolver, PlanService],
 })
 export class PlanModule {}

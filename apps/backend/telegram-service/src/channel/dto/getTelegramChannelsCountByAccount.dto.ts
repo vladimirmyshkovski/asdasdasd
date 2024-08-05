@@ -1,17 +1,10 @@
+import { GetTelegramChannelsCountByAccountArgs } from '@apps/backend/telegram-service/edgeql/queries';
 import {
-  GetTelegramChannelsByAccountArgs,
-  GetTelegramChannelsCountByAccountArgs,
-} from '@apps/backend/telegram-service/edgeql/queries';
-import {
-  GetTelegramChannelsByAccountErrorResponse,
-  GetTelegramChannelsByAccountErrorResponse_ErrorCode,
-  GetTelegramChannelsByAccountResponse,
-  GetTelegramChannelsByAccountSuccessResponse,
   GetTelegramChannelsCountByAccountErrorResponse,
-  GetTelegramChannelsCountByAccountErrorResponse_ErrorCode,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
   GetTelegramChannelsCountByAccountSuccessResponse,
+  TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 import { IsNumber, IsUUID } from 'class-validator';
 
@@ -44,7 +37,7 @@ export class GetTelegramChannelsCountByAccountErrorResponseDto
   implements GetTelegramChannelsCountByAccountErrorResponse
 {
   message: string;
-  code: GetTelegramChannelsCountByAccountErrorResponse_ErrorCode;
+  code: TelegramChannelServiceErrorCode;
 }
 
 export class GetTelegramChannelsCountByAccountResponseDto

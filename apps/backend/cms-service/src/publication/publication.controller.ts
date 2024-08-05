@@ -4,6 +4,8 @@ import {
   PublicationServiceControllerMethods,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
+  GetPublicationsByChannelIdRequest,
+  GetPublicationsByChannelIdResponse,
   GetPublicationsByPlanIdSuccessResponse,
   DeletePublicationByIdResponse,
   RestorePublicationByIdResponse,
@@ -106,6 +108,22 @@ export class PublicationController implements PublicationServiceController {
     return await this.publicationService.getPublicationsByPlanChannelId(
       request,
     );
+  }
+
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdRequest,
+  ): Promise<GetPublicationsByChannelIdResponse> {
+    let response = await this.publicationService.getPublicationsByChannelId(
+      request,
+    );
+    const publications = response.map((publication) => ({
+      ...publication,
+      channelId: publication.postId ? publication.postId : undefined,
+      postId: publication.postId ? publication.postId : undefined,
+      content: publication.content ? publication.content : undefined,
+    }));
+
+    return { success: { publications } };
   }
 
   async getPublicationsByPlanId(

@@ -9,6 +9,30 @@ service TelegramChannelService {
   rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
+
+
+  /*
+  rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
+  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+
+
+  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+  rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+  rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+  rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+  rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
+  rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
+  */
+}
+
+
+enum TelegramChannelServiceErrorCode {
+ TELEGRAM_CHANNEL_ALREADY_EXISTS = 0;
+ TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1;
+ TELEGRAM_APP_DOES_NOT_EXIST = 2;
+ TELEGRAM_USER_DOES_NOT_EXISTS = 3;
 }
 
 message CreateTelegramChannelsRequest {
@@ -25,21 +49,25 @@ message Channel{
   string accessHash = 6;
 }
 
-
-message CreateTelegramChannelsSuccessResponse {
-  repeated ChannelResponse channelsRespons = 1;
+message TelegramChannelMessage {
+  int32 id = 1;
+  // MessageType type = 2;
+  string text = 3;
+  // repeated ReactionFromMessage reactions = 4;
 }
 
-message ChannelResponse{
+message CreateTelegramChannelsSuccessResponse {
+  repeated TelegramChannelResponse channels = 1;
+}
+
+message TelegramChannelResponse {
   string username = 1;
   string id = 2;
 }
 
+
 message CreateTelegramChannelsErrorResponse {
-  enum ErrorCode {
-    ALREADY_EXISTS = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -60,10 +88,7 @@ message GetTelegramChannelsCountByAccountSuccessResponse {
 }
 
 message GetTelegramChannelsCountByAccountErrorResponse {
-  enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -77,8 +102,8 @@ message GetTelegramChannelsCountByAccountResponse {
 
 message GetTelegramChannelsByAccountRequest {
   string account = 1;
-  optional int64 offset = 2;
-  optional int64 limit = 3;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
 }
 
 
@@ -101,10 +126,7 @@ message GetTelegramChannelsByAccountSuccessResponse {
 }
 
 message GetTelegramChannelsByAccountErrorResponse {
-  enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -118,8 +140,8 @@ message GetTelegramChannelsByAccountResponse {
 
 message GetTelegramChannelsByAppIdRequest {
   string appId = 1;
-  optional int64 offset = 2;
-  optional int64 limit = 3;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
 }
 
 message GetTelegramChannelsByAppIdChannel {
@@ -137,10 +159,7 @@ message GetTelegramChannelsByAppIdSuccessResponse {
 }
 
 message GetTelegramChannelsByAppIdErrorResponse {
-  enum ErrorCode  {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -167,10 +186,7 @@ message GetTelegramChannelByIdSuccessResponse {
 }
 
 message GetTelegramChannelByIdErrorResponse {
-  enum ErrorCode  {
-    CHANNEL_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -199,10 +215,7 @@ message UpdateTelegramChannelByIdSuccessResponse {
 }
 
 message UpdateTelegramChannelByIdErrorResponse {
-  enum ErrorCode  {
-    CHANNEL_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -212,3 +225,83 @@ message UpdateTelegramChannelByIdResponse {
     UpdateTelegramChannelByIdErrorResponse error = 2;
   }
 }
+
+////////
+message GetTelegramChannelInfoByIdRequest {
+  string id = 2;
+}
+
+message GetTelegramChannelInfoByIdResponse {
+  oneof response {
+    GetTelegramChannelInfoByIdSuccessResponse success = 1;
+    GetTelegramChannelInfoByIdErrorResponse error = 2;
+  }
+}
+
+message GetTelegramChannelInfoByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelInfoByIdSuccessResponse {
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  int32 participantsCount = 6;
+  int32 adminsCount = 7;
+  int32 kickedCount = 8;
+  int32 bannedCount = 9;
+  optional int32 onlineCount = 10;
+  int32 unreadCount = 11;
+  optional int32 pinnedMsgId = 12;
+  optional int32 linkedChatId = 13;
+}
+
+
+////////
+message InviteToTelegramChannelByUsernamesRequest {
+  string id = 1;
+  repeated string usernames = 2;
+}
+
+message InviteToTelegramChannelByUsernamesResponse {
+  oneof response {
+    InviteToTelegramChannelByUsernamesSuccessResponse success = 1;
+    InviteToTelegramChannelByUsernamesErrorResponse error = 2;
+  }
+}
+
+message InviteToTelegramChannelByUsernamesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message InviteToTelegramChannelByUsernamesSuccessResponse {
+  string id = 2;
+}
+////////
+
+message GetTelegramChannelMessagesByIdRequest {
+  string id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetTelegramChannelMessagesByIdResponse {
+  oneof response {
+    GetTelegramChannelMessagesByIdSuccessResponse success = 1;
+    GetTelegramChannelMessagesByIdErrorResponse error = 2;
+  }
+}
+
+message GetTelegramChannelMessagesByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelMessagesByIdSuccessResponse {
+  repeated TelegramChannelMessage messages = 1;
+}
+

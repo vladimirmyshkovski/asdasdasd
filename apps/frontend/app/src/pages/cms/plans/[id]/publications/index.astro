@@ -1,12 +1,12 @@
 ---
 import Layout from '../../../../../layouts/Dashboard.astro';
 import PublicationTable from '../../../../../components/cms/publications/PublicationTable.astro';
-
 import {
   getPublicationsByPlanId,
   getPlanById,
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -18,11 +18,17 @@ let publications: {
 let plan: object;
 
 try {
-  const planFromServer = await getPlanById({ id }, { token });
+  const planFromServer = await getPlanById(
+    { id },
+    { token, fetchPolicy }
+  );
   if (planFromServer) {
     plan = planFromServer
   }
-  publications = await getPublicationsByPlanId({ planId: id }, { token }) || [];
+  publications = await getPublicationsByPlanId(
+    { planId: id },
+    { token, fetchPolicy }
+  ) || [];
   console.log('publications', publications);
 } catch (error) {
   console.error('error', error);

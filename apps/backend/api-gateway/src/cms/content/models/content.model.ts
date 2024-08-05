@@ -1,5 +1,5 @@
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Content } from '../../cms.interfaces';
+import type { Content } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import { CreateContentRequest } from '@kvads/proto/dist/target/cms/content/content.pb';
 
 @ObjectType()

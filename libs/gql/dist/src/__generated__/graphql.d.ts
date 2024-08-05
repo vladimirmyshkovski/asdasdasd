@@ -60,7 +60,7 @@ export type AdminedPublicChannelModel = {
 export type AdminedPublicChannelPhotoModel = {
     __typename?: 'AdminedPublicChannelPhotoModel';
     buffer: Scalars['String']['output'];
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
 };
 export type ContentModel = {
     __typename?: 'ContentModel';
@@ -105,7 +105,7 @@ export type CreateTelegramChannelByIdInput = {
 };
 export type CreateTelegramChannelByIdOutput = {
     __typename?: 'CreateTelegramChannelByIdOutput';
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
     username: Scalars['String']['output'];
 };
 export type CreateTelegramChannelsInput = {
@@ -127,6 +127,13 @@ export type GetTelegramChannelsCountByAccountOutput = {
     __typename?: 'GetTelegramChannelsCountByAccountOutput';
     count: Scalars['Int']['output'];
 };
+export type MessagesHistoryModel = {
+    __typename?: 'MessagesHistoryModel';
+    id: Scalars['Int']['output'];
+    reactions?: Maybe<Array<ReactionFromMessageModel>>;
+    text: Scalars['String']['output'];
+    type: Scalars['String']['output'];
+};
 export type Mutation = {
     __typename?: 'Mutation';
     createContent: ContentModel;
@@ -135,9 +142,12 @@ export type Mutation = {
     createTelegramApp: TelegramAppModel;
     createTelegramChannels: CreateTelegramChannelsOutput;
     deactivateById: DeactivateByIdOutput;
+    deletePlanById: PlanModel;
     deletePublicationById: PublicationModel;
     publishPublicationById: PublicationModel;
     sendCodeById: SendCodeByIdOutput;
+    updatePlanById: PlanModel;
+    updatePublicationById: PublicationModel;
     updateTelegramChannelById: TelegramChannelModel;
     verifyCodeById: VerifyCodeByIdOutput;
 };
@@ -157,23 +167,32 @@ export type MutationCreateTelegramChannelsArgs = {
     createTelegramChannelsData: CreateTelegramChannelsInput;
 };
 export type MutationDeactivateByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type MutationDeletePlanByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type MutationDeletePublicationByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type MutationPublishPublicationByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type MutationSendCodeByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
+};
+export type MutationUpdatePlanByIdArgs = {
+    updatePlanData: UpdatePlanInput;
+};
+export type MutationUpdatePublicationByIdArgs = {
+    updatePublicationData: UpdatePublicationInput;
 };
 export type MutationUpdateTelegramChannelByIdArgs = {
     updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
 };
 export type MutationVerifyCodeByIdArgs = {
     code: Scalars['String']['input'];
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type PlanModel = {
     __typename?: 'PlanModel';
@@ -182,7 +201,7 @@ export type PlanModel = {
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
     name: Scalars['String']['output'];
     publications: Array<PublicationModel>;
     startAt?: Maybe<Scalars['DateTime']['output']>;
@@ -210,7 +229,7 @@ export type PublicationJobModel = {
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
     isDeleted: Scalars['Boolean']['output'];
     jobId: Scalars['String']['output'];
     startAt?: Maybe<Scalars['DateTime']['output']>;
@@ -225,7 +244,7 @@ export type PublicationModel = {
     createdAt?: Maybe<Scalars['DateTime']['output']>;
     endAt?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
     isDeleted: Scalars['Boolean']['output'];
     jobs: PublicationJobModel;
     plan: PlanModel;
@@ -254,7 +273,7 @@ export type Query = {
     presignedPutObject: PresignedUrl;
 };
 export type QueryGetAdminedPublicChannelsByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type QueryGetContentByIdArgs = {
     id: Scalars['String']['input'];
@@ -266,7 +285,7 @@ export type QueryGetPlansByChannelIdArgs = {
     channelId: Scalars['String']['input'];
 };
 export type QueryGetPublicationByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type QueryGetPublicationsByPlanIdArgs = {
     limit?: InputMaybe<Scalars['Float']['input']>;
@@ -274,16 +293,26 @@ export type QueryGetPublicationsByPlanIdArgs = {
     planId: Scalars['String']['input'];
 };
 export type QueryGetTelegramAppByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type QueryGetTelegramChannelByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type QueryPresignedGetObjectArgs = {
     presignedGetObject: PresignedGetObjectInput;
 };
 export type QueryPresignedPutObjectArgs = {
     presignedPutObject: PresignedPutObjectInput;
+};
+export type ReactionEmojiModel = {
+    __typename?: 'ReactionEmojiModel';
+    emoji?: Maybe<Scalars['String']['output']>;
+    type: Scalars['String']['output'];
+};
+export type ReactionFromMessageModel = {
+    __typename?: 'ReactionFromMessageModel';
+    count: Scalars['Int']['output'];
+    reactionEmoji?: Maybe<ReactionEmojiModel>;
 };
 export type SendCodeByIdOutput = {
     __typename?: 'SendCodeByIdOutput';
@@ -299,11 +328,27 @@ export type TelegramAppModel = {
     apiHash: Scalars['String']['output'];
     apiId: Scalars['String']['output'];
     channels: Array<TelegramChannelModel>;
-    id: Scalars['String']['output'];
+    id: Scalars['ID']['output'];
     password: Scalars['String']['output'];
     phone: Scalars['String']['output'];
     phoneCodeHash: Scalars['String']['output'];
     sessionString: Scalars['String']['output'];
+};
+export type TelegramChannelInfoModel = {
+    __typename?: 'TelegramChannelInfoModel';
+    about: Scalars['String']['output'];
+    adminsCount: Scalars['Int']['output'];
+    antispam: Scalars['Boolean']['output'];
+    bannedCount: Scalars['Int']['output'];
+    blocked: Scalars['Boolean']['output'];
+    hiddenPrehistory: Scalars['Boolean']['output'];
+    kickedCount: Scalars['Int']['output'];
+    linkedChatId?: Maybe<Scalars['Int']['output']>;
+    onlineCount?: Maybe<Scalars['Int']['output']>;
+    participantsCount: Scalars['Int']['output'];
+    participantsHidden: Scalars['Boolean']['output'];
+    pinnedMsgId?: Maybe<Scalars['Int']['output']>;
+    unreadCount: Scalars['Int']['output'];
 };
 export type TelegramChannelModel = {
     __typename?: 'TelegramChannelModel';
@@ -312,9 +357,30 @@ export type TelegramChannelModel = {
     app: TelegramAppModel;
     channel: TelegramChannelModel;
     channelId: Scalars['String']['output'];
-    id: Scalars['String']['output'];
+    history?: Maybe<Array<MessagesHistoryModel>>;
+    id: Scalars['ID']['output'];
+    info?: Maybe<TelegramChannelInfoModel>;
     selected: Scalars['Boolean']['output'];
     username: Scalars['String']['output'];
+};
+export type TelegramChannelModelHistoryArgs = {
+    limit?: InputMaybe<Scalars['Int']['input']>;
+    offset?: InputMaybe<Scalars['Int']['input']>;
+};
+export type UpdatePlanInput = {
+    channelId: Scalars['String']['input'];
+    endAt?: InputMaybe<Scalars['DateTime']['input']>;
+    id: Scalars['ID']['input'];
+    name: Scalars['String']['input'];
+    startAt?: InputMaybe<Scalars['DateTime']['input']>;
+};
+export type UpdatePublicationInput = {
+    channelId: Scalars['String']['input'];
+    contentId: Scalars['String']['input'];
+    endDate?: InputMaybe<Scalars['String']['input']>;
+    id: Scalars['ID']['input'];
+    planId: Scalars['String']['input'];
+    startDate?: InputMaybe<Scalars['String']['input']>;
 };
 export type UpdateTelegramChannelByIdInput = {
     accessHash: Scalars['String']['input'];
@@ -322,7 +388,7 @@ export type UpdateTelegramChannelByIdInput = {
     active: Scalars['Boolean']['input'];
     appId: Scalars['String']['input'];
     channelId: Scalars['String']['input'];
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
     raw: Scalars['String']['input'];
     selected: Scalars['Boolean']['input'];
     username: Scalars['String']['input'];
@@ -401,7 +467,7 @@ export type CreatePublicationMutation = {
     };
 };
 export type DeletePublicationByIdMutationVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type DeletePublicationByIdMutation = {
     __typename?: 'Mutation';
@@ -411,7 +477,7 @@ export type DeletePublicationByIdMutation = {
     };
 };
 export type PublishPublicationByIdMutationVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type PublishPublicationByIdMutation = {
     __typename?: 'Mutation';
@@ -421,7 +487,7 @@ export type PublishPublicationByIdMutation = {
     };
 };
 export type GetPublicationByIdQueryVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type GetPublicationByIdQuery = {
     __typename?: 'Query';
@@ -494,7 +560,7 @@ export type CreateTelegramAppMutation = {
     };
 };
 export type DeactivateByIdMutationVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type DeactivateByIdMutation = {
     __typename?: 'Mutation';
@@ -504,7 +570,7 @@ export type DeactivateByIdMutation = {
     };
 };
 export type SendCodeByIdMutationVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type SendCodeByIdMutation = {
     __typename?: 'Mutation';
@@ -514,7 +580,7 @@ export type SendCodeByIdMutation = {
     };
 };
 export type VerifyCodeByIdMutationVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
     code: Scalars['String']['input'];
 }>;
 export type VerifyCodeByIdMutation = {
@@ -525,7 +591,7 @@ export type VerifyCodeByIdMutation = {
     };
 };
 export type GetAdminedPublicChannelsByIdQueryVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type GetAdminedPublicChannelsByIdQuery = {
     __typename?: 'Query';
@@ -541,7 +607,7 @@ export type GetAdminedPublicChannelsByIdQuery = {
     }>;
 };
 export type GetTelegramAppByIdQueryVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type GetTelegramAppByIdQuery = {
     __typename?: 'Query';
@@ -594,7 +660,9 @@ export type CreateTelegramChannelsMutation = {
     };
 };
 export type GetTelegramChannelByIdQueryVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
+    offset?: InputMaybe<Scalars['Int']['input']>;
+    limit?: InputMaybe<Scalars['Int']['input']>;
 }>;
 export type GetTelegramChannelByIdQuery = {
     __typename?: 'Query';
@@ -606,6 +674,37 @@ export type GetTelegramChannelByIdQuery = {
         channelId: string;
         selected: boolean;
         username: string;
+        info?: {
+            __typename?: 'TelegramChannelInfoModel';
+            blocked: boolean;
+            hiddenPrehistory: boolean;
+            antispam: boolean;
+            participantsHidden: boolean;
+            about: string;
+            participantsCount: number;
+            adminsCount: number;
+            kickedCount: number;
+            bannedCount: number;
+            onlineCount?: number | null;
+            unreadCount: number;
+            pinnedMsgId?: number | null;
+            linkedChatId?: number | null;
+        } | null;
+        history?: Array<{
+            __typename?: 'MessagesHistoryModel';
+            id: number;
+            type: string;
+            text: string;
+            reactions?: Array<{
+                __typename?: 'ReactionFromMessageModel';
+                count: number;
+                reactionEmoji?: {
+                    __typename?: 'ReactionEmojiModel';
+                    type: string;
+                    emoji?: string | null;
+                } | null;
+            }> | null;
+        }> | null;
     };
 };
 export type GetTelegramChannelsByAccountQueryVariables = Exact<{
@@ -653,13 +752,13 @@ export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMu
     createPublicationData: CreatePublicationInput;
 }>>;
 export declare const DeletePublicationByIdDocument: DocumentNode<DeletePublicationByIdMutation, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const PublishPublicationByIdDocument: DocumentNode<PublishPublicationByIdMutation, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetPublicationsByPlanIdDocument: DocumentNode<GetPublicationsByPlanIdQuery, Exact<{
     planId: Scalars['String']['input'];
@@ -674,20 +773,20 @@ export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMu
     createTelegramAppData: CreateTelegramAppInput;
 }>>;
 export declare const DeactivateByIdDocument: DocumentNode<DeactivateByIdMutation, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const VerifyCodeByIdDocument: DocumentNode<VerifyCodeByIdMutation, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
     code: Scalars['String']['input'];
 }>>;
 export declare const GetAdminedPublicChannelsByIdDocument: DocumentNode<GetAdminedPublicChannelsByIdQuery, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppByIdQuery, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetTelegramAppsByAccountDocument: DocumentNode<GetTelegramAppsByAccountQuery, Exact<{
     [key: string]: never;
@@ -699,7 +798,9 @@ export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegram
     createTelegramChannelsData: CreateTelegramChannelsInput;
 }>>;
 export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
+    offset?: InputMaybe<number> | undefined;
+    limit?: InputMaybe<number> | undefined;
 }>>;
 export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, Exact<{
     [key: string]: never;

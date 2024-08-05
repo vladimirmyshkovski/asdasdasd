@@ -116,6 +116,22 @@ export interface DeletePublicationByIdResponse {
     success?: DeletePublicationByIdSuccessResponse | undefined;
     error?: DeletePublicationByIdErrorResponse | undefined;
 }
+export interface GetPublicationsByChannelIdRequest {
+    channelId: string;
+    offset?: number | undefined;
+    limit?: number | undefined;
+}
+export interface GetPublicationsByChannelIdSuccessResponse {
+    publications: GetPublicationByIdSuccessResponse[];
+}
+export interface GetPublicationsByChannelIdErrorResponse {
+    code: PublicationServiceErrorCode;
+    message: string;
+}
+export interface GetPublicationsByChannelIdResponse {
+    success?: GetPublicationsByChannelIdSuccessResponse | undefined;
+    error?: GetPublicationsByChannelIdErrorResponse | undefined;
+}
 export interface RestorePublicationByIdRequest {
     id: string;
 }
@@ -165,6 +181,7 @@ export interface PublicationServiceClient {
     createPublication(request: CreatePublicationRequest): Observable<CreatePublicationResponse>;
     getPublicationById(request: GetPublicationByIdRequest): Observable<GetPublicationByIdResponse>;
     getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Observable<GetPublicationsByPlanIdResponse>;
+    getPublicationsByChannelId(request: GetPublicationsByChannelIdRequest): Observable<GetPublicationsByChannelIdResponse>;
     updatePublicationById(request: UpdatePublicationByIdRequest): Observable<UpdatePublicationByIdResponse>;
     deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
     restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
@@ -175,6 +192,7 @@ export interface PublicationServiceController {
     createPublication(request: CreatePublicationRequest): Promise<CreatePublicationResponse> | Observable<CreatePublicationResponse> | CreatePublicationResponse;
     getPublicationById(request: GetPublicationByIdRequest): Promise<GetPublicationByIdResponse> | Observable<GetPublicationByIdResponse> | GetPublicationByIdResponse;
     getPublicationsByPlanId(request: GetPublicationsByPlanIdRequest): Promise<GetPublicationsByPlanIdResponse> | Observable<GetPublicationsByPlanIdResponse> | GetPublicationsByPlanIdResponse;
+    getPublicationsByChannelId(request: GetPublicationsByChannelIdRequest): Promise<GetPublicationsByChannelIdResponse> | Observable<GetPublicationsByChannelIdResponse> | GetPublicationsByChannelIdResponse;
     updatePublicationById(request: UpdatePublicationByIdRequest): Promise<UpdatePublicationByIdResponse> | Observable<UpdatePublicationByIdResponse> | UpdatePublicationByIdResponse;
     deletePublicationById(request: DeletePublicationByIdRequest): Promise<DeletePublicationByIdResponse> | Observable<DeletePublicationByIdResponse> | DeletePublicationByIdResponse;
     restorePublicationById(request: RestorePublicationByIdRequest): Promise<RestorePublicationByIdResponse> | Observable<RestorePublicationByIdResponse> | RestorePublicationByIdResponse;

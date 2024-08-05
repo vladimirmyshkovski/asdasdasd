@@ -14,8 +14,16 @@ import {
   GetTelegramAppByIdErrorResponse_ErrorCode,
   TelegramAppServiceController,
   CreateTelegramAppErrorResponse_ErrorCode,
-  GetTelegramAppsCountByAccountRequest,
-  GetTelegramAppsCountByAccountResponse,
+  GetChannelInfoRequest,
+  GetChannelInfoResponse,
+  GetChannelInfoSuccessResponse,
+  GetChannelParticipantRequest,
+  GetChannelParticipantResponse,
+  GetChannelParticipantSuccessResponse,
+  GetMessageHistoryOfChannelByAppIdRequest,
+  GetMessageHistoryOfChannelByAppIdResponse,
+  GetMessageHistoryOfChannelByAppIdSuccessResponse,
+  MessagesHistoryOfChannelByAppIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
@@ -32,13 +40,11 @@ import {
   SendCodeByIdOutputDto,
   DeactivateByIdInputDto,
   DeactivateByIdOutputDto,
+  GetTelegramAppsCountByAccountInputDto,
+  GetTelegramAppsCountByAccountOutputDto,
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
-import {
-  GetTelegramAppsCountByAccountInputDto,
-  GetTelegramAppsCountByAccountOutputDto,
-} from './dtos/getTelegramAppsCountByAccount.dto';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {
@@ -193,6 +199,53 @@ export class TelegramAppService implements OnModuleInit {
       }
     }
     throw new BadRequestException();
+  }
+
+  async getChannelInfo(
+    request: GetChannelInfoRequest,
+  ): Promise<GetChannelInfoSuccessResponse> {
+    const response = await this.telegramAppGRPCService.getChannelInfo(request);
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { ...success };
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
+
+  async getMessageHistoryOfChannelByAppId(
+    request: GetMessageHistoryOfChannelByAppIdRequest,
+  ): Promise<MessagesHistoryOfChannelByAppIdSuccessResponse> {
+    const response =
+      await this.telegramAppGRPCService.getMessageHistoryOfChannelByAppId(
+        request,
+      );
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+
+      if (success) {
+        return success;
+      }
+    }
+    throw new Error();
+  }
+
+  async getChannelParticipant(
+    request: GetChannelParticipantRequest,
+  ): Promise<GetChannelParticipantSuccessResponse> {
+    const response = await this.telegramAppGRPCService.getChannelParticipant(
+      request,
+    );
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { ...success };
+      }
+      throw new Error();
+    }
+    throw new Error();
   }
 
   async sendCodeById(

@@ -5,7 +5,7 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const VERIFY_CODE_BY_ID = (0, __generated__1.gql)(`
-  mutation verifyCodeById($id: String!, $code: String!) {
+  mutation verifyCodeById($id: ID!, $code: String!) {
     verifyCodeById(id: $id, code: $code) {
       verified
     }

@@ -28,14 +28,14 @@ if (Astro.request.method === "POST") {
     const data = await Astro.request.formData();
     console.log('data', data)
     const name = data.get("name") as string;
-    const channel = data.get("channel") as string;
+    const channelId = data.get("channelId") as string;
     const startAt = data.get("startAt") as string;
     const endAt = data.get("endAt") as string;
 
     if (typeof name !== "string" || name.length < 1) {
       errors.name += "Please enter a name. ";
     }
-    if (typeof channel!== "string" || channel.length < 1) {
+    if (typeof channelId !== "string" || channelId.length < 1) {
       errors.channel += "Please enter a password. ";
     }
     const hasErrors = Object.values(errors).some(msg => msg)
@@ -43,7 +43,7 @@ if (Astro.request.method === "POST") {
       const response = await createPlan({
         createPlanData: {
           name,
-          channel,
+          channelId,
           startAt,
           endAt
         }

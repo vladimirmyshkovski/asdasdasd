@@ -19,6 +19,6 @@ import { TelegramChannelModule } from '../../telegram';
   ],
   controllers: [PublicationController],
   providers: [PublicationResolver, PublicationService],
-  exports: [PublicationService],
+  exports: [PublicationResolver, PublicationService],
 })
 export class PublicationModule {}

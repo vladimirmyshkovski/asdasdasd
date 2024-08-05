@@ -3,7 +3,7 @@ import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
 
 const DELETE_PUBLICATION_BY_ID = gql(`
-  mutation deletePublicationById($id: String!) {
+  mutation deletePublicationById($id: ID!) {
     deletePublicationById(id: $id) {
       id
     }

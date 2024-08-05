@@ -7,19 +7,19 @@ import {
   Parent,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlAuthGuard } from '../../auth';
-import { GqlUser } from '../../auth';
-import { PublicationModel, PublicationService } from '../publication';
-import { CreatePlanInput, PlanModel } from './models';
+import { GqlUser, GqlAuthGuard } from '../../auth';
+import { PublicationService } from '../publication';
+import { PublicationModel } from '../publication/models';
+import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
 import { PlanService } from './plan.service';
 import { TelegramChannelService } from '../../telegram';
 
-@Resolver((of: any) => PlanModel)
+@Resolver(() => PlanModel)
 export class PlanResolver {
   constructor(
-    private readonly planService: PlanService,
     @Inject(forwardRef(() => PublicationService))
     private readonly publicationService: PublicationService,
+    private readonly planService: PlanService,
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
@@ -37,6 +37,33 @@ export class PlanResolver {
         return { ...success, ...plan.success };
       }
     }
+  }
+
+  @Mutation((returns) => PlanModel)
+  @UseGuards(GqlAuthGuard)
+  async updatePlanById(
+    @Args('updatePlanData') input: UpdatePlanInput,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account } = user;
+    const { success, error } = await this.planService.updatePlanById({
+      ...input,
+    });
+    if (success && success.id) {
+      const plan = await this.planService.getPlanById({ id: success.id });
+      if (plan.success) {
+        return { ...success, ...plan.success };
+      }
+    }
+  }
+
+  @Mutation((returns) => PlanModel)
+  @UseGuards(GqlAuthGuard)
+  async deletePlanById(@Args('id', { type: () => String }) id: string) {
+    const { success, error } = await this.planService.deletePlanById({
+      id,
+    });
+    return { id, ...success };
   }
 
   @Query((returns) => PlanModel)

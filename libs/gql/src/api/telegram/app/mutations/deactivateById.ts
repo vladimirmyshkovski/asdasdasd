@@ -3,7 +3,7 @@ import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
 
 const DEACTIVATE_BY_ID = gql(`
-  mutation deactivateById($id: String!) {
+  mutation deactivateById($id: ID!) {
     deactivateById(id: $id) {
       active 
     }

@@ -3,8 +3,8 @@ import {
   UpdateTelegramChannelByIdReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import {
+  TelegramChannelServiceErrorCode,
   UpdateTelegramChannelByIdErrorResponse,
-  UpdateTelegramChannelByIdErrorResponse_ErrorCode,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
   UpdateTelegramChannelByIdSuccessResponse,
@@ -51,7 +51,7 @@ export class UpdateTelegramChannelByIdSuccessResponseDto
 export class UpdateTelegramChannelByIdErrorResponseDto
   implements UpdateTelegramChannelByIdErrorResponse
 {
-  code: UpdateTelegramChannelByIdErrorResponse_ErrorCode;
+  code: TelegramChannelServiceErrorCode;
   message: string;
 }
 

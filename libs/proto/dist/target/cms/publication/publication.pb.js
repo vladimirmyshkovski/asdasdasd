@@ -31,6 +31,7 @@ function PublicationServiceControllerMethods() {
             "createPublication",
             "getPublicationById",
             "getPublicationsByPlanId",
+            "getPublicationsByChannelId",
             "updatePublicationById",
             "deletePublicationById",
             "restorePublicationById",

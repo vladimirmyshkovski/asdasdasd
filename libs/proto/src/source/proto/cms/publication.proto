@@ -6,6 +6,7 @@ service PublicationService {
   rpc CreatePublication (CreatePublicationRequest) returns (CreatePublicationResponse) {}
   rpc GetPublicationById (GetPublicationByIdRequest) returns (GetPublicationByIdResponse) {}
   rpc GetPublicationsByPlanId (GetPublicationsByPlanIdRequest) returns (GetPublicationsByPlanIdResponse) {}
+  rpc GetPublicationsByChannelId (GetPublicationsByChannelIdRequest) returns (GetPublicationsByChannelIdResponse) {}
   rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
   rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
   rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
@@ -171,6 +172,31 @@ message DeletePublicationByIdResponse {
   oneof response {
     DeletePublicationByIdSuccessResponse success = 1;
     DeletePublicationByIdErrorResponse error = 2;
+  }
+}
+
+
+
+////////////////////////////////////////////////
+message GetPublicationsByChannelIdRequest {
+  string channelId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPublicationsByChannelIdSuccessResponse {
+  repeated GetPublicationByIdSuccessResponse publications = 1;
+}
+
+message GetPublicationsByChannelIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationsByChannelIdResponse {
+  oneof response {
+    GetPublicationsByChannelIdSuccessResponse success = 1;
+    GetPublicationsByChannelIdErrorResponse error = 2;
   }
 }
 

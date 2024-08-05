@@ -11,7 +11,6 @@ export declare class TelegramAppModel implements TelegramApp {
     phoneCodeHash: string;
     sessionString: string;
     channels: TelegramChannelModel[];
-    adminedPublicChannels: AdminedPublicChannelModel[];
 }
 export declare class CreateTelegramAppInput {
     name: string;
@@ -40,7 +39,6 @@ export declare class AdminedPublicChannelPhotoModel {
 }
 export declare class AdminedPublicChannelModel {
     title: string;
-    participantsCount: number;
     creator: boolean;
     date: string;
     username: string;

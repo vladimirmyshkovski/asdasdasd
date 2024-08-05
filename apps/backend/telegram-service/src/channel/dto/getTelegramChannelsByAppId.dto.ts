@@ -4,10 +4,10 @@ import {
 } from '@apps/backend/telegram-service/edgeql/queries';
 import {
   GetTelegramChannelsByAppIdErrorResponse,
-  GetTelegramChannelsByAppIdErrorResponse_ErrorCode,
   GetTelegramChannelsByAppIdRequest,
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsByAppIdSuccessResponse,
+  TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
 type GetTelegramChannelsByAppIdChannel =
@@ -55,7 +55,7 @@ export class GetTelegramChannelsByAppIdErrorResponseDto
   implements GetTelegramChannelsByAppIdErrorResponse
 {
   message: string;
-  code: GetTelegramChannelsByAppIdErrorResponse_ErrorCode;
+  code: TelegramChannelServiceErrorCode;
 }
 
 export class GetTelegramChannelsByAppIdResponseDto

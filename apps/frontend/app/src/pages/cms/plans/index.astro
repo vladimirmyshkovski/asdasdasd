@@ -7,6 +7,7 @@ import {
   getTelegramChannelById
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -19,16 +20,24 @@ let plans: {
 
 try {
   if (channelId) {
-    const response = await getTelegramChannelById({ id: channelId }, { token })
+    const response = await getTelegramChannelById(
+      { id: channelId },
+      { token , fetchPolicy }
+    )
     if (response) channelId = response.id
   } else {
-    channels = await getTelegramChannelsByAccount({ token }) || [];
+    channels = await getTelegramChannelsByAccount(
+      { token, fetchPolicy }
+    ) || [];
     console.log('channels', channels);
     channelId = channels.length > 0 ? channels[0].id : '';
     console.log('channelId', channelId);
   }
   if (channelId) {
-    plans = await getPlansByChannelId({ channelId }, { token }) || [];
+    plans = await getPlansByChannelId(
+      { channelId },
+      { token, fetchPolicy }
+    ) || [];
   }
   console.log('plans', plans);
 } catch (error) {

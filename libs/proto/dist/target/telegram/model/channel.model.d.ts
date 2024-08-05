@@ -1,4 +1,4 @@
-import type { TelegramChannel } from '../telegram.interfaces';
+import { TelegramChannel } from '../telegram.interfaces';
 import { TelegramAppModel } from './app.model';
 import { UpdateTelegramChannelByIdRequest } from '../channel.pb';
 export declare class TelegramChannelModel implements TelegramChannel {

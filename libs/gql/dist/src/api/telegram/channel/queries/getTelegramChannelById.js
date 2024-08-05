@@ -5,14 +5,41 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const GET_TELEGRAM_CHANNEL_BY_ID = (0, __generated__1.gql)(`
-  query getTelegramChannelById($id: String!) {
+  query getTelegramChannelById($id: ID!, $offset: Int, $limit: Int) {
     getTelegramChannelById(id: $id) {
       id,
       accessHash,
       account,
       channelId,
       selected,
-      username
+      username,
+      info {
+        blocked,
+        hiddenPrehistory,
+        antispam,
+        participantsHidden,
+        about,
+        participantsCount,
+        adminsCount,
+        kickedCount,
+        bannedCount,
+        onlineCount,
+        unreadCount,
+        pinnedMsgId,
+        linkedChatId
+      },
+      history (offset: $offset, limit: $limit){
+        id,
+        type,
+        text,
+        reactions {
+          count,
+          reactionEmoji {
+            type,
+            emoji
+          }
+        }
+      }
     }
   }
 `);

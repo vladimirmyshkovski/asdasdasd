@@ -4,7 +4,7 @@ import { logger } from './channel.logger';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
   ChannelDto,
-  ChannelResponseDto,
+  TelegramChannelResponseDto,
   CreateTelegramChannelsErrorResponseDto,
   CreateTelegramChannelsOutputDto,
   CreateTelegramChannelsRequestDto,
@@ -20,14 +20,7 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './dto';
-import {
-  CreateTelegramChannelsErrorResponse_ErrorCode,
-  GetTelegramChannelByIdErrorResponse_ErrorCode,
-  GetTelegramChannelsByAccountErrorResponse_ErrorCode,
-  GetTelegramChannelsByAppIdErrorResponse_ErrorCode,
-  UpdateTelegramChannelByIdErrorResponse_ErrorCode,
-  GetTelegramChannelsCountByAccountErrorResponse_ErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+import { TelegramChannelServiceErrorCode } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 @Injectable()
@@ -38,8 +31,8 @@ export class TelegramChannelService {
   private paresChannelOutputDto(
     channelsInput: ChannelDto[],
     channelsOutput: CreateTelegramChannelsOutputDto[],
-  ): ChannelResponseDto[] {
-    const result: ChannelResponseDto[] = [];
+  ): TelegramChannelResponseDto[] {
+    const result: TelegramChannelResponseDto[] = [];
     for (let i = 0; i < channelsOutput.length; i++) {
       result.push({
         username: channelsInput[i].username,
@@ -63,7 +56,7 @@ export class TelegramChannelService {
         .map((existingUsername) => existingUsername.username)
         .join(', ');
       const error: CreateTelegramChannelsErrorResponseDto = {
-        code: CreateTelegramChannelsErrorResponse_ErrorCode.ALREADY_EXISTS,
+        code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
         message: `channels with usernames: ${existingUsernamesStr} already exists`,
       };
       //console.log(error);
@@ -89,16 +82,14 @@ export class TelegramChannelService {
 
       return {
         success: {
-          channelsRespons: this.paresChannelOutputDto(
-            request.channels,
-            channels,
-          ),
+          channels: this.paresChannelOutputDto(request.channels, channels),
         },
       };
     } catch (e: any) {
       if (
         e.code !== undefined &&
-        e.code === CreateTelegramChannelsErrorResponse_ErrorCode.ALREADY_EXISTS
+        e.code ===
+          TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
       ) {
         return {
           error: e,
@@ -107,14 +98,14 @@ export class TelegramChannelService {
         return {
           error: {
             message: e.message,
-            code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
           },
         };
       } else {
         return {
           error: {
             message: e,
-            code: CreateTelegramChannelsErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
           },
         };
       }
@@ -143,7 +134,7 @@ export class TelegramChannelService {
       return {
         error: {
           message: 'CHANNEL_DOES_NOT_EXIST',
-          code: GetTelegramChannelByIdErrorResponse_ErrorCode.CHANNEL_DOES_NOT_EXIST,
+          code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST,
         },
       };
     } catch (e: any) {
@@ -152,14 +143,14 @@ export class TelegramChannelService {
         return {
           error: {
             message: e.message,
-            code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
           },
         };
       } else {
         return {
           error: {
             message: e,
-            code: GetTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
           },
         };
       }
@@ -180,7 +171,7 @@ export class TelegramChannelService {
     return {
       error: {
         message: '',
-        code: GetTelegramChannelsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
       },
     };
   }
@@ -210,7 +201,7 @@ export class TelegramChannelService {
     return {
       error: {
         message: '',
-        code: GetTelegramChannelsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
       },
     };
   }
@@ -228,7 +219,7 @@ export class TelegramChannelService {
       return {
         error: {
           message: '',
-          code: GetTelegramChannelsByAppIdErrorResponse_ErrorCode.APP_DOES_NOT_EXIST,
+          code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
         },
       };
     }
@@ -246,7 +237,7 @@ export class TelegramChannelService {
     return {
       error: {
         message: '',
-        code: UpdateTelegramChannelByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
       },
     };
   }

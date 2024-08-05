@@ -5,7 +5,7 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const GET_PUBLICATION_BY_ID = (0, __generated__1.gql)(`
-  query getPublicationById($id: String!) {
+  query getPublicationById($id: ID!) {
     getPublicationById(id: $id) {
       id,
       content {

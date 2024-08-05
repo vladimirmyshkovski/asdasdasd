@@ -11,6 +11,8 @@ import {
   PLAN_SERVICE_NAME,
   DeletePlanByIdRequest,
   DeletePlanByIdResponse,
+  UpdatePlanByIdRequest,
+  UpdatePlanByIdResponse,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import {
   CreatePlanRequestDto,
@@ -83,6 +85,30 @@ export class PlanService implements OnModuleInit {
     request: GetPlansByChannelIdRequestDto,
   ): Promise<GetPlansByChannelIdResponseDto> {
     const response = await this.planGrpcService.getPlansByChannelId(request);
+
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
+    } else {
+      const { success, error } = response;
+      if (success) {
+        return { success };
+      } else if (error) {
+        return { error };
+      }
+      throw new BadGatewayException();
+    }
+  }
+
+  async updatePlanById(
+    request: UpdatePlanByIdRequest,
+  ): Promise<UpdatePlanByIdResponse> {
+    const response = await this.planGrpcService.updatePlanById(request);
 
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);

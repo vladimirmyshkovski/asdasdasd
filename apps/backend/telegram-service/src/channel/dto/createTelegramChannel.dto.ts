@@ -7,9 +7,9 @@ import {
   CreateTelegramChannelsSuccessResponse,
   CreateTelegramChannelsRequest,
   CreateTelegramChannelsResponse,
-  CreateTelegramChannelsErrorResponse_ErrorCode,
+  TelegramChannelServiceErrorCode,
   Channel,
-  ChannelResponse,
+  TelegramChannelResponse,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class CreateTelegramChannelsRequestDto
@@ -46,10 +46,10 @@ export class CreateTelegramChannelsOutputDto
 export class CreateTelegramChannelsSuccessResponseDto
   implements CreateTelegramChannelsSuccessResponse
 {
-  channelsRespons: ChannelResponse[];
+  channels: TelegramChannelResponse[];
 }
 
-export class ChannelResponseDto implements ChannelResponse {
+export class TelegramChannelResponseDto implements TelegramChannelResponse {
   username: string;
   id: string;
 }
@@ -58,7 +58,7 @@ export class CreateTelegramChannelsErrorResponseDto
   implements CreateTelegramChannelsErrorResponse
 {
   message: string;
-  code: CreateTelegramChannelsErrorResponse_ErrorCode;
+  code: TelegramChannelServiceErrorCode;
 }
 
 export class CreateTelegramChannelsResponseDto

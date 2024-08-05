@@ -5,6 +5,7 @@ import {
   getPublicationsByPlanId,
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -16,10 +17,13 @@ let plan: {
 let publications: { id: string }[];
 
 try {
-  const planFromServer = await getPlanById({ id }, { token });
+  const planFromServer = await getPlanById({ id }, { token , fetchPolicy});
   if (planFromServer) plan = planFromServer
 
-  const publicationsFromServer = await getPublicationsByPlanId({ planId: id}, { token });
+  const publicationsFromServer = await getPublicationsByPlanId(
+    { planId: id},
+    { token , fetchPolicy}
+  );
   if (publicationsFromServer) publications = publicationsFromServer
 } catch (error) {
   console.error('error', error);
@@ -46,8 +50,16 @@ try {
       </a>
     </div>
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
+  <div class="flex flex-column justify-center align-center p-5">
     {plan ? plan.id  : ''}
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+        href={`/cms/plans/${id}/publications`}
+        class="btn btn-primary"
+    >
+        View publication
+    </a>
   </div>
 </Layout>
 
