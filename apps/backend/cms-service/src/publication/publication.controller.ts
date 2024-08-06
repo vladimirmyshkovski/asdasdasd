@@ -50,10 +50,8 @@ export class PublicationController implements PublicationServiceController {
         },
       );
     */
-    const success = await this.publicationService.createPublication({
-      // ...createPublicationRequestDto,
-      ...request,
-    });
+    console.log('request in PublicationController.createPublication', request);
+    const success = await this.publicationService.createPublication(request);
     // const success = await this.publicationService.getPublicationById({
     //   id,
     // });

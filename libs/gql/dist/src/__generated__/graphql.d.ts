@@ -539,6 +539,8 @@ export type GetPublicationByIdQuery = {
             __typename?: 'PlanModel';
             id: string;
             name: string;
+            startDate?: any | null;
+            endDate?: any | null;
         };
     };
 };
@@ -561,6 +563,9 @@ export type GetPublicationsByPlanIdQuery = {
         plan: {
             __typename?: 'PlanModel';
             id: string;
+            name: string;
+            startDate?: any | null;
+            endDate?: any | null;
         };
     }>;
 };

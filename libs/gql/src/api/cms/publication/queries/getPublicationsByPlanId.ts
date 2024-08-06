@@ -13,7 +13,10 @@ const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
       },
       postId,
       plan {
-        id
+        id,
+        name,
+        startDate,
+        endDate
       },
       status,
       startDate,

@@ -8,8 +8,6 @@ export declare class CreatePublicationRequestDto implements CreatePublicationReq
     endDate?: string;
 }
 export declare class CreatePublicationInputDto extends CreatePublicationRequestDto {
-    startAt: Date;
-    endAt: Date;
 }
 export declare class CreatePublicationSuccessResponseDto implements CreatePublicationSuccessResponse {
     id: string;
