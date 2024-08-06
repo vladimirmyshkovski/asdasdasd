@@ -42,14 +42,6 @@ __decorate([
 class CreatePublicationInputDto extends CreatePublicationRequestDto {
 }
 exports.CreatePublicationInputDto = CreatePublicationInputDto;
-__decorate([
-    (0, class_validator_1.IsDate)(),
-    __metadata("design:type", Date)
-], CreatePublicationInputDto.prototype, "startAt", void 0);
-__decorate([
-    (0, class_validator_1.IsDate)(),
-    __metadata("design:type", Date)
-], CreatePublicationInputDto.prototype, "endAt", void 0);
 class CreatePublicationSuccessResponseDto {
 }
 exports.CreatePublicationSuccessResponseDto = CreatePublicationSuccessResponseDto;

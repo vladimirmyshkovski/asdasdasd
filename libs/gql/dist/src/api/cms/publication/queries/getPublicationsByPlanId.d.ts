@@ -17,5 +17,8 @@ export declare const getPublicationsByPlanId: (variables: QueryGetPublicationsBy
     plan: {
         __typename?: "PlanModel" | undefined;
         id: string;
+        name: string;
+        startDate?: any;
+        endDate?: any;
     };
 }[] | undefined>;

@@ -36,13 +36,7 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   tags: string[];
   */
 }
-export class CreatePublicationInputDto extends CreatePublicationRequestDto {
-  @IsDate()
-  startAt: Date;
-
-  @IsDate()
-  endAt: Date;
-}
+export class CreatePublicationInputDto extends CreatePublicationRequestDto {}
 
 export class CreatePublicationSuccessResponseDto implements CreatePublicationSuccessResponse {
   @IsUUID()

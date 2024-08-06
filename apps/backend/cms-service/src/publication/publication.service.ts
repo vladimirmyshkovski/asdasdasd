@@ -61,19 +61,9 @@ export class PublicationService {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
     const { contentId, planId, channelId, postId } = request;
-    const startAt = new Date();
-    const endAt = new Date();
-    startAt.setSeconds(startAt.getSeconds() + 2400000);
-    endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    const { id } = await this.publicationDatabaseProvider.createPublication({
-      // channelId,
-      // contentId,
-      // planId,
-      // postId,
-      startAt,
-      endAt,
-      ...request,
-    });
+    const { id } = await this.publicationDatabaseProvider.createPublication(
+      request,
+    );
     /*
     if (startAt) {
       const callback = () => {

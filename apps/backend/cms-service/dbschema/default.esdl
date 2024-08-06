@@ -57,7 +57,7 @@ module default {
       required jobId: str;
     }
 
-    type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
+    type Plan extending base::Timestamp, base::Event, base::SoftDeleteble {
       required channelId: uuid;
       required name: str;
       multi link publications := .<plan[is Publication];

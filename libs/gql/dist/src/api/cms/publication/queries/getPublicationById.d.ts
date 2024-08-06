@@ -20,5 +20,7 @@ export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs
         __typename?: "PlanModel" | undefined;
         id: string;
         name: string;
+        startDate?: any;
+        endDate?: any;
     };
 } | undefined>;

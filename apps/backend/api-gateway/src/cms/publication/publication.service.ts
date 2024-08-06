@@ -52,11 +52,7 @@ export class PublicationService implements OnModuleInit {
   ): Promise<CreatePublicationResponseDto> {
     try {
       this.logger.log('request in createPublication', request);
-      const response = this.publicationGRPCService.createPublication({
-        ...request,
-        // contentId: 'asdasdsadsadasdasdasdasdasd',
-        // contentId: 'zxczxczxczxczxcxzczxczxczxczxczxc',
-      });
+      const response = this.publicationGRPCService.createPublication(request);
       const { success, error } = await firstValueFrom(response);
       if (success) {
         return { success };

@@ -118,18 +118,18 @@ export namespace $default {
     "slug": string;
   }
   export interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
+    "channelId": string;
     "name": string;
     "publications": Publication[];
-    "channelId": string;
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
-    "plan": Plan;
     "content"?: Content | null;
+    "plan": Plan;
+    "channelId"?: string | null;
+    "postId"?: string | null;
     "status": PublicationStatus;
     "jobs": PublicationJob[];
-    "postId"?: string | null;
-    "channelId"?: string | null;
   }
   export interface PublicationChannel extends std.$Object {
     "settings": PublicationChannelSetting[];
