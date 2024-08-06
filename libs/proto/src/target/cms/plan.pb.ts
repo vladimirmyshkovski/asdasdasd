@@ -45,6 +45,8 @@ export interface GetPlansByChannelIdRequest {
 export interface GetPlansByChannelIdSuccessResponseItem {
   id: string;
   name: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
 }
 
 export interface GetPlansByChannelIdSuccessResponse {

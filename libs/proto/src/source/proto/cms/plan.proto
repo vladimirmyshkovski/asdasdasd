@@ -52,6 +52,8 @@ message GetPlansByChannelIdRequest {
 message GetPlansByChannelIdSuccessResponseItem {
   string id = 1;
   string name = 2;
+  optional string startDate = 3;
+  optional string endDate = 4;
 }
 
 message GetPlansByChannelIdSuccessResponse {

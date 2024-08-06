@@ -18,7 +18,9 @@ const GET_PUBLICATION_BY_ID = gql(`
         id,
         name
       },
-      status 
+      status,
+      startDate,
+      endDate
     }
   }
 `);

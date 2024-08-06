@@ -4,6 +4,7 @@ import PublicationForm from '../../../../../components/cms/publications/Publicat
 import { createContent , createPublication, getPlanById } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -13,9 +14,22 @@ const errors = {
   versionId: ''
 };
 let error = '';
-let plan: { id: string; channel?: { id: string; app?: { id: string } } } = { id };
+let plan: {
+  __typename?: "PlanModel" | undefined;
+  id: string;
+  name: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+    app: {
+      __typename?: "TelegramAppModel" | undefined;
+      id: string;
+    };
+  } | null | undefined;
+} = { id, name: '' };
+
 try {
-  const planFromServer = await getPlanById({ id }, { token });
+  const planFromServer = await getPlanById({ id }, { token, fetchPolicy });
   if (planFromServer) plan = planFromServer;
 } catch (error) {
   console.error('Error in plans/create', error);
@@ -26,6 +40,8 @@ if (Astro.request.method === "POST") {
     const data = await Astro.request.formData();
     console.log('data', data)
     const message = data.get("text") as string;
+    const startDate = data.get("startDate") as string;
+    const endDate = data.get("endDate") as string;
     const versionId = '1';
     const channelId = plan.channel?.id || '';
     const appId = plan.channel?.app?.id || '';
@@ -62,6 +78,8 @@ if (Astro.request.method === "POST") {
         planId,
         contentId,
         channelId,
+        startDate,
+        endDate,
       }
       console.log('createPublicationData', createPublicationData);
       const response = await createPublication({

@@ -42,7 +42,15 @@ export class PublicationResolver {
     const { account } = user;
     this.logger.log('createPublicationData', { ...input, account });
     try {
-      return this.publicationService.createPublication(input);
+      const { success, error } =
+        await this.publicationService.createPublication(input);
+      if (success) {
+        const { id } = success;
+        const publication = await this.publicationService.getPublicationById({
+          id,
+        });
+        return { ...publication.success };
+      }
     } catch (error) {
       this.logger.error('error in createPublication', error);
       throw new GraphQLError('error in createPublication');
@@ -58,12 +66,20 @@ export class PublicationResolver {
     const { account } = user;
     this.logger.log('updatePublicationData', { ...input, account });
     try {
-      return this.publicationService.updatePublicationById({
-        ...input,
-        status: 'Published',
-        startAt: '',
-        endAt: '',
-      });
+      const { success, error } =
+        await this.publicationService.updatePublicationById({
+          ...input,
+          status: 'Published',
+          startAt: '',
+          endAt: '',
+        });
+      if (success) {
+        const { id } = success;
+        const publication = await this.publicationService.getPublicationById({
+          id,
+        });
+        return { ...publication.success };
+      }
     } catch (error) {
       this.logger.error('error in createPublication', error);
       throw new GraphQLError('error in createPublication');
@@ -73,17 +89,33 @@ export class PublicationResolver {
   @Mutation((returns) => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async publishPublicationById(@Args('id', { type: () => ID! }) id: string) {
-    return await this.publicationService.publishPublicationById({
-      id,
-    });
+    const { success, error } =
+      await this.publicationService.publishPublicationById({
+        id,
+      });
+    if (success) {
+      const { id } = success;
+      const publication = await this.publicationService.getPublicationById({
+        id,
+      });
+      return { ...publication.success };
+    }
   }
 
   @Mutation((returns) => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async deletePublicationById(@Args('id', { type: () => ID! }) id: string) {
-    return await this.publicationService.deletePublicationById({
-      id,
-    });
+    const { success, error } =
+      await this.publicationService.deletePublicationById({
+        id,
+      });
+    if (success) {
+      const { id } = success;
+      const publication = await this.publicationService.getPublicationById({
+        id,
+      });
+      return { ...publication.success };
+    }
   }
 
   @Query((returns) => PublicationModel)
@@ -190,5 +222,17 @@ export class PublicationResolver {
         return success;
       }
     }
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async startDate(@Parent() publication: PublicationModel) {
+    return publication.startDate ? new Date(publication.startDate) : null;
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async endDate(@Parent() publication: PublicationModel) {
+    return publication.endDate ? new Date(publication.endDate) : null;
   }
 }

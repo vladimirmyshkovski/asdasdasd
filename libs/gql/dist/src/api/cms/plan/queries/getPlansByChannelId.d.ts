@@ -9,4 +9,11 @@ export declare const getPlansByChannelId: (variables: QueryGetPlansByChannelIdAr
     name: string;
     startDate?: any;
     endDate?: any;
+    channel?: {
+        __typename?: "TelegramChannelModel" | undefined;
+        app: {
+            __typename?: "TelegramAppModel" | undefined;
+            id: string;
+        };
+    } | null | undefined;
 }[] | undefined>;

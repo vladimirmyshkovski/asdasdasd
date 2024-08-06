@@ -33,8 +33,7 @@ export const generatePKCE = () => {
  */
 
 const BASE_URL = 'http://localhost:4000';
-const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10721/branch/main/ext/auth/';
+const EDGEDB_AUTH_BASE_URL = process.env.EDGEDB_AUTH_BASE_URL;
 
 export const GET: APIRoute = async ({ params, request, redirect, cookies }) => {
   const code = request.url.split('code=')[1];

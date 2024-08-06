@@ -10,8 +10,7 @@ not require additional JS because ... HTMX.
 */
 const AUTH_ROUTES: string[] = ['auth/signin', 'auth/signup'];
 const CALLBACK_ROUTES: string[] = ['/auth/callback'];
-const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10721/branch/main/ext/auth/';
+const EDGEDB_AUTH_BASE_URL = process.env.EDGEDB_AUTH_BASE_URL;
 
 const generatePKCE = () => {
   const verifier = randomBytes(32).toString('base64url');

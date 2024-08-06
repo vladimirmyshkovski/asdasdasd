@@ -15,7 +15,9 @@ const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
       plan {
         id
       },
-      status
+      status,
+      startDate,
+      endDate
     }
   }
 `);

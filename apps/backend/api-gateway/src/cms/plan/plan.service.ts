@@ -92,7 +92,6 @@ export class PlanService implements OnModuleInit {
 
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
-      console.log('success', success);
       if (success) {
         return { success };
       } else if (error) {

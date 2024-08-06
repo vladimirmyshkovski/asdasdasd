@@ -8,6 +8,8 @@ export declare const getPublicationsByPlanId: (variables: QueryGetPublicationsBy
     id: string;
     postId?: string | null | undefined;
     status: string;
+    startDate?: any;
+    endDate?: any;
     content?: {
         __typename?: "ContentModel" | undefined;
         id: string;

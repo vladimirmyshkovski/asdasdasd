@@ -18,14 +18,12 @@ import {
   PublishPublicationByIdResponse,
   GetPublicationsByChannelIdRequest,
   GetPublicationsByChannelIdResponse,
-  UpdatePublicationByIdRequest,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
-  GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
   UpdatePublicationByIdRequestDto,

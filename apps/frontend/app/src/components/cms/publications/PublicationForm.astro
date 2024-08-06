@@ -14,7 +14,27 @@ const errors = Astro.props.errors;
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
-      <div class="form-control mt-6">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Start date</span>
+        </label>
+        <input
+          class="input input-bordered"
+          type="text"
+          name="startDate"
+        >
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">End date</span>
+        </label>
+        <input
+          class="input input-bordered"
+          type="text"
+          name="endDate"
+        >
+      </div>
+      <div class="form-control">
         <label class="label">
           <span class="label-text">Text</span>
         </label>
@@ -28,10 +48,9 @@ const errors = Astro.props.errors;
         />
         {errors && errors.raw && <p>{errors.raw}</p>}
       </div>
-        <button type="submit" class="btn btn-primary">
-         { id ? 'Update' : 'Create' }
-        </button>
-      </div>
+      <button type="submit" class="btn btn-primary">
+       { id ? 'Update' : 'Create' }
+      </button>
     </div>
   </div>
 </form>
