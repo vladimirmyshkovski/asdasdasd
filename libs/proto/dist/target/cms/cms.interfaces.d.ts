@@ -127,8 +127,6 @@ export declare namespace $default {
     interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
         "name": string;
         "publications": Publication[];
-        "endDate": Date;
-        "startDate": Date;
         "channelId": string;
     }
     type Platform = "Telegram";

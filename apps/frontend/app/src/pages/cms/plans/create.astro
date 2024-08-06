@@ -23,33 +23,37 @@ try {
 } catch (error) {
   console.error('Error in plans/create', error);
 }
+
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     console.log('data', data)
     const name = data.get("name") as string;
     const channelId = data.get("channelId") as string;
-    const startAt = data.get("startAt") as string;
-    const endAt = data.get("endAt") as string;
+    const startDate = data.get("startDate") as string;
+    const endDate = data.get("endDate") as string;
 
+    /*
     if (typeof name !== "string" || name.length < 1) {
       errors.name += "Please enter a name. ";
     }
     if (typeof channelId !== "string" || channelId.length < 1) {
       errors.channel += "Please enter a password. ";
-    }
+      }
+    */
     const hasErrors = Object.values(errors).some(msg => msg)
+    console.log('hasErrors', hasErrors);
     if (!hasErrors) {
       const response = await createPlan({
         createPlanData: {
           name,
           channelId,
-          startAt,
-          endAt
+          startDate,
+          endDate
         }
       },
       { token })
-      console.log('response', response);
+      console.log('response in createPlan', response);
       if (response && response.id) {
         return Astro.redirect(`/cms/plans/${response.id}`)
       }

@@ -1,6 +1,12 @@
 select Plan {
   channelId,
   name,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  createdDate := to_str(.createdAt),
+  updatedDate := to_str(.updatedAt),
+  deletedDate := to_str(.deletedAt),
+  isDeleted
 }
 filter .id = <uuid>$id
 limit 1

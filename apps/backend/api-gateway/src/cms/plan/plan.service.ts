@@ -26,11 +26,15 @@ import {
 @Injectable()
 export class PlanService implements OnModuleInit {
   private planGrpcService: PlanServiceController;
-  constructor(@Inject(PLAN_SERVICE_NAME) private authClient: ClientGrpc) {}
+  constructor(
+    @Inject(PLAN_SERVICE_NAME) private planServiceGrpcClient: ClientGrpc,
+  ) {}
 
   onModuleInit() {
     this.planGrpcService =
-      this.authClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
+      this.planServiceGrpcClient.getService<PlanServiceController>(
+        PLAN_SERVICE_NAME,
+      );
   }
 
   async getPlanById(
@@ -88,6 +92,7 @@ export class PlanService implements OnModuleInit {
 
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
+      console.log('success', success);
       if (success) {
         return { success };
       } else if (error) {

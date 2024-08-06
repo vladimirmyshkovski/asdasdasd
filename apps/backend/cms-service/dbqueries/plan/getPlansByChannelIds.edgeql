@@ -1,9 +1,11 @@
 select Plan {
   id,
-  channelId,
   name,
-  startAt,
-  endAt,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  createdDate := to_str(.createdAt),
+  updatedDate := to_str(.updatedAt),
+  deletedDate := to_str(.deletedAt),
   isDeleted
 }
 filter .channelId in array_unpack(<array<uuid>>$channelIds)

@@ -9,6 +9,8 @@ const GET_PLAN_BY_ID = gql(`
     getPlanById(id: $id) {
       id,
       name,
+      startDate,
+      endDate,
       channel {
         id
         app {

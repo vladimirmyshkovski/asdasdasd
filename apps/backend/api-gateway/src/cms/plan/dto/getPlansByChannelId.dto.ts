@@ -1,4 +1,4 @@
-import { IsUUID } from 'class-validator';
+import { IsString, IsUUID } from 'class-validator';
 import {
   GetPlansByChannelIdErrorResponse,
   GetPlansByChannelIdErrorResponse_ErrorCode,
@@ -6,6 +6,7 @@ import {
   GetPlansByChannelIdResponse,
   GetPlansByChannelIdSuccessResponse,
 } from '@kvads/proto/dist/target/cms/plan.pb';
+import {} from 'libs/proto/dist/target/cms/cms.interfaces';
 
 export class GetPlansByChannelIdRequestDto
   implements GetPlansByChannelIdRequest
@@ -19,10 +20,13 @@ class Plan {
   id: string;
 
   @IsUUID()
-  channelId: string;
-
-  @IsUUID()
   name: string;
+
+  @IsString()
+  startDate?: string;
+
+  @IsString()
+  endDate?: string;
 }
 
 export class GetPlansByChannelIdSuccessResponseDto

@@ -13,6 +13,8 @@ export const protobufPackage = "cms";
 export interface CreatePlanRequest {
   channelId: string;
   name: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
 }
 
 export interface CreatePlanSuccessResponse {
@@ -43,7 +45,6 @@ export interface GetPlansByChannelIdRequest {
 export interface GetPlansByChannelIdSuccessResponseItem {
   id: string;
   name: string;
-  channelId: string;
 }
 
 export interface GetPlansByChannelIdSuccessResponse {
@@ -74,7 +75,10 @@ export interface GetPlansByChannelIdsRequest {
 export interface GetPlansByChannelIdsSuccessResponseItem {
   id: string;
   name: string;
-  channelId: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  createdDate?: string | undefined;
+  updatedDate?: string | undefined;
 }
 
 export interface GetPlansByChannelIdsSuccessResponse {
@@ -103,6 +107,12 @@ export interface GetPlanByIdRequest {
 export interface GetPlanByIdSuccessResponse {
   channelId: string;
   name: string;
+  startDate: string;
+  endDate: string;
+  createdDate: string;
+  updatedDate: string;
+  deletedDate: string;
+  isDeleted: boolean;
 }
 
 export interface GetPlanByIdErrorResponse {

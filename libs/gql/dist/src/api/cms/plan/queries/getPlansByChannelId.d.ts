@@ -7,4 +7,6 @@ export declare const getPlansByChannelId: (variables: QueryGetPlansByChannelIdAr
     __typename?: "PlanModel" | undefined;
     id: string;
     name: string;
+    startDate?: any;
+    endDate?: any;
 }[] | undefined>;

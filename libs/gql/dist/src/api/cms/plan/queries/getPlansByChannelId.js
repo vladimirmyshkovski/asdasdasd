@@ -8,7 +8,9 @@ const GET_PLANS_BY_CHANNEL_ID = (0, __generated__1.gql)(`
   query getPlansByChannelId($channelId: String!) {
     getPlansByChannelId(channelId: $channelId) {
       id,
-      name
+      name,
+      startDate,
+      endDate
     }
   }
 `);

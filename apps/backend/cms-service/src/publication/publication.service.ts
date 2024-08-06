@@ -35,7 +35,6 @@ import {
   GetPublicationsByPlanChannelIdResponseDto,
   GetPublicationsByPlanChannelIdSuccessResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
-
 import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 
 import {

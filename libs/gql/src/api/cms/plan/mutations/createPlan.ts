@@ -9,8 +9,8 @@ const CREATE_PLAN = gql(`
       id,
       name,
       channel { id },
-      startAt,
-      endAt
+      startDate,
+      endDate
     }
   }
 `);
