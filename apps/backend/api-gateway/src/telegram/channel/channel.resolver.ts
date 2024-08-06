@@ -101,7 +101,7 @@ export class TelegramChannelResolver {
         account,
       });
     if (success) {
-      return success.channels;
+      return success.channels || [];
     }
 
     if (error) {

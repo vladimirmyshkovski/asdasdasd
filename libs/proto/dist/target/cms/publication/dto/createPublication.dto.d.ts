@@ -4,8 +4,8 @@ export declare class CreatePublicationRequestDto implements CreatePublicationReq
     contentId: string;
     channelId: string | undefined;
     postId: string | undefined;
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
 }
 export declare class CreatePublicationInputDto extends CreatePublicationRequestDto {
     startAt: Date;

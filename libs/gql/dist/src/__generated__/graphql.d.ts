@@ -478,6 +478,13 @@ export type GetPlansByChannelIdQuery = {
         name: string;
         startDate?: any | null;
         endDate?: any | null;
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            app: {
+                __typename?: 'TelegramAppModel';
+                id: string;
+            };
+        } | null;
     }>;
 };
 export type CreatePublicationMutationVariables = Exact<{
@@ -520,6 +527,8 @@ export type GetPublicationByIdQuery = {
         id: string;
         postId?: string | null;
         status: string;
+        startDate?: any | null;
+        endDate?: any | null;
         content?: {
             __typename?: 'ContentModel';
             id: string;
@@ -543,6 +552,8 @@ export type GetPublicationsByPlanIdQuery = {
         id: string;
         postId?: string | null;
         status: string;
+        startDate?: any | null;
+        endDate?: any | null;
         content?: {
             __typename?: 'ContentModel';
             id: string;

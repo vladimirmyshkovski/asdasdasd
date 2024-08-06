@@ -21,10 +21,10 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   postId: string | undefined;
 
   @IsString()
-  startDate: string;
+  startDate?: string;
 
   @IsString()
-  endDate: string;
+  endDate?: string;
   /*
   @IsString()
   content: string;

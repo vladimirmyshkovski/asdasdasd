@@ -10,7 +10,12 @@ const GET_PLANS_BY_CHANNEL_ID = gql(`
       id,
       name,
       startDate,
-      endDate
+      endDate,
+      channel {
+        app {
+          id
+        }
+      }
     }
   }
 `);

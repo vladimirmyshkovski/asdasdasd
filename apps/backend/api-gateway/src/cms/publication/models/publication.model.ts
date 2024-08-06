@@ -76,10 +76,10 @@ export class PublicationModel implements Publication {
   postId: string;
 
   @Field(() => Date, { nullable: true })
-  startDate?: Date;
+  startDate?: Date | null;
 
   @Field(() => Date, { nullable: true })
-  endDate?: Date;
+  endDate?: Date | null;
 
   @Field(() => Date, { nullable: true })
   createdAt: Date;
@@ -109,10 +109,10 @@ export class CreatePublicationInput implements CreatePublicationRequest {
   channelId: string;
 
   @Field(() => String!, { nullable: true })
-  startDate: string;
+  startDate?: string;
 
   @Field(() => String!, { nullable: true })
-  endDate: string;
+  endDate?: string;
 }
 
 @InputType()
