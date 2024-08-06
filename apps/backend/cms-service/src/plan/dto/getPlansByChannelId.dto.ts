@@ -14,8 +14,10 @@ export class GetPlansByChannelIdOutputDto
 {
   id: string;
   name: string;
+  startDate: string;
+  endDate: string;
+  createdDate: string;
+  updatedDate: string;
+  deletedDate: string;
   isDeleted: boolean;
-  startAt: Date;
-  endAt: Date;
-  channelId: string;
 }

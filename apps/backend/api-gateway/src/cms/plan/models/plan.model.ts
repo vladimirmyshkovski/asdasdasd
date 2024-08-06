@@ -21,25 +21,37 @@ export class PlanModel implements Plan {
   @Field(() => [PublicationModel])
   publications: Array<PublicationModel>;
 
-  @Field(() => Date, { nullable: true })
+  @HideField()
+  deletedAt: Date;
+
+  @HideField()
   createdAt: Date;
 
-  @Field(() => Date, { nullable: true })
+  @HideField()
   updatedAt: Date;
 
-  @Field(() => Date, { nullable: true })
+  @HideField()
   startAt: Date;
 
-  @Field(() => Date, { nullable: true })
-  startDate: Date;
-
-  @Field(() => Date, { nullable: true })
+  @HideField()
   endAt: Date;
 
   @Field(() => Date, { nullable: true })
-  endDate: Date;
+  startDate: Date | null;
 
-  @HideField()
+  @Field(() => Date, { nullable: true })
+  endDate: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  deletedDate: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  createdDate: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  updatedDate: Date | null;
+
+  @Field(() => Boolean)
   isDeleted: boolean;
 }
 
@@ -51,11 +63,11 @@ export class CreatePlanInput implements CreatePlanRequest {
   @Field(() => String)
   channelId: string;
 
-  @Field(() => Date, { nullable: true })
-  startAt: Date;
+  @Field(() => String, { nullable: true })
+  startDate?: string;
 
-  @Field(() => Date, { nullable: true })
-  endAt: Date;
+  @Field(() => String, { nullable: true })
+  endDate?: string;
 }
 
 @InputType()

@@ -1,6 +1,12 @@
 import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
 import { TelegramChannelModel } from '../../channel/models';
 import { TelegramApp } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
+import {
+  Content,
+  FileRequest,
+  UpdatePostByIdRequest,
+  UpdatePostByIdSuccessResponse,
+} from 'libs/proto/dist/target/telegram/app.pb';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {
@@ -120,4 +126,46 @@ export class AdminedPublicChannelModel {
 
   @Field(() => AdminedPublicChannelPhotoModel)
   photo?: AdminedPublicChannelPhotoModel;
+}
+
+@InputType()
+export class FileRequestInput implements FileRequest {
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => String)
+  text: string;
+
+  @Field(() => String)
+  url: string;
+}
+
+@InputType()
+export class ContentInput implements Content {
+  @Field(() => String)
+  message: string;
+
+  @Field(() => [FileRequestInput])
+  files: FileRequestInput[];
+}
+
+@InputType()
+export class UpdatePostByIdInput implements UpdatePostByIdRequest {
+  @Field(() => String)
+  appId: string;
+
+  @Field(() => String)
+  postId: string;
+
+  @Field(() => String)
+  oldContent: ContentInput;
+
+  @Field(() => String)
+  newContent: ContentInput;
+}
+
+@ObjectType()
+export class UpdatePostByIdOutput implements UpdatePostByIdSuccessResponse {
+  @Field(() => String)
+  postId: string;
 }

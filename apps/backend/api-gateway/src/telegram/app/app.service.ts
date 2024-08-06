@@ -15,14 +15,10 @@ import {
   TelegramAppServiceController,
   CreateTelegramAppErrorResponse_ErrorCode,
   GetChannelInfoRequest,
-  GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
   GetChannelParticipantRequest,
-  GetChannelParticipantResponse,
   GetChannelParticipantSuccessResponse,
   GetMessageHistoryOfChannelByAppIdRequest,
-  GetMessageHistoryOfChannelByAppIdResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
@@ -45,6 +41,11 @@ import {
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
+import {
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
+  UpdatePostByIdSuccessResponse,
+} from 'libs/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {
@@ -326,6 +327,23 @@ export class TelegramAppService implements OnModuleInit {
       throw new Error();
     }
   }
+
+  async updatePostById(
+    request: UpdatePostByIdRequest,
+  ): Promise<UpdatePostByIdSuccessResponse> {
+    const response = await this.telegramAppGRPCService.updatePostById(request);
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      console.log('success in updatePostById', success);
+      console.log('error in updatePostById', error);
+      if (success) {
+        return { ...success };
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
+
   /*
   async signInById(
     input: SignInByIdRequest,

@@ -60,12 +60,6 @@ module default {
     type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
       required channelId: uuid;
       required name: str;
-      required startDate: datetime {
-            default := datetime_of_statement();
-        }
-      required endDate: datetime {
-            default := datetime_of_statement();
-        }
       multi link publications := .<plan[is Publication];
     }
 }

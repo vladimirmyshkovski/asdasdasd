@@ -25,11 +25,7 @@ export class PlanService {
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    const success = await this.planDatabaseProvider.createPlan({
-      ...request,
-      startAt: new Date(),
-      endAt: new Date(new Date().getTime() + 1000 * 60 * 60 * 24),
-    });
+    const success = await this.planDatabaseProvider.createPlan(request);
     return { success };
   }
 
@@ -39,7 +35,13 @@ export class PlanService {
     });
 
     if (success) {
-      return { success: success };
+      return {
+        success: {
+          ...success,
+          deletedDate:
+            success && success.deletedDate ? success.deletedDate : '',
+        },
+      };
     } else {
       return {
         error: {
@@ -55,6 +57,7 @@ export class PlanService {
   ): Promise<GetPlansByChannelIdResponse> {
     // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
     const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
+    console.log('plans', plans);
     return { success: { plans } };
   }
 

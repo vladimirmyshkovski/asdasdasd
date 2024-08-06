@@ -31,8 +31,12 @@ export class PlanResolver {
   ) {
     const { account } = user;
     const { success, error } = await this.planService.createPlan({ ...input });
+    console.log('success in createPlan', success);
+    console.log('error in createPlan', error);
     if (success && success.id) {
       const plan = await this.planService.getPlanById({ id: success.id });
+      console.log('plan.success in createPlan', plan.success);
+      console.log('plan.error in createPlan', plan.error);
       if (plan.success) {
         return { ...success, ...plan.success };
       }
@@ -72,6 +76,7 @@ export class PlanResolver {
     const { success, error } = await this.planService.getPlanById({
       id,
     });
+    console.log('success in getPlanById', success);
     return { id, ...success };
   }
 
@@ -151,5 +156,19 @@ export class PlanResolver {
         return success;
       }
     }
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async startDate(@Parent() plan: PlanModel) {
+    console.log('plan', plan);
+    return plan.startDate ? new Date(plan.startDate) : null;
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async endDate(@Parent() plan: PlanModel) {
+    console.log('plan', plan);
+    return plan.endDate ? new Date(plan.endDate) : null;
   }
 }

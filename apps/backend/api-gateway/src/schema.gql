@@ -34,9 +34,9 @@ input CreateContentInput {
 
 input CreatePlanInput {
   channelId: String!
-  endAt: DateTime
+  endDate: String
   name: String!
-  startAt: DateTime
+  startDate: String
 }
 
 input CreatePublicationInput {
@@ -113,6 +113,7 @@ type Mutation {
   publishPublicationById(id: ID!): PublicationModel!
   sendCodeById(id: ID!): SendCodeByIdOutput!
   updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
+  updatePostByIdt(updatePostByIdData: UpdatePostByIdInput!): UpdatePostByIdOutput!
   updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
   verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
@@ -121,15 +122,15 @@ type Mutation {
 type PlanModel {
   channel: TelegramChannelModel
   channelId: String!
-  createdAt: DateTime
-  endAt: DateTime
+  createdDate: DateTime
+  deletedDate: DateTime
   endDate: DateTime
   id: ID!
+  isDeleted: Boolean!
   name: String!
   publications(limit: Float, offset: Float): [PublicationModel!]!
-  startAt: DateTime
   startDate: DateTime
-  updatedAt: DateTime
+  updatedDate: DateTime
 }
 
 input PresignedGetObjectInput {
@@ -256,10 +257,21 @@ type TelegramChannelModel {
 
 input UpdatePlanInput {
   channelId: String!
-  endAt: DateTime
+  endDate: String
   id: ID!
   name: String!
-  startAt: DateTime
+  startDate: String
+}
+
+input UpdatePostByIdInput {
+  appId: String!
+  newContent: String!
+  oldContent: String!
+  postId: String!
+}
+
+type UpdatePostByIdOutput {
+  postId: String!
 }
 
 input UpdatePublicationInput {

@@ -18,6 +18,8 @@ service PlanService {
 message CreatePlanRequest {
   string channelId = 1;
   string name = 2;
+  optional string startDate = 3;
+  optional string endDate = 4;
 }
 
 message CreatePlanSuccessResponse {
@@ -50,7 +52,6 @@ message GetPlansByChannelIdRequest {
 message GetPlansByChannelIdSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channelId = 3;
 }
 
 message GetPlansByChannelIdSuccessResponse {
@@ -116,7 +117,10 @@ message GetPlansByChannelIdsRequest {
 message GetPlansByChannelIdsSuccessResponseItem {
   string id = 1;
   string name = 2;
-  string channelId = 3;
+  optional string startDate = 3;
+  optional string endDate = 4;
+  optional string createdDate = 5;
+  optional string updatedDate = 6;
 }
 
 message GetPlansByChannelIdsSuccessResponse {
@@ -147,6 +151,12 @@ message GetPlanByIdRequest {
 message GetPlanByIdSuccessResponse {
   string channelId = 1;
   string name = 2;
+  string startDate = 3;
+  string endDate = 4;
+  string createdDate = 5;
+  string updatedDate = 6;
+  string deletedDate = 7;
+  bool isDeleted = 8;
 }
 
 message GetPlanByIdErrorResponse {

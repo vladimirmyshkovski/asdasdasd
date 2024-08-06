@@ -77,9 +77,9 @@ export type CreateContentInput = {
 };
 export type CreatePlanInput = {
     channelId: Scalars['String']['input'];
-    endAt?: InputMaybe<Scalars['DateTime']['input']>;
+    endDate?: InputMaybe<Scalars['String']['input']>;
     name: Scalars['String']['input'];
-    startAt?: InputMaybe<Scalars['DateTime']['input']>;
+    startDate?: InputMaybe<Scalars['String']['input']>;
 };
 export type CreatePublicationInput = {
     channelId: Scalars['String']['input'];
@@ -147,6 +147,7 @@ export type Mutation = {
     publishPublicationById: PublicationModel;
     sendCodeById: SendCodeByIdOutput;
     updatePlanById: PlanModel;
+    updatePostByIdt: UpdatePostByIdOutput;
     updatePublicationById: PublicationModel;
     updateTelegramChannelById: TelegramChannelModel;
     verifyCodeById: VerifyCodeByIdOutput;
@@ -184,6 +185,9 @@ export type MutationSendCodeByIdArgs = {
 export type MutationUpdatePlanByIdArgs = {
     updatePlanData: UpdatePlanInput;
 };
+export type MutationUpdatePostByIdtArgs = {
+    updatePostByIdData: UpdatePostByIdInput;
+};
 export type MutationUpdatePublicationByIdArgs = {
     updatePublicationData: UpdatePublicationInput;
 };
@@ -198,15 +202,15 @@ export type PlanModel = {
     __typename?: 'PlanModel';
     channel?: Maybe<TelegramChannelModel>;
     channelId: Scalars['String']['output'];
-    createdAt?: Maybe<Scalars['DateTime']['output']>;
-    endAt?: Maybe<Scalars['DateTime']['output']>;
+    createdDate?: Maybe<Scalars['DateTime']['output']>;
+    deletedDate?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['ID']['output'];
+    isDeleted: Scalars['Boolean']['output'];
     name: Scalars['String']['output'];
     publications: Array<PublicationModel>;
-    startAt?: Maybe<Scalars['DateTime']['output']>;
     startDate?: Maybe<Scalars['DateTime']['output']>;
-    updatedAt?: Maybe<Scalars['DateTime']['output']>;
+    updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 export type PlanModelPublicationsArgs = {
     limit?: InputMaybe<Scalars['Float']['input']>;
@@ -262,6 +266,7 @@ export type Query = {
     getPlansByAccount: Array<PlanModel>;
     getPlansByChannelId: Array<PlanModel>;
     getPublicationById: PublicationModel;
+    getPublicationsByChannelId: Array<PublicationModel>;
     getPublicationsByPlanId: Array<PublicationModel>;
     getTelegramAppById: TelegramAppModel;
     getTelegramAppsByAccount: Array<TelegramAppModel>;
@@ -286,6 +291,11 @@ export type QueryGetPlansByChannelIdArgs = {
 };
 export type QueryGetPublicationByIdArgs = {
     id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationsByChannelIdArgs = {
+    channelId: Scalars['String']['input'];
+    limit?: InputMaybe<Scalars['Float']['input']>;
+    offset?: InputMaybe<Scalars['Float']['input']>;
 };
 export type QueryGetPublicationsByPlanIdArgs = {
     limit?: InputMaybe<Scalars['Float']['input']>;
@@ -369,10 +379,20 @@ export type TelegramChannelModelHistoryArgs = {
 };
 export type UpdatePlanInput = {
     channelId: Scalars['String']['input'];
-    endAt?: InputMaybe<Scalars['DateTime']['input']>;
+    endDate?: InputMaybe<Scalars['String']['input']>;
     id: Scalars['ID']['input'];
     name: Scalars['String']['input'];
-    startAt?: InputMaybe<Scalars['DateTime']['input']>;
+    startDate?: InputMaybe<Scalars['String']['input']>;
+};
+export type UpdatePostByIdInput = {
+    appId: Scalars['String']['input'];
+    newContent: Scalars['String']['input'];
+    oldContent: Scalars['String']['input'];
+    postId: Scalars['String']['input'];
+};
+export type UpdatePostByIdOutput = {
+    __typename?: 'UpdatePostByIdOutput';
+    postId: Scalars['String']['output'];
 };
 export type UpdatePublicationInput = {
     channelId: Scalars['String']['input'];
@@ -418,8 +438,8 @@ export type CreatePlanMutation = {
         __typename?: 'PlanModel';
         id: string;
         name: string;
-        startAt?: any | null;
-        endAt?: any | null;
+        startDate?: any | null;
+        endDate?: any | null;
         channel?: {
             __typename?: 'TelegramChannelModel';
             id: string;
@@ -435,6 +455,8 @@ export type GetPlanByIdQuery = {
         __typename?: 'PlanModel';
         id: string;
         name: string;
+        startDate?: any | null;
+        endDate?: any | null;
         channel?: {
             __typename?: 'TelegramChannelModel';
             id: string;
@@ -454,6 +476,8 @@ export type GetPlansByChannelIdQuery = {
         __typename?: 'PlanModel';
         id: string;
         name: string;
+        startDate?: any | null;
+        endDate?: any | null;
     }>;
 };
 export type CreatePublicationMutationVariables = Exact<{

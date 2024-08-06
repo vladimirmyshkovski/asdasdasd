@@ -37,6 +37,7 @@ export class PlanController implements PlanServiceController {
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
+    console.log('request in PlanController.createPlan', request);
     return await this.planService.createPlan(request);
   }
 

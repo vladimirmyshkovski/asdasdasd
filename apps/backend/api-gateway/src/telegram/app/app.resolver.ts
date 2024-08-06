@@ -18,6 +18,8 @@ import {
   VerifyCodeByIdOutput,
   DeactivateByIdOutput,
   GetTelegramAppsCountByAccountOutput,
+  UpdatePostByIdInput,
+  UpdatePostByIdOutput,
 } from './models';
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
@@ -81,6 +83,15 @@ export class TelegramAppResolver {
     return await this.telegramAppService.deactivateById({
       id,
     });
+  }
+
+  @Mutation(() => UpdatePostByIdOutput)
+  @UseGuards(GqlAuthGuard)
+  async updatePostByIdt(
+    @Args('updatePostByIdData') input: UpdatePostByIdInput,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<UpdatePostByIdOutput> {
+    return await this.telegramAppService.updatePostById(input);
   }
 
   @Query(() => TelegramAppModel)
