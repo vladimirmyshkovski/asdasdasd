@@ -44,6 +44,7 @@ module base {
         required createdAt: datetime {
             readonly := true;
             default := datetime_of_statement();
+            annotation title := 'Created at';
         }
         required updatedAt: datetime {
             default := datetime_of_statement();

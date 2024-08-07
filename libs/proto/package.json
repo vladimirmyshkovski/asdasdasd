@@ -21,7 +21,7 @@
     "release": "standard-version",
     "test": "jest",
     "generate": "pnpm generate:proto",
-    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:cms && pnpm generate:proto:telegram",
+    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:cms && pnpm generate:proto:telegram && pnpm generate:proto:payment",
     "generate:proto:auth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/auth --ts_proto_out=./src/target/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
     "generate:proto:legacyauth": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/auth --ts_proto_out=./src/target/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb legacyauth.proto",
     "generate:proto:telegram": "pnpm generate:proto:telegram:app && pnpm generate:proto:telegram:channel && pnpm generate:proto:telegram:auth && pnpm generate:proto:telegram:legacyauth && pnpm generate:proto:telegram:bot &&  pnpm generate:proto:telegram:post",
@@ -34,7 +34,10 @@
     "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content",
     "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
     "generate:proto:cms:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/ --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
-    "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto"
+    "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
+    "generate:proto:payment": "pnpm generate:proto:payment:bill && pnpm generate:proto:payment:plan",
+    "generate:proto:payment:bill": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/bill --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bill.proto",
+    "generate:proto:payment:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto"
   },
   "husky": {
     "pre-commit": "yarn lint:fix && yarn format"
