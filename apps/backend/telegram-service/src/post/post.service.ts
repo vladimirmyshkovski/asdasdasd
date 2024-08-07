@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
 import {
   DeleteTelegramPostByIdErrorResponse_ErrorCode,
-  GetTelegramPostByIdRequest,
   UpdateTelegramPostByIdErrorResponse_ErrorCode,
-  UpdateTelegramPostByIdRequest,
-  UpdateTelegramPostByIdResponse,
 } from './post.pb';
 import {
   CreateTelegramPostRequestDto,
