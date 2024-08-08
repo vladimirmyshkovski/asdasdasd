@@ -1,10 +1,15 @@
 ---
-import PublicationTableNavBar from "./PublicationTableNavBar.astro";
 interface Props {
   planId: string;
   publications: {
     id: string
     status: string;
+    channel: {
+      id: string
+      username: string
+    }
+    startDate: string;
+    endDate: string;
   }[];
 }
 
@@ -17,8 +22,10 @@ console.log('publications', publications);
     <thead>
       { publications.length > 0 ? () =>
         <tr>
-          <th>ID</th>
+          <th>Channel</th>
           <th>Status</th>
+          <th>Start date</th>
+          <th>End date</th>
           <th>Actions</th>
         </tr>
       :
@@ -39,20 +46,26 @@ console.log('publications', publications);
         <td>
           <a
             class="link link-primary"
-            href={`/cms/plans/${id}/publications/${publication.id}`}
+            href={`/telegram/channels/${publication.channel.id}`}
           >
-            { publication.id }
+            { publication.channel.username }
           </a>
         </td>
         <td>
-          { publication.status}
+          { publication.status }
+        </td>
+        <td>
+          { new Date(publication.startDate).toLocaleString() }
+        </td>
+        <td>
+          { new Date(publication.endDate).toLocaleString() }
         </td>
         <td>
           <a
             class={
               publication.status === 'Published' ?
-              `btn btn-sm btn-error` :
-              `btn btn-sm btn-success`
+              `btn btn-sm btn-outline btn-error` :
+              `btn btn-sm btn-outline btn-success`
             }
             href={
               publication.status === 'Published' ?
@@ -61,6 +74,24 @@ console.log('publications', publications);
             }
           >
           { publication.status === 'Published' ? 'Unpublish' : 'Publish' }
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-primary`}
+            href={`/cms/plans/${id}/publications/${publication.id}`}
+          >
+            View
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-primary`}
+            href={`/cms/plans/${id}/publications/${publication.id}/update`}
+          >
+            Edit
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-error`}
+            href={`/cms/plans/${id}/publications/${publication.id}/delete`}
+          >
+            Delete
           </a>
         </td>
       </tr>

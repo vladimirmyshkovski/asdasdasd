@@ -20,6 +20,10 @@ const GET_PUBLICATION_BY_ID = gql(`
         startDate,
         endDate
       },
+      channel {
+        id,
+        username
+      },
       status,
       startDate,
       endDate

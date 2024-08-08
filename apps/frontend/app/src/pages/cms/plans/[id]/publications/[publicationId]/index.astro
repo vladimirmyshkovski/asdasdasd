@@ -14,6 +14,10 @@ let publication: {
   id: string;
   postId?: string | null | undefined;
   status: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+  };
   content?: {
     __typename?: "ContentModel" | undefined;
     id: string;
@@ -45,9 +49,27 @@ try {
     <div>
       <a
           href={`/cms/plans/${id}/publications/create`}
-          class="btn btn-primary"
+          class="btn btn-sm btn-outline btn-primary"
       >
           Create new Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/update`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+          Edit Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/publish`}
+          class="btn btn-sm btn-outline btn-success"
+      >
+          Publish Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/delete`}
+          class="btn btn-sm btn-outline btn-error"
+      >
+          Delete Publication
       </a>
     </div>
   </div>
@@ -63,6 +85,14 @@ try {
       href={`/cms/plans/${id}/publications/${publicationId}`}
     >
       Publication
+    </a>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/telegram/channels/${publication.channel.id}`}
+    >
+      Channel
     </a>
   </div>
   <div class="flex flex-column justify-center align-center">

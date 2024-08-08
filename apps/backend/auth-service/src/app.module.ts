@@ -22,12 +22,10 @@ import { AuthModule } from './apps';
     AuthModule,
   ],
   providers: [
-    /*
     {
       provide: APP_INTERCEPTOR,
       useClass: CacheInterceptor,
     },
-    */
   ],
 })
 export class AppModule {}

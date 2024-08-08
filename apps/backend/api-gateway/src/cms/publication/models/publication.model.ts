@@ -113,3 +113,9 @@ export class UpdatePublicationInput extends CreatePublicationInput {
   @Field(() => ID!)
   id: string;
 }
+
+@ObjectType()
+export class DeletePublicationOutput {
+  @Field(() => ID!)
+  id: string;
+}

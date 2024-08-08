@@ -3,6 +3,6 @@ export declare const deletePublicationById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PublicationModel" | undefined;
+    __typename?: "DeletePublicationOutput" | undefined;
     id: string;
 } | undefined>;

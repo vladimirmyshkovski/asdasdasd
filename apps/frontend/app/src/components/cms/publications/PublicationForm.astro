@@ -1,14 +1,26 @@
 ---
 interface Props {
   id?: string;
-  versionId?: string;
-  raw?: string;
+  content?: {
+    raw?: string;
+    versionId?: string;
+  };
+  startDate?: string;
+  endDate?: string;
   errors?: {
     versionId: string;
     raw: string
   }
 }
-const id = Astro.props.id;
+const { id , content, startDate, endDate }= Astro.props;
+let message = '';
+if (id && content) {
+  try {
+    message = content.raw ? JSON.parse(content.raw).message : ''
+  } catch (error) {
+    console.error('error', error);
+  }
+}
 const errors = Astro.props.errors;
 ---
 <form method="POST">
@@ -22,6 +34,7 @@ const errors = Astro.props.errors;
           class="input input-bordered"
           type="text"
           name="startDate"
+          value={startDate}
         >
       </div>
       <div class="form-control">
@@ -32,6 +45,7 @@ const errors = Astro.props.errors;
           class="input input-bordered"
           type="text"
           name="endDate"
+          value={endDate}
         >
       </div>
       <div class="form-control">
@@ -43,12 +57,11 @@ const errors = Astro.props.errors;
           class="textarea textarea-bordered h-24"
           required
           minlength="5"
-          maxlength="25"
-          value=""
-        />
+          maxlength="1500"
+        >{message}</textarea>
         {errors && errors.raw && <p>{errors.raw}</p>}
       </div>
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-outline btn-primary mt-5">
        { id ? 'Update' : 'Create' }
       </button>
     </div>

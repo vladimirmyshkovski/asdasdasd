@@ -6,6 +6,9 @@ interface Props {
   publication: {
     id: string;
     status: string;
+    channel: {
+      id: string;
+    }
   }
 }
 const { id, raw, publication, versionId } = Astro.props;
@@ -36,6 +39,14 @@ const fetchPolicy = 'cache-first'
     href={`/cms/plans/${id}/publications/${publication.id}`}
   >
     Publication
+  </a>
+</div>
+<div class="flex flex-column justify-center align-center">
+  <a
+    class="link link-primary"
+    href={`/telegram/channels/${publication.channel.id}`}
+  >
+    Channel
   </a>
 </div>
 <div class="flex flex-column justify-center align-center">

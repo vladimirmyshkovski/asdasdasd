@@ -18,6 +18,10 @@ const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
         startDate,
         endDate
       },
+      channel {
+        id,
+        username
+      },
       status,
       startDate,
       endDate

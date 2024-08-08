@@ -119,6 +119,10 @@ export type DeactivateByIdOutput = {
     __typename?: 'DeactivateByIdOutput';
     active: Scalars['Boolean']['output'];
 };
+export type DeletePublicationOutput = {
+    __typename?: 'DeletePublicationOutput';
+    id: Scalars['ID']['output'];
+};
 export type GetTelegramAppsCountByAccountOutput = {
     __typename?: 'GetTelegramAppsCountByAccountOutput';
     count: Scalars['Int']['output'];
@@ -143,7 +147,7 @@ export type Mutation = {
     createTelegramChannels: CreateTelegramChannelsOutput;
     deactivateById: DeactivateByIdOutput;
     deletePlanById: PlanModel;
-    deletePublicationById: PublicationModel;
+    deletePublicationById: DeletePublicationOutput;
     publishPublicationById: PublicationModel;
     sendCodeById: SendCodeByIdOutput;
     updatePlanById: PlanModel;
@@ -197,6 +201,36 @@ export type MutationUpdateTelegramChannelByIdArgs = {
 export type MutationVerifyCodeByIdArgs = {
     code: Scalars['String']['input'];
     id: Scalars['ID']['input'];
+};
+export type PaymentAmountModel = {
+    __typename?: 'PaymentAmountModel';
+    currency: PaymentCurrencyModel;
+    id: Scalars['ID']['output'];
+    value: Scalars['Float']['output'];
+};
+export type PaymentBillModel = {
+    __typename?: 'PaymentBillModel';
+    account: Scalars['String']['output'];
+    amount: PaymentAmountModel;
+    chainId: Scalars['String']['output'];
+    createdAt: Scalars['DateTime']['output'];
+    endAt: Scalars['DateTime']['output'];
+    id: Scalars['ID']['output'];
+    plan: PaymentPlanModel;
+    startAt: Scalars['DateTime']['output'];
+    updatedAt: Scalars['DateTime']['output'];
+};
+export type PaymentCurrencyModel = {
+    __typename?: 'PaymentCurrencyModel';
+    id: Scalars['ID']['output'];
+    name: Scalars['String']['output'];
+    symbol: Scalars['String']['output'];
+};
+export type PaymentPlanModel = {
+    __typename?: 'PaymentPlanModel';
+    bills: PaymentBillModel;
+    id: Scalars['ID']['output'];
+    name: Scalars['String']['output'];
 };
 export type PlanModel = {
     __typename?: 'PlanModel';
@@ -503,7 +537,7 @@ export type DeletePublicationByIdMutationVariables = Exact<{
 export type DeletePublicationByIdMutation = {
     __typename?: 'Mutation';
     deletePublicationById: {
-        __typename?: 'PublicationModel';
+        __typename?: 'DeletePublicationOutput';
         id: string;
     };
 };
@@ -513,6 +547,16 @@ export type PublishPublicationByIdMutationVariables = Exact<{
 export type PublishPublicationByIdMutation = {
     __typename?: 'Mutation';
     publishPublicationById: {
+        __typename?: 'PublicationModel';
+        id: string;
+    };
+};
+export type UpdatePublicationByIdMutationVariables = Exact<{
+    updatePublicationData: UpdatePublicationInput;
+}>;
+export type UpdatePublicationByIdMutation = {
+    __typename?: 'Mutation';
+    updatePublicationById: {
         __typename?: 'PublicationModel';
         id: string;
     };
@@ -542,6 +586,11 @@ export type GetPublicationByIdQuery = {
             startDate?: any | null;
             endDate?: any | null;
         };
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            id: string;
+            username: string;
+        } | null;
     };
 };
 export type GetPublicationsByPlanIdQueryVariables = Exact<{
@@ -567,6 +616,11 @@ export type GetPublicationsByPlanIdQuery = {
             startDate?: any | null;
             endDate?: any | null;
         };
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            id: string;
+            username: string;
+        } | null;
     }>;
 };
 export type PresignedGetObjectQueryVariables = Exact<{
@@ -796,6 +850,9 @@ export declare const DeletePublicationByIdDocument: DocumentNode<DeletePublicati
 }>>;
 export declare const PublishPublicationByIdDocument: DocumentNode<PublishPublicationByIdMutation, Exact<{
     id: Scalars['ID']['input'];
+}>>;
+export declare const UpdatePublicationByIdDocument: DocumentNode<UpdatePublicationByIdMutation, Exact<{
+    updatePublicationData: UpdatePublicationInput;
 }>>;
 export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, Exact<{
     id: Scalars['ID']['input'];

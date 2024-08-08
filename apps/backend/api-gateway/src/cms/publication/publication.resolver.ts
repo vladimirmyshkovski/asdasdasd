@@ -16,6 +16,7 @@ import { ContentService } from '../content';
 import { PlanModel } from '../plan/models';
 import {
   CreatePublicationInput,
+  DeletePublicationOutput,
   PublicationModel,
   UpdatePublicationInput,
 } from './models';
@@ -102,7 +103,7 @@ export class PublicationResolver {
     }
   }
 
-  @Mutation((returns) => PublicationModel)
+  @Mutation((returns) => DeletePublicationOutput)
   @UseGuards(GqlAuthGuard)
   async deletePublicationById(@Args('id', { type: () => ID! }) id: string) {
     const { success, error } =
@@ -111,10 +112,7 @@ export class PublicationResolver {
       });
     if (success) {
       const { id } = success;
-      const publication = await this.publicationService.getPublicationById({
-        id,
-      });
-      return { ...publication.success };
+      return { id };
     }
   }
 
