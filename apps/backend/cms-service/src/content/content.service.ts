@@ -22,7 +22,8 @@ export class ContentService {
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
     try {
-      const raw = JSON.parse(request.raw.replace(new RegExp("'", 'g'), '"'));
+      //const raw = JSON.parse(request.raw.replace(new RegExp("'", 'g'), '"'));
+      const raw = JSON.parse(request.raw);
       const success = await this.database.createContent({ raw });
       if (success) {
         return { success };
