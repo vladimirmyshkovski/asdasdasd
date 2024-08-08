@@ -55,10 +55,12 @@ export class TelegramAuthenticationConsumer {
       console.log('verified', verified);
       const app = await this.database.getTelegramAppById({ id });
       if (app) {
-        await this.database.updateTelegramAppById({
+        console.log('app', app);
+        const updatedTelegramApp = await this.database.updateTelegramAppById({
           id,
           active: true,
         });
+        console.log('updatedTelegramApp', updatedTelegramApp);
       }
       await job.moveToCompleted();
       return job;

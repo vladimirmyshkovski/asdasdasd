@@ -21,4 +21,9 @@ export declare const getPublicationsByPlanId: (variables: QueryGetPublicationsBy
         startDate?: any;
         endDate?: any;
     };
+    channel?: {
+        __typename?: "TelegramChannelModel" | undefined;
+        id: string;
+        username: string;
+    } | null | undefined;
 }[] | undefined>;

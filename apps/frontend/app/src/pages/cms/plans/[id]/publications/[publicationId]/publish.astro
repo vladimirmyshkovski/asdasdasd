@@ -31,8 +31,12 @@ if (Astro.request.method === "POST") {
       text
     })
     const response = await publishPublicationById({ id }, { token });
-    console.log('response', response);
-    } catch (error) {
+    console.log('response after publishPublicationById', response);
+    if (response && response.id) {
+      return Astro.redirect(`/cms/plans/${planId}/publications/${id}`)
+    }
+  } catch (error) {
+    return Astro.redirect(`/cms/plans/${planId}/publications/${id}/publish`)
   }
 }
 ---
@@ -42,7 +46,12 @@ if (Astro.request.method === "POST") {
       <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
         <div class="card-body">
           <div class="form-control mt-6">
-            <button type="submit" class="btn btn-primary">
+            <label class="label">
+              <span class="label-text pb-10 px-10 text-base">
+                Are you sure?
+              </span>
+            </label>
+            <button type="submit" class="btn btn-outline btn-success">
               Publish
             </button>
           </div>
@@ -51,6 +60,3 @@ if (Astro.request.method === "POST") {
     </form>
   </div>
 </Layout>
-
-
-

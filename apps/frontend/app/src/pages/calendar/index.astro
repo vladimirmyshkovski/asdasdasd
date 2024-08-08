@@ -1,0 +1,15 @@
+
+---
+import Layout from '../../layouts/Dashboard.astro';
+import CalendarView from '../../components/calendar/CalendarView.jsx';
+---
+<Layout title="Welcome to Astro.">
+    <div class="flex flex-column justify-center align-center p-20">
+      <CalendarView
+        calendarEvents={[]}
+        addNewEvent={() => console.log}
+        openDayDetail={() => console.log}
+      />
+    </div>
+</Layout>
+

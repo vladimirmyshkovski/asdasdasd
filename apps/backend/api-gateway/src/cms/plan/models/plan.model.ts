@@ -75,3 +75,9 @@ export class UpdatePlanInput extends CreatePlanInput {
   @Field(() => ID!)
   id: string;
 }
+
+@ObjectType()
+export class DeletePlanOutput {
+  @Field(() => ID!)
+  id: string;
+}

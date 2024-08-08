@@ -73,7 +73,19 @@ export class PublicationService {
         await this.publishPublicationById({ id });
       };
       const date = new Date(startDate);
+      console.log('date', date);
       this.addPublicationTask({ id, callback, date });
+
+      const now = new Date();
+      console.log('now', date);
+      const delay = date.getTime() - now.getTime();
+      console.log('delay', delay);
+      const task = await this.publicationQueue.add(
+        'publish',
+        { id },
+        { delay },
+      );
+      console.log('task', task);
     }
 
     if (endDate) {
@@ -226,8 +238,9 @@ export class PublicationService {
   ): Promise<string> {
     //console.log('content', input);
     if (input.content) {
+      const id = input.content.id;
       const content = await this.contentService.getContentById({
-        id: input.content.id,
+        id,
       });
       if (!content.success) {
         console.log(content.error);
@@ -334,13 +347,16 @@ export class PublicationService {
     request: DeletePublicationByIdRequestDto,
   ): Promise<DeletePublicationByIdResponse> {
     try {
+      const { id } = request;
+      const publication = await this.getPublicationById({ id });
+      console.log('publication', publication);
       const result =
         await this.publicationDatabaseProvider.isPublicationDeletedById({
-          id: request.id,
+          id,
         });
+      console.log('result', result);
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
-      const publication = await this.getPublicationById({ id: request.id });
       if (publication.postId != null) {
         const deletedPostRes = await this.deletePost({
           postId: publication.postId,
