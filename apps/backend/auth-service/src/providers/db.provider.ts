@@ -14,7 +14,7 @@ export class AuthDatabaseProvider {
     auth_token: string;
   }): Promise<GetCurrentUserReturns> {
     const { auth_token } = request;
-    return getCurrentUser(
+    return await getCurrentUser(
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth_token,
       }),

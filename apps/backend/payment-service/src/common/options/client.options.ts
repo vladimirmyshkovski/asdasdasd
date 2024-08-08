@@ -8,6 +8,7 @@ import {
   PAYMENT_PACKAGE_NAME,
   PAYMENT_EVM_BILL_SERVICE_NAME,
 } from '@kvads/proto/dist/target/payment/bill/bill.pb';
+import { PAYMENT_PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/payment/plan/plan.pb';
 import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
 
@@ -17,7 +18,6 @@ export const options = {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: TELEGRAM_PACKAGE_NAME,
-      // protoPath: '@kvads/proto/src/source/proto/telegram/auth.proto',
       protoPath: join(
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/auth.proto',
@@ -29,7 +29,6 @@ export const options = {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: TELEGRAM_PACKAGE_NAME,
-      // protoPath: '@kvads/proto/src/source/proto/telegram/legacyauth.proto',
       protoPath: join(
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/legacyauth.proto',
@@ -41,7 +40,6 @@ export const options = {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: TELEGRAM_PACKAGE_NAME,
-      // protoPath: '@kvads/proto/src/source/proto/telegram/app.proto',
       protoPath: join(
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
@@ -53,10 +51,20 @@ export const options = {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: PAYMENT_PACKAGE_NAME,
-      // protoPath: '@kvads/proto/src/source/proto/telegram/app.proto',
       protoPath: join(
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/payment/bill.proto',
+      ),
+    },
+  } as const,
+  [PAYMENT_PLAN_SERVICE_NAME]: {
+    name: PAYMENT_PLAN_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/plan.proto',
       ),
     },
   } as const,

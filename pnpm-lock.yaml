@@ -16,7 +16,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
       '@apollo/server':
         specifier: ^4.10.4
         version: 4.10.4(encoding@0.1.13)(graphql@16.8.1)
@@ -96,8 +96,8 @@ importers:
         specifier: ^0.13.2
         version: 0.13.2
       edgedb:
-        specifier: ^1.5.7
-        version: 1.5.7
+        specifier: ^1.5.9
+        version: 1.5.9
       graphql:
         specifier: ^16.8.1
         version: 16.8.1
@@ -283,8 +283,8 @@ importers:
         specifier: ^0.14.1
         version: 0.14.1
       edgedb:
-        specifier: ^1.5.7
-        version: 1.5.7
+        specifier: ^1.5.9
+        version: 1.5.9
       ioredis:
         specifier: ^5.4.1
         version: 5.4.1
@@ -431,8 +431,8 @@ importers:
         specifier: ^0.14.0
         version: 0.14.0
       edgedb:
-        specifier: ^1.5.7
-        version: 1.5.7
+        specifier: ^1.5.9
+        version: 1.5.9
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.13
@@ -547,6 +547,181 @@ importers:
         specifier: ^4.3.5
         version: 4.9.5
 
+  apps/backend/payment-service:
+    dependencies:
+      '@ffprobe-installer/ffprobe':
+        specifier: ^2.1.2
+        version: 2.1.2
+      '@grpc/grpc-js':
+        specifier: ^1.9.5
+        version: 1.10.8
+      '@kvads/edgedb-module':
+        specifier: workspace:^
+        version: link:../../../modules/edgedb-module
+      '@kvads/minio-client-module':
+        specifier: workspace:^
+        version: link:../../../modules/minio-client-module
+      '@kvads/proto':
+        specifier: workspace:^
+        version: link:../../../libs/proto
+      '@myrotvorets/buffer-stream':
+        specifier: ^1.4.0
+        version: 1.4.0
+      '@nestjs/bull':
+        specifier: ^10.0.1
+        version: 10.0.1(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(bull@4.11.5)
+      '@nestjs/common':
+        specifier: ^9.4.3
+        version: 9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/config':
+        specifier: ^2.3.4
+        version: 2.3.4(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/core':
+        specifier: ^9.4.3
+        version: 9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/microservices':
+        specifier: ^9.4.3
+        version: 9.4.3(@grpc/grpc-js@1.10.8)(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3)(cache-manager@5.5.3)(ioredis@5.4.1)(kafkajs@2.2.4)(mqtt@5.3.3(bufferutil@4.0.8)(utf-8-validate@5.0.10))(nats@2.18.0)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/mongoose':
+        specifier: ^10.0.1
+        version: 10.0.2(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(mongoose@7.6.7)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      big-integer:
+        specifier: ^1.6.52
+        version: 1.6.52
+      bull:
+        specifier: ^4.11.3
+        version: 4.11.5
+      class-transformer:
+        specifier: ^0.5.1
+        version: 0.5.1
+      class-validator:
+        specifier: ^0.14.1
+        version: 0.14.1
+      edgedb:
+        specifier: ^1.5.9
+        version: 1.5.9
+      file-type-mime:
+        specifier: ^0.3.10
+        version: 0.3.10
+      get-media-dimensions:
+        specifier: ^2.0.2
+        version: 2.0.2(sharp@0.33.4)
+      ioredis:
+        specifier: ^5.3.2
+        version: 5.4.1
+      kafkajs:
+        specifier: ^2.2.4
+        version: 2.2.4
+      mime-types:
+        specifier: ^2.1.35
+        version: 2.1.35
+      mongoose:
+        specifier: ^7.5.0
+        version: 7.6.7
+      mqtt:
+        specifier: ^5.0.5
+        version: 5.3.3(bufferutil@4.0.8)(utf-8-validate@5.0.10)
+      nats:
+        specifier: ^2.16.0
+        version: 2.18.0
+      reflect-metadata:
+        specifier: ^0.1.13
+        version: 0.1.14
+      rimraf:
+        specifier: ^3.0.2
+        version: 3.0.2
+      rxjs:
+        specifier: ^7.8.1
+        version: 7.8.1
+      sharp:
+        specifier: ^0.33.4
+        version: 0.33.4
+      simple-thumbnail-ts:
+        specifier: ^1.0.2
+        version: 1.0.2
+      telegram:
+        specifier: ^2.18.26
+        version: 2.21.2
+    devDependencies:
+      '@grpc/proto-loader':
+        specifier: ^0.7.9
+        version: 0.7.13
+      '@nestjs/cli':
+        specifier: ^9.5.0
+        version: 9.5.0(@swc/core@1.5.24)
+      '@nestjs/schematics':
+        specifier: ^9.2.0
+        version: 9.2.0(chokidar@3.5.3)(typescript@4.9.5)
+      '@nestjs/testing':
+        specifier: ^9.4.3
+        version: 9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/microservices@9.4.3(@grpc/grpc-js@1.10.8)(@nestjs/common@9.4.3(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@9.4.3)(cache-manager@5.5.3)(ioredis@5.4.1)(kafkajs@2.2.4)(mqtt@5.3.3(bufferutil@4.0.8)(utf-8-validate@5.0.10))(nats@2.18.0)(reflect-metadata@0.1.14)(rxjs@7.8.1))
+      '@types/jest':
+        specifier: 27.4.1
+        version: 27.4.1
+      '@types/node':
+        specifier: ^16.18.48
+        version: 16.18.98
+      '@types/supertest':
+        specifier: ^2.0.12
+        version: 2.0.16
+      '@typescript-eslint/eslint-plugin':
+        specifier: ^5.62.0
+        version: 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.0)(typescript@4.9.5))(eslint@8.57.0)(typescript@4.9.5)
+      '@typescript-eslint/parser':
+        specifier: ^5.62.0
+        version: 5.62.0(eslint@8.57.0)(typescript@4.9.5)
+      eslint:
+        specifier: ^8.48.0
+        version: 8.57.0
+      eslint-config-prettier:
+        specifier: ^8.10.0
+        version: 8.10.0(eslint@8.57.0)
+      eslint-plugin-prettier:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint-config-prettier@8.10.0(eslint@8.57.0))(eslint@8.57.0)(prettier@2.8.8)
+      husky:
+        specifier: ^8.0.3
+        version: 8.0.3
+      jest:
+        specifier: ^27.5.1
+        version: 27.5.1(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.5.24)(@types/node@16.18.98)(typescript@4.9.5))(utf-8-validate@5.0.10)
+      prettier:
+        specifier: ^2.8.8
+        version: 2.8.8
+      run-script-webpack-plugin:
+        specifier: ^0.2.0
+        version: 0.2.0
+      source-map-support:
+        specifier: ^0.5.21
+        version: 0.5.21
+      supertest:
+        specifier: ^6.3.3
+        version: 6.3.4
+      ts-jest:
+        specifier: ^27.1.5
+        version: 27.1.5(@babel/core@7.24.6)(@types/jest@27.4.1)(babel-jest@27.5.1(@babel/core@7.24.6))(jest@27.5.1(bufferutil@4.0.8)(ts-node@10.9.2(@swc/core@1.5.24)(@types/node@16.18.98)(typescript@4.9.5))(utf-8-validate@5.0.10))(typescript@4.9.5)
+      ts-loader:
+        specifier: ^9.4.4
+        version: 9.5.1(typescript@4.9.5)(webpack@5.91.0(@swc/core@1.5.24))
+      ts-node:
+        specifier: ^10.9.1
+        version: 10.9.2(@swc/core@1.5.24)(@types/node@16.18.98)(typescript@4.9.5)
+      ts-proto:
+        specifier: ^1.157.0
+        version: 1.176.1
+      tsconfig-paths:
+        specifier: ^3.14.2
+        version: 3.15.0
+      typescript:
+        specifier: ^4.9.5
+        version: 4.9.5
+      webpack:
+        specifier: ^5.88.2
+        version: 5.91.0(@swc/core@1.5.24)
+      webpack-node-externals:
+        specifier: ^3.0.0
+        version: 3.0.0
+
   apps/backend/telegram-service:
     dependencies:
       '@ffprobe-installer/ffprobe':
@@ -598,8 +773,8 @@ importers:
         specifier: ^0.14.1
         version: 0.14.1
       edgedb:
-        specifier: ^1.5.7
-        version: 1.5.7
+        specifier: ^1.5.9
+        version: 1.5.9
       file-type-mime:
         specifier: ^0.3.10
         version: 0.3.10
@@ -726,7 +901,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
       '@astrojs/check':
         specifier: ^0.2.0
         version: 0.2.1(prettier-plugin-astro@0.11.1)(prettier@3.1.0)(typescript@5.3.3)
@@ -913,7 +1088,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: ^3.10.4
-        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+        version: 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
       '@apollo/server':
         specifier: ^4.10.4
         version: 4.10.4(encoding@0.1.13)(graphql@16.8.1)
@@ -1001,8 +1176,8 @@ importers:
         specifier: ^8.4.7
         version: 8.4.7(cache-manager@5.5.3)(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1)
       edgedb:
-        specifier: ^1.5.7
-        version: 1.5.7
+        specifier: ^1.5.9
+        version: 1.5.9
       reflect-metadata:
         specifier: ^0.1.14
         version: 0.1.14
@@ -6978,8 +7153,8 @@ packages:
     engines: {node: '>= 12.0.0'}
     hasBin: true
 
-  edgedb@1.5.7:
-    resolution: {integrity: sha512-PlINnSnjPUaRxFKUaq+vfIIirdtN8RO3WrYwDEE9qz58MaX9ZlFnrX23AmJExZSKAsHnJUI33GofZWn9qN2G5Q==}
+  edgedb@1.5.9:
+    resolution: {integrity: sha512-B7q9GnUAmzOEw3v/o6SJ4yicq1SLLKtx80x0xDrIFej+h/2zXO/H4DYRKoCCdIZQuYG9/jcOtqCDMzURqyQeXA==}
     engines: {node: '>= 18.0.0'}
     hasBin: true
 
@@ -13115,7 +13290,7 @@ snapshots:
     dependencies:
       graphql: 16.8.1
 
-  '@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))':
+  '@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.8.1)
       '@wry/caches': 1.0.1
@@ -13513,7 +13688,7 @@ snapshots:
   '@astrojs/telemetry@3.0.4':
     dependencies:
       ci-info: 3.9.0
-      debug: 4.3.4
+      debug: 4.3.5
       dlv: 1.1.3
       dset: 3.1.3
       is-docker: 3.0.0
@@ -13588,7 +13763,7 @@ snapshots:
       '@babel/traverse': 7.23.6
       '@babel/types': 7.23.6
       convert-source-map: 2.0.0
-      debug: 4.3.4
+      debug: 4.3.5
       gensync: 1.0.0-beta.2
       json5: 2.2.3
       semver: 6.3.1
@@ -13608,7 +13783,7 @@ snapshots:
       '@babel/traverse': 7.23.6
       '@babel/types': 7.23.6
       convert-source-map: 2.0.0
-      debug: 4.3.4
+      debug: 4.3.5
       gensync: 1.0.0-beta.2
       json5: 2.2.3
       semver: 6.3.1
@@ -13899,7 +14074,7 @@ snapshots:
 
   '@babel/highlight@7.23.4':
     dependencies:
-      '@babel/helper-validator-identifier': 7.22.20
+      '@babel/helper-validator-identifier': 7.24.6
       chalk: 2.4.2
       js-tokens: 4.0.0
 
@@ -14556,7 +14731,7 @@ snapshots:
       '@babel/helper-split-export-declaration': 7.22.6
       '@babel/parser': 7.23.6
       '@babel/types': 7.23.6
-      debug: 4.3.4
+      debug: 4.3.5
       globals: 11.12.0
     transitivePeerDependencies:
       - supports-color
@@ -15506,7 +15681,7 @@ snapshots:
 
   '@graphql-tools/links@9.0.1(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(encoding@0.1.13)(graphql@16.8.1)':
     dependencies:
-      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
       '@graphql-tools/delegate': 10.0.11(graphql@16.8.1)
       '@graphql-tools/utils': 10.2.2(graphql@16.8.1)
       apollo-upload-client: 17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1)
@@ -15739,7 +15914,7 @@ snapshots:
   '@humanwhocodes/config-array@0.11.13':
     dependencies:
       '@humanwhocodes/object-schema': 2.0.1
-      debug: 4.3.4
+      debug: 4.3.5
       minimatch: 3.1.2
     transitivePeerDependencies:
       - supports-color
@@ -16372,7 +16547,7 @@ snapshots:
   '@jridgewell/source-map@0.3.5':
     dependencies:
       '@jridgewell/gen-mapping': 0.3.3
-      '@jridgewell/trace-mapping': 0.3.20
+      '@jridgewell/trace-mapping': 0.3.25
 
   '@jridgewell/source-map@0.3.6':
     dependencies:
@@ -16411,7 +16586,7 @@ snapshots:
       nopt: 5.0.0
       npmlog: 5.0.1
       rimraf: 3.0.2
-      semver: 7.5.4
+      semver: 7.6.2
       tar: 6.2.0
     transitivePeerDependencies:
       - encoding
@@ -17560,7 +17735,7 @@ snapshots:
   '@sveltejs/vite-plugin-svelte@2.5.3(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.11)(terser@5.31.0))':
     dependencies:
       '@sveltejs/vite-plugin-svelte-inspector': 1.0.4(@sveltejs/vite-plugin-svelte@2.5.3(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.11)(terser@5.31.0)))(svelte@3.59.2)(vite@4.5.3(@types/node@20.14.11)(terser@5.31.0))
-      debug: 4.3.4
+      debug: 4.3.5
       deepmerge: 4.3.1
       kleur: 4.1.5
       magic-string: 0.30.5
@@ -18126,7 +18301,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/typescript-estree': 5.62.0(typescript@4.9.5)
       '@typescript-eslint/utils': 5.62.0(eslint@8.55.0)(typescript@4.9.5)
-      debug: 4.3.4
+      debug: 4.3.5
       eslint: 8.55.0
       tsutils: 3.21.0(typescript@4.9.5)
     optionalDependencies:
@@ -18138,7 +18313,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/typescript-estree': 5.62.0(typescript@4.9.5)
       '@typescript-eslint/utils': 5.62.0(eslint@8.57.0)(typescript@4.9.5)
-      debug: 4.3.4
+      debug: 4.3.5
       eslint: 8.57.0
       tsutils: 3.21.0(typescript@4.9.5)
     optionalDependencies:
@@ -18162,7 +18337,7 @@ snapshots:
     dependencies:
       '@typescript-eslint/typescript-estree': 6.13.2(typescript@5.3.3)
       '@typescript-eslint/utils': 6.13.2(eslint@8.55.0)(typescript@5.3.3)
-      debug: 4.3.4
+      debug: 4.3.5
       eslint: 8.55.0
       ts-api-utils: 1.0.3(typescript@5.3.3)
     optionalDependencies:
@@ -18206,10 +18381,10 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 6.13.2
       '@typescript-eslint/visitor-keys': 6.13.2
-      debug: 4.3.4
+      debug: 4.3.5
       globby: 11.1.0
       is-glob: 4.0.3
-      semver: 7.5.4
+      semver: 7.6.2
       ts-api-utils: 1.0.3(typescript@5.3.3)
     optionalDependencies:
       typescript: 5.3.3
@@ -18270,7 +18445,7 @@ snapshots:
       '@typescript-eslint/types': 6.13.2
       '@typescript-eslint/typescript-estree': 6.13.2(typescript@5.3.3)
       eslint: 8.55.0
-      semver: 7.5.4
+      semver: 7.6.2
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -18890,7 +19065,7 @@ snapshots:
 
   apollo-upload-client@17.0.0(@apollo/client@3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10)))(graphql@16.8.1):
     dependencies:
-      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(bufferutil@4.0.8)(graphql@16.8.1)(utf-8-validate@5.0.10))
+      '@apollo/client': 3.10.4(graphql-ws@5.16.0(graphql@16.8.1))(graphql@16.8.1)(react@18.3.1)(subscriptions-transport-ws@0.11.0(graphql@16.8.1))
       extract-files: 11.0.0
       graphql: 16.8.1
 
@@ -19000,10 +19175,10 @@ snapshots:
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/types': 5.62.0
       astrojs-compiler-sync: 0.3.3(@astrojs/compiler@2.3.2)
-      debug: 4.3.4
+      debug: 4.3.5
       eslint-visitor-keys: 3.4.3
       espree: 9.6.1
-      semver: 7.5.4
+      semver: 7.6.2
     transitivePeerDependencies:
       - supports-color
 
@@ -19168,7 +19343,7 @@ snapshots:
 
   async-mutex@0.3.2:
     dependencies:
-      tslib: 2.6.2
+      tslib: 2.6.3
 
   async-retry@1.3.3:
     dependencies:
@@ -20531,7 +20706,7 @@ snapshots:
 
   edgedb@1.4.1: {}
 
-  edgedb@1.5.7:
+  edgedb@1.5.9:
     dependencies:
       debug: 4.3.5
       env-paths: 3.0.0
@@ -21612,9 +21787,9 @@ snapshots:
 
   fork-ts-checker-webpack-plugin@8.0.0(typescript@4.9.5)(webpack@5.82.1(@swc/core@1.5.24)):
     dependencies:
-      '@babel/code-frame': 7.23.5
+      '@babel/code-frame': 7.24.6
       chalk: 4.1.2
-      chokidar: 3.5.3
+      chokidar: 3.6.0
       cosmiconfig: 7.1.0
       deepmerge: 4.3.1
       fs-extra: 10.1.0
@@ -21631,7 +21806,7 @@ snapshots:
     dependencies:
       '@babel/code-frame': 7.23.5
       chalk: 4.1.2
-      chokidar: 3.5.3
+      chokidar: 3.6.0
       cosmiconfig: 8.3.6(typescript@5.2.2)
       deepmerge: 4.3.1
       fs-extra: 10.1.0
@@ -21895,7 +22070,7 @@ snapshots:
       array-union: 2.1.0
       dir-glob: 3.0.1
       fast-glob: 3.3.2
-      ignore: 5.3.0
+      ignore: 5.3.1
       merge2: 1.4.1
       slash: 3.0.0
 
@@ -23222,7 +23397,7 @@ snapshots:
       jest-runner: 29.7.0
       jest-util: 29.7.0
       jest-validate: 29.7.0
-      micromatch: 4.0.5
+      micromatch: 4.0.7
       parse-json: 5.2.0
       pretty-format: 29.7.0
       slash: 3.0.0
@@ -23284,7 +23459,7 @@ snapshots:
       jest-runner: 29.7.0
       jest-util: 29.7.0
       jest-validate: 29.7.0
-      micromatch: 4.0.5
+      micromatch: 4.0.7
       parse-json: 5.2.0
       pretty-format: 29.7.0
       slash: 3.0.0
@@ -23315,7 +23490,7 @@ snapshots:
       jest-runner: 29.7.0
       jest-util: 29.7.0
       jest-validate: 29.7.0
-      micromatch: 4.0.5
+      micromatch: 4.0.7
       parse-json: 5.2.0
       pretty-format: 29.7.0
       slash: 3.0.0
@@ -25739,7 +25914,7 @@ snapshots:
 
   prebuild-install@7.1.1:
     dependencies:
-      detect-libc: 2.0.2
+      detect-libc: 2.0.3
       expand-template: 2.0.3
       github-from-package: 0.0.0
       minimist: 1.2.8
@@ -26153,7 +26328,7 @@ snapshots:
 
   relay-runtime@12.0.0(encoding@0.1.13):
     dependencies:
-      '@babel/runtime': 7.23.6
+      '@babel/runtime': 7.24.6
       fbjs: 3.0.5(encoding@0.1.13)
       invariant: 2.2.4
     transitivePeerDependencies:
@@ -27293,7 +27468,7 @@ snapshots:
   terser@5.25.0:
     dependencies:
       '@jridgewell/source-map': 0.3.5
-      acorn: 8.11.2
+      acorn: 8.11.3
       commander: 2.20.3
       source-map-support: 0.5.21
 
