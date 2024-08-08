@@ -10,7 +10,6 @@ import { ChannelErrors } from './errorTypes';
 export class EditMessageInChannelByAppIdRequestDto
   implements EditMessageInChannelByAppIdRequest
 {
-  appId: string;
   channelId: string;
   messageId: number;
   newMessage?: string;
