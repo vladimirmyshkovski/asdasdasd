@@ -16,6 +16,7 @@ export interface GetCurrentAccountRequest {
 
 export interface GetCurrentAccountSuccessResponse {
   account: string;
+  email?: string | undefined;
 }
 
 export interface GetCurrentAccountErrorResponse {

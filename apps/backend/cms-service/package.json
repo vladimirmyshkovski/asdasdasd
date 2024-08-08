@@ -48,7 +48,7 @@
     "bull": "^4.11.3",
     "cache-manager": "^5.3.1",
     "class-validator": "^0.14.0",
-    "edgedb": "^1.5.7",
+    "edgedb": "^1.5.9",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^7.8.1"

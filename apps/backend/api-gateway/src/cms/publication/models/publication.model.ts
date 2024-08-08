@@ -1,11 +1,4 @@
-import {
-  Field,
-  HideField,
-  ID,
-  InputType,
-  Int,
-  ObjectType,
-} from '@nestjs/graphql';
+import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
   Publication,
   PublicationStatus,

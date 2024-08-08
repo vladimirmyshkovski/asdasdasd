@@ -7,19 +7,22 @@ service AuthService {
 }
 
 
+enum AuthServiceErrorCode {
+  INVALID_AUTH_TOKEN = 0;
+}
+
+
 message GetCurrentAccountRequest {
   string auth_token = 1;
 }
 
 message GetCurrentAccountSuccessResponse {
   string account = 1;
+  optional string email = 2;
 }
 
 message GetCurrentAccountErrorResponse {
-  enum ErrorCode {
-    INVALID_AUTH_TOKEN = 0;
-  }
-  ErrorCode code = 1;
+  AuthServiceErrorCode code = 1;
   string message = 2;
 }
 

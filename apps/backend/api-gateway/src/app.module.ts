@@ -7,6 +7,7 @@ import { AuthModule, HealthModule, TelegramModule, config } from './';
 import { MediaModule } from './media/media.module';
 import { CmsModule } from './cms/cms.module';
 import { GraphQLFormattedError } from 'graphql';
+import { PaymentModule } from './payment';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { GraphQLFormattedError } from 'graphql';
     }),
     MediaModule,
     TelegramModule,
+    PaymentModule,
     HealthModule,
   ],
 })

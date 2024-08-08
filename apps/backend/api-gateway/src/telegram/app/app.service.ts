@@ -45,7 +45,7 @@ import {
   UpdatePostByIdRequest,
   UpdatePostByIdResponse,
   UpdatePostByIdSuccessResponse,
-} from 'libs/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {

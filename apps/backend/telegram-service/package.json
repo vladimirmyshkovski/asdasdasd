@@ -50,7 +50,7 @@
     "bull": "^4.11.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "edgedb": "^1.5.7",
+    "edgedb": "^1.5.9",
     "file-type-mime": "^0.3.10",
     "get-media-dimensions": "^2.0.2",
     "ioredis": "^5.3.2",

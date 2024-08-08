@@ -119,6 +119,36 @@ type Mutation {
   verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
 }
 
+type PaymentAmountModel {
+  currency: PaymentCurrencyModel!
+  id: ID!
+  value: Float!
+}
+
+type PaymentBillModel {
+  account: String!
+  amount: PaymentAmountModel!
+  chainId: String!
+  createdAt: DateTime!
+  endAt: DateTime!
+  id: ID!
+  plan: PaymentPlanModel!
+  startAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type PaymentCurrencyModel {
+  id: ID!
+  name: String!
+  symbol: String!
+}
+
+type PaymentPlanModel {
+  bills: PaymentBillModel!
+  id: ID!
+  name: String!
+}
+
 type PlanModel {
   channel: TelegramChannelModel
   channelId: String!
