@@ -44,8 +44,6 @@ import {
   UpdateTelegramAppByIdErrorResponse_ErrorCode,
   SendCodeByIdErrorResponse_SendCodeByIdErrorCode,
   VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode,
-  GetTelegramAppsCountByAccountRequest,
-  GetTelegramAppsCountByAccountResponse,
   GetTelegramAppsCountByAccountErrorResponse_ErrorCode,
   UpdatePostByIdRequest,
   UpdatePostByIdResponse,
@@ -53,7 +51,6 @@ import {
 import { TelegramAppService } from './app.service';
 import { MinioClientService } from '@kvads/minio-client-module';
 import { ConstraintViolationError } from 'edgedb';
-import { Observable } from 'rxjs';
 import { UpdatePostByIdRequestDto } from './dto/updatePostById.dto';
 
 @Controller()
@@ -287,16 +284,16 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: SendMessageInChannelByAppIdRequest,
   ): Promise<SendMessageInChannelByAppIdResponse> {
     return await this.telegramAppService.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByAppIdRequestDto({ ...request }),
+      new SendMessageInChannelByAppIdRequestDto(request),
     );
   }
 
   async getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,
   ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-    const response =
-      await this.telegramAppService.getMessageHistoryOfChannelByAppId(request);
-    return response;
+    return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
+      request,
+    );
   }
 
   async deleteMessagesFromChannelByAppId(

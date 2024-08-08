@@ -20,9 +20,7 @@ export class SendMessageInChannelByAppIdRequestDto
   implements SendMessageInChannelByAppIdRequest
 {
   constructor(request: SendMessageInChannelByAppIdRequest) {
-    this.appId = request.appId;
     this.channelId = request.channelId;
-    this.message = request.message;
     this.files =
       request.files == undefined
         ? []
@@ -30,9 +28,7 @@ export class SendMessageInChannelByAppIdRequestDto
   }
 
   files: FileRequestDto[];
-  appId: string;
   channelId: string;
-  message: string;
 }
 
 export class FileRequestDto implements FileRequest {
