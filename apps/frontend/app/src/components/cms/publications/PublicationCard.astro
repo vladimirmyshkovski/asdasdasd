@@ -1,0 +1,48 @@
+---
+interface Props {
+  id: string;
+  versionId: string;
+  raw: string;
+  publication: {
+    id: string;
+    status: string;
+  }
+}
+const { id, raw, publication, versionId } = Astro.props;
+let content = JSON.parse(raw) || { text: '', message: '' };
+const fetchPolicy = 'cache-first'
+
+---
+
+<div class="flex flex-column justify-end align-center p-5">
+  <div>
+    <a
+        href={`/cms/plans/${id}/publications/create`}
+        class="btn btn-primary"
+    >
+        Create new Publication
+    </a>
+  </div>
+</div>
+<div class="flex flex-column justify-center align-center">
+  { content.message || content.text }
+</div>
+<div class="flex flex-column justify-center align-center">
+  Status: { publication.status }
+</div>
+<div class="flex flex-column justify-center align-center">
+  <a
+    class="link link-primary"
+    href={`/cms/plans/${id}/publications/${publication.id}`}
+  >
+    Publication
+  </a>
+</div>
+<div class="flex flex-column justify-center align-center">
+  <a
+    class="link link-primary"
+    href={`/cms/plans/${id}`}
+  >
+    Plan
+  </a>
+</div>

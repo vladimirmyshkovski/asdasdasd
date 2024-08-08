@@ -40,6 +40,9 @@ import {
 import * as bigInt from 'big-integer';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import { GetMessageByIdInput } from '../dto/getMessageById.dto';
+import { EntityLike } from 'telegram/define';
+import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
+import { ForwardMessagesParams } from 'telegram/client/messages';
 
 @Injectable()
 export class TelegramClientProvider {
@@ -752,5 +755,31 @@ export class TelegramClientProvider {
       }
 
     return result;
+  }
+
+  async downloadProfilePhoto(params: {
+    entiry: EntityLike;
+    downloadProfilePhotoParams: DownloadProfilePhotoParams;
+    client: TelegramClient;
+  }) {
+    const { client, entiry, downloadProfilePhotoParams } = params;
+    const response = await client.downloadProfilePhoto(
+      entiry,
+      downloadProfilePhotoParams,
+    );
+    return response;
+  }
+
+  async forwardMessages(params: {
+    entiry: EntityLike;
+    forwardMessagesParams: ForwardMessagesParams;
+    client: TelegramClient;
+  }) {
+    const { client, entiry, forwardMessagesParams } = params;
+    const response = await client.forwardMessages(
+      entiry,
+      forwardMessagesParams,
+    );
+    return response;
   }
 }

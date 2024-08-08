@@ -5,6 +5,7 @@ import {
   publishPublicationById
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -15,7 +16,7 @@ let publication: {
 } | undefined;
 
 try {
-  const publicationFromServer = await getPublicationById({ id }, { token });
+  const publicationFromServer = await getPublicationById({ id }, { token , fetchPolicy });
   if (publicationFromServer) publication = publicationFromServer;
 } catch (error) {
   console.error('error', error);
