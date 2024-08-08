@@ -9,9 +9,9 @@ import { ClientGrpc } from '@nestjs/microservices';
 import {
   AUTH_SERVICE_NAME,
   AuthServiceClient,
-  GetCurrentAccountErrorResponse_ErrorCode,
+  AuthServiceErrorCode,
   GetCurrentAccountResponse,
-} from './auth.pb';
+} from '@kvads/proto/dist/target/auth/auth.pb';
 import { parseGRPCResponse } from '../common/helpers';
 import { randomBytes, createHash } from 'node:crypto';
 
@@ -20,9 +20,7 @@ import { randomBytes, createHash } from 'node:crypto';
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */
-export const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL ||
-  'http://localhost:10721/db/auth/branch/auth/ext/auth/';
+export const EDGEDB_AUTH_BASE_URL = process.env.EDGEDB_AUTH_BASE_URL;
 
 /**
  * Generate a random Base64 url-encoded string, and derive a "challenge"
@@ -272,14 +270,9 @@ same user agent/browser that started the authorization flow?`,
     if (success) {
       return { success };
     } else if (error) {
-      if (
-        error.code ===
-        GetCurrentAccountErrorResponse_ErrorCode.INVALID_AUTH_TOKEN
-      ) {
+      if (error.code === AuthServiceErrorCode.INVALID_AUTH_TOKEN) {
         throw new BadRequestException('Invalid authentication token');
-      } else if (
-        error.code === GetCurrentAccountErrorResponse_ErrorCode.UNRECOGNIZED
-      ) {
+      } else if (error.code === AuthServiceErrorCode.UNRECOGNIZED) {
         throw new BadGatewayException('Unrecognized error!');
       }
       throw new BadGatewayException('Unrecognized error!');

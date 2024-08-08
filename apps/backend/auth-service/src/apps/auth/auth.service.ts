@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AuthDatabaseProvider } from '../../providers';
 import {
-  GetCurrentAccountErrorResponse_ErrorCode,
+  AuthServiceErrorCode,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
 } from '@kvads/proto/dist/target/auth/auth.pb';
@@ -24,6 +24,7 @@ export class AuthService {
         success = await this.authDatabaseProvider.getCurrentAccount({
           auth_token: request.authToken,
         });
+        console.log('success', success);
         if (user) {
           return {
             success: {
@@ -44,7 +45,7 @@ export class AuthService {
         return {
           error: {
             message: 'Invalid authentication token',
-            code: GetCurrentAccountErrorResponse_ErrorCode.INVALID_AUTH_TOKEN,
+            code: AuthServiceErrorCode.INVALID_AUTH_TOKEN,
           },
         };
       }
@@ -52,7 +53,7 @@ export class AuthService {
       return {
         error: {
           message: 'Unrecognized error!',
-          code: GetCurrentAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: AuthServiceErrorCode.UNRECOGNIZED,
         },
       };
     }

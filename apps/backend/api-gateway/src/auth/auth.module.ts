@@ -1,20 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { ClientsModule } from '@nestjs/microservices';
 import { AuthService } from './auth.service';
-import { getGRPCOptions } from '../common';
-import { AUTH_SERVICE_NAME } from '../auth/auth.pb';
+import { AUTH_SERVICE_CLIENT_OPTIONS } from '../common';
 import { JwtService } from '@nestjs/jwt';
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: AUTH_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: getGRPCOptions(AUTH_SERVICE_NAME, '../../../proto/auth'),
-      },
-    ]),
-  ],
+  imports: [ClientsModule.register([AUTH_SERVICE_CLIENT_OPTIONS])],
   providers: [AuthService, JwtService],
   exports: [AuthService, JwtService],
 })
