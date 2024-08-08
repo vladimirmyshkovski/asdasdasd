@@ -45,7 +45,7 @@ export class GqlAuthGuard implements CanActivate {
         req['user'] = {
           ...payload,
           token: authToken,
-          account: success.account,
+          ...success,
         };
       } else if (error) {
         console.log('error', error);

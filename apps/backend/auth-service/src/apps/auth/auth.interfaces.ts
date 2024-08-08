@@ -16,8 +16,8 @@ export namespace std {
 export namespace auth {
   export interface Account extends std.$Object {
     "identity": ext.auth.Identity;
+    "email"?: string | null;
   }
-  export interface current_account extends Account {}
 }
 export namespace ext {
   export namespace auth {
@@ -523,7 +523,6 @@ export interface types {
   };
   "auth": {
     "Account": auth.Account;
-    "current_account": auth.current_account;
   };
   "ext": {
     "auth": {

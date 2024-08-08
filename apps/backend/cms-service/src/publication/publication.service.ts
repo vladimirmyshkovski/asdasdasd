@@ -60,10 +60,28 @@ export class PublicationService {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, channelId, postId } = request;
+    const { contentId, planId, channelId, postId, startDate, endDate } =
+      request;
     const { id } = await this.publicationDatabaseProvider.createPublication(
       request,
     );
+
+    if (startDate) {
+      const callback = async () => {
+        console.log('need to create publication');
+        console.log(`${channelId}`);
+        await this.publishPublicationById({ id });
+      };
+      const date = new Date(startDate);
+      this.addPublicationTask({ id, callback, date });
+    }
+
+    if (endDate) {
+    }
+
+    if (!startDate && !endDate) {
+      await this.publishPublicationById({ id });
+    }
     /*
     if (startAt) {
       const callback = () => {
@@ -141,7 +159,6 @@ export class PublicationService {
     console.log('job', job);
   }
 
-  // TODO: Need to rename from 'public' to 'publish'
   async publishPublicationById(
     input: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
@@ -181,6 +198,12 @@ export class PublicationService {
         },
       };
     }
+  }
+
+  async unpublishPublicationById(
+    input: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    throw new Error();
   }
 
   private async publishPostAndGetOutput(

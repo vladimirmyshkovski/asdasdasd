@@ -15,6 +15,6 @@ export class AuthController implements AuthServiceController {
   async getCurrentAccount(
     request: GetCurrentAccountRequest,
   ): Promise<GetCurrentAccountResponse> {
-    return await this.authService.getCurrentUser(request);
+    return await this.authService.getCurrentAccount(request);
   }
 }
