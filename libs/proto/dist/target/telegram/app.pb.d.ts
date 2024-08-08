@@ -197,9 +197,7 @@ export interface Content {
     files: FileRequest[];
 }
 export interface SendMessageInChannelByAppIdRequest {
-    appId: string;
     channelId: string;
-    message: string;
     files: FileRequest[];
 }
 export interface FileRequest {
@@ -228,7 +226,6 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
     postId: string;
 }
 export interface GetMessageHistoryOfChannelByAppIdRequest {
-    appId: string;
     channelId: string;
     limit: number;
     offset: number;
@@ -297,7 +294,6 @@ export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
     deletedAmount: number;
 }
 export interface EditMessageInChannelByAppIdRequest {
-    appId: string;
     channelId: string;
     messageId: number;
     newMessage?: string | undefined;
@@ -322,11 +318,9 @@ export declare enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
     UNRECOGNIZED = -1
 }
 export interface EditMessageInChannelByAppIdSuccessResponse {
-    appId: string;
     channelId: string;
 }
 export interface UpdatePostByIdRequest {
-    appId: string;
     postId: string;
     oldContent: Content | undefined;
     newContent: Content | undefined;
@@ -343,7 +337,6 @@ export interface UpdatePostByIdSuccessResponse {
     postId: string;
 }
 export interface InviteToChannelByUsernamesRequest {
-    appId: string;
     channelId: string;
     usernames: string[];
 }
@@ -362,11 +355,9 @@ export declare enum InviteToChannelByUsernamesErrorResponse_ErrorCode {
     UNRECOGNIZED = -1
 }
 export interface InviteToChannelByUsernamesSuccessResponse {
-    appId: string;
     channelId: string;
 }
 export interface GetChannelInfoRequest {
-    appId: string;
     channelId: string;
 }
 export interface GetChannelInfoResponse {
@@ -398,7 +389,6 @@ export interface GetChannelInfoSuccessResponse {
     linkedChatId?: number | undefined;
 }
 export interface GetChannelParticipantRequest {
-    appId: string;
     channelId: string;
     username: string;
 }

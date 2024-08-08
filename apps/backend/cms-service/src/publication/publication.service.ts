@@ -172,6 +172,7 @@ export class PublicationService {
 
       const channelId = publication.channelId || JSON.parse(content).channelId;
       const postInput = JSON.parse(content) as PublishPostInputDto;
+      postInput.channelId = publication.channelId!;
       const postOutput = await this.publishPostAndGetOutput(postInput);
       console.log('postOutput', postOutput);
       const status = 'Published' as unknown as PublicationStatus;

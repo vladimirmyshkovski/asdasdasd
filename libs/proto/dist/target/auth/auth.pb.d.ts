@@ -1,5 +1,9 @@
 import { Observable } from "rxjs";
 export declare const protobufPackage = "auth";
+export declare enum AuthServiceErrorCode {
+    INVALID_AUTH_TOKEN = 0,
+    UNRECOGNIZED = -1
+}
 export interface GetCurrentAccountRequest {
     authToken: string;
 }
@@ -8,12 +12,8 @@ export interface GetCurrentAccountSuccessResponse {
     email?: string | undefined;
 }
 export interface GetCurrentAccountErrorResponse {
-    code: GetCurrentAccountErrorResponse_ErrorCode;
+    code: AuthServiceErrorCode;
     message: string;
-}
-export declare enum GetCurrentAccountErrorResponse_ErrorCode {
-    INVALID_AUTH_TOKEN = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetCurrentAccountResponse {
     success?: GetCurrentAccountSuccessResponse | undefined;

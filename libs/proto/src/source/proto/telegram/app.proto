@@ -351,10 +351,8 @@ message Content{
 }
 
 message SendMessageInChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  string message = 3;
-  repeated FileRequest files = 4;
+  string channelId = 1;
+  repeated FileRequest files = 2;
 }
 
 message FileRequest{
@@ -388,10 +386,9 @@ message SendMessageInChannelByAppIdSuccessResponse{
 }
 
 message GetMessageHistoryOfChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  int32 limit = 3;
-  int32 offset = 4;
+  string channelId = 1;
+  int32 limit = 2;
+  int32 offset = 3;
 }
 
 message GetMessageHistoryOfChannelByAppIdResponse{
@@ -468,11 +465,10 @@ message DeleteMessagesFromChannelByAppIdSuccessResponse{
 }
 ////////
 message EditMessageInChannelByAppIdRequest {
-  string appId = 1;
-  string channelId = 2;
-  int32 messageId = 3;
-  optional string newMessage = 4;
-  optional string newFileUrl = 5;
+  string channelId = 1;
+  int32 messageId = 2;
+  optional string newMessage = 3;
+  optional string newFileUrl = 4;
 }
 
 message EditMessageInChannelByAppIdResponse{
@@ -497,15 +493,13 @@ message EditMessageInChannelByAppIdErrorResponse{
 }
 
 message EditMessageInChannelByAppIdSuccessResponse{
-  string appId = 1;
-  string channelId = 2;
+  string channelId = 1;
 }
 ////////
 message UpdatePostByIdRequest {
-  string appId = 1;
-  string postId = 2;
-  Content oldContent = 3;
-  Content newContent = 4;
+  string postId = 1;
+  Content oldContent = 2;
+  Content newContent = 3;
 }
 
 message UpdatePostByIdResponse{
@@ -525,9 +519,8 @@ message UpdatePostByIdSuccessResponse{
 }
 ////////
 message InviteToChannelByUsernamesRequest {
-  string appId = 1;
-  string channelId = 2;
-  repeated string usernames = 3;
+  string channelId = 1;
+  repeated string usernames = 2;
 }
 
 message InviteToChannelByUsernamesResponse{
@@ -548,13 +541,11 @@ message InviteToChannelByUsernamesErrorResponse{
 }
 
 message InviteToChannelByUsernamesSuccessResponse{
-  string appId = 1;
-  string channelId = 2;
+  string channelId = 1;
 }
 ////////
 message GetChannelInfoRequest {
-  string appId = 1;
-  string channelId = 2;
+  string channelId = 1;
 
 }
 
@@ -591,9 +582,8 @@ message GetChannelInfoSuccessResponse{
 }
 ///////
 message GetChannelParticipantRequest {
-  string appId = 1;
-  string channelId = 2;
-  string username = 3;
+  string channelId = 1;
+  string username = 2;
 }
 
 message GetChannelParticipantResponse{

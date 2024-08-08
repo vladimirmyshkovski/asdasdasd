@@ -25,7 +25,6 @@ export class GetMessageHistoryOfChannelByAppIdRequestDto
 {
   limit: number;
   offset: number;
-  appId: string;
   channelId: string;
 }
 
