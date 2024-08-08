@@ -10,23 +10,36 @@ import {
 export class AuthService {
   constructor(private readonly authDatabaseProvider: AuthDatabaseProvider) {}
 
-  async getCurrentUser(
+  async getCurrentAccount(
     request: GetCurrentAccountRequest,
   ): Promise<GetCurrentAccountResponse> {
     try {
-      const success = await this.authDatabaseProvider.getCurrentUser({
+      let success = await this.authDatabaseProvider.getCurrentAccount({
         auth_token: request.authToken,
       });
       if (!success) {
-        const user = await this.authDatabaseProvider.createUser({
+        const user = await this.authDatabaseProvider.createAccount({
+          auth_token: request.authToken,
+        });
+        success = await this.authDatabaseProvider.getCurrentAccount({
           auth_token: request.authToken,
         });
         if (user) {
-          return { success: { account: user.id } };
+          return {
+            success: {
+              account: user.id,
+              email: success && success.email ? success.email : '',
+            },
+          };
         }
       }
       if (success) {
-        return { success: { account: success.id } };
+        return {
+          success: {
+            account: success.id,
+            email: success && success.email ? success.email : '',
+          },
+        };
       } else {
         return {
           error: {
