@@ -2,8 +2,10 @@
 import Layout from '../../../../../../layouts/Dashboard.astro';
 import {
   getPublicationById,
+  deletePublicationById
 } from '@kvads/gql/src';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -11,14 +13,20 @@ const id = Astro.params.id as string;
 const publicationId = Astro.params.publicationId as string;
 let publication: {
     id: string;
-    name: string;
 } | undefined;
 
 try {
-  const publicationFromServer = await getPublicationById({ id: publicationId }, { token });
+  const publicationFromServer = await getPublicationById({ id: publicationId }, { token, fetchPolicy });
   if (publicationFromServer) publication = publicationFromServer;
 } catch (error) {
   console.error('error', error);
+}
+if (Astro.request.method === "POST") {
+  try {
+    const response = await deletePublicationById({ id }, { token });
+    console.log('response after deletePublicationById', response);
+  } catch (error) {
+  }
 }
 ---
 <Layout title={`CMS publicationo #${publicationId}`}>
