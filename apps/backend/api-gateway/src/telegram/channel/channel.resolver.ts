@@ -144,7 +144,6 @@ export class TelegramChannelResolver {
     const { id, app } = channel;
     const { messages } =
       await this.telegramAppService.getMessageHistoryOfChannelByAppId({
-        appId: app.id,
         channelId: id,
         offset: offset || 0,
         limit: limit || 10,
@@ -160,7 +159,6 @@ export class TelegramChannelResolver {
   ): Promise<TelegramChannelInfoModel> {
     const { id, app } = channel;
     return await this.telegramAppService.getChannelInfo({
-      appId: app.id,
       channelId: id,
     });
   }

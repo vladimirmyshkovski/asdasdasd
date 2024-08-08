@@ -5,10 +5,10 @@
 // source: auth.proto
 
 /* eslint-disable */
-import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
-import { Observable } from "rxjs";
+import { GrpcMethod, GrpcStreamMethod } from '@nestjs/microservices';
+import { Observable } from 'rxjs';
 
-export const protobufPackage = "auth";
+export const protobufPackage = 'auth';
 
 export interface GetCurrentAccountRequest {
   authToken: string;
@@ -16,6 +16,7 @@ export interface GetCurrentAccountRequest {
 
 export interface GetCurrentAccountSuccessResponse {
   account: string;
+  email: string;
 }
 
 export interface GetCurrentAccountErrorResponse {
@@ -33,31 +34,50 @@ export interface GetCurrentAccountResponse {
   error?: GetCurrentAccountErrorResponse | undefined;
 }
 
-export const AUTH_PACKAGE_NAME = "auth";
+export const AUTH_PACKAGE_NAME = 'auth';
 
 export interface AuthServiceClient {
-  getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
+  getCurrentAccount(
+    request: GetCurrentAccountRequest,
+  ): Observable<GetCurrentAccountResponse>;
 }
 
 export interface AuthServiceController {
   getCurrentAccount(
     request: GetCurrentAccountRequest,
-  ): Promise<GetCurrentAccountResponse> | Observable<GetCurrentAccountResponse> | GetCurrentAccountResponse;
+  ):
+    | Promise<GetCurrentAccountResponse>
+    | Observable<GetCurrentAccountResponse>
+    | GetCurrentAccountResponse;
 }
 
 export function AuthServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["getCurrentAccount"];
+    const grpcMethods: string[] = ['getCurrentAccount'];
     for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcMethod('AuthService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method,
+      );
+      GrpcStreamMethod('AuthService', method)(
+        constructor.prototype[method],
+        method,
+        descriptor,
+      );
     }
   };
 }
 
-export const AUTH_SERVICE_NAME = "AuthService";
+export const AUTH_SERVICE_NAME = 'AuthService';
