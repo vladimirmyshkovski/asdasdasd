@@ -20,6 +20,8 @@ import {
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import { Observable, firstValueFrom } from 'rxjs';
@@ -143,6 +145,21 @@ export class TelegramChannelService implements OnModuleInit {
   ): Promise<UpdateTelegramChannelByIdResponse> {
     const response =
       await this.telegramChannelGRPCService.updateTelegramChannelById(request);
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+      }
+    }
+    throw new BadRequestException();
+  }
+
+  async deleteTelegramChannelById(
+    request: DeleteTelegramChannelByIdRequest,
+  ): Promise<DeleteTelegramChannelByIdResponse> {
+    const response =
+      await this.telegramChannelGRPCService.deleteTelegramChannelById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {

@@ -20,6 +20,7 @@ import {
   GetTelegramAppsCountByAccountOutput,
   UpdatePostByIdInput,
   UpdatePostByIdOutput,
+  DeleteTelegramAppByIdOutput,
 } from './models';
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
@@ -57,6 +58,17 @@ export class TelegramAppResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     return await this.telegramAppService.sendCodeById({
+      id,
+    });
+  }
+
+  @Mutation(() => DeleteTelegramAppByIdOutput)
+  @UseGuards(GqlAuthGuard)
+  async deleteTelegramAppById(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    return await this.telegramAppService.deleteTelegramAppById({
       id,
     });
   }

@@ -90,6 +90,10 @@ type DeletePublicationOutput {
   id: ID!
 }
 
+type DeleteTelegramAppByIdOutput {
+  id: ID!
+}
+
 type GetTelegramAppsCountByAccountOutput {
   count: Int!
 }
@@ -114,6 +118,8 @@ type Mutation {
   deactivateById(id: ID!): DeactivateByIdOutput!
   deletePlanById(id: String!): PlanModel!
   deletePublicationById(id: ID!): DeletePublicationOutput!
+  deleteTelegramAppById(id: ID!): DeleteTelegramAppByIdOutput!
+  deleteTelegramChannelById(id: ID!): TelegramChannelModel!
   publishPublicationById(id: ID!): PublicationModel!
   sendCodeById(id: ID!): SendCodeByIdOutput!
   updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!

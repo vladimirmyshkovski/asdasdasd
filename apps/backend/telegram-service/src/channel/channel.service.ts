@@ -20,7 +20,11 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './dto';
-import { TelegramChannelServiceErrorCode } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  TelegramChannelServiceErrorCode,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 @Injectable()
@@ -229,6 +233,23 @@ export class TelegramChannelService {
     input: UpdateTelegramChannelByIdRequestDto,
   ): Promise<UpdateTelegramChannelByIdResponseDto> {
     const channel = await this.database.updateTelegramChannelById(input);
+    if (channel) {
+      return {
+        success: { ...channel },
+      };
+    }
+    return {
+      error: {
+        message: '',
+        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+      },
+    };
+  }
+
+  async deleteTelegramChannelsById(
+    input: DeleteTelegramChannelByIdRequest,
+  ): Promise<DeleteTelegramChannelByIdResponse> {
+    const channel = await this.database.deleteTelegramChannelById(input);
     if (channel) {
       return {
         success: { ...channel },

@@ -9,8 +9,7 @@ service TelegramChannelService {
   rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
-
-
+  rpc DeleteTelegramChannelById (DeleteTelegramChannelByIdRequest) returns (DeleteTelegramChannelByIdResponse) {}
   /*
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
@@ -305,3 +304,24 @@ message GetTelegramChannelMessagesByIdSuccessResponse {
   repeated TelegramChannelMessage messages = 1;
 }
 
+
+//////////////////////////////
+message DeleteTelegramChannelByIdRequest {
+  string id = 1;
+}
+
+message DeleteTelegramChannelByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTelegramChannelByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTelegramChannelByIdResponse {
+  oneof response {
+    DeleteTelegramChannelByIdSuccessResponse success = 1;
+    DeleteTelegramChannelByIdErrorResponse error = 2;
+  }
+}

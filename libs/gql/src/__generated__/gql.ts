@@ -27,6 +27,7 @@ const documents = {
     "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": types.PresignedPutObjectDocument,
     "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": types.CreateTelegramAppDocument,
     "\n  mutation deactivateById($id: ID!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n": types.DeactivateByIdDocument,
+    "\n  mutation deleteTelegramAppById($id: ID!) {\n    deleteTelegramAppById(id: $id) {\n      id \n    }\n  }\n": types.DeleteTelegramAppByIdDocument,
     "\n  mutation sendCodeById($id: ID!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n": types.SendCodeByIdDocument,
     "\n  mutation verifyCodeById($id: ID!, $code: String!) {\n    verifyCodeById(id: $id, code: $code) {\n      verified\n    }\n  }\n": types.VerifyCodeByIdDocument,
     "\n  query getAdminedPublicChannelsById($id: ID!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n": types.GetAdminedPublicChannelsByIdDocument,
@@ -34,6 +35,7 @@ const documents = {
     "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n": types.GetTelegramAppsByAccountDocument,
     "\n  query getTelegramAppsCountByAccount {\n    getTelegramAppsCountByAccount {\n      count\n    }\n  }\n": types.GetTelegramAppsCountByAccountDocument,
     "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n": types.CreateTelegramChannelsDocument,
+    "\n  mutation deleteTelegramChannelById($id: ID!) {\n    deleteTelegramChannelById(id: $id) {\n      id \n    }\n  }\n": types.DeleteTelegramChannelByIdDocument,
     "\n  query getTelegramChannelById($id: ID!, $offset: Int, $limit: Int) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username,\n      info {\n        blocked,\n        hiddenPrehistory,\n        antispam,\n        participantsHidden,\n        about,\n        participantsCount,\n        adminsCount,\n        kickedCount,\n        bannedCount,\n        onlineCount,\n        unreadCount,\n        pinnedMsgId,\n        linkedChatId\n      },\n      history (offset: $offset, limit: $limit){\n        id,\n        type,\n        text,\n        reactions {\n          count,\n          reactionEmoji {\n            type,\n            emoji\n          }\n        }\n      }\n    }\n  }\n": types.GetTelegramChannelByIdDocument,
     "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id\n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n": types.GetTelegramChannelsByAccountDocument,
     "\n  query getTelegramChannelsCountByAccount {\n    getTelegramChannelsCountByAccount {\n      count\n    }\n  }\n": types.GetTelegramChannelsCountByAccountDocument,
@@ -112,6 +114,10 @@ export function gql(source: "\n  mutation deactivateById($id: ID!) {\n    deacti
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  mutation deleteTelegramAppById($id: ID!) {\n    deleteTelegramAppById(id: $id) {\n      id \n    }\n  }\n"): (typeof documents)["\n  mutation deleteTelegramAppById($id: ID!) {\n    deleteTelegramAppById(id: $id) {\n      id \n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  mutation sendCodeById($id: ID!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n"): (typeof documents)["\n  mutation sendCodeById($id: ID!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -137,6 +143,10 @@ export function gql(source: "\n  query getTelegramAppsCountByAccount {\n    getT
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {\n    createTelegramChannels(createTelegramChannelsData: $createTelegramChannelsData) {\n      channels {\n        id,\n        username\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation deleteTelegramChannelById($id: ID!) {\n    deleteTelegramChannelById(id: $id) {\n      id \n    }\n  }\n"): (typeof documents)["\n  mutation deleteTelegramChannelById($id: ID!) {\n    deleteTelegramChannelById(id: $id) {\n      id \n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

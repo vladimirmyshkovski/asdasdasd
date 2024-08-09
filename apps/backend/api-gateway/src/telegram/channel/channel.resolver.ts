@@ -16,6 +16,7 @@ import {
   GetTelegramChannelsCountByAccountOutput,
   TelegramChannelInfoModel,
   MessagesHistoryModel,
+  DeleteTelegramChannelByIdInput,
 } from './models';
 import { TelegramChannelService } from './channel.service';
 import { GqlUser, GqlAuthGuard } from '../../auth';
@@ -73,6 +74,15 @@ export class TelegramChannelResolver {
     @GqlUser() user: { token: string; account: string },
   ) {
     return this.telegramChannelService.updateTelegramChannelById(input);
+  }
+
+  @Mutation(() => TelegramChannelModel)
+  @UseGuards(GqlAuthGuard)
+  async deleteTelegramChannelById(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    return this.telegramChannelService.deleteTelegramChannelById({ id });
   }
 
   @Query(() => TelegramChannelModel)
