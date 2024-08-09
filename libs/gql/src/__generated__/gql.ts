@@ -15,8 +15,9 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 const documents = {
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": types.CreatePlanDocument,
+    "\n  mutation deletePlanById($id: ID!) {\n    deletePlanById(id: $id) {\n      id\n    }\n  }\n": types.DeletePlanByIdDocument,
     "\n  mutation updatePlanById($updatePlanData: UpdatePlanInput!) {\n    updatePlanById(updatePlanData: $updatePlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": types.UpdatePlanByIdDocument,
-    "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n": types.GetPlanByIdDocument,
+    "\n  query getPlanById($id: ID!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n": types.GetPlanByIdDocument,
     "\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        app {\n          id\n        }\n      }\n    }\n  }\n": types.GetPlansByChannelIdDocument,
     "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": types.CreatePublicationDocument,
     "\n  mutation deletePublicationById($id: ID!) {\n    deletePublicationById(id: $id) {\n      id\n    }\n  }\n": types.DeletePublicationByIdDocument,
@@ -67,11 +68,15 @@ export function gql(source: "\n  mutation createPlan($createPlanData: CreatePlan
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  mutation deletePlanById($id: ID!) {\n    deletePlanById(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation deletePlanById($id: ID!) {\n    deletePlanById(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  mutation updatePlanById($updatePlanData: UpdatePlanInput!) {\n    updatePlanById(updatePlanData: $updatePlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n"): (typeof documents)["\n  mutation updatePlanById($updatePlanData: UpdatePlanInput!) {\n    updatePlanById(updatePlanData: $updatePlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: String!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query getPlanById($id: ID!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query getPlanById($id: ID!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

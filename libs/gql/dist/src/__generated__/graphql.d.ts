@@ -181,7 +181,7 @@ export type MutationDeactivateByIdArgs = {
     id: Scalars['ID']['input'];
 };
 export type MutationDeletePlanByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type MutationDeletePublicationByIdArgs = {
     id: Scalars['ID']['input'];
@@ -330,7 +330,7 @@ export type QueryGetContentByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type QueryGetPlanByIdArgs = {
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 };
 export type QueryGetPlansByChannelIdArgs = {
     channelId: Scalars['String']['input'];
@@ -498,6 +498,16 @@ export type CreatePlanMutation = {
         } | null;
     };
 };
+export type DeletePlanByIdMutationVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type DeletePlanByIdMutation = {
+    __typename?: 'Mutation';
+    deletePlanById: {
+        __typename?: 'PlanModel';
+        id: string;
+    };
+};
 export type UpdatePlanByIdMutationVariables = Exact<{
     updatePlanData: UpdatePlanInput;
 }>;
@@ -516,7 +526,7 @@ export type UpdatePlanByIdMutation = {
     };
 };
 export type GetPlanByIdQueryVariables = Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>;
 export type GetPlanByIdQuery = {
     __typename?: 'Query';
@@ -891,11 +901,14 @@ export declare const CreateContentDocument: DocumentNode<CreateContentMutation, 
 export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
     createPlanData: CreatePlanInput;
 }>>;
+export declare const DeletePlanByIdDocument: DocumentNode<DeletePlanByIdMutation, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
 export declare const UpdatePlanByIdDocument: DocumentNode<UpdatePlanByIdMutation, Exact<{
     updatePlanData: UpdatePlanInput;
 }>>;
 export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, Exact<{
-    id: Scalars['String']['input'];
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetPlansByChannelIdDocument: DocumentNode<GetPlansByChannelIdQuery, Exact<{
     channelId: Scalars['String']['input'];

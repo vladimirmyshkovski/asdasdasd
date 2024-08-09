@@ -116,7 +116,7 @@ type Mutation {
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
   deactivateById(id: ID!): DeactivateByIdOutput!
-  deletePlanById(id: String!): PlanModel!
+  deletePlanById(id: ID!): PlanModel!
   deletePublicationById(id: ID!): DeletePublicationOutput!
   deleteTelegramAppById(id: ID!): DeleteTelegramAppByIdOutput!
   deleteTelegramChannelById(id: ID!): TelegramChannelModel!
@@ -220,7 +220,7 @@ type PublicationModel {
 type Query {
   getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
   getContentById(id: String!): ContentModel!
-  getPlanById(id: String!): PlanModel!
+  getPlanById(id: ID!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!
   getPublicationById(id: ID!): PublicationModel!
