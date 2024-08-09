@@ -40,7 +40,7 @@ import {
 import * as bigInt from 'big-integer';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import { GetMessageByIdInput } from '../dto/getMessageById.dto';
-import { EntityLike } from 'telegram/define';
+import { EntityLike, MessageIDLike } from 'telegram/define';
 import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
 import { ForwardMessagesParams } from 'telegram/client/messages';
 
@@ -706,6 +706,27 @@ export class TelegramClientProvider {
     return multiMedia;
   }
 
+  async sendReaction({
+    peer,
+    msgId,
+    reaction,
+    client,
+  }: {
+    peer: EntityLike;
+    msgId: MessageIDLike;
+    reaction: Api.TypeReaction[];
+    client: TelegramClient;
+  }): Promise<Api.TypeUpdates> {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.messages.SendReaction({
+        peer,
+        msgId,
+        reaction,
+      }),
+    );
+    return response;
+  }
+
   async sendMultiMediaToChannel({
     channelId,
     accessHash,
@@ -771,13 +792,13 @@ export class TelegramClientProvider {
   }
 
   async forwardMessages(params: {
-    entiry: EntityLike;
+    entity: EntityLike;
     forwardMessagesParams: ForwardMessagesParams;
     client: TelegramClient;
   }) {
-    const { client, entiry, forwardMessagesParams } = params;
+    const { client, entity, forwardMessagesParams } = params;
     const response = await client.forwardMessages(
-      entiry,
+      entity,
       forwardMessagesParams,
     );
     return response;
