@@ -11,6 +11,9 @@ export declare class TelegramChannelModel implements TelegramChannel {
     raw: string;
     selected: boolean;
     channelId: string;
+    createdAt: Date;
+    updatedAt: Date;
+    isDeleted: boolean;
 }
 export declare class CreateTelegramChannelsInput {
     account: string;

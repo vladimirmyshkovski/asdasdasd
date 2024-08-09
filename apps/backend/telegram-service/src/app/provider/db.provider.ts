@@ -10,6 +10,9 @@ import {
   getTelegramAppById,
   getTelegramAppsByAccount,
   getTelegramAppsCountByAccount,
+  deleteTelegramAppById,
+  DeleteTelegramAppByIdReturns,
+  DeleteTelegramAppByIdArgs,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramAppInputDto,
@@ -33,6 +36,10 @@ import {
 } from '../dto';
 import { logger } from '../app.logger';
 import { EdgeDBService } from '@kvads/edgedb-module';
+import {
+  DeleteTelegramAppByIdRequest,
+  DeleteTelegramAppByIdResponse,
+} from 'libs/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppDatabaseProvider {
@@ -46,6 +53,12 @@ export class TelegramAppDatabaseProvider {
     input: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto | null> {
     return await getTelegramAppById(this.$edgedb.client, input);
+  }
+
+  async deleteTelegramAppById(
+    input: DeleteTelegramAppByIdArgs,
+  ): Promise<DeleteTelegramAppByIdReturns | null> {
+    return await deleteTelegramAppById(this.$edgedb.client, input);
   }
 
   async createTelegramApp(

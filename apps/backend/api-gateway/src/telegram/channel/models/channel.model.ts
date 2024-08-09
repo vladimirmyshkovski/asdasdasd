@@ -97,6 +97,14 @@ export class TelegramChannelModel implements TelegramChannel {
 
   // @Field(() => [PublicationModel], { nullable: true })
   // publications?: PublicationModel[];
+  @Field(() => Date)
+  createdAt: Date;
+
+  @Field(() => Date)
+  updatedAt: Date;
+
+  @Field(() => Boolean)
+  isDeleted: boolean;
 }
 
 @InputType()

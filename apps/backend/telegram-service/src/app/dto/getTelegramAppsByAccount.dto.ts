@@ -9,7 +9,7 @@ import type {
   GetTelegramAppsByAccountSuccessResponse,
   GetTelegramAppsByAccountErrorResponse,
   GetTelegramAppsByAccountApp,
-  GetTelegramAppsByAccountErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 type GetTelegramAppsByAccountReturnsApp =
@@ -61,7 +61,7 @@ export class GetTelegramAppsByAccountErrorResponseDto
   implements GetTelegramAppsByAccountErrorResponse
 {
   message: string;
-  code: GetTelegramAppsByAccountErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
 }
 
 export class GetTelegramAppsByAccountResponseDto

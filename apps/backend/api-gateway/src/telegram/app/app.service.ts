@@ -11,15 +11,14 @@ import { ClientGrpc } from '@nestjs/microservices';
 import { Observable, firstValueFrom } from 'rxjs';
 import {
   TELEGRAM_APP_SERVICE_NAME,
-  GetTelegramAppByIdErrorResponse_ErrorCode,
   TelegramAppServiceController,
-  CreateTelegramAppErrorResponse_ErrorCode,
   GetChannelInfoRequest,
   GetChannelInfoSuccessResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantSuccessResponse,
   GetMessageHistoryOfChannelByAppIdRequest,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
@@ -78,12 +77,12 @@ export class TelegramAppService implements OnModuleInit {
       if (error) {
         if (
           error.code ===
-          CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS
+          TelegramAppServiceErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS
         )
           throw new GraphQLError(`Invalid value in 'apiHash' field`);
         else if (
           error.code ===
-          CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS
+          TelegramAppServiceErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS
         )
           throw new GraphQLError(`Invalid value in 'apiId' field`);
       }
@@ -111,8 +110,7 @@ export class TelegramAppService implements OnModuleInit {
       if (error) {
         this.logger.log('error', error);
         if (
-          error.code ===
-          GetTelegramAppByIdErrorResponse_ErrorCode.APP_DOES_NOT_EXIST
+          error.code === TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST
         )
           throw new GraphQLError(``);
       }

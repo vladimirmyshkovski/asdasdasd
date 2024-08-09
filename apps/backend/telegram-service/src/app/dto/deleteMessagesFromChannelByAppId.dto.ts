@@ -3,9 +3,10 @@ import {
   DeleteMessagesFromChannelByAppIdResponse,
   DeleteMessagesFromChannelByAppIdErrorResponse,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
-  DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
+import { TelegramAppService } from '../app.service';
 
 export class DeleteMessagesFromChannelByAppIdRequestDto
   implements DeleteMessagesFromChannelByAppIdRequest
@@ -17,7 +18,7 @@ export class DeleteMessagesFromChannelByAppIdRequestDto
 export class DeleteMessagesFromChannelByAppIdErrorResponseDto
   implements DeleteMessagesFromChannelByAppIdErrorResponse
 {
-  code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
@@ -35,29 +36,24 @@ export class DeleteMessagesFromChannelByAppIdResponseDto
 }
 
 type DeleteMessagesFromChannelByAppIdErrorsMap = {
-  [key: string]: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode;
+  [key: string]: TelegramAppServiceErrorCode;
 };
 
 export class DeleteMessagesFromChannelByAppIdErrors
-  implements
-    ChannelErrors<DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode>
+  implements ChannelErrors<TelegramAppServiceErrorCode>
 {
   getChannelInfoErrors: DeleteMessagesFromChannelByAppIdErrorsMap = {
-    UNRECOGNIZED:
-      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-    MESSAGE_ID_INVALID:
-      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.MESSAGE_ID_INVALID,
+      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    MESSAGE_ID_INVALID: TelegramAppServiceErrorCode.MESSAGE_ID_INVALID,
     MESSAGE_DELETE_FORBIDDEN:
-      DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode.MESSAGE_DELETE_FORBIDDEN,
+      TelegramAppServiceErrorCode.MESSAGE_DELETE_FORBIDDEN,
   };
 
-  getErrorValue(
-    key: string,
-  ): DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode {
+  getErrorValue(key: string): TelegramAppServiceErrorCode {
     return this.getChannelInfoErrors[key];
   }
 }

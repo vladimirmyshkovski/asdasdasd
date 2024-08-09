@@ -34,6 +34,14 @@ export class TelegramAppModel implements TelegramApp {
   @Field(() => [TelegramChannelModel])
   channels: TelegramChannelModel[];
 
+  @Field(() => Date)
+  createdAt: Date;
+
+  @Field(() => Date)
+  updatedAt: Date;
+
+  @Field(() => Boolean)
+  isDeleted: boolean;
   // @Field(() => [AdminedPublicChannelModel])
   // adminedPublicChannels: AdminedPublicChannelModel[];
 }

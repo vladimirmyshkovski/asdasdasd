@@ -183,6 +183,9 @@ export class TelegramChannelResolver {
           sessionString: '',
           channels: [],
           adminedPublicChannels: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          isDeleted: true,
         };
       }
     }

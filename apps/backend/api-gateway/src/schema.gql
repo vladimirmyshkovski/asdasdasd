@@ -253,11 +253,14 @@ type TelegramAppModel {
   apiHash: String!
   apiId: String!
   channels: [TelegramChannelModel!]!
+  createdAt: DateTime!
   id: ID!
+  isDeleted: Boolean!
   password: String!
   phone: String!
   phoneCodeHash: String!
   sessionString: String!
+  updatedAt: DateTime!
 }
 
 type TelegramChannelInfoModel {
@@ -282,10 +285,13 @@ type TelegramChannelModel {
   app: TelegramAppModel!
   channel: TelegramChannelModel!
   channelId: String!
+  createdAt: DateTime!
   history(limit: Int, offset: Int): [MessagesHistoryModel!]
   id: ID!
   info: TelegramChannelInfoModel
+  isDeleted: Boolean!
   selected: Boolean!
+  updatedAt: DateTime!
   username: String!
 }
 

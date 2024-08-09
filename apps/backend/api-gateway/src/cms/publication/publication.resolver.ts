@@ -74,16 +74,21 @@ export class PublicationResolver {
           startAt: '',
           endAt: '',
         });
+      this.logger.log('success in updatePublicationById', success);
+      this.logger.log('error in updatePublicationById', error);
+
       if (success) {
         const { id } = success;
         const publication = await this.publicationService.getPublicationById({
           id,
         });
+        this.logger.log('publication in updatePublicationById', publication);
         return { ...publication.success };
       }
+      throw new GraphQLError('error in updatePublication');
     } catch (error) {
-      this.logger.error('error in createPublication', error);
-      throw new GraphQLError('error in createPublication');
+      this.logger.error('error in updatePublication', error);
+      throw new GraphQLError('error in updatePublication');
     }
   }
 

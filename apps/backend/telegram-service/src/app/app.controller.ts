@@ -20,9 +20,10 @@ import {
 import {
   CheckFileLoadingProgressRequest,
   CheckFileLoadingProgressResponse,
-  CreateTelegramAppErrorResponse_ErrorCode,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
+  DeleteTelegramAppByIdRequest,
+  DeleteTelegramAppByIdResponse,
   EditMessageInChannelByAppIdRequest,
   EditMessageInChannelByAppIdResponse,
   GetAdminedPublicChannelsByIdRequest,
@@ -33,18 +34,13 @@ import {
   GetChannelParticipantResponse,
   GetMessageHistoryOfChannelByAppIdRequest,
   GetMessageHistoryOfChannelByAppIdResponse,
-  GetTelegramAppByIdErrorResponse_ErrorCode,
-  GetTelegramAppsByAccountErrorResponse_ErrorCode,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
-  UpdateTelegramAppByIdErrorResponse_ErrorCode,
-  SendCodeByIdErrorResponse_SendCodeByIdErrorCode,
-  VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode,
-  GetTelegramAppsCountByAccountErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
   UpdatePostByIdRequest,
   UpdatePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
@@ -78,7 +74,7 @@ export class TelegramAppController implements TelegramAppServiceController {
 
       return {
         error: {
-          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -90,7 +86,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         if (error.stack?.includes(`apiId violates exclusivity constraint`)) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
@@ -99,7 +95,7 @@ export class TelegramAppController implements TelegramAppServiceController {
         ) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
@@ -108,14 +104,14 @@ export class TelegramAppController implements TelegramAppServiceController {
         ) {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
               message: error.message,
             },
           };
         } else {
           return {
             error: {
-              code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+              code: TelegramAppServiceErrorCode.UNRECOGNIZED,
               message: error.message,
             },
           };
@@ -123,7 +119,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       }
       return {
         error: {
-          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -143,14 +139,41 @@ export class TelegramAppController implements TelegramAppServiceController {
 
       return {
         error: {
-          code: UpdateTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
     } catch {
       return {
         error: {
-          code: UpdateTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
+  }
+
+  async deleteTelegramAppById(
+    request: DeleteTelegramAppByIdRequest,
+  ): Promise<DeleteTelegramAppByIdResponse> {
+    try {
+      const success = await this.telegramAppService.deleteTelegramAppById(
+        request,
+      );
+      if (success) {
+        return { success };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -169,14 +192,14 @@ export class TelegramAppController implements TelegramAppServiceController {
 
       return {
         error: {
-          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
     } catch {
       return {
         error: {
-          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -197,7 +220,7 @@ export class TelegramAppController implements TelegramAppServiceController {
 
       return {
         error: {
-          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -205,7 +228,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       console.log('error');
       return {
         error: {
-          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -224,7 +247,7 @@ export class TelegramAppController implements TelegramAppServiceController {
 
       return {
         error: {
-          code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -232,7 +255,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       console.log('error');
       return {
         error: {
-          code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -249,7 +272,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       return {
         error: {
           message: '',
-          code: SendCodeByIdErrorResponse_SendCodeByIdErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
         },
       };
     }
@@ -268,7 +291,7 @@ export class TelegramAppController implements TelegramAppServiceController {
       return {
         error: {
           message: '',
-          code: VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode.UNRECOGNIZED,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
         },
       };
     }

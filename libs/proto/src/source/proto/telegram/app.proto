@@ -6,6 +6,7 @@ service TelegramAppService {
   rpc CreateTelegramApp (CreateTelegramAppRequest) returns (CreateTelegramAppResponse) {}
   rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
   rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
+  rpc DeleteTelegramAppById (DeleteTelegramAppByIdRequest) returns (DeleteTelegramAppByIdResponse) {}
   rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
   rpc GetTelegramAppsCountByAccount (GetTelegramAppsCountByAccountRequest) returns (GetTelegramAppsCountByAccountResponse) {}
 
@@ -26,6 +27,37 @@ service TelegramAppService {
   rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
 }
 
+enum TelegramAppServiceErrorCode {
+  TELEGRAM_APP_DOES_NOT_EXIST = 0;
+  TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1;
+  TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 2;
+  TELEGRAM_APP_INVALID_SESSION = 3;
+  TELEGRAM_APP_INVALID_PASSWORD = 4;
+  TELEGRAM_APP_INVALID_CODE = 5;
+  TELEGRAM_APP_ALREADY_EXISTS = 6;
+  TELEGRAM_APP_ALREADY_ACTIVATED = 7;
+  TELEGRAM_APP_ALREADY_DEACTIVATED = 8;
+
+  TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 9;
+  TELEGRAM_CHANNELS_DOES_NOT_EXISTS = 10;
+
+  ACCOUNT_DOES_NOT_EXISTS = 11;
+  FILES_ARE_NOT_LOADING_NOW = 12;
+  USER_DOES_NOT_EXISTS = 13;
+  USER_IS_NOT_PARTICIPANT = 14;
+  CHAT_ADMIN_REQUIRED = 15;
+  MESSAGE_IS_NOT_EXISTS = 16;
+  MESSAGE_IS_NOT_MODIFIED = 17;
+  CAN_NOT_CHANGE_ON_THIS_FILE = 18;
+  WRONG_FILE_URL = 19;
+  POST_IS_NOT_EXISTS = 20;
+  MESSAGE_ID_INVALID = 21;
+  MESSAGE_DELETE_FORBIDDEN = 22;
+  FILE_IS_TOO_BIG = 23;
+  CAN_NOT_GROUP_DIFFERENT_FILES = 24;
+  CAN_NOT_SEND_EMPTY_FILE = 25;
+}
+
 
 message CreateTelegramAppRequest {
   string account = 1;
@@ -40,12 +72,7 @@ message CreateTelegramAppSuccessResponse {
 }
 
 message CreateTelegramAppErrorResponse {
-  enum ErrorCode {
-    TELEGRAM_APP_ALREADY_EXISTS = 0;
-    TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1;
-    TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 3;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -72,10 +99,7 @@ message GetTelegramAppByIdSuccessResponse {
 }
 
 message GetTelegramAppByIdErrorResponse {
-  enum ErrorCode  {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -99,14 +123,7 @@ message UpdateTelegramAppByIdSuccessResponse {
 }
 
 message UpdateTelegramAppByIdErrorResponse {
-  enum ErrorCode {
-    APP_NOT_EXIST = 0;
-    INVALID_APP_SESSION = 1;
-    INVALID_APP_PASSWORD = 2;
-    ALREADY_ACTIVATED = 3;
-    ALREADY_DEACTIVATED = 4;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -139,10 +156,7 @@ message GetTelegramAppsByAccountSuccessResponse {
 }
 
 message GetTelegramAppsByAccountErrorResponse {
-  enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -163,10 +177,7 @@ message GetTelegramAppsCountByAccountSuccessResponse {
 }
 
 message GetTelegramAppsCountByAccountErrorResponse {
-  enum ErrorCode  {
-    ACCOUNT_DOES_NOT_EXIST = 0;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -174,6 +185,27 @@ message GetTelegramAppsCountByAccountResponse {
   oneof response {
     GetTelegramAppsCountByAccountSuccessResponse success = 1;
     GetTelegramAppsCountByAccountErrorResponse error  = 2;
+  }
+}
+
+
+message DeleteTelegramAppByIdRequest {
+  string id = 1;
+}
+
+message DeleteTelegramAppByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTelegramAppByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTelegramAppByIdResponse {
+  oneof response {
+    DeleteTelegramAppByIdSuccessResponse success = 1;
+    DeleteTelegramAppByIdErrorResponse error  = 2;
   }
 }
 
@@ -187,10 +219,7 @@ message SendCodeByIdSuccessResponse {
 }
 
 message SendCodeByIdErrorResponse {
-  enum SendCodeByIdErrorCode {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  SendCodeByIdErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -212,11 +241,7 @@ message VerifyCodeByIdSuccessResponse {
 }
 
 message VerifyCodeByIdErrorResponse {
-  enum VerifyCodeByIdErrorCode {
-    APP_DOES_NOT_EXIST = 0;
-    INVALID_CODE = 1;
-  }
-  VerifyCodeByIdErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -238,10 +263,7 @@ message SendCodeByIdSuccessResponse {
 }
 
 message SendCodeByIdErrorResponse {
-  enum SendCodeByIdErrorCode {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  SendCodeByIdErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -264,10 +286,7 @@ message SignInByAppIdSuccessResponse {
 }
 
 message SignInByAppIdErrorResponse {
-  enum SignInByAppIdErrorCode {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  SignInByAppIdErrorCode code = 1;
+  TelegramAPpServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -289,10 +308,7 @@ message SignInWithPasswordByAppIdSuccessResponse {
 }
 
 message SignInWithPasswordByAppIdErrorResponse {
-  enum SignInWithPasswordByAppIdErrorCode {
-    APP_DOES_NOT_EXIST = 0;
-  }
-  SignInWithPasswordByAppIdErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -331,10 +347,7 @@ message GetAdminedPublicChannelsByIdSuccessResponse {
 }
 
 message GetAdminedPublicChannelsByIdErrorResponse {
-  enum ErrorCode {
-    CHANNELS_NOT_EXISTS = 0;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -369,15 +382,7 @@ message SendMessageInChannelByAppIdResponse{
 }
 
 message SendMessageInChannelByAppIdErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    FILE_IS_TOO_BIG = 2;
-    CAN_NOT_GROUP_DIFFERENT_FILES = 3;
-    WRONG_FILE_URL = 4;
-    CAN_NOT_SEND_EMPTY_FILE = 5;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -399,11 +404,7 @@ message GetMessageHistoryOfChannelByAppIdResponse{
 }
 
 message GetMessageHistoryOfChannelByAppIdErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -450,13 +451,7 @@ message DeleteMessagesFromChannelByAppIdResponse{
 }
 
 message DeleteMessagesFromChannelByAppIdErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    MESSAGE_ID_INVALID = 2;
-    MESSAGE_DELETE_FORBIDDEN = 3;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -479,16 +474,7 @@ message EditMessageInChannelByAppIdResponse{
 }
 
 message EditMessageInChannelByAppIdErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    MESSAGE_IS_NOT_EXISTS = 2;
-    MESSAGE_IS_NOT_MODIFIED = 3;
-    CAN_NOT_CHANGE_ON_THIS_FILE = 4;
-    WRONG_FILE_URL = 5;
-    POST_IS_NOT_EXISTS = 6;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -510,14 +496,14 @@ message UpdatePostByIdResponse{
 }
 
 message UpdatePostByIdErrorResponse{
-  EditMessageInChannelByAppIdErrorResponse.ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
 message UpdatePostByIdSuccessResponse{
   string postId = 1;
 }
-////////
+///////
 message InviteToChannelByUsernamesRequest {
   string channelId = 1;
   repeated string usernames = 2;
@@ -531,12 +517,7 @@ message InviteToChannelByUsernamesResponse{
 }
 
 message InviteToChannelByUsernamesErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    USER_IS_NOT_EXISTS = 2;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -557,11 +538,7 @@ message GetChannelInfoResponse{
 }
 
 message GetChannelInfoErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -594,14 +571,7 @@ message GetChannelParticipantResponse{
 }
 
 message GetChannelParticipantErrorResponse{
-  enum ErrorCode {
-    TELEGRAM_APP_IS_NOT_EXISTS = 0;
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1;
-    USER_IS_NOT_EXISTS = 2;
-    USER_IS_NOT_PARTICIPANT = 3;
-    CHAT_ADMIN_REQUIRED = 4;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -623,10 +593,7 @@ message CheckFileLoadingProgressResponse{
 }
 
 message CheckFileLoadingProgressErrorResponse{
-  enum ErrorCode {
-    FILES_ARE_NOT_LOADING_NOW = 0;
-  }
-  ErrorCode code = 1;
+  TelegramAppServiceErrorCode code = 1;
   string message = 2;
 }
 

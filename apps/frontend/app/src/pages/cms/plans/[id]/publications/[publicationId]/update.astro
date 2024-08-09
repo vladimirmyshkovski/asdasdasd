@@ -3,6 +3,7 @@ import Dashboard from '../../../../../../layouts/Dashboard.astro';
 import PublicationForm from '../../../../../../components/cms/publications/PublicationForm.astro';
 import {
   createContent,
+  createPublication,
   updatePublicationById,
   getPublicationById,
   getPlanById
@@ -91,21 +92,42 @@ if (Astro.request.method === "POST") {
     */
     const hasErrors = Object.values(errors).some(msg => msg)
     if (!hasErrors) {
-      const createPublicationData = {
-        planId,
-        contentId,
-        channelId,
-        startDate,
-        endDate,
-      }
-      console.log('createPublicationData', createPublicationData);
-      const response = await updatePublicationById({
-        createPublicationData
-      },
-      { token })
-      console.log('response', response);
-      if (response && response.id) {
-        return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
+      if (!id) {
+        const createPublicationData = {
+          planId,
+          contentId,
+          channelId,
+          startDate,
+          endDate,
+        }
+        console.log('createPublicationData', createPublicationData);
+        const response = await createPublication({
+          createPublicationData
+        },
+        { token })
+        console.log('response', response);
+        if (response && response.id) {
+          return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
+        }
+      } else {
+        const updatePublicationData = {
+          id,
+          planId,
+          contentId,
+          channelId,
+          startDate,
+          endDate,
+        }
+        console.log('updatePublicationData', updatePublicationData);
+        const response = await updatePublicationById({
+          updatePublicationData
+        },
+        { token })
+        console.log('response', response);
+        if (response && response.id) {
+          return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
+        }
+
       }
       error = `Something's wrong! Try again later.`
     }

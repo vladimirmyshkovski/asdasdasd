@@ -3,7 +3,7 @@ import type {
   UpdateTelegramAppByIdResponse,
   UpdateTelegramAppByIdErrorResponse,
   UpdateTelegramAppByIdSuccessResponse,
-  UpdateTelegramAppByIdErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class UpdateTelegramAppByIdRequestDto
@@ -27,7 +27,7 @@ export class UpdateTelegramAppByIdSuccessResponseDto
 export class UpdateTelegramAppByIdErrorResponseDto
   implements UpdateTelegramAppByIdErrorResponse
 {
-  code: UpdateTelegramAppByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 

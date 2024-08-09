@@ -2,8 +2,8 @@ import bigInt from 'big-integer';
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import {
-  GetChannelInfoErrorResponse_ErrorCode,
   GetChannelInfoSuccessResponse,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
 
@@ -162,21 +162,21 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
 }
 
 type GetChannelInfoErrorsMap = {
-  [key: string]: GetChannelInfoErrorResponse_ErrorCode;
+  [key: string]: TelegramAppServiceErrorCode;
 };
 
 export class GetChannelInfoErrors
-  implements ChannelErrors<GetChannelInfoErrorResponse_ErrorCode>
+  implements ChannelErrors<TelegramAppServiceErrorCode>
 {
   getChannelInfoErrors: GetChannelInfoErrorsMap = {
-    UNRECOGNIZED: GetChannelInfoErrorResponse_ErrorCode.UNRECOGNIZED,
+    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      GetChannelInfoErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      GetChannelInfoErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
   };
 
-  getErrorValue(key: string): GetChannelInfoErrorResponse_ErrorCode {
+  getErrorValue(key: string): TelegramAppServiceErrorCode {
     return this.getChannelInfoErrors[key];
   }
 }

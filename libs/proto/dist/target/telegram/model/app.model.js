@@ -55,6 +55,18 @@ __decorate([
     (0, graphql_1.Field)(() => [channel_model_1.TelegramChannelModel]),
     __metadata("design:type", Array)
 ], TelegramAppModel.prototype, "channels", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Date),
+    __metadata("design:type", Date)
+], TelegramAppModel.prototype, "createdAt", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Date),
+    __metadata("design:type", Date)
+], TelegramAppModel.prototype, "updatedAt", void 0);
+__decorate([
+    (0, graphql_1.Field)(() => Boolean),
+    __metadata("design:type", Boolean)
+], TelegramAppModel.prototype, "isDeleted", void 0);
 exports.TelegramAppModel = TelegramAppModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], TelegramAppModel);
