@@ -7,6 +7,7 @@ import {
   UpdatePublicationByIdSuccessResponse
 } from '../publication.pb';
 import { PublicationStatus } from '../../cms.interfaces';
+
 export class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
   @IsUUID()
   id: string;
@@ -23,11 +24,14 @@ export class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdReq
   @IsUUID()
   postId: string;
 
-  startAt: string;
-
-  endAt: string;
-
+  @IsString()
   status: string;
+
+  @IsString()
+  startDate: string;
+
+  @IsString()
+  endDate: string;
 }
 
 export class UpdatePublicationByIdInputDto {
@@ -46,11 +50,11 @@ export class UpdatePublicationByIdInputDto {
   @IsUUID()
   postId: string;
 
-  @IsDate()
-  startAt: Date;
+  @IsString()
+  startDate: string;
 
-  @IsDate()
-  endAt: Date;
+  @IsString()
+  endDate: string;
 
   status: PublicationStatus;
 }

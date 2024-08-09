@@ -47,11 +47,11 @@ message UpdatePublicationByIdRequest {
   string id = 1;
   string planId = 2;
   optional string channelId = 3;
-  string postId = 4;
+  optional string postId = 4;
   string contentId = 5;
-  string startAt = 6;
-  string endAt = 7;
-  string status = 8;
+  optional string startDate = 6;
+  optional string endDate = 7;
+  optional string status = 8;
 }
 
 

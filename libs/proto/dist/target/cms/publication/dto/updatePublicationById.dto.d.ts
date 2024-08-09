@@ -6,9 +6,9 @@ export declare class UpdatePublicationByIdRequestDto implements UpdatePublicatio
     contentId: string;
     planId: string;
     postId: string;
-    startAt: string;
-    endAt: string;
     status: string;
+    startDate: string;
+    endDate: string;
 }
 export declare class UpdatePublicationByIdInputDto {
     id: string;
@@ -16,8 +16,8 @@ export declare class UpdatePublicationByIdInputDto {
     contentId: string;
     planId: string;
     postId: string;
-    startAt: Date;
-    endAt: Date;
+    startDate: string;
+    endDate: string;
     status: PublicationStatus;
 }
 export declare class UpdatePublicationByIdOutputDto {

@@ -78,6 +78,12 @@ const apps = Astro.props.apps || [];
             </a>
             <a
               class="btn btn-sm btn-outline btn-primary"
+              href={`/telegram/apps/${app.id}`}
+            >
+              { `View` }
+            </a>
+            <a
+              class="btn btn-sm btn-outline btn-primary"
               href={`/telegram/apps/${app.id}/public-channels`}
             >
               { `Public Channels` }
