@@ -53,8 +53,8 @@ const apps = Astro.props.apps || [];
             <a
               class={
                 app.active
-                ? "btn btn-sm btn-error"
-                : "btn btn-sm btn-success"
+                ? "btn btn-sm btn-outline btn-error"
+                : "btn btn-sm btn-outline btn-success"
               }
               href={
                 app.active
@@ -65,7 +65,19 @@ const apps = Astro.props.apps || [];
               { app.active ? `Deactivate` : `Activete` }
             </a>
             <a
-              class="btn btn-sm btn-primary"
+              class="btn btn-sm btn-outline btn-error"
+              href={`/telegram/apps/${app.id}/delete`}
+            >
+              { `Delete` }
+            </a>
+            <a
+              class="btn btn-sm btn-outline btn-primary"
+              href={`/telegram/apps/${app.id}/update`}
+            >
+              { `Edit` }
+            </a>
+            <a
+              class="btn btn-sm btn-outline btn-primary"
               href={`/telegram/apps/${app.id}/public-channels`}
             >
               { `Public Channels` }

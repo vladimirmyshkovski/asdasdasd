@@ -16,7 +16,6 @@ import {
   GetTelegramChannelsCountByAccountOutput,
   TelegramChannelInfoModel,
   MessagesHistoryModel,
-  DeleteTelegramChannelByIdInput,
 } from './models';
 import { TelegramChannelService } from './channel.service';
 import { GqlUser, GqlAuthGuard } from '../../auth';
