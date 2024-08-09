@@ -498,6 +498,23 @@ export type CreatePlanMutation = {
         } | null;
     };
 };
+export type UpdatePlanByIdMutationVariables = Exact<{
+    updatePlanData: UpdatePlanInput;
+}>;
+export type UpdatePlanByIdMutation = {
+    __typename?: 'Mutation';
+    updatePlanById: {
+        __typename?: 'PlanModel';
+        id: string;
+        name: string;
+        startDate?: any | null;
+        endDate?: any | null;
+        channel?: {
+            __typename?: 'TelegramChannelModel';
+            id: string;
+        } | null;
+    };
+};
 export type GetPlanByIdQueryVariables = Exact<{
     id: Scalars['String']['input'];
 }>;
@@ -873,6 +890,9 @@ export declare const CreateContentDocument: DocumentNode<CreateContentMutation, 
 }>>;
 export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
     createPlanData: CreatePlanInput;
+}>>;
+export declare const UpdatePlanByIdDocument: DocumentNode<UpdatePlanByIdMutation, Exact<{
+    updatePlanData: UpdatePlanInput;
 }>>;
 export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, Exact<{
     id: Scalars['String']['input'];

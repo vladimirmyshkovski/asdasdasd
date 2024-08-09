@@ -34,17 +34,25 @@ try {
     <div>
       <a
           href="/cms/plans/create"
-          class="btn btn-primary"
+          class="btn btn-sm btn-outline btn-primary"
       >
           Create new Plan
       </a>
-    </div>
-  </div>
-  <div class="flex flex-column justify-end align-center p-5">
-    <div>
+      <a
+          href={`/cms/plans/${id}/update`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+         Edit
+      </a>
+      <a
+          href={`/cms/plans/${id}/delete`}
+          class="btn btn-sm btn-outline btn-error"
+      >
+        Delete
+      </a>
       <a
           href={`/cms/plans/${id}/publications/create`}
-          class="btn btn-primary"
+          class="btn btn-sm btn-outline btn-primary"
       >
           Create new Publication
       </a>

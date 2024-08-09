@@ -104,6 +104,8 @@ export interface UpdatePlanByIdRequest {
     id: string;
     channelId: string;
     name: string;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
 }
 export interface UpdatePlanByIdSuccessResponse {
     id: string;
