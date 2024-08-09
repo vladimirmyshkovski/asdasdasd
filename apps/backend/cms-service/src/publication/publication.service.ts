@@ -196,8 +196,8 @@ export class PublicationService {
           publication.content?.id == undefined ? '' : publication.content?.id,
         postId: postOutput.postId,
         planId: publication.plan.id,
-        startAt: new Date(publication.startDate),
-        endAt: new Date(publication.endDate),
+        startDate: publication.startDate,
+        endDate: publication.endDate,
         status,
       });
       return { success: { id: postOutput.postId } };
@@ -325,22 +325,24 @@ export class PublicationService {
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    const { id, contentId, channelId, planId, postId } = request;
+    const { id, contentId, channelId, planId, postId, startDate, endDate } =
+      request;
     const startAt = new Date(); // request.startDate;
     const endAt = new Date();
-    startAt.setSeconds(startAt.getSeconds() + 2400000);
-    endAt.setSeconds(endAt.getSeconds() + 4800000000);
     const status = request.status as unknown as PublicationStatus;
-    return await this.publicationDatabaseProvider.updatePublicationById({
-      id,
-      channelId,
-      contentId,
-      planId,
-      postId,
-      startAt,
-      endAt,
-      status,
-    });
+    const response =
+      await this.publicationDatabaseProvider.updatePublicationById({
+        id,
+        channelId,
+        contentId,
+        planId,
+        postId,
+        startDate,
+        endDate,
+        status,
+      });
+    console.log('response in updatePublicationById', response);
+    return response;
   }
 
   async deletePublicationById(

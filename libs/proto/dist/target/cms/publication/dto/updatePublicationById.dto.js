@@ -35,6 +35,18 @@ __decorate([
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], UpdatePublicationByIdRequestDto.prototype, "postId", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "status", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "startDate", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdRequestDto.prototype, "endDate", void 0);
 class UpdatePublicationByIdInputDto {
 }
 exports.UpdatePublicationByIdInputDto = UpdatePublicationByIdInputDto;
@@ -59,13 +71,13 @@ __decorate([
     __metadata("design:type", String)
 ], UpdatePublicationByIdInputDto.prototype, "postId", void 0);
 __decorate([
-    (0, class_validator_1.IsDate)(),
-    __metadata("design:type", Date)
-], UpdatePublicationByIdInputDto.prototype, "startAt", void 0);
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "startDate", void 0);
 __decorate([
-    (0, class_validator_1.IsDate)(),
-    __metadata("design:type", Date)
-], UpdatePublicationByIdInputDto.prototype, "endAt", void 0);
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdatePublicationByIdInputDto.prototype, "endDate", void 0);
 class UpdatePublicationByIdOutputDto {
 }
 exports.UpdatePublicationByIdOutputDto = UpdatePublicationByIdOutputDto;

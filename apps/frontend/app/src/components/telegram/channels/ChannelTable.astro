@@ -18,6 +18,7 @@ const channels = Astro.props.channels;
         <th>ID</th>
         <th>Username</th>
         <th>Application</th>
+        <th>Actions</th>
       </tr>
     :
       <div class="flex flex-column justify-center align-center p-10">
@@ -55,6 +56,26 @@ const channels = Astro.props.channels;
              >
               { channel.app.id }
              </a>
+          </td>
+          <td>
+            <a
+              class={`btn btn-sm btn-outline btn-primary`}
+              href={`/telegram/channels/${channel.id}/`}
+            >
+              View
+            </a>
+            <a
+              class={`btn btn-sm btn-outline btn-primary`}
+              href={`/telegram/channels/${channel.id}/update`}
+            >
+              Edit
+            </a>
+            <a
+              class={`btn btn-sm btn-outline btn-error`}
+              href={`/telegram/channels/${channel.id}/delete`}
+            >
+              Delete
+            </a>
           </td>
         </tr>
     )}

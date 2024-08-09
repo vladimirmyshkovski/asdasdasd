@@ -151,6 +151,7 @@ export class PublicationController implements PublicationServiceController {
     const success = await this.publicationService.updatePublicationById({
       ...request,
     });
+    console.log('success in updatePublicationById', success);
     if (success) {
       return {
         success,

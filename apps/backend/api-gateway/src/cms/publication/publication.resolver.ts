@@ -67,23 +67,28 @@ export class PublicationResolver {
     const { account } = user;
     this.logger.log('updatePublicationData', { ...input, account });
     try {
-      const { success, error } =
-        await this.publicationService.updatePublicationById({
-          ...input,
-          status: 'Published',
-          startAt: '',
-          endAt: '',
-        });
-      this.logger.log('success in updatePublicationById', success);
-      this.logger.log('error in updatePublicationById', error);
+      const isExist = await this.publicationService.getPublicationById({
+        ...input,
+      });
+      if (isExist.success) {
+        const { success, error } =
+          await this.publicationService.updatePublicationById({
+            ...input,
+            status: isExist.success.status,
+            startDate: input.startDate as string,
+            endDate: input.endDate as string,
+          });
+        this.logger.log('success in updatePublicationById', success);
+        this.logger.log('error in updatePublicationById', error);
 
-      if (success) {
-        const { id } = success;
-        const publication = await this.publicationService.getPublicationById({
-          id,
-        });
-        this.logger.log('publication in updatePublicationById', publication);
-        return { ...publication.success };
+        if (success) {
+          const { id } = input;
+          const publication = await this.publicationService.getPublicationById({
+            id,
+          });
+          this.logger.log('publication in updatePublicationById', publication);
+          return { ...publication.success };
+        }
       }
       throw new GraphQLError('error in updatePublication');
     } catch (error) {

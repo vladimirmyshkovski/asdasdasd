@@ -29,11 +29,11 @@ export interface UpdatePublicationByIdRequest {
     id: string;
     planId: string;
     channelId?: string | undefined;
-    postId: string;
+    postId?: string | undefined;
     contentId: string;
-    startAt: string;
-    endAt: string;
-    status: string;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
+    status?: string | undefined;
 }
 export interface UpdatePublicationByIdErrorResponse {
     code: PublicationServiceErrorCode;

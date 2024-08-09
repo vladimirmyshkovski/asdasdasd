@@ -105,10 +105,19 @@ export class PublicationDatabaseProvider {
   async updatePublicationById(
     request: UpdatePublicationByIdInputDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    return await updatePublicationById(this.$edgedb.client, {
+    console.log(
+      'request in PublicationDatabaseProvider updatePublicationById',
+      request,
+    );
+    const publication = await updatePublicationById(this.$edgedb.client, {
       ...request,
       status: request.status as unknown as 'Archived' | 'Published',
     });
+    console.log(
+      'publication in PublicationDatabaseProvider updatePublicationById',
+      publication,
+    );
+    return publication;
   }
 
   async switchIsDeletedPublicationById(

@@ -19,11 +19,10 @@ module default {
 
     type Content extending base::Timestamp, base::SoftDeleteble{
       required versionId: str {
-        default := '1'
-
+        default := '1';
         annotation title := 'Version Id';
         annotation description := "Version Identifier of content.";
-        # annotation deprecated := 'Use NewUser instead.';
+        # annotation deprecated := 'Use version instead.';
       };
       required raw: json;
     }

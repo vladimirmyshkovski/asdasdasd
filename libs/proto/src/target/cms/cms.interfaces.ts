@@ -19,8 +19,8 @@ export namespace base {
     "value": string;
   }
   export interface Timestamp extends std.$Object {
-    "createdAt": Date;
     "updatedAt": Date;
+    "createdAt": Date;
   }
   export interface Creator extends Timestamp {
     "creator": string;
