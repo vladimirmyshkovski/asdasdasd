@@ -1,0 +1,94 @@
+
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import PlanForm from '../../../../components/cms/plans/PlanForm.astro';
+import {
+  getPlanById,
+  updatePlanById,
+  getTelegramChannelsByAccount
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const id = Astro.params.id as string
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const errors = {
+  name: '',
+  channel: '',
+  startDate: '',
+  endDate: ''
+};
+let error = '';
+let channels: {
+  id: string; username: string
+}[] = []
+let plan: {
+  id: string;
+  startDate?: string;
+  endDate?: string;
+} = { id, startDate: '', endDate: '' };
+
+try {
+  const channelsFromServer = await getTelegramChannelsByAccount({ token, fetchPolicy })
+  if (channelsFromServer) channels = channelsFromServer
+  const planFromServer = await getPlanById({ id }, { token, fetchPolicy })
+  if (planFromServer) plan = planFromServer
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+console.log('plan', plan);
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const name = data.get("name") as string;
+    const channelId = data.get("channelId") as string;
+    const startDate = data.get("startDate") as string;
+    const endDate = data.get("endDate") as string;
+
+    /*
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+    if (typeof channelId !== "string" || channelId.length < 1) {
+      errors.channel += "Please enter a password. ";
+      }
+    */
+    const hasErrors = Object.values(errors).some(msg => msg)
+    console.log('hasErrors', hasErrors);
+    if (!hasErrors) {
+      const response = await updatePlanById({
+        updatePlanData: {
+          id,
+          name,
+          channelId,
+          startDate,
+          endDate
+        }
+      },
+      { token })
+      console.log('response in createPlan', response);
+      if (response && response.id) {
+        return Astro.redirect(`/cms/plans/${response.id}`)
+      }
+      error = `Something's wrong! Try again later.`
+    }
+  } catch (error) {
+    console.error('error', error);
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    <PlanForm {...plan} {errors} {channels} />
+  </div>
+</Dashboard>
+

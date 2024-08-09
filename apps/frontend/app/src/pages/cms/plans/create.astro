@@ -4,6 +4,7 @@ import PlanForm from '../../../components/cms/plans/PlanForm.astro';
 import { createPlan, getTelegramChannelsByAccount } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -18,7 +19,7 @@ let channels: {
   id: string; username: string
 }[] = []
 try {
-  const channelsFromServer = await getTelegramChannelsByAccount({ token })
+  const channelsFromServer = await getTelegramChannelsByAccount({ token, fetchPolicy })
   if (channelsFromServer) channels = channelsFromServer
 } catch (error) {
   console.error('Error in plans/create', error);

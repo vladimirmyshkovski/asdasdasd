@@ -64,11 +64,8 @@ export class PlanService {
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    const success = await this.planDatabaseProvider.updatePlanById({
-      ...request,
-      startAt: new Date(),
-      endAt: new Date(new Date().getTime() + 1000 * 60 * 60 * 24),
-    });
+    console.log('request in updatePlanById', request);
+    const success = await this.planDatabaseProvider.updatePlanById(request);
 
     if (success) {
       return { success: success };

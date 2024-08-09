@@ -1,18 +1,24 @@
 ---
 interface Props {
   id?: string;
+  name?: string;
+  channel: {
+    id: string;
+  };
   channels: {
     id: string;
     username: string;
   }[],
+  startDate: string,
+  endDate: string
   errors?: {
     name: string,
     channel: string,
-    startAt: string,
-    endAt: string
+    startDate: string,
+    endDate: string
   }
 }
-const id = Astro.props.id;
+const { id, name, channel, startDate, endDate } = Astro.props;
 const channels  = Astro.props.channels || [];
 const errors = Astro.props.errors;
 console.log('channels in PlanForm', channels);
@@ -32,7 +38,7 @@ console.log('channels in PlanForm', channels);
           required
           minlength="5"
           maxlength="25"
-          value=""
+          value={name}
         />
         {errors && errors.name && <p>{errors.name}</p>}
       </div>
@@ -59,7 +65,7 @@ console.log('channels in PlanForm', channels);
           required
           minlength="5"
           maxlength="25"
-          value=""
+          value={channel.id}
         />
         {errors && errors.channel && <p>{errors.channel}</p>}
       </div>
@@ -72,6 +78,7 @@ console.log('channels in PlanForm', channels);
           class="input input-bordered"
           type="text"
           name="startDate"
+          value={startDate}
         >
       </div>
       <div class="form-control">
@@ -79,10 +86,10 @@ console.log('channels in PlanForm', channels);
           <span class="label-text">End date</span>
         </label>
         <input
-            datepicker
           class="input input-bordered"
           type="text"
           name="endDate"
+          value={endDate}
         >
       </div>
       <div class="form-control mt-6">
