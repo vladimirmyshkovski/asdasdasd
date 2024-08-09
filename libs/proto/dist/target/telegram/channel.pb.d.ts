@@ -203,6 +203,20 @@ export interface GetTelegramChannelMessagesByIdErrorResponse {
 export interface GetTelegramChannelMessagesByIdSuccessResponse {
     messages: TelegramChannelMessage[];
 }
+export interface DeleteTelegramChannelByIdRequest {
+    id: string;
+}
+export interface DeleteTelegramChannelByIdSuccessResponse {
+    id: string;
+}
+export interface DeleteTelegramChannelByIdErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface DeleteTelegramChannelByIdResponse {
+    success?: DeleteTelegramChannelByIdSuccessResponse | undefined;
+    error?: DeleteTelegramChannelByIdErrorResponse | undefined;
+}
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
@@ -211,6 +225,7 @@ export interface TelegramChannelServiceClient {
     getTelegramChannelsByAppId(request: GetTelegramChannelsByAppIdRequest): Observable<GetTelegramChannelsByAppIdResponse>;
     getTelegramChannelById(request: GetTelegramChannelByIdRequest): Observable<GetTelegramChannelByIdResponse>;
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
+    deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Observable<DeleteTelegramChannelByIdResponse>;
 }
 export interface TelegramChannelServiceController {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Promise<CreateTelegramChannelsResponse> | Observable<CreateTelegramChannelsResponse> | CreateTelegramChannelsResponse;
@@ -219,6 +234,7 @@ export interface TelegramChannelServiceController {
     getTelegramChannelsByAppId(request: GetTelegramChannelsByAppIdRequest): Promise<GetTelegramChannelsByAppIdResponse> | Observable<GetTelegramChannelsByAppIdResponse> | GetTelegramChannelsByAppIdResponse;
     getTelegramChannelById(request: GetTelegramChannelByIdRequest): Promise<GetTelegramChannelByIdResponse> | Observable<GetTelegramChannelByIdResponse> | GetTelegramChannelByIdResponse;
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Promise<UpdateTelegramChannelByIdResponse> | Observable<UpdateTelegramChannelByIdResponse> | UpdateTelegramChannelByIdResponse;
+    deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Promise<DeleteTelegramChannelByIdResponse> | Observable<DeleteTelegramChannelByIdResponse> | DeleteTelegramChannelByIdResponse;
 }
 export declare function TelegramChannelServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_CHANNEL_SERVICE_NAME = "TelegramChannelService";

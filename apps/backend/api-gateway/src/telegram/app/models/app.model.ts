@@ -95,6 +95,18 @@ export class VerifyCodeByIdOutput {
   verified: boolean;
 }
 
+@InputType()
+export class DeleteTelegramAppByIdInput {
+  @Field(() => ID!)
+  id: string;
+}
+
+@ObjectType()
+export class DeleteTelegramAppByIdOutput {
+  @Field(() => ID!)
+  id: string;
+}
+
 @ObjectType()
 export class DeactivateByIdOutput {
   @Field(() => Boolean)

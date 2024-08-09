@@ -19,6 +19,12 @@ import {
   GetMessageHistoryOfChannelByAppIdRequest,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
   TelegramAppServiceErrorCode,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
+  UpdatePostByIdSuccessResponse,
+  DeleteTelegramAppByIdRequest,
+  DeleteTelegramAppByIdResponse,
+  DeleteTelegramAppByIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
@@ -40,11 +46,6 @@ import {
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
-import {
-  UpdatePostByIdRequest,
-  UpdatePostByIdResponse,
-  UpdatePostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppService implements OnModuleInit {
@@ -100,6 +101,28 @@ export class TelegramAppService implements OnModuleInit {
     request: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto> {
     const response = await this.telegramAppGRPCService.getTelegramAppById(
+      request,
+    );
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { ...success };
+      }
+      if (error) {
+        this.logger.log('error', error);
+        if (
+          error.code === TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST
+        )
+          throw new GraphQLError(``);
+      }
+    }
+    throw new BadRequestException();
+  }
+
+  async deleteTelegramAppById(
+    request: DeleteTelegramAppByIdRequest,
+  ): Promise<DeleteTelegramAppByIdSuccessResponse> {
+    const response = await this.telegramAppGRPCService.deleteTelegramAppById(
       request,
     );
     if (response instanceof Observable) {

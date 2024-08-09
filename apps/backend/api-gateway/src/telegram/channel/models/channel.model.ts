@@ -224,3 +224,15 @@ export class ReactionEmojiModel implements ReactionEmoji {
   @Field(() => String!)
   emoji?: string | undefined;
 }
+
+@InputType()
+export class DeleteTelegramChannelByIdInput {
+  @Field(() => ID!)
+  id: string;
+}
+
+@ObjectType()
+export class DeleteTelegramChannelByIdOutput {
+  @Field(() => ID!)
+  id: string;
+}

@@ -21,6 +21,7 @@ function TelegramChannelServiceControllerMethods() {
             "getTelegramChannelsByAppId",
             "getTelegramChannelById",
             "updateTelegramChannelById",
+            "deleteTelegramChannelById",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

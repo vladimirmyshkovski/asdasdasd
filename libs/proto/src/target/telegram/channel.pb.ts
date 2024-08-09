@@ -260,6 +260,25 @@ export interface GetTelegramChannelMessagesByIdSuccessResponse {
   messages: TelegramChannelMessage[];
 }
 
+/** //////////////////////////// */
+export interface DeleteTelegramChannelByIdRequest {
+  id: string;
+}
+
+export interface DeleteTelegramChannelByIdSuccessResponse {
+  id: string;
+}
+
+export interface DeleteTelegramChannelByIdErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface DeleteTelegramChannelByIdResponse {
+  success?: DeleteTelegramChannelByIdSuccessResponse | undefined;
+  error?: DeleteTelegramChannelByIdErrorResponse | undefined;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
@@ -280,6 +299,8 @@ export interface TelegramChannelServiceClient {
   getTelegramChannelById(request: GetTelegramChannelByIdRequest): Observable<GetTelegramChannelByIdResponse>;
 
   updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
+
+  deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Observable<DeleteTelegramChannelByIdResponse>;
 }
 
 export interface TelegramChannelServiceController {
@@ -324,6 +345,13 @@ export interface TelegramChannelServiceController {
     | Promise<UpdateTelegramChannelByIdResponse>
     | Observable<UpdateTelegramChannelByIdResponse>
     | UpdateTelegramChannelByIdResponse;
+
+  deleteTelegramChannelById(
+    request: DeleteTelegramChannelByIdRequest,
+  ):
+    | Promise<DeleteTelegramChannelByIdResponse>
+    | Observable<DeleteTelegramChannelByIdResponse>
+    | DeleteTelegramChannelByIdResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -335,6 +363,7 @@ export function TelegramChannelServiceControllerMethods() {
       "getTelegramChannelsByAppId",
       "getTelegramChannelById",
       "updateTelegramChannelById",
+      "deleteTelegramChannelById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

@@ -123,6 +123,10 @@ export type DeletePublicationOutput = {
     __typename?: 'DeletePublicationOutput';
     id: Scalars['ID']['output'];
 };
+export type DeleteTelegramAppByIdOutput = {
+    __typename?: 'DeleteTelegramAppByIdOutput';
+    id: Scalars['ID']['output'];
+};
 export type GetTelegramAppsCountByAccountOutput = {
     __typename?: 'GetTelegramAppsCountByAccountOutput';
     count: Scalars['Int']['output'];
@@ -148,6 +152,8 @@ export type Mutation = {
     deactivateById: DeactivateByIdOutput;
     deletePlanById: PlanModel;
     deletePublicationById: DeletePublicationOutput;
+    deleteTelegramAppById: DeleteTelegramAppByIdOutput;
+    deleteTelegramChannelById: TelegramChannelModel;
     publishPublicationById: PublicationModel;
     sendCodeById: SendCodeByIdOutput;
     updatePlanById: PlanModel;
@@ -178,6 +184,12 @@ export type MutationDeletePlanByIdArgs = {
     id: Scalars['String']['input'];
 };
 export type MutationDeletePublicationByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type MutationDeleteTelegramAppByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type MutationDeleteTelegramChannelByIdArgs = {
     id: Scalars['ID']['input'];
 };
 export type MutationPublishPublicationByIdArgs = {
@@ -372,11 +384,14 @@ export type TelegramAppModel = {
     apiHash: Scalars['String']['output'];
     apiId: Scalars['String']['output'];
     channels: Array<TelegramChannelModel>;
+    createdAt: Scalars['DateTime']['output'];
     id: Scalars['ID']['output'];
+    isDeleted: Scalars['Boolean']['output'];
     password: Scalars['String']['output'];
     phone: Scalars['String']['output'];
     phoneCodeHash: Scalars['String']['output'];
     sessionString: Scalars['String']['output'];
+    updatedAt: Scalars['DateTime']['output'];
 };
 export type TelegramChannelInfoModel = {
     __typename?: 'TelegramChannelInfoModel';
@@ -401,10 +416,13 @@ export type TelegramChannelModel = {
     app: TelegramAppModel;
     channel: TelegramChannelModel;
     channelId: Scalars['String']['output'];
+    createdAt: Scalars['DateTime']['output'];
     history?: Maybe<Array<MessagesHistoryModel>>;
     id: Scalars['ID']['output'];
     info?: Maybe<TelegramChannelInfoModel>;
+    isDeleted: Scalars['Boolean']['output'];
     selected: Scalars['Boolean']['output'];
+    updatedAt: Scalars['DateTime']['output'];
     username: Scalars['String']['output'];
 };
 export type TelegramChannelModelHistoryArgs = {
@@ -663,6 +681,16 @@ export type DeactivateByIdMutation = {
         active: boolean;
     };
 };
+export type DeleteTelegramAppByIdMutationVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type DeleteTelegramAppByIdMutation = {
+    __typename?: 'Mutation';
+    deleteTelegramAppById: {
+        __typename?: 'DeleteTelegramAppByIdOutput';
+        id: string;
+    };
+};
 export type SendCodeByIdMutationVariables = Exact<{
     id: Scalars['ID']['input'];
 }>;
@@ -751,6 +779,16 @@ export type CreateTelegramChannelsMutation = {
             id: string;
             username: string;
         }>;
+    };
+};
+export type DeleteTelegramChannelByIdMutationVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type DeleteTelegramChannelByIdMutation = {
+    __typename?: 'Mutation';
+    deleteTelegramChannelById: {
+        __typename?: 'TelegramChannelModel';
+        id: string;
     };
 };
 export type GetTelegramChannelByIdQueryVariables = Exact<{
@@ -872,6 +910,9 @@ export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMu
 export declare const DeactivateByIdDocument: DocumentNode<DeactivateByIdMutation, Exact<{
     id: Scalars['ID']['input'];
 }>>;
+export declare const DeleteTelegramAppByIdDocument: DocumentNode<DeleteTelegramAppByIdMutation, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
 export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, Exact<{
     id: Scalars['ID']['input'];
 }>>;
@@ -893,6 +934,9 @@ export declare const GetTelegramAppsCountByAccountDocument: DocumentNode<GetTele
 }>>;
 export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegramChannelsMutation, Exact<{
     createTelegramChannelsData: CreateTelegramChannelsInput;
+}>>;
+export declare const DeleteTelegramChannelByIdDocument: DocumentNode<DeleteTelegramChannelByIdMutation, Exact<{
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
     id: Scalars['ID']['input'];

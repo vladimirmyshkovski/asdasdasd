@@ -4,6 +4,8 @@ import {
   TelegramChannelServiceControllerMethods,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -60,5 +62,11 @@ export class TelegramChannelController
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
     return await this.service.updateTelegramChannelsById(request);
+  }
+
+  async deleteTelegramChannelById(
+    request: DeleteTelegramChannelByIdRequest,
+  ): Promise<DeleteTelegramChannelByIdResponse> {
+    return await this.service.deleteTelegramChannelsById(request);
   }
 }
