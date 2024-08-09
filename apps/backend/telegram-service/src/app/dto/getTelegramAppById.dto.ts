@@ -4,10 +4,10 @@ import type {
 } from '../../../edgeql/queries';
 import type {
   GetTelegramAppByIdErrorResponse,
-  GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdResponse,
   GetTelegramAppByIdSuccessResponse,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
@@ -46,7 +46,7 @@ export class GetTelegramAppByIdSuccessResponseDto
 export class GetTelegramAppByIdErrorResponseDto
   implements GetTelegramAppByIdErrorResponse
 {
-  code: GetTelegramAppByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 

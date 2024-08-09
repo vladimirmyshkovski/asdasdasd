@@ -118,7 +118,7 @@ export declare namespace cfg {
 }
 export declare namespace $default {
     type Platform = "Telegram";
-    interface TelegramApp extends std.$Object {
+    interface TelegramApp extends base.Timestamp, base.SoftDeleteble {
         "account": string;
         "active": boolean;
         "apiHash": string;
@@ -129,12 +129,12 @@ export declare namespace $default {
         "sessionString": string;
         "channels": TelegramChannel[];
     }
-    interface TelegramBot extends std.$Object {
+    interface TelegramBot extends base.Timestamp, base.SoftDeleteble {
         "account": string;
         "name": string;
         "token": string;
     }
-    interface TelegramChannel extends std.$Object {
+    interface TelegramChannel extends base.Timestamp, base.SoftDeleteble {
         "app": TelegramApp;
         "account": string;
         "username": string;
@@ -143,7 +143,7 @@ export declare namespace $default {
         "raw": unknown;
         "selected": boolean;
     }
-    interface TelegramPost extends base.Timestamp {
+    interface TelegramPost extends base.Timestamp, base.SoftDeleteble {
         "platform": Platform;
         "raw"?: unknown | null;
         "url": string;

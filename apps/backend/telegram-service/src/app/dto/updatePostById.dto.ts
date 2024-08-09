@@ -3,8 +3,8 @@ import {
   UpdatePostByIdResponse,
   UpdatePostByIdErrorResponse,
   UpdatePostByIdSuccessResponse,
-  EditMessageInChannelByAppIdErrorResponse_ErrorCode,
   Content,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { FileRequestDto } from './sendMessageToChannelsByAppId.dto';
 
@@ -85,6 +85,6 @@ export class UpdatePostByIdSuccessResponseDto
 export class UpdatePostByIdErrorResponseDto
   implements UpdatePostByIdErrorResponse
 {
-  code: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }

@@ -11,6 +11,9 @@ export declare class TelegramAppModel implements TelegramApp {
     phoneCodeHash: string;
     sessionString: string;
     channels: TelegramChannelModel[];
+    createdAt: Date;
+    updatedAt: Date;
+    isDeleted: boolean;
 }
 export declare class CreateTelegramAppInput {
     name: string;

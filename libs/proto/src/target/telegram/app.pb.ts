@@ -10,6 +10,36 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "telegram";
 
+export enum TelegramAppServiceErrorCode {
+  TELEGRAM_APP_DOES_NOT_EXIST = 0,
+  TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1,
+  TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 2,
+  TELEGRAM_APP_INVALID_SESSION = 3,
+  TELEGRAM_APP_INVALID_PASSWORD = 4,
+  TELEGRAM_APP_INVALID_CODE = 5,
+  TELEGRAM_APP_ALREADY_EXISTS = 6,
+  TELEGRAM_APP_ALREADY_ACTIVATED = 7,
+  TELEGRAM_APP_ALREADY_DEACTIVATED = 8,
+  TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 9,
+  TELEGRAM_CHANNELS_DOES_NOT_EXISTS = 10,
+  ACCOUNT_DOES_NOT_EXISTS = 11,
+  FILES_ARE_NOT_LOADING_NOW = 12,
+  USER_DOES_NOT_EXISTS = 13,
+  USER_IS_NOT_PARTICIPANT = 14,
+  CHAT_ADMIN_REQUIRED = 15,
+  MESSAGE_IS_NOT_EXISTS = 16,
+  MESSAGE_IS_NOT_MODIFIED = 17,
+  CAN_NOT_CHANGE_ON_THIS_FILE = 18,
+  WRONG_FILE_URL = 19,
+  POST_IS_NOT_EXISTS = 20,
+  MESSAGE_ID_INVALID = 21,
+  MESSAGE_DELETE_FORBIDDEN = 22,
+  FILE_IS_TOO_BIG = 23,
+  CAN_NOT_GROUP_DIFFERENT_FILES = 24,
+  CAN_NOT_SEND_EMPTY_FILE = 25,
+  UNRECOGNIZED = -1,
+}
+
 export interface CreateTelegramAppRequest {
   account: string;
   phone: string;
@@ -23,15 +53,8 @@ export interface CreateTelegramAppSuccessResponse {
 }
 
 export interface CreateTelegramAppErrorResponse {
-  code: CreateTelegramAppErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum CreateTelegramAppErrorResponse_ErrorCode {
-  TELEGRAM_APP_ALREADY_EXISTS = 0,
-  TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1,
-  TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 3,
-  UNRECOGNIZED = -1,
 }
 
 export interface CreateTelegramAppResponse {
@@ -54,13 +77,8 @@ export interface GetTelegramAppByIdSuccessResponse {
 }
 
 export interface GetTelegramAppByIdErrorResponse {
-  code: GetTelegramAppByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetTelegramAppByIdErrorResponse_ErrorCode {
-  APP_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetTelegramAppByIdResponse {
@@ -80,17 +98,8 @@ export interface UpdateTelegramAppByIdSuccessResponse {
 }
 
 export interface UpdateTelegramAppByIdErrorResponse {
-  code: UpdateTelegramAppByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum UpdateTelegramAppByIdErrorResponse_ErrorCode {
-  APP_NOT_EXIST = 0,
-  INVALID_APP_SESSION = 1,
-  INVALID_APP_PASSWORD = 2,
-  ALREADY_ACTIVATED = 3,
-  ALREADY_DEACTIVATED = 4,
-  UNRECOGNIZED = -1,
 }
 
 export interface UpdateTelegramAppByIdResponse {
@@ -119,13 +128,8 @@ export interface GetTelegramAppsByAccountSuccessResponse {
 }
 
 export interface GetTelegramAppsByAccountErrorResponse {
-  code: GetTelegramAppsByAccountErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetTelegramAppsByAccountErrorResponse_ErrorCode {
-  ACCOUNT_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetTelegramAppsByAccountResponse {
@@ -142,18 +146,31 @@ export interface GetTelegramAppsCountByAccountSuccessResponse {
 }
 
 export interface GetTelegramAppsCountByAccountErrorResponse {
-  code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetTelegramAppsCountByAccountErrorResponse_ErrorCode {
-  ACCOUNT_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetTelegramAppsCountByAccountResponse {
   success?: GetTelegramAppsCountByAccountSuccessResponse | undefined;
   error?: GetTelegramAppsCountByAccountErrorResponse | undefined;
+}
+
+export interface DeleteTelegramAppByIdRequest {
+  id: string;
+}
+
+export interface DeleteTelegramAppByIdSuccessResponse {
+  id: string;
+}
+
+export interface DeleteTelegramAppByIdErrorResponse {
+  code: TelegramAppServiceErrorCode;
+  message: string;
+}
+
+export interface DeleteTelegramAppByIdResponse {
+  success?: DeleteTelegramAppByIdSuccessResponse | undefined;
+  error?: DeleteTelegramAppByIdErrorResponse | undefined;
 }
 
 export interface SendCodeByIdRequest {
@@ -165,13 +182,8 @@ export interface SendCodeByIdSuccessResponse {
 }
 
 export interface SendCodeByIdErrorResponse {
-  code: SendCodeByIdErrorResponse_SendCodeByIdErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum SendCodeByIdErrorResponse_SendCodeByIdErrorCode {
-  APP_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface SendCodeByIdResponse {
@@ -189,14 +201,8 @@ export interface VerifyCodeByIdSuccessResponse {
 }
 
 export interface VerifyCodeByIdErrorResponse {
-  code: VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode {
-  APP_DOES_NOT_EXIST = 0,
-  INVALID_CODE = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface VerifyCodeByIdResponse {
@@ -231,13 +237,8 @@ export interface GetAdminedPublicChannelsByIdSuccessResponse {
 }
 
 export interface GetAdminedPublicChannelsByIdErrorResponse {
-  code: GetAdminedPublicChannelsByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetAdminedPublicChannelsByIdErrorResponse_ErrorCode {
-  CHANNELS_NOT_EXISTS = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetAdminedPublicChannelsByIdResponse {
@@ -267,18 +268,8 @@ export interface SendMessageInChannelByAppIdResponse {
 }
 
 export interface SendMessageInChannelByAppIdErrorResponse {
-  code: SendMessageInChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum SendMessageInChannelByAppIdErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  FILE_IS_TOO_BIG = 2,
-  CAN_NOT_GROUP_DIFFERENT_FILES = 3,
-  WRONG_FILE_URL = 4,
-  CAN_NOT_SEND_EMPTY_FILE = 5,
-  UNRECOGNIZED = -1,
 }
 
 export interface SendMessageInChannelByAppIdSuccessResponse {
@@ -297,14 +288,8 @@ export interface GetMessageHistoryOfChannelByAppIdResponse {
 }
 
 export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
-  code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
@@ -352,16 +337,8 @@ export interface DeleteMessagesFromChannelByAppIdResponse {
 }
 
 export interface DeleteMessagesFromChannelByAppIdErrorResponse {
-  code: DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum DeleteMessagesFromChannelByAppIdErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  MESSAGE_ID_INVALID = 2,
-  MESSAGE_DELETE_FORBIDDEN = 3,
-  UNRECOGNIZED = -1,
 }
 
 export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
@@ -382,19 +359,8 @@ export interface EditMessageInChannelByAppIdResponse {
 }
 
 export interface EditMessageInChannelByAppIdErrorResponse {
-  code: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum EditMessageInChannelByAppIdErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  MESSAGE_IS_NOT_EXISTS = 2,
-  MESSAGE_IS_NOT_MODIFIED = 3,
-  CAN_NOT_CHANGE_ON_THIS_FILE = 4,
-  WRONG_FILE_URL = 5,
-  POST_IS_NOT_EXISTS = 6,
-  UNRECOGNIZED = -1,
 }
 
 export interface EditMessageInChannelByAppIdSuccessResponse {
@@ -414,7 +380,7 @@ export interface UpdatePostByIdResponse {
 }
 
 export interface UpdatePostByIdErrorResponse {
-  code: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
@@ -422,7 +388,7 @@ export interface UpdatePostByIdSuccessResponse {
   postId: string;
 }
 
-/** ////// */
+/** ///// */
 export interface InviteToChannelByUsernamesRequest {
   channelId: string;
   usernames: string[];
@@ -434,15 +400,8 @@ export interface InviteToChannelByUsernamesResponse {
 }
 
 export interface InviteToChannelByUsernamesErrorResponse {
-  code: InviteToChannelByUsernamesErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum InviteToChannelByUsernamesErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  USER_IS_NOT_EXISTS = 2,
-  UNRECOGNIZED = -1,
 }
 
 export interface InviteToChannelByUsernamesSuccessResponse {
@@ -460,14 +419,8 @@ export interface GetChannelInfoResponse {
 }
 
 export interface GetChannelInfoErrorResponse {
-  code: GetChannelInfoErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetChannelInfoErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetChannelInfoSuccessResponse {
@@ -498,17 +451,8 @@ export interface GetChannelParticipantResponse {
 }
 
 export interface GetChannelParticipantErrorResponse {
-  code: GetChannelParticipantErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum GetChannelParticipantErrorResponse_ErrorCode {
-  TELEGRAM_APP_IS_NOT_EXISTS = 0,
-  TELEGRAM_CHANNEL_IS_NOT_EXISTS = 1,
-  USER_IS_NOT_EXISTS = 2,
-  USER_IS_NOT_PARTICIPANT = 3,
-  CHAT_ADMIN_REQUIRED = 4,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetChannelParticipantSuccessResponse {
@@ -525,13 +469,8 @@ export interface CheckFileLoadingProgressResponse {
 }
 
 export interface CheckFileLoadingProgressErrorResponse {
-  code: CheckFileLoadingProgressErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
-}
-
-export enum CheckFileLoadingProgressErrorResponse_ErrorCode {
-  FILES_ARE_NOT_LOADING_NOW = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface CheckFileLoadingProgressSuccessResponse {
@@ -546,6 +485,8 @@ export interface TelegramAppServiceClient {
   getTelegramAppById(request: GetTelegramAppByIdRequest): Observable<GetTelegramAppByIdResponse>;
 
   updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Observable<UpdateTelegramAppByIdResponse>;
+
+  deleteTelegramAppById(request: DeleteTelegramAppByIdRequest): Observable<DeleteTelegramAppByIdResponse>;
 
   getTelegramAppsByAccount(request: GetTelegramAppsByAccountRequest): Observable<GetTelegramAppsByAccountResponse>;
 
@@ -608,6 +549,10 @@ export interface TelegramAppServiceController {
   updateTelegramAppById(
     request: UpdateTelegramAppByIdRequest,
   ): Promise<UpdateTelegramAppByIdResponse> | Observable<UpdateTelegramAppByIdResponse> | UpdateTelegramAppByIdResponse;
+
+  deleteTelegramAppById(
+    request: DeleteTelegramAppByIdRequest,
+  ): Promise<DeleteTelegramAppByIdResponse> | Observable<DeleteTelegramAppByIdResponse> | DeleteTelegramAppByIdResponse;
 
   getTelegramAppsByAccount(
     request: GetTelegramAppsByAccountRequest,
@@ -705,6 +650,7 @@ export function TelegramAppServiceControllerMethods() {
       "createTelegramApp",
       "getTelegramAppById",
       "updateTelegramAppById",
+      "deleteTelegramAppById",
       "getTelegramAppsByAccount",
       "getTelegramAppsCountByAccount",
       "sendCodeById",

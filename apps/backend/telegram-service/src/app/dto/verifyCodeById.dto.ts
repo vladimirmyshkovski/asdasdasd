@@ -1,6 +1,6 @@
 import {
+  TelegramAppServiceErrorCode,
   VerifyCodeByIdErrorResponse,
-  VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode,
   VerifyCodeByIdRequest,
   VerifyCodeByIdResponse,
   VerifyCodeByIdSuccessResponse,
@@ -29,7 +29,7 @@ export class VerifyCodeByIdOutputDto
 }
 
 class VerifyCodeByIdErrorResponseDto implements VerifyCodeByIdErrorResponse {
-  code: VerifyCodeByIdErrorResponse_VerifyCodeByIdErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 

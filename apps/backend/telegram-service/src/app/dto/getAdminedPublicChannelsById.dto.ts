@@ -1,10 +1,10 @@
 import type {
-  GetAdminedPublicChannelsByIdErrorResponse_ErrorCode,
   GetAdminedPublicChannelsByIdErrorResponse,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdResponse,
   GetAdminedPublicChannelsByIdSuccessResponse,
   GetAdminedPublicChannelByIdSuccessResponse,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class GetAdminedPublicChannelsByIdRequestDto
@@ -45,7 +45,7 @@ export class GetAdminedPublicChannelsByIdErrorResponseDto
   implements GetAdminedPublicChannelsByIdErrorResponse
 {
   message: string;
-  code: GetAdminedPublicChannelsByIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
 }
 
 export class GetAdminedPublicChannelsByIdResponseDto

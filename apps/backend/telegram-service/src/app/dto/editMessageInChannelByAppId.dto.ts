@@ -3,9 +3,10 @@ import {
   EditMessageInChannelByAppIdResponse,
   EditMessageInChannelByAppIdErrorResponse,
   EditMessageInChannelByAppIdSuccessResponse,
-  EditMessageInChannelByAppIdErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
+import { TelegramAppService } from '../app.service';
 
 export class EditMessageInChannelByAppIdRequestDto
   implements EditMessageInChannelByAppIdRequest
@@ -19,7 +20,7 @@ export class EditMessageInChannelByAppIdRequestDto
 export class EditMessageInChannelByAppIdErrorResponseDto
   implements EditMessageInChannelByAppIdErrorResponse
 {
-  code: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
@@ -38,32 +39,26 @@ export class EditMessageInChannelByAppIdResponseDto
 }
 
 type EditMessageInChannelByAppIdErrorsMap = {
-  [key: string]: EditMessageInChannelByAppIdErrorResponse_ErrorCode;
+  [key: string]: TelegramAppServiceErrorCode;
 };
 
 export class EditMessageInChannelByAppIdErrors
-  implements ChannelErrors<EditMessageInChannelByAppIdErrorResponse_ErrorCode>
+  implements ChannelErrors<TelegramAppServiceErrorCode>
 {
   getChannelInfoErrors: EditMessageInChannelByAppIdErrorsMap = {
-    UNRECOGNIZED:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-    MESSAGE_ID_INVALID:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_EXISTS,
-    MESSAGE_NOT_MODIFIED:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.MESSAGE_IS_NOT_MODIFIED,
-    WRONG_FILE_URL:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.WRONG_FILE_URL,
+      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    MESSAGE_ID_INVALID: TelegramAppServiceErrorCode.MESSAGE_IS_NOT_EXISTS,
+    MESSAGE_NOT_MODIFIED: TelegramAppServiceErrorCode.MESSAGE_IS_NOT_MODIFIED,
+    WRONG_FILE_URL: TelegramAppServiceErrorCode.WRONG_FILE_URL,
     MEDIA_GROUPED_INVALID:
-      EditMessageInChannelByAppIdErrorResponse_ErrorCode.CAN_NOT_CHANGE_ON_THIS_FILE,
+      TelegramAppServiceErrorCode.CAN_NOT_CHANGE_ON_THIS_FILE,
   };
 
-  getErrorValue(
-    key: string,
-  ): EditMessageInChannelByAppIdErrorResponse_ErrorCode {
+  getErrorValue(key: string): TelegramAppServiceErrorCode {
     return this.getChannelInfoErrors[key];
   }
 }

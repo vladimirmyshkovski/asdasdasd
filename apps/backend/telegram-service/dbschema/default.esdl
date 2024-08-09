@@ -2,7 +2,7 @@ using extension ai;
 module default {
   scalar type Platform extending enum<Telegram>;
 
-  type TelegramApp {
+  type TelegramApp extending base::Timestamp, base::SoftDeleteble {
 		required account: uuid;
 		required phone: str;
     required phoneCodeHash: str;
@@ -22,7 +22,7 @@ module default {
     index on (.account);
   }
 
-	type TelegramBot {
+	type TelegramBot extending base::Timestamp, base::SoftDeleteble {
 		required account: uuid;
 		required name: str;
 		required token: str;
@@ -30,7 +30,7 @@ module default {
     index on (.account);
 	}
 
-  type TelegramChannel {
+  type TelegramChannel extending base::Timestamp, base::SoftDeleteble {
     required app: TelegramApp;
 		required account: uuid;
 		required username: str {
@@ -52,7 +52,7 @@ module default {
     index on (.username);
   }
 
-  type TelegramPost extending base::Timestamp{
+  type TelegramPost extending base::Timestamp, base::SoftDeleteble {
       required channel: TelegramChannel;
       required platform: Platform;
       required url: str;

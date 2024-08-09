@@ -3,9 +3,9 @@ import {
   GetMessageHistoryOfChannelByAppIdResponse,
   GetMessageHistoryOfChannelByAppIdErrorResponse,
   GetMessageHistoryOfChannelByAppIdSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
   GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 import { Api, TelegramClient } from 'telegram';
@@ -31,7 +31,7 @@ export class GetMessageHistoryOfChannelByAppIdRequestDto
 export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
   implements GetMessageHistoryOfChannelByAppIdErrorResponse
 {
-  code: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
@@ -97,25 +97,21 @@ export class GetMessageHistoryOfChannelByAppIdResponseDto
 }
 
 type GetMessageHistoryOfChannelByAppIdErrorsMap = {
-  [key: string]: GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode;
+  [key: string]: TelegramAppServiceErrorCode;
 };
 
 export class GetMessageHistoryOfChannelByAppIdErrors
-  implements
-    ChannelErrors<GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode>
+  implements ChannelErrors<TelegramAppServiceErrorCode>
 {
   getChannelInfoErrors: GetMessageHistoryOfChannelByAppIdErrorsMap = {
-    UNRECOGNIZED:
-      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
+    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
   };
 
-  getErrorValue(
-    key: string,
-  ): GetMessageHistoryOfChannelByAppIdErrorResponse_ErrorCode {
+  getErrorValue(key: string): TelegramAppServiceErrorCode {
     return this.getChannelInfoErrors[key];
   }
 }

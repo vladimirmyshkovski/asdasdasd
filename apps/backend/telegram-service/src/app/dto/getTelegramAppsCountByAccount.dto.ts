@@ -5,8 +5,9 @@ import type {
   GetTelegramAppsCountByAccountResponse,
   GetTelegramAppsCountByAccountSuccessResponse,
   GetTelegramAppsCountByAccountErrorResponse,
-  GetTelegramAppsCountByAccountErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
+import { TelegramAppService } from '../app.service';
 
 export class GetTelegramAppsCountByAccountOutputDto {
   @IsNumber()
@@ -36,7 +37,7 @@ export class GetTelegramAppsCountByAccountErrorResponseDto
   implements GetTelegramAppsCountByAccountErrorResponse
 {
   message: string;
-  code: GetTelegramAppsCountByAccountErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
 }
 
 export class GetTelegramAppsCountByAccountResponseDto

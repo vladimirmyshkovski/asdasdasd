@@ -31,6 +31,15 @@ export class TelegramChannelModel implements TelegramChannel {
 
   @Field(() => String)
   channelId: string;
+
+  @Field(() => Date)
+  createdAt: Date;
+
+  @Field(() => Date)
+  updatedAt: Date;
+
+  @Field(() => Boolean)
+  isDeleted: boolean;
 }
 
 @InputType()

@@ -8,7 +8,7 @@ import type {
   CreateTelegramAppResponse,
   CreateTelegramAppErrorResponse,
   CreateTelegramAppSuccessResponse,
-  CreateTelegramAppErrorResponse_ErrorCode,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
@@ -65,7 +65,7 @@ export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
 export class CreateTelegramAppErrorResponseDto
   implements CreateTelegramAppErrorResponse
 {
-  code: CreateTelegramAppErrorResponse_ErrorCode;
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 

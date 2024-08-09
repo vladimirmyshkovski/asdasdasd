@@ -1,7 +1,7 @@
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import {
-  GetChannelParticipantErrorResponse_ErrorCode,
   GetChannelParticipantSuccessResponse,
+  TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { Api } from 'telegram/tl/api';
 import { ChannelErrors } from './errorTypes';
@@ -33,27 +33,24 @@ export class GetChannelParticipantOutputDto
 }
 
 type GetChannelParticipantErrorsMap = {
-  [key: string]: GetChannelParticipantErrorResponse_ErrorCode;
+  [key: string]: TelegramAppServiceErrorCode;
 };
 
 export class GetChannelParticipantErrors
-  implements ChannelErrors<GetChannelParticipantErrorResponse_ErrorCode>
+  implements ChannelErrors<TelegramAppServiceErrorCode>
 {
   getChannelParticipantErrors: GetChannelParticipantErrorsMap = {
-    UNRECOGNIZED: GetChannelParticipantErrorResponse_ErrorCode.UNRECOGNIZED,
+    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
-      GetChannelParticipantErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      GetChannelParticipantErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-    USERNAME_NOT_OCCUPIED:
-      GetChannelParticipantErrorResponse_ErrorCode.USER_IS_NOT_EXISTS,
-    USER_NOT_PARTICIPANT:
-      GetChannelParticipantErrorResponse_ErrorCode.USER_IS_NOT_PARTICIPANT,
-    CHAT_ADMIN_REQUIRED:
-      GetChannelParticipantErrorResponse_ErrorCode.CHAT_ADMIN_REQUIRED,
+      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    USERNAME_NOT_OCCUPIED: TelegramAppServiceErrorCode.USER_DOES_NOT_EXISTS,
+    USER_NOT_PARTICIPANT: TelegramAppServiceErrorCode.USER_IS_NOT_PARTICIPANT,
+    CHAT_ADMIN_REQUIRED: TelegramAppServiceErrorCode.CHAT_ADMIN_REQUIRED,
   };
 
-  getErrorValue(key: string): GetChannelParticipantErrorResponse_ErrorCode {
+  getErrorValue(key: string): TelegramAppServiceErrorCode {
     return this.getChannelParticipantErrors[key];
   }
 }
