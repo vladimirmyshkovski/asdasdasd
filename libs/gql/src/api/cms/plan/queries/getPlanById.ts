@@ -5,7 +5,7 @@ import { client } from '../../../client';
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_PLAN_BY_ID = gql(`
-  query getPlanById($id: String!) {
+  query getPlanById($id: ID!) {
     getPlanById(id: $id) {
       id,
       name,

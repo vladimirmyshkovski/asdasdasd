@@ -5,6 +5,7 @@ import {
   Mutation,
   ResolveField,
   Parent,
+  ID,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
 import { GqlUser, GqlAuthGuard } from '../../auth';
@@ -63,16 +64,18 @@ export class PlanResolver {
 
   @Mutation((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async deletePlanById(@Args('id', { type: () => String }) id: string) {
+  async deletePlanById(@Args('id', { type: () => ID! }) id: string) {
+    console.log('id in deletePlanById', id);
     const { success, error } = await this.planService.deletePlanById({
       id,
     });
+    console.log('success in deletePlanById', success);
     return { id, ...success };
   }
 
   @Query((returns) => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async getPlanById(@Args('id', { type: () => String }) id: string) {
+  async getPlanById(@Args('id', { type: () => ID! }) id: string) {
     const { success, error } = await this.planService.getPlanById({
       id,
     });
