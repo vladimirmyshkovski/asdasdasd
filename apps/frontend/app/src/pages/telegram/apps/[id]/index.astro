@@ -5,6 +5,7 @@ import { getTelegramAppById } from '@kvads/gql/src';
 
 const id = Astro.params.id || '';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
@@ -23,7 +24,7 @@ let app: {
 };
 
 try {
-  const appFromServer = await getTelegramAppById({ id }, { token })
+  const appFromServer = await getTelegramAppById({ id }, { token, fetchPolicy })
   if (appFromServer) app = appFromServer
   console.log('app', app);
   if (!app.id) {
