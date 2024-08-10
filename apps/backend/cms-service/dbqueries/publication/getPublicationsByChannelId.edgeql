@@ -1,12 +1,16 @@
 select Publication {
   id,
-  plan,
+  plan: {
+    id
+  },
   postId,
   channelId,
-  content,
+  content: {
+    id
+  },
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
-  status,
+  status
 }
 filter .channelId = <uuid>$channelId
 offset <optional int32>$offset

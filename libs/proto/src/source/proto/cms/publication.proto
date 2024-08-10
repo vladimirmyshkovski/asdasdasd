@@ -107,10 +107,10 @@ message GetPublicationByIdRequest {
 
 message GetPublicationByIdSuccessResponse {
   string id = 1;
-  Plan plan = 5;
   optional Content content = 2;
   optional string postId = 3;
   optional string channelId = 4;
+  Plan plan = 5;
   string startDate = 6;
   string endDate = 7;
   string status = 8;

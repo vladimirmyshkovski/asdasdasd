@@ -818,6 +818,17 @@ export type DeleteTelegramChannelByIdMutation = {
         id: string;
     };
 };
+export type UpdateTelegramChannelByIdMutationVariables = Exact<{
+    updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
+}>;
+export type UpdateTelegramChannelByIdMutation = {
+    __typename?: 'Mutation';
+    updateTelegramChannelById: {
+        __typename?: 'TelegramChannelModel';
+        id: string;
+        username: string;
+    };
+};
 export type GetTelegramChannelByIdQueryVariables = Exact<{
     id: Scalars['ID']['input'];
     offset?: InputMaybe<Scalars['Int']['input']>;
@@ -970,6 +981,9 @@ export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegram
 }>>;
 export declare const DeleteTelegramChannelByIdDocument: DocumentNode<DeleteTelegramChannelByIdMutation, Exact<{
     id: Scalars['ID']['input'];
+}>>;
+export declare const UpdateTelegramChannelByIdDocument: DocumentNode<UpdateTelegramChannelByIdMutation, Exact<{
+    updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
 }>>;
 export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
     id: Scalars['ID']['input'];

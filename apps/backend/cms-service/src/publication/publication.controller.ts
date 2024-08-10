@@ -127,11 +127,14 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdRequest,
   ): Promise<GetPublicationsByPlanIdResponse> {
-    const publications = await this.publicationService.getPublicationsByPlanId(
-      request,
-    );
-    const success = { publications } as GetPublicationsByPlanIdSuccessResponse;
-    if (publications) {
+    const response = await this.publicationService.getPublicationsByPlanId({
+      id: request.planId,
+      ...request,
+    });
+    const success = {
+      publications: response?.publications,
+    } as GetPublicationsByPlanIdSuccessResponse;
+    if (response?.publications) {
       return {
         success,
       };

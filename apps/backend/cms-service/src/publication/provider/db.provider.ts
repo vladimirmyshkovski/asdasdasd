@@ -94,12 +94,15 @@ export class PublicationDatabaseProvider {
     request: GetPublicationsByPlanIdArgs,
     auth?: { token: string },
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await getPublicationsByPlanId(
+    console.log('request in getPublicationsByPlanId', request);
+    const response = await getPublicationsByPlanId(
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
     );
+    console.log('response in getPublicationsByPlanId', response);
+    return response;
   }
 
   async updatePublicationById(
