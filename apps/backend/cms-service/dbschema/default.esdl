@@ -43,11 +43,12 @@ module default {
       default := PublicationActionOrderStatus.Created;
     }
     required order: PublicationActionOrder;
-
   }
 
-  abstract type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {
-    required emoji: str;
+  type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {
+    required emoji: str {
+      constraint exclusive;
+    };
   }
 
   type Tag {

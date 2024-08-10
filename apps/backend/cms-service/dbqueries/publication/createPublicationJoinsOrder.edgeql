@@ -1,0 +1,12 @@
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+
+insert PublicationJoinsOrder {
+  publication := (( select Publication filter .id = <uuid>$publicationId )),
+  count := <int32>$count,
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+}
