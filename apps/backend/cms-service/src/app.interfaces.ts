@@ -121,11 +121,15 @@ export namespace $default {
     "channelId": string;
     "name": string;
     "publications": Publication[];
-    "archivedPublicationsCount": number;
-    "createdPublicationsCount": number;
-    "plannedPublicationsCount": number;
-    "publishedPublicationsCount": number;
     "totalPublicationsCount": number;
+    "archivedPublications": Publication[];
+    "createdPublications": Publication[];
+    "createdPublicationsCount": number;
+    "publishedPublications": Publication[];
+    "publishedPublicationsCount": number;
+    "archivedPublicationsCount": number;
+    "plannedPublications": number;
+    "plannedPublicationsCount": number;
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
@@ -137,24 +141,34 @@ export namespace $default {
     "jobs": PublicationJob[];
     "orders": PublicationActionOrder[];
     "totalOrdersCount": number;
+    "archivedOrders": PublicationActionOrder[];
     "archivedOrdersCount": number;
+    "canceledOrders": PublicationActionOrder[];
     "canceledOrdersCount": number;
+    "completedOrders": PublicationActionOrder[];
     "completedOrdersCount": number;
+    "createdOrders": PublicationActionOrder[];
     "createdOrdersCount": number;
+    "processedOrders": PublicationActionOrder[];
     "processedOrdersCount": number;
   }
   export interface PublicationActionOrder extends base.Timestamp, base.Event, base.SoftDeleteble {
     "count": number;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];
-    "completedExecutionsCount": number;
     "totalExecutionsCount": number;
-    "archivedExecutionsCount": number;
-    "canceledExecutionsCount": number;
     "completed": boolean;
-    "createdExecutionsCount": number;
-    "processedExecutionsCount": number;
     "status": PublicationActionOrderStatus;
+    "archivedExecutions": PublicationActionOrderExecution[];
+    "archivedExecutionsCount": number;
+    "canceledExecutions": PublicationActionOrderExecution[];
+    "canceledExecutionsCount": number;
+    "completedExecutions": PublicationActionOrderExecution[];
+    "completedExecutionsCount": number;
+    "createdExecutions": PublicationActionOrderExecution[];
+    "createdExecutionsCount": number;
+    "processedExecutions": PublicationActionOrderExecution[];
+    "processedExecutionsCount": number;
   }
   export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationActionOrderStatus;
