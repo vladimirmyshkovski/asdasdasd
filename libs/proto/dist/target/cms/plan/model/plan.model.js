@@ -79,11 +79,39 @@ __decorate([
 __decorate([
     (0, graphql_1.Field)((type) => Number, { nullable: true }),
     __metadata("design:type", Number)
-], PlanModel.prototype, "plannedPublicationsCount", void 0);
+], PlanModel.prototype, "planedPublicationsCount", void 0);
 __decorate([
     (0, graphql_1.Field)((type) => Number, { nullable: true }),
     __metadata("design:type", Number)
 ], PlanModel.prototype, "publishedPublicationsCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "totalPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "archivedPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "createdPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "canceledPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "planedPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "publishedPublications", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [model_1.PublicationModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PlanModel.prototype, "completedPublications", void 0);
 exports.PlanModel = PlanModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], PlanModel);

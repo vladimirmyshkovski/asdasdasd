@@ -52,10 +52,31 @@ export class PlanModel implements Plan {
   createdPublicationsCount: number;
 
   @Field((type) => Number, { nullable: true })
-  plannedPublicationsCount: number;
+  planedPublicationsCount: number;
 
   @Field((type) => Number, { nullable: true })
   publishedPublicationsCount: number;
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  totalPublications: PublicationModel[];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  archivedPublications: [];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  createdPublications: [];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  canceledPublications: PublicationModel[];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  planedPublications: PublicationModel[];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  publishedPublications: PublicationModel[];
+
+  @Field((type) => [PublicationModel], { nullable: true })
+  completedPublications: PublicationModel[];
 }
 
 @InputType()

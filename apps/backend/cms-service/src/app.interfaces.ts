@@ -128,8 +128,8 @@ export namespace $default {
     "publishedPublications": Publication[];
     "publishedPublicationsCount": number;
     "archivedPublicationsCount": number;
-    "plannedPublications": number;
-    "plannedPublicationsCount": number;
+    "planedPublications": Publication[];
+    "planedPublicationsCount": number;
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {

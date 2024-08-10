@@ -18,8 +18,15 @@ export declare class PlanModel implements Plan {
     totalPublicationsCount: number;
     archivedPublicationsCount: number;
     createdPublicationsCount: number;
-    plannedPublicationsCount: number;
+    planedPublicationsCount: number;
     publishedPublicationsCount: number;
+    totalPublications: PublicationModel[];
+    archivedPublications: [];
+    createdPublications: [];
+    canceledPublications: PublicationModel[];
+    planedPublications: PublicationModel[];
+    publishedPublications: PublicationModel[];
+    completedPublications: PublicationModel[];
 }
 export declare class CreatePlanInput implements CreatePlanRequest {
     name: string;

@@ -79,6 +79,17 @@ export class PublicationModel implements Publication {
 
   @Field((type) => Number, { nullable: true })
   canceledOrdersCount: number;
+
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  archivedOrders: PublicationActionOrderModel[];
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  canceledOrders: PublicationActionOrderModel[];
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  completedOrders: PublicationActionOrderModel[];
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  createdOrders: PublicationActionOrderModel[];
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  processedOrders: PublicationActionOrderModel[];
 }
 
 @ObjectType()
@@ -145,6 +156,24 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
 export class PublicationActionOrderModel implements PublicationActionOrder {
   @Field((type) => ID!)
   id: string;
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  totalExecutions: PublicationActionOrderExecutionModel[];
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  archivedExecutions: PublicationActionOrderExecutionModel[];
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  createdExecutions: PublicationActionOrderExecutionModel[];
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  canceledExecutions: PublicationActionOrderExecutionModel[];
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  processedExecutions: PublicationActionOrderExecutionModel[];
+
+  @Field((type) => [PublicationActionOrderExecutionModel], { nullable: true })
+  completedExecutions: PublicationActionOrderExecutionModel[];
 
   @Field((type) => Number)
   count: number;

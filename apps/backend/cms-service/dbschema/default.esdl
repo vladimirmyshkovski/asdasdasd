@@ -28,22 +28,19 @@ module default {
       default := 0;
     };
 
-    completed := .count <= count(.executions);
-    totalExecutionsCount := count(.executions);
-
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
-    archivedExecutionsCount := count(.archivedExecutions);
-
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
-    createdExecutionsCount := count(.createdExecutions);
-
     processedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Processed ));
-    processedExecutionsCount := count(.processedExecutions);
-
     completedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Completed ));
-    completedExecutionsCount := count(.completedExecutions);
-
     canceledExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Canceled ));
+
+    completed := .count <= count(.executions);
+
+    totalExecutionsCount := count(.executions);
+    archivedExecutionsCount := count(.archivedExecutions);
+    createdExecutionsCount := count(.createdExecutions);
+    processedExecutionsCount := count(.processedExecutions);
+    completedExecutionsCount := count(.completedExecutions);
     canceledExecutionsCount := count(.canceledExecutions);
   }
 
@@ -128,21 +125,18 @@ module default {
     }
     multi jobs := .<publication[is PublicationJob];
     multi orders := .<publication[is PublicationActionOrder];
-    totalOrdersCount := count(.orders);
 
     archivedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Archived ));
-    archivedOrdersCount := count(.archivedOrders);
-
     createdOrders := (( select .orders filter .status = PublicationActionOrderStatus.Created ));
-    createdOrdersCount := count(.createdOrders);
-
     processedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Processed ));
-    processedOrdersCount := count(.processedOrders);
-
     completedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Completed ));
-    completedOrdersCount := count(.completedOrders);
-
     canceledOrders := (( select .orders filter .status = PublicationActionOrderStatus.Canceled ));
+
+    totalOrdersCount := count(.orders);
+    archivedOrdersCount := count(.archivedOrders);
+    createdOrdersCount := count(.createdOrders);
+    processedOrdersCount := count(.processedOrders);
+    completedOrdersCount := count(.completedOrders);
     canceledOrdersCount := count(.canceledOrders );
 
     index on (.channelId);
@@ -157,18 +151,16 @@ module default {
     required channelId: uuid;
     required name: str;
     multi publications := .<plan[is Publication];
-    totalPublicationsCount := count(.publications);
 
     archivedPublications := (( select .publications filter .status = PublicationStatus.Archived ));
-    archivedPublicationsCount := count(.archivedPublications);
-
     createdPublications := (( select .publications filter .status = PublicationStatus.Created ));
-    createdPublicationsCount := count(.createdPublications);
-
-    plannedPublications := count(.publications filter .status = PublicationStatus.Planed);
-    plannedPublicationsCount := count(.plannedPublications);
-
+    planedPublications := (( select .publications filter .status = PublicationStatus.Planed ));
     publishedPublications := (( select .publications filter .status = PublicationStatus.Published ));
+
+    totalPublicationsCount := count(.publications);
+    archivedPublicationsCount := count(.archivedPublications);
+    createdPublicationsCount := count(.createdPublications);
+    planedPublicationsCount := count(.planedPublications);
     publishedPublicationsCount := count(.publishedPublications);
 
     index on (.channelId);
