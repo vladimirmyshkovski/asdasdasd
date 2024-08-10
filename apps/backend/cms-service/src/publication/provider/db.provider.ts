@@ -18,7 +18,6 @@ import {
   isPublicationDeletedById,
   switchIsDeletedPublicationById,
   updatePublicationById,
-  getPublicationsByChannelId,
   createPublicationViewsOrder,
   createPublicationEmojisOrder,
   createPublicationJoinsOrder,
@@ -157,90 +156,90 @@ export class PublicationDatabaseProvider {
   }
 
   async switchIsDeletedPublicationById(
-    input: SwitchIsDeletedPublicationByIdArgs,
+    request: SwitchIsDeletedPublicationByIdArgs,
   ): Promise<SwitchIsDeletedPublicationByIdReturns> {
     return await switchIsDeletedPublicationById(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async isPublicationDeletedById(
-    input: IsPublicationDeletedByIdArgs,
+    request: IsPublicationDeletedByIdArgs,
   ): Promise<IsPublicationDeletedByIdReturns> {
     return await isPublicationDeletedById(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationJoinsOrder(
-    input: CreatePublicationJoinsOrderArgs,
+    request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
     return await createPublicationJoinsOrder(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationJoinsOrderExecution(
-    input: CreatePublicationJoinsOrderExecutionArgs,
+    request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
     return await createPublicationJoinsOrderExecution(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationViewsOrder(
-    input: CreatePublicationViewsOrderArgs,
+    request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderReturns> {
     return await createPublicationViewsOrder(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationViewsOrderExecution(
-    input: CreatePublicationViewsOrderExecutionArgs,
+    request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     return await createPublicationViewsOrderExecution(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationEmojisOrder(
-    input: CreatePublicationEmojisOrderArgs,
+    request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     return await createPublicationEmojisOrder(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 
   async createPublicationEmojisExecution(
-    input: CreatePublicationEmojisOrderExecutionArgs,
+    request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     return await createPublicationEmojisOrderExecution(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
-      input,
+      request,
     );
   }
 }
