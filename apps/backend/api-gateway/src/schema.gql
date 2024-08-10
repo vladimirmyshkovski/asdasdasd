@@ -160,16 +160,21 @@ type PaymentPlanModel {
 }
 
 type PlanModel {
+  archivedPublicationsCount: Float
   channel: TelegramChannelModel
   channelId: String!
   createdDate: DateTime
+  createdPublicationsCount: Float
   deletedDate: DateTime
   endDate: DateTime
   id: ID!
   isDeleted: Boolean!
   name: String!
+  plannedPublicationsCount: Float
   publications(limit: Float, offset: Float): [PublicationModel!]!
+  publishedPublicationsCount: Float
   startDate: DateTime
+  totalPublicationsCount: Float
   updatedDate: DateTime
 }
 
@@ -187,6 +192,38 @@ type PresignedUrl {
   url: String!
 }
 
+type PublicationActionOrderExecutionModel {
+  createdAt: DateTime
+  endAt: DateTime
+  id: ID!
+  isDeleted: Boolean
+  order: PublicationActionOrderModel
+  startAt: DateTime
+  status: String
+  telegramAppId: String!
+  updatedAt: DateTime
+}
+
+type PublicationActionOrderModel {
+  archivedExecutionsCount: Float
+  canceledExecutionsCount: Float
+  completed: Boolean
+  completedExecutionsCount: Float
+  count: Float!
+  createdAt: DateTime
+  createdExecutionsCount: Float
+  endAt: DateTime
+  executions: PublicationActionOrderExecutionModel
+  id: ID!
+  isDeleted: Boolean
+  processedExecutionsCount: Float
+  publication: PublicationModel
+  startAt: DateTime
+  status: String
+  totalExecutionsCount: Float
+  updatedAt: DateTime
+}
+
 type PublicationJobModel {
   createdAt: DateTime
   endAt: DateTime
@@ -200,20 +237,27 @@ type PublicationJobModel {
 }
 
 type PublicationModel {
+  archivedOrdersCount: Float
+  canceledOrdersCount: Float
   channel: TelegramChannelModel
   channelId: String
+  completedOrdersCount: Float
   content: ContentModel
   createdAt: DateTime
+  createdOrdersCount: Float
   endAt: DateTime
   endDate: DateTime
   id: ID!
   isDeleted: Boolean!
   jobs: PublicationJobModel!
+  orders: [PublicationActionOrderModel!]
   plan: PlanModel!
   postId: String
+  processedOrdersCount: Float
   startAt: DateTime
   startDate: DateTime
   status: String!
+  totalOrdersCount: Float
   updatedAt: DateTime
 }
 

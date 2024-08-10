@@ -53,6 +53,21 @@ export class PlanModel implements Plan {
 
   @Field(() => Boolean)
   isDeleted: boolean;
+
+  @Field((type) => Number, { nullable: true })
+  totalPublicationsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  archivedPublicationsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  createdPublicationsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  plannedPublicationsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  publishedPublicationsCount: number;
 }
 
 @InputType()

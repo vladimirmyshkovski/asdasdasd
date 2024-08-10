@@ -15,6 +15,11 @@ export declare class PlanModel implements Plan {
     endAt: Date;
     endDate: Date;
     isDeleted: boolean;
+    totalPublicationsCount: number;
+    archivedPublicationsCount: number;
+    createdPublicationsCount: number;
+    plannedPublicationsCount: number;
+    publishedPublicationsCount: number;
 }
 export declare class CreatePlanInput implements CreatePlanRequest {
     name: string;

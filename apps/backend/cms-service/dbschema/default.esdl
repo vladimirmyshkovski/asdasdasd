@@ -1,6 +1,13 @@
 module default {
   scalar type Platform extending enum<Telegram>;
   scalar type PublicationStatus extending enum<Archived, Created, Planed, Published>;
+  scalar type PublicationActionOrderStatus extending enum<
+    Archived,
+    Created,
+    Processed,
+    Completed,
+    Canceled
+  >;
 
   abstract type Language {
     required slug: str {
@@ -9,6 +16,38 @@ module default {
     required name: str {
       constraint exclusive;
     }
+  }
+
+  abstract type PublicationActionOrder extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required publication: Publication;
+    required status: PublicationActionOrderStatus {
+      default := PublicationActionOrderStatus.Created;
+    }
+    multi executions := .<order[is PublicationActionOrderExecution];
+    required count: int32 {
+      default := 0;
+    };
+
+    completed := .count <= count(.executions);
+    totalExecutionsCount := count(.executions);
+    archivedExecutionsCount := count(.executions filter .status = PublicationActionOrderStatus.Archived);
+    createdExecutionsCount := count(.executions filter .status = PublicationActionOrderStatus.Created);
+    processedExecutionsCount := count(.executions filter .status = PublicationActionOrderStatus.Processed);
+    completedExecutionsCount := count(.executions filter .status = PublicationActionOrderStatus.Completed);
+    canceledExecutionsCount := count(.executions filter .status = PublicationActionOrderStatus.Canceled);
+  }
+
+  type PublicationActionOrderExecution extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required telegramAppId: uuid;
+    required status: PublicationActionOrderStatus {
+      default := PublicationActionOrderStatus.Created;
+    }
+    required order: PublicationActionOrder;
+
+  }
+
+  abstract type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {
+    required emoji: str;
   }
 
   type Tag {
@@ -28,7 +67,10 @@ module default {
       annotation description := "Version Identifier of content.";
       # annotation deprecated := 'Use version instead.';
     };
-    required raw: json;
+    required raw: json {
+      annotation title := 'Raw data (JSON)';
+      annotation description := "Raw version of content in JSON format.";
+    };
 
     index on (.versionId);
     index on (.raw);
@@ -41,25 +83,47 @@ module default {
     }
   }
 
+  type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
+    publication: Publication;
+    required jobId: str;
+
+    index on (.publication);
+    index on (.jobId);
+  }
+
   type PublicationChannel {
     required channel: uuid;
-    multi link settings: PublicationChannelSetting {
+    multi settings: PublicationChannelSetting {
         on target delete allow;
     }
-    multi link tags: Tag {
+    multi tags: Tag {
         on target delete allow;
     }
+  }
+
+  type PublicationJoinsOrder extending PublicationActionOrder {}
+  type PublicationViewsOrder extending PublicationActionOrder {}
+  type PublicationEmojisOrder extending PublicationActionOrder {
+    required emoji: PublicationEmoji;
   }
 
   type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
     channelId: uuid;
     postId: uuid;
-    link content: Content;
-    required link plan: Plan;
+    content: Content;
+    required plan: Plan;
     required status: PublicationStatus {
       default := PublicationStatus.Created;
     }
-    multi link jobs := .<publication[is PublicationJob];
+    multi jobs := .<publication[is PublicationJob];
+    multi orders := .<publication[is PublicationActionOrder];
+
+    totalOrdersCount := count(.orders);
+    archivedOrdersCount := count(.orders filter .status = PublicationActionOrderStatus.Archived);
+    createdOrdersCount := count(.orders filter .status = PublicationActionOrderStatus.Created);
+    processedOrdersCount := count(.orders filter .status = PublicationActionOrderStatus.Processed);
+    completedOrdersCount := count(.orders filter .status = PublicationActionOrderStatus.Completed);
+    canceledOrdersCount := count(.orders filter .status = PublicationActionOrderStatus.Canceled);
 
     index on (.channelId);
     index on (.postId);
@@ -69,18 +133,17 @@ module default {
     index on (.plan);
   }
 
-  type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
-    link publication: Publication;
-    required jobId: str;
-
-    index on (.publication);
-    index on (.jobId);
-  }
-
   type Plan extending base::Timestamp, base::Event, base::SoftDeleteble {
     required channelId: uuid;
     required name: str;
-    multi link publications := .<plan[is Publication];
+    multi publications := .<plan[is Publication];
+
+    totalPublicationsCount := count(.publications);
+    archivedPublicationsCount := count(.publications filter .status = PublicationStatus.Archived);
+    createdPublicationsCount := count(.publications filter .status = PublicationStatus.Created);
+    plannedPublicationsCount := count(.publications filter .status = PublicationStatus.Planed);
+    publishedPublicationsCount := count(.publications filter .status = PublicationStatus.Published);
+
 
     index on (.channelId);
     index on (.name);

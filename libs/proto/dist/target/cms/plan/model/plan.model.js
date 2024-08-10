@@ -64,6 +64,26 @@ __decorate([
     (0, graphql_1.HideField)(),
     __metadata("design:type", Boolean)
 ], PlanModel.prototype, "isDeleted", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PlanModel.prototype, "totalPublicationsCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PlanModel.prototype, "archivedPublicationsCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PlanModel.prototype, "createdPublicationsCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PlanModel.prototype, "plannedPublicationsCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PlanModel.prototype, "publishedPublicationsCount", void 0);
 exports.PlanModel = PlanModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], PlanModel);

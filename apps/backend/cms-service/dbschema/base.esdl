@@ -19,12 +19,14 @@ module base {
     required verified: bool {
       default := false;
     }
+    index on (.verified);
   }
 
   abstract type Enabled {
     required enabled: bool {
       default := false;
     }
+    index on (.enabled);
   }
 
   required global enableSoftDeliting: bool { default := true };

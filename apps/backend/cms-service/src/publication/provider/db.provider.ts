@@ -34,6 +34,7 @@ import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
+import e from '../../../edgeql';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -112,6 +113,21 @@ export class PublicationDatabaseProvider {
       'request in PublicationDatabaseProvider updatePublicationById',
       request,
     );
+    /*
+    const query = e.update(e.Publication, (publication) => ({
+      set: { ...request },
+    }));
+    const result = await query.run(this.$edgedb.client);
+    console.log('result', result)
+    const pub = e.select(e.Publication, (publication) => ({
+      filter: e.op(publication.id, '==', request.id),
+      limit: e.int32(1),
+    }));
+    const query = e.insert(e.PublicationViewsOrder, {
+      startAt: e.datetime(''),
+      endAt: e.datetime(''),
+    });
+    */
     const publication = await updatePublicationById(this.$edgedb.client, {
       ...request,
       status: request.status as unknown as 'Archived' | 'Published',
