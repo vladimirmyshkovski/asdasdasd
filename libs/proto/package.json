@@ -31,10 +31,11 @@
     "generate:proto:telegram:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number --ts_proto_opt=fileSuffix=.pb bot.proto",
     "generate:proto:telegram:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb channel.proto",
     "generate:proto:telegram:post": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb post.proto",
-    "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content",
+    "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content && pnpm generate:proto:cms:order",
     "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
     "generate:proto:cms:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/ --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
+    "generate:proto:cms:order": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/order --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb order.proto",
     "generate:proto:payment": "pnpm generate:proto:payment:bill && pnpm generate:proto:payment:plan",
     "generate:proto:payment:bill": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/bill --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bill.proto",
     "generate:proto:payment:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto"
@@ -64,19 +65,13 @@
     "yarn": "please-use-pnpm"
   },
   "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
+    "moduleFileExtensions": ["js", "json", "ts"],
     "rootDir": "lib",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
+    "collectCoverageFrom": ["**/*.(t|j)s"],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   }

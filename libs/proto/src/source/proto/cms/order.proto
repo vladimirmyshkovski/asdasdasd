@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package cms;
+
+service PublicationActionOrderService {
+  rpc CreatePublicationJoinsOrder (CreatePublicationJoinsOrderRequest) returns (CreatePublicationJoinsOrderResponse) {}
+  rpc CreatePublicationJoinsOrderExecution (CreatePublicationJoinsOrderExecutionRequest) returns (CreatePublicationJoinsOrderExecutionResponse) {}
+
+  rpc CreatePublicationViewsOrder (CreatePublicationViewsOrderRequest) returns (CreatePublicationViewsOrderResponse) {}
+  rpc CreatePublicationViewsOrderExecution (CreatePublicationViewsOrderExecutionRequest) returns (CreatePublicationViewsOrderExecutionResponse) {}
+
+  rpc CreatePublicationEmojisOrder (CreatePublicationEmojisOrderRequest) returns (CreatePublicationEmojisOrderResponse) {}
+  rpc CreatePublicationEmojisOrderExecution (CreatePublicationEmojisOrderExecutionRequest) returns (CreatePublicationEmojisOrderExecutionResponse) {}
+}
+
+
+enum PublicationActionOrderServiceErrorCode {
+  PUBLICATION_DOES_NOT_EXIST = 0;
+}
+
+message CreatePublicationJoinsOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationJoinsOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationJoinsOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationJoinsOrderResponse {
+  oneof response {
+    CreatePublicationJoinsOrderSuccessResponse success = 1;
+    CreatePublicationJoinsOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationJoinsOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationJoinsOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationJoinsOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationJoinsOrderExecutionResponse {
+  oneof response {
+    CreatePublicationJoinsOrderExecutionSuccessResponse success = 1;
+    CreatePublicationJoinsOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+
+message CreatePublicationViewsOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationViewsOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationViewsOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationViewsOrderResponse {
+  oneof response {
+    CreatePublicationViewsOrderSuccessResponse success = 1;
+    CreatePublicationViewsOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationViewsOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationViewsOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationViewsOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationViewsOrderExecutionResponse {
+  oneof response {
+    CreatePublicationViewsOrderExecutionSuccessResponse success = 1;
+    CreatePublicationViewsOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+message PublicationEmoji {
+  string emoji = 1;
+}
+
+message CreatePublicationEmojisOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  PublicationEmoji emoji = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message CreatePublicationEmojisOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationEmojisOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationEmojisOrderResponse {
+  oneof response {
+    CreatePublicationEmojisOrderSuccessResponse success = 1;
+    CreatePublicationEmojisOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationEmojisOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationEmojisOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationEmojisOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationEmojisOrderExecutionResponse {
+  oneof response {
+    CreatePublicationEmojisOrderExecutionSuccessResponse success = 1;
+    CreatePublicationEmojisOrderExecutionErrorResponse error = 2;
+  }
+}

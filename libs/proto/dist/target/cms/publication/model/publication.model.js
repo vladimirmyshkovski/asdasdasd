@@ -9,11 +9,125 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreatePublicationInput = exports.PublicationModel = exports.PublicationActionOrderModel = exports.PublicationActionOrderExecutionModel = exports.PublicationJobModel = void 0;
+exports.CreatePublicationInput = exports.PublicationActionOrderModel = exports.PublicationActionOrderExecutionModel = exports.PublicationJobModel = exports.PublicationModel = void 0;
 const graphql_1 = require("@nestjs/graphql");
 const model_1 = require("../../plan/model");
 const model_2 = require("../../content/model");
 const model_3 = require("../../../telegram/model");
+let PublicationModel = class PublicationModel {
+};
+exports.PublicationModel = PublicationModel;
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], PublicationModel.prototype, "id", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => model_1.PlanModel),
+    __metadata("design:type", model_1.PlanModel)
+], PublicationModel.prototype, "plan", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], PublicationModel.prototype, "status", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => PublicationJobModel),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "jobs", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Boolean),
+    __metadata("design:type", Boolean)
+], PublicationModel.prototype, "isDeleted", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => model_2.ContentModel, { nullable: true }),
+    __metadata("design:type", model_2.ContentModel)
+], PublicationModel.prototype, "content", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String, { nullable: true }),
+    __metadata("design:type", String)
+], PublicationModel.prototype, "channelId", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => model_3.TelegramChannelModel, { nullable: true }),
+    __metadata("design:type", model_3.TelegramChannelModel)
+], PublicationModel.prototype, "channel", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String, { nullable: true }),
+    __metadata("design:type", String)
+], PublicationModel.prototype, "postId", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "startDate", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "endDate", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "createdAt", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "updatedAt", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "startAt", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Date, { nullable: true }),
+    __metadata("design:type", Date)
+], PublicationModel.prototype, "endAt", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "orders", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "totalOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "archivedOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "createdOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "processedOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "completedOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => Number, { nullable: true }),
+    __metadata("design:type", Number)
+], PublicationModel.prototype, "canceledOrdersCount", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "archivedOrders", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "canceledOrders", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "completedOrders", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "createdOrders", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationModel.prototype, "processedOrders", void 0);
+exports.PublicationModel = PublicationModel = __decorate([
+    (0, graphql_1.ObjectType)()
+], PublicationModel);
 let PublicationJobModel = class PublicationJobModel {
 };
 exports.PublicationJobModel = PublicationJobModel;
@@ -106,6 +220,30 @@ __decorate([
     __metadata("design:type", String)
 ], PublicationActionOrderModel.prototype, "id", void 0);
 __decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "totalExecutions", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "archivedExecutions", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "createdExecutions", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "canceledExecutions", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "processedExecutions", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => [PublicationActionOrderExecutionModel], { nullable: true }),
+    __metadata("design:type", Array)
+], PublicationActionOrderModel.prototype, "completedExecutions", void 0);
+__decorate([
     (0, graphql_1.Field)((type) => Number),
     __metadata("design:type", Number)
 ], PublicationActionOrderModel.prototype, "count", void 0);
@@ -166,106 +304,12 @@ __decorate([
     __metadata("design:type", Array)
 ], PublicationActionOrderModel.prototype, "executions", void 0);
 __decorate([
-    (0, graphql_1.Field)((type) => PublicationModel, { nullable: true }),
-    __metadata("design:type", PublicationModel)
+    (0, graphql_1.HideField)(),
+    __metadata("design:type", Object)
 ], PublicationActionOrderModel.prototype, "publication", void 0);
 exports.PublicationActionOrderModel = PublicationActionOrderModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], PublicationActionOrderModel);
-let PublicationModel = class PublicationModel {
-};
-exports.PublicationModel = PublicationModel;
-__decorate([
-    (0, graphql_1.Field)((type) => String),
-    __metadata("design:type", String)
-], PublicationModel.prototype, "id", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => model_1.PlanModel),
-    __metadata("design:type", model_1.PlanModel)
-], PublicationModel.prototype, "plan", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => String),
-    __metadata("design:type", String)
-], PublicationModel.prototype, "status", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => PublicationJobModel),
-    __metadata("design:type", Array)
-], PublicationModel.prototype, "jobs", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Boolean),
-    __metadata("design:type", Boolean)
-], PublicationModel.prototype, "isDeleted", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => model_2.ContentModel, { nullable: true }),
-    __metadata("design:type", model_2.ContentModel)
-], PublicationModel.prototype, "content", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => String, { nullable: true }),
-    __metadata("design:type", String)
-], PublicationModel.prototype, "channelId", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => model_3.TelegramChannelModel, { nullable: true }),
-    __metadata("design:type", model_3.TelegramChannelModel)
-], PublicationModel.prototype, "channel", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => String, { nullable: true }),
-    __metadata("design:type", String)
-], PublicationModel.prototype, "postId", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "startDate", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "endDate", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "createdAt", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "updatedAt", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "startAt", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Date, { nullable: true }),
-    __metadata("design:type", Date)
-], PublicationModel.prototype, "endAt", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => [PublicationActionOrderModel], { nullable: true }),
-    __metadata("design:type", Array)
-], PublicationModel.prototype, "orders", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "totalOrdersCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "archivedOrdersCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "createdOrdersCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "processedOrdersCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "completedOrdersCount", void 0);
-__decorate([
-    (0, graphql_1.Field)((type) => Number, { nullable: true }),
-    __metadata("design:type", Number)
-], PublicationModel.prototype, "canceledOrdersCount", void 0);
-exports.PublicationModel = PublicationModel = __decorate([
-    (0, graphql_1.ObjectType)()
-], PublicationModel);
 let CreatePublicationInput = class CreatePublicationInput {
 };
 exports.CreatePublicationInput = CreatePublicationInput;

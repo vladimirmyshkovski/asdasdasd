@@ -160,20 +160,27 @@ type PaymentPlanModel {
 }
 
 type PlanModel {
+  archivedPublications: [PublicationModel!]
   archivedPublicationsCount: Float
+  canceledPublications: [PublicationModel!]
   channel: TelegramChannelModel
   channelId: String!
+  completedPublications: [PublicationModel!]
   createdDate: DateTime
+  createdPublications: [PublicationModel!]
   createdPublicationsCount: Float
   deletedDate: DateTime
   endDate: DateTime
   id: ID!
   isDeleted: Boolean!
   name: String!
-  plannedPublicationsCount: Float
+  planedPublications: [PublicationModel!]
+  planedPublicationsCount: Float
   publications(limit: Float, offset: Float): [PublicationModel!]!
+  publishedPublications: [PublicationModel!]
   publishedPublicationsCount: Float
   startDate: DateTime
+  totalPublications: [PublicationModel!]
   totalPublicationsCount: Float
   updatedDate: DateTime
 }
@@ -205,21 +212,27 @@ type PublicationActionOrderExecutionModel {
 }
 
 type PublicationActionOrderModel {
+  archivedExecutions: [PublicationActionOrderExecutionModel!]
   archivedExecutionsCount: Float
+  canceledExecutions: [PublicationActionOrderExecutionModel!]
   canceledExecutionsCount: Float
   completed: Boolean
+  completedExecutions: [PublicationActionOrderExecutionModel!]
   completedExecutionsCount: Float
   count: Float!
   createdAt: DateTime
+  createdExecutions: [PublicationActionOrderExecutionModel!]
   createdExecutionsCount: Float
   endAt: DateTime
   executions: PublicationActionOrderExecutionModel
   id: ID!
   isDeleted: Boolean
+  processedExecutions: [PublicationActionOrderExecutionModel!]
   processedExecutionsCount: Float
   publication: PublicationModel
   startAt: DateTime
   status: String
+  totalExecutions: [PublicationActionOrderExecutionModel!]
   totalExecutionsCount: Float
   updatedAt: DateTime
 }
@@ -237,13 +250,17 @@ type PublicationJobModel {
 }
 
 type PublicationModel {
+  archivedOrders: [PublicationActionOrderModel!]
   archivedOrdersCount: Float
+  canceledOrders: [PublicationActionOrderModel!]
   canceledOrdersCount: Float
   channel: TelegramChannelModel
   channelId: String
+  completedOrders: [PublicationActionOrderModel!]
   completedOrdersCount: Float
   content: ContentModel
   createdAt: DateTime
+  createdOrders: [PublicationActionOrderModel!]
   createdOrdersCount: Float
   endAt: DateTime
   endDate: DateTime
@@ -253,6 +270,7 @@ type PublicationModel {
   orders: [PublicationActionOrderModel!]
   plan: PlanModel!
   postId: String
+  processedOrders: [PublicationActionOrderModel!]
   processedOrdersCount: Float
   startAt: DateTime
   startDate: DateTime
