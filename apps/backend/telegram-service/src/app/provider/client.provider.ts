@@ -168,6 +168,20 @@ export class TelegramClientProvider {
     );
   }
 
+  async getMessageReadParticipants({
+    client,
+    peer,
+    msgId,
+  }: {
+    client: TelegramClient;
+    peer: EntityLike;
+    msgId: MessageIDLike;
+  }) {
+    return await client.invoke(
+      new Api.messages.GetMessageReadParticipants({ peer, msgId }),
+    );
+  }
+
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByIdInputDto & {
       client: TelegramClient;
@@ -704,6 +718,32 @@ export class TelegramClientProvider {
       );
     }
     return multiMedia;
+  }
+
+  async joinChannel({
+    channel,
+    client,
+  }: {
+    channel: EntityLike;
+    client: TelegramClient;
+  }) {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.channels.JoinChannel({ channel }),
+    );
+    return response;
+  }
+
+  async leaveChannel({
+    channel,
+    client,
+  }: {
+    channel: EntityLike;
+    client: TelegramClient;
+  }) {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.channels.LeaveChannel({ channel }),
+    );
+    return response;
   }
 
   async sendReaction({
