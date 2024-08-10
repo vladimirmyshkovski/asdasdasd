@@ -309,9 +309,11 @@ export class PublicationService {
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await this.publicationDatabaseProvider.getPublicationsByPlanId(
-      request,
-    );
+    console.log('request in getPublicationsByPlanId', request);
+    const response =
+      await this.publicationDatabaseProvider.getPublicationsByPlanId(request);
+    console.log('response in getPublicationsByPlanId', response);
+    return response;
   }
 
   async getPublicationsByChannelId(

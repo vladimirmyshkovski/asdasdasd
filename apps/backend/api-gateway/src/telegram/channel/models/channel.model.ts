@@ -236,3 +236,6 @@ export class DeleteTelegramChannelByIdOutput {
   @Field(() => ID!)
   id: string;
 }
+
+@InputType()
+export class AddAdminedPublicChannelsByIdInput extends CreateTelegramChannelsInput {}

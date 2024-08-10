@@ -1,6 +1,7 @@
 ---
 interface Props {
   id?: string;
+  username?: string;
   errors?: {
     name: string;
     appId: string;
@@ -10,7 +11,7 @@ interface Props {
     apiId: string;
   }[];
 }
-const id = Astro.props.id;
+const { id, username } = Astro.props;
 const errors = Astro.props.errors;
 const apps = Astro.props.apps;
 console.log('apps in form', apps);
@@ -59,6 +60,7 @@ console.log('apps in form', apps);
         class="input input-bordered"
         name="name"
         placeholder="Name"
+        value={username}
         required
       />
       {errors && errors.name && <p>{errors.name}</p>}
