@@ -5,5 +5,12 @@ import {
   SMSServiceConfig,
 } from './configs/config.interface';
 import { options } from './options';
-
-export { config, transport, options, EmailServiceConfig, SMSServiceConfig };
+import { edgedbClient } from './clients';
+export {
+  config,
+  transport,
+  options,
+  EmailServiceConfig,
+  SMSServiceConfig,
+  edgedbClient,
+};
