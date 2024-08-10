@@ -1,39 +1,16 @@
-import { Field, HideField, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Publication, PublicationStatus, PublicationJob } from '../../cms.interfaces';
+import { Field, HideField, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
+import type {
+  Publication,
+  PublicationStatus,
+  PublicationJob,
+  PublicationActionOrder,
+  PublicationActionOrderStatus,
+  PublicationActionOrderExecution
+} from '../../cms.interfaces';
 import { PlanModel } from '../../plan/model';
 import { CreatePublicationRequest } from '../../publication.pb';
 import { ContentModel } from '../../content/model';
 import { TelegramChannelModel } from '../../../telegram/model';
-
-@ObjectType()
-export class PublicationJobModel implements PublicationJob {
-  @Field((type) => String)
-  id: string;
-
-  @Field((type) => String)
-  jobId: string;
-
-  @Field((type) => Date, { nullable: true })
-  startDate: Date;
-
-  @Field((type) => Date, { nullable: true })
-  endDate: Date;
-
-  @Field((type) => Date, { nullable: true })
-  updatedAt: Date;
-
-  @Field((type) => Date, { nullable: true })
-  createdAt: Date;
-
-  @Field((type) => Date, { nullable: true })
-  startAt: Date;
-
-  @Field((type) => Date, { nullable: true })
-  endAt: Date;
-
-  @Field((type) => Boolean!)
-  isDeleted: boolean;
-}
 
 @ObjectType()
 export class PublicationModel implements Publication {
@@ -81,6 +58,141 @@ export class PublicationModel implements Publication {
 
   @Field((type) => Date, { nullable: true })
   endAt: Date;
+
+  @Field((type) => [PublicationActionOrderModel], { nullable: true })
+  orders: PublicationActionOrderModel[];
+
+  @Field((type) => Number, { nullable: true })
+  totalOrdersCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  archivedOrdersCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  createdOrdersCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  processedOrdersCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  completedOrdersCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  canceledOrdersCount: number;
+}
+
+@ObjectType()
+export class PublicationJobModel implements PublicationJob {
+  @Field((type) => String)
+  id: string;
+
+  @Field((type) => String)
+  jobId: string;
+
+  @Field((type) => Date, { nullable: true })
+  startDate: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endDate: Date;
+
+  @Field((type) => Date, { nullable: true })
+  updatedAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  createdAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  startAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endAt: Date;
+
+  @Field((type) => Boolean!)
+  isDeleted: boolean;
+}
+
+@ObjectType()
+export class PublicationActionOrderExecutionModel implements PublicationActionOrderExecution {
+  @Field((type) => ID!)
+  id: string;
+
+  @Field((type) => String!)
+  telegramAppId: string;
+
+  @Field((type) => String, { nullable: true })
+  status: PublicationActionOrderStatus;
+
+  @Field((type) => Date, { nullable: true })
+  updatedAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  createdAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  startAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endAt: Date;
+
+  @Field((type) => Boolean, { nullable: true })
+  isDeleted: boolean;
+
+  @Field((type) => PublicationActionOrderModel, { nullable: true })
+  order: PublicationActionOrderModel;
+}
+
+@ObjectType()
+export class PublicationActionOrderModel implements PublicationActionOrder {
+  @Field((type) => ID!)
+  id: string;
+
+  @Field((type) => Number)
+  count: number;
+
+  @Field((type) => Number, { nullable: true })
+  totalExecutionsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  archivedExecutionsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  createdExecutionsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  canceledExecutionsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  completedExecutionsCount: number;
+
+  @Field((type) => Number, { nullable: true })
+  processedExecutionsCount: number;
+
+  @Field((type) => String, { nullable: true })
+  status: PublicationActionOrderStatus;
+
+  @Field((type) => Date, { nullable: true })
+  updatedAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  createdAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  startAt: Date;
+
+  @Field((type) => Date, { nullable: true })
+  endAt: Date;
+
+  @Field((type) => Boolean, { nullable: true })
+  isDeleted: boolean;
+
+  @Field((type) => Boolean, { nullable: true })
+  completed: boolean;
+
+  @Field((type) => PublicationActionOrderExecutionModel, { nullable: true })
+  executions: PublicationActionOrderExecutionModel[];
+
+  @HideField()
+  publication: Publication;
 }
 
 @InputType()

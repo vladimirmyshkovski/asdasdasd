@@ -110,8 +110,8 @@ export namespace cfg {
 }
 export namespace $default {
   export interface Content extends base.Timestamp, base.SoftDeleteble {
-    "raw": unknown;
     "versionId": string;
+    "raw": unknown;
   }
   export interface Language extends std.$Object {
     "name": string;
@@ -121,6 +121,11 @@ export namespace $default {
     "channelId": string;
     "name": string;
     "publications": Publication[];
+    "archivedPublicationsCount": number;
+    "createdPublicationsCount": number;
+    "plannedPublicationsCount": number;
+    "publishedPublicationsCount": number;
+    "totalPublicationsCount": number;
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
@@ -130,7 +135,33 @@ export namespace $default {
     "postId"?: string | null;
     "status": PublicationStatus;
     "jobs": PublicationJob[];
+    "orders": PublicationActionOrder[];
+    "totalOrdersCount": number;
+    "archivedOrdersCount": number;
+    "canceledOrdersCount": number;
+    "completedOrdersCount": number;
+    "createdOrdersCount": number;
+    "processedOrdersCount": number;
   }
+  export interface PublicationActionOrder extends base.Timestamp, base.Event, base.SoftDeleteble {
+    "count": number;
+    "publication": Publication;
+    "executions": PublicationActionOrderExecution[];
+    "completedExecutionsCount": number;
+    "totalExecutionsCount": number;
+    "archivedExecutionsCount": number;
+    "canceledExecutionsCount": number;
+    "completed": boolean;
+    "createdExecutionsCount": number;
+    "processedExecutionsCount": number;
+    "status": PublicationActionOrderStatus;
+  }
+  export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
+    "status": PublicationActionOrderStatus;
+    "telegramAppId": string;
+    "order": PublicationActionOrder;
+  }
+  export type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
   export interface PublicationChannel extends std.$Object {
     "settings": PublicationChannelSetting[];
     "tags": Tag[];
@@ -139,11 +170,19 @@ export namespace $default {
   export interface PublicationChannelSetting extends base.Event {
     "verifiable": boolean;
   }
+  export interface PublicationEmoji extends base.Timestamp, base.SoftDeleteble {
+    "emoji": string;
+  }
+  export interface PublicationEmojisOrder extends PublicationActionOrder {
+    "emoji": PublicationEmoji;
+  }
   export interface PublicationJob extends base.Timestamp, base.Event, base.SoftDeleteble {
     "publication"?: Publication | null;
     "jobId": string;
   }
+  export interface PublicationJoinsOrder extends PublicationActionOrder {}
   export type PublicationStatus = "Archived" | "Created" | "Planed" | "Published";
+  export interface PublicationViewsOrder extends PublicationActionOrder {}
   export interface Tag extends std.$Object {
     "language": Language;
     "name": string;
@@ -155,10 +194,17 @@ export type Language = $default.Language;
 export type Plan = $default.Plan;
 export type Platform = $default.Platform;
 export type Publication = $default.Publication;
+export type PublicationActionOrder = $default.PublicationActionOrder;
+export type PublicationActionOrderExecution = $default.PublicationActionOrderExecution;
+export type PublicationActionOrderStatus = $default.PublicationActionOrderStatus;
 export type PublicationChannel = $default.PublicationChannel;
 export type PublicationChannelSetting = $default.PublicationChannelSetting;
+export type PublicationEmoji = $default.PublicationEmoji;
+export type PublicationEmojisOrder = $default.PublicationEmojisOrder;
 export type PublicationJob = $default.PublicationJob;
+export type PublicationJoinsOrder = $default.PublicationJoinsOrder;
 export type PublicationStatus = $default.PublicationStatus;
+export type PublicationViewsOrder = $default.PublicationViewsOrder;
 export type Tag = $default.Tag;
 export namespace fts {
   export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
@@ -438,10 +484,17 @@ export interface types {
     "Plan": $default.Plan;
     "Platform": $default.Platform;
     "Publication": $default.Publication;
+    "PublicationActionOrder": $default.PublicationActionOrder;
+    "PublicationActionOrderExecution": $default.PublicationActionOrderExecution;
+    "PublicationActionOrderStatus": $default.PublicationActionOrderStatus;
     "PublicationChannel": $default.PublicationChannel;
     "PublicationChannelSetting": $default.PublicationChannelSetting;
+    "PublicationEmoji": $default.PublicationEmoji;
+    "PublicationEmojisOrder": $default.PublicationEmojisOrder;
     "PublicationJob": $default.PublicationJob;
+    "PublicationJoinsOrder": $default.PublicationJoinsOrder;
     "PublicationStatus": $default.PublicationStatus;
+    "PublicationViewsOrder": $default.PublicationViewsOrder;
     "Tag": $default.Tag;
   };
   "fts": {

@@ -97,10 +97,10 @@ export interface GetPublicationByIdRequest {
 
 export interface GetPublicationByIdSuccessResponse {
   id: string;
-  plan: Plan | undefined;
   content?: Content | undefined;
   postId?: string | undefined;
   channelId?: string | undefined;
+  plan: Plan | undefined;
   startDate: string;
   endDate: string;
   status: string;

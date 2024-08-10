@@ -1,4 +1,4 @@
-import type { Publication, PublicationStatus, PublicationJob } from '../../cms.interfaces';
+import type { Publication, PublicationStatus, PublicationJob, PublicationActionOrder, PublicationActionOrderStatus, PublicationActionOrderExecution } from '../../cms.interfaces';
 import { PlanModel } from '../../plan/model';
 import { CreatePublicationRequest } from '../../publication.pb';
 import { ContentModel } from '../../content/model';
@@ -13,6 +13,36 @@ export declare class PublicationJobModel implements PublicationJob {
     startAt: Date;
     endAt: Date;
     isDeleted: boolean;
+}
+export declare class PublicationActionOrderExecutionModel implements PublicationActionOrderExecution {
+    id: string;
+    telegramAppId: string;
+    status: PublicationActionOrderStatus;
+    updatedAt: Date;
+    createdAt: Date;
+    startAt: Date;
+    endAt: Date;
+    isDeleted: boolean;
+    order: PublicationActionOrderModel;
+}
+export declare class PublicationActionOrderModel implements PublicationActionOrder {
+    id: string;
+    count: number;
+    totalExecutionsCount: number;
+    archivedExecutionsCount: number;
+    createdExecutionsCount: number;
+    canceledExecutionsCount: number;
+    completedExecutionsCount: number;
+    processedExecutionsCount: number;
+    status: PublicationActionOrderStatus;
+    updatedAt: Date;
+    createdAt: Date;
+    startAt: Date;
+    endAt: Date;
+    isDeleted: boolean;
+    completed: boolean;
+    executions: PublicationActionOrderExecutionModel[];
+    publication: PublicationModel;
 }
 export declare class PublicationModel implements Publication {
     id: string;
@@ -30,6 +60,13 @@ export declare class PublicationModel implements Publication {
     updatedAt: Date;
     startAt: Date;
     endAt: Date;
+    orders: PublicationActionOrderModel[];
+    totalOrdersCount: number;
+    archivedOrdersCount: number;
+    createdOrdersCount: number;
+    processedOrdersCount: number;
+    completedOrdersCount: number;
+    canceledOrdersCount: number;
 }
 export declare class CreatePublicationInput implements CreatePublicationRequest {
     planId: string;

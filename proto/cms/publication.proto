@@ -114,20 +114,43 @@ message CreatePublicationErrorResponse {
 }
 
 message CreatePublicationSuccessResponse {
-    string id = 1;
+  string id = 1;
 }
 
 message CreatePublicationResponse {
-    oneof response {
-        CreatePublicationSuccessResponse success = 1;
-        CreatePublicationErrorResponse error = 2;
-    }
+  oneof response {
+    CreatePublicationSuccessResponse success = 1;
+    CreatePublicationErrorResponse error = 2;
+  }
 }
 
 
 message GetPublicationByIdRequest {
-    string id = 1;
+  string id = 1;
 }
+
+message PublicationActionOrderExecution {
+  string id = 1;
+  string telegramAppId = 2;
+  string status = 3;
+}
+
+message PublicationActionOrder {
+  string id = 1;
+  string status = 2;
+  int32 count = 3;
+
+  int32 completed = 4;
+  int32 ctotalExecutionsCount = 5;
+  int32 carchivedExecutionsCount = 6;
+  int32 ccreatedExecutionsCount = 7;
+  int32 cprocessedExecutionsCount = 8;
+  int32 ccompletedExecutionsCount = 9;
+  int32 ccanceledExecutionsCount = 10;
+
+  optional repeated PublicationActionOrderExecution executions = 11;
+}
+
 
 message GetPublicationByIdSuccessResponse {
     string id = 1;
@@ -138,6 +161,15 @@ message GetPublicationByIdSuccessResponse {
     string startDate = 5;
     string endDate = 6;
     string status = 7;
+
+    optional int32 totalOrdersCount = 8;
+    optional int32 archivedOrdersCount = 9;
+    optional int32 createdOrdersCount = 10;
+    optional int32 processedOrdersCount = 11;
+    optional int32 completedOrdersCount = 12;
+    optional int32 canceledOrdersCount = 13;
+
+    optional repeated PublicationActionOrder orders = 14;
     // string content = 2;
     // string text = 3;
     // repeated string tags = 4;
