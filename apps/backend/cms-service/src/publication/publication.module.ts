@@ -17,7 +17,7 @@ import {
 } from './provider/db.provider';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
-import { edgedbClient as client } from './client';
+import { edgedbClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
