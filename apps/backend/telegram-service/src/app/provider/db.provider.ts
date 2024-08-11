@@ -39,7 +39,7 @@ import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
-} from 'libs/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppDatabaseProvider {

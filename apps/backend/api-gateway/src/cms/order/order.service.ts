@@ -1,4 +1,4 @@
-import { Controller, Inject } from '@nestjs/common';
+import { Controller, Inject, OnModuleInit } from '@nestjs/common';
 import {
   CreatePublicationJoinsOrderRequest,
   CreatePublicationJoinsOrderResponse,
@@ -14,13 +14,15 @@ import {
   CreatePublicationEmojisOrderExecutionResponse,
   PublicationActionOrderServiceClient,
   PUBLICATION_ACTION_ORDER_SERVICE_NAME,
+  GetPublicationEmojisOrderByIdRequest,
+  GetPublicationEmojisOrderByIdResponse,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
 @Controller()
-export class PublicationActionOrderService {
+export class PublicationActionOrderService implements OnModuleInit {
   private orderGRPCService: PublicationActionOrderServiceClient;
   private readonly logger = logger;
   constructor(
@@ -34,6 +36,7 @@ export class PublicationActionOrderService {
         PUBLICATION_ACTION_ORDER_SERVICE_NAME,
       );
   }
+
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderRequest,
   ): Promise<CreatePublicationJoinsOrderResponse> {
@@ -71,11 +74,26 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
-    const response = this.orderGRPCService.createPublicationEmojisOrder({
-      ...request,
-      emoji: { emoji: '' },
-    });
+    console.log('request in createPublicationEmojisOrder', request);
+    const response =
+      this.orderGRPCService.createPublicationEmojisOrder(request);
+    console.log('response', response);
     const { success, error } = await firstValueFrom(response);
+    console.log('success in createPublicationEmojisOrder', success);
+    console.log('error in createPublicationEmojisOrder', error);
+    return { success };
+  }
+
+  async getPublicationEmojisOrderById(
+    request: GetPublicationEmojisOrderByIdRequest,
+  ): Promise<GetPublicationEmojisOrderByIdResponse> {
+    console.log('request in getPublicationEmojisOrderById', request);
+    const response =
+      this.orderGRPCService.getPublicationEmojisOrderById(request);
+    console.log('response', response);
+    const { success, error } = await firstValueFrom(response);
+    console.log('success in getPublicationEmojisOrderById', success);
+    console.log('error in getPublicationEmojisOrderById', error);
     return { success };
   }
 

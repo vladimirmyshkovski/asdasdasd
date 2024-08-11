@@ -11,7 +11,7 @@ import { Observable } from "rxjs";
 export const protobufPackage = "cms";
 
 export enum PublicationActionOrderServiceErrorCode {
-  PUBLICATION_DOES_NOT_EXIST = 0,
+  PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0,
   UNRECOGNIZED = -1,
 }
 
@@ -146,6 +146,50 @@ export interface CreatePublicationEmojisOrderExecutionResponse {
   error?: CreatePublicationEmojisOrderExecutionErrorResponse | undefined;
 }
 
+export interface GetPublicationEmojisOrderByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationEmojisOrderByIdSuccessResponse {
+  id: string;
+  publicationId: string;
+  count: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationEmojisOrderByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationEmojisOrderByIdResponse {
+  success?: GetPublicationEmojisOrderByIdSuccessResponse | undefined;
+  error?: GetPublicationEmojisOrderByIdErrorResponse | undefined;
+}
+
+export interface GetPublicationEmojisOrderExecutionByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationEmojisOrderExecutionByIdSuccessResponse {
+  id: string;
+  orderId: string;
+  telegramAppId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationEmojisOrderExecutionByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationEmojisOrderExecutionByIdResponse {
+  success?: GetPublicationEmojisOrderExecutionByIdSuccessResponse | undefined;
+  error?: GetPublicationEmojisOrderExecutionByIdErrorResponse | undefined;
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationActionOrderServiceClient {
@@ -172,6 +216,14 @@ export interface PublicationActionOrderServiceClient {
   createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionRequest,
   ): Observable<CreatePublicationEmojisOrderExecutionResponse>;
+
+  getPublicationEmojisOrderById(
+    request: GetPublicationEmojisOrderByIdRequest,
+  ): Observable<GetPublicationEmojisOrderByIdResponse>;
+
+  getPublicationEmojisOrderExecutionById(
+    request: GetPublicationEmojisOrderExecutionByIdRequest,
+  ): Observable<GetPublicationEmojisOrderExecutionByIdResponse>;
 }
 
 export interface PublicationActionOrderServiceController {
@@ -216,6 +268,20 @@ export interface PublicationActionOrderServiceController {
     | Promise<CreatePublicationEmojisOrderExecutionResponse>
     | Observable<CreatePublicationEmojisOrderExecutionResponse>
     | CreatePublicationEmojisOrderExecutionResponse;
+
+  getPublicationEmojisOrderById(
+    request: GetPublicationEmojisOrderByIdRequest,
+  ):
+    | Promise<GetPublicationEmojisOrderByIdResponse>
+    | Observable<GetPublicationEmojisOrderByIdResponse>
+    | GetPublicationEmojisOrderByIdResponse;
+
+  getPublicationEmojisOrderExecutionById(
+    request: GetPublicationEmojisOrderExecutionByIdRequest,
+  ):
+    | Promise<GetPublicationEmojisOrderExecutionByIdResponse>
+    | Observable<GetPublicationEmojisOrderExecutionByIdResponse>
+    | GetPublicationEmojisOrderExecutionByIdResponse;
 }
 
 export function PublicationActionOrderServiceControllerMethods() {
@@ -227,6 +293,8 @@ export function PublicationActionOrderServiceControllerMethods() {
       "createPublicationViewsOrderExecution",
       "createPublicationEmojisOrder",
       "createPublicationEmojisOrderExecution",
+      "getPublicationEmojisOrderById",
+      "getPublicationEmojisOrderExecutionById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

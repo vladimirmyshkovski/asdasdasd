@@ -19,6 +19,7 @@ const content_1 = require("./content");
 __exportStar(require("./content"), exports);
 __exportStar(require("./plan"), exports);
 __exportStar(require("./publication"), exports);
+__exportStar(require("./order"), exports);
 class CmsGraphApiClient {
     constructor(options) {
         this.token = options.token;

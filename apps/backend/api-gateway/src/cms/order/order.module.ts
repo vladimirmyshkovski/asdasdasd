@@ -1,22 +1,34 @@
 import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
 import { AuthModule } from '../../auth';
-import { PublicationActionOrderService } from './order.service';
-import { PlanModule } from '../plan';
-import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '../../common';
-import { ContentModule } from '../content';
+import { PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS } from '../../common';
 import { TelegramChannelModule } from '../../telegram';
+import { ContentModule } from '../content';
+import { PlanModule } from '../plan';
+import { PublicationActionOrderService } from './order.service';
+import {
+  PublicationActionOrderExecutionResolver,
+  PublicationActionOrderResolver,
+} from './order.resolver';
 
 @Module({
   imports: [
+    AuthModule,
     forwardRef(() => PlanModule),
     forwardRef(() => ContentModule),
     forwardRef(() => TelegramChannelModule),
-    AuthModule,
-    ClientsModule.register([PUBLICATION_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS]),
   ],
   controllers: [],
-  providers: [PublicationActionOrderService],
-  exports: [PublicationActionOrderService],
+  providers: [
+    PublicationActionOrderResolver,
+    PublicationActionOrderExecutionResolver,
+    PublicationActionOrderService,
+  ],
+  exports: [
+    PublicationActionOrderResolver,
+    PublicationActionOrderExecutionResolver,
+    PublicationActionOrderService,
+  ],
 })
 export class PublicationActionOrderModule {}

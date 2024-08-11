@@ -19,6 +19,7 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME } from '../../auth/auth.pb';
+import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@kvads/proto/dist/target/cms/order/order.pb';
 
 const baseProtoPath = join(
   __dirname,
@@ -58,6 +59,15 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       protoPath: baseProtoPath + '/cms/publication.proto',
+      url: 'localhost:4002',
+      package: CMS_PACKAGE_NAME,
+    },
+  } as const,
+  [PUBLICATION_ACTION_ORDER_SERVICE_NAME]: {
+    name: PUBLICATION_ACTION_ORDER_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      protoPath: baseProtoPath + '/cms/order.proto',
       url: 'localhost:4002',
       package: CMS_PACKAGE_NAME,
     },
@@ -129,6 +139,8 @@ export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
 export const PUBLICATION_SERVICE_CLIENT_OPTIONS =
   options[PUBLICATION_SERVICE_NAME];
+export const PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS =
+  options[PUBLICATION_ACTION_ORDER_SERVICE_NAME];
 export const TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_AUTH_SERVICE_NAME];
 export const TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS =

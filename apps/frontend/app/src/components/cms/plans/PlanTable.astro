@@ -8,11 +8,27 @@ interface Props {
 
 const plans = Astro.props.plans || [];
 ---
+<script>
+var generalCheckbox = document.getElementById('general-checkbox');
+if (generalCheckbox) {
+  generalCheckbox.addEventListener('click', (event) => {
+    var checkboxes = document.getElementsByClassName('secondary-checkbox');
+    if (checkboxes) {
+      for (const checkbox of checkboxes) {
+        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked
+      }
+    }
+  })
+}
+</script>
 <div class="overflow-x-auto w-full">
   <table class="table w-full">
     <thead>
       { plans.length > 0 ? () =>
         <tr>
+          <th>
+            <input id="general-checkbox" type="checkbox" checked="checked" class="checkbox" />
+          </th>
           <th>ID</th>
           <th>Name</th>
         </tr>
@@ -29,6 +45,13 @@ const plans = Astro.props.plans || [];
     <tbody>
     {plans.map((plan) =>
       <tr>
+        <td>
+          <input
+            type="checkbox"
+            checked="checked"
+            class="checkbox secondary-checkbox"
+          />
+        </td>
         <td>
           <a class="link link-primary" href={`/cms/plans/${plan.id}`}>
             { plan.id }

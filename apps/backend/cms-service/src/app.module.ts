@@ -5,6 +5,7 @@ import { BullModule } from '@nestjs/bull';
 import { PublicationModule } from './publication';
 import { PlanModule } from './plan/';
 import { ContentModule } from './content/';
+import { PublicationActionOrderModule } from './order';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ContentModule } from './content/';
     }),
     PublicationModule,
     PlanModule,
+    PublicationActionOrderModule,
     ContentModule,
   ],
 })

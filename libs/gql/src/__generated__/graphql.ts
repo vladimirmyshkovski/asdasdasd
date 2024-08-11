@@ -58,12 +58,55 @@ export type CreatePlanInput = {
   startDate?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type CreatePublicationEmojisOrderExecutionInput = {
+  endDate: Scalars['String']['input'];
+  orderId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
+  telegramAppId: Scalars['ID']['input'];
+};
+
+export type CreatePublicationEmojisOrderInput = {
+  count: Scalars['Float']['input'];
+  emoji: PublicationEmojiInput;
+  endDate: Scalars['String']['input'];
+  publicationId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
+};
+
 export type CreatePublicationInput = {
   channelId: Scalars['String']['input'];
   contentId: Scalars['String']['input'];
   endDate?: InputMaybe<Scalars['String']['input']>;
   planId: Scalars['String']['input'];
   startDate?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreatePublicationJoinsOrderExecutionInput = {
+  endDate: Scalars['String']['input'];
+  orderId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
+  telegramAppId: Scalars['ID']['input'];
+};
+
+export type CreatePublicationJoinsOrderInput = {
+  count: Scalars['Float']['input'];
+  endDate: Scalars['String']['input'];
+  publicationId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
+};
+
+export type CreatePublicationViewsOrderExecutionInput = {
+  endDate: Scalars['String']['input'];
+  orderId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
+  telegramAppId: Scalars['ID']['input'];
+};
+
+export type CreatePublicationViewsOrderInput = {
+  count: Scalars['Float']['input'];
+  endDate: Scalars['String']['input'];
+  publicationId: Scalars['ID']['input'];
+  startDate: Scalars['String']['input'];
 };
 
 export type CreateTelegramAppInput = {
@@ -136,6 +179,12 @@ export type Mutation = {
   createContent: ContentModel;
   createPlan: PlanModel;
   createPublication: PublicationModel;
+  createPublicationEmojisOrder: PublicationActionOrderModel;
+  createPublicationEmojisOrderExecution: PublicationActionOrderExecutionModel;
+  createPublicationJoinsOrder: PublicationActionOrderModel;
+  createPublicationJoinsOrderExecution: PublicationActionOrderExecutionModel;
+  createPublicationViewsOrder: PublicationActionOrderModel;
+  createPublicationViewsOrderExecution: PublicationActionOrderExecutionModel;
   createTelegramApp: TelegramAppModel;
   createTelegramChannels: CreateTelegramChannelsOutput;
   deactivateById: DeactivateByIdOutput;
@@ -165,6 +214,36 @@ export type MutationCreatePlanArgs = {
 
 export type MutationCreatePublicationArgs = {
   createPublicationData: CreatePublicationInput;
+};
+
+
+export type MutationCreatePublicationEmojisOrderArgs = {
+  createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput;
+};
+
+
+export type MutationCreatePublicationEmojisOrderExecutionArgs = {
+  createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput;
+};
+
+
+export type MutationCreatePublicationJoinsOrderArgs = {
+  createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput;
+};
+
+
+export type MutationCreatePublicationJoinsOrderExecutionArgs = {
+  createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput;
+};
+
+
+export type MutationCreatePublicationViewsOrderArgs = {
+  createPublicationViewsOrderData: CreatePublicationViewsOrderInput;
+};
+
+
+export type MutationCreatePublicationViewsOrderExecutionArgs = {
+  createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput;
 };
 
 
@@ -274,16 +353,28 @@ export type PaymentPlanModel = {
 
 export type PlanModel = {
   __typename?: 'PlanModel';
+  archivedPublications?: Maybe<Array<PublicationModel>>;
+  archivedPublicationsCount?: Maybe<Scalars['Float']['output']>;
+  canceledPublications?: Maybe<Array<PublicationModel>>;
   channel?: Maybe<TelegramChannelModel>;
   channelId: Scalars['String']['output'];
+  completedPublications?: Maybe<Array<PublicationModel>>;
   createdDate?: Maybe<Scalars['DateTime']['output']>;
+  createdPublications?: Maybe<Array<PublicationModel>>;
+  createdPublicationsCount?: Maybe<Scalars['Float']['output']>;
   deletedDate?: Maybe<Scalars['DateTime']['output']>;
   endDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   isDeleted: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
+  planedPublications?: Maybe<Array<PublicationModel>>;
+  planedPublicationsCount?: Maybe<Scalars['Float']['output']>;
   publications: Array<PublicationModel>;
+  publishedPublications?: Maybe<Array<PublicationModel>>;
+  publishedPublicationsCount?: Maybe<Scalars['Float']['output']>;
   startDate?: Maybe<Scalars['DateTime']['output']>;
+  totalPublications?: Maybe<Array<PublicationModel>>;
+  totalPublicationsCount?: Maybe<Scalars['Float']['output']>;
   updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 
@@ -308,6 +399,50 @@ export type PresignedUrl = {
   url: Scalars['String']['output'];
 };
 
+export type PublicationActionOrderExecutionModel = {
+  __typename?: 'PublicationActionOrderExecutionModel';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  endAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  isDeleted?: Maybe<Scalars['Boolean']['output']>;
+  order?: Maybe<PublicationActionOrderModel>;
+  startAt?: Maybe<Scalars['DateTime']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  telegramAppId: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type PublicationActionOrderModel = {
+  __typename?: 'PublicationActionOrderModel';
+  archivedExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  archivedExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  canceledExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  canceledExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  completed?: Maybe<Scalars['Boolean']['output']>;
+  completedExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  completedExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  count: Scalars['Float']['output'];
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  createdExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  createdExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  endAt?: Maybe<Scalars['DateTime']['output']>;
+  executions?: Maybe<PublicationActionOrderExecutionModel>;
+  id: Scalars['ID']['output'];
+  isDeleted?: Maybe<Scalars['Boolean']['output']>;
+  processedExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  processedExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  publication?: Maybe<PublicationModel>;
+  startAt?: Maybe<Scalars['DateTime']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  totalExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
+  totalExecutionsCount?: Maybe<Scalars['Float']['output']>;
+  updatedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type PublicationEmojiInput = {
+  emoji: Scalars['String']['input'];
+};
+
 export type PublicationJobModel = {
   __typename?: 'PublicationJobModel';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -323,20 +458,32 @@ export type PublicationJobModel = {
 
 export type PublicationModel = {
   __typename?: 'PublicationModel';
+  archivedOrders?: Maybe<Array<PublicationActionOrderModel>>;
+  archivedOrdersCount?: Maybe<Scalars['Float']['output']>;
+  canceledOrders?: Maybe<Array<PublicationActionOrderModel>>;
+  canceledOrdersCount?: Maybe<Scalars['Float']['output']>;
   channel?: Maybe<TelegramChannelModel>;
   channelId?: Maybe<Scalars['String']['output']>;
+  completedOrders?: Maybe<Array<PublicationActionOrderModel>>;
+  completedOrdersCount?: Maybe<Scalars['Float']['output']>;
   content?: Maybe<ContentModel>;
   createdAt?: Maybe<Scalars['DateTime']['output']>;
+  createdOrders?: Maybe<Array<PublicationActionOrderModel>>;
+  createdOrdersCount?: Maybe<Scalars['Float']['output']>;
   endAt?: Maybe<Scalars['DateTime']['output']>;
   endDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   isDeleted: Scalars['Boolean']['output'];
   jobs: PublicationJobModel;
+  orders?: Maybe<Array<PublicationActionOrderModel>>;
   plan: PlanModel;
   postId?: Maybe<Scalars['String']['output']>;
+  processedOrders?: Maybe<Array<PublicationActionOrderModel>>;
+  processedOrdersCount?: Maybe<Scalars['Float']['output']>;
   startAt?: Maybe<Scalars['DateTime']['output']>;
   startDate?: Maybe<Scalars['DateTime']['output']>;
   status: Scalars['String']['output'];
+  totalOrdersCount?: Maybe<Scalars['Float']['output']>;
   updatedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
@@ -549,6 +696,48 @@ export type CreateContentMutationVariables = Exact<{
 
 export type CreateContentMutation = { __typename?: 'Mutation', createContent: { __typename?: 'ContentModel', id: string, versionId: string, raw: string } };
 
+export type CreatePublicationEmojisOrderMutationVariables = Exact<{
+  createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput;
+}>;
+
+
+export type CreatePublicationEmojisOrderMutation = { __typename?: 'Mutation', createPublicationEmojisOrder: { __typename?: 'PublicationActionOrderModel', id: string, count: number } };
+
+export type CreatePublicationEmojisOrderExecutionMutationVariables = Exact<{
+  createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput;
+}>;
+
+
+export type CreatePublicationEmojisOrderExecutionMutation = { __typename?: 'Mutation', createPublicationEmojisOrderExecution: { __typename?: 'PublicationActionOrderExecutionModel', id: string } };
+
+export type CreatePublicationJoinsOrderMutationVariables = Exact<{
+  createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput;
+}>;
+
+
+export type CreatePublicationJoinsOrderMutation = { __typename?: 'Mutation', createPublicationJoinsOrder: { __typename?: 'PublicationActionOrderModel', id: string, count: number } };
+
+export type CreatePublicationJoinsOrderExecutionMutationVariables = Exact<{
+  createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput;
+}>;
+
+
+export type CreatePublicationJoinsOrderExecutionMutation = { __typename?: 'Mutation', createPublicationJoinsOrderExecution: { __typename?: 'PublicationActionOrderExecutionModel', id: string } };
+
+export type CreatePublicationViewsOrderMutationVariables = Exact<{
+  createPublicationViewsOrderData: CreatePublicationViewsOrderInput;
+}>;
+
+
+export type CreatePublicationViewsOrderMutation = { __typename?: 'Mutation', createPublicationViewsOrder: { __typename?: 'PublicationActionOrderModel', id: string, count: number } };
+
+export type CreatePublicationViewsOrderExecutionMutationVariables = Exact<{
+  createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput;
+}>;
+
+
+export type CreatePublicationViewsOrderExecutionMutation = { __typename?: 'Mutation', createPublicationViewsOrderExecution: { __typename?: 'PublicationActionOrderExecutionModel', id: string } };
+
 export type CreatePlanMutationVariables = Exact<{
   createPlanData: CreatePlanInput;
 }>;
@@ -742,6 +931,12 @@ export type GetTelegramChannelsCountByAccountQuery = { __typename?: 'Query', get
 
 
 export const CreateContentDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createContent"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createContentData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateContentInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createContent"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createContentData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createContentData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"versionId"}},{"kind":"Field","name":{"kind":"Name","value":"raw"}}]}}]}}]} as unknown as DocumentNode<CreateContentMutation, CreateContentMutationVariables>;
+export const CreatePublicationEmojisOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationEmojisOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationEmojisOrderInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationEmojisOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationEmojisOrderData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationEmojisOrderMutation, CreatePublicationEmojisOrderMutationVariables>;
+export const CreatePublicationEmojisOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationEmojisOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationEmojisOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationEmojisOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationEmojisOrderExecutionMutation, CreatePublicationEmojisOrderExecutionMutationVariables>;
+export const CreatePublicationJoinsOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationJoinsOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationJoinsOrderInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationJoinsOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationJoinsOrderData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationJoinsOrderMutation, CreatePublicationJoinsOrderMutationVariables>;
+export const CreatePublicationJoinsOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationJoinsOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationJoinsOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationJoinsOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationJoinsOrderExecutionMutation, CreatePublicationJoinsOrderExecutionMutationVariables>;
+export const CreatePublicationViewsOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationViewsOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationViewsOrderInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationViewsOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationViewsOrderData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationViewsOrderMutation, CreatePublicationViewsOrderMutationVariables>;
+export const CreatePublicationViewsOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationViewsOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationViewsOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationViewsOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationViewsOrderExecutionMutation, CreatePublicationViewsOrderExecutionMutationVariables>;
 export const CreatePlanDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPlan"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPlanData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePlanInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPlanData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPlanData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"channel"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}}]}}]}}]} as unknown as DocumentNode<CreatePlanMutation, CreatePlanMutationVariables>;
 export const DeletePlanByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deletePlanById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deletePlanById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeletePlanByIdMutation, DeletePlanByIdMutationVariables>;
 export const UpdatePlanByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updatePlanById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"updatePlanData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdatePlanInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updatePlanById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"updatePlanData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"updatePlanData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"channel"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}}]}}]}}]} as unknown as DocumentNode<UpdatePlanByIdMutation, UpdatePlanByIdMutationVariables>;

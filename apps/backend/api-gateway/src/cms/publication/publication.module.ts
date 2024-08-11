@@ -11,10 +11,10 @@ import { TelegramChannelModule } from '../../telegram';
 
 @Module({
   imports: [
+    AuthModule,
     forwardRef(() => PlanModule),
     forwardRef(() => ContentModule),
     forwardRef(() => TelegramChannelModule),
-    AuthModule,
     ClientsModule.register([PUBLICATION_SERVICE_CLIENT_OPTIONS]),
   ],
   controllers: [PublicationController],

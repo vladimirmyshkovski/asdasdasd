@@ -10,9 +10,9 @@ import { PlanResolver } from './plan.resolver';
 
 @Module({
   imports: [
+    AuthModule,
     forwardRef(() => PublicationModule),
     forwardRef(() => TelegramChannelModule),
-    AuthModule,
     ClientsModule.register([PLAN_SERVICE_CLIENT_OPTIONS]),
   ],
   controllers: [PlanController],

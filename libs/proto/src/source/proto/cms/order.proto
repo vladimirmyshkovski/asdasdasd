@@ -11,11 +11,13 @@ service PublicationActionOrderService {
 
   rpc CreatePublicationEmojisOrder (CreatePublicationEmojisOrderRequest) returns (CreatePublicationEmojisOrderResponse) {}
   rpc CreatePublicationEmojisOrderExecution (CreatePublicationEmojisOrderExecutionRequest) returns (CreatePublicationEmojisOrderExecutionResponse) {}
+  rpc GetPublicationEmojisOrderById (GetPublicationEmojisOrderByIdRequest) returns (GetPublicationEmojisOrderByIdResponse) {}
+  rpc GetPublicationEmojisOrderExecutionById (GetPublicationEmojisOrderExecutionByIdRequest) returns (GetPublicationEmojisOrderExecutionByIdResponse) {}
 }
 
 
 enum PublicationActionOrderServiceErrorCode {
-  PUBLICATION_DOES_NOT_EXIST = 0;
+  PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0;
 }
 
 message CreatePublicationJoinsOrderRequest {
@@ -164,5 +166,56 @@ message CreatePublicationEmojisOrderExecutionResponse {
   oneof response {
     CreatePublicationEmojisOrderExecutionSuccessResponse success = 1;
     CreatePublicationEmojisOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPublicationEmojisOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationEmojisOrderByIdSuccessResponse {
+  string id = 1;
+  string publicationId  = 2;
+  int32 count = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationEmojisOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationEmojisOrderByIdResponse {
+  oneof response {
+    GetPublicationEmojisOrderByIdSuccessResponse success = 1;
+    GetPublicationEmojisOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationEmojisOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationEmojisOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationEmojisOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationEmojisOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationEmojisOrderExecutionByIdErrorResponse error = 2;
   }
 }

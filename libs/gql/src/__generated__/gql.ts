@@ -14,6 +14,12 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  */
 const documents = {
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
+    "\n  mutation createPublicationEmojisOrder(\n    $createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput\n  !) {\n      createPublicationEmojisOrder(createPublicationEmojisOrderData: $createPublicationEmojisOrderData) {\n        id,\n        count\n      }\n    }\n": types.CreatePublicationEmojisOrderDocument,
+    "\n  mutation createPublicationEmojisOrderExecution(\n    $createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!\n  ) {\n      createPublicationEmojisOrderExecution(\n        createPublicationEmojisOrderExecutionData: $createPublicationEmojisOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationEmojisOrderExecutionDocument,
+    "\n  mutation createPublicationJoinsOrder(\n    $createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput\n  !) {\n      createPublicationJoinsOrder(createPublicationJoinsOrderData: $createPublicationJoinsOrderData) {\n        id,\n        count\n      }\n    }\n": types.CreatePublicationJoinsOrderDocument,
+    "\n  mutation createPublicationJoinsOrderExecution(\n    $createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!\n  ) {\n      createPublicationJoinsOrderExecution(\n        createPublicationJoinsOrderExecutionData: $createPublicationJoinsOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationJoinsOrderExecutionDocument,
+    "\n  mutation createPublicationViewsOrder(\n    $createPublicationViewsOrderData: CreatePublicationViewsOrderInput\n  !) {\n      createPublicationViewsOrder(createPublicationViewsOrderData: $createPublicationViewsOrderData) {\n        id,\n        count\n      }\n    }\n": types.CreatePublicationViewsOrderDocument,
+    "\n  mutation createPublicationViewsOrderExecution(\n    $createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!\n  ) {\n      createPublicationViewsOrderExecution(\n        createPublicationViewsOrderExecutionData: $createPublicationViewsOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationViewsOrderExecutionDocument,
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": types.CreatePlanDocument,
     "\n  mutation deletePlanById($id: ID!) {\n    deletePlanById(id: $id) {\n      id\n    }\n  }\n": types.DeletePlanByIdDocument,
     "\n  mutation updatePlanById($updatePlanData: UpdatePlanInput!) {\n    updatePlanById(updatePlanData: $updatePlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": types.UpdatePlanByIdDocument,
@@ -62,6 +68,30 @@ export function gql(source: string): unknown;
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"): (typeof documents)["\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationEmojisOrder(\n    $createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput\n  !) {\n      createPublicationEmojisOrder(createPublicationEmojisOrderData: $createPublicationEmojisOrderData) {\n        id,\n        count\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationEmojisOrder(\n    $createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput\n  !) {\n      createPublicationEmojisOrder(createPublicationEmojisOrderData: $createPublicationEmojisOrderData) {\n        id,\n        count\n      }\n    }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationEmojisOrderExecution(\n    $createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!\n  ) {\n      createPublicationEmojisOrderExecution(\n        createPublicationEmojisOrderExecutionData: $createPublicationEmojisOrderExecutionData\n      ) {\n        id\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationEmojisOrderExecution(\n    $createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!\n  ) {\n      createPublicationEmojisOrderExecution(\n        createPublicationEmojisOrderExecutionData: $createPublicationEmojisOrderExecutionData\n      ) {\n        id\n      }\n    }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationJoinsOrder(\n    $createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput\n  !) {\n      createPublicationJoinsOrder(createPublicationJoinsOrderData: $createPublicationJoinsOrderData) {\n        id,\n        count\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationJoinsOrder(\n    $createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput\n  !) {\n      createPublicationJoinsOrder(createPublicationJoinsOrderData: $createPublicationJoinsOrderData) {\n        id,\n        count\n      }\n    }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationJoinsOrderExecution(\n    $createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!\n  ) {\n      createPublicationJoinsOrderExecution(\n        createPublicationJoinsOrderExecutionData: $createPublicationJoinsOrderExecutionData\n      ) {\n        id\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationJoinsOrderExecution(\n    $createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!\n  ) {\n      createPublicationJoinsOrderExecution(\n        createPublicationJoinsOrderExecutionData: $createPublicationJoinsOrderExecutionData\n      ) {\n        id\n      }\n    }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationViewsOrder(\n    $createPublicationViewsOrderData: CreatePublicationViewsOrderInput\n  !) {\n      createPublicationViewsOrder(createPublicationViewsOrderData: $createPublicationViewsOrderData) {\n        id,\n        count\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationViewsOrder(\n    $createPublicationViewsOrderData: CreatePublicationViewsOrderInput\n  !) {\n      createPublicationViewsOrder(createPublicationViewsOrderData: $createPublicationViewsOrderData) {\n        id,\n        count\n      }\n    }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPublicationViewsOrderExecution(\n    $createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!\n  ) {\n      createPublicationViewsOrderExecution(\n        createPublicationViewsOrderExecutionData: $createPublicationViewsOrderExecutionData\n      ) {\n        id\n      }\n    }\n"): (typeof documents)["\n  mutation createPublicationViewsOrderExecution(\n    $createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!\n  ) {\n      createPublicationViewsOrderExecution(\n        createPublicationViewsOrderExecutionData: $createPublicationViewsOrderExecutionData\n      ) {\n        id\n      }\n    }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

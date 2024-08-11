@@ -1,7 +1,7 @@
 import { Observable } from "rxjs";
 export declare const protobufPackage = "cms";
 export declare enum PublicationActionOrderServiceErrorCode {
-    PUBLICATION_DOES_NOT_EXIST = 0,
+    PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0,
     UNRECOGNIZED = -1
 }
 export interface CreatePublicationJoinsOrderRequest {
@@ -110,6 +110,42 @@ export interface CreatePublicationEmojisOrderExecutionResponse {
     success?: CreatePublicationEmojisOrderExecutionSuccessResponse | undefined;
     error?: CreatePublicationEmojisOrderExecutionErrorResponse | undefined;
 }
+export interface GetPublicationEmojisOrderByIdRequest {
+    id: string;
+}
+export interface GetPublicationEmojisOrderByIdSuccessResponse {
+    id: string;
+    publicationId: string;
+    count: number;
+    startDate: string;
+    endDate: string;
+}
+export interface GetPublicationEmojisOrderByIdErrorResponse {
+    code: PublicationActionOrderServiceErrorCode;
+    message: string;
+}
+export interface GetPublicationEmojisOrderByIdResponse {
+    success?: GetPublicationEmojisOrderByIdSuccessResponse | undefined;
+    error?: GetPublicationEmojisOrderByIdErrorResponse | undefined;
+}
+export interface GetPublicationEmojisOrderExecutionByIdRequest {
+    id: string;
+}
+export interface GetPublicationEmojisOrderExecutionByIdSuccessResponse {
+    id: string;
+    orderId: string;
+    telegramAppId: string;
+    startDate: string;
+    endDate: string;
+}
+export interface GetPublicationEmojisOrderExecutionByIdErrorResponse {
+    code: PublicationActionOrderServiceErrorCode;
+    message: string;
+}
+export interface GetPublicationEmojisOrderExecutionByIdResponse {
+    success?: GetPublicationEmojisOrderExecutionByIdSuccessResponse | undefined;
+    error?: GetPublicationEmojisOrderExecutionByIdErrorResponse | undefined;
+}
 export declare const CMS_PACKAGE_NAME = "cms";
 export interface PublicationActionOrderServiceClient {
     createPublicationJoinsOrder(request: CreatePublicationJoinsOrderRequest): Observable<CreatePublicationJoinsOrderResponse>;
@@ -118,6 +154,8 @@ export interface PublicationActionOrderServiceClient {
     createPublicationViewsOrderExecution(request: CreatePublicationViewsOrderExecutionRequest): Observable<CreatePublicationViewsOrderExecutionResponse>;
     createPublicationEmojisOrder(request: CreatePublicationEmojisOrderRequest): Observable<CreatePublicationEmojisOrderResponse>;
     createPublicationEmojisOrderExecution(request: CreatePublicationEmojisOrderExecutionRequest): Observable<CreatePublicationEmojisOrderExecutionResponse>;
+    getPublicationEmojisOrderById(request: GetPublicationEmojisOrderByIdRequest): Observable<GetPublicationEmojisOrderByIdResponse>;
+    getPublicationEmojisOrderExecutionById(request: GetPublicationEmojisOrderExecutionByIdRequest): Observable<GetPublicationEmojisOrderExecutionByIdResponse>;
 }
 export interface PublicationActionOrderServiceController {
     createPublicationJoinsOrder(request: CreatePublicationJoinsOrderRequest): Promise<CreatePublicationJoinsOrderResponse> | Observable<CreatePublicationJoinsOrderResponse> | CreatePublicationJoinsOrderResponse;
@@ -126,6 +164,8 @@ export interface PublicationActionOrderServiceController {
     createPublicationViewsOrderExecution(request: CreatePublicationViewsOrderExecutionRequest): Promise<CreatePublicationViewsOrderExecutionResponse> | Observable<CreatePublicationViewsOrderExecutionResponse> | CreatePublicationViewsOrderExecutionResponse;
     createPublicationEmojisOrder(request: CreatePublicationEmojisOrderRequest): Promise<CreatePublicationEmojisOrderResponse> | Observable<CreatePublicationEmojisOrderResponse> | CreatePublicationEmojisOrderResponse;
     createPublicationEmojisOrderExecution(request: CreatePublicationEmojisOrderExecutionRequest): Promise<CreatePublicationEmojisOrderExecutionResponse> | Observable<CreatePublicationEmojisOrderExecutionResponse> | CreatePublicationEmojisOrderExecutionResponse;
+    getPublicationEmojisOrderById(request: GetPublicationEmojisOrderByIdRequest): Promise<GetPublicationEmojisOrderByIdResponse> | Observable<GetPublicationEmojisOrderByIdResponse> | GetPublicationEmojisOrderByIdResponse;
+    getPublicationEmojisOrderExecutionById(request: GetPublicationEmojisOrderExecutionByIdRequest): Promise<GetPublicationEmojisOrderExecutionByIdResponse> | Observable<GetPublicationEmojisOrderExecutionByIdResponse> | GetPublicationEmojisOrderExecutionByIdResponse;
 }
 export declare function PublicationActionOrderServiceControllerMethods(): (constructor: Function) => void;
 export declare const PUBLICATION_ACTION_ORDER_SERVICE_NAME = "PublicationActionOrderService";
