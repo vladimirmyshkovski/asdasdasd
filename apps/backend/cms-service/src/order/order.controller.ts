@@ -15,6 +15,10 @@ import {
   CreatePublicationEmojisOrderResponse,
   CreatePublicationEmojisOrderExecutionRequest,
   CreatePublicationEmojisOrderExecutionResponse,
+  GetPublicationEmojisOrderByIdRequest,
+  GetPublicationEmojisOrderByIdResponse,
+  GetPublicationEmojisOrderExecutionByIdRequest,
+  GetPublicationEmojisOrderExecutionByIdResponse,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Controller()
@@ -29,8 +33,10 @@ export class PublicationActionOrderController
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderRequest,
   ): Promise<CreatePublicationJoinsOrderResponse> {
+    console.log('request in createPublicationEmojisOrder', request);
     const success =
       await this.publicationOrderService.createPublicationJoinsOrder(request);
+    console.log('success in createPublicationEmojisOrder', success);
     return { success };
   }
 
@@ -62,13 +68,43 @@ export class PublicationActionOrderController
     return { success };
   }
 
+  async getPublicationEmojisOrderById(
+    request: GetPublicationEmojisOrderByIdRequest,
+  ): Promise<GetPublicationEmojisOrderByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationEmojisOrderById({
+        ...request,
+      });
+    if (success) {
+      return {
+        success,
+      };
+    }
+    throw new Error();
+  }
+
+  async getPublicationEmojisOrderExecutionById(
+    request: GetPublicationEmojisOrderExecutionByIdRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationEmojisOrderExecutionById(
+        {
+          ...request,
+        },
+      );
+    if (success) {
+      return { success };
+    }
+    throw new Error();
+  }
+
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
     const success =
       await this.publicationOrderService.createPublicationEmojisOrder({
         ...request,
-        emoji: '',
+        emoji: request.emoji?.emoji as string,
       });
     return { success };
   }

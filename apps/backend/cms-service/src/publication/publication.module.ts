@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
 import { ClientsModule } from '@nestjs/microservices';
 import { BullModule } from '@nestjs/bull';
 import { EdgeDBModule } from '@kvads/edgedb-module';
@@ -27,7 +26,6 @@ import {
 @Module({
   imports: [
     EdgeDBModule.register(client),
-    ScheduleModule.forRoot(),
     BullModule.registerQueue({
       name: 'cms:publication',
     }),
@@ -36,7 +34,6 @@ import {
       TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
-
   controllers: [PublicationController],
   providers: [
     PlanService,

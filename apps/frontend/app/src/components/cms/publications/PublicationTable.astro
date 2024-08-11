@@ -17,11 +17,27 @@ const id = Astro.props.planId;
 const publications = Astro.props.publications;
 console.log('publications', publications);
 ---
+<script>
+var generalCheckbox = document.getElementById('general-checkbox');
+if (generalCheckbox) {
+  generalCheckbox.addEventListener('click', (event) => {
+    var checkboxes = document.getElementsByClassName('secondary-checkbox');
+    if (checkboxes) {
+      for (const checkbox of checkboxes) {
+        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked
+      }
+    }
+  })
+}
+</script>
 <div class="overflow-x-auto w-full">
   <table class="table w-full">
     <thead>
       { publications.length > 0 ? () =>
         <tr>
+          <th>
+            <input id="general-checkbox" type="checkbox" class="checkbox checkbox-sm" />
+          </th>
           <th>Channel</th>
           <th>Status</th>
           <th>Start date</th>
@@ -43,6 +59,9 @@ console.log('publications', publications);
     <tbody>
     {publications.map((publication) =>
       <tr>
+        <td>
+          <input type="checkbox" class="checkbox checkbox-sm secondary-checkbox" />
+        </td>
         <td>
           <a
             class="link link-primary"

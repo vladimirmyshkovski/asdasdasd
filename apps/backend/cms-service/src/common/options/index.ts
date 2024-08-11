@@ -18,5 +18,9 @@ export const options = {
       __dirname,
       '../../../node_modules/@kvads/proto/src/source/proto/cms/plan.proto',
     ),
+    join(
+      __dirname,
+      '../../../node_modules/@kvads/proto/src/source/proto/cms/order.proto',
+    ),
   ] as string[],
 } as const;

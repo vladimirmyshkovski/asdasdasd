@@ -4,14 +4,12 @@ import { PlanService } from './plan.service';
 import { PlanController } from './plan.controller';
 import { PlanDatabaseProvider } from './providers/db.provider';
 import { PlanConsumer } from './plan.consumer';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 import { edgedbClient as client } from '../common';
 
 @Module({
   imports: [
     EdgeDBModule.register(client),
-    ScheduleModule.forRoot(),
     BullModule.registerQueue({
       name: 'cms:plan',
     }),

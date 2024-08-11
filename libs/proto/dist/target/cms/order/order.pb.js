@@ -5,7 +5,7 @@ const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "cms";
 var PublicationActionOrderServiceErrorCode;
 (function (PublicationActionOrderServiceErrorCode) {
-    PublicationActionOrderServiceErrorCode[PublicationActionOrderServiceErrorCode["PUBLICATION_DOES_NOT_EXIST"] = 0] = "PUBLICATION_DOES_NOT_EXIST";
+    PublicationActionOrderServiceErrorCode[PublicationActionOrderServiceErrorCode["PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST"] = 0] = "PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST";
     PublicationActionOrderServiceErrorCode[PublicationActionOrderServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(PublicationActionOrderServiceErrorCode || (exports.PublicationActionOrderServiceErrorCode = PublicationActionOrderServiceErrorCode = {}));
 exports.CMS_PACKAGE_NAME = "cms";
@@ -18,6 +18,8 @@ function PublicationActionOrderServiceControllerMethods() {
             "createPublicationViewsOrderExecution",
             "createPublicationEmojisOrder",
             "createPublicationEmojisOrderExecution",
+            "getPublicationEmojisOrderById",
+            "getPublicationEmojisOrderExecutionById",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

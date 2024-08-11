@@ -11,7 +11,6 @@ import { edgedbClient as client } from '../common';
 @Module({
   imports: [
     EdgeDBModule.register(client),
-    ScheduleModule.forRoot(),
     BullModule.registerQueue({
       name: 'cms:order',
     }),
@@ -24,4 +23,4 @@ import { edgedbClient as client } from '../common';
   ],
   exports: [PublicationActionOrderService],
 })
-export class PublicationModule {}
+export class PublicationActionOrderModule {}

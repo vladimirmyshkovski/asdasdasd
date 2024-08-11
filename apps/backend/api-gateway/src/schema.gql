@@ -39,12 +39,55 @@ input CreatePlanInput {
   startDate: String
 }
 
+input CreatePublicationEmojisOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationEmojisOrderInput {
+  count: Float!
+  emoji: PublicationEmojiInput!
+  endDate: String!
+  publicationId: ID!
+  startDate: String!
+}
+
 input CreatePublicationInput {
   channelId: String!
   contentId: String!
   endDate: String
   planId: String!
   startDate: String
+}
+
+input CreatePublicationJoinsOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationJoinsOrderInput {
+  count: Float!
+  endDate: String!
+  publicationId: ID!
+  startDate: String!
+}
+
+input CreatePublicationViewsOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationViewsOrderInput {
+  count: Float!
+  endDate: String!
+  publicationId: ID!
+  startDate: String!
 }
 
 input CreateTelegramAppInput {
@@ -113,6 +156,12 @@ type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
+  createPublicationEmojisOrder(createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput!): PublicationActionOrderModel!
+  createPublicationEmojisOrderExecution(createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!): PublicationActionOrderExecutionModel!
+  createPublicationJoinsOrder(createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput!): PublicationActionOrderModel!
+  createPublicationJoinsOrderExecution(createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!): PublicationActionOrderExecutionModel!
+  createPublicationViewsOrder(createPublicationViewsOrderData: CreatePublicationViewsOrderInput!): PublicationActionOrderModel!
+  createPublicationViewsOrderExecution(createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!): PublicationActionOrderExecutionModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
   deactivateById(id: ID!): DeactivateByIdOutput!
@@ -235,6 +284,10 @@ type PublicationActionOrderModel {
   totalExecutions: [PublicationActionOrderExecutionModel!]
   totalExecutionsCount: Float
   updatedAt: DateTime
+}
+
+input PublicationEmojiInput {
+  emoji: String!
 }
 
 type PublicationJobModel {

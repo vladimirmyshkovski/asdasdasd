@@ -1,3 +1,4 @@
 export { PublicationService } from './publication.service';
 export { PublicationController } from './publication.controller';
 export { PublicationModule } from './publication.module';
+export * from './models';
