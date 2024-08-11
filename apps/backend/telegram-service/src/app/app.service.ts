@@ -360,23 +360,8 @@ export class TelegramAppService {
         await this.client.connect(channelCredentialsDto.channel.client);
         let response: SendMessageInChannelByAppIdOutputDto = {
           url: ``,
-          singleMessageId: -1,
           fileIds: [],
         };
-        // if (!messageInput.files || messageInput.files.length == 0) {
-        //   const resp = await this.client.sendMessageInChannelByAppId({
-        //     client: channelCredentialsDto.channel.client,
-        //     message: messageInput.message,
-        //     channelId: channelCredentialsDto.channel.channelId,
-        //     accessHash: channelCredentialsDto.channel.accessHash,
-        //   });
-
-        //   response = {
-        //     url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
-        //     singleMessageId: resp,
-        //     fileIds: [],
-        //   };
-        // } else
         if (messageInput.files.length == 1) {
           let resp: number;
           if (!messageInput.files[0].url || messageInput.files[0].url == '') {
@@ -402,8 +387,7 @@ export class TelegramAppService {
           }
           response = {
             url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
-            singleMessageId: resp,
-            fileIds: [],
+            fileIds: [{ id: '1', messageId: resp.toString() }],
           };
         } else {
           const files: FileDto[] = [];
@@ -475,17 +459,12 @@ export class TelegramAppService {
               messageInput.files[i].text === undefined
                 ? ''
                 : messageInput.files[i].text;
-            //console.log(caption);
-            //if (caption !== '') hasCaption = true;
             files.push({
               fileMetadata,
               text: caption,
               id: messageInput.files[i].id,
             });
           }
-          // if (!hasCaption) {
-          //   files[0].text = messageInput.message;
-          // }
           console.log(files);
           const resp = await this.client.sendFiles({
             client: channelCredentialsDto.channel.client,
@@ -500,11 +479,11 @@ export class TelegramAppService {
           };
         }
 
-        const { groupedId, singleMessageId, fileIds } = response;
+        const { groupedId, fileIds } = response;
         const postId = await this.savePostInfoAndGetId({
           channel: messageInput.channelId,
           url: response.url,
-          raw: JSON.stringify({ groupedId, singleMessageId, fileIds }),
+          raw: JSON.stringify({ groupedId, fileIds }),
         });
 
         return { success: { postId } };
