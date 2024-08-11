@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { logger } from './order.logger';
 import type {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderExecutionArgs,
@@ -13,6 +12,7 @@ import type {
   CreatePublicationViewsOrderExecutionReturns,
 } from '../../edgeql/queries';
 import { PublicationDatabaseProvider } from '../publication';
+import { logger } from './order.logger';
 
 @Injectable()
 export class PublicationActionOrderService {

@@ -1,49 +1,85 @@
 import { Controller } from '@nestjs/common';
 import { PublicationActionOrderService } from './order.service';
 import {
-  CreatePublicationEmojisOrderArgs,
-  CreatePublicationEmojisOrderExecutionArgs,
-  CreatePublicationEmojisOrderExecutionReturns,
-  CreatePublicationEmojisOrderReturns,
-  CreatePublicationJoinsOrderArgs,
-  CreatePublicationJoinsOrderExecutionArgs,
-  CreatePublicationJoinsOrderExecutionReturns,
-  CreatePublicationJoinsOrderReturns,
-  CreatePublicationViewsOrderArgs,
-  CreatePublicationViewsOrderExecutionArgs,
-  CreatePublicationViewsOrderExecutionReturns,
-  CreatePublicationViewsOrderReturns,
-} from '../../edgeql/queries';
+  PublicationActionOrderServiceControllerMethods,
+  PublicationActionOrderServiceController,
+  CreatePublicationJoinsOrderRequest,
+  CreatePublicationJoinsOrderResponse,
+  CreatePublicationJoinsOrderExecutionRequest,
+  CreatePublicationJoinsOrderExecutionResponse,
+  CreatePublicationViewsOrderRequest,
+  CreatePublicationViewsOrderResponse,
+  CreatePublicationViewsOrderExecutionRequest,
+  CreatePublicationViewsOrderExecutionResponse,
+  CreatePublicationEmojisOrderRequest,
+  CreatePublicationEmojisOrderResponse,
+  CreatePublicationEmojisOrderExecutionRequest,
+  CreatePublicationEmojisOrderExecutionResponse,
+} from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Controller()
-export class PublicationActionOrderController {
+@PublicationActionOrderServiceControllerMethods()
+export class PublicationActionOrderController
+  implements PublicationActionOrderServiceController
+{
   constructor(
     private readonly publicationOrderService: PublicationActionOrderService,
   ) {}
 
-  async createPublicationActionOrder(
-    request:
-      | CreatePublicationEmojisOrderArgs
-      | CreatePublicationViewsOrderArgs
-      | CreatePublicationJoinsOrderArgs,
-  ): Promise<
-    | CreatePublicationEmojisOrderReturns
-    | CreatePublicationViewsOrderReturns
-    | CreatePublicationJoinsOrderReturns
-  > {
-    throw new Error();
+  async createPublicationJoinsOrder(
+    request: CreatePublicationJoinsOrderRequest,
+  ): Promise<CreatePublicationJoinsOrderResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationJoinsOrder(request);
+    return { success };
   }
 
-  async createPublicationActionOrderExecution(
-    request:
-      | CreatePublicationEmojisOrderExecutionArgs
-      | CreatePublicationViewsOrderExecutionArgs
-      | CreatePublicationJoinsOrderExecutionArgs,
-  ): Promise<
-    | CreatePublicationEmojisOrderExecutionReturns
-    | CreatePublicationViewsOrderExecutionReturns
-    | CreatePublicationJoinsOrderExecutionReturns
-  > {
-    throw new Error();
+  async createPublicationJoinsOrderExecution(
+    request: CreatePublicationJoinsOrderExecutionRequest,
+  ): Promise<CreatePublicationJoinsOrderExecutionResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationJoinsOrderExecution(
+        request,
+      );
+    return { success };
+  }
+
+  async createPublicationViewsOrder(
+    request: CreatePublicationViewsOrderRequest,
+  ): Promise<CreatePublicationViewsOrderResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationViewsOrder(request);
+    return { success };
+  }
+
+  async createPublicationViewsOrderExecution(
+    request: CreatePublicationViewsOrderExecutionRequest,
+  ): Promise<CreatePublicationViewsOrderExecutionResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationViewsOrderExecution(
+        request,
+      );
+    return { success };
+  }
+
+  async createPublicationEmojisOrder(
+    request: CreatePublicationEmojisOrderRequest,
+  ): Promise<CreatePublicationEmojisOrderResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationEmojisOrder({
+        ...request,
+        emoji: '',
+      });
+    return { success };
+  }
+
+  async createPublicationEmojisOrderExecution(
+    request: CreatePublicationEmojisOrderExecutionRequest,
+  ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
+    const success =
+      await this.publicationOrderService.createPublicationEmojisOrderExecution(
+        request,
+      );
+    return { success };
   }
 }
