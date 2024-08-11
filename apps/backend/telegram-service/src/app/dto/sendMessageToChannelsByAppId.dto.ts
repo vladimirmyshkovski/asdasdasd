@@ -69,7 +69,6 @@ export class SendMessageInChannelByAppIdSuccessResponseDto
 export class SendMessageInChannelByAppIdOutputDto {
   url: string;
   groupedId?: string | undefined;
-  singleMessageId?: number | undefined;
   fileIds: FileResponseDto[];
 }
 
