@@ -279,18 +279,30 @@ export class TelegramClientProvider {
     const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
 
     for (const message of (response as Api.messages.Messages).messages) {
-      // if (message.className == 'Message') {
-      //   if (
-      //     message.media !== undefined &&
-      //     message.media.className == 'MessageMediaDocument'
-      //   ) {
-      //     const thumbs = (message.media.document as Api.Document).thumbs;
-      //     if (thumbs !== undefined) {
-      //       const thumb = thumbs[0] as Api.PhotoStrippedSize;
-      //       saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
-      //     }
-      //   }
-      // }
+      if (message.className == 'Message') {
+        //console.log('canSeeList', message.reactions?.canSeeList);
+        //const resp = await client.invoke(
+        //  new Api.messages.GetMessagesReactions({
+        //    peer: channel,
+        //    id: [message.id],
+        //  }),
+        //);
+        //console.log(
+        //  ((resp as Api.Updates).updates[0] as Api.UpdateMessageReactions)
+        //    .reactions,
+        //);
+        //
+        //   if (
+        //     message.media !== undefined &&
+        //     message.media.className == 'MessageMediaDocument'
+        //   ) {
+        //     const thumbs = (message.media.document as Api.Document).thumbs;
+        //     if (thumbs !== undefined) {
+        //       const thumb = thumbs[0] as Api.PhotoStrippedSize;
+        //       saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
+        //     }
+        //   }
+      }
       try {
         const adaptedMessage =
           new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
