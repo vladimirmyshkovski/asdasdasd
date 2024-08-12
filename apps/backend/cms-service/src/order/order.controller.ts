@@ -19,6 +19,14 @@ import {
   GetPublicationEmojisOrderByIdResponse,
   GetPublicationEmojisOrderExecutionByIdRequest,
   GetPublicationEmojisOrderExecutionByIdResponse,
+  GetPublicationViewsOrderByIdRequest,
+  GetPublicationViewsOrderByIdResponse,
+  GetPublicationViewsOrderExecutionByIdRequest,
+  GetPublicationViewsOrderExecutionByIdResponse,
+  GetPublicationJoinsOrderByIdRequest,
+  GetPublicationJoinsOrderByIdResponse,
+  GetPublicationJoinsOrderExecutionByIdRequest,
+  GetPublicationJoinsOrderExecutionByIdResponse,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Controller()
@@ -50,6 +58,32 @@ export class PublicationActionOrderController
     return { success };
   }
 
+  async getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdRequest,
+  ): Promise<GetPublicationJoinsOrderByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationJoinsOrderById({
+        ...request,
+      });
+    if (success) {
+      return { success };
+    }
+    throw new Error();
+  }
+
+  async getPublicationJoinsOrderExecutionById(
+    request: GetPublicationJoinsOrderExecutionByIdRequest,
+  ): Promise<GetPublicationJoinsOrderExecutionByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationJoinsOrderExecutionById({
+        ...request,
+      });
+    if (success) {
+      return { success };
+    }
+    throw new Error();
+  }
+
   async createPublicationViewsOrder(
     request: CreatePublicationViewsOrderRequest,
   ): Promise<CreatePublicationViewsOrderResponse> {
@@ -66,6 +100,32 @@ export class PublicationActionOrderController
         request,
       );
     return { success };
+  }
+
+  async getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdRequest,
+  ): Promise<GetPublicationViewsOrderByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationViewsOrderById({
+        ...request,
+      });
+    if (success) {
+      return { success };
+    }
+    throw new Error();
+  }
+
+  async getPublicationViewsOrderExecutionById(
+    request: GetPublicationViewsOrderExecutionByIdRequest,
+  ): Promise<GetPublicationViewsOrderExecutionByIdResponse> {
+    const success =
+      await this.publicationOrderService.getPublicationViewsOrderExecutionById({
+        ...request,
+      });
+    if (success) {
+      return { success };
+    }
+    throw new Error();
   }
 
   async getPublicationEmojisOrderById(
@@ -112,6 +172,7 @@ export class PublicationActionOrderController
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionRequest,
   ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
+    console.log('123');
     const success =
       await this.publicationOrderService.createPublicationEmojisOrderExecution(
         request,

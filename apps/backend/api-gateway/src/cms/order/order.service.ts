@@ -16,6 +16,16 @@ import {
   PUBLICATION_ACTION_ORDER_SERVICE_NAME,
   GetPublicationEmojisOrderByIdRequest,
   GetPublicationEmojisOrderByIdResponse,
+  GetPublicationEmojisOrderExecutionByIdRequest,
+  GetPublicationEmojisOrderExecutionByIdResponse,
+  GetPublicationViewsOrderExecutionByIdRequest,
+  GetPublicationViewsOrderExecutionByIdResponse,
+  GetPublicationJoinsOrderExecutionByIdResponse,
+  GetPublicationJoinsOrderExecutionByIdRequest,
+  GetPublicationJoinsOrderByIdResponse,
+  GetPublicationJoinsOrderByIdRequest,
+  GetPublicationViewsOrderByIdResponse,
+  GetPublicationViewsOrderByIdRequest,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -54,6 +64,24 @@ export class PublicationActionOrderService implements OnModuleInit {
     return { success };
   }
 
+  async getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdRequest,
+  ): Promise<GetPublicationJoinsOrderByIdResponse> {
+    const response =
+      this.orderGRPCService.getPublicationJoinsOrderById(request);
+    const { success, error } = await firstValueFrom(response);
+    return { success };
+  }
+
+  async getPublicationJoinsOrderExecutionById(
+    request: GetPublicationJoinsOrderExecutionByIdRequest,
+  ): Promise<GetPublicationJoinsOrderExecutionByIdResponse> {
+    const response =
+      this.orderGRPCService.getPublicationJoinsOrderExecutionById(request);
+    const { success, error } = await firstValueFrom(response);
+    return { success };
+  }
+
   async createPublicationViewsOrder(
     request: CreatePublicationViewsOrderRequest,
   ): Promise<CreatePublicationViewsOrderResponse> {
@@ -67,6 +95,24 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<CreatePublicationViewsOrderExecutionResponse> {
     const response =
       this.orderGRPCService.createPublicationViewsOrderExecution(request);
+    const { success, error } = await firstValueFrom(response);
+    return { success };
+  }
+
+  async getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdRequest,
+  ): Promise<GetPublicationViewsOrderByIdResponse> {
+    const response =
+      this.orderGRPCService.getPublicationViewsOrderById(request);
+    const { success, error } = await firstValueFrom(response);
+    return { success };
+  }
+
+  async getPublicationViewsOrderExecutionById(
+    request: GetPublicationViewsOrderExecutionByIdRequest,
+  ): Promise<GetPublicationViewsOrderExecutionByIdResponse> {
+    const response =
+      this.orderGRPCService.getPublicationViewsOrderExecutionById(request);
     const { success, error } = await firstValueFrom(response);
     return { success };
   }
@@ -97,12 +143,29 @@ export class PublicationActionOrderService implements OnModuleInit {
     return { success };
   }
 
+  async getPublicationEmojisOrderExecutionById(
+    request: GetPublicationEmojisOrderExecutionByIdRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionByIdResponse> {
+    console.log('request in getPublicationEmojisOrderExecutionById', request);
+    const response =
+      this.orderGRPCService.getPublicationEmojisOrderExecutionById(request);
+    console.log('response', response);
+    const { success, error } = await firstValueFrom(response);
+    console.log('success in getPublicationEmojisOrderExecutionById', success);
+    console.log('error in getPublicationEmojisOrderExecutionById', error);
+    return { success };
+  }
+
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionRequest,
   ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
+    console.log('request in createPublicationEmojisOrderExecution', request);
     const response =
       this.orderGRPCService.createPublicationEmojisOrderExecution(request);
+    console.log('response', response);
     const { success, error } = await firstValueFrom(response);
+    console.log('success in createPublicationEmojisOrderExecution', success);
+    console.log('error in createPublicationEmojisOrderExecution', error);
     return { success };
   }
 }

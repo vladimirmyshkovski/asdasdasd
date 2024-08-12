@@ -14,8 +14,12 @@ function PublicationActionOrderServiceControllerMethods() {
         const grpcMethods = [
             "createPublicationJoinsOrder",
             "createPublicationJoinsOrderExecution",
+            "getPublicationJoinsOrderById",
+            "getPublicationJoinsOrderExecutionById",
             "createPublicationViewsOrder",
             "createPublicationViewsOrderExecution",
+            "getPublicationViewsOrderById",
+            "getPublicationViewsOrderExecutionById",
             "createPublicationEmojisOrder",
             "createPublicationEmojisOrderExecution",
             "getPublicationEmojisOrderById",

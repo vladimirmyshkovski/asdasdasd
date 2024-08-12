@@ -3,6 +3,7 @@ select PublicationJoinsOrder {
   publication: {
     id
   },
+  publicationId := .publication.id,
   count,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),

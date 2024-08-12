@@ -14,10 +14,18 @@ import type {
   GetPublicationEmojisOrderByIdReturns,
   GetPublicationEmojisOrderExecutionByIdArgs,
   GetPublicationEmojisOrderExecutionByIdReturns,
+  GetPublicationJoinsOrderByIdArgs,
+  GetPublicationJoinsOrderByIdReturns,
   GetPublicationJoinsOrderExecutionByIdArgs,
   GetPublicationJoinsOrderExecutionByIdReturns,
   GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns,
+  GetPublicationViewsOrderByIdArgs,
+  GetPublicationViewsOrderByIdReturns,
+  GetPublicationViewsOrderExecutionByIdArgs,
+  GetPublicationViewsOrderExecutionByIdReturns,
+  GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
+  GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
 } from '../../edgeql/queries';
 import { PublicationActionOrderDatabaseProvider } from './provider';
 import { logger } from './order.logger';
@@ -39,6 +47,12 @@ export class PublicationActionOrderService {
     request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
     return this.database.createPublicationJoinsOrderExecution(request);
+  }
+
+  async getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdArgs,
+  ): Promise<GetPublicationJoinsOrderByIdReturns> {
+    return this.database.getPublicationJoinsOrderById(request);
   }
 
   async getPublicationJoinsOrderExecutionById(
@@ -65,6 +79,26 @@ export class PublicationActionOrderService {
     request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     return this.database.createPublicationViewsOrderExecution(request);
+  }
+
+  async getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdArgs,
+  ): Promise<GetPublicationViewsOrderByIdReturns> {
+    return this.database.getPublicationViewsOrderById(request);
+  }
+
+  async getPublicationViewsOrderExecutionById(
+    request: GetPublicationViewsOrderExecutionByIdArgs,
+  ): Promise<GetPublicationViewsOrderExecutionByIdReturns> {
+    return this.database.getPublicationJoinsOrderExecutionById(request);
+  }
+
+  async getPublicationViewsOrdersExecutionByTelegramAppId(
+    request: GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
+  ): Promise<GetPublicationViewsOrdersExecutionByTelegramAppIdReturns> {
+    return this.database.getPublicationViewsOrdersExecutionByTelegramAppId(
+      request,
+    );
   }
 
   async createPublicationEmojisOrder(
