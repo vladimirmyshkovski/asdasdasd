@@ -5,9 +5,13 @@ package cms;
 service PublicationActionOrderService {
   rpc CreatePublicationJoinsOrder (CreatePublicationJoinsOrderRequest) returns (CreatePublicationJoinsOrderResponse) {}
   rpc CreatePublicationJoinsOrderExecution (CreatePublicationJoinsOrderExecutionRequest) returns (CreatePublicationJoinsOrderExecutionResponse) {}
+  rpc GetPublicationJoinsOrderById (GetPublicationJoinsOrderByIdRequest) returns (GetPublicationJoinsOrderByIdResponse) {}
+  rpc GetPublicationJoinsOrderExecutionById (GetPublicationJoinsOrderExecutionByIdRequest) returns (GetPublicationJoinsOrderExecutionByIdResponse) {}
 
   rpc CreatePublicationViewsOrder (CreatePublicationViewsOrderRequest) returns (CreatePublicationViewsOrderResponse) {}
   rpc CreatePublicationViewsOrderExecution (CreatePublicationViewsOrderExecutionRequest) returns (CreatePublicationViewsOrderExecutionResponse) {}
+  rpc GetPublicationViewsOrderById (GetPublicationViewsOrderByIdRequest) returns (GetPublicationViewsOrderByIdResponse) {}
+  rpc GetPublicationViewsOrderExecutionById (GetPublicationViewsOrderExecutionByIdRequest) returns (GetPublicationViewsOrderExecutionByIdResponse) {}
 
   rpc CreatePublicationEmojisOrder (CreatePublicationEmojisOrderRequest) returns (CreatePublicationEmojisOrderResponse) {}
   rpc CreatePublicationEmojisOrderExecution (CreatePublicationEmojisOrderExecutionRequest) returns (CreatePublicationEmojisOrderExecutionResponse) {}
@@ -69,6 +73,57 @@ message CreatePublicationJoinsOrderExecutionResponse {
 
 
 
+message GetPublicationJoinsOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationJoinsOrderByIdSuccessResponse {
+  string id = 1;
+  string publicationId  = 2;
+  int32 count = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationJoinsOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationJoinsOrderByIdResponse {
+  oneof response {
+    GetPublicationJoinsOrderByIdSuccessResponse success = 1;
+    GetPublicationJoinsOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationJoinsOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationJoinsOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationJoinsOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationJoinsOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationJoinsOrderExecutionByIdErrorResponse error = 2;
+  }
+}
+
+
+
 message CreatePublicationViewsOrderRequest {
   string publicationId  = 1;
   int32 count = 2;
@@ -113,6 +168,56 @@ message CreatePublicationViewsOrderExecutionResponse {
   oneof response {
     CreatePublicationViewsOrderExecutionSuccessResponse success = 1;
     CreatePublicationViewsOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationViewsOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationViewsOrderByIdSuccessResponse {
+  string id = 1;
+  string publicationId  = 2;
+  int32 count = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationViewsOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationViewsOrderByIdResponse {
+  oneof response {
+    GetPublicationViewsOrderByIdSuccessResponse success = 1;
+    GetPublicationViewsOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationViewsOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationViewsOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationViewsOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationViewsOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationViewsOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationViewsOrderExecutionByIdErrorResponse error = 2;
   }
 }
 

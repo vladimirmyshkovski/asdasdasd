@@ -23,6 +23,10 @@ if (id && content) {
 }
 const errors = Astro.props.errors;
 ---
+<!-- Include stylesheet -->
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+<!-- Include the Quill library -->
+<script is:inline src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
@@ -52,13 +56,18 @@ const errors = Astro.props.errors;
         <label class="label">
           <span class="label-text">Text</span>
         </label>
-        <textarea
+        <!-- Create the editor container -->
+        <div id="editor">
+          { message }
+        </div>
+        <input
+          style={"display: none"}
+          class="input input-bordered"
+          type="text"
           name="text"
-          class="textarea textarea-bordered h-24"
-          required
-          minlength="5"
-          maxlength="1500"
-        >{message}</textarea>
+          id="text-input"
+          value={message}
+        >
         {errors && errors.raw && <p>{errors.raw}</p>}
       </div>
       <button type="submit" class="btn btn-outline btn-primary mt-5">
@@ -67,4 +76,29 @@ const errors = Astro.props.errors;
     </div>
   </div>
 </form>
+<!-- Initialize Quill editor -->
+<script is:inline>
+  const quill = new Quill('#editor', {
+    theme: 'snow',
+    // debug: 'info',
+    modules: {
+      toolbar: true,
+    },
+    placeholder: 'Compose an epic...',
+  });
 
+
+  quill.on('editor-change', (eventName, ...args) => {
+    if (eventName === 'text-change') {
+      // message = quill.getText()
+
+      // const content = quill.getContents()
+      const html = quill.getSemanticHTML()
+      message = html
+      document.getElementById('text-input').value = message
+      // args[0] will be delta
+    } else if (eventName === 'selection-change') {
+      // args[0] will be old range
+    }
+  });
+</script>

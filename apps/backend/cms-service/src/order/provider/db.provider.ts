@@ -7,8 +7,10 @@ import {
   createPublicationViewsOrderExecution,
   createPublicationEmojisOrderExecution,
   createPublicationJoinsOrderExecution,
+  getPublicationJoinsOrderById,
   getPublicationJoinsOrderExecutionById,
   getPublicationJoinsOrdersExecutionByTelegramAppId,
+  getPublicationViewsOrderById,
   getPublicationViewsOrderExecutionById,
   getPublicationViewsOrdersExecutionByTelegramAppId,
   getPublicationEmojisOrderById,
@@ -39,6 +41,10 @@ import {
   GetPublicationEmojisOrdersExecutionByTelegramAppIdReturns,
   GetPublicationEmojisOrderByIdArgs,
   GetPublicationEmojisOrderByIdReturns,
+  GetPublicationJoinsOrderByIdArgs,
+  GetPublicationJoinsOrderByIdReturns,
+  GetPublicationViewsOrderByIdArgs,
+  GetPublicationViewsOrderByIdReturns,
 } from '../../../edgeql/queries';
 
 @Injectable()
@@ -60,6 +66,17 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
     return await createPublicationJoinsOrderExecution(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdArgs,
+  ): Promise<GetPublicationJoinsOrderByIdReturns> {
+    return await getPublicationJoinsOrderById(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
@@ -104,6 +121,17 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     return await createPublicationViewsOrderExecution(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdArgs,
+  ): Promise<GetPublicationViewsOrderByIdReturns> {
+    return await getPublicationViewsOrderById(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),

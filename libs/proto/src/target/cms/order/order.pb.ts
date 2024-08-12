@@ -57,6 +57,50 @@ export interface CreatePublicationJoinsOrderExecutionResponse {
   error?: CreatePublicationJoinsOrderExecutionErrorResponse | undefined;
 }
 
+export interface GetPublicationJoinsOrderByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationJoinsOrderByIdSuccessResponse {
+  id: string;
+  publicationId: string;
+  count: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationJoinsOrderByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationJoinsOrderByIdResponse {
+  success?: GetPublicationJoinsOrderByIdSuccessResponse | undefined;
+  error?: GetPublicationJoinsOrderByIdErrorResponse | undefined;
+}
+
+export interface GetPublicationJoinsOrderExecutionByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationJoinsOrderExecutionByIdSuccessResponse {
+  id: string;
+  orderId: string;
+  telegramAppId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationJoinsOrderExecutionByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationJoinsOrderExecutionByIdResponse {
+  success?: GetPublicationJoinsOrderExecutionByIdSuccessResponse | undefined;
+  error?: GetPublicationJoinsOrderExecutionByIdErrorResponse | undefined;
+}
+
 export interface CreatePublicationViewsOrderRequest {
   publicationId: string;
   count: number;
@@ -97,6 +141,50 @@ export interface CreatePublicationViewsOrderExecutionErrorResponse {
 export interface CreatePublicationViewsOrderExecutionResponse {
   success?: CreatePublicationViewsOrderExecutionSuccessResponse | undefined;
   error?: CreatePublicationViewsOrderExecutionErrorResponse | undefined;
+}
+
+export interface GetPublicationViewsOrderByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationViewsOrderByIdSuccessResponse {
+  id: string;
+  publicationId: string;
+  count: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationViewsOrderByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationViewsOrderByIdResponse {
+  success?: GetPublicationViewsOrderByIdSuccessResponse | undefined;
+  error?: GetPublicationViewsOrderByIdErrorResponse | undefined;
+}
+
+export interface GetPublicationViewsOrderExecutionByIdRequest {
+  id: string;
+}
+
+export interface GetPublicationViewsOrderExecutionByIdSuccessResponse {
+  id: string;
+  orderId: string;
+  telegramAppId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GetPublicationViewsOrderExecutionByIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationViewsOrderExecutionByIdResponse {
+  success?: GetPublicationViewsOrderExecutionByIdSuccessResponse | undefined;
+  error?: GetPublicationViewsOrderExecutionByIdErrorResponse | undefined;
 }
 
 export interface PublicationEmoji {
@@ -201,6 +289,14 @@ export interface PublicationActionOrderServiceClient {
     request: CreatePublicationJoinsOrderExecutionRequest,
   ): Observable<CreatePublicationJoinsOrderExecutionResponse>;
 
+  getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdRequest,
+  ): Observable<GetPublicationJoinsOrderByIdResponse>;
+
+  getPublicationJoinsOrderExecutionById(
+    request: GetPublicationJoinsOrderExecutionByIdRequest,
+  ): Observable<GetPublicationJoinsOrderExecutionByIdResponse>;
+
   createPublicationViewsOrder(
     request: CreatePublicationViewsOrderRequest,
   ): Observable<CreatePublicationViewsOrderResponse>;
@@ -208,6 +304,14 @@ export interface PublicationActionOrderServiceClient {
   createPublicationViewsOrderExecution(
     request: CreatePublicationViewsOrderExecutionRequest,
   ): Observable<CreatePublicationViewsOrderExecutionResponse>;
+
+  getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdRequest,
+  ): Observable<GetPublicationViewsOrderByIdResponse>;
+
+  getPublicationViewsOrderExecutionById(
+    request: GetPublicationViewsOrderExecutionByIdRequest,
+  ): Observable<GetPublicationViewsOrderExecutionByIdResponse>;
 
   createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
@@ -241,6 +345,20 @@ export interface PublicationActionOrderServiceController {
     | Observable<CreatePublicationJoinsOrderExecutionResponse>
     | CreatePublicationJoinsOrderExecutionResponse;
 
+  getPublicationJoinsOrderById(
+    request: GetPublicationJoinsOrderByIdRequest,
+  ):
+    | Promise<GetPublicationJoinsOrderByIdResponse>
+    | Observable<GetPublicationJoinsOrderByIdResponse>
+    | GetPublicationJoinsOrderByIdResponse;
+
+  getPublicationJoinsOrderExecutionById(
+    request: GetPublicationJoinsOrderExecutionByIdRequest,
+  ):
+    | Promise<GetPublicationJoinsOrderExecutionByIdResponse>
+    | Observable<GetPublicationJoinsOrderExecutionByIdResponse>
+    | GetPublicationJoinsOrderExecutionByIdResponse;
+
   createPublicationViewsOrder(
     request: CreatePublicationViewsOrderRequest,
   ):
@@ -254,6 +372,20 @@ export interface PublicationActionOrderServiceController {
     | Promise<CreatePublicationViewsOrderExecutionResponse>
     | Observable<CreatePublicationViewsOrderExecutionResponse>
     | CreatePublicationViewsOrderExecutionResponse;
+
+  getPublicationViewsOrderById(
+    request: GetPublicationViewsOrderByIdRequest,
+  ):
+    | Promise<GetPublicationViewsOrderByIdResponse>
+    | Observable<GetPublicationViewsOrderByIdResponse>
+    | GetPublicationViewsOrderByIdResponse;
+
+  getPublicationViewsOrderExecutionById(
+    request: GetPublicationViewsOrderExecutionByIdRequest,
+  ):
+    | Promise<GetPublicationViewsOrderExecutionByIdResponse>
+    | Observable<GetPublicationViewsOrderExecutionByIdResponse>
+    | GetPublicationViewsOrderExecutionByIdResponse;
 
   createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
@@ -289,8 +421,12 @@ export function PublicationActionOrderServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createPublicationJoinsOrder",
       "createPublicationJoinsOrderExecution",
+      "getPublicationJoinsOrderById",
+      "getPublicationJoinsOrderExecutionById",
       "createPublicationViewsOrder",
       "createPublicationViewsOrderExecution",
+      "getPublicationViewsOrderById",
+      "getPublicationViewsOrderExecutionById",
       "createPublicationEmojisOrder",
       "createPublicationEmojisOrderExecution",
       "getPublicationEmojisOrderById",

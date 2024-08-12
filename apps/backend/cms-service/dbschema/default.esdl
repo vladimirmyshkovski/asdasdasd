@@ -50,6 +50,7 @@ module default {
       default := PublicationActionOrderStatus.Created;
     }
     required order: PublicationActionOrder;
+    required price: base::Amount;
   }
 
   type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {

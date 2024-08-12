@@ -4,6 +4,7 @@ select PublicationActionOrderExecution {
     id
   },
   telegramAppId,
+  orderId := .order.id,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
 }

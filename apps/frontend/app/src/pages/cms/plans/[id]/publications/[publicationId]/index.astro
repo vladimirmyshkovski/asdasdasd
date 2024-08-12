@@ -73,8 +73,7 @@ try {
       </a>
     </div>
   </div>
-  <div class="flex flex-column justify-center align-center">
-    { raw.message || raw.text }
+  <div class="flex flex-column justify-center align-center" set:html={ raw.message || raw.text }>
   </div>
   <div class="flex flex-column justify-center align-center">
     Status: { publication?.status }
@@ -90,7 +89,7 @@ try {
   <div class="flex flex-column justify-center align-center">
     <a
       class="link link-primary"
-      href={`/telegram/channels/${publication.channel.id}`}
+      href={`/telegram/channels/${publication?.channel?.id}`}
     >
       Channel
     </a>
