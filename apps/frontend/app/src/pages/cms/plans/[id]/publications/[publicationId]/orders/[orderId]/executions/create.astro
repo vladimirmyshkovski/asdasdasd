@@ -61,7 +61,7 @@ if (Astro.request.method === "POST") {
     // const publicationId = data.get("publicationId") as string;
     const startDate = data.get("startDate") || '2019-01-01T00:00:00.000Z' as string;
     const endDate = data.get("endDate") || '2035-01-01T00:00:00.000Z' as string;
-    const  telegramAppId =  publicationId;
+    const telegramAppId =  publicationId;
     const hasErrors = Object.values(errors).some(msg => msg)
     if (!hasErrors) {
       const createPublicationEmojisOrderExecutionData = {
@@ -77,7 +77,7 @@ if (Astro.request.method === "POST") {
       { token })
       console.log('response', response);
       if (response && response.id) {
-        return Astro.redirect(`/cms/plans/${planDd}/publications/${publicationId}`)
+        return Astro.redirect(`/cms/plans/${planDd}/publications/${publicationId}/orders/${orderId}/executions/${response.id}`)
       }
       error = `Something's wrong! Try again later.`
     }

@@ -28,4 +28,17 @@ export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs
         id: string;
         username: string;
     } | null | undefined;
+    orders?: {
+        __typename?: "PublicationActionOrderModel" | undefined;
+        id: string;
+        count: number;
+        completed?: boolean | null | undefined;
+        totalExecutionsCount?: number | null | undefined;
+        archivedExecutionsCount?: number | null | undefined;
+        createdExecutionsCount?: number | null | undefined;
+        processedExecutionsCount?: number | null | undefined;
+        completedExecutionsCount?: number | null | undefined;
+        canceledExecutionsCount?: number | null | undefined;
+        status?: string | null | undefined;
+    }[] | null | undefined;
 } | undefined>;

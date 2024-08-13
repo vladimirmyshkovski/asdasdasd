@@ -33,7 +33,7 @@ export const createPublicationJoinsOrder = async (
       return data.createPublicationJoinsOrder;
     }
   } catch (error) {
-    console.error('Error in createPublication', error);
+    console.error('Error in createPublicationJoinsOrder', error);
     let message = 'error';
     if (error instanceof Error) {
       message = error.message || (error.stack as string);

@@ -1,4 +1,4 @@
-import { GetPublicationsByPlanIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanIdRequest, GetPublicationsByPlanIdResponse } from '../publication.pb';
+import { GetPublicationsByPlanIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanIdRequest, GetPublicationsByPlanIdResponse, PublicationActionOrder } from '../publication.pb';
 declare class PlanDto {
     id: string;
 }
@@ -18,6 +18,7 @@ export declare class GetPublicationsByPlanIdOutputDto {
     startDate: string;
     endDate: string;
     status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+    orders: PublicationActionOrder[];
 }
 export declare class GetPublicationsByPlanIdSuccessResponseDto {
     publications: GetPublicationsByPlanIdOutputDto[];

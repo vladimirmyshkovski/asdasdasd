@@ -40,6 +40,26 @@ export interface Content {
   id: string;
 }
 
+export interface PublicationActionOrderExecution {
+  id: string;
+  telegramAppId: string;
+  status: string;
+}
+
+export interface PublicationActionOrder {
+  id: string;
+  status: string;
+  count: number;
+  completed: boolean;
+  totalExecutionsCount: number;
+  archivedExecutionsCount: number;
+  createdExecutionsCount: number;
+  processedExecutionsCount: number;
+  completedExecutionsCount: number;
+  canceledExecutionsCount: number;
+  executions: PublicationActionOrderExecution[];
+}
+
 export interface UpdatePublicationByIdRequest {
   id: string;
   planId: string;
@@ -104,6 +124,13 @@ export interface GetPublicationByIdSuccessResponse {
   startDate: string;
   endDate: string;
   status: string;
+  totalOrdersCount?: number | undefined;
+  archivedOrdersCount?: number | undefined;
+  createdOrdersCount?: number | undefined;
+  processedOrdersCount?: number | undefined;
+  completedOrdersCount?: number | undefined;
+  canceledOrdersCount?: number | undefined;
+  orders: PublicationActionOrder[];
 }
 
 export interface GetPublicationByIdErrorResponse {

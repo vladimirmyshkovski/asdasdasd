@@ -27,6 +27,18 @@ const GET_PUBLICATION_BY_ID = gql(`
       status,
       startDate,
       endDate
+      orders {
+        id,
+        count,
+        completed,
+        totalExecutionsCount,
+        archivedExecutionsCount,
+        createdExecutionsCount,
+        processedExecutionsCount,
+        completedExecutionsCount,
+        canceledExecutionsCount,
+        status
+      }
     }
   }
 `);

@@ -1,6 +1,14 @@
 import { GraphQLError } from 'graphql';
 import { UseGuards } from '@nestjs/common';
-import { Resolver, Args, Mutation } from '@nestjs/graphql';
+import {
+  Query,
+  Resolver,
+  Args,
+  Mutation,
+  ID,
+  ResolveField,
+  Parent,
+} from '@nestjs/graphql';
 import {
   GetPublicationEmojisOrderByIdSuccessResponse,
   GetPublicationEmojisOrderExecutionByIdSuccessResponse,
@@ -53,6 +61,21 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @Query(() => PublicationActionOrderModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationJoinsOrderById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationJoinsOrderByIdSuccessResponse> {
+    const execution = await this.orderService.getPublicationJoinsOrderById({
+      id,
+    });
+    if (execution.success) {
+      return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
   @Mutation((returns) => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationViewsOrder(
@@ -71,6 +94,21 @@ export class PublicationActionOrderResolver {
       if (order.success) {
         return { ...order.success };
       }
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Query(() => PublicationActionOrderModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationViewsOrderById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationViewsOrderByIdSuccessResponse> {
+    const execution = await this.orderService.getPublicationViewsOrderById({
+      id,
+    });
+    if (execution.success) {
+      return { ...execution.success };
     }
     throw new GraphQLError('Error');
   }
@@ -105,6 +143,30 @@ export class PublicationActionOrderResolver {
       throw new GraphQLError('Error');
     }
   }
+
+  @Query(() => PublicationActionOrderModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationEmojisOrderById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationEmojisOrderByIdSuccessResponse> {
+    const execution = await this.orderService.getPublicationEmojisOrderById({
+      id,
+    });
+    if (execution.success) {
+      return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @ResolveField(() => [PublicationActionOrderModel])
+  @UseGuards(GqlAuthGuard)
+  async executions(
+    @Parent() order: PublicationActionOrderModel,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<PublicationActionOrderExecutionModel[]> {
+    return order.executions || [];
+  }
 }
 
 @Resolver(() => PublicationActionOrderExecutionModel)
@@ -134,6 +196,22 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @Query(() => PublicationActionOrderExecutionModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationJoinsOrderExecutionById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationJoinsOrderExecutionByIdSuccessResponse> {
+    const execution =
+      await this.orderService.getPublicationJoinsOrderExecutionById({
+        id,
+      });
+    if (execution.success) {
+      return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
   @Mutation((returns) => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationViewsOrderExecution(
@@ -156,6 +234,22 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @Query(() => PublicationActionOrderExecutionModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationViewsOrderExecutionById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationViewsOrderExecutionByIdSuccessResponse> {
+    const execution =
+      await this.orderService.getPublicationViewsOrderExecutionById({
+        id,
+      });
+    if (execution.success) {
+      return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
   @Mutation((returns) => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationEmojisOrderExecution(
@@ -174,6 +268,22 @@ export class PublicationActionOrderExecutionResolver {
       if (execution.success) {
         return { ...execution.success };
       }
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Query(() => PublicationActionOrderExecutionModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationEmojisOrderExecutionById(
+    @Args('id', { type: () => ID! }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPublicationEmojisOrderExecutionByIdSuccessResponse> {
+    const execution =
+      await this.orderService.getPublicationEmojisOrderExecutionById({
+        id,
+      });
+    if (execution.success) {
+      return { ...execution.success };
     }
     throw new GraphQLError('Error');
   }

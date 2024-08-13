@@ -339,6 +339,12 @@ type Query {
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!
   getPublicationById(id: ID!): PublicationModel!
+  getPublicationEmojisOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationEmojisOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationJoinsOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationJoinsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationViewsOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationViewsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
   getPublicationsByChannelId(channelId: String!, limit: Float, offset: Float): [PublicationModel!]!
   getPublicationsByPlanId(limit: Float, offset: Float, planId: String!): [PublicationModel!]!
   getTelegramAppById(id: ID!): TelegramAppModel!
