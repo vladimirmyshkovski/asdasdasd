@@ -1,4 +1,4 @@
-import { GetPublicationByIdErrorResponse, PublicationServiceErrorCode, GetPublicationByIdRequest, GetPublicationByIdResponse, GetPublicationByIdSuccessResponse } from '../publication.pb';
+import { GetPublicationByIdErrorResponse, PublicationServiceErrorCode, GetPublicationByIdRequest, GetPublicationByIdResponse, GetPublicationByIdSuccessResponse, PublicationActionOrder } from '../publication.pb';
 declare class PlanDto {
     id: string;
 }
@@ -19,6 +19,7 @@ export declare class GetPublicationByIdOutputDto {
     startDate: string;
     endDate: string;
     status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+    orders: PublicationActionOrder[];
 }
 export declare class GetPublicationByIdSuccessResponseDto implements GetPublicationByIdSuccessResponse {
     id: string;
@@ -29,6 +30,7 @@ export declare class GetPublicationByIdSuccessResponseDto implements GetPublicat
     startDate: string;
     endDate: string;
     status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+    orders: PublicationActionOrder[];
 }
 export declare class GetPublicationByIdErrorResponseDto implements GetPublicationByIdErrorResponse {
     code: PublicationServiceErrorCode;

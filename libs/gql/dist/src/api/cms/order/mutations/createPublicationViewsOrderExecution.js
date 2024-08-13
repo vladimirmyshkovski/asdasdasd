@@ -32,7 +32,7 @@ const createPublicationViewsOrderExecution = async (variables, options) => {
         }
     }
     catch (error) {
-        console.error('Error in createPublication', error);
+        console.error('Error in createPublicationViewsOrderExecution', error);
         let message = 'error';
         if (error instanceof Error) {
             message = error.message || error.stack;

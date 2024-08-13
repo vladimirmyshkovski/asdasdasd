@@ -438,6 +438,12 @@ export type Query = {
     getPlansByAccount: Array<PlanModel>;
     getPlansByChannelId: Array<PlanModel>;
     getPublicationById: PublicationModel;
+    getPublicationEmojisOrderById: PublicationActionOrderModel;
+    getPublicationEmojisOrderExecutionById: PublicationActionOrderExecutionModel;
+    getPublicationJoinsOrderById: PublicationActionOrderModel;
+    getPublicationJoinsOrderExecutionById: PublicationActionOrderExecutionModel;
+    getPublicationViewsOrderById: PublicationActionOrderModel;
+    getPublicationViewsOrderExecutionById: PublicationActionOrderExecutionModel;
     getPublicationsByChannelId: Array<PublicationModel>;
     getPublicationsByPlanId: Array<PublicationModel>;
     getTelegramAppById: TelegramAppModel;
@@ -462,6 +468,24 @@ export type QueryGetPlansByChannelIdArgs = {
     channelId: Scalars['String']['input'];
 };
 export type QueryGetPublicationByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationEmojisOrderByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationEmojisOrderExecutionByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationJoinsOrderByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationJoinsOrderExecutionByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationViewsOrderByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationViewsOrderExecutionByIdArgs = {
     id: Scalars['ID']['input'];
 };
 export type QueryGetPublicationsByChannelIdArgs = {
@@ -670,6 +694,96 @@ export type CreatePublicationViewsOrderExecutionMutation = {
         id: string;
     };
 };
+export type GetPublicationEmojisOrderByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationEmojisOrderByIdQuery = {
+    __typename?: 'Query';
+    getPublicationEmojisOrderById: {
+        __typename?: 'PublicationActionOrderModel';
+        id: string;
+        count: number;
+        publication?: {
+            __typename?: 'PublicationModel';
+            id: string;
+        } | null;
+    };
+};
+export type GetPublicationEmojisOrderExecutionByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationEmojisOrderExecutionByIdQuery = {
+    __typename?: 'Query';
+    getPublicationEmojisOrderExecutionById: {
+        __typename?: 'PublicationActionOrderExecutionModel';
+        id: string;
+        telegramAppId: string;
+        order?: {
+            __typename?: 'PublicationActionOrderModel';
+            id: string;
+        } | null;
+    };
+};
+export type GetPublicationJoinsOrderByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationJoinsOrderByIdQuery = {
+    __typename?: 'Query';
+    getPublicationJoinsOrderById: {
+        __typename?: 'PublicationActionOrderModel';
+        id: string;
+        count: number;
+        publication?: {
+            __typename?: 'PublicationModel';
+            id: string;
+        } | null;
+    };
+};
+export type GetPublicationJoinsOrderExecutionByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationJoinsOrderExecutionByIdQuery = {
+    __typename?: 'Query';
+    getPublicationJoinsOrderExecutionById: {
+        __typename?: 'PublicationActionOrderExecutionModel';
+        id: string;
+        telegramAppId: string;
+        order?: {
+            __typename?: 'PublicationActionOrderModel';
+            id: string;
+        } | null;
+    };
+};
+export type GetPublicationViewsOrderByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationViewsOrderByIdQuery = {
+    __typename?: 'Query';
+    getPublicationViewsOrderById: {
+        __typename?: 'PublicationActionOrderModel';
+        id: string;
+        count: number;
+        publication?: {
+            __typename?: 'PublicationModel';
+            id: string;
+        } | null;
+    };
+};
+export type GetPublicationViewsOrderExecutionByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPublicationViewsOrderExecutionByIdQuery = {
+    __typename?: 'Query';
+    getPublicationViewsOrderExecutionById: {
+        __typename?: 'PublicationActionOrderExecutionModel';
+        id: string;
+        telegramAppId: string;
+        order?: {
+            __typename?: 'PublicationActionOrderModel';
+            id: string;
+        } | null;
+    };
+};
 export type CreatePlanMutationVariables = Exact<{
     createPlanData: CreatePlanInput;
 }>;
@@ -825,6 +939,19 @@ export type GetPublicationByIdQuery = {
             id: string;
             username: string;
         } | null;
+        orders?: Array<{
+            __typename?: 'PublicationActionOrderModel';
+            id: string;
+            count: number;
+            completed?: boolean | null;
+            totalExecutionsCount?: number | null;
+            archivedExecutionsCount?: number | null;
+            createdExecutionsCount?: number | null;
+            processedExecutionsCount?: number | null;
+            completedExecutionsCount?: number | null;
+            canceledExecutionsCount?: number | null;
+            status?: string | null;
+        }> | null;
     };
 };
 export type GetPublicationsByPlanIdQueryVariables = Exact<{
@@ -1115,6 +1242,24 @@ export declare const CreatePublicationViewsOrderDocument: DocumentNode<CreatePub
 }>>;
 export declare const CreatePublicationViewsOrderExecutionDocument: DocumentNode<CreatePublicationViewsOrderExecutionMutation, Exact<{
     createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput;
+}>>;
+export declare const GetPublicationEmojisOrderByIdDocument: DocumentNode<GetPublicationEmojisOrderByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationEmojisOrderExecutionByIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationJoinsOrderByIdDocument: DocumentNode<GetPublicationJoinsOrderByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationJoinsOrderExecutionByIdDocument: DocumentNode<GetPublicationJoinsOrderExecutionByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationViewsOrderByIdDocument: DocumentNode<GetPublicationViewsOrderByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationViewsOrderExecutionByIdDocument: DocumentNode<GetPublicationViewsOrderExecutionByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
 }>>;
 export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
     createPlanData: CreatePlanInput;

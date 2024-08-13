@@ -4,7 +4,8 @@ import {
   GetPublicationsByPlanIdErrorResponse,
   PublicationServiceErrorCode,
   GetPublicationsByPlanIdRequest,
-  GetPublicationsByPlanIdResponse
+  GetPublicationsByPlanIdResponse,
+  PublicationActionOrder
 } from '../publication.pb';
 
 class PlanDto {
@@ -112,6 +113,8 @@ export class GetPublicationsByPlanIdOutputDto {
   endDate: string;
 
   status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+
+  orders: PublicationActionOrder[];
 }
 
 export class GetPublicationsByPlanIdSuccessResponseDto {

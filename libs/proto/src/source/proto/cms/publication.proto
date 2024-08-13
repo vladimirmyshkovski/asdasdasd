@@ -21,7 +21,6 @@ enum PublicationStatus {
   PUBLISHED = 3;
 }
 
-
 ////////////////////////////////////////////////
 enum PublicationServiceErrorCode {
   PUBLICATION_DOES_NOT_EXIST = 0;
@@ -43,6 +42,28 @@ message Content {
   string id = 1;
 }
 
+message PublicationActionOrderExecution {
+  string id = 1;
+  string telegramAppId = 2;
+  string status = 3;
+}
+
+message PublicationActionOrder {
+  string id = 1;
+  string status = 2;
+  int32 count = 3;
+
+  bool completed = 4;
+  int32 totalExecutionsCount = 5;
+  int32 archivedExecutionsCount = 6;
+  int32 createdExecutionsCount = 7;
+  int32 processedExecutionsCount = 8;
+  int32 completedExecutionsCount = 9;
+  int32 canceledExecutionsCount = 10;
+
+  repeated PublicationActionOrderExecution executions = 11;
+}
+
 message UpdatePublicationByIdRequest {
   string id = 1;
   string planId = 2;
@@ -53,7 +74,6 @@ message UpdatePublicationByIdRequest {
   optional string endDate = 7;
   optional string status = 8;
 }
-
 
 ////////////////////////////////////////////////
 message UpdatePublicationByIdErrorResponse {
@@ -114,6 +134,15 @@ message GetPublicationByIdSuccessResponse {
   string startDate = 6;
   string endDate = 7;
   string status = 8;
+
+  optional int32 totalOrdersCount = 9;
+  optional int32 archivedOrdersCount = 10;
+  optional int32 createdOrdersCount = 11;
+  optional int32 processedOrdersCount = 12;
+  optional int32 completedOrdersCount = 13;
+  optional int32 canceledOrdersCount = 14;
+
+  repeated PublicationActionOrder orders = 15;
 }
 
 message GetPublicationByIdErrorResponse {

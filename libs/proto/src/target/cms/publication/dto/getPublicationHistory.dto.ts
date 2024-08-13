@@ -5,7 +5,8 @@ import {
   PublicationServiceErrorCode,
   GetPublicationsByPlanChannelIdRequest,
   GetPublicationsByPlanChannelIdResponse,
-  GetPublicationsByPlanChannelIdSuccessResponse
+  GetPublicationsByPlanChannelIdSuccessResponse,
+  PublicationActionOrder
 } from '../publication.pb';
 
 export class GetPublicationsByPlanChannelIdInputDto
@@ -43,6 +44,8 @@ export class GetPublicationsByPlanChannelIdOutputDto
     endDate: string;
 
     status: 'Archived' | 'Created' | 'Planed' | 'Published';
+
+    orders: PublicationActionOrder[];
   }[];
 }
 

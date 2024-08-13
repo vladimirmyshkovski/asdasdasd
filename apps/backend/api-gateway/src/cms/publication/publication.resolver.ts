@@ -134,6 +134,17 @@ export class PublicationResolver {
         id,
       },
     );
+    const publication = success;
+    if (publication?.orders) {
+      for (const order of publication.orders) {
+        console.log('order of publication.orders', order);
+        if (order.executions) {
+          for (const execution of order.executions) {
+            console.log('execution', execution);
+          }
+        }
+      }
+    }
     return success;
   }
 
@@ -230,6 +241,15 @@ export class PublicationResolver {
         return success;
       }
     }
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async orders(
+    @Parent() publication: PublicationModel,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    return publication.orders || [];
   }
 
   @ResolveField()

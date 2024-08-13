@@ -33,7 +33,7 @@ export const createPublicationEmojisOrder = async (
       return data.createPublicationEmojisOrder;
     }
   } catch (error) {
-    console.error('Error in createPublication', error);
+    console.error('Error in createPublication', createPublicationEmojisOrder);
     let message = 'error';
     if (error instanceof Error) {
       message = error.message || (error.stack as string);

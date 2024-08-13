@@ -1,0 +1,43 @@
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { client } from '../../../client';
+
+const GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID = gql(`
+  query getPublicationEmojisOrderExecutionById($id: ID!) {
+      getPublicationEmojisOrderExecutionById(id: $id) {
+        id,
+        telegramAppId, 
+        order { 
+          id 
+        }
+      }
+    }
+`);
+
+export const getPublicationEmojisOrderExecutionById = async (
+  variables: { id: string },
+  options: { token: string }
+) => {
+  const { token } = options;
+  try {
+    const { data } = await client.mutate({
+      mutation: GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID,
+      variables,
+      context: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    });
+    if (data) {
+      return data.getPublicationEmojisOrderExecutionById;
+    }
+  } catch (error) {
+    console.error('Error in getPublicationEmojisOrderExecutionById', error);
+    let message = 'error';
+    if (error instanceof Error) {
+      message = error.message || (error.stack as string);
+    }
+    throw new GraphQLError(message);
+  }
+};

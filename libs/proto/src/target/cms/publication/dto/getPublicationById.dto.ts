@@ -5,8 +5,10 @@ import {
   PublicationServiceErrorCode,
   GetPublicationByIdRequest,
   GetPublicationByIdResponse,
-  GetPublicationByIdSuccessResponse
+  GetPublicationByIdSuccessResponse,
+  PublicationActionOrder
 } from '../publication.pb';
+import { PublicationActionOrderModel } from '../model';
 
 class PlanDto {
   @ApiProperty({
@@ -95,6 +97,8 @@ export class GetPublicationByIdOutputDto {
   endDate: string;
 
   status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+
+  orders: PublicationActionOrder[];
 }
 
 export class GetPublicationByIdSuccessResponseDto implements GetPublicationByIdSuccessResponse {
@@ -143,6 +147,8 @@ export class GetPublicationByIdSuccessResponseDto implements GetPublicationByIdS
   endDate: string;
 
   status: 'Archived' | 'Created' | 'Planed' | 'Published' | string;
+
+  orders: PublicationActionOrder[];
 }
 
 export class GetPublicationByIdErrorResponseDto implements GetPublicationByIdErrorResponse {

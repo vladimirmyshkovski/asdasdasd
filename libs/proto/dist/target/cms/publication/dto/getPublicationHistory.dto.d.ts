@@ -1,4 +1,4 @@
-import { GetPublicationByIdSuccessResponse, GetPublicationsByPlanChannelIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanChannelIdRequest, GetPublicationsByPlanChannelIdResponse, GetPublicationsByPlanChannelIdSuccessResponse } from '../publication.pb';
+import { GetPublicationByIdSuccessResponse, GetPublicationsByPlanChannelIdErrorResponse, PublicationServiceErrorCode, GetPublicationsByPlanChannelIdRequest, GetPublicationsByPlanChannelIdResponse, GetPublicationsByPlanChannelIdSuccessResponse, PublicationActionOrder } from '../publication.pb';
 export declare class GetPublicationsByPlanChannelIdInputDto implements GetPublicationsByPlanChannelIdRequest {
     channelId: string;
     offset?: number | undefined;
@@ -18,6 +18,7 @@ export declare class GetPublicationsByPlanChannelIdOutputDto implements NonNulla
         startDate: string;
         endDate: string;
         status: 'Archived' | 'Created' | 'Planed' | 'Published';
+        orders: PublicationActionOrder[];
     }[];
 }
 export declare class GetPublicationsByPlanChannelIdRequestDto implements GetPublicationsByPlanChannelIdRequest {
