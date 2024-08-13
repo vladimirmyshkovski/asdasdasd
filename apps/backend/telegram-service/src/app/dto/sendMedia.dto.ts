@@ -6,7 +6,7 @@ import {
   SendMessageInChannelByAppIdInputDto,
 } from './sendMessageToChannelsByAppId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
-import { TelegramClientProvider } from '../provider';
+import { TelegramAppClientProvider } from '../provider';
 import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
@@ -259,7 +259,7 @@ export class GetInputOtherDto {
 
 export class GetInputMediaDto {
   client: TelegramClient;
-  provider: TelegramClientProvider;
+  provider: TelegramAppClientProvider;
   fileMetadata: FileMetadata;
   compressionCoefficient: number;
 }
