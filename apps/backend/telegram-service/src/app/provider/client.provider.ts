@@ -45,7 +45,7 @@ import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
 import { ForwardMessagesParams } from 'telegram/client/messages';
 
 @Injectable()
-export class TelegramClientProvider {
+export class TelegramAppClientProvider {
   constructor(private readonly parser: TelegramAppClientParser) {}
 
   private loadingState = 0.0;

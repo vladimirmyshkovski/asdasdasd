@@ -1,15 +1,14 @@
 import type {
-  GetAdminedPublicChannelsByIdErrorResponse,
-  GetAdminedPublicChannelsByIdRequest,
-  GetAdminedPublicChannelsByIdResponse,
-  GetAdminedPublicChannelsByIdSuccessResponse,
-  GetAdminedPublicChannelByIdSuccessResponse,
+  // GetAdminedPublicChannelsByIdErrorResponse,
+  // GetAdminedPublicChannelsByIdRequest,
+  // GetAdminedPublicChannelsByIdResponse,
+  // GetAdminedPublicChannelsByIdSuccessResponse,
+  // GetAdminedPublicChannelByIdSuccessResponse,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 
-export class GetAdminedPublicChannelsByIdRequestDto
-  implements GetAdminedPublicChannelsByIdRequest
-{
+export class GetAdminedPublicChannelsByIdRequestDto {
+  //implements GetAdminedPublicChannelsByIdRequest
   id: string;
   byLocation?: boolean;
   checkLimit?: boolean;
@@ -17,9 +16,8 @@ export class GetAdminedPublicChannelsByIdRequestDto
 
 export class GetAdminedPublicChannelsByIdInputDto extends GetAdminedPublicChannelsByIdRequestDto {}
 
-export class GetAdminedPublicChannelByIdSuccessResponseDto
-  implements GetAdminedPublicChannelByIdSuccessResponse
-{
+export class GetAdminedPublicChannelByIdSuccessResponseDto {
+  //implements GetAdminedPublicChannelByIdSuccessResponse
   title: string;
   participantsCount: number;
   creator: boolean;
@@ -35,22 +33,19 @@ export class GetAdminedPublicChannelByIdSuccessResponseDto
     | undefined;
 }
 
-export class GetAdminedPublicChannelsByIdSuccessResponseDto
-  implements GetAdminedPublicChannelsByIdSuccessResponse
-{
+export class GetAdminedPublicChannelsByIdSuccessResponseDto {
+  //implements GetAdminedPublicChannelsByIdSuccessResponse
   channels: GetAdminedPublicChannelByIdSuccessResponseDto[];
 }
 
-export class GetAdminedPublicChannelsByIdErrorResponseDto
-  implements GetAdminedPublicChannelsByIdErrorResponse
-{
+export class GetAdminedPublicChannelsByIdErrorResponseDto {
+  //implements GetAdminedPublicChannelsByIdErrorResponse
   message: string;
   code: TelegramAppServiceErrorCode;
 }
 
-export class GetAdminedPublicChannelsByIdResponseDto
-  implements GetAdminedPublicChannelsByIdResponse
-{
+export class GetAdminedPublicChannelsByIdResponseDto {
+  //implements GetAdminedPublicChannelsByIdResponse
   error?: GetAdminedPublicChannelsByIdErrorResponseDto;
   success?: GetAdminedPublicChannelsByIdSuccessResponseDto;
 }

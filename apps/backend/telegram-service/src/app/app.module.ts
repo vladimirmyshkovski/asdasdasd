@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
 import {
   TelegramAppDatabaseProvider,
-  TelegramClientProvider,
+  TelegramAppClientProvider,
   TelegramLegacyAppAuthenticationProvider,
 } from './provider';
 import { TelegramAppClientParser } from './parser';
@@ -16,6 +16,9 @@ import { TelegramChannelService } from '../channel/channel.service';
 import { TelegramChannelDatabaseProvider } from '../channel/provider/db.provider';
 import { TelegramPostService } from '../post';
 import { TelegramPostDatabaseProvider } from '../post/provider';
+import { TelegramChannelClientProvider } from '../channel/provider/client.provider';
+import { TelegramChannelClientParser } from '../channel/parser';
+import { TelegramClientProvider } from '../common/provider/client.provider';
 
 @Module({
   imports: [
@@ -31,11 +34,14 @@ import { TelegramPostDatabaseProvider } from '../post/provider';
     TelegramChannelDatabaseProvider,
     TelegramChannelService,
     TelegramAppDatabaseProvider,
-    TelegramClientProvider,
+    TelegramAppClientProvider,
     TelegramAppClientParser,
     TelegramLegacyAppAuthenticationProvider,
     TelegramPostService,
     TelegramPostDatabaseProvider,
+    TelegramChannelClientProvider,
+    TelegramChannelClientParser,
+    TelegramClientProvider,
   ],
   exports: [
     TelegramAppService,
@@ -43,6 +49,8 @@ import { TelegramPostDatabaseProvider } from '../post/provider';
     TelegramClientProvider,
     TelegramAppClientParser,
     TelegramLegacyAppAuthenticationProvider,
+    TelegramChannelClientProvider,
+    TelegramChannelClientParser,
   ],
   controllers: [TelegramAppController],
 })

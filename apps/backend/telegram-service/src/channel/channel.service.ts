@@ -1,4 +1,4 @@
-import { LoggerService } from '@nestjs/common';
+import { forwardRef, Inject, LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './channel.logger';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
@@ -26,11 +26,24 @@ import {
   DeleteTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
+import {
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
+} from './dto/getAdminedPublicChannelsById.dto';
+import { TelegramAppService } from '../app';
+import { TelegramClientProvider } from '../common/provider/client.provider';
+import { TelegramChannelClientProvider } from './provider/client.provider';
 
 @Injectable()
 export class TelegramChannelService {
   private readonly logger: LoggerService = logger;
-  constructor(private readonly database: TelegramChannelDatabaseProvider) {}
+  constructor(
+    private readonly database: TelegramChannelDatabaseProvider,
+    @Inject(forwardRef(() => TelegramAppService))
+    private readonly appService: TelegramAppService,
+    private readonly client: TelegramClientProvider,
+    private readonly channelClient: TelegramChannelClientProvider,
+  ) {}
 
   private paresChannelOutputDto(
     channelsInput: ChannelDto[],
@@ -261,5 +274,75 @@ export class TelegramChannelService {
         code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
       },
     };
+  }
+
+  // async getAdminedPublicChannelsById(
+  //   input: GetAdminedPublicChannelsByIdInputDto,
+  // ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
+  //   return {
+  //     error: {
+  //       code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+  //       message: 'CHANNELS_NOT_EXISTS',
+  //     },
+  //   };
+  // }
+
+  async getAdminedPublicChannelsById(
+    input: GetAdminedPublicChannelsByIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
+    try {
+      const { id } = input;
+      const app = await this.appService.getTelegramAppById({ id });
+      if (!app) {
+        throw new Error('app does not exists');
+      }
+      const { sessionString, apiHash } = app;
+      const apiId = parseInt(app.apiId);
+      const client = this.client.getClient({
+        stringSession: sessionString,
+        apiId,
+        apiHash,
+        options: {
+          connectionRetries: 5,
+        },
+      });
+
+      let channels: any;
+      // {
+      //  username: string;
+      //  title: string;
+      //  channelId: string;
+      //  photo: { id: string; buffer: string };
+      //  creator: boolean;
+      //  accessHash?: string;
+      //  participantsCount: number;
+      // }[] = [];
+
+      try {
+        await this.client.connect(client);
+        channels = await this.channelClient.getAdminedPublicChannels({
+          ...input,
+          client,
+        });
+      } finally {
+        await this.client.disconnect(client);
+      }
+
+      console.log('channels', channels);
+
+      return {
+        success: {
+          channels,
+        },
+      };
+    } catch (error) {
+      console.error('error', error);
+      return {
+        error: {
+          code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+          message: 'CHANNELS_NOT_EXISTS',
+        },
+      };
+    }
   }
 }

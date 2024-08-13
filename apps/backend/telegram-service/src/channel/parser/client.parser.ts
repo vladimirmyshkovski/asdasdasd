@@ -1,0 +1,65 @@
+import { Injectable } from '@nestjs/common';
+import type { Api } from 'telegram';
+
+@Injectable()
+export class TelegramChannelClientParser {
+  private parseChatPhoto(photo: Api.TypeChatPhoto) {
+    if (photo.className === 'ChatPhoto') {
+      return photo.toJSON();
+    }
+  }
+
+  parseChat(chat: Api.TypeChat) {
+    if (chat.className != 'Channel') return;
+    if (!('creator' in chat.originalArgs)) return;
+
+    let image = {
+      id: '',
+      data: '',
+    };
+    const { photo, title, id, participantsCount, creator, date } =
+      chat.originalArgs;
+
+    const channel = chat.originalArgs as Api.Channel;
+    let username: string | undefined;
+    let accessHash;
+    if (channel) {
+      username = channel.username;
+      if (channel.accessHash) accessHash = channel.accessHash;
+    }
+
+    if (
+      typeof photo.originalArgs === 'object' &&
+      'photoId' in photo.originalArgs
+    ) {
+      image = {
+        id: photo.originalArgs.photoId.toString(),
+        data: `${photo.originalArgs.strippedThumb}`, //.toString(),
+      };
+    }
+
+    return {
+      username: username ? username : '',
+      photo: {
+        id: '',
+        buffer: '',
+      },
+      title,
+      channelId: id.toString(),
+      accessHash: accessHash?.toString(),
+      participantsCount: participantsCount ? participantsCount : 0,
+      creator: Boolean(creator),
+      date: date.toString(),
+      image,
+    };
+  }
+
+  // parseUser(user: Api.TypeUser) {
+  //   if (user.className === 'UserEmpty') {
+  //   } else if (user.className === 'User') {
+  //     const accessHash = user.accessHash;
+  //     const langCode = user.langCode;
+  //   }
+  //   return user;
+  // }
+}

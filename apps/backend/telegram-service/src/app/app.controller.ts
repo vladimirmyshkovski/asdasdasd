@@ -26,8 +26,8 @@ import {
   DeleteTelegramAppByIdResponse,
   EditMessageInChannelByAppIdRequest,
   EditMessageInChannelByAppIdResponse,
-  GetAdminedPublicChannelsByIdRequest,
-  GetAdminedPublicChannelsByIdResponse,
+  // GetAdminedPublicChannelsByIdRequest,
+  // GetAdminedPublicChannelsByIdResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
@@ -297,11 +297,11 @@ export class TelegramAppController implements TelegramAppServiceController {
     }
   }
 
-  async getAdminedPublicChannelsById(
-    request: GetAdminedPublicChannelsByIdRequest,
-  ): Promise<GetAdminedPublicChannelsByIdResponse> {
-    return await this.telegramAppService.getAdminedPublicChannelsById(request);
-  }
+  // async getAdminedPublicChannelsById(
+  //   request: GetAdminedPublicChannelsByIdRequest,
+  // ): Promise<GetAdminedPublicChannelsByIdResponse> {
+  //   return await this.telegramAppService.getAdminedPublicChannelsById(request);
+  // }
 
   async sendMessageInChannelByAppId(
     request: SendMessageInChannelByAppIdRequest,

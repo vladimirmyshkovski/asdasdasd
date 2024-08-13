@@ -58,7 +58,6 @@ function TelegramAppServiceControllerMethods() {
             "getTelegramAppsCountByAccount",
             "sendCodeById",
             "verifyCodeById",
-            "getAdminedPublicChannelsById",
             "sendMessageInChannelByAppId",
             "getMessageHistoryOfChannelByAppId",
             "deleteMessagesFromChannelByAppId",

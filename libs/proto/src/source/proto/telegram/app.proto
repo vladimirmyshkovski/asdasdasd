@@ -15,7 +15,7 @@ service TelegramAppService {
   // rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
   // rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  //rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
@@ -320,43 +320,43 @@ message SignInWithPasswordByAppIdResponse {
 }
 */
 
-message GetAdminedPublicChannelsByIdRequest {
-  string id = 1;
-  optional bool byLocation = 2;
-  optional bool checkLimit = 3;
-}
+// message GetAdminedPublicChannelsByIdRequest {
+//   string id = 1;
+//   optional bool byLocation = 2;
+//   optional bool checkLimit = 3;
+// }
 
-message GetAdminedPublicChannelsByIdPhoto {
-  string id = 1;
-  string buffer = 2;
-}
+// message GetAdminedPublicChannelsByIdPhoto {
+//   string id = 1;
+//   string buffer = 2;
+// }
 
-message GetAdminedPublicChannelByIdSuccessResponse {
-  string title = 1;
-  int32 participantsCount = 2;
-  bool creator = 3;
-  string date = 4;
-  string username = 5;
-  string channelId = 6;
-  string accessHash = 7;
-  GetAdminedPublicChannelsByIdPhoto photo = 8;
-}
+// message GetAdminedPublicChannelByIdSuccessResponse {
+//   string title = 1;
+//   int32 participantsCount = 2;
+//   bool creator = 3;
+//   string date = 4;
+//   string username = 5;
+//   string channelId = 6;
+//   string accessHash = 7;
+//   GetAdminedPublicChannelsByIdPhoto photo = 8;
+// }
 
-message GetAdminedPublicChannelsByIdSuccessResponse {
-  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
-}
+// message GetAdminedPublicChannelsByIdSuccessResponse {
+//   repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
+// }
 
-message GetAdminedPublicChannelsByIdErrorResponse {
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message GetAdminedPublicChannelsByIdErrorResponse {
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message GetAdminedPublicChannelsByIdResponse {
-  oneof response {
-    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
-    GetAdminedPublicChannelsByIdErrorResponse error = 2;
-  }
-}
+// message GetAdminedPublicChannelsByIdResponse {
+//   oneof response {
+//     GetAdminedPublicChannelsByIdSuccessResponse success = 1;
+//     GetAdminedPublicChannelsByIdErrorResponse error = 2;
+//   }
+// }
 
 message Content{
   string message = 1;
