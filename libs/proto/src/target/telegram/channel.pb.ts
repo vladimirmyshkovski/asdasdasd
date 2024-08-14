@@ -15,6 +15,11 @@ export enum TelegramChannelServiceErrorCode {
   TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1,
   TELEGRAM_APP_DOES_NOT_EXIST = 2,
   TELEGRAM_USER_DOES_NOT_EXISTS = 3,
+  TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 4,
+  CAN_NOT_GROUP_DIFFERENT_FILES = 5,
+  CAN_NOT_SEND_EMPTY_FILE = 6,
+  WRONG_FILE_URL = 7,
+  FILE_IS_TOO_BIG = 8,
   UNRECOGNIZED = -1,
 }
 
@@ -315,6 +320,31 @@ export interface GetAdminedPublicChannelsByIdResponse {
   error?: GetAdminedPublicChannelsByIdErrorResponse | undefined;
 }
 
+export interface FileRequest {
+  text: string;
+  url: string;
+  id: string;
+}
+
+export interface SendMessageInChannelByAppIdRequest {
+  channelId: string;
+  files: FileRequest[];
+}
+
+export interface SendMessageInChannelByAppIdResponse {
+  success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
+  error?: SendMessageInChannelByAppIdErrorResponse | undefined;
+}
+
+export interface SendMessageInChannelByAppIdErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface SendMessageInChannelByAppIdSuccessResponse {
+  postId: string;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
@@ -341,6 +371,10 @@ export interface TelegramChannelServiceClient {
   getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdRequest,
   ): Observable<GetAdminedPublicChannelsByIdResponse>;
+
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ): Observable<SendMessageInChannelByAppIdResponse>;
 }
 
 export interface TelegramChannelServiceController {
@@ -399,6 +433,13 @@ export interface TelegramChannelServiceController {
     | Promise<GetAdminedPublicChannelsByIdResponse>
     | Observable<GetAdminedPublicChannelsByIdResponse>
     | GetAdminedPublicChannelsByIdResponse;
+
+  sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ):
+    | Promise<SendMessageInChannelByAppIdResponse>
+    | Observable<SendMessageInChannelByAppIdResponse>
+    | SendMessageInChannelByAppIdResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -412,6 +453,7 @@ export function TelegramChannelServiceControllerMethods() {
       "updateTelegramChannelById",
       "deleteTelegramChannelById",
       "getAdminedPublicChannelsById",
+      "sendMessageInChannelByAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

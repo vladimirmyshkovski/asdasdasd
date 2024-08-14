@@ -5,6 +5,11 @@ export declare enum TelegramChannelServiceErrorCode {
     TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1,
     TELEGRAM_APP_DOES_NOT_EXIST = 2,
     TELEGRAM_USER_DOES_NOT_EXISTS = 3,
+    TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 4,
+    CAN_NOT_GROUP_DIFFERENT_FILES = 5,
+    CAN_NOT_SEND_EMPTY_FILE = 6,
+    WRONG_FILE_URL = 7,
+    FILE_IS_TOO_BIG = 8,
     UNRECOGNIZED = -1
 }
 export interface CreateTelegramChannelsRequest {
@@ -247,6 +252,26 @@ export interface GetAdminedPublicChannelsByIdResponse {
     success?: GetAdminedPublicChannelsByIdSuccessResponse | undefined;
     error?: GetAdminedPublicChannelsByIdErrorResponse | undefined;
 }
+export interface FileRequest {
+    text: string;
+    url: string;
+    id: string;
+}
+export interface SendMessageInChannelByAppIdRequest {
+    channelId: string;
+    files: FileRequest[];
+}
+export interface SendMessageInChannelByAppIdResponse {
+    success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
+    error?: SendMessageInChannelByAppIdErrorResponse | undefined;
+}
+export interface SendMessageInChannelByAppIdErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface SendMessageInChannelByAppIdSuccessResponse {
+    postId: string;
+}
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
@@ -257,6 +282,7 @@ export interface TelegramChannelServiceClient {
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
     deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Observable<DeleteTelegramChannelByIdResponse>;
     getAdminedPublicChannelsById(request: GetAdminedPublicChannelsByIdRequest): Observable<GetAdminedPublicChannelsByIdResponse>;
+    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Observable<SendMessageInChannelByAppIdResponse>;
 }
 export interface TelegramChannelServiceController {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Promise<CreateTelegramChannelsResponse> | Observable<CreateTelegramChannelsResponse> | CreateTelegramChannelsResponse;
@@ -267,6 +293,7 @@ export interface TelegramChannelServiceController {
     updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Promise<UpdateTelegramChannelByIdResponse> | Observable<UpdateTelegramChannelByIdResponse> | UpdateTelegramChannelByIdResponse;
     deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Promise<DeleteTelegramChannelByIdResponse> | Observable<DeleteTelegramChannelByIdResponse> | DeleteTelegramChannelByIdResponse;
     getAdminedPublicChannelsById(request: GetAdminedPublicChannelsByIdRequest): Promise<GetAdminedPublicChannelsByIdResponse> | Observable<GetAdminedPublicChannelsByIdResponse> | GetAdminedPublicChannelsByIdResponse;
+    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Promise<SendMessageInChannelByAppIdResponse> | Observable<SendMessageInChannelByAppIdResponse> | SendMessageInChannelByAppIdResponse;
 }
 export declare function TelegramChannelServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_CHANNEL_SERVICE_NAME = "TelegramChannelService";

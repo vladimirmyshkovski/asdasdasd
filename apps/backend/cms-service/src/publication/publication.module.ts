@@ -9,6 +9,7 @@ import { PlanDatabaseProvider } from '../plan/providers/db.provider';
 import {
   TelegramPostGrpcServiseProvider,
   TelegramAppGrpcServiseProvider,
+  TelegramChannelGrpcServiseProvider,
 } from './provider/';
 import {
   PublicationDatabaseProvider,
@@ -20,6 +21,7 @@ import { edgedbClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
 } from '../common/options';
 
@@ -32,6 +34,7 @@ import {
     ClientsModule.register([
       TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
       TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [PublicationController],
@@ -43,6 +46,7 @@ import {
     PublicationService,
     TelegramAppGrpcServiseProvider,
     TelegramPostGrpcServiseProvider,
+    TelegramChannelGrpcServiseProvider,
     PublicationDatabaseProvider,
     PublicationJobDatabaseProvider,
     PublicationConsumer,

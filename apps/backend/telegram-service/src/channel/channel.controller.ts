@@ -8,6 +8,8 @@ import {
   DeleteTelegramChannelByIdResponse,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdResponse,
+  SendMessageInChannelByAppIdRequest,
+  SendMessageInChannelByAppIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -22,6 +24,7 @@ import {
   GetTelegramChannelsCountByAccountResponseDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
+import { SendMessageInChannelByAppIdRequestDto } from './dto/sendMessageToChannelsByAppId.dto';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -76,5 +79,13 @@ export class TelegramChannelController
     request: GetAdminedPublicChannelsByIdRequest,
   ): Promise<GetAdminedPublicChannelsByIdResponse> {
     return await this.service.getAdminedPublicChannelsById(request);
+  }
+
+  async sendMessageInChannelByAppId(
+    request: SendMessageInChannelByAppIdRequest,
+  ): Promise<SendMessageInChannelByAppIdResponse> {
+    return await this.service.sendMessageToChannelsByAppId(
+      new SendMessageInChannelByAppIdRequestDto(request),
+    );
   }
 }

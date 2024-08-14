@@ -166,29 +166,10 @@ export interface VerifyCodeByIdResponse {
     success?: VerifyCodeByIdSuccessResponse | undefined;
     error?: VerifyCodeByIdErrorResponse | undefined;
 }
-export interface Content {
-    message: string;
-    files: FileRequest[];
-}
-export interface SendMessageInChannelByAppIdRequest {
-    channelId: string;
-    files: FileRequest[];
-}
-export interface FileRequest {
+export interface FileRequest1 {
     text: string;
     url: string;
     id: string;
-}
-export interface SendMessageInChannelByAppIdResponse {
-    success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
-    error?: SendMessageInChannelByAppIdErrorResponse | undefined;
-}
-export interface SendMessageInChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface SendMessageInChannelByAppIdSuccessResponse {
-    postId: string;
 }
 export interface GetMessageHistoryOfChannelByAppIdRequest {
     channelId: string;
@@ -262,6 +243,10 @@ export interface EditMessageInChannelByAppIdErrorResponse {
 }
 export interface EditMessageInChannelByAppIdSuccessResponse {
     channelId: string;
+}
+export interface Content {
+    message: string;
+    files: FileRequest1[];
 }
 export interface UpdatePostByIdRequest {
     postId: string;
@@ -359,7 +344,6 @@ export interface TelegramAppServiceClient {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Observable<GetTelegramAppsCountByAccountResponse>;
     sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
     verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
-    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Observable<SendMessageInChannelByAppIdResponse>;
     getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
     deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Observable<DeleteMessagesFromChannelByAppIdResponse>;
     editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Observable<EditMessageInChannelByAppIdResponse>;
@@ -378,7 +362,6 @@ export interface TelegramAppServiceController {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Promise<GetTelegramAppsCountByAccountResponse> | Observable<GetTelegramAppsCountByAccountResponse> | GetTelegramAppsCountByAccountResponse;
     sendCodeById(request: SendCodeByIdRequest): Promise<SendCodeByIdResponse> | Observable<SendCodeByIdResponse> | SendCodeByIdResponse;
     verifyCodeById(request: VerifyCodeByIdRequest): Promise<VerifyCodeByIdResponse> | Observable<VerifyCodeByIdResponse> | VerifyCodeByIdResponse;
-    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Promise<SendMessageInChannelByAppIdResponse> | Observable<SendMessageInChannelByAppIdResponse> | SendMessageInChannelByAppIdResponse;
     getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Promise<GetMessageHistoryOfChannelByAppIdResponse> | Observable<GetMessageHistoryOfChannelByAppIdResponse> | GetMessageHistoryOfChannelByAppIdResponse;
     deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Promise<DeleteMessagesFromChannelByAppIdResponse> | Observable<DeleteMessagesFromChannelByAppIdResponse> | DeleteMessagesFromChannelByAppIdResponse;
     editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Promise<EditMessageInChannelByAppIdResponse> | Observable<EditMessageInChannelByAppIdResponse> | EditMessageInChannelByAppIdResponse;
