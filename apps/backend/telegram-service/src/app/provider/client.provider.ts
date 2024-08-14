@@ -27,13 +27,13 @@ import {
   GetMessageMediaDto,
   FileDto,
   SendFilesOutputDto,
+  ImageDementions,
 } from '../dto/';
 import { TelegramAppClientParser } from '../parser/';
 import { StringSession } from 'telegram/sessions/StringSession';
 import {
   FILE_PART_SIZE,
   chunks,
-  compressBigImage,
   md5,
   randomBigInteger,
 } from '../../common/utils';
@@ -43,6 +43,7 @@ import { GetMessageByIdInput } from '../dto/getMessageById.dto';
 import { EntityLike, MessageIDLike } from 'telegram/define';
 import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
 import { ForwardMessagesParams } from 'telegram/client/messages';
+import * as Sharp from 'sharp';
 
 @Injectable()
 export class TelegramAppClientProvider {
@@ -629,13 +630,28 @@ export class TelegramAppClientProvider {
     return this.constructSendFilesResponse(response, files);
   }
 
+  private compressBigImage = async (
+    bigImage: FileMetadata,
+    compressionCoefficient: number,
+  ): Promise<Buffer> => {
+    const d = bigImage.getDementions() as ImageDementions;
+    const thumbBuffer = await Sharp(bigImage.GetFileBuffer())
+      .resize({
+        width: Math.round(d.width / compressionCoefficient),
+        height: Math.round(d.height / compressionCoefficient),
+      })
+      .jpeg({ mozjpeg: true })
+      .toBuffer();
+    return thumbBuffer;
+  };
+
   async getPreviewInputFile({
     client,
     fileMetadata,
     compressionCoefficient,
     prefixName,
   }: GetInputPreviewDto): Promise<Api.InputFile> {
-    const thumbBuffer = await compressBigImage(
+    const thumbBuffer = await this.compressBigImage(
       fileMetadata,
       compressionCoefficient,
     );

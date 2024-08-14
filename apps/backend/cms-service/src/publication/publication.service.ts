@@ -9,10 +9,10 @@ import {
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import { SendMessageInChannelByAppIdSuccessResponse } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
-  SendMessageInChannelByAppIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import type {
   GetPublicationsByChannelIdArgs,
@@ -43,6 +43,7 @@ import {
   PublicationJobDatabaseProvider,
 } from './provider';
 import { logger } from './publication.logger';
+import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 
 @Injectable()
 export class PublicationService {
@@ -54,6 +55,7 @@ export class PublicationService {
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
+    private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}
 
@@ -222,7 +224,7 @@ export class PublicationService {
   private async publishPostAndGetOutput(
     postInput: PublishPostInputDto,
   ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
-    const resp = await this.telegramAppGrcpServiseProvider.publicPost({
+    const resp = await this.telegramChannelGrcpServiseProvider.publishPost({
       ...postInput,
     });
     if (!resp.success) {

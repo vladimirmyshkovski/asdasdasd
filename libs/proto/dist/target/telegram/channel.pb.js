@@ -9,6 +9,11 @@ var TelegramChannelServiceErrorCode;
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["TELEGRAM_CHANNEL_DOES_NOT_EXIST"] = 1] = "TELEGRAM_CHANNEL_DOES_NOT_EXIST";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["TELEGRAM_APP_DOES_NOT_EXIST"] = 2] = "TELEGRAM_APP_DOES_NOT_EXIST";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["TELEGRAM_USER_DOES_NOT_EXISTS"] = 3] = "TELEGRAM_USER_DOES_NOT_EXISTS";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["TELEGRAM_CHANNEL_DOES_NOT_EXISTS"] = 4] = "TELEGRAM_CHANNEL_DOES_NOT_EXISTS";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["CAN_NOT_GROUP_DIFFERENT_FILES"] = 5] = "CAN_NOT_GROUP_DIFFERENT_FILES";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["CAN_NOT_SEND_EMPTY_FILE"] = 6] = "CAN_NOT_SEND_EMPTY_FILE";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["WRONG_FILE_URL"] = 7] = "WRONG_FILE_URL";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["FILE_IS_TOO_BIG"] = 8] = "FILE_IS_TOO_BIG";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(TelegramChannelServiceErrorCode || (exports.TelegramChannelServiceErrorCode = TelegramChannelServiceErrorCode = {}));
 exports.TELEGRAM_PACKAGE_NAME = "telegram";
@@ -23,6 +28,7 @@ function TelegramChannelServiceControllerMethods() {
             "updateTelegramChannelById",
             "deleteTelegramChannelById",
             "getAdminedPublicChannelsById",
+            "sendMessageInChannelByAppId",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

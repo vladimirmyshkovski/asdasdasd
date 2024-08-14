@@ -36,8 +36,8 @@ import {
   GetMessageHistoryOfChannelByAppIdResponse,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
-  SendMessageInChannelByAppIdRequest,
-  SendMessageInChannelByAppIdResponse,
+  // SendMessageInChannelByAppIdRequest,
+  // SendMessageInChannelByAppIdResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   TelegramAppServiceErrorCode,
@@ -303,13 +303,13 @@ export class TelegramAppController implements TelegramAppServiceController {
   //   return await this.telegramAppService.getAdminedPublicChannelsById(request);
   // }
 
-  async sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ): Promise<SendMessageInChannelByAppIdResponse> {
-    return await this.telegramAppService.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByAppIdRequestDto(request),
-    );
-  }
+  // async sendMessageInChannelByAppId(
+  //   request: SendMessageInChannelByAppIdRequest,
+  // ): Promise<SendMessageInChannelByAppIdResponse> {
+  //   return await this.telegramAppService.sendMessageToChannelsByAppId(
+  //     new SendMessageInChannelByAppIdRequestDto(request),
+  //   );
+  // }
 
   async getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,

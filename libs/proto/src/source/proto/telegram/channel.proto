@@ -12,8 +12,8 @@ service TelegramChannelService {
   rpc DeleteTelegramChannelById (DeleteTelegramChannelByIdRequest) returns (DeleteTelegramChannelByIdResponse) {}
   
   rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
-  /*
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+  /*
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
@@ -30,6 +30,11 @@ enum TelegramChannelServiceErrorCode {
  TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1;
  TELEGRAM_APP_DOES_NOT_EXIST = 2;
  TELEGRAM_USER_DOES_NOT_EXISTS = 3;
+ TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 4;
+ CAN_NOT_GROUP_DIFFERENT_FILES = 5;
+ CAN_NOT_SEND_EMPTY_FILE = 6;
+ WRONG_FILE_URL = 7;
+ FILE_IS_TOO_BIG = 8;
 }
 
 message CreateTelegramChannelsRequest {
@@ -362,4 +367,33 @@ message GetAdminedPublicChannelsByIdResponse {
     GetAdminedPublicChannelsByIdSuccessResponse success = 1;
     GetAdminedPublicChannelsByIdErrorResponse error = 2;
   }
+}
+
+////////////////////////////////////////////////////
+
+message FileRequest{
+  string text = 1;
+  string url = 2;
+  string id = 3;
+}
+
+message SendMessageInChannelByAppIdRequest {
+  string channelId = 1;
+  repeated FileRequest files = 2;
+}
+
+message SendMessageInChannelByAppIdResponse{
+  oneof response {
+    SendMessageInChannelByAppIdSuccessResponse success = 1;
+    SendMessageInChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message SendMessageInChannelByAppIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SendMessageInChannelByAppIdSuccessResponse{
+  string postId = 1;
 }

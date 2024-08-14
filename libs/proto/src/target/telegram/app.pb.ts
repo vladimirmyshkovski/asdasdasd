@@ -210,34 +210,10 @@ export interface VerifyCodeByIdResponse {
   error?: VerifyCodeByIdErrorResponse | undefined;
 }
 
-export interface Content {
-  message: string;
-  files: FileRequest[];
-}
-
-export interface SendMessageInChannelByAppIdRequest {
-  channelId: string;
-  files: FileRequest[];
-}
-
-export interface FileRequest {
+export interface FileRequest1 {
   text: string;
   url: string;
   id: string;
-}
-
-export interface SendMessageInChannelByAppIdResponse {
-  success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
-  error?: SendMessageInChannelByAppIdErrorResponse | undefined;
-}
-
-export interface SendMessageInChannelByAppIdErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface SendMessageInChannelByAppIdSuccessResponse {
-  postId: string;
 }
 
 export interface GetMessageHistoryOfChannelByAppIdRequest {
@@ -331,7 +307,11 @@ export interface EditMessageInChannelByAppIdSuccessResponse {
   channelId: string;
 }
 
-/** ////// */
+export interface Content {
+  message: string;
+  files: FileRequest1[];
+}
+
 export interface UpdatePostByIdRequest {
   postId: string;
   oldContent: Content | undefined;
@@ -467,11 +447,8 @@ export interface TelegramAppServiceClient {
    * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
    * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
    * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+   * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
    */
-
-  sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ): Observable<SendMessageInChannelByAppIdResponse>;
 
   getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,
@@ -542,14 +519,8 @@ export interface TelegramAppServiceController {
    * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
    * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
    * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+   * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
    */
-
-  sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ):
-    | Promise<SendMessageInChannelByAppIdResponse>
-    | Observable<SendMessageInChannelByAppIdResponse>
-    | SendMessageInChannelByAppIdResponse;
 
   getMessageHistoryOfChannelByAppId(
     request: GetMessageHistoryOfChannelByAppIdRequest,
@@ -610,7 +581,6 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsCountByAccount",
       "sendCodeById",
       "verifyCodeById",
-      "sendMessageInChannelByAppId",
       "getMessageHistoryOfChannelByAppId",
       "deleteMessagesFromChannelByAppId",
       "editMessageInChannelByAppId",
