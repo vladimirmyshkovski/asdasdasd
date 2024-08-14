@@ -10,19 +10,17 @@ service TelegramChannelService {
   rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
   rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
   rpc DeleteTelegramChannelById (DeleteTelegramChannelByIdRequest) returns (DeleteTelegramChannelByIdResponse) {}
-  /*
-  rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
-  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
-  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
-
-
+  
   rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  /*
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
   rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
+  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   */
 }
 
@@ -323,5 +321,45 @@ message DeleteTelegramChannelByIdResponse {
   oneof response {
     DeleteTelegramChannelByIdSuccessResponse success = 1;
     DeleteTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////////////
+
+message GetAdminedPublicChannelsByIdRequest {
+  string id = 1;
+  optional bool byLocation = 2;
+  optional bool checkLimit = 3;
+}
+
+message GetAdminedPublicChannelsByIdPhoto {
+  string id = 1;
+  string buffer = 2;
+}
+
+message GetAdminedPublicChannelByIdSuccessResponse {
+  string title = 1;
+  int32 participantsCount = 2;
+  bool creator = 3;
+  string date = 4;
+  string username = 5;
+  string channelId = 6;
+  string accessHash = 7;
+  GetAdminedPublicChannelsByIdPhoto photo = 8;
+}
+
+message GetAdminedPublicChannelsByIdSuccessResponse {
+  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
+}
+
+message GetAdminedPublicChannelsByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAdminedPublicChannelsByIdResponse {
+  oneof response {
+    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
+    GetAdminedPublicChannelsByIdErrorResponse error = 2;
   }
 }

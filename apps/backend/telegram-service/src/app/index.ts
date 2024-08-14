@@ -1,5 +1,5 @@
 export {
-  TelegramClientProvider,
+  TelegramAppClientProvider,
   TelegramAppDatabaseProvider,
 } from './provider';
 export { TelegramAppClientParser } from './parser';
