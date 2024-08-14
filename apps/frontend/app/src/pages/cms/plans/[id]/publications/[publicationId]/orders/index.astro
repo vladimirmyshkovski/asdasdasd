@@ -12,8 +12,8 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const planDd = Astro.params.planId as string;;
-const id = Astro.params.publicationId as string;;
+const planId = Astro.params.planId as string;;
+const publicationId = Astro.params.publicationId as string;;
 
 const errors: {
   publication?: {
@@ -34,7 +34,7 @@ let publication: {
   channel?: {
     __typename?: "TelegramChannelModel" | undefined;
     id: string;
-  };
+  } | null | undefined;
   content?: {
     __typename?: "ContentModel" | undefined;
     id: string;
@@ -44,7 +44,15 @@ let publication: {
   orders?: {
     __typename?: "PublicationActionOrder" | undefined;
     id: string;
-  }[],
+    count: number;
+    status: string;
+    startDate: string;
+    endDate: string;
+    executions: {
+      __typename?: "PublicationActionOrderExecution" | undefined;
+      id: string;
+    }[] | undefined;
+  }[] | undefined;
   plan?: {
     __typename?: "PlanModel" | undefined;
     id: string;
@@ -53,7 +61,7 @@ let publication: {
 
 try {
   const publicationFromServer = await getPublicationById(
-    { id },
+    { id: publicationId },
     { token, fetchPolicy }
   );
   if (publicationFromServer) publication = publicationFromServer;
@@ -66,7 +74,11 @@ try {
   <div class="flex flex-column justify-center align-center p-20">
     <ul>
       { publication?.orders?.map((order) =>
-        <li>{ order.id }</li>
+        <li>
+          <a href={`/cms/plans/${planId}/publications/${publicationId}/orders/${order.id}/executions`}>
+            { order.id } | { order.status } | { order.count }
+          </a>
+        </li>
       )}
     </ul>
   </div>

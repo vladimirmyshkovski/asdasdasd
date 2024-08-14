@@ -2,7 +2,7 @@ import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/grap
 import { FetchPolicy } from '@apollo/client/core';
 export declare const getTelegramChannelById: (variables: QueryGetTelegramChannelByIdArgs, options: {
     token: string;
-    fetchPolicy: FetchPolicy;
+    fetchPolicy?: FetchPolicy;
 }) => Promise<{
     __typename?: "TelegramChannelModel" | undefined;
     id: string;

@@ -4,7 +4,7 @@ export declare const getTelegramAppById: (variables: QueryGetTelegramAppByIdArgs
     token: string;
     withAdminedPublicChannels?: boolean;
     withChannels?: boolean;
-    fetchPolicy: FetchPolicy;
+    fetchPolicy?: FetchPolicy;
 }) => Promise<{
     __typename?: "TelegramAppModel" | undefined;
     id: string;

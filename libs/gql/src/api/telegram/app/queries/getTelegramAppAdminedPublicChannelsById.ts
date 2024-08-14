@@ -20,7 +20,7 @@ const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = gql(`
 
 export const getTelegramAppAdminedPublicChannelsById = async (
   variables: QueryGetAdminedPublicChannelsByIdArgs,
-  options: { token: string; fetchPolicy: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy }
 ) => {
   const { token, fetchPolicy } = options;
   try {

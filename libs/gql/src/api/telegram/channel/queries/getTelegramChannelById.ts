@@ -48,7 +48,7 @@ export const getTelegramChannelById = async (
   variables: QueryGetTelegramChannelByIdArgs,
   options: {
     token: string;
-    fetchPolicy: FetchPolicy;
+    fetchPolicy?: FetchPolicy;
   }
 ) => {
   const { token, fetchPolicy } = options;

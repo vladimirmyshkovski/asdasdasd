@@ -12,7 +12,7 @@ const PRESIGNED_GET_OBJECT = (0, __generated__1.gql)(`
   }
 `);
 const presignedGetObject = async (variables, options) => {
-    const { token } = options;
+    const { token, fetchPolicy } = options;
     try {
         const { loading, error, data } = await client_1.client.query({
             query: PRESIGNED_GET_OBJECT,
@@ -21,7 +21,8 @@ const presignedGetObject = async (variables, options) => {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }
+            },
+            fetchPolicy
         });
         return data.presignedGetObject;
     }

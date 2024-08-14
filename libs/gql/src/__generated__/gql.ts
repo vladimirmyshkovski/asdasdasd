@@ -20,9 +20,9 @@ const documents = {
     "\n  mutation createPublicationJoinsOrderExecution(\n    $createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!\n  ) {\n      createPublicationJoinsOrderExecution(\n        createPublicationJoinsOrderExecutionData: $createPublicationJoinsOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationJoinsOrderExecutionDocument,
     "\n  mutation createPublicationViewsOrder(\n    $createPublicationViewsOrderData: CreatePublicationViewsOrderInput\n  !) {\n      createPublicationViewsOrder(createPublicationViewsOrderData: $createPublicationViewsOrderData) {\n        id,\n        count\n      }\n    }\n": types.CreatePublicationViewsOrderDocument,
     "\n  mutation createPublicationViewsOrderExecution(\n    $createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!\n  ) {\n      createPublicationViewsOrderExecution(\n        createPublicationViewsOrderExecutionData: $createPublicationViewsOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationViewsOrderExecutionDocument,
-    "\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n": types.GetPublicationEmojisOrderByIdDocument,
+    "\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n": types.GetPublicationEmojisOrderByIdDocument,
     "\n  query getPublicationEmojisOrderExecutionById($id: ID!) {\n      getPublicationEmojisOrderExecutionById(id: $id) {\n        id,\n        telegramAppId, \n        order { \n          id \n        }\n      }\n    }\n": types.GetPublicationEmojisOrderExecutionByIdDocument,
-    "\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n": types.GetPublicationJoinsOrderByIdDocument,
+    "\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n": types.GetPublicationJoinsOrderByIdDocument,
     "\n  query getPublicationJoinsOrderExecutionById($id: ID!) {\n      getPublicationJoinsOrderExecutionById(id: $id) {\n        id,\n        telegramAppId, \n        order { \n          id \n        }\n      }\n    }\n": types.GetPublicationJoinsOrderExecutionByIdDocument,
     "\n  query getPublicationViewsOrderById($id: ID!) {\n      getPublicationViewsOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n": types.GetPublicationViewsOrderByIdDocument,
     "\n  query getPublicationViewsOrderExecutionById($id: ID!) {\n      getPublicationViewsOrderExecutionById(id: $id) {\n        id,\n        telegramAppId,\n        order { \n          id \n        }\n      }\n    }\n": types.GetPublicationViewsOrderExecutionByIdDocument,
@@ -101,7 +101,7 @@ export function gql(source: "\n  mutation createPublicationViewsOrderExecution(\
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n"): (typeof documents)["\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n"];
+export function gql(source: "\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n"): (typeof documents)["\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -109,7 +109,7 @@ export function gql(source: "\n  query getPublicationEmojisOrderExecutionById($i
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n"): (typeof documents)["\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n"];
+export function gql(source: "\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n"): (typeof documents)["\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

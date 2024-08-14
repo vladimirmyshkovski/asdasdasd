@@ -2,7 +2,7 @@ import { QueryGetPublicationsByPlanIdArgs } from '../../../../__generated__/grap
 import { FetchPolicy } from '@apollo/client/core';
 export declare const getPublicationsByPlanId: (variables: QueryGetPublicationsByPlanIdArgs, options: {
     token: string;
-    fetchPolicy: FetchPolicy;
+    fetchPolicy?: FetchPolicy;
 }) => Promise<{
     __typename?: "PublicationModel" | undefined;
     id: string;
