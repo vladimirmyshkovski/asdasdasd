@@ -46,7 +46,7 @@ import {
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
-  TelegramClientProvider,
+  TelegramAppClientProvider,
 } from './provider';
 import { logger } from './app.logger';
 import {
@@ -82,7 +82,7 @@ export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
     @InjectQueue('telegram:auth') private authQueue: Queue,
-    public readonly client: TelegramClientProvider,
+    public readonly client: TelegramAppClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
     private readonly channelService: TelegramChannelService,
     private readonly postService: TelegramPostService,
