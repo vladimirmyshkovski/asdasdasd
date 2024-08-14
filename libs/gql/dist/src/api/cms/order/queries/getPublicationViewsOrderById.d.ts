@@ -1,7 +1,9 @@
+import { FetchPolicy } from '@apollo/client/core';
 export declare const getPublicationViewsOrderById: (variables: {
     id: string;
 }, options: {
     token: string;
+    fetchPolicy?: FetchPolicy;
 }) => Promise<{
     __typename?: "PublicationActionOrderModel" | undefined;
     id: string;

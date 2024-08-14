@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import { gql } from '../../../__generated__';
 import type { QueryPresignedGetObjectArgs } from '../../../__generated__/graphql';
 import { client } from '../../client';
+import { FetchPolicy } from '@apollo/client/core';
 
 const PRESIGNED_GET_OBJECT = gql(`
   query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {
@@ -15,9 +16,10 @@ export const presignedGetObject = async (
   variables: QueryPresignedGetObjectArgs,
   options: {
     token: string;
+    fetchPolicy: FetchPolicy;
   }
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { loading, error, data } = await client.query({
       query: PRESIGNED_GET_OBJECT,
@@ -26,7 +28,8 @@ export const presignedGetObject = async (
         headers: {
           Authorization: `Bearer ${token}`
         }
-      }
+      },
+      fetchPolicy
     });
     return data.presignedGetObject;
   } catch (error) {

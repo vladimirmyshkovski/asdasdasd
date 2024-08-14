@@ -25,7 +25,7 @@ export const getPlanById = async (
   variables: QueryGetPlanByIdArgs,
   options: {
     token: string;
-    fetchPolicy: FetchPolicy;
+    fetchPolicy?: FetchPolicy;
   }
 ) => {
   const { token, fetchPolicy } = options;

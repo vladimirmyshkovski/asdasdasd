@@ -45,7 +45,7 @@ const GET_PUBLICATION_BY_ID = gql(`
 
 export const getPublicationById = async (
   variables: QueryGetPublicationByIdArgs,
-  options: { token: string; fetchPolicy: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy }
 ) => {
   const { token, fetchPolicy } = options;
   try {

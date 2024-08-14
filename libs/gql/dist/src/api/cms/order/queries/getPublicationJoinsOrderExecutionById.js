@@ -16,16 +16,17 @@ const GET_PUBLICATION_JOINS_ORDER_EXECUTION_BY_ID = (0, __generated__1.gql)(`
     }
 `);
 const getPublicationJoinsOrderExecutionById = async (variables, options) => {
-    const { token } = options;
+    const { token, fetchPolicy } = options;
     try {
-        const { data } = await client_1.client.mutate({
-            mutation: GET_PUBLICATION_JOINS_ORDER_EXECUTION_BY_ID,
+        const { data, loading, error } = await client_1.client.query({
+            query: GET_PUBLICATION_JOINS_ORDER_EXECUTION_BY_ID,
             variables,
             context: {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
-            }
+            },
+            fetchPolicy
         });
         if (data) {
             return data.getPublicationJoinsOrderExecutionById;

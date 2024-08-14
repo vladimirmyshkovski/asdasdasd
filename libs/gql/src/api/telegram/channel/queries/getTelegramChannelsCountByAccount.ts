@@ -13,8 +13,7 @@ const GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT = gql(`
 
 export const getTelegramChannelsCountByAccount = async (options: {
   token: string;
-
-  fetchPolicy: FetchPolicy;
+  fetchPolicy?: FetchPolicy;
 }) => {
   const { token, fetchPolicy } = options;
   try {

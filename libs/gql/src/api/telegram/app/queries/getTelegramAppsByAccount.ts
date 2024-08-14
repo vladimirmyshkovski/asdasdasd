@@ -17,7 +17,7 @@ const GET_TELEGRAM_APPS_BY_ACCOUNT = gql(`
 
 export const getTelegramAppsByAccount = async (options: {
   token: string;
-  fetchPolicy: FetchPolicy;
+  fetchPolicy?: FetchPolicy;
 }) => {
   const { token, fetchPolicy } = options;
   try {
