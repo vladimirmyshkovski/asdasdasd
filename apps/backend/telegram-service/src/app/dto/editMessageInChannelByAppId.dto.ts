@@ -1,39 +1,24 @@
-import {
-  EditMessageInChannelByAppIdRequest,
-  EditMessageInChannelByAppIdResponse,
-  EditMessageInChannelByAppIdErrorResponse,
-  EditMessageInChannelByAppIdSuccessResponse,
-  TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+import { TelegramAppServiceErrorCode } from '@kvads/proto/dist/target/telegram/app.pb';
 import { ChannelErrors } from './errorTypes';
-import { TelegramAppService } from '../app.service';
 
-export class EditMessageInChannelByAppIdRequestDto
-  implements EditMessageInChannelByAppIdRequest
-{
+export class EditMessageInChannelByAppIdRequestDto {
   channelId: string;
   messageId: number;
   newMessage?: string;
   newFileUrl?: string;
 }
 
-export class EditMessageInChannelByAppIdErrorResponseDto
-  implements EditMessageInChannelByAppIdErrorResponse
-{
+export class EditMessageInChannelByAppIdErrorResponseDto {
   code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class EditMessageInChannelByAppIdSuccessResponseDto
-  implements EditMessageInChannelByAppIdSuccessResponse
-{
+export class EditMessageInChannelByAppIdSuccessResponseDto {
   appId: string;
   channelId: string;
 }
 
-export class EditMessageInChannelByAppIdResponseDto
-  implements EditMessageInChannelByAppIdResponse
-{
+export class EditMessageInChannelByAppIdResponseDto {
   error?: EditMessageInChannelByAppIdErrorResponseDto;
   success?: EditMessageInChannelByAppIdSuccessResponseDto;
 }

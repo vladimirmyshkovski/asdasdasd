@@ -1,12 +1,4 @@
-import {
-  GetMessageHistoryOfChannelByAppIdRequest,
-  GetMessageHistoryOfChannelByAppIdResponse,
-  GetMessageHistoryOfChannelByAppIdErrorResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse,
-  MessagesHistoryOfChannelByAppIdSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
-  TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+import { TelegramAppServiceErrorCode } from '@kvads/proto/dist/target/telegram/app.pb';
 
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
@@ -20,24 +12,23 @@ export class GetMessageHistoryOfChannelByAppIdInputDto {
 }
 import { ChannelErrors } from './errorTypes';
 
-export class GetMessageHistoryOfChannelByAppIdRequestDto
-  implements GetMessageHistoryOfChannelByAppIdRequest
-{
+export class GetMessageHistoryOfChannelByAppIdRequestDto {
   limit: number;
   offset: number;
   channelId: string;
 }
 
-export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
-  implements GetMessageHistoryOfChannelByAppIdErrorResponse
-{
+export class GetMessageHistoryOfChannelByAppIdErrorResponseDto {
   code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
-  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
-{
+enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
+  REGULAR,
+  SERVICE,
+}
+
+export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto {
   id: number;
   type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
@@ -89,11 +80,13 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   }
 }
 
-export class GetMessageHistoryOfChannelByAppIdResponseDto
-  implements GetMessageHistoryOfChannelByAppIdResponse
-{
-  error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
+export class MessagesHistoryOfChannelByAppIdSuccessResponse {
+  messages: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[];
+}
+
+export class GetMessageHistoryOfChannelByAppIdResponseDto {
   success?: MessagesHistoryOfChannelByAppIdSuccessResponse;
+  error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
 }
 
 type GetMessageHistoryOfChannelByAppIdErrorsMap = {

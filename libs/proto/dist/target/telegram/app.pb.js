@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_APP_SERVICE_NAME = exports.TelegramAppServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.ReactionEmoji_ReactionTypes = exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = exports.TelegramAppServiceErrorCode = exports.protobufPackage = void 0;
+exports.TELEGRAM_APP_SERVICE_NAME = exports.TelegramAppServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.TelegramAppServiceErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var TelegramAppServiceErrorCode;
@@ -33,19 +33,6 @@ var TelegramAppServiceErrorCode;
     TelegramAppServiceErrorCode[TelegramAppServiceErrorCode["CAN_NOT_SEND_EMPTY_FILE"] = 25] = "CAN_NOT_SEND_EMPTY_FILE";
     TelegramAppServiceErrorCode[TelegramAppServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(TelegramAppServiceErrorCode || (exports.TelegramAppServiceErrorCode = TelegramAppServiceErrorCode = {}));
-var GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
-(function (GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType) {
-    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["REGULAR"] = 0] = "REGULAR";
-    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["SERVICE"] = 1] = "SERVICE";
-    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType || (exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = {}));
-var ReactionEmoji_ReactionTypes;
-(function (ReactionEmoji_ReactionTypes) {
-    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["EMPTY"] = 0] = "EMPTY";
-    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["STANDART"] = 1] = "STANDART";
-    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["CUSTOM"] = 2] = "CUSTOM";
-    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(ReactionEmoji_ReactionTypes || (exports.ReactionEmoji_ReactionTypes = ReactionEmoji_ReactionTypes = {}));
 exports.TELEGRAM_PACKAGE_NAME = "telegram";
 function TelegramAppServiceControllerMethods() {
     return function (constructor) {
@@ -58,10 +45,6 @@ function TelegramAppServiceControllerMethods() {
             "getTelegramAppsCountByAccount",
             "sendCodeById",
             "verifyCodeById",
-            "getMessageHistoryOfChannelByAppId",
-            "deleteMessagesFromChannelByAppId",
-            "editMessageInChannelByAppId",
-            "updatePostById",
             "inviteToChannelByUsernames",
             "getChannelInfo",
             "getChannelParticipant",

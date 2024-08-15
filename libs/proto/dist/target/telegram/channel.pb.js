@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_CHANNEL_SERVICE_NAME = exports.TelegramChannelServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.TelegramChannelServiceErrorCode = exports.protobufPackage = void 0;
+exports.TELEGRAM_CHANNEL_SERVICE_NAME = exports.TelegramChannelServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.ReactionEmoji_ReactionTypes = exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = exports.TelegramChannelServiceErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var TelegramChannelServiceErrorCode;
@@ -14,8 +14,22 @@ var TelegramChannelServiceErrorCode;
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["CAN_NOT_SEND_EMPTY_FILE"] = 6] = "CAN_NOT_SEND_EMPTY_FILE";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["WRONG_FILE_URL"] = 7] = "WRONG_FILE_URL";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["FILE_IS_TOO_BIG"] = 8] = "FILE_IS_TOO_BIG";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["POST_IS_NOT_EXISTS"] = 9] = "POST_IS_NOT_EXISTS";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(TelegramChannelServiceErrorCode || (exports.TelegramChannelServiceErrorCode = TelegramChannelServiceErrorCode = {}));
+var GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+(function (GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType) {
+    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["REGULAR"] = 0] = "REGULAR";
+    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["SERVICE"] = 1] = "SERVICE";
+    GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType[GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType || (exports.GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType = {}));
+var ReactionEmoji_ReactionTypes;
+(function (ReactionEmoji_ReactionTypes) {
+    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["EMPTY"] = 0] = "EMPTY";
+    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["STANDART"] = 1] = "STANDART";
+    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["CUSTOM"] = 2] = "CUSTOM";
+    ReactionEmoji_ReactionTypes[ReactionEmoji_ReactionTypes["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
+})(ReactionEmoji_ReactionTypes || (exports.ReactionEmoji_ReactionTypes = ReactionEmoji_ReactionTypes = {}));
 exports.TELEGRAM_PACKAGE_NAME = "telegram";
 function TelegramChannelServiceControllerMethods() {
     return function (constructor) {
@@ -29,6 +43,9 @@ function TelegramChannelServiceControllerMethods() {
             "deleteTelegramChannelById",
             "getAdminedPublicChannelsById",
             "sendMessageInChannelByAppId",
+            "getMessageHistoryOfChannelByAppId",
+            "deleteMessagesFromChannelByAppId",
+            "updatePostById",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

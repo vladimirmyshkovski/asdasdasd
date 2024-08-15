@@ -1,9 +1,11 @@
 import { Api } from 'telegram/tl/api';
-import {
-  ReactionEmoji,
-  ReactionEmoji_ReactionTypes,
-  ReactionFromMessage,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+
+export declare enum ReactionEmoji_ReactionTypes {
+  EMPTY = 0,
+  STANDART = 1,
+  CUSTOM = 2,
+  UNRECOGNIZED = -1,
+}
 
 // export enum ReactionTypes {
 //   EMPTY,
@@ -11,12 +13,12 @@ import {
 //   CUSTOM,
 // }
 
-export class ReactionEmojiDto implements ReactionEmoji {
+export class ReactionEmojiDto {
   type: ReactionEmoji_ReactionTypes;
   emoji?: string;
 }
 
-export class ReactionFromMessageDto implements ReactionFromMessage {
+export class ReactionFromMessageDto {
   constructor(reactionCount: Api.ReactionCount) {
     if (!reactionCount)
       throw new Error(

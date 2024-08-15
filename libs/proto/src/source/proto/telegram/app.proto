@@ -17,10 +17,10 @@ service TelegramAppService {
   // rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
   // rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
   // rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
-  rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
-  rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
-  rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
-  rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
+  // rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+  // rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+  // rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+  // rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
   rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
@@ -385,125 +385,125 @@ message FileRequest1{
 //   string postId = 1;
 // }
 
-message GetMessageHistoryOfChannelByAppIdRequest {
-  string channelId = 1;
-  int32 limit = 2;
-  int32 offset = 3;
-}
+// message GetMessageHistoryOfChannelByAppIdRequest {
+//   string channelId = 1;
+//   int32 limit = 2;
+//   int32 offset = 3;
+// }
 
-message GetMessageHistoryOfChannelByAppIdResponse{
-  oneof response {
-    MessagesHistoryOfChannelByAppIdSuccessResponse success = 1;
-    GetMessageHistoryOfChannelByAppIdErrorResponse error = 2;
-  }
-}
+// message GetMessageHistoryOfChannelByAppIdResponse{
+//   oneof response {
+//     MessagesHistoryOfChannelByAppIdSuccessResponse success = 1;
+//     GetMessageHistoryOfChannelByAppIdErrorResponse error = 2;
+//   }
+// }
 
-message GetMessageHistoryOfChannelByAppIdErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message GetMessageHistoryOfChannelByAppIdErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message MessagesHistoryOfChannelByAppIdSuccessResponse{
-  repeated GetMessageHistoryOfChannelByAppIdSuccessResponse messages = 1;
-}
+// message MessagesHistoryOfChannelByAppIdSuccessResponse{
+//   repeated GetMessageHistoryOfChannelByAppIdSuccessResponse messages = 1;
+// }
 
-message GetMessageHistoryOfChannelByAppIdSuccessResponse{
-  enum MessageType {
-    REGULAR = 0;
-    SERVICE = 1;
-  }
-  int32 id = 1;
-  MessageType type = 2;
-  string text = 3;
-  repeated ReactionFromMessage reactions = 4;
-}
+// message GetMessageHistoryOfChannelByAppIdSuccessResponse{
+//   enum MessageType {
+//     REGULAR = 0;
+//     SERVICE = 1;
+//   }
+//   int32 id = 1;
+//   MessageType type = 2;
+//   string text = 3;
+//   repeated ReactionFromMessage reactions = 4;
+// }
 
-message ReactionFromMessage{
-  int32 count = 1;
-  ReactionEmoji reactionEmoji = 2;
-}
+// message ReactionFromMessage{
+//   int32 count = 1;
+//   ReactionEmoji reactionEmoji = 2;
+// }
 
-message ReactionEmoji {
-  enum ReactionTypes{
-    EMPTY = 0;
-    STANDART = 1;
-    CUSTOM = 2;
-  }
-  ReactionTypes type = 1;
-  optional string emoji = 2;
-}
+// message ReactionEmoji {
+//   enum ReactionTypes{
+//     EMPTY = 0;
+//     STANDART = 1;
+//     CUSTOM = 2;
+//   }
+//   ReactionTypes type = 1;
+//   optional string emoji = 2;
+// }
 
-message DeleteMessagesFromChannelByAppIdRequest {
-  string postId = 1;
-  repeated int32 messageIds = 2;
-}
+// message DeleteMessagesFromChannelByAppIdRequest {
+//   string postId = 1;
+//   repeated int32 messageIds = 2;
+// }
 
-message DeleteMessagesFromChannelByAppIdResponse{
-  oneof response {
-    DeleteMessagesFromChannelByAppIdSuccessResponse success = 1;
-    DeleteMessagesFromChannelByAppIdErrorResponse error = 2;
-  }
-}
+// message DeleteMessagesFromChannelByAppIdResponse{
+//   oneof response {
+//     DeleteMessagesFromChannelByAppIdSuccessResponse success = 1;
+//     DeleteMessagesFromChannelByAppIdErrorResponse error = 2;
+//   }
+// }
 
-message DeleteMessagesFromChannelByAppIdErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message DeleteMessagesFromChannelByAppIdErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message DeleteMessagesFromChannelByAppIdSuccessResponse{
-  int32 deletedAmount = 1;
-}
+// message DeleteMessagesFromChannelByAppIdSuccessResponse{
+//   int32 deletedAmount = 1;
+// }
 ////////
-message EditMessageInChannelByAppIdRequest {
-  string channelId = 1;
-  int32 messageId = 2;
-  optional string newMessage = 3;
-  optional string newFileUrl = 4;
-}
+// message EditMessageInChannelByAppIdRequest {
+//   string channelId = 1;
+//   int32 messageId = 2;
+//   optional string newMessage = 3;
+//   optional string newFileUrl = 4;
+// }
 
-message EditMessageInChannelByAppIdResponse{
-  oneof response {
-    EditMessageInChannelByAppIdSuccessResponse success = 1;
-    EditMessageInChannelByAppIdErrorResponse error = 2;
-  }
-}
+// message EditMessageInChannelByAppIdResponse{
+//   oneof response {
+//     EditMessageInChannelByAppIdSuccessResponse success = 1;
+//     EditMessageInChannelByAppIdErrorResponse error = 2;
+//   }
+// }
 
-message EditMessageInChannelByAppIdErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message EditMessageInChannelByAppIdErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message EditMessageInChannelByAppIdSuccessResponse{
-  string channelId = 1;
-}
+// message EditMessageInChannelByAppIdSuccessResponse{
+//   string channelId = 1;
+// }
 ////////
 
-message Content{
-  string message = 1;
-  repeated FileRequest1 files = 2;
-}
+// message Content{
+//   string message = 1;
+//   repeated FileRequest1 files = 2;
+// }
 
-message UpdatePostByIdRequest {
-  string postId = 1;
-  Content oldContent = 2;
-  Content newContent = 3;
-}
+// message UpdatePostByIdRequest {
+//   string postId = 1;
+//   Content oldContent = 2;
+//   Content newContent = 3;
+// }
 
-message UpdatePostByIdResponse{
-  oneof response {
-    UpdatePostByIdSuccessResponse success = 1;
-    UpdatePostByIdErrorResponse error = 2;
-  }
-}
+// message UpdatePostByIdResponse{
+//   oneof response {
+//     UpdatePostByIdSuccessResponse success = 1;
+//     UpdatePostByIdErrorResponse error = 2;
+//   }
+// }
 
-message UpdatePostByIdErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message UpdatePostByIdErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message UpdatePostByIdSuccessResponse{
-  string postId = 1;
-}
+// message UpdatePostByIdSuccessResponse{
+//   string postId = 1;
+// }
 ///////
 message InviteToChannelByUsernamesRequest {
   string channelId = 1;

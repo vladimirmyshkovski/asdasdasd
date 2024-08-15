@@ -1,23 +1,6 @@
 import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import { TelegramChannelClientParser } from '../parser';
-import { GetAdminedPublicChannelsByIdInputDto } from '../dto/getAdminedPublicChannelsById.dto';
-import { SendMessageInChannelByAppIdInputDto } from '../dto/sendMessageToChannelsByAppId.dto';
-import {
-  FileDto,
-  GetInputFileBigDto,
-  GetInputFileDto,
-  GetInputMediaUploadedDocumentDto,
-  GetInputMediaUploadedPhoto,
-  GetInputMultiMediaDto,
-  GetInputPreviewDto,
-  GetMessageMediaDto,
-  SendFileDto,
-  SendFilesInputDto,
-  SendFilesOutputDto,
-  SendMediaDto,
-  SendMultiMediaDto,
-} from '../dto/sendMedia.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import {
   chunks,
@@ -27,6 +10,26 @@ import {
   randomBigInteger,
 } from '../../common/utils';
 import * as bigInt from 'big-integer';
+import {
+  FileDto,
+  FileMetadata,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetInputFileBigDto,
+  GetInputFileDto,
+  GetInputMediaUploadedDocumentDto,
+  GetInputMediaUploadedPhoto,
+  GetInputMultiMediaDto,
+  GetInputPreviewDto,
+  GetMessageHistoryOfChannelByAppIdInputDto,
+  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
+  GetMessageMediaDto,
+  SendFileDto,
+  SendFilesInputDto,
+  SendFilesOutputDto,
+  SendMediaDto,
+  SendMessageInChannelByAppIdInputDto,
+  SendMultiMediaDto,
+} from '../dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -395,5 +398,129 @@ export class TelegramChannelClientProvider {
       }
 
     return result;
+  }
+
+  async getMessagesHistoryOfChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+    limit,
+    offset,
+  }: GetMessageHistoryOfChannelByAppIdInputDto): Promise<
+    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+  > {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response: Api.messages.TypeMessages = await client.invoke(
+      new Api.messages.GetHistory({
+        peer: channel,
+        addOffset: offset,
+        limit: Number(limit),
+      }),
+    );
+
+    const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+
+    for (const message of (response as Api.messages.Messages).messages) {
+      if (message.className == 'Message') {
+        //console.log('canSeeList', message.reactions?.canSeeList);
+        //const resp = await client.invoke(
+        //  new Api.messages.GetMessagesReactions({
+        //    peer: channel,
+        //    id: [message.id],
+        //  }),
+        //);
+        //console.log(
+        //  ((resp as Api.Updates).updates[0] as Api.UpdateMessageReactions)
+        //    .reactions,
+        //);
+        //
+        //   if (
+        //     message.media !== undefined &&
+        //     message.media.className == 'MessageMediaDocument'
+        //   ) {
+        //     const thumbs = (message.media.document as Api.Document).thumbs;
+        //     if (thumbs !== undefined) {
+        //       const thumb = thumbs[0] as Api.PhotoStrippedSize;
+        //       saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
+        //     }
+        //   }
+      }
+      try {
+        const adaptedMessage =
+          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
+        result.push(adaptedMessage);
+      } catch (e) {
+        console.log((message as Api.Message).id, e.message);
+        break;
+      }
+    }
+
+    return result;
+  }
+
+  async deleteMessagesFromChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+    messageIds,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    messageIds: number[];
+  }): Promise<number> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const response = await client.invoke(
+      new Api.channels.DeleteMessages({ channel, id: messageIds }),
+    );
+    return response.ptsCount;
+  }
+
+  async editMessageInChannelByAppId({
+    client,
+    channelId,
+    accessHash,
+    messageId,
+    newMessage,
+    newFileMetadata,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    messageId: number;
+    newMessage?: string;
+    newFileMetadata?: FileMetadata;
+  }): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const media =
+      newFileMetadata !== undefined
+        ? await FileSenderFactories.getFactory(newFileMetadata).getInputMedia({
+            client,
+            provider: this,
+            fileMetadata: newFileMetadata,
+            compressionCoefficient: 2.5,
+          })
+        : undefined;
+
+    const response = await client.invoke(
+      new Api.messages.EditMessage({
+        peer: channel,
+        id: messageId,
+        message: newMessage,
+        media,
+      }),
+    );
+    return response;
   }
 }

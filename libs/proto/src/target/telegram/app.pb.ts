@@ -216,123 +216,12 @@ export interface FileRequest1 {
   id: string;
 }
 
-export interface GetMessageHistoryOfChannelByAppIdRequest {
-  channelId: string;
-  limit: number;
-  offset: number;
-}
-
-export interface GetMessageHistoryOfChannelByAppIdResponse {
-  success?: MessagesHistoryOfChannelByAppIdSuccessResponse | undefined;
-  error?: GetMessageHistoryOfChannelByAppIdErrorResponse | undefined;
-}
-
-export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
-  messages: GetMessageHistoryOfChannelByAppIdSuccessResponse[];
-}
-
-export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
-  id: number;
-  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
-  text: string;
-  reactions: ReactionFromMessage[];
-}
-
-export enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
-  REGULAR = 0,
-  SERVICE = 1,
-  UNRECOGNIZED = -1,
-}
-
-export interface ReactionFromMessage {
-  count: number;
-  reactionEmoji: ReactionEmoji | undefined;
-}
-
-export interface ReactionEmoji {
-  type: ReactionEmoji_ReactionTypes;
-  emoji?: string | undefined;
-}
-
-export enum ReactionEmoji_ReactionTypes {
-  EMPTY = 0,
-  STANDART = 1,
-  CUSTOM = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface DeleteMessagesFromChannelByAppIdRequest {
-  postId: string;
-  messageIds: number[];
-}
-
-export interface DeleteMessagesFromChannelByAppIdResponse {
-  success?: DeleteMessagesFromChannelByAppIdSuccessResponse | undefined;
-  error?: DeleteMessagesFromChannelByAppIdErrorResponse | undefined;
-}
-
-export interface DeleteMessagesFromChannelByAppIdErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
-  deletedAmount: number;
-}
-
-/** ////// */
-export interface EditMessageInChannelByAppIdRequest {
-  channelId: string;
-  messageId: number;
-  newMessage?: string | undefined;
-  newFileUrl?: string | undefined;
-}
-
-export interface EditMessageInChannelByAppIdResponse {
-  success?: EditMessageInChannelByAppIdSuccessResponse | undefined;
-  error?: EditMessageInChannelByAppIdErrorResponse | undefined;
-}
-
-export interface EditMessageInChannelByAppIdErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface EditMessageInChannelByAppIdSuccessResponse {
-  channelId: string;
-}
-
-export interface Content {
-  message: string;
-  files: FileRequest1[];
-}
-
-export interface UpdatePostByIdRequest {
-  postId: string;
-  oldContent: Content | undefined;
-  newContent: Content | undefined;
-}
-
-export interface UpdatePostByIdResponse {
-  success?: UpdatePostByIdSuccessResponse | undefined;
-  error?: UpdatePostByIdErrorResponse | undefined;
-}
-
-export interface UpdatePostByIdErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface UpdatePostByIdSuccessResponse {
-  postId: string;
-}
-
-/** ///// */
+/**
+ * message UpdatePostByIdSuccessResponse{
+ *   string postId = 1;
+ * }
+ * /////
+ */
 export interface InviteToChannelByUsernamesRequest {
   channelId: string;
   usernames: string[];
@@ -448,21 +337,11 @@ export interface TelegramAppServiceClient {
    * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
    * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
    * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+   * rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+   * rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+   * rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+   * rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
    */
-
-  getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
-  ): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
-
-  deleteMessagesFromChannelByAppId(
-    request: DeleteMessagesFromChannelByAppIdRequest,
-  ): Observable<DeleteMessagesFromChannelByAppIdResponse>;
-
-  editMessageInChannelByAppId(
-    request: EditMessageInChannelByAppIdRequest,
-  ): Observable<EditMessageInChannelByAppIdResponse>;
-
-  updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
 
   inviteToChannelByUsernames(
     request: InviteToChannelByUsernamesRequest,
@@ -520,32 +399,11 @@ export interface TelegramAppServiceController {
    * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
    * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
    * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+   * rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+   * rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+   * rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
+   * rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
    */
-
-  getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
-  ):
-    | Promise<GetMessageHistoryOfChannelByAppIdResponse>
-    | Observable<GetMessageHistoryOfChannelByAppIdResponse>
-    | GetMessageHistoryOfChannelByAppIdResponse;
-
-  deleteMessagesFromChannelByAppId(
-    request: DeleteMessagesFromChannelByAppIdRequest,
-  ):
-    | Promise<DeleteMessagesFromChannelByAppIdResponse>
-    | Observable<DeleteMessagesFromChannelByAppIdResponse>
-    | DeleteMessagesFromChannelByAppIdResponse;
-
-  editMessageInChannelByAppId(
-    request: EditMessageInChannelByAppIdRequest,
-  ):
-    | Promise<EditMessageInChannelByAppIdResponse>
-    | Observable<EditMessageInChannelByAppIdResponse>
-    | EditMessageInChannelByAppIdResponse;
-
-  updatePostById(
-    request: UpdatePostByIdRequest,
-  ): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
 
   inviteToChannelByUsernames(
     request: InviteToChannelByUsernamesRequest,
@@ -581,10 +439,6 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsCountByAccount",
       "sendCodeById",
       "verifyCodeById",
-      "getMessageHistoryOfChannelByAppId",
-      "deleteMessagesFromChannelByAppId",
-      "editMessageInChannelByAppId",
-      "updatePostById",
       "inviteToChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
