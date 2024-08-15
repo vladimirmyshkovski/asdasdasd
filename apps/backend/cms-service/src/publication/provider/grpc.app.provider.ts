@@ -1,8 +1,6 @@
 import { ClientGrpc } from '@nestjs/microservices';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
-  DeleteMessagesFromChannelByAppIdRequest,
-  DeleteMessagesFromChannelByAppIdResponse,
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
 } from '@kvads/proto/dist/target/telegram/app.pb';
@@ -26,14 +24,6 @@ export class TelegramAppGrpcServiseProvider implements OnModuleInit {
       this.telegramAppClient.getService<TelegramAppServiceController>(
         TELEGRAM_APP_SERVICE_NAME,
       );
-  }
-
-  public async deletePost(
-    post: DeleteMessagesFromChannelByAppIdRequest,
-  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
-    return await parseGRPCResponse(
-      this.telegramAppGRPCService.deleteMessagesFromChannelByAppId(post),
-    );
   }
 }
 

@@ -20,20 +20,16 @@ import {
 import {
   CheckFileLoadingProgressRequest,
   CheckFileLoadingProgressResponse,
-  DeleteMessagesFromChannelByAppIdRequest,
-  DeleteMessagesFromChannelByAppIdResponse,
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
-  EditMessageInChannelByAppIdRequest,
-  EditMessageInChannelByAppIdResponse,
+  // EditMessageInChannelByAppIdRequest,
+  // EditMessageInChannelByAppIdResponse,
   // GetAdminedPublicChannelsByIdRequest,
   // GetAdminedPublicChannelsByIdResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
-  GetMessageHistoryOfChannelByAppIdRequest,
-  GetMessageHistoryOfChannelByAppIdResponse,
   InviteToChannelByUsernamesRequest,
   InviteToChannelByUsernamesResponse,
   // SendMessageInChannelByAppIdRequest,
@@ -41,8 +37,8 @@ import {
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   TelegramAppServiceErrorCode,
-  UpdatePostByIdRequest,
-  UpdatePostByIdResponse,
+  // UpdatePostByIdRequest,
+  // UpdatePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { MinioClientService } from '@kvads/minio-client-module';
@@ -311,26 +307,27 @@ export class TelegramAppController implements TelegramAppServiceController {
   //   );
   // }
 
-  async getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
-  ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-    return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
-      request,
-    );
-  }
+  // async getMessageHistoryOfChannelByAppId(
+  //   request: GetMessageHistoryOfChannelByAppIdRequest,
+  // ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
+  //   return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
+  //     request,
+  //   );
+  // }
 
-  async deleteMessagesFromChannelByAppId(
-    request: DeleteMessagesFromChannelByAppIdRequest,
-  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
-    return await this.telegramAppService.deleteMessagesFromChannelByAppId(
-      request,
-    );
-  }
-  async editMessageInChannelByAppId(
-    request: EditMessageInChannelByAppIdRequest,
-  ): Promise<EditMessageInChannelByAppIdResponse> {
-    return await this.telegramAppService.editMessageInChannelsByAppId(request);
-  }
+  // async deleteMessagesFromChannelByAppId(
+  //   request: DeleteMessagesFromChannelByAppIdRequest,
+  // ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
+  //   return await this.telegramAppService.deleteMessagesFromChannelByAppId(
+  //     request,
+  //   );
+  // }
+
+  // async editMessageInChannelByAppId(
+  //   request: EditMessageInChannelByAppIdRequest,
+  // ): Promise<EditMessageInChannelByAppIdResponse> {
+  //   return await this.telegramAppService.editMessageInChannelsByAppId(request);
+  // }
 
   async inviteToChannelByUsernames(
     request: InviteToChannelByUsernamesRequest,
@@ -370,13 +367,13 @@ export class TelegramAppController implements TelegramAppServiceController {
     return await this.telegramAppService.getChannelParticipant(request);
   }
 
-  async updatePostById(
-    request: UpdatePostByIdRequest,
-  ): Promise<UpdatePostByIdResponse> {
-    return await this.telegramAppService.updatePostById(
-      new UpdatePostByIdRequestDto(request),
-    );
-  }
+  // async updatePostById(
+  //   request: UpdatePostByIdRequest,
+  // ): Promise<UpdatePostByIdResponse> {
+  //   return await this.telegramAppService.updatePostById(
+  //     new UpdatePostByIdRequestDto(request),
+  //   );
+  // }
 
   async checkFileLoadingProgress(
     request: CheckFileLoadingProgressRequest,

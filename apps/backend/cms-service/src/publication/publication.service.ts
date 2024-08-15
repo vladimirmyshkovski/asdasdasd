@@ -9,11 +9,11 @@ import {
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import { SendMessageInChannelByAppIdSuccessResponse } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
+  SendMessageInChannelByAppIdSuccessResponse,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
@@ -411,7 +411,7 @@ export class PublicationService {
   private async deletePost(
     postInput: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdSuccessResponse> {
-    const resp = await this.telegramAppGrcpServiseProvider.deletePost({
+    const resp = await this.telegramChannelGrcpServiseProvider.deletePost({
       ...postInput,
     });
     if (!resp.success) {

@@ -3,6 +3,8 @@ import {
   TelegramChannelServiceController,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
+  DeleteMessagesFromChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -28,6 +30,14 @@ export class TelegramChannelGrpcServiseProvider implements OnModuleInit {
   ): Promise<SendMessageInChannelByAppIdResponse> {
     return await parseGRPCResponse(
       this.telegramChannelGRPCService.sendMessageInChannelByAppId(post),
+    );
+  }
+
+  public async deletePost(
+    post: DeleteMessagesFromChannelByAppIdRequest,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
+    return await parseGRPCResponse(
+      this.telegramChannelGRPCService.deleteMessagesFromChannelByAppId(post),
     );
   }
 }

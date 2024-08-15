@@ -1,9 +1,5 @@
 import {
-  UpdatePostByIdRequest,
-  UpdatePostByIdResponse,
-  UpdatePostByIdErrorResponse,
-  UpdatePostByIdSuccessResponse,
-  Content,
+  FileRequest1,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { FileRequestDto } from './sendMessageToChannelsByAppId.dto';
@@ -13,7 +9,12 @@ class ContentDiff {
   mutatedFiles: FileRequestDto[];
 }
 
-export class ContentDto implements Content {
+class Content {
+  message: string;
+  files: FileRequest1[];
+}
+
+export class ContentDto {
   constructor(content: Content) {
     this.message = content.message;
     this.files = content.files.map((file) => new FileRequestDto(file));
@@ -59,8 +60,12 @@ export class ContentDto implements Content {
   }
 }
 
-export class UpdatePostByIdRequestDto implements UpdatePostByIdRequest {
-  constructor(request: UpdatePostByIdRequest) {
+export class UpdatePostByIdRequestDto {
+  constructor(request: {
+    postId: string;
+    oldContent: Content | undefined;
+    newContent: Content | undefined;
+  }) {
     this.postId = request.postId;
     this.oldContent = new ContentDto(request.oldContent!);
     this.newContent = new ContentDto(request.newContent!);
@@ -71,20 +76,16 @@ export class UpdatePostByIdRequestDto implements UpdatePostByIdRequest {
   newContent: ContentDto | undefined;
 }
 
-export class UpdatePostByIdResponseDto implements UpdatePostByIdResponse {
+export class UpdatePostByIdResponseDto {
   error?: UpdatePostByIdErrorResponseDto;
   success?: UpdatePostByIdSuccessResponseDto;
 }
 
-export class UpdatePostByIdSuccessResponseDto
-  implements UpdatePostByIdSuccessResponse
-{
+export class UpdatePostByIdSuccessResponseDto {
   postId: string;
 }
 
-export class UpdatePostByIdErrorResponseDto
-  implements UpdatePostByIdErrorResponse
-{
+export class UpdatePostByIdErrorResponseDto {
   code: TelegramAppServiceErrorCode;
   message: string;
 }

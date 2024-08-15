@@ -10,6 +10,12 @@ import {
   GetAdminedPublicChannelsByIdResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
+  GetMessageHistoryOfChannelByAppIdResponse,
+  GetMessageHistoryOfChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdRequest,
+  DeleteMessagesFromChannelByAppIdResponse,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -22,9 +28,10 @@ import {
   GetTelegramChannelsByAppIdResponseDto,
   GetTelegramChannelsCountByAccountRequestDto,
   GetTelegramChannelsCountByAccountResponseDto,
+  SendMessageInChannelByAppIdRequestDto,
+  UpdatePostByIdRequestDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
-import { SendMessageInChannelByAppIdRequestDto } from './dto/sendMessageToChannelsByAppId.dto';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -86,6 +93,26 @@ export class TelegramChannelController
   ): Promise<SendMessageInChannelByAppIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
       new SendMessageInChannelByAppIdRequestDto(request),
+    );
+  }
+
+  async getMessageHistoryOfChannelByAppId(
+    request: GetMessageHistoryOfChannelByAppIdRequest,
+  ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
+    return await this.service.getMessageHistoryOfChannelByAppId(request);
+  }
+
+  async deleteMessagesFromChannelByAppId(
+    request: DeleteMessagesFromChannelByAppIdRequest,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
+    return await this.service.deleteMessagesFromChannelByAppId(request);
+  }
+
+  async updatePostById(
+    request: UpdatePostByIdRequest,
+  ): Promise<UpdatePostByIdResponse> {
+    return await this.service.updatePostById(
+      new UpdatePostByIdRequestDto(request),
     );
   }
 }

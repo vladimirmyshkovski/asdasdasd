@@ -171,99 +171,6 @@ export interface FileRequest1 {
     url: string;
     id: string;
 }
-export interface GetMessageHistoryOfChannelByAppIdRequest {
-    channelId: string;
-    limit: number;
-    offset: number;
-}
-export interface GetMessageHistoryOfChannelByAppIdResponse {
-    success?: MessagesHistoryOfChannelByAppIdSuccessResponse | undefined;
-    error?: GetMessageHistoryOfChannelByAppIdErrorResponse | undefined;
-}
-export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
-    messages: GetMessageHistoryOfChannelByAppIdSuccessResponse[];
-}
-export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
-    id: number;
-    type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
-    text: string;
-    reactions: ReactionFromMessage[];
-}
-export declare enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
-    REGULAR = 0,
-    SERVICE = 1,
-    UNRECOGNIZED = -1
-}
-export interface ReactionFromMessage {
-    count: number;
-    reactionEmoji: ReactionEmoji | undefined;
-}
-export interface ReactionEmoji {
-    type: ReactionEmoji_ReactionTypes;
-    emoji?: string | undefined;
-}
-export declare enum ReactionEmoji_ReactionTypes {
-    EMPTY = 0,
-    STANDART = 1,
-    CUSTOM = 2,
-    UNRECOGNIZED = -1
-}
-export interface DeleteMessagesFromChannelByAppIdRequest {
-    postId: string;
-    messageIds: number[];
-}
-export interface DeleteMessagesFromChannelByAppIdResponse {
-    success?: DeleteMessagesFromChannelByAppIdSuccessResponse | undefined;
-    error?: DeleteMessagesFromChannelByAppIdErrorResponse | undefined;
-}
-export interface DeleteMessagesFromChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
-    deletedAmount: number;
-}
-export interface EditMessageInChannelByAppIdRequest {
-    channelId: string;
-    messageId: number;
-    newMessage?: string | undefined;
-    newFileUrl?: string | undefined;
-}
-export interface EditMessageInChannelByAppIdResponse {
-    success?: EditMessageInChannelByAppIdSuccessResponse | undefined;
-    error?: EditMessageInChannelByAppIdErrorResponse | undefined;
-}
-export interface EditMessageInChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface EditMessageInChannelByAppIdSuccessResponse {
-    channelId: string;
-}
-export interface Content {
-    message: string;
-    files: FileRequest1[];
-}
-export interface UpdatePostByIdRequest {
-    postId: string;
-    oldContent: Content | undefined;
-    newContent: Content | undefined;
-}
-export interface UpdatePostByIdResponse {
-    success?: UpdatePostByIdSuccessResponse | undefined;
-    error?: UpdatePostByIdErrorResponse | undefined;
-}
-export interface UpdatePostByIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface UpdatePostByIdSuccessResponse {
-    postId: string;
-}
 export interface InviteToChannelByUsernamesRequest {
     channelId: string;
     usernames: string[];
@@ -344,10 +251,6 @@ export interface TelegramAppServiceClient {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Observable<GetTelegramAppsCountByAccountResponse>;
     sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
     verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
-    getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
-    deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Observable<DeleteMessagesFromChannelByAppIdResponse>;
-    editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Observable<EditMessageInChannelByAppIdResponse>;
-    updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
     inviteToChannelByUsernames(request: InviteToChannelByUsernamesRequest): Observable<InviteToChannelByUsernamesResponse>;
     getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
     getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
@@ -362,10 +265,6 @@ export interface TelegramAppServiceController {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Promise<GetTelegramAppsCountByAccountResponse> | Observable<GetTelegramAppsCountByAccountResponse> | GetTelegramAppsCountByAccountResponse;
     sendCodeById(request: SendCodeByIdRequest): Promise<SendCodeByIdResponse> | Observable<SendCodeByIdResponse> | SendCodeByIdResponse;
     verifyCodeById(request: VerifyCodeByIdRequest): Promise<VerifyCodeByIdResponse> | Observable<VerifyCodeByIdResponse> | VerifyCodeByIdResponse;
-    getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Promise<GetMessageHistoryOfChannelByAppIdResponse> | Observable<GetMessageHistoryOfChannelByAppIdResponse> | GetMessageHistoryOfChannelByAppIdResponse;
-    deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Promise<DeleteMessagesFromChannelByAppIdResponse> | Observable<DeleteMessagesFromChannelByAppIdResponse> | DeleteMessagesFromChannelByAppIdResponse;
-    editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Promise<EditMessageInChannelByAppIdResponse> | Observable<EditMessageInChannelByAppIdResponse> | EditMessageInChannelByAppIdResponse;
-    updatePostById(request: UpdatePostByIdRequest): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
     inviteToChannelByUsernames(request: InviteToChannelByUsernamesRequest): Promise<InviteToChannelByUsernamesResponse> | Observable<InviteToChannelByUsernamesResponse> | InviteToChannelByUsernamesResponse;
     getChannelInfo(request: GetChannelInfoRequest): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
     getChannelParticipant(request: GetChannelParticipantRequest): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
