@@ -23,6 +23,8 @@ import {
   GetMessageHistoryOfChannelByAppIdInputDto,
   GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
   GetMessageMediaDto,
+  GetMessagesInputDto,
+  GetMessagesViewsInputDto,
   SendFileDto,
   SendFilesInputDto,
   SendFilesOutputDto,
@@ -30,6 +32,18 @@ import {
   SendMessageInChannelByAppIdInputDto,
   SendMultiMediaDto,
 } from '../dto';
+import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/inviteToChannelByUsernames.dto';
+import {
+  GetChannelInfoInputDto,
+  GetChannelInfoOutputDto,
+} from '../dto/getChannelInfo.dto';
+import {
+  GetChannelParticipantInputDto,
+  GetChannelParticipantOutputDto,
+} from '../dto/getChannelParticipant.dto';
+import { EntityLike, MessageIDLike } from 'telegram/define';
+import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
+import { ForwardMessagesParams } from 'telegram/client/messages';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -51,6 +65,35 @@ export class TelegramChannelClientProvider {
 
   getLoadingState(): number {
     return this.loadingState;
+  }
+
+  async getMessages({ client, channel, id }: GetMessagesInputDto) {
+    return await client.invoke(new Api.channels.GetMessages({ channel, id }));
+  }
+
+  async getMessagesViews({
+    client,
+    peer,
+    id,
+    increment,
+  }: GetMessagesViewsInputDto) {
+    return await client.invoke(
+      new Api.messages.GetMessagesViews({ peer, id, increment }),
+    );
+  }
+
+  async getMessageReadParticipants({
+    client,
+    peer,
+    msgId,
+  }: {
+    client: TelegramClient;
+    peer: EntityLike;
+    msgId: MessageIDLike;
+  }) {
+    return await client.invoke(
+      new Api.messages.GetMessageReadParticipants({ peer, msgId }),
+    );
   }
 
   async getAdminedPublicChannels(
@@ -520,6 +563,187 @@ export class TelegramChannelClientProvider {
         message: newMessage,
         media,
       }),
+    );
+    return response;
+  }
+
+  private async getUserIdByUsername({
+    client,
+    username,
+  }: {
+    client: TelegramClient;
+    username: string;
+  }): Promise<bigInt.BigInteger> {
+    const response = await client.invoke(
+      new Api.contacts.ResolveUsername({ username }),
+    );
+    return (response.peer as Api.PeerUser).userId;
+  }
+
+  private async getUsersIdByUsername({
+    client,
+    usernames,
+  }: {
+    client: TelegramClient;
+    usernames: string[];
+  }): Promise<bigInt.BigInteger[]> {
+    const userIds: bigInt.BigInteger[] = [];
+
+    for (const username of usernames) {
+      userIds.push(await this.getUserIdByUsername({ client, username }));
+    }
+
+    return userIds;
+  }
+
+  async inviteToChannelByUsernames({
+    client,
+    channelId,
+    accessHash,
+    usernames,
+  }: InviteToTelegramChannelByUsernamesInputDto): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const userIds: bigInt.BigInteger[] = await this.getUsersIdByUsername({
+      client,
+      usernames: usernames,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.InviteToChannel({
+        channel,
+        users: userIds,
+      }),
+    );
+    return response;
+  }
+
+  async getChannelInfo({
+    client,
+    channelId,
+    accessHash,
+  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.GetFullChannel({ channel }),
+    );
+
+    return new GetChannelInfoOutputDto(response.fullChat as Api.ChannelFull);
+  }
+
+  async getChannelParticipant({
+    client,
+    channelId,
+    accessHash,
+    username,
+  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantOutputDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    // try {
+    //   const response = await client.invoke(
+    //     new Api.messages.GetSearchCounters({
+    //       peer: channel,
+    //       filters: [new Api.InputMessagesFilterDocument()],
+    //     }),
+    //   );
+    //   console.log(response);
+    // } catch (e) {
+    //   console.log('CreateFileMetadata', e);
+    // }
+
+    const userId: bigInt.BigInteger = await this.getUserIdByUsername({
+      client,
+      username: username,
+    });
+
+    const response = await client.invoke(
+      new Api.channels.GetParticipant({ channel, participant: userId }),
+    );
+
+    return new GetChannelParticipantOutputDto(
+      response.participant as Api.ChannelParticipant,
+    );
+  }
+
+  async joinChannel({
+    channel,
+    client,
+  }: {
+    channel: EntityLike;
+    client: TelegramClient;
+  }) {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.channels.JoinChannel({ channel }),
+    );
+    return response;
+  }
+
+  async leaveChannel({
+    channel,
+    client,
+  }: {
+    channel: EntityLike;
+    client: TelegramClient;
+  }) {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.channels.LeaveChannel({ channel }),
+    );
+    return response;
+  }
+
+  async sendReaction({
+    peer,
+    msgId,
+    reaction,
+    client,
+  }: {
+    peer: EntityLike;
+    msgId: MessageIDLike;
+    reaction: Api.TypeReaction[];
+    client: TelegramClient;
+  }): Promise<Api.TypeUpdates> {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.messages.SendReaction({
+        peer,
+        msgId,
+        reaction,
+      }),
+    );
+    return response;
+  }
+
+  async downloadProfilePhoto(params: {
+    entiry: EntityLike;
+    downloadProfilePhotoParams: DownloadProfilePhotoParams;
+    client: TelegramClient;
+  }) {
+    const { client, entiry, downloadProfilePhotoParams } = params;
+    const response = await client.downloadProfilePhoto(
+      entiry,
+      downloadProfilePhotoParams,
+    );
+    return response;
+  }
+
+  async forwardMessages(params: {
+    entity: EntityLike;
+    forwardMessagesParams: ForwardMessagesParams;
+    client: TelegramClient;
+  }) {
+    const { client, entity, forwardMessagesParams } = params;
+    const response = await client.forwardMessages(
+      entity,
+      forwardMessagesParams,
     );
     return response;
   }

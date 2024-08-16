@@ -16,11 +16,9 @@ service TelegramChannelService {
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
-  /*
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
-  */
 }
 
 
@@ -468,8 +466,7 @@ message DeleteMessagesFromChannelByAppIdSuccessResponse{
 }
 
 message Content{
-  string message = 1;
-  repeated FileRequest files = 2;
+  repeated FileRequest files = 1;
 }
 
 message UpdatePostByIdRequest {
@@ -492,4 +489,58 @@ message UpdatePostByIdErrorResponse{
 
 message UpdatePostByIdSuccessResponse{
   string postId = 1;
+}
+
+message GetChannelInfoRequest {
+  string channelId = 1;
+
+}
+
+message GetChannelInfoResponse{
+  oneof response {
+    GetChannelInfoSuccessResponse success = 1;
+    GetChannelInfoErrorResponse error = 2;
+  }
+}
+
+message GetChannelInfoErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelInfoSuccessResponse{
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  int32 participantsCount = 6;
+  int32 adminsCount = 7;
+  int32 kickedCount = 8;
+  int32 bannedCount = 9;
+  optional int32 onlineCount = 10;
+  int32 unreadCount = 11;
+  optional int32 pinnedMsgId = 12;
+  optional int32 linkedChatId = 13;
+}
+
+message GetChannelParticipantRequest {
+  string channelId = 1;
+  string username = 2;
+}
+
+message GetChannelParticipantResponse{
+  oneof response {
+    GetChannelParticipantSuccessResponse success = 1;
+    GetChannelParticipantErrorResponse error = 2;
+  }
+}
+
+message GetChannelParticipantErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelParticipantSuccessResponse{
+  string dateJoined = 1;
 }

@@ -2,7 +2,6 @@ import { Controller } from '@nestjs/common';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
-  FileRequestDto,
   GetTelegramAppByIdRequestDto,
   GetTelegramAppByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
@@ -11,47 +10,25 @@ import {
   GetTelegramAppsCountByAccountResponseDto,
   SendCodeByIdRequestDto,
   SendCodeByIdResponseDto,
-  SendMessageInChannelByAppIdRequestDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
   VerifyCodeByIdRequestDto,
   VerifyCodeByIdResponseDto,
 } from './dto';
 import {
-  CheckFileLoadingProgressRequest,
-  CheckFileLoadingProgressResponse,
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
-  // EditMessageInChannelByAppIdRequest,
-  // EditMessageInChannelByAppIdResponse,
-  // GetAdminedPublicChannelsByIdRequest,
-  // GetAdminedPublicChannelsByIdResponse,
-  GetChannelInfoRequest,
-  GetChannelInfoResponse,
-  GetChannelParticipantRequest,
-  GetChannelParticipantResponse,
-  InviteToChannelByUsernamesRequest,
-  InviteToChannelByUsernamesResponse,
-  // SendMessageInChannelByAppIdRequest,
-  // SendMessageInChannelByAppIdResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   TelegramAppServiceErrorCode,
-  // UpdatePostByIdRequest,
-  // UpdatePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
-import { MinioClientService } from '@kvads/minio-client-module';
 import { ConstraintViolationError } from 'edgedb';
-import { UpdatePostByIdRequestDto } from './dto/updatePostById.dto';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
 export class TelegramAppController implements TelegramAppServiceController {
-  constructor(
-    private readonly telegramAppService: TelegramAppService,
-    private readonly minio: MinioClientService,
-  ) {}
+  constructor(private readonly telegramAppService: TelegramAppService) {}
 
   async createTelegramApp(
     request: CreateTelegramAppRequestDto,
@@ -329,43 +306,43 @@ export class TelegramAppController implements TelegramAppServiceController {
   //   return await this.telegramAppService.editMessageInChannelsByAppId(request);
   // }
 
-  async inviteToChannelByUsernames(
-    request: InviteToChannelByUsernamesRequest,
-  ): Promise<InviteToChannelByUsernamesResponse> {
-    return await this.telegramAppService.inviteToChannelByUsernames(request);
-  }
+  // async inviteToChannelByUsernames(
+  //   request: InviteToChannelByUsernamesRequest,
+  // ): Promise<InviteToChannelByUsernamesResponse> {
+  //   return await this.telegramAppService.inviteToChannelByUsernames(request);
+  // }
 
-  async getChannelInfo(
-    request: GetChannelInfoRequest,
-  ): Promise<GetChannelInfoResponse> {
-    return await this.telegramAppService.getChannelInfo(request);
-  }
+  // async getChannelInfo(
+  //   request: GetChannelInfoRequest,
+  // ): Promise<GetChannelInfoResponse> {
+  //   return await this.telegramAppService.getChannelInfo(request);
+  // }
 
-  async getChannelParticipant(
-    request: GetChannelParticipantRequest,
-  ): Promise<GetChannelParticipantResponse> {
-    // saveFileData(
-    //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
-    //   'src/app/files/videos/blat_copy.mp4',
-    // );
+  // async getChannelParticipant(
+  //   request: GetChannelParticipantRequest,
+  // ): Promise<GetChannelParticipantResponse> {
+  //   // saveFileData(
+  //   //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
+  //   //   'src/app/files/videos/blat_copy.mp4',
+  //   // );
 
-    // const res = await this.minio.presignedGetObject({
-    //   account: '',
-    //   bucketName: 'bucket',
-    //   objectName: 'blat.mp4',
-    // });
+  //   // const res = await this.minio.presignedGetObject({
+  //   //   account: '',
+  //   //   bucketName: 'bucket',
+  //   //   objectName: 'blat.mp4',
+  //   // });
 
-    // try {
-    //   // const fmd = await FileMetadata.fromUrl(
-    //   //   'http://localhost:9000/bucket/blat.mp4',
-    //   // );
-    //   console.log(res);
-    // } catch (err) {
-    //   console.log(err);
-    // }
+  //   // try {
+  //   //   // const fmd = await FileMetadata.fromUrl(
+  //   //   //   'http://localhost:9000/bucket/blat.mp4',
+  //   //   // );
+  //   //   console.log(res);
+  //   // } catch (err) {
+  //   //   console.log(err);
+  //   // }
 
-    return await this.telegramAppService.getChannelParticipant(request);
-  }
+  //   return await this.telegramAppService.getChannelParticipant(request);
+  // }
 
   // async updatePostById(
   //   request: UpdatePostByIdRequest,
@@ -375,9 +352,9 @@ export class TelegramAppController implements TelegramAppServiceController {
   //   );
   // }
 
-  async checkFileLoadingProgress(
-    request: CheckFileLoadingProgressRequest,
-  ): Promise<CheckFileLoadingProgressResponse> {
-    return this.telegramAppService.checkFileLoadingProgress(request.url);
-  }
+  // async checkFileLoadingProgress(
+  //   request: CheckFileLoadingProgressRequest,
+  // ): Promise<CheckFileLoadingProgressResponse> {
+  //   return this.telegramAppService.checkFileLoadingProgress(request.url);
+  // }
 }

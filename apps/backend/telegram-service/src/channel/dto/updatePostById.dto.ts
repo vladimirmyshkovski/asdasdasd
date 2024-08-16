@@ -15,7 +15,6 @@ class ContentDiff {
 
 export class ContentDto implements Content {
   constructor(content: Content) {
-    this.message = content.message;
     this.files = content.files.map((file) => new FileRequestDto(file));
   }
 

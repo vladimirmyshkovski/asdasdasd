@@ -330,7 +330,6 @@ export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
     deletedAmount: number;
 }
 export interface Content {
-    message: string;
     files: FileRequest[];
 }
 export interface UpdatePostByIdRequest {
@@ -349,6 +348,47 @@ export interface UpdatePostByIdErrorResponse {
 export interface UpdatePostByIdSuccessResponse {
     postId: string;
 }
+export interface GetChannelInfoRequest {
+    channelId: string;
+}
+export interface GetChannelInfoResponse {
+    success?: GetChannelInfoSuccessResponse | undefined;
+    error?: GetChannelInfoErrorResponse | undefined;
+}
+export interface GetChannelInfoErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface GetChannelInfoSuccessResponse {
+    blocked: boolean;
+    hiddenPrehistory: boolean;
+    antispam: boolean;
+    participantsHidden: boolean;
+    about: string;
+    participantsCount: number;
+    adminsCount: number;
+    kickedCount: number;
+    bannedCount: number;
+    onlineCount?: number | undefined;
+    unreadCount: number;
+    pinnedMsgId?: number | undefined;
+    linkedChatId?: number | undefined;
+}
+export interface GetChannelParticipantRequest {
+    channelId: string;
+    username: string;
+}
+export interface GetChannelParticipantResponse {
+    success?: GetChannelParticipantSuccessResponse | undefined;
+    error?: GetChannelParticipantErrorResponse | undefined;
+}
+export interface GetChannelParticipantErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface GetChannelParticipantSuccessResponse {
+    dateJoined: string;
+}
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
@@ -363,6 +403,9 @@ export interface TelegramChannelServiceClient {
     getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
     deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Observable<DeleteMessagesFromChannelByAppIdResponse>;
     updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
+    inviteToTelegramChannelByUsernames(request: InviteToTelegramChannelByUsernamesRequest): Observable<InviteToTelegramChannelByUsernamesResponse>;
+    getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
+    getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
 }
 export interface TelegramChannelServiceController {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Promise<CreateTelegramChannelsResponse> | Observable<CreateTelegramChannelsResponse> | CreateTelegramChannelsResponse;
@@ -377,6 +420,9 @@ export interface TelegramChannelServiceController {
     getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Promise<GetMessageHistoryOfChannelByAppIdResponse> | Observable<GetMessageHistoryOfChannelByAppIdResponse> | GetMessageHistoryOfChannelByAppIdResponse;
     deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Promise<DeleteMessagesFromChannelByAppIdResponse> | Observable<DeleteMessagesFromChannelByAppIdResponse> | DeleteMessagesFromChannelByAppIdResponse;
     updatePostById(request: UpdatePostByIdRequest): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
+    inviteToTelegramChannelByUsernames(request: InviteToTelegramChannelByUsernamesRequest): Promise<InviteToTelegramChannelByUsernamesResponse> | Observable<InviteToTelegramChannelByUsernamesResponse> | InviteToTelegramChannelByUsernamesResponse;
+    getChannelInfo(request: GetChannelInfoRequest): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
+    getChannelParticipant(request: GetChannelParticipantRequest): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
 }
 export declare function TelegramChannelServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_CHANNEL_SERVICE_NAME = "TelegramChannelService";

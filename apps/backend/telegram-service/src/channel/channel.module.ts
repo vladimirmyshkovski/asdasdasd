@@ -9,9 +9,11 @@ import { TelegramClientProvider } from '../common/provider/client.provider';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelClientParser } from './parser';
 import { TelegramPostModule } from '../post';
+import { MinioClientModule } from 'modules/minio-client-module/dist';
 
 @Module({
   imports: [
+    MinioClientModule,
     EdgeDBModule.register(edgedbClient),
     forwardRef(() => TelegramAppModule),
     forwardRef(() => TelegramPostModule),
@@ -20,22 +22,10 @@ import { TelegramPostModule } from '../post';
   providers: [
     TelegramChannelService,
     TelegramChannelDatabaseProvider,
-    //TelegramAppService,
-    // TelegramAppDatabaseProvider,
-    // TelegramPostService,
     TelegramClientProvider,
     TelegramChannelClientProvider,
     TelegramChannelClientParser,
   ],
-  exports: [
-    TelegramChannelService,
-    TelegramChannelDatabaseProvider,
-    //TelegramAppService,
-    // TelegramAppDatabaseProvider,
-    // TelegramPostService,
-    // TelegramClientProvider,
-    //TelegramChannelClientProvider,
-    //TelegramChannelClientParser,
-  ],
+  exports: [TelegramChannelService, TelegramChannelDatabaseProvider],
 })
 export class TelegramChannelModule {}

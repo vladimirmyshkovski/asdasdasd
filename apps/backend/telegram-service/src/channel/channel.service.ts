@@ -59,6 +59,20 @@ import {
   EditMessageInChannelByAppIdRequestDto,
   EditMessageInChannelByAppIdResponseDto,
 } from './dto/editMessageInChannelByAppId.dto';
+import {
+  InviteToTelegramChannelByUsernamesRequestDto,
+  InviteToTelegramChannelByUsernamesResponseDto,
+} from './dto/inviteToChannelByUsernames.dto';
+import {
+  GetChannelInfoOutputDto,
+  GetChannelInfoRequestDto,
+  GetChannelInfoResponseDto,
+} from './dto/getChannelInfo.dto';
+import {
+  GetChannelParticipantOutputDto,
+  GetChannelParticipantRequestDto,
+  GetChannelParticipantResponseDto,
+} from './dto/getChannelParticipant.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -687,31 +701,6 @@ export class TelegramChannelService {
       };
     }
 
-    const postData = JSON.parse(post.success.raw);
-    console.log('deleteMessagesInput', deleteMessagesInput);
-    if (
-      postData.singleMessageId !== undefined ||
-      (postData.fileIds !== undefined && postData.fileIds.length == 0) ||
-      deleteMessagesInput.messageIds == undefined ||
-      deleteMessagesInput.messageIds.length == 0 ||
-      postData.fileIds.length == deleteMessagesInput.messageIds.length
-    ) {
-      if (
-        deleteMessagesInput.messageIds == undefined ||
-        deleteMessagesInput.messageIds.length == 0
-      ) {
-        deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
-          return Number(x.messageId);
-        });
-        const deletedPostId = await this.deletePostInfo(
-          deleteMessagesInput.postId,
-        );
-        console.log('deletedPostId', deletedPostId);
-      }
-
-      //console.log('deletedPostId');
-    }
-
     const channelId = post.success.channel;
 
     const channelCredentialsDto: ChannelCredentialsDto =
@@ -739,6 +728,20 @@ export class TelegramChannelService {
         };
       } finally {
         await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      const postData = JSON.parse(post.success.raw);
+      if (postData.fileIds.length == deleteMessagesInput.messageIds.length) {
+        console.log('deleteMessagesInput', deleteMessagesInput);
+
+        // deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
+        //   return Number(x.messageId);
+        // });
+
+        const deletedPostId = await this.deletePostInfo(
+          deleteMessagesInput.postId,
+        );
+        console.log('deletedPostId', deletedPostId);
       }
 
       return {
@@ -839,10 +842,15 @@ export class TelegramChannelService {
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
+        const postData = JSON.parse(post.success.raw);
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
             channelId: post.success.channel,
-            messageId: Number(file.id),
+            messageId: Number(
+              postData.fileIds.filter((x: any) => {
+                return x.id == file.id;
+              })[0].messageId,
+            ), //Number(file.id),
             newMessage: file.text !== '' ? file.text : undefined,
             newFileUrl: file.url !== '' ? file.url : undefined,
           });
@@ -862,5 +870,116 @@ export class TelegramChannelService {
       }
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  async inviteToChannelByUsernames(
+    inviteInput: InviteToTelegramChannelByUsernamesRequestDto,
+  ): Promise<InviteToTelegramChannelByUsernamesResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: inviteInput.id,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        await this.channelClient.inviteToChannelByUsernames({
+          client: channelCredentialsDto.channel.client,
+          usernames: inviteInput.usernames,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+      } catch (e) {
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+      return {
+        success: {
+          id: inviteInput.id,
+        },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async getChannelInfo(
+    getMessagesInput: GetChannelInfoRequestDto,
+  ): Promise<GetChannelInfoResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: getMessagesInput.channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      let result: GetChannelInfoOutputDto;
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        result = await this.channelClient.getChannelInfo({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+      } catch (e) {
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: result,
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async getChannelParticipant(
+    getParticipantInput: GetChannelParticipantRequestDto,
+  ): Promise<GetChannelParticipantResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: getParticipantInput.channelId,
+      });
+
+    let result: GetChannelParticipantOutputDto;
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+
+        result = await this.channelClient.getChannelParticipant({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          username: getParticipantInput.username,
+        });
+      } catch (e) {
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: result,
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  checkFileLoadingProgress(url: string): number {
+    const progress = this.channelClient.getLoadingState();
+    if (progress === 0.0) return -1;
+    return progress;
   }
 }

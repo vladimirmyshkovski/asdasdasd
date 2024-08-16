@@ -45,10 +45,6 @@ function TelegramAppServiceControllerMethods() {
             "getTelegramAppsCountByAccount",
             "sendCodeById",
             "verifyCodeById",
-            "inviteToChannelByUsernames",
-            "getChannelInfo",
-            "getChannelParticipant",
-            "checkFileLoadingProgress",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

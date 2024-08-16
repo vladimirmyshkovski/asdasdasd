@@ -16,6 +16,12 @@ import {
   DeleteMessagesFromChannelByAppIdResponse,
   UpdatePostByIdRequest,
   UpdatePostByIdResponse,
+  InviteToTelegramChannelByUsernamesRequest,
+  InviteToTelegramChannelByUsernamesResponse,
+  GetChannelInfoRequest,
+  GetChannelInfoResponse,
+  GetChannelParticipantRequest,
+  GetChannelParticipantResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -32,13 +38,17 @@ import {
   UpdatePostByIdRequestDto,
 } from './dto';
 import { TelegramChannelService } from './channel.service';
+import { MinioClientService } from 'modules/minio-client-module/dist';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
 export class TelegramChannelController
   implements TelegramChannelServiceController
 {
-  constructor(private readonly service: TelegramChannelService) {}
+  constructor(
+    private readonly service: TelegramChannelService,
+    private readonly minio: MinioClientService,
+  ) {}
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
@@ -114,5 +124,43 @@ export class TelegramChannelController
     return await this.service.updatePostById(
       new UpdatePostByIdRequestDto(request),
     );
+  }
+
+  async inviteToTelegramChannelByUsernames(
+    request: InviteToTelegramChannelByUsernamesRequest,
+  ): Promise<InviteToTelegramChannelByUsernamesResponse> {
+    return await this.service.inviteToChannelByUsernames(request);
+  }
+
+  async getChannelInfo(
+    request: GetChannelInfoRequest,
+  ): Promise<GetChannelInfoResponse> {
+    return await this.service.getChannelInfo(request);
+  }
+
+  async getChannelParticipant(
+    request: GetChannelParticipantRequest,
+  ): Promise<GetChannelParticipantResponse> {
+    // saveFileData(
+    //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
+    //   'src/app/files/videos/blat_copy.mp4',
+    // );
+
+    // const res = await this.minio.presignedGetObject({
+    //   account: '',
+    //   bucketName: 'bucket',
+    //   objectName: 'blat.mp4',
+    // });
+
+    // try {
+    //   // const fmd = await FileMetadata.fromUrl(
+    //   //   'http://localhost:9000/bucket/blat.mp4',
+    //   // );
+    //   console.log(res);
+    // } catch (err) {
+    //   console.log(err);
+    // }
+
+    return await this.service.getChannelParticipant(request);
   }
 }

@@ -2,10 +2,46 @@ import bigInt from 'big-integer';
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
 import {
+  GetChannelInfoErrorResponse,
+  GetChannelInfoRequest,
+  GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
-  TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
-import { ChannelErrors } from './errorTypes';
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+
+export class GetChannelInfoRequestDto implements GetChannelInfoRequest {
+  channelId: string;
+}
+
+export class GetChannelInfoSuccessResponseDto
+  implements GetChannelInfoSuccessResponse
+{
+  blocked: boolean;
+  hiddenPrehistory: boolean;
+  antispam: boolean;
+  participantsHidden: boolean;
+  about: string;
+  participantsCount: number;
+  adminsCount: number;
+  kickedCount: number;
+  bannedCount: number;
+  onlineCount?: number | undefined;
+  unreadCount: number;
+  pinnedMsgId?: number | undefined;
+  linkedChatId?: number | undefined;
+}
+
+export class GetChannelInfoErrorResponseDto
+  implements GetChannelInfoErrorResponse
+{
+  message: string;
+  code: TelegramChannelServiceErrorCode;
+}
+
+export class GetChannelInfoResponseDto implements GetChannelInfoResponse {
+  error?: GetChannelInfoErrorResponseDto;
+  success?: GetChannelInfoSuccessResponseDto;
+}
 
 export class GetChannelInfoInputDto {
   client: TelegramClient;
@@ -158,25 +194,5 @@ export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
 
   getLinked_chat_id(): number | undefined {
     return this.linkedChatId;
-  }
-}
-
-type GetChannelInfoErrorsMap = {
-  [key: string]: TelegramAppServiceErrorCode;
-};
-
-export class GetChannelInfoErrors
-  implements ChannelErrors<TelegramAppServiceErrorCode>
-{
-  getChannelInfoErrors: GetChannelInfoErrorsMap = {
-    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
-    TELEGRAM_APP_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
-  };
-
-  getErrorValue(key: string): TelegramAppServiceErrorCode {
-    return this.getChannelInfoErrors[key];
   }
 }
