@@ -46,6 +46,9 @@ function TelegramChannelServiceControllerMethods() {
             "getMessageHistoryOfChannelByAppId",
             "deleteMessagesFromChannelByAppId",
             "updatePostById",
+            "inviteToTelegramChannelByUsernames",
+            "getChannelInfo",
+            "getChannelParticipant",
         ];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

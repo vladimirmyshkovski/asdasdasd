@@ -21,10 +21,10 @@ service TelegramAppService {
   // rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   // rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
   // rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
-  rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
-  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
-  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
-  rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
+  // rpc InviteToChannelByUsernames(InviteToChannelByUsernamesRequest) returns (InviteToChannelByUsernamesResponse) {}
+  // rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  // rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  // rpc CheckFileLoadingProgress(CheckFileLoadingProgressRequest) returns (CheckFileLoadingProgressResponse) {}
 }
 
 enum TelegramAppServiceErrorCode {
@@ -505,99 +505,99 @@ message FileRequest1{
 //   string postId = 1;
 // }
 ///////
-message InviteToChannelByUsernamesRequest {
-  string channelId = 1;
-  repeated string usernames = 2;
-}
+// message InviteToChannelByUsernamesRequest {
+//   string channelId = 1;
+//   repeated string usernames = 2;
+// }
 
-message InviteToChannelByUsernamesResponse{
-  oneof response {
-    InviteToChannelByUsernamesSuccessResponse success = 1;
-    InviteToChannelByUsernamesErrorResponse error = 2;
-  }
-}
+// message InviteToChannelByUsernamesResponse{
+//   oneof response {
+//     InviteToChannelByUsernamesSuccessResponse success = 1;
+//     InviteToChannelByUsernamesErrorResponse error = 2;
+//   }
+// }
 
-message InviteToChannelByUsernamesErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message InviteToChannelByUsernamesErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message InviteToChannelByUsernamesSuccessResponse{
-  string channelId = 1;
-}
+// message InviteToChannelByUsernamesSuccessResponse{
+//   string channelId = 1;
+// }
 ////////
-message GetChannelInfoRequest {
-  string channelId = 1;
+// message GetChannelInfoRequest {
+//   string channelId = 1;
 
-}
+// }
 
-message GetChannelInfoResponse{
-  oneof response {
-    GetChannelInfoSuccessResponse success = 1;
-    GetChannelInfoErrorResponse error = 2;
-  }
-}
+// message GetChannelInfoResponse{
+//   oneof response {
+//     GetChannelInfoSuccessResponse success = 1;
+//     GetChannelInfoErrorResponse error = 2;
+//   }
+// }
 
-message GetChannelInfoErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message GetChannelInfoErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message GetChannelInfoSuccessResponse{
-  bool blocked = 1;
-  bool hiddenPrehistory = 2;
-  bool antispam = 3;
-  bool participantsHidden = 4;
-  string about = 5;
-  int32 participantsCount = 6;
-  int32 adminsCount = 7;
-  int32 kickedCount = 8;
-  int32 bannedCount = 9;
-  optional int32 onlineCount = 10;
-  int32 unreadCount = 11;
-  optional int32 pinnedMsgId = 12;
-  optional int32 linkedChatId = 13;
-}
+// message GetChannelInfoSuccessResponse{
+//   bool blocked = 1;
+//   bool hiddenPrehistory = 2;
+//   bool antispam = 3;
+//   bool participantsHidden = 4;
+//   string about = 5;
+//   int32 participantsCount = 6;
+//   int32 adminsCount = 7;
+//   int32 kickedCount = 8;
+//   int32 bannedCount = 9;
+//   optional int32 onlineCount = 10;
+//   int32 unreadCount = 11;
+//   optional int32 pinnedMsgId = 12;
+//   optional int32 linkedChatId = 13;
+// }
 ///////
-message GetChannelParticipantRequest {
-  string channelId = 1;
-  string username = 2;
-}
+// message GetChannelParticipantRequest {
+//   string channelId = 1;
+//   string username = 2;
+// }
 
-message GetChannelParticipantResponse{
-  oneof response {
-    GetChannelParticipantSuccessResponse success = 1;
-    GetChannelParticipantErrorResponse error = 2;
-  }
-}
+// message GetChannelParticipantResponse{
+//   oneof response {
+//     GetChannelParticipantSuccessResponse success = 1;
+//     GetChannelParticipantErrorResponse error = 2;
+//   }
+// }
 
-message GetChannelParticipantErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message GetChannelParticipantErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message GetChannelParticipantSuccessResponse{
-  string dateJoined = 1;
-}
+// message GetChannelParticipantSuccessResponse{
+//   string dateJoined = 1;
+// }
 
 ///////////////////////////////////////////////
 
-message CheckFileLoadingProgressRequest{
-  string url = 1;
-}
+// message CheckFileLoadingProgressRequest{
+//   string url = 1;
+// }
 
-message CheckFileLoadingProgressResponse{
-  oneof response {
-    CheckFileLoadingProgressSuccessResponse success = 1;
-    CheckFileLoadingProgressErrorResponse error = 2;
-  }
-}
+// message CheckFileLoadingProgressResponse{
+//   oneof response {
+//     CheckFileLoadingProgressSuccessResponse success = 1;
+//     CheckFileLoadingProgressErrorResponse error = 2;
+//   }
+// }
 
-message CheckFileLoadingProgressErrorResponse{
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
+// message CheckFileLoadingProgressErrorResponse{
+//   TelegramAppServiceErrorCode code = 1;
+//   string message = 2;
+// }
 
-message CheckFileLoadingProgressSuccessResponse{
-  int32 progress = 1;
-}
+// message CheckFileLoadingProgressSuccessResponse{
+//   int32 progress = 1;
+// }

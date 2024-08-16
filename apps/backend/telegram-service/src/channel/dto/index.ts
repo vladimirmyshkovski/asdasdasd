@@ -1,4 +1,4 @@
-import { TelegramClient } from 'telegram';
+import { Api, TelegramClient } from 'telegram';
 import { ChannelError } from './errorTypes';
 
 export class ChannelCredentials {
@@ -12,6 +12,20 @@ export class ChannelCredentials {
 export class ChannelCredentialsDto {
   channel?: ChannelCredentials;
   error?: ChannelError;
+}
+
+export class GetMessagesInputDto {
+  client: TelegramClient;
+  channel: string;
+
+  id: Api.TypeInputMessage[];
+}
+
+export class GetMessagesViewsInputDto {
+  client: TelegramClient;
+  peer: string;
+  id: number[];
+  increment: boolean;
 }
 
 export * from './createTelegramChannel.dto';

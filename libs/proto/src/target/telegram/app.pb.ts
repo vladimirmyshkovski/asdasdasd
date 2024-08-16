@@ -216,100 +216,6 @@ export interface FileRequest1 {
   id: string;
 }
 
-/**
- * message UpdatePostByIdSuccessResponse{
- *   string postId = 1;
- * }
- * /////
- */
-export interface InviteToChannelByUsernamesRequest {
-  channelId: string;
-  usernames: string[];
-}
-
-export interface InviteToChannelByUsernamesResponse {
-  success?: InviteToChannelByUsernamesSuccessResponse | undefined;
-  error?: InviteToChannelByUsernamesErrorResponse | undefined;
-}
-
-export interface InviteToChannelByUsernamesErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface InviteToChannelByUsernamesSuccessResponse {
-  channelId: string;
-}
-
-/** ////// */
-export interface GetChannelInfoRequest {
-  channelId: string;
-}
-
-export interface GetChannelInfoResponse {
-  success?: GetChannelInfoSuccessResponse | undefined;
-  error?: GetChannelInfoErrorResponse | undefined;
-}
-
-export interface GetChannelInfoErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface GetChannelInfoSuccessResponse {
-  blocked: boolean;
-  hiddenPrehistory: boolean;
-  antispam: boolean;
-  participantsHidden: boolean;
-  about: string;
-  participantsCount: number;
-  adminsCount: number;
-  kickedCount: number;
-  bannedCount: number;
-  onlineCount?: number | undefined;
-  unreadCount: number;
-  pinnedMsgId?: number | undefined;
-  linkedChatId?: number | undefined;
-}
-
-/** ///// */
-export interface GetChannelParticipantRequest {
-  channelId: string;
-  username: string;
-}
-
-export interface GetChannelParticipantResponse {
-  success?: GetChannelParticipantSuccessResponse | undefined;
-  error?: GetChannelParticipantErrorResponse | undefined;
-}
-
-export interface GetChannelParticipantErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface GetChannelParticipantSuccessResponse {
-  dateJoined: string;
-}
-
-export interface CheckFileLoadingProgressRequest {
-  url: string;
-}
-
-export interface CheckFileLoadingProgressResponse {
-  success?: CheckFileLoadingProgressSuccessResponse | undefined;
-  error?: CheckFileLoadingProgressErrorResponse | undefined;
-}
-
-export interface CheckFileLoadingProgressErrorResponse {
-  code: TelegramAppServiceErrorCode;
-  message: string;
-}
-
-export interface CheckFileLoadingProgressSuccessResponse {
-  progress: number;
-}
-
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramAppServiceClient {
@@ -330,28 +236,6 @@ export interface TelegramAppServiceClient {
   sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
 
   verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
-
-  /**
-   * rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
-   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
-   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-   * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
-   * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
-   * rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
-   * rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
-   * rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
-   * rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
-   */
-
-  inviteToChannelByUsernames(
-    request: InviteToChannelByUsernamesRequest,
-  ): Observable<InviteToChannelByUsernamesResponse>;
-
-  getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
-
-  getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
-
-  checkFileLoadingProgress(request: CheckFileLoadingProgressRequest): Observable<CheckFileLoadingProgressResponse>;
 }
 
 export interface TelegramAppServiceController {
@@ -392,40 +276,6 @@ export interface TelegramAppServiceController {
   verifyCodeById(
     request: VerifyCodeByIdRequest,
   ): Promise<VerifyCodeByIdResponse> | Observable<VerifyCodeByIdResponse> | VerifyCodeByIdResponse;
-
-  /**
-   * rpc SendCodeById (SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
-   * rpc SignInByAppId(SignInByAppIdRequest) returns (SignInByAppIdResponse) {}
-   * rpc SignInWithPasswordByAppId(SignInWithPasswordByAppIdRequest) returns (SignInWithPasswordByAppIdResponse) {}
-   * rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
-   * rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
-   * rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
-   * rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
-   * rpc EditMessageInChannelByAppId (EditMessageInChannelByAppIdRequest) returns (EditMessageInChannelByAppIdResponse) {}
-   * rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
-   */
-
-  inviteToChannelByUsernames(
-    request: InviteToChannelByUsernamesRequest,
-  ):
-    | Promise<InviteToChannelByUsernamesResponse>
-    | Observable<InviteToChannelByUsernamesResponse>
-    | InviteToChannelByUsernamesResponse;
-
-  getChannelInfo(
-    request: GetChannelInfoRequest,
-  ): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
-
-  getChannelParticipant(
-    request: GetChannelParticipantRequest,
-  ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
-
-  checkFileLoadingProgress(
-    request: CheckFileLoadingProgressRequest,
-  ):
-    | Promise<CheckFileLoadingProgressResponse>
-    | Observable<CheckFileLoadingProgressResponse>
-    | CheckFileLoadingProgressResponse;
 }
 
 export function TelegramAppServiceControllerMethods() {
@@ -439,10 +289,6 @@ export function TelegramAppServiceControllerMethods() {
       "getTelegramAppsCountByAccount",
       "sendCodeById",
       "verifyCodeById",
-      "inviteToChannelByUsernames",
-      "getChannelInfo",
-      "getChannelParticipant",
-      "checkFileLoadingProgress",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
