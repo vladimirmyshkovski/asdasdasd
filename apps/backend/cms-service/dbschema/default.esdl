@@ -86,6 +86,10 @@ module default {
   }
 
   type MessageContent extending base::Timestamp, base::SoftDeleteble{
+    required contentId: uuid{
+      annotation title := 'Content Id';
+      annotation description := "Id of content of post which consist this message";
+    }
     text: str{
       annotation title := 'Text (String)';
       annotation description := "Message text or file caption";
