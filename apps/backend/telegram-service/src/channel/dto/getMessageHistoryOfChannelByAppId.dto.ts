@@ -5,8 +5,8 @@ import {
   GetMessageHistoryOfChannelByAppIdSuccessResponse,
   MessagesHistoryOfChannelByAppIdSuccessResponse,
   GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
-  TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
@@ -18,7 +18,6 @@ export class GetMessageHistoryOfChannelByAppIdInputDto {
   limit: number;
   offset: number;
 }
-import { ChannelErrors } from './errorTypes';
 
 export class GetMessageHistoryOfChannelByAppIdRequestDto
   implements GetMessageHistoryOfChannelByAppIdRequest
@@ -31,7 +30,7 @@ export class GetMessageHistoryOfChannelByAppIdRequestDto
 export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
   implements GetMessageHistoryOfChannelByAppIdErrorResponse
 {
-  code: TelegramAppServiceErrorCode;
+  code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
@@ -94,24 +93,4 @@ export class GetMessageHistoryOfChannelByAppIdResponseDto
 {
   error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
   success?: MessagesHistoryOfChannelByAppIdSuccessResponse;
-}
-
-type GetMessageHistoryOfChannelByAppIdErrorsMap = {
-  [key: string]: TelegramAppServiceErrorCode;
-};
-
-export class GetMessageHistoryOfChannelByAppIdErrors
-  implements ChannelErrors<TelegramAppServiceErrorCode>
-{
-  getChannelInfoErrors: GetMessageHistoryOfChannelByAppIdErrorsMap = {
-    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
-    TELEGRAM_APP_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
-  };
-
-  getErrorValue(key: string): TelegramAppServiceErrorCode {
-    return this.getChannelInfoErrors[key];
-  }
 }

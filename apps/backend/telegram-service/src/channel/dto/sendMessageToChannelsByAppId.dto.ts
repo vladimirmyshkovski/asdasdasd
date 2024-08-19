@@ -5,9 +5,8 @@ import {
   SendMessageInChannelByAppIdErrorResponse,
   SendMessageInChannelByAppIdSuccessResponse,
   FileRequest,
-  TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
-import { ChannelErrors } from './errorTypes';
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 export class SendMessageInChannelByAppIdInputDto {
   client: TelegramClient;
@@ -56,7 +55,7 @@ export class FileRequestDto implements FileRequest {
 export class SendMessageInChannelByAppIdErrorResponseDto
   implements SendMessageInChannelByAppIdErrorResponse
 {
-  code: TelegramAppServiceErrorCode;
+  code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
@@ -82,31 +81,4 @@ export class SendMessageInChannelByAppIdResponseDto
 {
   error?: SendMessageInChannelByAppIdErrorResponseDto;
   success?: SendMessageInChannelByAppIdSuccessResponseDto;
-}
-
-type SendMessageInChannelByAppIdErrorsMap = {
-  [key: string]: TelegramAppServiceErrorCode;
-};
-
-export class SendMessageInChannelByAppIdErrors
-  implements ChannelErrors<TelegramAppServiceErrorCode>
-{
-  getChannelInfoErrors: SendMessageInChannelByAppIdErrorsMap = {
-    UNRECOGNIZED: TelegramAppServiceErrorCode.UNRECOGNIZED,
-    TELEGRAM_APP_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
-    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
-      TelegramAppServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
-    FILE_IS_TOO_BIG: TelegramAppServiceErrorCode.FILE_IS_TOO_BIG,
-    FILE_PART_TOO_BIG: TelegramAppServiceErrorCode.FILE_IS_TOO_BIG,
-    CAN_NOT_GROUP_DIFFERENT_FILES:
-      TelegramAppServiceErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
-    WRONG_FILE_URL: TelegramAppServiceErrorCode.WRONG_FILE_URL,
-    CAN_NOT_SEND_EMPTY_FILE:
-      TelegramAppServiceErrorCode.CAN_NOT_SEND_EMPTY_FILE,
-  };
-
-  getErrorValue(key: string): TelegramAppServiceErrorCode {
-    return this.getChannelInfoErrors[key];
-  }
 }

@@ -1,0 +1,31 @@
+import { TelegramChannelServiceErrorCode } from '@kvads/proto/dist/target/telegram/channel.pb';
+
+type ErrorsMap = {
+  [key: string]: TelegramChannelServiceErrorCode;
+};
+
+export class ChannelErrors {
+  getErrors: ErrorsMap = {
+    UNRECOGNIZED: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+    TELEGRAM_APP_IS_NOT_EXISTS:
+      TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+    TELEGRAM_CHANNEL_IS_NOT_EXISTS:
+      TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    FILE_IS_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
+    FILE_PART_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
+    CAN_NOT_GROUP_DIFFERENT_FILES:
+      TelegramChannelServiceErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
+    WRONG_FILE_URL: TelegramChannelServiceErrorCode.WRONG_FILE_URL,
+    CAN_NOT_SEND_EMPTY_FILE:
+      TelegramChannelServiceErrorCode.CAN_NOT_SEND_EMPTY_FILE,
+  };
+
+  getErrorValue(key: string): TelegramChannelServiceErrorCode {
+    return this.getErrors[key];
+  }
+}
+
+export class ChannelError {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}

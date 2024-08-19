@@ -166,188 +166,10 @@ export interface VerifyCodeByIdResponse {
     success?: VerifyCodeByIdSuccessResponse | undefined;
     error?: VerifyCodeByIdErrorResponse | undefined;
 }
-export interface Content {
-    message: string;
-    files: FileRequest[];
-}
-export interface SendMessageInChannelByAppIdRequest {
-    channelId: string;
-    files: FileRequest[];
-}
-export interface FileRequest {
+export interface FileRequest1 {
     text: string;
     url: string;
     id: string;
-}
-export interface SendMessageInChannelByAppIdResponse {
-    success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
-    error?: SendMessageInChannelByAppIdErrorResponse | undefined;
-}
-export interface SendMessageInChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface SendMessageInChannelByAppIdSuccessResponse {
-    postId: string;
-}
-export interface GetMessageHistoryOfChannelByAppIdRequest {
-    channelId: string;
-    limit: number;
-    offset: number;
-}
-export interface GetMessageHistoryOfChannelByAppIdResponse {
-    success?: MessagesHistoryOfChannelByAppIdSuccessResponse | undefined;
-    error?: GetMessageHistoryOfChannelByAppIdErrorResponse | undefined;
-}
-export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
-    messages: GetMessageHistoryOfChannelByAppIdSuccessResponse[];
-}
-export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
-    id: number;
-    type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
-    text: string;
-    reactions: ReactionFromMessage[];
-}
-export declare enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
-    REGULAR = 0,
-    SERVICE = 1,
-    UNRECOGNIZED = -1
-}
-export interface ReactionFromMessage {
-    count: number;
-    reactionEmoji: ReactionEmoji | undefined;
-}
-export interface ReactionEmoji {
-    type: ReactionEmoji_ReactionTypes;
-    emoji?: string | undefined;
-}
-export declare enum ReactionEmoji_ReactionTypes {
-    EMPTY = 0,
-    STANDART = 1,
-    CUSTOM = 2,
-    UNRECOGNIZED = -1
-}
-export interface DeleteMessagesFromChannelByAppIdRequest {
-    postId: string;
-    messageIds: number[];
-}
-export interface DeleteMessagesFromChannelByAppIdResponse {
-    success?: DeleteMessagesFromChannelByAppIdSuccessResponse | undefined;
-    error?: DeleteMessagesFromChannelByAppIdErrorResponse | undefined;
-}
-export interface DeleteMessagesFromChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
-    deletedAmount: number;
-}
-export interface EditMessageInChannelByAppIdRequest {
-    channelId: string;
-    messageId: number;
-    newMessage?: string | undefined;
-    newFileUrl?: string | undefined;
-}
-export interface EditMessageInChannelByAppIdResponse {
-    success?: EditMessageInChannelByAppIdSuccessResponse | undefined;
-    error?: EditMessageInChannelByAppIdErrorResponse | undefined;
-}
-export interface EditMessageInChannelByAppIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface EditMessageInChannelByAppIdSuccessResponse {
-    channelId: string;
-}
-export interface UpdatePostByIdRequest {
-    postId: string;
-    oldContent: Content | undefined;
-    newContent: Content | undefined;
-}
-export interface UpdatePostByIdResponse {
-    success?: UpdatePostByIdSuccessResponse | undefined;
-    error?: UpdatePostByIdErrorResponse | undefined;
-}
-export interface UpdatePostByIdErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface UpdatePostByIdSuccessResponse {
-    postId: string;
-}
-export interface InviteToChannelByUsernamesRequest {
-    channelId: string;
-    usernames: string[];
-}
-export interface InviteToChannelByUsernamesResponse {
-    success?: InviteToChannelByUsernamesSuccessResponse | undefined;
-    error?: InviteToChannelByUsernamesErrorResponse | undefined;
-}
-export interface InviteToChannelByUsernamesErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface InviteToChannelByUsernamesSuccessResponse {
-    channelId: string;
-}
-export interface GetChannelInfoRequest {
-    channelId: string;
-}
-export interface GetChannelInfoResponse {
-    success?: GetChannelInfoSuccessResponse | undefined;
-    error?: GetChannelInfoErrorResponse | undefined;
-}
-export interface GetChannelInfoErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface GetChannelInfoSuccessResponse {
-    blocked: boolean;
-    hiddenPrehistory: boolean;
-    antispam: boolean;
-    participantsHidden: boolean;
-    about: string;
-    participantsCount: number;
-    adminsCount: number;
-    kickedCount: number;
-    bannedCount: number;
-    onlineCount?: number | undefined;
-    unreadCount: number;
-    pinnedMsgId?: number | undefined;
-    linkedChatId?: number | undefined;
-}
-export interface GetChannelParticipantRequest {
-    channelId: string;
-    username: string;
-}
-export interface GetChannelParticipantResponse {
-    success?: GetChannelParticipantSuccessResponse | undefined;
-    error?: GetChannelParticipantErrorResponse | undefined;
-}
-export interface GetChannelParticipantErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface GetChannelParticipantSuccessResponse {
-    dateJoined: string;
-}
-export interface CheckFileLoadingProgressRequest {
-    url: string;
-}
-export interface CheckFileLoadingProgressResponse {
-    success?: CheckFileLoadingProgressSuccessResponse | undefined;
-    error?: CheckFileLoadingProgressErrorResponse | undefined;
-}
-export interface CheckFileLoadingProgressErrorResponse {
-    code: TelegramAppServiceErrorCode;
-    message: string;
-}
-export interface CheckFileLoadingProgressSuccessResponse {
-    progress: number;
 }
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramAppServiceClient {
@@ -359,15 +181,6 @@ export interface TelegramAppServiceClient {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Observable<GetTelegramAppsCountByAccountResponse>;
     sendCodeById(request: SendCodeByIdRequest): Observable<SendCodeByIdResponse>;
     verifyCodeById(request: VerifyCodeByIdRequest): Observable<VerifyCodeByIdResponse>;
-    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Observable<SendMessageInChannelByAppIdResponse>;
-    getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
-    deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Observable<DeleteMessagesFromChannelByAppIdResponse>;
-    editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Observable<EditMessageInChannelByAppIdResponse>;
-    updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
-    inviteToChannelByUsernames(request: InviteToChannelByUsernamesRequest): Observable<InviteToChannelByUsernamesResponse>;
-    getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
-    getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
-    checkFileLoadingProgress(request: CheckFileLoadingProgressRequest): Observable<CheckFileLoadingProgressResponse>;
 }
 export interface TelegramAppServiceController {
     createTelegramApp(request: CreateTelegramAppRequest): Promise<CreateTelegramAppResponse> | Observable<CreateTelegramAppResponse> | CreateTelegramAppResponse;
@@ -378,15 +191,6 @@ export interface TelegramAppServiceController {
     getTelegramAppsCountByAccount(request: GetTelegramAppsCountByAccountRequest): Promise<GetTelegramAppsCountByAccountResponse> | Observable<GetTelegramAppsCountByAccountResponse> | GetTelegramAppsCountByAccountResponse;
     sendCodeById(request: SendCodeByIdRequest): Promise<SendCodeByIdResponse> | Observable<SendCodeByIdResponse> | SendCodeByIdResponse;
     verifyCodeById(request: VerifyCodeByIdRequest): Promise<VerifyCodeByIdResponse> | Observable<VerifyCodeByIdResponse> | VerifyCodeByIdResponse;
-    sendMessageInChannelByAppId(request: SendMessageInChannelByAppIdRequest): Promise<SendMessageInChannelByAppIdResponse> | Observable<SendMessageInChannelByAppIdResponse> | SendMessageInChannelByAppIdResponse;
-    getMessageHistoryOfChannelByAppId(request: GetMessageHistoryOfChannelByAppIdRequest): Promise<GetMessageHistoryOfChannelByAppIdResponse> | Observable<GetMessageHistoryOfChannelByAppIdResponse> | GetMessageHistoryOfChannelByAppIdResponse;
-    deleteMessagesFromChannelByAppId(request: DeleteMessagesFromChannelByAppIdRequest): Promise<DeleteMessagesFromChannelByAppIdResponse> | Observable<DeleteMessagesFromChannelByAppIdResponse> | DeleteMessagesFromChannelByAppIdResponse;
-    editMessageInChannelByAppId(request: EditMessageInChannelByAppIdRequest): Promise<EditMessageInChannelByAppIdResponse> | Observable<EditMessageInChannelByAppIdResponse> | EditMessageInChannelByAppIdResponse;
-    updatePostById(request: UpdatePostByIdRequest): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
-    inviteToChannelByUsernames(request: InviteToChannelByUsernamesRequest): Promise<InviteToChannelByUsernamesResponse> | Observable<InviteToChannelByUsernamesResponse> | InviteToChannelByUsernamesResponse;
-    getChannelInfo(request: GetChannelInfoRequest): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
-    getChannelParticipant(request: GetChannelParticipantRequest): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
-    checkFileLoadingProgress(request: CheckFileLoadingProgressRequest): Promise<CheckFileLoadingProgressResponse> | Observable<CheckFileLoadingProgressResponse> | CheckFileLoadingProgressResponse;
 }
 export declare function TelegramAppServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_APP_SERVICE_NAME = "TelegramAppService";

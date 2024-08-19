@@ -101,6 +101,21 @@ module default {
     index on (.raw);
   }
 
+  type MessageContent extending base::Timestamp, base::SoftDeleteble{
+    required contentId: uuid{
+      annotation title := 'Content Id';
+      annotation description := "Id of content of post which consist this message";
+    }
+    text: str{
+      annotation title := 'Text (String)';
+      annotation description := "Message text or file caption";
+    }
+    url: str{
+      annotation title := 'File URL (String)';
+      annotation description := "URL to file in remote file storage";
+    }
+  }
+
   type PublicationChannelSetting extending base::Event {
     # required date: datetime;
     required verifiable: bool {

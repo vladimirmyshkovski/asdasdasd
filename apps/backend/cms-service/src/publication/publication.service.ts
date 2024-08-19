@@ -10,10 +10,10 @@ import {
   RestorePublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
+  SendMessageInChannelByAppIdSuccessResponse,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
-  SendMessageInChannelByAppIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
@@ -43,6 +43,7 @@ import {
   PublicationJobDatabaseProvider,
 } from './provider';
 import { logger } from './publication.logger';
+import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 
 @Injectable()
 export class PublicationService {
@@ -54,6 +55,7 @@ export class PublicationService {
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
+    private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}
 
@@ -222,7 +224,7 @@ export class PublicationService {
   private async publishPostAndGetOutput(
     postInput: PublishPostInputDto,
   ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
-    const resp = await this.telegramAppGrcpServiseProvider.publicPost({
+    const resp = await this.telegramChannelGrcpServiseProvider.publishPost({
       ...postInput,
     });
     if (!resp.success) {
@@ -409,7 +411,7 @@ export class PublicationService {
   private async deletePost(
     postInput: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdSuccessResponse> {
-    const resp = await this.telegramAppGrcpServiseProvider.deletePost({
+    const resp = await this.telegramChannelGrcpServiseProvider.deletePost({
       ...postInput,
     });
     if (!resp.success) {
