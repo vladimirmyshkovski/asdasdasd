@@ -85,6 +85,17 @@ module default {
     index on (.raw);
   }
 
+  type MessageContent extending base::Timestamp, base::SoftDeleteble{
+    text: str{
+      annotation title := 'Text (String)';
+      annotation description := "Message text or file caption";
+    }
+    url: str{
+      annotation title := 'File URL (String)';
+      annotation description := "URL to file in remote file storage";
+    }
+  }
+
   type PublicationChannelSetting extending base::Event {
     # required date: datetime;
     required verifiable: bool {
