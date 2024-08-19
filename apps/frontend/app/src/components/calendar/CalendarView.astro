@@ -1,0 +1,181 @@
+---
+import ChevronLeftIcon from '@heroicons/react/24/solid/ChevronLeftIcon';
+import ChevronRightIcon from '@heroicons/react/24/solid/ChevronRightIcon';
+import moment from 'moment';
+
+const openDayDetail = ({
+  filteredEvents: [],
+  title: string
+}) => { return }
+
+const today = moment().startOf('day');
+const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const colStartClasses = [
+  '',
+  'col-start-2',
+  'col-start-3',
+  'col-start-4',
+  'col-start-5',
+  'col-start-6',
+  'col-start-7'
+];
+
+let firstDayOfMonth = moment().startOf('month');
+let currMonth = moment(today).format('MMM-yyyy');
+const events = [];
+
+const CALENDAR_EVENT_STYLE = {
+  BLUE: 'bg-blue-200 dark:bg-blue-600 dark:text-blue-100',
+  GREEN: 'bg-green-200 dark:bg-green-600 dark:text-green-100',
+  PURPLE: 'bg-purple-200 dark:bg-purple-600 dark:text-purple-100',
+  ORANGE: 'bg-orange-200 dark:bg-orange-600 dark:text-orange-100',
+  PINK: 'bg-pink-200 dark:bg-pink-600 dark:text-pink-100',
+  MORE: 'hover:underline cursor-pointer font-medium '
+} as const;
+
+const THEME_BG = CALENDAR_EVENT_STYLE;
+
+const allDaysInMonth = (): Date[] => {
+  let start = moment(firstDayOfMonth).startOf('week');
+  let end = moment(moment(firstDayOfMonth).endOf('month')).endOf('week');
+  var days: Date[] = [];
+  var day = start;
+  while (day <= end) {
+    days.push(day.toDate());
+    day = day.clone().add(1, 'd');
+  }
+  return days;
+};
+
+const getEventsForCurrentDate = (date: Date) => {
+  let filteredEvents = events.filter((e) => {
+    return moment(date).isSame(moment(e.startTime), 'day');
+  });
+  if (filteredEvents.length > 2) {
+    let originalLength = filteredEvents.length;
+    filteredEvents = filteredEvents.slice(0, 2);
+    filteredEvents.push({ title: `${originalLength - 2} more`, theme: 'MORE' });
+  }
+  return filteredEvents;
+};
+
+const openAllEventsDetail = (date: Date, theme: 'MORE') => {
+  if (theme != 'MORE') return 1;
+  let filteredEvents = events
+    .filter((e) => {
+      return moment(date).isSame(moment(e.startTime), 'day');
+    })
+    .map((e) => {
+      return { title: e.title, theme: e.theme };
+    });
+  openDayDetail({ filteredEvents, title: moment(date).format('D MMM YYYY') });
+};
+
+const isToday = (date: Date) => {
+  return moment(date).isSame(moment(), 'day');
+};
+
+const isDifferentMonth = (date: Date) => {
+  return moment(date).month() != moment(firstDayOfMonth).month();
+};
+
+const getPrevMonth = (event) => {
+  const firstDayOfPrevMonth = moment(firstDayOfMonth).add(-1, 'M').startOf('month');
+  firstDayOfMonth = firstDayOfPrevMonth;
+  currMonth = moment(firstDayOfPrevMonth).format('MMM-yyyy');
+};
+
+const getCurrentMonth = (event) => {
+  const firstDayOfCurrMonth = moment().startOf('month');
+  firstDayOfMonth = firstDayOfCurrMonth;
+  currMonth = moment(firstDayOfCurrMonth).format('MMM-yyyy');
+};
+
+const getNextMonth = (event) => {
+  const firstDayOfNextMonth = moment(firstDayOfMonth).add(1, 'M').startOf('month');
+  firstDayOfMonth = firstDayOfNextMonth;
+  currMonth = moment(firstDayOfNextMonth).format('MMM-yyyy');
+};
+---
+<div class="w-full  bg-base-100 p-4 rounded-lg">
+  <div class="flex items-center justify-between">
+    <div class="flex  justify-normal gap-2 sm:gap-4">
+      <p class="font-semibold text-xl w-48">
+        {moment(firstDayOfMonth).format('MMMM yyyy').toString()}
+        <span class="text-xs ml-2 ">Beta</span>
+      </p>
+
+      <button
+        class="btn btn-square btn-sm btn-ghost"
+        id="prev-month-button"
+        onClick={getPrevMonth}
+      >
+        <ChevronLeftIcon className="w-5 h-5" />
+      </button>
+      <button class="btn btn-sm btn-ghost normal-case" id="curr-month-button" onClick={getCurrentMonth}>
+        Current Month
+      </button>
+      <button class="btn btn-square btn-sm btn-ghost" id="next-month-button" onClick={getNextMonth}>
+        <ChevronRightIcon className="w-5 h-5" />
+      </button>
+    </div>
+    <div>
+      <button class="btn  btn-sm btn-ghost btn-outline normal-case" onClick={addNewEvent}>
+        Add New Event
+      </button>
+    </div>
+  </div>
+  <div class="my-4 divider" />
+  <div class="grid grid-cols-7 gap-6 sm:gap-12 place-items-center">
+    {weekdays.map((day, key) => {
+      return (
+        <div class="text-xs capitalize" key={key}>
+          {day}
+        </div>
+      );
+    })}
+  </div>
+
+  <div class="grid grid-cols-7 mt-1  place-items-center">
+    {allDaysInMonth().map((day, idx) => {
+      return (
+        <div
+          key={idx}
+          class={
+            colStartClasses[moment(day).day().toString()] +
+            ' border border-solid w-full h-28  '
+          }
+        >
+          <p
+            class={`inline-block flex items-center  justify-center h-8 w-8 rounded-full mx-1 mt-1 text-sm cursor-pointer hover:bg-base-300 ${
+              isToday(day) &&
+              ' bg-blue-100 dark:bg-blue-400 dark:hover:bg-base-300 dark:text-white'
+            } ${isDifferentMonth(day) && ' text-slate-400 dark:text-slate-600'}`}
+            onClick={() => addNewEvent(day)}
+          >
+            {' '}
+            {moment(day).format('D')}
+          </p>
+          {getEventsForCurrentDate(day).map((e, k) => {
+            return (
+              <p
+                key={k}
+                onClick={() => openAllEventsDetail(day, e.theme)}
+                class={`text-xs px-2 mt-1 truncate  ${THEME_BG[e.theme] || ''}`}
+              >
+                {e.title}
+              </p>
+            );
+          })}
+        </div>
+      );
+    })}
+  </div>
+</div>
+<script>
+const prevMonthButton = document.getElementById('prev-month-button').onclick(() => getPrevMonth())
+const currMonthButton = document.getElementById('curr-month-button')
+const nextMonthButton = document.getElementById('next-month-button')
+
+prevMonthButton.('click')
+</script>

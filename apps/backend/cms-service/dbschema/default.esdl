@@ -18,6 +18,22 @@ module default {
     }
   }
 
+  type Currency {
+    required name: str;
+    required symbol: str;
+
+    index on (.name);
+    index on (.symbol);
+  }
+
+  type Amount {
+    required value: int32;
+    required link currency: Currency;
+
+    index on (.value);
+    index on (.currency);
+  }
+
   abstract type PublicationActionOrder extending base::Timestamp, base::Event, base::SoftDeleteble {
     required publication: Publication;
     required status: PublicationActionOrderStatus {
