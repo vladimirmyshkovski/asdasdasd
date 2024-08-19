@@ -1,0 +1,75 @@
+---
+import Dashboard from '../../../../../../../../layouts/Dashboard.astro';
+
+import {
+  getPublicationById,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const planDd = Astro.params.planId as string;;
+const id = Astro.params.publicationId as string;;
+
+const errors: {
+  publication?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+  order?: number;
+} = {}
+
+let error = '';
+
+let publication: {
+  __typename?: "PublicationModel" | undefined;
+  id: string;
+  postId?: string | null | undefined;
+  status: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+  };
+  content?: {
+    __typename?: "ContentModel" | undefined;
+    id: string;
+    raw: string;
+    versionId: string;
+  } | null | undefined;
+  orders?: {
+    __typename?: "PublicationActionOrder" | undefined;
+    id: string;
+  }[],
+  plan?: {
+    __typename?: "PlanModel" | undefined;
+    id: string;
+  } | null | undefined;
+} | undefined;
+
+try {
+  const publicationFromServer = await getPublicationById(
+    { id },
+    { token, fetchPolicy }
+  );
+  if (publicationFromServer) publication = publicationFromServer;
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    <ul>
+      { publication.orders.map((order) =>
+        <li>{ order.id }</li>
+      )}
+    </ul>
+  </div>
+</Dashboard>
+
+
