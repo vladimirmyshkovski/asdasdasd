@@ -1,7 +1,11 @@
-CREATE MIGRATION m1wyiyuddiyz2xpvwxq62uuonzjrsb6qlmugk36ecadiktmz3qre2a
-    ONTO m17l6qcd5ynvqfestuhmqajwuuh3vmfwctfaxxxtigxl3p2p7qygqa
+CREATE MIGRATION m1q7xeesfqxbx6sz7sakkfd4sqeeea5dvf7x4ue2ikova6qyynp7ra
+    ONTO m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
 {
   CREATE TYPE default::MessageContent EXTENDING base::Timestamp, base::SoftDeleteble {
+      CREATE REQUIRED PROPERTY contentId: std::uuid {
+          CREATE ANNOTATION std::description := 'Id of content of post which consist this message';
+          CREATE ANNOTATION std::title := 'Content Id';
+      };
       CREATE PROPERTY text: std::str {
           CREATE ANNOTATION std::description := 'Message text or file caption';
           CREATE ANNOTATION std::title := 'Text (String)';
@@ -9,11 +13,6 @@ CREATE MIGRATION m1wyiyuddiyz2xpvwxq62uuonzjrsb6qlmugk36ecadiktmz3qre2a
       CREATE PROPERTY url: std::str {
           CREATE ANNOTATION std::description := 'URL to file in remote file storage';
           CREATE ANNOTATION std::title := 'File URL (String)';
-      };
-  };
-  ALTER TYPE default::PublicationActionOrderExecution {
-      CREATE REQUIRED LINK price: base::Amount {
-          SET REQUIRED USING (<base::Amount>{});
       };
   };
 };
