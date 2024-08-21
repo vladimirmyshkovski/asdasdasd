@@ -3,8 +3,12 @@ import { edgedbClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
+  CreateMessageContentArgs,
+  CreateMessageContentReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
+  GetMessageContentByContentIdArgs,
+  GetMessageContentByContentIdReturns,
   IsContentDeletedByIdArgs,
   IsContentDeletedByIdReturns,
   SwitchIsDeletedContentByIdArgs,
@@ -18,13 +22,28 @@ import {
   updateContentById,
   isContentDeletedById,
   switchIsDeletedContentById,
+  createMessageContent,
+  getMessageContentByContentId,
 } from '../../../edgeql/queries';
 import { ContentProvider } from '../types';
 
 @Injectable()
 export class ContentDatabaseProvider implements ContentProvider {
+  async createMessageContent(
+    input: CreateMessageContentArgs,
+  ): Promise<CreateMessageContentReturns> {
+    return await createMessageContent(edgedbClient, input);
+  }
+
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
-    return await createContent(edgedbClient, input);
+    const resp = await createContent(edgedbClient, input);
+    const messageConten = input.raw as any;
+    await this.createMessageContent({
+      contentId: resp.id,
+      text: messageConten.text,
+      url: messageConten.url,
+    });
+    return resp;
   }
 
   async updateContentById(
@@ -37,6 +56,12 @@ export class ContentDatabaseProvider implements ContentProvider {
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
     return await getContentById(edgedbClient, input);
+  }
+
+  async getMessageContentByContentId(
+    input: GetMessageContentByContentIdArgs,
+  ): Promise<GetMessageContentByContentIdReturns> {
+    return await getMessageContentByContentId(edgedbClient, input);
   }
 
   async switchIsDeletedContentById(
