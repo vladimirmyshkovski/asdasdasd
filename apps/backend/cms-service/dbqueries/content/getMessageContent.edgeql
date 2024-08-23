@@ -1,5 +1,5 @@
 select MessageContent {
-  contentId,
+  content,
   text,
   url
 }
