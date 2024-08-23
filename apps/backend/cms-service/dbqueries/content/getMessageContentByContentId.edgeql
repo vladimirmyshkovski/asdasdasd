@@ -3,6 +3,6 @@ select MessageContent {
   text,
   url
 }
-filter .contentId = <uuid>$contentId
+filter .content.id = <uuid>$contentId
 offset <optional int32>$offset
 limit <optional int32>$limit
