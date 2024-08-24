@@ -60,6 +60,11 @@ message UpdateContentByIdResponse {
   }
 }
 
+message MessageContent{
+  string id = 1;
+  string text = 2;
+  string url = 3;
+}
 
 message GetContentByIdRequest {
   string id = 1;

@@ -15,6 +15,8 @@ import type {
   SwitchIsDeletedContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
+  UpdateMessageContentByIdArgs,
+  UpdateMessageContentByIdReturns,
 } from '../../../edgeql/queries';
 import {
   createContent,
@@ -24,6 +26,7 @@ import {
   switchIsDeletedContentById,
   createMessageContent,
   getMessageContentByContentId,
+  updateMessageContentById,
 } from '../../../edgeql/queries';
 import { ContentProvider } from '../types';
 
@@ -36,19 +39,45 @@ export class ContentDatabaseProvider implements ContentProvider {
   }
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
-    const resp = await createContent(edgedbClient, input);
+    const resp = await createContent(edgedbClient, { ...input, raw: {} });
     const messageConten = input.raw as any;
-    await this.createMessageContent({
-      contentId: resp.id,
-      text: messageConten.text,
-      url: messageConten.url,
-    });
+    for (const file of messageConten.files) {
+      await this.createMessageContent({
+        contentId: resp.id,
+        text: file.text,
+        url: file.url,
+      });
+    }
+
     return resp;
+  }
+
+  async updateMessageContentById(
+    input: UpdateMessageContentByIdArgs,
+  ): Promise<UpdateMessageContentByIdReturns> {
+    return await updateMessageContentById(edgedbClient, input);
   }
 
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
+    await updateContentById(edgedbClient, { ...input, raw: {} });
+    const messages = await this.getMessageContentByContentId({
+      contentId: input.id,
+    });
+    const messageContent = input.raw as any;
+    for (const message of messages) {
+      const currentMessageContent = messageContent.files.filter(
+        (mc: any) => mc.id == message.id,
+      )[0];
+      await this.updateMessageContentById({
+        id: message.id,
+        contentId: input.id,
+        text: currentMessageContent.text,
+        url: currentMessageContent.url,
+      });
+    }
+
     return await updateContentById(edgedbClient, input);
   }
 

@@ -13,6 +13,7 @@ import {
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/content/dto';
+import { MessageContentDto } from './dto';
 
 @Injectable()
 export class ContentService {
@@ -22,7 +23,6 @@ export class ContentService {
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
     try {
-      //const raw = JSON.parse(request.raw.replace(new RegExp("'", 'g'), '"'));
       const raw = JSON.parse(request.raw);
       const success = await this.database.createContent({ raw });
       if (success) {
@@ -61,10 +61,17 @@ export class ContentService {
     try {
       const success = await this.database.getContentById(request);
       if (success) {
+        const messages: MessageContentDto[] = [];
+        const resp = await this.database.getMessageContentByContentId({
+          contentId: request.id,
+        });
+        for (const message of resp) {
+          messages.push(message as MessageContentDto);
+        }
         return {
           success: {
             id: request.id,
-            raw: JSON.stringify(success.raw),
+            raw: JSON.stringify(messages),
             versionId: success.versionId,
           },
         };
@@ -97,6 +104,7 @@ export class ContentService {
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
     try {
+      request.raw = JSON.parse(request.raw);
       const success = await this.database.updateContentById(request);
       if (success) {
         return { success };

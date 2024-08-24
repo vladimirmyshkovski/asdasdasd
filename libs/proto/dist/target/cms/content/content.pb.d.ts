@@ -36,6 +36,11 @@ export interface UpdateContentByIdResponse {
     success?: UpdateContentByIdSuccessResponse | undefined;
     error?: UpdateContentByIdErrorResponse | undefined;
 }
+export interface MessageContent {
+    id: string;
+    text: string;
+    url: string;
+}
 export interface GetContentByIdRequest {
     id: string;
 }
