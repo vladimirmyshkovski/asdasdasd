@@ -3,6 +3,7 @@ import {
   ErrorCode,
   GetContentByIdRequest,
   GetContentByIdResponse,
+  MessageContent,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
@@ -33,4 +34,10 @@ export class GetContentByIdErrorResponseDto
 export class GetContentByIdResponseDto implements GetContentByIdResponse {
   success?: GetContentByIdSuccessResponseDto;
   error?: GetContentByIdErrorResponseDto;
+}
+
+export class MessageContentDto implements MessageContent {
+  id: string;
+  text: string;
+  url: string;
 }

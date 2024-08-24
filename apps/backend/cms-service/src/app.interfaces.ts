@@ -117,6 +117,11 @@ export namespace $default {
     "name": string;
     "slug": string;
   }
+  export interface MessageContent extends base.Timestamp, base.SoftDeleteble {
+    "text"?: string | null;
+    "url"?: string | null;
+    "contentId": string;
+  }
   export interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
     "channelId": string;
     "name": string;
@@ -174,6 +179,7 @@ export namespace $default {
     "status": PublicationActionOrderStatus;
     "telegramAppId": string;
     "order": PublicationActionOrder;
+    "price": base.Amount;
   }
   export type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
   export interface PublicationChannel extends std.$Object {
@@ -205,6 +211,7 @@ export namespace $default {
 }
 export type Content = $default.Content;
 export type Language = $default.Language;
+export type MessageContent = $default.MessageContent;
 export type Plan = $default.Plan;
 export type Platform = $default.Platform;
 export type Publication = $default.Publication;
@@ -495,6 +502,7 @@ export interface types {
   "default": {
     "Content": $default.Content;
     "Language": $default.Language;
+    "MessageContent": $default.MessageContent;
     "Plan": $default.Plan;
     "Platform": $default.Platform;
     "Publication": $default.Publication;
