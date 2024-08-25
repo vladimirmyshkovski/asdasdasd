@@ -95,7 +95,16 @@ module default {
     required raw: json {
       annotation title := 'Raw data (JSON)';
       annotation description := "Raw version of content in JSON format.";
+      # annotation deprecated := 'Use MessageContent instead.';
     };
+    prev: uuid{
+      annotation title := 'Previous content';
+      annotation description := "Link on previous version of this content if such one exist";
+    }
+    next: uuid{
+      annotation title := 'Next content';
+      annotation description := "Link on next version of this content if such one exist";
+    }
 
     index on (.versionId);
     index on (.raw);
