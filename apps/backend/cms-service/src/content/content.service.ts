@@ -24,7 +24,10 @@ export class ContentService {
   ): Promise<CreateContentResponseDto> {
     try {
       const raw = JSON.parse(request.raw);
-      const success = await this.database.createContent({ raw });
+      const success = await this.database.createContent({
+        raw,
+        versionId: '1',
+      });
       if (success) {
         return { success };
       }
@@ -73,6 +76,8 @@ export class ContentService {
             id: request.id,
             raw: JSON.stringify(messages),
             versionId: success.versionId,
+            prev: success.prev != null ? success.prev : undefined,
+            next: success.next != null ? success.next : undefined,
           },
         };
       }
@@ -105,14 +110,45 @@ export class ContentService {
   ): Promise<UpdateContentByIdResponseDto> {
     try {
       request.raw = JSON.parse(request.raw);
-      const success = await this.database.updateContentById(request);
-      if (success) {
-        return { success };
+      const prevContent = await this.getContentById({ id: request.id });
+      if (!prevContent.success) {
+        if (prevContent.error) {
+          return {
+            error: {
+              code: prevContent.error.code,
+              message: prevContent.error.message,
+            },
+          };
+        }
+        return {
+          error: {
+            code: ErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      }
+      const newVersionId = (
+        Number(prevContent.success.versionId) + 1
+      ).toString();
+      const nextContent = await this.database.createContent({
+        raw: request.raw,
+        versionId: newVersionId,
+        prevContentId: prevContent.success.id,
+      });
+
+      if (nextContent) {
+        await this.database.updateContentById({
+          id: prevContent.success.id,
+          raw: {},
+          prevContentId: prevContent.success.prev,
+          nextContentId: nextContent.id,
+        });
+        return { success: nextContent };
       }
       return {
         error: {
-          code: ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
+          code: ErrorCode.UNRECOGNIZED,
+          message: 'UNRECOGNIZED',
         },
       };
     } catch (err) {

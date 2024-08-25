@@ -1,6 +1,8 @@
 select Content {
   raw,
-  versionId
+  versionId,
+  prev,
+  next
 }
 filter .id = <uuid>$id
 limit 1
