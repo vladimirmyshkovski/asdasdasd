@@ -1,6 +1,6 @@
 select MessageContent {
   content,
-  number,
+  prev,
   text,
   url
 }

@@ -155,6 +155,21 @@ export class ContentService {
           prevContentId: prevContent.success.prev,
           nextContentId: nextContent.id,
         });
+
+        // const newMessages = await this.database.getMessageContentByContentId({
+        //   contentId: nextContent.id,
+        // });
+
+        // for (let i = 0; i < newMessages.length; i++) {
+        //   await this.database.updateMessageContentById({
+        //     id: newMessages[i].id,
+        //     contentId: nextContent.id,
+        //     text: newMessages[i].text,
+        //     url: newMessages[i].url,
+        //     prevId: '',
+        //   });
+        // }
+
         return { success: nextContent };
       }
       return {

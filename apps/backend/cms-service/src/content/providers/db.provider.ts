@@ -44,7 +44,7 @@ export class ContentDatabaseProvider implements ContentProvider {
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.createMessageContent({
         contentId: resp.id,
-        orderNumber: i.toString(),
+        prevId: messageContent.prevId,
         text: messageContent.files[i].text,
         url: messageContent.files[i].url,
       });
