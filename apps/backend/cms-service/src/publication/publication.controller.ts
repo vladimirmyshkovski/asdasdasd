@@ -111,7 +111,7 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationsByChannelId(
     request: GetPublicationsByChannelIdRequest,
   ): Promise<GetPublicationsByChannelIdResponse> {
-    let response = await this.publicationService.getPublicationsByChannelId(
+    const response = await this.publicationService.getPublicationsByChannelId(
       request,
     );
     const publications = response.map((publication) => ({
@@ -156,9 +156,7 @@ export class PublicationController implements PublicationServiceController {
     });
     console.log('success in updatePublicationById', success);
     if (success) {
-      return {
-        success,
-      };
+      return success;
     } else {
       return {
         error: {
