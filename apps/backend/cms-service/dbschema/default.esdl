@@ -123,10 +123,9 @@ module default {
       annotation title := 'File URL (String)';
       annotation description := "URL to file in remote file storage";
     }
-    required number: str{
-      default := '1';
-      annotation title := 'Number';
-      annotation description := "Order number of message in post";
+    prev: uuid{
+      annotation title := 'Previous messageContent';
+      annotation description := "Previous version of this messageContent";
     }
   }
 
