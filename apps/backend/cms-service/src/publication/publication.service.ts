@@ -13,6 +13,8 @@ import {
   SendMessageInChannelByAppIdSuccessResponse,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
+  Content,
+  FileRequest,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import type {
   GetPublicationsByChannelIdArgs,
@@ -34,6 +36,8 @@ import {
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
   GetPublicationsByPlanChannelIdSuccessResponseDto,
+  UpdatePublicationByIdResponseDto,
+  FileRequestDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 
@@ -183,11 +187,14 @@ export class PublicationService {
       this.logger.log('publication in publishPublicationById', publication);
       const content = await this.getContentByPublication(publication);
       this.logger.log('content in publishPublicationById', content);
-
-      const channelId = publication.channelId || JSON.parse(content).channelId;
-      const postInput = JSON.parse(content) as PublishPostInputDto;
-      postInput.channelId = publication.channelId!;
-      const postOutput = await this.publishPostAndGetOutput(postInput);
+      const channelId = publication.channelId!;
+      const files = JSON.parse(content) as FileRequestDto[];
+      const postOutput = await this.publishPostAndGetOutput({
+        channelId,
+        files,
+        appId: '',
+        message: '',
+      });
       console.log('postOutput', postOutput);
       const status = 'Published' as unknown as PublicationStatus;
 
@@ -225,7 +232,8 @@ export class PublicationService {
     postInput: PublishPostInputDto,
   ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
     const resp = await this.telegramChannelGrcpServiseProvider.publishPost({
-      ...postInput,
+      channelId: postInput.channelId,
+      files: postInput.files,
     });
     if (!resp.success) {
       console.log(resp.error);
@@ -328,25 +336,69 @@ export class PublicationService {
 
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
-  ): Promise<UpdatePublicationByIdReturns> {
-    const { id, contentId, channelId, planId, postId, startDate, endDate } =
-      request;
-    const startAt = new Date(); // request.startDate;
-    const endAt = new Date();
-    const status = request.status as unknown as PublicationStatus;
-    const response =
-      await this.publicationDatabaseProvider.updatePublicationById({
-        id,
-        channelId,
-        contentId,
-        planId,
-        postId,
-        startDate,
-        endDate,
-        status,
-      });
-    console.log('response in updatePublicationById', response);
-    return response;
+  ): Promise<UpdatePublicationByIdResponseDto> {
+    try {
+      const { id, contentId, channelId, planId, postId, startDate, endDate } =
+        request;
+      const publication = await this.getPublicationById({ id });
+      if (publication.content) {
+        const oldContent = this.contentService.handleGetContentErrors(
+          await this.contentService.getContentById({
+            id: publication.content.id,
+          }),
+        );
+        const newContent = this.contentService.handleGetContentErrors(
+          await this.contentService.getContentById({
+            id: contentId,
+          }),
+        );
+
+        await this.telegramChannelGrcpServiseProvider.updatePost({
+          postId,
+          oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
+          newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+        });
+      }
+      const startAt = publication.startDate; // request.startDate;
+      const endAt = publication.endDate;
+      const status = request.status as unknown as PublicationStatus;
+      const response =
+        await this.publicationDatabaseProvider.updatePublicationById({
+          id,
+          channelId,
+          contentId,
+          planId,
+          postId,
+          startDate,
+          endDate,
+          status,
+        });
+      console.log('response in updatePublicationById', response);
+      if (response) return { success: { id: response.id } };
+      else
+        return {
+          error: {
+            code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+            message: 'PUBLICATION_DOES_NOT_EXIST',
+          },
+        };
+    } catch (err: any) {
+      const msg: string = err.message;
+      if (msg.includes('CONTENT_DOES_NOT_EXIST'))
+        return {
+          error: {
+            code: PublicationServiceErrorCode.CHANNEL_DOES_NOT_EXIST,
+            message: err.message,
+          },
+        };
+      else
+        return {
+          error: {
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+    }
   }
 
   async deletePublicationById(

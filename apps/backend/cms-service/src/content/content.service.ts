@@ -8,6 +8,7 @@ import {
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
   GetContentByIdResponseDto,
+  GetContentByIdSuccessResponseDto,
   RestoreContentByIdRequestDto,
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
@@ -103,6 +104,17 @@ export class ContentService {
         },
       };
     }
+  }
+
+  handleGetContentErrors(
+    contentResponse: GetContentByIdResponseDto,
+  ): GetContentByIdSuccessResponseDto {
+    if (!contentResponse.success) {
+      if (contentResponse.error)
+        throw new Error('handleGetContentErrors::CONTENT_DOES_NOT_EXIST');
+      else throw new Error('handleGetContentErrors::UNRECOGNIZED');
+    }
+    return contentResponse.success;
   }
 
   async updateContentById(

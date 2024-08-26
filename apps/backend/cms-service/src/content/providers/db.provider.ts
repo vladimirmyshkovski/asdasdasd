@@ -40,12 +40,13 @@ export class ContentDatabaseProvider implements ContentProvider {
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
     const resp = await createContent(edgedbClient, { ...input, raw: {} });
-    const messageConten = input.raw as any;
-    for (const file of messageConten.files) {
+    const messageContent = input.raw as any;
+    for (let i = 0; i < messageContent.files.length; i++) {
       await this.createMessageContent({
         contentId: resp.id,
-        text: file.text,
-        url: file.url,
+        orderNumber: i.toString(),
+        text: messageContent.files[i].text,
+        url: messageContent.files[i].url,
       });
     }
 
@@ -61,24 +62,7 @@ export class ContentDatabaseProvider implements ContentProvider {
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
-    const res = await updateContentById(edgedbClient, input);
-    const messages = await this.getMessageContentByContentId({
-      contentId: input.id,
-    });
-    // const messageContent = input.raw as any;
-    // for (const message of messages) {
-    //   const currentMessageContent = messageContent.files.filter(
-    //     (mc: any) => mc.id == message.id,
-    //   )[0];
-    //   await this.updateMessageContentById({
-    //     id: message.id,
-    //     contentId: input.id,
-    //     text: currentMessageContent.text,
-    //     url: currentMessageContent.url,
-    //   });
-    // }
-
-    return res;
+    return await updateContentById(edgedbClient, input);
   }
 
   async getContentById(
