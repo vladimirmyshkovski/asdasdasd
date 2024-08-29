@@ -120,6 +120,12 @@ type CreateTelegramChannelsOutput {
   channels: [CreateTelegramChannelByIdOutput!]!
 }
 
+type CurrencyModel {
+  id: String!
+  name: String!
+  symbol: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -172,7 +178,6 @@ type Mutation {
   publishPublicationById(id: ID!): PublicationModel!
   sendCodeById(id: ID!): SendCodeByIdOutput!
   updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
-  updatePostByIdt(updatePostByIdData: UpdatePostByIdInput!): UpdatePostByIdOutput!
   updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
   verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
@@ -248,12 +253,19 @@ type PresignedUrl {
   url: String!
 }
 
+type PriceModel {
+  currency: CurrencyModel!
+  id: String!
+  value: String!
+}
+
 type PublicationActionOrderExecutionModel {
   createdAt: DateTime
   endAt: DateTime
   id: ID!
   isDeleted: Boolean
   order: PublicationActionOrderModel
+  price: PriceModel
   startAt: DateTime
   status: String
   telegramAppId: String!
@@ -333,7 +345,6 @@ type PublicationModel {
 }
 
 type Query {
-  getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
   getContentById(id: String!): ContentModel!
   getPlanById(id: ID!): PlanModel!
   getPlansByAccount: [PlanModel!]!
@@ -413,7 +424,7 @@ type TelegramChannelModel {
   channel: TelegramChannelModel!
   channelId: String!
   createdAt: DateTime!
-  history(limit: Int, offset: Int): [MessagesHistoryModel!]
+  history: [MessagesHistoryModel!]
   id: ID!
   info: TelegramChannelInfoModel
   isDeleted: Boolean!
@@ -428,17 +439,6 @@ input UpdatePlanInput {
   id: ID!
   name: String!
   startDate: String
-}
-
-input UpdatePostByIdInput {
-  appId: String!
-  newContent: String!
-  oldContent: String!
-  postId: String!
-}
-
-type UpdatePostByIdOutput {
-  postId: String!
 }
 
 input UpdatePublicationInput {

@@ -82,7 +82,6 @@ export class TelegramAppController {
 
   /**
    * Confirm Telegram account by id
-   */
   @Get(':id/adminedPublicChannels')
   @ApiOkResponse({
     description: 'Admined public channels',
@@ -96,6 +95,7 @@ export class TelegramAppController {
     );
     // return { success };
   }
+   */
 
   @Post('sendCode/:id')
   async sendCodeByAppId(

@@ -150,6 +150,9 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
 
   @Field((type) => PublicationActionOrderModel, { nullable: true })
   order: PublicationActionOrderModel;
+
+  @Field((type) => PriceModel, { nullable: true })
+  price: PriceModel;
 }
 
 @ObjectType()
@@ -243,4 +246,24 @@ export class CreatePublicationInput implements CreatePublicationRequest {
 
   @Field((type) => String!, { nullable: true })
   endDate: string;
+}
+
+@ObjectType()
+class PriceModel {
+  @Field((type) => String)
+  id: string;
+  @Field((type) => CurrencyModel)
+  currency: CurrencyModel;
+  @Field((type) => String)
+  value: string;
+}
+
+@ObjectType()
+class CurrencyModel {
+  @Field((type) => String)
+  id: string;
+  @Field((type) => String)
+  name: string;
+  @Field((type) => String)
+  symbol: string;
 }

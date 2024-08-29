@@ -6,7 +6,6 @@ import {
   Args,
   Mutation,
   ID,
-  Int,
 } from '@nestjs/graphql';
 import {
   CreateTelegramChannelsInput,
@@ -14,8 +13,6 @@ import {
   TelegramChannelModel,
   UpdateTelegramChannelByIdInput,
   GetTelegramChannelsCountByAccountOutput,
-  TelegramChannelInfoModel,
-  MessagesHistoryModel,
 } from './models';
 import { TelegramChannelService } from './channel.service';
 import { GqlUser, GqlAuthGuard } from '../../auth';
@@ -137,7 +134,7 @@ export class TelegramChannelResolver {
     }
     throw new GraphQLError('');
   }
-
+  /*
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async history(
@@ -171,6 +168,7 @@ export class TelegramChannelResolver {
       channelId: id,
     });
   }
+  */
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)

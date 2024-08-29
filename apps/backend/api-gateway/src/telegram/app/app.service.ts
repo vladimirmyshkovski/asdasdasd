@@ -12,25 +12,13 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
-  GetChannelInfoRequest,
-  GetChannelInfoSuccessResponse,
-  GetChannelParticipantRequest,
-  GetChannelParticipantSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdRequest,
-  MessagesHistoryOfChannelByAppIdSuccessResponse,
   TelegramAppServiceErrorCode,
-  UpdatePostByIdRequest,
-  UpdatePostByIdResponse,
-  UpdatePostByIdSuccessResponse,
   DeleteTelegramAppByIdRequest,
-  DeleteTelegramAppByIdResponse,
   DeleteTelegramAppByIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
-  GetAdminedPublicChannelsByIdInputDto,
-  GetAdminedPublicChannelsByIdOutputDto,
   GetTelegramAppByIdInputDto,
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountInputDto,
@@ -198,20 +186,20 @@ export class TelegramAppService implements OnModuleInit {
     }
   }
 
+  /*
   async getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdInputDto,
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
     // throw new BadRequestException();
 
-    /*
-    const response = await parseGRPCResponse(
-      this.telegramAppGRPCService.getAdminedPublicChannelsById(request),
-    );
-    if (response.success) {
-      return response.success;
-    }
-    throw new BadRequestException();
-    */
+    //     const response = await parseGRPCResponse(
+    //       this.telegramAppGRPCService.getAdminedPublicChannelsById(request),
+    //     );
+    //     if (response.success) {
+    //       return response.success;
+    //     }
+    //     throw new BadRequestException();
+
     const response =
       await this.telegramAppGRPCService.getAdminedPublicChannelsById(request);
     if (response instanceof Observable) {
@@ -222,7 +210,9 @@ export class TelegramAppService implements OnModuleInit {
     }
     throw new BadRequestException();
   }
+  */
 
+  /*
   async getChannelInfo(
     request: GetChannelInfoRequest,
   ): Promise<GetChannelInfoSuccessResponse> {
@@ -269,6 +259,7 @@ export class TelegramAppService implements OnModuleInit {
     }
     throw new Error();
   }
+  */
 
   async sendCodeById(
     request: SendCodeByIdInputDto,
@@ -349,6 +340,7 @@ export class TelegramAppService implements OnModuleInit {
     }
   }
 
+  /*
   async updatePostById(
     request: UpdatePostByIdRequest,
   ): Promise<UpdatePostByIdSuccessResponse> {
@@ -365,7 +357,6 @@ export class TelegramAppService implements OnModuleInit {
     throw new Error();
   }
 
-  /*
   async signInById(
     input: SignInByIdRequest,
   ): Promise<SignInByIdResponse> {

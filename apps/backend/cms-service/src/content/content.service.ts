@@ -77,8 +77,8 @@ export class ContentService {
             id: request.id,
             raw: JSON.stringify(messages),
             versionId: success.versionId,
-            prev: success.prev != null ? success.prev : undefined,
-            next: success.next != null ? success.next : undefined,
+            // prev: 'string', // success.prev != null ? success.prev : undefined,
+            // next: success.next != null ? success.next : undefined,
           },
         };
       }
@@ -152,7 +152,7 @@ export class ContentService {
         await this.database.updateContentById({
           id: prevContent.success.id,
           raw: {},
-          prevContentId: prevContent.success.prev,
+          prevContentId: 'string', // prevContent.success.prev,
           nextContentId: nextContent.id,
         });
 
