@@ -19,8 +19,8 @@ export declare namespace base {
         "value": string;
     }
     interface Timestamp extends std.$Object {
-        "updatedAt": Date;
         "createdAt": Date;
+        "updatedAt": Date;
     }
     interface Creator extends Timestamp {
         "creator": string;
@@ -116,9 +116,19 @@ export declare namespace cfg {
     }
 }
 export declare namespace $default {
+    interface Amount extends std.$Object {
+        "currency": Currency;
+        "value": number;
+    }
     interface Content extends base.Timestamp, base.SoftDeleteble {
         "versionId": string;
         "raw": unknown;
+        "next"?: string | null;
+        "prev"?: string | null;
+    }
+    interface Currency extends std.$Object {
+        "name": string;
+        "symbol": string;
     }
     interface Language extends std.$Object {
         "name": string;
@@ -127,32 +137,31 @@ export declare namespace $default {
     interface MessageContent extends base.Timestamp, base.SoftDeleteble {
         "text"?: string | null;
         "url"?: string | null;
-        "contentId": string;
+        "content": Content;
+        "prev"?: string | null;
     }
     interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
-        "channelId": string;
         "name": string;
+        "channelId": string;
         "publications": Publication[];
-        "totalPublicationsCount": number;
         "archivedPublications": Publication[];
+        "archivedPublicationsCount": number;
         "createdPublications": Publication[];
         "createdPublicationsCount": number;
-        "publishedPublications": Publication[];
-        "publishedPublicationsCount": number;
-        "archivedPublicationsCount": number;
         "planedPublications": Publication[];
         "planedPublicationsCount": number;
+        "publishedPublications": Publication[];
+        "publishedPublicationsCount": number;
+        "totalPublicationsCount": number;
     }
     type Platform = "Telegram";
     interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
         "content"?: Content | null;
         "plan": Plan;
-        "channelId"?: string | null;
-        "postId"?: string | null;
         "status": PublicationStatus;
-        "jobs": PublicationJob[];
+        "postId"?: string | null;
+        "channelId"?: string | null;
         "orders": PublicationActionOrder[];
-        "totalOrdersCount": number;
         "archivedOrders": PublicationActionOrder[];
         "archivedOrdersCount": number;
         "canceledOrders": PublicationActionOrder[];
@@ -161,32 +170,34 @@ export declare namespace $default {
         "completedOrdersCount": number;
         "createdOrders": PublicationActionOrder[];
         "createdOrdersCount": number;
+        "jobs": PublicationJob[];
         "processedOrders": PublicationActionOrder[];
         "processedOrdersCount": number;
+        "totalOrdersCount": number;
     }
     interface PublicationActionOrder extends base.Timestamp, base.Event, base.SoftDeleteble {
-        "count": number;
         "publication": Publication;
-        "executions": PublicationActionOrderExecution[];
-        "totalExecutionsCount": number;
-        "completed": boolean;
+        "count": number;
         "status": PublicationActionOrderStatus;
+        "executions": PublicationActionOrderExecution[];
         "archivedExecutions": PublicationActionOrderExecution[];
-        "archivedExecutionsCount": number;
         "canceledExecutions": PublicationActionOrderExecution[];
-        "canceledExecutionsCount": number;
         "completedExecutions": PublicationActionOrderExecution[];
-        "completedExecutionsCount": number;
         "createdExecutions": PublicationActionOrderExecution[];
-        "createdExecutionsCount": number;
         "processedExecutions": PublicationActionOrderExecution[];
+        "archivedExecutionsCount": number;
+        "canceledExecutionsCount": number;
+        "completed": boolean;
+        "completedExecutionsCount": number;
+        "createdExecutionsCount": number;
         "processedExecutionsCount": number;
+        "totalExecutionsCount": number;
     }
     interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
-        "status": PublicationActionOrderStatus;
-        "telegramAppId": string;
         "order": PublicationActionOrder;
+        "status": PublicationActionOrderStatus;
         "price": base.Amount;
+        "telegramAppId": string;
     }
     type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
     interface PublicationChannel extends std.$Object {
@@ -218,7 +229,9 @@ export declare namespace $default {
         "slug": string;
     }
 }
+export type Amount = $default.Amount;
 export type Content = $default.Content;
+export type Currency = $default.Currency;
 export type Language = $default.Language;
 export type MessageContent = $default.MessageContent;
 export type Plan = $default.Plan;
@@ -530,7 +543,9 @@ export interface types {
         "mTLS": cfg.mTLS;
     };
     "default": {
+        "Amount": $default.Amount;
         "Content": $default.Content;
+        "Currency": $default.Currency;
         "Language": $default.Language;
         "MessageContent": $default.MessageContent;
         "Plan": $default.Plan;

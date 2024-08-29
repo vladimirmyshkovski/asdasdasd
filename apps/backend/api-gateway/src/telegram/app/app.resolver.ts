@@ -97,6 +97,7 @@ export class TelegramAppResolver {
     });
   }
 
+  /*
   @Mutation(() => UpdatePostByIdOutput)
   @UseGuards(GqlAuthGuard)
   async updatePostByIdt(
@@ -105,6 +106,7 @@ export class TelegramAppResolver {
   ): Promise<UpdatePostByIdOutput> {
     return await this.telegramAppService.updatePostById(input);
   }
+  */
 
   @Query(() => TelegramAppModel)
   @UseGuards(GqlAuthGuard)
@@ -144,6 +146,7 @@ export class TelegramAppResolver {
     }
   }
 
+  /*
   @Query(() => [AdminedPublicChannelModel])
   @UseGuards(GqlAuthGuard)
   async getAdminedPublicChannelsById(
@@ -175,6 +178,7 @@ export class TelegramAppResolver {
     }
     return [];
   }
+  */
 
   @ResolveField(() => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)

@@ -195,6 +195,26 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
 }
 
 @ObjectType()
+class CurrencyModel {
+  @Field((type) => String)
+  id: string;
+  @Field((type) => String)
+  name: string;
+  @Field((type) => String)
+  symbol: string;
+}
+
+@ObjectType()
+class PriceModel {
+  @Field((type) => String)
+  id: string;
+  @Field((type) => CurrencyModel)
+  currency: CurrencyModel;
+  @Field((type) => String)
+  value: string;
+}
+
+@ObjectType()
 export class PublicationActionOrderExecutionModel
   implements PublicationActionOrderExecution
 {
@@ -227,26 +247,6 @@ export class PublicationActionOrderExecutionModel
 
   @Field((type) => PriceModel, { nullable: true })
   price: PriceModel;
-}
-
-@ObjectType()
-class PriceModel {
-  @Field((type) => String)
-  id: string;
-  @Field((type) => CurrencyModel)
-  currency: CurrencyModel;
-  @Field((type) => String)
-  value: string;
-}
-
-@ObjectType()
-class CurrencyModel {
-  @Field((type) => String)
-  id: string;
-  @Field((type) => String)
-  name: string;
-  @Field((type) => String)
-  symbol: string;
 }
 
 @InputType()

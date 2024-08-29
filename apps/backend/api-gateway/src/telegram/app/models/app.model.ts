@@ -6,7 +6,7 @@ import {
   FileRequest,
   UpdatePostByIdRequest,
   UpdatePostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {

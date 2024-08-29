@@ -209,6 +209,10 @@ __decorate([
     (0, graphql_1.Field)((type) => PublicationActionOrderModel, { nullable: true }),
     __metadata("design:type", PublicationActionOrderModel)
 ], PublicationActionOrderExecutionModel.prototype, "order", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => PriceModel, { nullable: true }),
+    __metadata("design:type", PriceModel)
+], PublicationActionOrderExecutionModel.prototype, "price", void 0);
 exports.PublicationActionOrderExecutionModel = PublicationActionOrderExecutionModel = __decorate([
     (0, graphql_1.ObjectType)()
 ], PublicationActionOrderExecutionModel);
@@ -340,4 +344,38 @@ __decorate([
 exports.CreatePublicationInput = CreatePublicationInput = __decorate([
     (0, graphql_1.InputType)()
 ], CreatePublicationInput);
+let PriceModel = class PriceModel {
+};
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], PriceModel.prototype, "id", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => CurrencyModel),
+    __metadata("design:type", CurrencyModel)
+], PriceModel.prototype, "currency", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], PriceModel.prototype, "value", void 0);
+PriceModel = __decorate([
+    (0, graphql_1.ObjectType)()
+], PriceModel);
+let CurrencyModel = class CurrencyModel {
+};
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], CurrencyModel.prototype, "id", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], CurrencyModel.prototype, "name", void 0);
+__decorate([
+    (0, graphql_1.Field)((type) => String),
+    __metadata("design:type", String)
+], CurrencyModel.prototype, "symbol", void 0);
+CurrencyModel = __decorate([
+    (0, graphql_1.ObjectType)()
+], CurrencyModel);
 //# sourceMappingURL=publication.model.js.map
