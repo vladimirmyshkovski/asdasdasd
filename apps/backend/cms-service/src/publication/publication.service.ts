@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
@@ -61,7 +62,7 @@ export class PublicationService {
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
-  ) {}
+  ) { }
 
   async createPublication(
     request: CreatePublicationRequestDto,

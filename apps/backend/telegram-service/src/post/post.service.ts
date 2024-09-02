@@ -21,7 +21,7 @@ import {
 export class TelegramPostService {
   constructor(
     private readonly postDatabaseProvider: TelegramPostDatabaseProvider, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-  ) {}
+  ) { }
 
   async createTelegramPost(
     request: CreateTelegramPostRequestDto,
@@ -61,7 +61,7 @@ export class TelegramPostService {
   ): Promise<UpdateTelegramPostByIdResponseDto> {
     const success = await this.postDatabaseProvider.updateTelegramPostById({
       ...request,
-      // raw: JSON.parse(request.raw),
+      raw: JSON.parse(request.raw),
     });
     if (success) {
       return {
