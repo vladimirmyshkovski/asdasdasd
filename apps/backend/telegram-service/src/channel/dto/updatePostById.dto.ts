@@ -35,7 +35,7 @@ export class ContentDto implements Content {
     for (let i = 0; i < this.files.length; i++) {
       let file: FileRequestDto | undefined;
       this.files.forEach((_file) => {
-        if (_file.id.localeCompare(content.files[i].id) == 0) {
+        if (_file.id.localeCompare(content.files[i].prev!) == 0) {
           file = _file;
         }
       });
@@ -44,7 +44,7 @@ export class ContentDto implements Content {
       } else {
         if (!file.equals(content.files[i])) {
           const oldFile: FileRequestDto = this.files.filter(
-            (_file) => _file.id == content.files[i].id,
+            (_file) => _file.id == content.files[i].prev,
           )[0];
           const newfile: FileRequestDto = content.files[i];
 
@@ -76,14 +76,12 @@ export class UpdatePostByIdResponseDto implements UpdatePostByIdResponse {
 }
 
 export class UpdatePostByIdSuccessResponseDto
-  implements UpdatePostByIdSuccessResponse
-{
+  implements UpdatePostByIdSuccessResponse {
   postId: string;
 }
 
 export class UpdatePostByIdErrorResponseDto
-  implements UpdatePostByIdErrorResponse
-{
+  implements UpdatePostByIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

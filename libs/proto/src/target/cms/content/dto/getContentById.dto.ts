@@ -2,7 +2,8 @@ import {
   GetContentByIdErrorResponse,
   ErrorCode,
   GetContentByIdRequest,
-  GetContentByIdResponse
+  GetContentByIdResponse,
+  GetContentByIdSuccessResponse
 } from '../content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
@@ -10,7 +11,7 @@ export class GetContentByIdRequestDto implements GetContentByIdRequest {
   id: string;
 }
 
-export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponseDto {
+export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponse {
   @IsUUID()
   id: string;
 
@@ -19,6 +20,12 @@ export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessRe
 
   @IsString()
   versionId: string;
+
+  @IsString()
+  prev: string;
+
+  @IsString()
+  next: string;
 }
 
 export class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {

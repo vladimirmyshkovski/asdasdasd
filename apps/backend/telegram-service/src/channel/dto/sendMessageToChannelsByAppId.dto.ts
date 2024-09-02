@@ -16,8 +16,7 @@ export class SendMessageInChannelByAppIdInputDto {
 }
 
 export class SendMessageInChannelByAppIdRequestDto
-  implements SendMessageInChannelByAppIdRequest
-{
+  implements SendMessageInChannelByAppIdRequest {
   constructor(request: SendMessageInChannelByAppIdRequest) {
     this.channelId = request.channelId;
     this.files =
@@ -34,11 +33,13 @@ export class FileRequestDto implements FileRequest {
   text: string;
   url: string;
   id: string;
+  prev?: string | undefined;
 
   constructor(file: FileRequest) {
     this.text = file.text;
     this.url = file.url;
     this.id = file.id;
+    this.prev = file.prev;
   }
 
   public equals(file: FileRequestDto): boolean {
@@ -53,15 +54,13 @@ export class FileRequestDto implements FileRequest {
 }
 
 export class SendMessageInChannelByAppIdErrorResponseDto
-  implements SendMessageInChannelByAppIdErrorResponse
-{
+  implements SendMessageInChannelByAppIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
 export class SendMessageInChannelByAppIdSuccessResponseDto
-  implements SendMessageInChannelByAppIdSuccessResponse
-{
+  implements SendMessageInChannelByAppIdSuccessResponse {
   postId: string;
 }
 
@@ -77,8 +76,7 @@ export class FileResponseDto {
 }
 
 export class SendMessageInChannelByAppIdResponseDto
-  implements SendMessageInChannelByAppIdResponse
-{
+  implements SendMessageInChannelByAppIdResponse {
   error?: SendMessageInChannelByAppIdErrorResponseDto;
   success?: SendMessageInChannelByAppIdSuccessResponseDto;
 }

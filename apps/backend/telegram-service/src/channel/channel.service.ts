@@ -85,7 +85,7 @@ export class TelegramChannelService {
     private readonly channelClient: TelegramChannelClientProvider,
     @Inject(forwardRef(() => TelegramPostService))
     private readonly postService: TelegramPostService,
-  ) {}
+  ) { }
 
   private paresChannelOutputDto(
     channelsInput: ChannelDto[],
@@ -148,7 +148,7 @@ export class TelegramChannelService {
       if (
         e.code !== undefined &&
         e.code ===
-          TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
+        TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
       ) {
         return {
           error: e,
@@ -828,9 +828,11 @@ export class TelegramChannelService {
       };
     }
 
+    const postSuccses = post.success;
+
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
-        channelIdStr: post.success.channel,
+        channelIdStr: postSuccses.channel,
       });
 
     if (channelCredentialsDto.channel) {
@@ -842,19 +844,36 @@ export class TelegramChannelService {
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
-        const postData = JSON.parse(post.success.raw);
+        const postData = JSON.parse(postSuccses.raw);
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
-            channelId: post.success.channel,
+            channelId: postSuccses.channel,
             messageId: Number(
               postData.fileIds.filter((x: any) => {
-                return x.id == file.id;
+                if (x.id == file.prev) {
+                  return x.id == file.prev;
+                }
               })[0].messageId,
             ), //Number(file.id),
             newMessage: file.text !== '' ? file.text : undefined,
             newFileUrl: file.url !== '' ? file.url : undefined,
           });
         }
+
+        for (const file of diff.mutatedFiles) {
+          postData.fileIds.map((x: any) => {
+            if (x.id == file.prev) {
+              x.id = file.id;
+            }
+          });
+        }
+
+        await this.postService.updateTelegramPostById({
+          id: updatePostInput.postId,
+          url: postSuccses.url,
+          channel: postSuccses.channel,
+          raw: JSON.stringify(postData),
+        });
 
         return {
           success: { postId: updatePostInput.postId },
