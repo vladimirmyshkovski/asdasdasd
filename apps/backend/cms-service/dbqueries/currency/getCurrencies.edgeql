@@ -1,6 +1,7 @@
 select Currency {
-  name := <str>$name,
-  symbol := <str>$symbol
+  id,
+  name,
+  symbol
 }
 offset <optional int32>$offset
 limit <optional int32>$limit
