@@ -36,6 +36,7 @@ function PublicationServiceControllerMethods() {
             "deletePublicationById",
             "restorePublicationById",
             "publishPublicationById",
+            "unpublishPublicationById",
             "getPublicationsByPlanChannelId",
         ];
         for (const method of grpcMethods) {

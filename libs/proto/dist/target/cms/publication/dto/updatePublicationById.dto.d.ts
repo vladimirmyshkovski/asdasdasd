@@ -2,20 +2,20 @@ import { UpdatePublicationByIdErrorResponse, PublicationServiceErrorCode, Update
 import { PublicationStatus } from '../../cms.interfaces';
 export declare class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
     id: string;
-    channelId: string;
+    channelId?: string | null;
     contentId: string;
     planId: string;
-    postId: string;
-    status: string;
-    startDate: string;
-    endDate: string;
+    postId?: string | null;
+    startDate?: string | undefined;
+    endDate?: string | undefined;
+    status?: string | undefined;
 }
 export declare class UpdatePublicationByIdInputDto {
     id: string;
     channelId: string;
     contentId: string;
     planId: string;
-    postId: string;
+    postId?: string | null;
     startDate: string;
     endDate: string;
     status: PublicationStatus;

@@ -185,6 +185,20 @@ export interface PublishPublicationByIdResponse {
     success?: PublishPublicationByIdSuccessResponse | undefined;
     error?: PublishPublicationByIdErrorResponse | undefined;
 }
+export interface UnpublishPublicationByIdRequest {
+    id: string;
+}
+export interface UnpublishPublicationByIdSuccessResponse {
+    deletedMessagesAmount: number;
+}
+export interface UnpublishPublicationByIdErrorResponse {
+    code: PublicationServiceErrorCode;
+    message: string;
+}
+export interface UnpublishPublicationByIdResponse {
+    success?: UnpublishPublicationByIdSuccessResponse | undefined;
+    error?: UnpublishPublicationByIdErrorResponse | undefined;
+}
 export interface GetPublicationsByPlanChannelIdRequest {
     channelId: string;
     offset?: number | undefined;
@@ -211,6 +225,7 @@ export interface PublicationServiceClient {
     deletePublicationById(request: DeletePublicationByIdRequest): Observable<DeletePublicationByIdResponse>;
     restorePublicationById(request: RestorePublicationByIdRequest): Observable<RestorePublicationByIdResponse>;
     publishPublicationById(request: PublishPublicationByIdRequest): Observable<PublishPublicationByIdResponse>;
+    unpublishPublicationById(request: UnpublishPublicationByIdRequest): Observable<UnpublishPublicationByIdResponse>;
     getPublicationsByPlanChannelId(request: GetPublicationsByPlanChannelIdRequest): Observable<GetPublicationsByPlanChannelIdResponse>;
 }
 export interface PublicationServiceController {
@@ -222,6 +237,7 @@ export interface PublicationServiceController {
     deletePublicationById(request: DeletePublicationByIdRequest): Promise<DeletePublicationByIdResponse> | Observable<DeletePublicationByIdResponse> | DeletePublicationByIdResponse;
     restorePublicationById(request: RestorePublicationByIdRequest): Promise<RestorePublicationByIdResponse> | Observable<RestorePublicationByIdResponse> | RestorePublicationByIdResponse;
     publishPublicationById(request: PublishPublicationByIdRequest): Promise<PublishPublicationByIdResponse> | Observable<PublishPublicationByIdResponse> | PublishPublicationByIdResponse;
+    unpublishPublicationById(request: UnpublishPublicationByIdRequest): Promise<UnpublishPublicationByIdResponse> | Observable<UnpublishPublicationByIdResponse> | UnpublishPublicationByIdResponse;
     getPublicationsByPlanChannelId(request: GetPublicationsByPlanChannelIdRequest): Promise<GetPublicationsByPlanChannelIdResponse> | Observable<GetPublicationsByPlanChannelIdResponse> | GetPublicationsByPlanChannelIdResponse;
 }
 export declare function PublicationServiceControllerMethods(): (constructor: Function) => void;

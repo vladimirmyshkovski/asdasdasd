@@ -398,7 +398,7 @@ export enum ReactionEmoji_ReactionTypes {
 }
 
 export interface DeleteMessagesFromChannelByAppIdRequest {
-  postId: string;
+  channelId: string;
   messageIds: number[];
 }
 
@@ -418,6 +418,24 @@ export interface DeleteMessagesFromChannelByAppIdSuccessResponse {
 
 export interface Content {
   files: FileRequest[];
+}
+
+export interface DeletePostByIdRequest {
+  postId: string;
+}
+
+export interface DeletePostByIdResponse {
+  success?: DeletePostByIdSuccessResponse | undefined;
+  error?: DeletePostByIdErrorResponse | undefined;
+}
+
+export interface DeletePostByIdErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface DeletePostByIdSuccessResponse {
+  deletedMessagesAmount: number;
 }
 
 export interface UpdatePostByIdRequest {
@@ -530,6 +548,8 @@ export interface TelegramChannelServiceClient {
 
   updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
 
+  deletePostById(request: DeletePostByIdRequest): Observable<DeletePostByIdResponse>;
+
   inviteToTelegramChannelByUsernames(
     request: InviteToTelegramChannelByUsernamesRequest,
   ): Observable<InviteToTelegramChannelByUsernamesResponse>;
@@ -621,6 +641,10 @@ export interface TelegramChannelServiceController {
     request: UpdatePostByIdRequest,
   ): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
 
+  deletePostById(
+    request: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdResponse> | Observable<DeletePostByIdResponse> | DeletePostByIdResponse;
+
   inviteToTelegramChannelByUsernames(
     request: InviteToTelegramChannelByUsernamesRequest,
   ):
@@ -652,6 +676,7 @@ export function TelegramChannelServiceControllerMethods() {
       "getMessageHistoryOfChannelByAppId",
       "deleteMessagesFromChannelByAppId",
       "updatePostById",
+      "deletePostById",
       "inviteToTelegramChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
