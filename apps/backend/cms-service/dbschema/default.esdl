@@ -19,8 +19,12 @@ module default {
   }
 
   type Currency {
-    required name: str;
-    required symbol: str;
+    required name: str {
+      constraint exclusive;
+    }
+    required symbol: str {
+      constraint exclusive;
+    }
 
     index on (.name);
     index on (.symbol);
@@ -40,10 +44,13 @@ module default {
       default := PublicationActionOrderStatus.Created;
     }
     multi executions := .<order[is PublicationActionOrderExecution];
+
     required count: int32 {
       default := 0;
     };
 
+    # should be required
+    price: Amount;
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
     processedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Processed ));
@@ -58,6 +65,8 @@ module default {
     processedExecutionsCount := count(.processedExecutions);
     completedExecutionsCount := count(.completedExecutions);
     canceledExecutionsCount := count(.canceledExecutions);
+
+    processedExecutionsAmount := .processedExecutionsCount * .price.value;
   }
 
   type PublicationActionOrderExecution extending base::Timestamp, base::Event, base::SoftDeleteble {
@@ -65,8 +74,7 @@ module default {
     required status: PublicationActionOrderStatus {
       default := PublicationActionOrderStatus.Created;
     }
-    required order: PublicationActionOrder;
-    required price: base::Amount;
+    order: PublicationActionOrder;
   }
 
   type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {

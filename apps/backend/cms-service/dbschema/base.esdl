@@ -1,7 +1,11 @@
 module base {
   abstract type Currency {
-    required name: str;
-    required symbol: str;
+    required name: str {
+      constraint exclusive;
+    }
+    required symbol: str {
+      constraint exclusive;
+    }
 
     index on (.name);
     index on (.symbol);
