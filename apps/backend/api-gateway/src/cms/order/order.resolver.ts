@@ -32,7 +32,7 @@ import {
   PublicationActionOrderModel,
 } from '../publication';
 import { GqlAuthGuard, GqlUser } from '../../auth';
-import { CreatePublicationEmojisOrderSuccessResponse } from 'libs/proto/dist/target/cms/order/order.pb';
+import { CreatePublicationEmojisOrderSuccessResponse } from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Resolver(() => PublicationActionOrderModel)
 export class PublicationActionOrderResolver {

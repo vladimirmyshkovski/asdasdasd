@@ -47,7 +47,12 @@ export class ContentService {
     if (response instanceof Observable) {
       const value = await firstValueFrom(response);
       const success = value.success
-        ? { ...value.success, id: request.id }
+        ? {
+            ...value.success,
+            id: request.id,
+            prev: String(value.success.prev),
+            next: String(value.success.next),
+          }
         : undefined;
       return { success, error: value.error };
     }

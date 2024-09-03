@@ -11,6 +11,7 @@ import { PlanModel } from '../../plan/models';
 import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram/channel/models';
+import { CurrencyModel } from '../../currency';
 
 @ObjectType()
 export class PublicationModel implements Publication {
@@ -194,6 +195,7 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
   processedExecutionsCount: number;
 }
 
+/*
 @ObjectType()
 class CurrencyModel {
   @Field((type) => String)
@@ -203,6 +205,7 @@ class CurrencyModel {
   @Field((type) => String)
   symbol: string;
 }
+*/
 
 @ObjectType()
 class PriceModel {
