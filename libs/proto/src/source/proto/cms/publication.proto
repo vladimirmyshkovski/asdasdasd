@@ -11,6 +11,7 @@ service PublicationService {
   rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
   rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
   rpc PublishPublicationById(PublishPublicationByIdRequest) returns (PublishPublicationByIdResponse) {}
+  rpc UnpublishPublicationById(UnpublishPublicationByIdRequest) returns (UnpublishPublicationByIdResponse) {}
   rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
 }
 
@@ -271,7 +272,27 @@ message PublishPublicationByIdResponse {
     PublishPublicationByIdErrorResponse error = 2;
   }
 }
+///////////////////////////////////////////
 
+message UnpublishPublicationByIdRequest {
+  string id = 1;
+}
+
+message UnpublishPublicationByIdSuccessResponse {
+  int64 deletedMessagesAmount = 1;
+}
+
+message UnpublishPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UnpublishPublicationByIdResponse {
+  oneof response {
+    UnpublishPublicationByIdSuccessResponse success = 1;
+    UnpublishPublicationByIdErrorResponse error = 2;
+  }
+}
 
 ///////////////////////////////////////////
 message GetPublicationsByPlanChannelIdRequest {

@@ -46,6 +46,7 @@ function TelegramChannelServiceControllerMethods() {
             "getMessageHistoryOfChannelByAppId",
             "deleteMessagesFromChannelByAppId",
             "updatePostById",
+            "deletePostById",
             "inviteToTelegramChannelByUsernames",
             "getChannelInfo",
             "getChannelParticipant",
