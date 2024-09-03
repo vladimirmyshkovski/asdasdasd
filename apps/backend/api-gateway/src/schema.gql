@@ -32,6 +32,12 @@ input CreateContentInput {
   versionId: String!
 }
 
+input CreateCurrencyInput {
+  name: String!
+  symbol: String!
+  value: Int!
+}
+
 input CreatePlanInput {
   channelId: String!
   endDate: String
@@ -130,7 +136,7 @@ type CreateTelegramChannelsOutput {
 }
 
 type CurrencyModel {
-  id: String!
+  id: ID!
   name: String!
   symbol: String!
 }
@@ -152,6 +158,11 @@ type DeleteTelegramAppByIdOutput {
   id: ID!
 }
 
+input GetCurrenciesInput {
+  limit: Int
+  offset: Int
+}
+
 type GetTelegramAppsCountByAccountOutput {
   count: Int!
 }
@@ -169,6 +180,7 @@ type MessagesHistoryModel {
 
 type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
+  createCurrency(createCurrencyData: CreateCurrencyInput!): CurrencyModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createPublicationEmojisOrder(createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput!): PublicationActionOrderModel!
@@ -355,6 +367,7 @@ type PublicationModel {
 
 type Query {
   getContentById(id: String!): ContentModel!
+  getCurrencies(getCurrenciesData: GetCurrenciesInput!): CurrencyModel!
   getPlanById(id: ID!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!

@@ -20,6 +20,7 @@ import {
 import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME } from '../../auth/auth.pb';
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@kvads/proto/dist/target/cms/order/order.pb';
+import { CURRENCY_SERVICE_NAME } from '@kvads/proto/dist/target/cms/currency/currency.pb';
 
 const baseProtoPath = join(
   __dirname,
@@ -132,6 +133,18 @@ export const options = {
       ),
     },
   } as const,
+  [CURRENCY_SERVICE_NAME]: {
+    name: CURRENCY_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      url: 'localhost:4004',
+      package: CMS_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/cms/currency.proto',
+      ),
+    },
+  } as const,
 } as const;
 
 export const AUTH_SERVICE_CLIENT_OPTIONS = options[AUTH_SERVICE_NAME];
@@ -153,3 +166,4 @@ export const PAYMENT_EVM_BILL_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_EVM_BILL_SERVICE_NAME];
 export const PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_PLAN_SERVICE_NAME];
+export const CURRENCY_SERVICE_CLIENT_OPTIONS = options[CURRENCY_SERVICE_NAME];
