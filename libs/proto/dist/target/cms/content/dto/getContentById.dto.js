@@ -29,6 +29,14 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], GetContentByIdSuccessResponseDto.prototype, "versionId", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GetContentByIdSuccessResponseDto.prototype, "prev", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GetContentByIdSuccessResponseDto.prototype, "next", void 0);
 class GetContentByIdErrorResponseDto {
 }
 exports.GetContentByIdErrorResponseDto = GetContentByIdErrorResponseDto;

@@ -22,6 +22,8 @@ import {
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
+  DeletePostByIdRequest,
+  DeletePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -43,12 +45,11 @@ import { MinioClientService } from 'modules/minio-client-module/dist';
 @Controller()
 @TelegramChannelServiceControllerMethods()
 export class TelegramChannelController
-  implements TelegramChannelServiceController
-{
+  implements TelegramChannelServiceController {
   constructor(
     private readonly service: TelegramChannelService,
     private readonly minio: MinioClientService,
-  ) {}
+  ) { }
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
@@ -116,6 +117,12 @@ export class TelegramChannelController
     request: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
     return await this.service.deleteMessagesFromChannelByAppId(request);
+  }
+
+  async deletePostById(
+    request: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdResponse> {
+    return await this.service.deletePostById(request);
   }
 
   async updatePostById(

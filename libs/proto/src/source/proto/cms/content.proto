@@ -64,6 +64,7 @@ message MessageContent{
   string id = 1;
   string text = 2;
   string url = 3;
+  string prev = 4;
 }
 
 message GetContentByIdRequest {
@@ -73,6 +74,8 @@ message GetContentByIdRequest {
 message GetContentByIdSuccessResponse {
   string raw = 1;
   string versionId = 2;
+  optional string prev = 3;
+  optional string next = 4;
 }
 
 message GetContentByIdErrorResponse {

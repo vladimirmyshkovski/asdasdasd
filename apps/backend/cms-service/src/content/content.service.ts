@@ -7,18 +7,23 @@ import {
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
-  GetContentByIdResponseDto,
-  GetContentByIdSuccessResponseDto,
+  // GetContentByIdResponseDto,
+  //GetContentByIdSuccessResponseDto,
   RestoreContentByIdRequestDto,
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/content/dto';
+import {
+  GetContentByIdResponseDto,
+  GetContentByIdSuccessResponseDto,
+} from './dto/getContentById.dto';
 import { MessageContentDto } from './dto';
 
 @Injectable()
 export class ContentService {
-  constructor(private readonly database: ContentDatabaseProvider) {}
+  // eslint-disable-next-line prettier/prettier
+  constructor(private readonly database: ContentDatabaseProvider) { }
 
   async createContent(
     request: CreateContentRequestDto,
@@ -77,8 +82,8 @@ export class ContentService {
             id: request.id,
             raw: JSON.stringify(messages),
             versionId: success.versionId,
-            // prev: 'string', // success.prev != null ? success.prev : undefined,
-            // next: success.next != null ? success.next : undefined,
+            prev: success.prev != null ? success.prev : undefined,
+            next: success.next != null ? success.next : undefined,
           },
         };
       }
@@ -152,7 +157,7 @@ export class ContentService {
         await this.database.updateContentById({
           id: prevContent.success.id,
           raw: {},
-          prevContentId: 'string', // prevContent.success.prev,
+          prevContentId: prevContent.success.prev,
           nextContentId: nextContent.id,
         });
 
