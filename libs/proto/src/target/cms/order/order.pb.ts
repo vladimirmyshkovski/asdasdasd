@@ -197,6 +197,9 @@ export interface CreatePublicationEmojisOrderRequest {
   emoji: PublicationEmoji | undefined;
   startDate: string;
   endDate: string;
+  name: string;
+  symbol: string;
+  amount: number;
 }
 
 export interface CreatePublicationEmojisOrderSuccessResponse {

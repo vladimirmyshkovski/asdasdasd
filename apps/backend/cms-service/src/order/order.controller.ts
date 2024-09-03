@@ -43,7 +43,10 @@ export class PublicationActionOrderController
   ): Promise<CreatePublicationJoinsOrderResponse> {
     console.log('request in createPublicationEmojisOrder', request);
     const success =
-      await this.publicationOrderService.createPublicationJoinsOrder(request);
+      await this.publicationOrderService.createPublicationJoinsOrder({
+        ...request,
+        priceId: '',
+      });
     console.log('success in createPublicationEmojisOrder', success);
     return { success };
   }
@@ -54,7 +57,7 @@ export class PublicationActionOrderController
     const success =
       await this.publicationOrderService.createPublicationJoinsOrderExecution({
         ...request,
-        priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
+        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
       });
     return { success };
   }
@@ -80,7 +83,10 @@ export class PublicationActionOrderController
         ...request,
       });
     if (success) {
-      return { success };
+      const orderId = success?.orderId?.toString() || '';
+      if (success) {
+        return { success: { ...success, orderId } };
+      }
     }
     throw new Error();
   }
@@ -89,7 +95,10 @@ export class PublicationActionOrderController
     request: CreatePublicationViewsOrderRequest,
   ): Promise<CreatePublicationViewsOrderResponse> {
     const success =
-      await this.publicationOrderService.createPublicationViewsOrder(request);
+      await this.publicationOrderService.createPublicationViewsOrder({
+        ...request,
+        priceId: '',
+      });
     return { success };
   }
 
@@ -99,7 +108,7 @@ export class PublicationActionOrderController
     const success =
       await this.publicationOrderService.createPublicationViewsOrderExecution({
         ...request,
-        priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
+        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
       });
     return { success };
   }
@@ -125,7 +134,10 @@ export class PublicationActionOrderController
         ...request,
       });
     if (success) {
-      return { success };
+      const orderId = success?.orderId?.toString() || '';
+      if (success) {
+        return { success: { ...success, orderId } };
+      }
     }
     throw new Error();
   }
@@ -154,8 +166,9 @@ export class PublicationActionOrderController
           ...request,
         },
       );
+    const orderId = success?.orderId?.toString() || '';
     if (success) {
-      return { success };
+      return { success: { ...success, orderId } };
     }
     throw new Error();
   }
@@ -178,7 +191,7 @@ export class PublicationActionOrderController
     const success =
       await this.publicationOrderService.createPublicationEmojisOrderExecution({
         ...request,
-        priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
+        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
       });
     return { success };
   }

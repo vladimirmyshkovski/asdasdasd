@@ -232,6 +232,9 @@ message CreatePublicationEmojisOrderRequest {
   PublicationEmoji emoji = 3;
   string startDate = 4;
   string endDate = 5;
+  string name = 6;
+  string symbol = 7;
+  int32 amount = 8;
 }
 
 message CreatePublicationEmojisOrderSuccessResponse {
