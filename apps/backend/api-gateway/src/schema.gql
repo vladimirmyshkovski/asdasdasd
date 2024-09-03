@@ -47,11 +47,14 @@ input CreatePublicationEmojisOrderExecutionInput {
 }
 
 input CreatePublicationEmojisOrderInput {
+  amount: Float!
   count: Float!
   emoji: PublicationEmojiInput!
   endDate: String!
+  name: String!
   publicationId: ID!
   startDate: String!
+  symbol: String!
 }
 
 input CreatePublicationInput {
@@ -70,10 +73,13 @@ input CreatePublicationJoinsOrderExecutionInput {
 }
 
 input CreatePublicationJoinsOrderInput {
+  amount: Float!
   count: Float!
   endDate: String!
+  name: String!
   publicationId: ID!
   startDate: String!
+  symbol: String!
 }
 
 input CreatePublicationViewsOrderExecutionInput {
@@ -84,10 +90,13 @@ input CreatePublicationViewsOrderExecutionInput {
 }
 
 input CreatePublicationViewsOrderInput {
+  amount: Float!
   count: Float!
   endDate: String!
+  name: String!
   publicationId: ID!
   startDate: String!
+  symbol: String!
 }
 
 input CreateTelegramAppInput {

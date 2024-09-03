@@ -57,6 +57,15 @@ export class CreatePublicationJoinsOrderInput
 
   @Field(() => String!)
   endDate: string;
+
+  @Field(() => Number!)
+  amount: number;
+
+  @Field(() => String!)
+  name: string;
+
+  @Field(() => String!)
+  symbol: string;
 }
 
 @InputType()
@@ -91,6 +100,15 @@ export class CreatePublicationViewsOrderInput
 
   @Field(() => String!)
   endDate: string;
+
+  @Field(() => Number!)
+  amount: number;
+
+  @Field(() => String!)
+  name: string;
+
+  @Field(() => String!)
+  symbol: string;
 }
 
 @InputType()
@@ -128,6 +146,15 @@ export class CreatePublicationEmojisOrderInput
 
   @Field(() => PublicationEmojiInput!)
   emoji: PublicationEmojiInput;
+
+  @Field(() => Number!)
+  amount: number;
+
+  @Field(() => String!)
+  name: string;
+
+  @Field(() => String!)
+  symbol: string;
 }
 
 @InputType()

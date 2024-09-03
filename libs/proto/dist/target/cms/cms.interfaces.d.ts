@@ -192,12 +192,12 @@ export declare namespace $default {
         "createdExecutionsCount": number;
         "processedExecutionsCount": number;
         "totalExecutionsCount": number;
+        "price"?: Amount | null;
     }
     interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
-        "order": PublicationActionOrder;
         "status": PublicationActionOrderStatus;
-        "price": base.Amount;
         "telegramAppId": string;
+        "order"?: PublicationActionOrder | null;
     }
     type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
     interface PublicationChannel extends std.$Object {
