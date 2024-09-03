@@ -1,11 +1,13 @@
-import { GetContentByIdErrorResponse, ErrorCode, GetContentByIdRequest, GetContentByIdResponse } from '../content.pb';
+import { GetContentByIdErrorResponse, ErrorCode, GetContentByIdRequest, GetContentByIdResponse, GetContentByIdSuccessResponse } from '../content.pb';
 export declare class GetContentByIdRequestDto implements GetContentByIdRequest {
     id: string;
 }
-export declare class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponseDto {
+export declare class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponse {
     id: string;
     raw: string;
     versionId: string;
+    prev: string;
+    next: string;
 }
 export declare class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {
     code: ErrorCode;

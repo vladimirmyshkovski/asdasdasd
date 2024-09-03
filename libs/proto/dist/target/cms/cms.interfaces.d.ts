@@ -193,6 +193,7 @@ export declare namespace $default {
         "processedExecutionsCount": number;
         "totalExecutionsCount": number;
         "price"?: Amount | null;
+        "processedExecutionsAmount"?: number | null;
     }
     interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
         "status": PublicationActionOrderStatus;

@@ -16,6 +16,7 @@ service TelegramChannelService {
   rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
+  rpc DeletePostById (DeletePostByIdRequest) returns (DeletePostByIdResponse) {}
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
@@ -373,6 +374,7 @@ message FileRequest{
   string text = 1;
   string url = 2;
   string id = 3;
+  optional string prev = 4;
 }
 
 message SendMessageInChannelByAppIdRequest {
@@ -445,7 +447,7 @@ message ReactionEmoji {
 }
 
 message DeleteMessagesFromChannelByAppIdRequest {
-  string postId = 1;
+  string channelId = 1;
   repeated int32 messageIds = 2;
 }
 
@@ -468,6 +470,28 @@ message DeleteMessagesFromChannelByAppIdSuccessResponse{
 message Content{
   repeated FileRequest files = 1;
 }
+
+message DeletePostByIdRequest {
+  string postId = 1;
+}
+
+message DeletePostByIdResponse{
+  oneof response {
+    DeletePostByIdSuccessResponse success = 1;
+    DeletePostByIdErrorResponse error = 2;
+  }
+}
+
+message DeletePostByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePostByIdSuccessResponse{
+  int64 deletedMessagesAmount = 1;
+}
+
+/////////////////////////////////////////////
 
 message UpdatePostByIdRequest {
   string postId = 1;

@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
@@ -8,6 +9,8 @@ import {
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
+  UnpublishPublicationByIdRequest,
+  UnpublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   SendMessageInChannelByAppIdSuccessResponse,
@@ -15,6 +18,8 @@ import {
   DeleteMessagesFromChannelByAppIdSuccessResponse,
   Content,
   FileRequest,
+  DeletePostByIdRequest,
+  DeletePostByIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import type {
   GetPublicationsByChannelIdArgs,
@@ -61,7 +66,7 @@ export class PublicationService {
     private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
-  ) {}
+  ) { }
 
   async createPublication(
     request: CreatePublicationRequestDto,
@@ -223,9 +228,50 @@ export class PublicationService {
   }
 
   async unpublishPublicationById(
-    input: PublishPublicationByIdRequest,
-  ): Promise<PublishPublicationByIdResponse> {
-    throw new Error();
+    input: UnpublishPublicationByIdRequest,
+  ): Promise<UnpublishPublicationByIdResponse> {
+    try {
+      const { id } = input;
+      const publication = await this.getPublicationById({ id });
+
+      if (publication.postId != null) {
+        const deletedPostRes = await this.deletePost({
+          postId: publication.postId
+        });
+        console.log('deletedAmount', deletedPostRes.deletedMessagesAmount);
+
+        await this.updatePublicationById({
+          ...publication,
+          contentId: publication.content ? publication.content.id : '',
+          planId: publication.plan ? publication.plan.id : '',
+          channelId: publication.channelId ? publication.channelId : '',
+          postId: null,
+          status: 'Created' as unknown as PublicationStatus,
+        })
+
+        return {
+          success: { deletedMessagesAmount: deletedPostRes.deletedMessagesAmount }
+        }
+      }
+      return {
+        success: { deletedMessagesAmount: 0 }
+      }
+    } catch (e: any) {
+      if (e.message.includes('response was null')) {
+        return {
+          error: {
+            code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+            message: 'PUBLICATION_DOES_NOT_EXIST'
+          }
+        }
+      }
+      return {
+        error: {
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
+          message: e.message
+        }
+      }
+    }
   }
 
   private async publishPostAndGetOutput(
@@ -341,7 +387,7 @@ export class PublicationService {
       const { id, contentId, channelId, planId, postId, startDate, endDate } =
         request;
       const publication = await this.getPublicationById({ id });
-      if (publication.content) {
+      if (postId && publication.content && publication.content.id !== contentId) {
         const oldContent = this.contentService.handleGetContentErrors(
           await this.contentService.getContentById({
             id: publication.content.id,
@@ -365,12 +411,12 @@ export class PublicationService {
       const response =
         await this.publicationDatabaseProvider.updatePublicationById({
           id,
-          channelId,
+          channelId: channelId ? channelId : '',
           contentId,
           planId,
           postId,
-          startDate,
-          endDate,
+          startDate: startDate ? startDate : '',
+          endDate: endDate ? endDate : '',
           status,
         });
       console.log('response in updatePublicationById', response);
@@ -415,13 +461,7 @@ export class PublicationService {
       console.log('result', result);
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
-      if (publication.postId != null) {
-        const deletedPostRes = await this.deletePost({
-          postId: publication.postId,
-          messageIds: [],
-        });
-        console.log('deletedAmount', deletedPostRes.deletedAmount);
-      }
+      await this.unpublishPublicationById(request);
 
       const success =
         await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
@@ -461,8 +501,8 @@ export class PublicationService {
   }
 
   private async deletePost(
-    postInput: DeleteMessagesFromChannelByAppIdRequest,
-  ): Promise<DeleteMessagesFromChannelByAppIdSuccessResponse> {
+    postInput: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdSuccessResponse> {
     const resp = await this.telegramChannelGrcpServiseProvider.deletePost({
       ...postInput,
     });

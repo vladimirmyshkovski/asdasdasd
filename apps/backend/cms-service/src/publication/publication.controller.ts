@@ -12,6 +12,10 @@ import {
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
   PublicationServiceErrorCode,
+  UnpublishPublicationByIdRequest,
+  UnpublishPublicationByIdResponse,
+  UpdatePublicationByIdRequest,
+  UpdatePublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
@@ -27,11 +31,12 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
 import { PublicationDirector } from './builder';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
 export class PublicationController implements PublicationServiceController {
-  constructor(private readonly publicationService: PublicationService) {}
+  constructor(private readonly publicationService: PublicationService) { }
 
   async createPublication(
     request: CreatePublicationRequestDto,
@@ -149,8 +154,8 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async updatePublicationById(
-    request: UpdatePublicationByIdRequestDto,
-  ): Promise<UpdatePublicationByIdResponseDto> {
+    request: UpdatePublicationByIdRequest,
+  ): Promise<UpdatePublicationByIdResponse> {
     const success = await this.publicationService.updatePublicationById({
       ...request,
     });
@@ -189,5 +194,11 @@ export class PublicationController implements PublicationServiceController {
     request: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
     return await this.publicationService.createPublishTask(request);
+  }
+
+  async unpublishPublicationById(
+    request: UnpublishPublicationByIdRequest,
+  ): Promise<UnpublishPublicationByIdResponse> {
+    return await this.publicationService.unpublishPublicationById(request);
   }
 }

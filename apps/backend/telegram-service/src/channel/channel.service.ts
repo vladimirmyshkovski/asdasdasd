@@ -42,6 +42,8 @@ import {
   TelegramChannelServiceErrorCode,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  DeletePostByIdRequest,
+  DeletePostByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -85,7 +87,7 @@ export class TelegramChannelService {
     private readonly channelClient: TelegramChannelClientProvider,
     @Inject(forwardRef(() => TelegramPostService))
     private readonly postService: TelegramPostService,
-  ) {}
+  ) { }
 
   private paresChannelOutputDto(
     channelsInput: ChannelDto[],
@@ -148,7 +150,7 @@ export class TelegramChannelService {
       if (
         e.code !== undefined &&
         e.code ===
-          TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
+        TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
       ) {
         return {
           error: e,
@@ -681,31 +683,31 @@ export class TelegramChannelService {
   async deleteMessagesFromChannelByAppId(
     deleteMessagesInput: DeleteMessagesFromChannelByAppIdRequestDto,
   ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
-    const post = await this.postService.getTelegramPostById({
-      id: deleteMessagesInput.postId,
-    });
+    // const post = await this.postService.getTelegramPostById({
+    //   id: deleteMessagesInput.,
+    // });
 
-    if (!post.success) {
-      if (!post.error)
-        return {
-          error: {
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
-          },
-        };
-      return {
-        error: {
-          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          message: post.error.message,
-        },
-      };
-    }
+    // if (!post.success) {
+    //   if (!post.error)
+    //     return {
+    //       error: {
+    //         code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+    //         message: 'UNRECOGNIZED',
+    //       },
+    //     };
+    //   return {
+    //     error: {
+    //       code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+    //       message: post.error.message,
+    //     },
+    //   };
+    // }
 
-    const channelId = post.success.channel;
+    // const channelId = post.success.channel;
 
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
-        channelIdStr: channelId,
+        channelIdStr: deleteMessagesInput.channelId,
       });
 
     let result;
@@ -730,19 +732,19 @@ export class TelegramChannelService {
         await this.client.disconnect(channelCredentialsDto.channel.client);
       }
 
-      const postData = JSON.parse(post.success.raw);
-      if (postData.fileIds.length == deleteMessagesInput.messageIds.length) {
-        console.log('deleteMessagesInput', deleteMessagesInput);
+      // const postData = JSON.parse(post.success.raw);
+      // if (postData.fileIds.length == deleteMessagesInput.messageIds.length) {
+      //   console.log('deleteMessagesInput', deleteMessagesInput);
 
-        // deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
-        //   return Number(x.messageId);
-        // });
+      //   // deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
+      //   //   return Number(x.messageId);
+      //   // });
 
-        const deletedPostId = await this.deletePostInfo(
-          deleteMessagesInput.postId,
-        );
-        console.log('deletedPostId', deletedPostId);
-      }
+      //   const deletedPostId = await this.deletePostInfo(
+      //     deleteMessagesInput.postId,
+      //   );
+      //   console.log('deletedPostId', deletedPostId);
+      // }
 
       return {
         success: {
@@ -751,6 +753,59 @@ export class TelegramChannelService {
       };
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  async deletePostById(
+    deletePostInput: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdResponse> {
+    const post = await this.postService.getTelegramPostById({
+      id: deletePostInput.postId,
+    });
+
+    if (!post.success) {
+      if (!post.error)
+        return {
+          error: {
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+      return {
+        error: {
+          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+          message: post.error.message,
+        },
+      };
+    }
+
+    const postData = JSON.parse(post.success.raw);
+    const messageIds: number[] = postData.fileIds.map((msg: any) =>
+      Number(msg.messageId),
+    );
+
+    const resp = await this.deleteMessagesFromChannelByAppId({
+      channelId: post.success.channel,
+      messageIds,
+    });
+    const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
+    console.log('deletedPostId', deletedPostId);
+
+    if (resp.success) {
+      return {
+        success: {
+          deletedMessagesAmount: resp.success?.deletedAmount,
+        },
+      };
+    } else {
+      if (resp.error) return { error: resp.error };
+      else
+        return {
+          error: {
+            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+            message: 'UNRECOGNIZED',
+          },
+        };
+    }
   }
 
   private async deletePostInfo(id: string): Promise<string> {
@@ -828,9 +883,11 @@ export class TelegramChannelService {
       };
     }
 
+    const postSuccses = post.success;
+
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
-        channelIdStr: post.success.channel,
+        channelIdStr: postSuccses.channel,
       });
 
     if (channelCredentialsDto.channel) {
@@ -838,23 +895,40 @@ export class TelegramChannelService {
         const diff = oldContent.calcDiff(newContent);
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.deleteMessagesFromChannelByAppId({
-          postId: updatePostInput.postId,
+          channelId: postSuccses.channel,
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
-        const postData = JSON.parse(post.success.raw);
+        const postData = JSON.parse(postSuccses.raw);
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
-            channelId: post.success.channel,
+            channelId: postSuccses.channel,
             messageId: Number(
               postData.fileIds.filter((x: any) => {
-                return x.id == file.id;
+                if (x.id == file.prev) {
+                  return x.id == file.prev;
+                }
               })[0].messageId,
             ), //Number(file.id),
             newMessage: file.text !== '' ? file.text : undefined,
             newFileUrl: file.url !== '' ? file.url : undefined,
           });
         }
+
+        for (const file of diff.mutatedFiles) {
+          postData.fileIds.map((x: any) => {
+            if (x.id == file.prev) {
+              x.id = file.id;
+            }
+          });
+        }
+
+        await this.postService.updateTelegramPostById({
+          id: updatePostInput.postId,
+          url: postSuccses.url,
+          channel: postSuccses.channel,
+          raw: JSON.stringify(postData),
+        });
 
         return {
           success: { postId: updatePostInput.postId },

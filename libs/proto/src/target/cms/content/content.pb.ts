@@ -59,6 +59,7 @@ export interface MessageContent {
   id: string;
   text: string;
   url: string;
+  prev: string;
 }
 
 export interface GetContentByIdRequest {
@@ -68,6 +69,8 @@ export interface GetContentByIdRequest {
 export interface GetContentByIdSuccessResponse {
   raw: string;
   versionId: string;
+  prev?: string | undefined;
+  next?: string | undefined;
 }
 
 export interface GetContentByIdErrorResponse {
