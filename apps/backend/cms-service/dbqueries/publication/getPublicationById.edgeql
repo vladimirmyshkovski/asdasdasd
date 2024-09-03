@@ -15,6 +15,13 @@ select Publication {
     id,
     status,
     count,
+    price: {
+      value,
+      currency: {
+        name,
+        symbol,
+      }
+    },
     executions: {
       id,
       telegramAppId,
@@ -26,7 +33,8 @@ select Publication {
     createdExecutionsCount,
     processedExecutionsCount,
     completedExecutionsCount,
-    canceledExecutionsCount
+    canceledExecutionsCount,
+    processedExecutionsAmount,
   } offset <optional int32>$ordersOffset limit <optional int32>$ordersLimit,
   totalOrdersCount,
   archivedOrdersCount,
