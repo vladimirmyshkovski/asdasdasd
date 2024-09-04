@@ -1,7 +1,7 @@
+/*
 import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
-import type { QueryGetAdminedPublicChannelsByIdArgs } from '../../../../__generated__/graphql';
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = gql(`
@@ -19,7 +19,7 @@ const GET_TELEGRAM_APP_ADMINED_PUBLIC_CHANNELS_BY_ID = gql(`
 `);
 
 export const getTelegramAppAdminedPublicChannelsById = async (
-  variables: QueryGetAdminedPublicChannelsByIdArgs,
+  variables: { id: string },
   options: { token: string; fetchPolicy?: FetchPolicy }
 ) => {
   const { token, fetchPolicy } = options;
@@ -50,3 +50,4 @@ export const getTelegramAppAdminedPublicChannelsById = async (
     throw new GraphQLError(message);
   }
 };
+*/
