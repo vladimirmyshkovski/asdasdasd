@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { forwardRef, Inject, LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './channel.logger';
@@ -512,7 +513,7 @@ export class TelegramChannelService {
           }
           response = {
             url: `https://t.me/${channelCredentialsDto.channel.username}/${resp}`,
-            fileIds: [{ id: '1', messageId: resp.toString() }],
+            fileIds: [{ messageContentId: '1', tgId: resp.toString() }],
           };
         } else {
           const files: FileDto[] = [];
@@ -600,7 +601,7 @@ export class TelegramChannelService {
 
           response = {
             ...resp,
-            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].messageId}`,
+            url: `https://t.me/${channelCredentialsDto.channel.username}/${resp.fileIds[0].tgId}`,
           };
         }
 
@@ -683,28 +684,6 @@ export class TelegramChannelService {
   async deleteMessagesFromChannelByAppId(
     deleteMessagesInput: DeleteMessagesFromChannelByAppIdRequestDto,
   ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
-    // const post = await this.postService.getTelegramPostById({
-    //   id: deleteMessagesInput.,
-    // });
-
-    // if (!post.success) {
-    //   if (!post.error)
-    //     return {
-    //       error: {
-    //         code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-    //         message: 'UNRECOGNIZED',
-    //       },
-    //     };
-    //   return {
-    //     error: {
-    //       code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-    //       message: post.error.message,
-    //     },
-    //   };
-    // }
-
-    // const channelId = post.success.channel;
-
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
         channelIdStr: deleteMessagesInput.channelId,
@@ -731,20 +710,6 @@ export class TelegramChannelService {
       } finally {
         await this.client.disconnect(channelCredentialsDto.channel.client);
       }
-
-      // const postData = JSON.parse(post.success.raw);
-      // if (postData.fileIds.length == deleteMessagesInput.messageIds.length) {
-      //   console.log('deleteMessagesInput', deleteMessagesInput);
-
-      //   // deleteMessagesInput.messageIds = postData.fileIds.map((x: any) => {
-      //   //   return Number(x.messageId);
-      //   // });
-
-      //   const deletedPostId = await this.deletePostInfo(
-      //     deleteMessagesInput.postId,
-      //   );
-      //   console.log('deletedPostId', deletedPostId);
-      // }
 
       return {
         success: {

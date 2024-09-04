@@ -4,5 +4,6 @@ insert TelegramPost {
   )),
   platform := Platform.Telegram,
   url := <str>$url,
+  groupedId := <optional str>$groupedId,
   raw := <json>$raw
 }

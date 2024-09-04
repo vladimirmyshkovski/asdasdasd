@@ -1,0 +1,42 @@
+/* eslint-disable prettier/prettier */
+import {
+    GetTelegramPostsCountByChannelIdErrorResponse,
+    TelegramPostServiceErrorCode,
+    GetTelegramPostsCountByChannelIdRequest,
+    GetTelegramPostsCountByChannelIdResponse,
+    GetTelegramPostsCountByChannelIdSuccessResponse,
+} from '@kvads/proto/dist/target/telegram/post.pb';
+import {
+    GetTelegramPostCountByChannelIdArgs,
+    GetTelegramPostCountByChannelIdReturns,
+} from '../../../edgeql/queries';
+
+export class GetTelegramPostCountByChannelInputDto implements GetTelegramPostCountByChannelIdArgs {
+    channelId: string;
+}
+
+export class GetTelegramPostCountByChannelIdOutputDto {
+    count: NonNullable<GetTelegramPostCountByChannelIdReturns>;
+}
+
+export class GetTelegramPostsCountByChannelIdRequestDto
+    implements GetTelegramPostsCountByChannelIdRequest {
+    id: string;
+}
+
+export class GetTelegramPostsCountByChannelIdSuccessResponseDto
+    implements GetTelegramPostsCountByChannelIdSuccessResponse {
+    count: number;
+}
+
+export class GetTelegramPostsCountByChannelIdErrorResponseDto
+    implements GetTelegramPostsCountByChannelIdErrorResponse {
+    code: TelegramPostServiceErrorCode;
+    message: string;
+}
+
+export class GetTelegramPostsCountByChannelIdResponseDto
+    implements GetTelegramPostsCountByChannelIdResponse {
+    success?: GetTelegramPostsCountByChannelIdSuccessResponseDto;
+    error?: GetTelegramPostsCountByChannelIdErrorResponseDto;
+}

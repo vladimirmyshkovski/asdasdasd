@@ -56,6 +56,13 @@ module default {
       required channel: TelegramChannel;
       required platform: Platform;
       required url: str;
+      groupedId: str;
       raw: json;
+  }
+
+  type TelegramMessage extending base::Timestamp, base::SoftDeleteble {
+      required post: TelegramPost;
+      required messageContentId: uuid;
+      required tgId: str;
   }
 }

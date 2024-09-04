@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
-import {
-  DeleteTelegramPostByIdErrorResponse_ErrorCode,
-  UpdateTelegramPostByIdErrorResponse_ErrorCode,
-} from './post.pb';
+import { TelegramPostServiceErrorCode } from '@kvads/proto/dist/target/telegram/post.pb';
 import {
   CreateTelegramPostRequestDto,
   CreateTelegramPostResponseDto,
@@ -16,21 +13,33 @@ import {
   DeleteTelegramPostByIdRequestDto,
   DeleteTelegramPostByIdResponseDto,
 } from './dto/deleteTelegramPostById.dto';
+import {
+  GetTelegramPostsCountByChannelIdRequestDto,
+  GetTelegramPostsCountByChannelIdResponseDto,
+} from './dto/getTelegramPostsCountByChannelId.dto';
 
 @Injectable()
 export class TelegramPostService {
   constructor(
     private readonly postDatabaseProvider: TelegramPostDatabaseProvider, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-  ) { }
+  ) {}
 
   async createTelegramPost(
     request: CreateTelegramPostRequestDto,
   ): Promise<CreateTelegramPostResponseDto> {
     //console.log(JSON.parse(request.raw));
+    const raw = JSON.parse(request.raw);
     const success = await this.postDatabaseProvider.createTelegramPost({
       ...request,
-      raw: JSON.parse(request.raw),
+      raw: {},
     });
+    for (const element of raw.fileIds) {
+      await this.postDatabaseProvider.createTelegramMessage({
+        messageContentId: element.messageContentId,
+        tgId: element.tgId,
+        postId: success.id,
+      });
+    }
     return { success };
     //return { success: { id: request.channel } };
   }
@@ -49,6 +58,7 @@ export class TelegramPostService {
           ...success,
           channel: success.channel.id,
           raw: JSON.stringify(success.raw),
+          groupedId: String(success.groupedId),
         },
       };
     } else {
@@ -66,15 +76,13 @@ export class TelegramPostService {
     if (success) {
       return {
         success: {
-          channel: request.channel,
-          url: request.url,
           id: success.id,
         },
       };
     } else {
       return {
         error: {
-          code: UpdateTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: TelegramPostServiceErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -91,7 +99,7 @@ export class TelegramPostService {
     if (!result)
       return {
         error: {
-          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          code: TelegramPostServiceErrorCode.POST_DOES_NOT_EXIST,
           message: 'post does not exist',
         },
       };
@@ -141,11 +149,25 @@ export class TelegramPostService {
     } else {
       return {
         error: {
-          code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
+          code: TelegramPostServiceErrorCode.POST_DOES_NOT_EXIST,
           message: 'post does not exist',
         },
       };
     }
+  }
+
+  async getTelegramPostsCountByChannelId(
+    request: GetTelegramPostsCountByChannelIdRequestDto,
+  ): Promise<GetTelegramPostsCountByChannelIdResponseDto> {
+    const res =
+      await this.postDatabaseProvider.getTelegramPostsCountByChannelId({
+        channelId: request.id,
+      });
+    return {
+      success: {
+        count: res.count,
+      },
+    };
   }
 
   /*
