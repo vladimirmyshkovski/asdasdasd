@@ -1,3 +1,4 @@
+/*
 import { GraphQLError } from 'graphql';
 import { gql } from '../../../../__generated__';
 import { client } from '../../../client';
@@ -5,7 +6,7 @@ import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/grap
 import { FetchPolicy } from '@apollo/client/core';
 
 const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
-  query getTelegramChannelById($id: ID!, $offset: Int, $limit: Int) {
+  query getTelegramChannelById($id: ID!) {
     getTelegramChannelById(id: $id) {
       id,
       accessHash,
@@ -28,7 +29,7 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
         pinnedMsgId,
         linkedChatId
       },
-      history (offset: $offset, limit: $limit){
+      history (){
         id,
         type,
         text,
@@ -79,3 +80,4 @@ export const getTelegramChannelById = async (
     throw new GraphQLError(message);
   }
 };
+*/

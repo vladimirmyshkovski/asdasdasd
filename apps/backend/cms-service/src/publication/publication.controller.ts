@@ -24,19 +24,16 @@ import {
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
   RestorePublicationByIdRequestDto,
-  UpdatePublicationByIdRequestDto,
-  UpdatePublicationByIdResponseDto,
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
 import { PublicationDirector } from './builder';
-import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
 export class PublicationController implements PublicationServiceController {
-  constructor(private readonly publicationService: PublicationService) { }
+  constructor(private readonly publicationService: PublicationService) {}
 
   async createPublication(
     request: CreatePublicationRequestDto,
@@ -156,8 +153,14 @@ export class PublicationController implements PublicationServiceController {
   async updatePublicationById(
     request: UpdatePublicationByIdRequest,
   ): Promise<UpdatePublicationByIdResponse> {
+    // TODO: Need to fix request data
     const success = await this.publicationService.updatePublicationById({
       ...request,
+      channelId: String(request.channelId),
+      postId: '',
+      status: '',
+      startDate: '',
+      endDate: '',
     });
     console.log('success in updatePublicationById', success);
     if (success) {
