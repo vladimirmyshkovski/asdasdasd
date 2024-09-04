@@ -1,10 +1,10 @@
 import {
   UpdateTelegramPostByIdErrorResponse,
-  UpdateTelegramPostByIdErrorResponse_ErrorCode,
+  TelegramPostServiceErrorCode,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
   UpdateTelegramPostByIdSuccessResponse,
-} from '../post.pb';
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import {
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
@@ -17,6 +17,7 @@ export class UpdateTelegramPostByIdInputDto
   id: string;
   url: string;
   channel: string;
+  groupedId?: string;
 }
 
 export class UpdateTelegramPostByIdOutputDto
@@ -34,20 +35,19 @@ export class UpdateTelegramPostByIdRequestDto
   id: string;
   url: string;
   channel: string;
+  groupedId?: string;
 }
 
 export class UpdateTelegramPostByIdSuccessResponseDto
   implements UpdateTelegramPostByIdSuccessResponse
 {
   id: string;
-  channel: string;
-  url: string;
 }
 
 export class UpdateTelegramPostByIdErrorResponseDto
   implements UpdateTelegramPostByIdErrorResponse
 {
-  code: UpdateTelegramPostByIdErrorResponse_ErrorCode;
+  code: TelegramPostServiceErrorCode;
   message: string;
 }
 
