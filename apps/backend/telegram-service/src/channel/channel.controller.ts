@@ -45,11 +45,12 @@ import { MinioClientService } from 'modules/minio-client-module/dist';
 @Controller()
 @TelegramChannelServiceControllerMethods()
 export class TelegramChannelController
-  implements TelegramChannelServiceController {
+  implements TelegramChannelServiceController
+{
   constructor(
     private readonly service: TelegramChannelService,
     private readonly minio: MinioClientService,
-  ) { }
+  ) {}
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
@@ -148,6 +149,18 @@ export class TelegramChannelController
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
+    //try {
+    const resp = await this.service.editMessageInChannelsByAppId({
+      channelId: request.channelId,
+      messageId: 372,
+      newMessage: 'ggrtghfwe',
+      newFileUrl: 'http://localhost:9000/bucket/dukov.png',
+    });
+    console.log(resp);
+    // } catch (e: any) {
+    //   console.log(e);
+    // }
+
     // saveFileData(
     //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
     //   'src/app/files/videos/blat_copy.mp4',

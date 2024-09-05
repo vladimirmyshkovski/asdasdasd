@@ -21,6 +21,7 @@ export enum TelegramChannelServiceErrorCode {
   WRONG_FILE_URL = 7,
   FILE_IS_TOO_BIG = 8,
   POST_IS_NOT_EXISTS = 9,
+  CAN_NOT_ADD_FILE_WHILE_EDITING = 10,
   UNRECOGNIZED = -1,
 }
 

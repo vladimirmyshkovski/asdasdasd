@@ -22,6 +22,7 @@ import {
   GetInputPreviewDto,
   GetMessageHistoryOfChannelByAppIdInputDto,
   GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
+  GetMessageInputDto,
   GetMessageMediaDto,
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
@@ -67,8 +68,55 @@ export class TelegramChannelClientProvider {
     return this.loadingState;
   }
 
-  async getMessages({ client, channel, id }: GetMessagesInputDto) {
-    return await client.invoke(new Api.channels.GetMessages({ channel, id }));
+  async getMessage({
+    client,
+    channelId,
+    accessHash,
+    id,
+  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelByAppIdSuccessResponseDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const msg: Api.TypeInputMessage = new Api.InputMessageID({ id });
+    const resp = await client.invoke(
+      new Api.channels.GetMessages({ channel, id: [msg] }),
+    );
+
+    return new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
+      (resp as Api.messages.Messages).messages[0],
+    );
+  }
+
+  async getMessages({
+    client,
+    channelId,
+    accessHash,
+    ids,
+  }: GetMessagesInputDto): Promise<
+    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+  > {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const msgs: Api.TypeInputMessage[] = [];
+    for (const id of ids) {
+      msgs.push(new Api.InputMessageID({ id }));
+    }
+    const resp = await client.invoke(
+      new Api.channels.GetMessages({ channel, id: msgs }),
+    );
+
+    const res: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+
+    for (const element of (resp as Api.messages.Messages).messages) {
+      res.push(
+        new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(element),
+      );
+    }
+
+    return res;
   }
 
   async getMessagesViews({
@@ -564,6 +612,7 @@ export class TelegramChannelClientProvider {
         media,
       }),
     );
+
     return response;
   }
 
