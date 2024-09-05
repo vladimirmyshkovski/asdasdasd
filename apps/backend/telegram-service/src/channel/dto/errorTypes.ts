@@ -18,6 +18,8 @@ export class ChannelErrors {
     WRONG_FILE_URL: TelegramChannelServiceErrorCode.WRONG_FILE_URL,
     CAN_NOT_SEND_EMPTY_FILE:
       TelegramChannelServiceErrorCode.CAN_NOT_SEND_EMPTY_FILE,
+    CAN_NOT_ADD_FILE_WHILE_EDITING:
+      TelegramChannelServiceErrorCode.CAN_NOT_ADD_FILE_WHILE_EDITING,
   };
 
   getErrorValue(key: string): TelegramChannelServiceErrorCode {

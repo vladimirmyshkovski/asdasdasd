@@ -801,6 +801,16 @@ export class TelegramChannelService {
             : undefined;
 
         await this.client.connect(channelCredentialsDto.channel.client);
+        const msg = await this.channelClient.getMessage({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          id: newMessageInput.messageId
+        });
+        if (!msg.hasMedia && fileMetadata !== undefined) {
+          throw new RPCError('CAN_NOT_ADD_FILE_WHILE_EDITING',
+                new Api.messages.SendMultiMedia({}),)
+        }
         await this.channelClient.editMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
           messageId: newMessageInput.messageId,
@@ -992,7 +1002,7 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-
+        
         result = await this.channelClient.getChannelParticipant({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
