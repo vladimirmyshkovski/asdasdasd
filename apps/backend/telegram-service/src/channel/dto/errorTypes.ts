@@ -15,6 +15,8 @@ export class ChannelErrors {
     FILE_PART_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
     CAN_NOT_GROUP_DIFFERENT_FILES:
       TelegramChannelServiceErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
+    MEDIA_GROUPED_INVALID:
+      TelegramChannelServiceErrorCode.CAN_NOT_GROUP_DIFFERENT_FILES,
     WRONG_FILE_URL: TelegramChannelServiceErrorCode.WRONG_FILE_URL,
     CAN_NOT_SEND_EMPTY_FILE:
       TelegramChannelServiceErrorCode.CAN_NOT_SEND_EMPTY_FILE,

@@ -22,6 +22,7 @@ var PublicationServiceErrorCode;
     PublicationServiceErrorCode[PublicationServiceErrorCode["INVALID_END_DATE"] = 6] = "INVALID_END_DATE";
     PublicationServiceErrorCode[PublicationServiceErrorCode["INVALID_ID"] = 7] = "INVALID_ID";
     PublicationServiceErrorCode[PublicationServiceErrorCode["IS_NOT_DELETED"] = 8] = "IS_NOT_DELETED";
+    PublicationServiceErrorCode[PublicationServiceErrorCode["PUBLICATION_IS_ALREADY_PUBLISHED"] = 9] = "PUBLICATION_IS_ALREADY_PUBLISHED";
     PublicationServiceErrorCode[PublicationServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(PublicationServiceErrorCode || (exports.PublicationServiceErrorCode = PublicationServiceErrorCode = {}));
 exports.CMS_PACKAGE_NAME = "cms";

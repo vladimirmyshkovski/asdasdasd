@@ -4,4 +4,5 @@ select TelegramMessage {
   tgId,
 }
 filter .post.id = <uuid>$postId
-limit 1
+offset <optional int32>$offset
+limit <optional int32>$limit

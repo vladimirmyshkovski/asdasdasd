@@ -157,10 +157,10 @@ export class PublicationController implements PublicationServiceController {
     const success = await this.publicationService.updatePublicationById({
       ...request,
       channelId: String(request.channelId),
-      postId: '',
-      status: '',
-      startDate: '',
-      endDate: '',
+      contentId: String(request.contentId),
+      status: String(request.status),
+      startDate: String(request.startDate),
+      endDate: String(request.endDate),
     });
     console.log('success in updatePublicationById', success);
     if (success) {
