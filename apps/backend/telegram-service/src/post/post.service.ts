@@ -51,13 +51,17 @@ export class TelegramPostService {
       ...request,
     });
 
+    const msgs = await this.postDatabaseProvider.getTelegramMessageByPostId({
+      postId: request.id,
+    });
     if (success) {
       // console.log(success.raw);
       return {
         success: {
           ...success,
           channel: success.channel.id,
-          raw: JSON.stringify(success.raw),
+          messages: msgs,
+          raw: JSON.stringify(msgs),
           groupedId: String(success.groupedId),
         },
       };
@@ -74,6 +78,13 @@ export class TelegramPostService {
       raw: JSON.parse(request.raw),
     });
     if (success) {
+      for (const element of request.messages) {
+        await this.postDatabaseProvider.createTelegramMessage({
+          messageContentId: element.messageContentId,
+          tgId: element.tgId,
+          postId: success.id,
+        });
+      }
       return {
         success: {
           id: success.id,
@@ -104,38 +115,9 @@ export class TelegramPostService {
         },
       };
 
-    // const post = await this.getTelegramPostById({ id: request.id });
-    // if (!post.success) {
-    //   if (!post.error) {
-    //     return {
-    //       error: {
-    //         code: DeleteTelegramPostByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-    //         message: 'unrecognized error',
-    //       },
-    //     };
-    //   }
-    //   return {
-    //     error: {
-    //       code: DeleteTelegramPostByIdErrorResponse_ErrorCode.POST_DOES_NOT_EXIST,
-    //       message: post.error.message,
-    //     },
-    //   };
-    // }
-
-    // const postData = JSON.parse(post.success.raw);
-    // const messageIds: number[] = [];
-    // if (postData.singleMessageId !== undefined) {
-    //   messageIds.push(Number(postData.singleMessageId));
-    // } else {
-    //   for (const message of postData.fileIds) {
-    //     messageIds.push(Number(message.id));
-    //   }
-    // }
-    // this.telegramAppService.deleteMessagesFromChannelByAppId({
-    //   appId: '',
-    //   channelId: post.success.channel,
-    //   messageIds: [Number(postData.singleMessageId)],
-    // });
+    this.postDatabaseProvider.deleteTelegramMessageByTelegramPostId({
+      postId: request.id,
+    });
 
     const success = await this.postDatabaseProvider.deleteTelegramPostById({
       ...request,

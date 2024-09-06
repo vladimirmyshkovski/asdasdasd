@@ -38,7 +38,10 @@ export class TelegramPostController implements TelegramPostServiceController {
   async updateTelegramPostById(
     request: UpdateTelegramPostByIdRequest,
   ): Promise<UpdateTelegramPostByIdResponse> {
-    return await this.postService.updateTelegramPostById(request);
+    return await this.postService.updateTelegramPostById({
+      ...request,
+      messages: [],
+    });
   }
 
   async deleteTelegramPostById(

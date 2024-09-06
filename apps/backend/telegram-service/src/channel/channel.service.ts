@@ -743,10 +743,11 @@ export class TelegramChannelService {
       };
     }
 
-    const postData = JSON.parse(post.success.raw);
-    const messageIds: number[] = postData.fileIds.map((msg: any) =>
-      Number(msg.messageId),
+    const messageIds: number[] = post.success.messages.map((msg) =>
+      Number(msg.tgId),
     );
+
+     console.log(messageIds);
 
     const resp = await this.deleteMessagesFromChannelByAppId({
       channelId: post.success.channel,
@@ -838,12 +839,12 @@ export class TelegramChannelService {
     const oldContent: ContentDto = updatePostInput.oldContent!;
     const newContent: ContentDto = updatePostInput.newContent!;
 
-    const post = await this.postService.getTelegramPostById({
+    const postResp = await this.postService.getTelegramPostById({
       id: updatePostInput.postId,
     });
 
-    if (!post.success) {
-      if (!post.error)
+    if (!postResp.success) {
+      if (!postResp.error)
         return {
           error: {
             code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
@@ -853,16 +854,16 @@ export class TelegramChannelService {
       return {
         error: {
           code: TelegramChannelServiceErrorCode.POST_IS_NOT_EXISTS,
-          message: post.error.message,
+          message: postResp.error.message,
         },
       };
     }
 
-    const postSuccses = post.success;
+    const post = postResp.success;
 
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
-        channelIdStr: postSuccses.channel,
+        channelIdStr: post.channel,
       });
 
     if (channelCredentialsDto.channel) {
@@ -870,20 +871,20 @@ export class TelegramChannelService {
         const diff = oldContent.calcDiff(newContent);
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.deleteMessagesFromChannelByAppId({
-          channelId: postSuccses.channel,
+          channelId: post.channel,
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
-        const postData = JSON.parse(postSuccses.raw);
+        //const postData = JSON.parse(postSuccses.raw);
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
-            channelId: postSuccses.channel,
+            channelId: post.channel,
             messageId: Number(
-              postData.fileIds.filter((x: any) => {
-                if (x.id == file.prev) {
-                  return x.id == file.prev;
+              post.messages.filter((x) => {
+                if (x.messageContentId == file.prev) {
+                  return x;
                 }
-              })[0].messageId,
+              })[0].tgId,
             ), //Number(file.id),
             newMessage: file.text !== '' ? file.text : undefined,
             newFileUrl: file.url !== '' ? file.url : undefined,
@@ -891,7 +892,7 @@ export class TelegramChannelService {
         }
 
         for (const file of diff.mutatedFiles) {
-          postData.fileIds.map((x: any) => {
+          post.messages.map((x) => {
             if (x.id == file.prev) {
               x.id = file.id;
             }
@@ -900,9 +901,10 @@ export class TelegramChannelService {
 
         await this.postService.updateTelegramPostById({
           id: updatePostInput.postId,
-          url: postSuccses.url,
-          channel: postSuccses.channel,
-          raw: JSON.stringify(postData),
+          url: post.url,
+          channel: post.channel,
+          raw: '',
+          messages: post.messages,
         });
 
         return {

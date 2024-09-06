@@ -7,12 +7,20 @@ import {
   GetTelegramPostByIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/post.pb';
 import {
+  GetTelegramMessageByPostIdReturns,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
 } from '../../../edgeql/queries';
+import { ArrayElement } from '../../common/utils';
 
 export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
   id: string;
+}
+
+export class TelegramMessageByPostDto implements ArrayElement<GetTelegramMessageByPostIdReturns>{
+  id: string;
+  messageContentId: string;
+  tgId: string;
 }
 
 export class GetTelegramPostByIdOutputDto
@@ -32,6 +40,7 @@ export class GetTelegramPostByIdRequestDto
 export class GetTelegramPostByIdSuccessResponseDto
   implements GetTelegramPostByIdSuccessResponse {
   raw: string;
+  messages: TelegramMessageByPostDto[];
   channel: string;
   url: string;
   groupedId?: string;
