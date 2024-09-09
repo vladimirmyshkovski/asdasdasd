@@ -76,12 +76,14 @@ export class UpdatePostByIdResponseDto implements UpdatePostByIdResponse {
 }
 
 export class UpdatePostByIdSuccessResponseDto
-  implements UpdatePostByIdSuccessResponse {
+  implements UpdatePostByIdSuccessResponse
+{
   postId: string;
 }
 
 export class UpdatePostByIdErrorResponseDto
-  implements UpdatePostByIdErrorResponse {
+  implements UpdatePostByIdErrorResponse
+{
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
