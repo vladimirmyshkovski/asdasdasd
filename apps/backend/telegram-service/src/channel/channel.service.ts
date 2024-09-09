@@ -38,6 +38,7 @@ import {
   UpdatePostByIdResponseDto,
   UpdatePostByIdRequestDto,
   ContentDto,
+  FileRequestDto,
 } from './dto';
 import {
   TelegramChannelServiceErrorCode,
@@ -469,6 +470,82 @@ export class TelegramChannelService {
     }
   }
 
+  async groupMessages(inputFiles: FileRequestDto[]): Promise<FileDto[]> {
+    const outputFiles: FileDto[] = [];
+    let type = '';
+    let hasGif = false;
+    let caption = '';
+    for (let i = 0; i < inputFiles.length; i++) {
+      let fileMetadata = await FileMetadata.fromUrl(
+        inputFiles[i].url,
+      );
+      if (type === '') type = fileMetadata.GetFileType();
+      if (fileMetadata.GetFileType() === 'text') type = 'application';
+      if (
+        fileMetadata.GetFileType() === 'video' ||
+        fileMetadata.GetFileType() === 'image'
+      )
+        type = 'graphics';
+      else if (fileMetadata.GetFileType() !== type)
+        throw new RPCError(
+          'CAN_NOT_GROUP_DIFFERENT_FILES',
+          new Api.messages.SendMultiMedia({}),
+        );
+      if (fileMetadata.GetFileType() === 'image') {
+        if (fileMetadata.GetFileExt() === 'gif') {
+          if (i === 0) {
+            hasGif = true;
+          } else if (i > 0 && hasGif === false) {
+            throw new RPCError(
+              'CAN_NOT_GROUP_DIFFERENT_FILES',
+              new Api.messages.SendMultiMedia({}),
+            );
+          }
+        } else if (
+          fileMetadata.GetFileExt() !== 'gif' &&
+          hasGif === true
+        ) {
+          throw new RPCError(
+            'CAN_NOT_GROUP_DIFFERENT_FILES',
+            new Api.messages.SendMultiMedia({}),
+          );
+        }
+        if (
+          fileMetadata.MoreOneMB() &&
+          fileMetadata.GetFileExt() !== 'gif'
+        ) {
+          const d = fileMetadata.getDementions() as ImageDementions;
+          const width = Math.round(d.width / 2.5);
+          const height = Math.round(d.height / 2.5);
+          const buffer = await Sharp(fileMetadata.GetFileBuffer())
+            .resize({
+              width: width,
+              height: height,
+            })
+            .jpeg({ mozjpeg: true })
+            .toBuffer();
+          fileMetadata = FileMetadata.fromBuffer(
+            buffer,
+            fileMetadata.GetUrl(),
+            width,
+            height,
+          );
+        }
+    
+        caption =
+          inputFiles[i].text === undefined
+            ? ''
+            : inputFiles[i].text;
+        outputFiles.push({
+          fileMetadata,
+          text: caption,
+          id: inputFiles[i].id,
+        });
+      }
+    }
+    return outputFiles;
+  }
+
   async sendMessageToChannelsByAppId(
     messageInput: SendMessageInChannelByAppIdRequestDto,
   ): Promise<SendMessageInChannelByAppIdResponseDto> {
@@ -516,81 +593,79 @@ export class TelegramChannelService {
             fileIds: [{ messageContentId: '1', tgId: resp.toString() }],
           };
         } else {
-          const files: FileDto[] = [];
-          let type = '';
-          let hasGif = false;
-          let caption = '';
-          //const hasCaption = false;
-          for (let i = 0; i < messageInput.files.length; i++) {
-            let fileMetadata = await FileMetadata.fromUrl(
-              messageInput.files[i].url,
-            );
-            //console.log(fileMetadata.GetFileName(), fileMetadata.GetFileType());
-            if (type === '') type = fileMetadata.GetFileType();
-            if (fileMetadata.GetFileType() === 'text') type = 'application';
-            if (
-              fileMetadata.GetFileType() === 'video' ||
-              fileMetadata.GetFileType() === 'image'
-            )
-              type = 'graphics';
-            else if (fileMetadata.GetFileType() !== type)
-              throw new RPCError(
-                'CAN_NOT_GROUP_DIFFERENT_FILES',
-                new Api.messages.SendMultiMedia({}),
-              );
-            if (fileMetadata.GetFileType() === 'image') {
-              //console.log(fileMetadata.GetFileName());
-              if (fileMetadata.GetFileExt() === 'gif') {
-                if (i === 0) {
-                  hasGif = true;
-                } else if (i > 0 && hasGif === false) {
-                  throw new RPCError(
-                    'CAN_NOT_GROUP_DIFFERENT_FILES',
-                    new Api.messages.SendMultiMedia({}),
-                  );
-                }
-              } else if (
-                fileMetadata.GetFileExt() !== 'gif' &&
-                hasGif === true
-              ) {
-                throw new RPCError(
-                  'CAN_NOT_GROUP_DIFFERENT_FILES',
-                  new Api.messages.SendMultiMedia({}),
-                );
-              }
-              if (
-                fileMetadata.MoreOneMB() &&
-                fileMetadata.GetFileExt() !== 'gif'
-              ) {
-                const d = fileMetadata.getDementions() as ImageDementions;
-                const width = Math.round(d.width / 2.5);
-                const height = Math.round(d.height / 2.5);
-                const buffer = await Sharp(fileMetadata.GetFileBuffer())
-                  .resize({
-                    width: width,
-                    height: height,
-                  })
-                  .jpeg({ mozjpeg: true })
-                  .toBuffer();
-                fileMetadata = FileMetadata.fromBuffer(
-                  buffer,
-                  fileMetadata.GetUrl(),
-                  width,
-                  height,
-                );
-              }
-            }
+          const files: FileDto[] = await this.groupMessages(messageInput.files);
 
-            caption =
-              messageInput.files[i].text === undefined
-                ? ''
-                : messageInput.files[i].text;
-            files.push({
-              fileMetadata,
-              text: caption,
-              id: messageInput.files[i].id,
-            });
-          }
+          // let type = '';
+          // let hasGif = false;
+          // let caption = '';
+          // for (let i = 0; i < messageInput.files.length; i++) {
+          //   let fileMetadata = await FileMetadata.fromUrl(
+          //     messageInput.files[i].url,
+          //   );
+          //   if (type === '') type = fileMetadata.GetFileType();
+          //   if (fileMetadata.GetFileType() === 'text') type = 'application';
+          //   if (
+          //     fileMetadata.GetFileType() === 'video' ||
+          //     fileMetadata.GetFileType() === 'image'
+          //   )
+          //     type = 'graphics';
+          //   else if (fileMetadata.GetFileType() !== type)
+          //     throw new RPCError(
+          //       'CAN_NOT_GROUP_DIFFERENT_FILES',
+          //       new Api.messages.SendMultiMedia({}),
+          //     );
+          //   if (fileMetadata.GetFileType() === 'image') {
+          //     if (fileMetadata.GetFileExt() === 'gif') {
+          //       if (i === 0) {
+          //         hasGif = true;
+          //       } else if (i > 0 && hasGif === false) {
+          //         throw new RPCError(
+          //           'CAN_NOT_GROUP_DIFFERENT_FILES',
+          //           new Api.messages.SendMultiMedia({}),
+          //         );
+          //       }
+          //     } else if (
+          //       fileMetadata.GetFileExt() !== 'gif' &&
+          //       hasGif === true
+          //     ) {
+          //       throw new RPCError(
+          //         'CAN_NOT_GROUP_DIFFERENT_FILES',
+          //         new Api.messages.SendMultiMedia({}),
+          //       );
+          //     }
+          //     if (
+          //       fileMetadata.MoreOneMB() &&
+          //       fileMetadata.GetFileExt() !== 'gif'
+          //     ) {
+          //       const d = fileMetadata.getDementions() as ImageDementions;
+          //       const width = Math.round(d.width / 2.5);
+          //       const height = Math.round(d.height / 2.5);
+          //       const buffer = await Sharp(fileMetadata.GetFileBuffer())
+          //         .resize({
+          //           width: width,
+          //           height: height,
+          //         })
+          //         .jpeg({ mozjpeg: true })
+          //         .toBuffer();
+          //       fileMetadata = FileMetadata.fromBuffer(
+          //         buffer,
+          //         fileMetadata.GetUrl(),
+          //         width,
+          //         height,
+          //       );
+          //     }
+          //   }
+
+          //   caption =
+          //     messageInput.files[i].text === undefined
+          //       ? ''
+          //       : messageInput.files[i].text;
+          //   files.push({
+          //     fileMetadata,
+          //     text: caption,
+          //     id: messageInput.files[i].id,
+          //   });
+          // }
           console.log(files);
           const resp = await this.channelClient.sendFiles({
             client: channelCredentialsDto.channel.client,
@@ -796,27 +871,27 @@ export class TelegramChannelService {
 
     if (channelCredentialsDto.channel) {
       try {
-        const fileMetadata =
-          newMessageInput.newFileUrl !== undefined
-            ? await FileMetadata.fromUrl(newMessageInput.newFileUrl)
-            : undefined;
+        // const fileMetadata =
+        //   newMessageInput.newFileUrl !== undefined
+        //     ? await FileMetadata.fromUrl(newMessageInput.newFileUrl)
+        //     : undefined;
 
         await this.client.connect(channelCredentialsDto.channel.client);
         const msg = await this.channelClient.getMessage({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          id: newMessageInput.messageId
+          id: Number(newMessageInput.message.id),
         });
-        if (!msg.hasMedia && fileMetadata !== undefined) {
+        if (!msg.hasMedia && newMessageInput.message.fileMetadata !== undefined) {
           throw new RPCError('CAN_NOT_ADD_FILE_WHILE_EDITING',
                 new Api.messages.SendMultiMedia({}),)
         }
         await this.channelClient.editMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
-          messageId: newMessageInput.messageId,
-          newMessage: newMessageInput.newMessage,
-          newFileMetadata: fileMetadata,
+          messageId: Number(newMessageInput.message.id),
+          newMessage: newMessageInput.message.text,
+          newFileMetadata: newMessageInput.message.fileMetadata,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
         });
@@ -868,6 +943,7 @@ export class TelegramChannelService {
 
     if (channelCredentialsDto.channel) {
       try {
+        const newFiles = await this.groupMessages(newContent.files);
         const diff = oldContent.calcDiff(newContent);
         await this.client.connect(channelCredentialsDto.channel.client);
         await this.deleteMessagesFromChannelByAppId({
@@ -879,15 +955,24 @@ export class TelegramChannelService {
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
             channelId: post.channel,
-            messageId: Number(
-              post.messages.filter((x) => {
+            message: {
+              id:  post.messages.filter((x) => {
                 if (x.messageContentId == file.prev) {
                   return x;
                 }
               })[0].tgId,
-            ), //Number(file.id),
-            newMessage: file.text !== '' ? file.text : undefined,
-            newFileUrl: file.url !== '' ? file.url : undefined,
+              text: file.text,
+              fileMetadata: newFiles.filter((newFile) => newFile.id == file.id)[0].fileMetadata
+            }
+            // messageId: Number(
+            //   post.messages.filter((x) => {
+            //     if (x.messageContentId == file.prev) {
+            //       return x;
+            //     }
+            //   })[0].tgId,
+            // ), //Number(file.id),
+            // newMessage: file.text !== '' ? file.text : undefined,
+            // newFileUrl: file.url !== '' ? file.url : undefined,
           });
         }
 

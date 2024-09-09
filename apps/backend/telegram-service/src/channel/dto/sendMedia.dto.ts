@@ -303,6 +303,12 @@ export class FileDto {
   text: string;
 }
 
+export class MessageDto {
+  id: string;
+  fileMetadata?: FileMetadata;
+  text?: string;
+}
+
 export class SendBigFileDto {
   sendMessageInput: SendMessageInChannelByAppIdInputDto;
   fileMetadata: FileMetadata;
