@@ -322,17 +322,6 @@ export class TelegramChannelService {
     };
   }
 
-  // async getAdminedPublicChannelsById(
-  //   input: GetAdminedPublicChannelsByIdInputDto,
-  // ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
-  //   return {
-  //     error: {
-  //       code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
-  //       message: 'CHANNELS_NOT_EXISTS',
-  //     },
-  //   };
-  // }
-
   async getAdminedPublicChannelsById(
     input: GetAdminedPublicChannelsByIdInputDto,
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
@@ -476,8 +465,14 @@ export class TelegramChannelService {
     let hasGif = false;
     let caption = '';
     for (let i = 0; i < inputFiles.length; i++) {
+      const url = inputFiles[i].url;
+      if (!url)
+        throw new RPCError(
+          'CAN_NOT_GROUP_DIFFERENT_FILES',
+          new Api.messages.SendMultiMedia({}),
+        );
       let fileMetadata = await FileMetadata.fromUrl(
-        inputFiles[i].url,
+        url,
       );
       if (type === '') type = fileMetadata.GetFileType();
       if (fileMetadata.GetFileType() === 'text') type = 'application';
@@ -531,17 +526,14 @@ export class TelegramChannelService {
             height,
           );
         }
-    
-        caption =
-          inputFiles[i].text === undefined
-            ? ''
-            : inputFiles[i].text;
+      }
+      const text = inputFiles[i].text;
+        caption = text === undefined ? '' : text;
         outputFiles.push({
           fileMetadata,
           text: caption,
           id: inputFiles[i].id,
         });
-      }
     }
     return outputFiles;
   }
@@ -570,7 +562,7 @@ export class TelegramChannelService {
           if (!messageInput.files[0].url || messageInput.files[0].url == '') {
             resp = await this.channelClient.sendMessageInChannelByAppId({
               client: channelCredentialsDto.channel.client,
-              message: messageInput.files[0].text,
+              message: messageInput.files[0].text ? messageInput.files[0].text : '',
               channelId: channelCredentialsDto.channel.channelId,
               accessHash: channelCredentialsDto.channel.accessHash,
             });
@@ -583,7 +575,7 @@ export class TelegramChannelService {
                 client: channelCredentialsDto.channel.client,
                 channelId: channelCredentialsDto.channel.channelId,
                 accessHash: channelCredentialsDto.channel.accessHash,
-                message: messageInput.files[0].text,
+                message: messageInput.files[0].text ? messageInput.files[0].text : '',
               },
               fileMetadata,
             });
@@ -595,77 +587,6 @@ export class TelegramChannelService {
         } else {
           const files: FileDto[] = await this.groupMessages(messageInput.files);
 
-          // let type = '';
-          // let hasGif = false;
-          // let caption = '';
-          // for (let i = 0; i < messageInput.files.length; i++) {
-          //   let fileMetadata = await FileMetadata.fromUrl(
-          //     messageInput.files[i].url,
-          //   );
-          //   if (type === '') type = fileMetadata.GetFileType();
-          //   if (fileMetadata.GetFileType() === 'text') type = 'application';
-          //   if (
-          //     fileMetadata.GetFileType() === 'video' ||
-          //     fileMetadata.GetFileType() === 'image'
-          //   )
-          //     type = 'graphics';
-          //   else if (fileMetadata.GetFileType() !== type)
-          //     throw new RPCError(
-          //       'CAN_NOT_GROUP_DIFFERENT_FILES',
-          //       new Api.messages.SendMultiMedia({}),
-          //     );
-          //   if (fileMetadata.GetFileType() === 'image') {
-          //     if (fileMetadata.GetFileExt() === 'gif') {
-          //       if (i === 0) {
-          //         hasGif = true;
-          //       } else if (i > 0 && hasGif === false) {
-          //         throw new RPCError(
-          //           'CAN_NOT_GROUP_DIFFERENT_FILES',
-          //           new Api.messages.SendMultiMedia({}),
-          //         );
-          //       }
-          //     } else if (
-          //       fileMetadata.GetFileExt() !== 'gif' &&
-          //       hasGif === true
-          //     ) {
-          //       throw new RPCError(
-          //         'CAN_NOT_GROUP_DIFFERENT_FILES',
-          //         new Api.messages.SendMultiMedia({}),
-          //       );
-          //     }
-          //     if (
-          //       fileMetadata.MoreOneMB() &&
-          //       fileMetadata.GetFileExt() !== 'gif'
-          //     ) {
-          //       const d = fileMetadata.getDementions() as ImageDementions;
-          //       const width = Math.round(d.width / 2.5);
-          //       const height = Math.round(d.height / 2.5);
-          //       const buffer = await Sharp(fileMetadata.GetFileBuffer())
-          //         .resize({
-          //           width: width,
-          //           height: height,
-          //         })
-          //         .jpeg({ mozjpeg: true })
-          //         .toBuffer();
-          //       fileMetadata = FileMetadata.fromBuffer(
-          //         buffer,
-          //         fileMetadata.GetUrl(),
-          //         width,
-          //         height,
-          //       );
-          //     }
-          //   }
-
-          //   caption =
-          //     messageInput.files[i].text === undefined
-          //       ? ''
-          //       : messageInput.files[i].text;
-          //   files.push({
-          //     fileMetadata,
-          //     text: caption,
-          //     id: messageInput.files[i].id,
-          //   });
-          // }
           console.log(files);
           const resp = await this.channelClient.sendFiles({
             client: channelCredentialsDto.channel.client,
@@ -871,11 +792,6 @@ export class TelegramChannelService {
 
     if (channelCredentialsDto.channel) {
       try {
-        // const fileMetadata =
-        //   newMessageInput.newFileUrl !== undefined
-        //     ? await FileMetadata.fromUrl(newMessageInput.newFileUrl)
-        //     : undefined;
-
         await this.client.connect(channelCredentialsDto.channel.client);
         const msg = await this.channelClient.getMessage({
           client: channelCredentialsDto.channel.client,
@@ -951,7 +867,6 @@ export class TelegramChannelService {
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
-        //const postData = JSON.parse(postSuccses.raw);
         for (const file of diff.mutatedFiles) {
           await this.editMessageInChannelsByAppId({
             channelId: post.channel,
@@ -961,25 +876,16 @@ export class TelegramChannelService {
                   return x;
                 }
               })[0].tgId,
-              text: file.text,
+              text: file.text ? file.text : '',
               fileMetadata: newFiles.filter((newFile) => newFile.id == file.id)[0].fileMetadata
             }
-            // messageId: Number(
-            //   post.messages.filter((x) => {
-            //     if (x.messageContentId == file.prev) {
-            //       return x;
-            //     }
-            //   })[0].tgId,
-            // ), //Number(file.id),
-            // newMessage: file.text !== '' ? file.text : undefined,
-            // newFileUrl: file.url !== '' ? file.url : undefined,
           });
         }
 
         for (const file of diff.mutatedFiles) {
           post.messages.map((x) => {
-            if (x.id == file.prev) {
-              x.id = file.id;
+            if (x.messageContentId == file.prev) {
+              x.messageContentId = file.id;
             }
           });
         }
@@ -988,7 +894,7 @@ export class TelegramChannelService {
           id: updatePostInput.postId,
           url: post.url,
           channel: post.channel,
-          raw: '',
+          raw: '{}',
           messages: post.messages,
         });
 
@@ -996,6 +902,7 @@ export class TelegramChannelService {
           success: { postId: updatePostInput.postId },
         };
       } catch (e) {
+        console.log(e)
         return {
           error: this.providerErrorsHandler({
             error: e,

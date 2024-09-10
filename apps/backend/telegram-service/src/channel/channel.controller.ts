@@ -150,13 +150,14 @@ export class TelegramChannelController
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
     //try {
-    const resp = await this.service.editMessageInChannelsByAppId({
-      channelId: request.channelId,
-      messageId: 372,
-      newMessage: 'ggrtghfwe',
-      newFileUrl: 'http://localhost:9000/bucket/dukov.png',
-    });
-    console.log(resp);
+    // const resp = await this.service.editMessageInChannelsByAppId({
+    //   channelId: request.channelId,
+    //   message: {
+    //   messageId: 372,
+    //   newMessage: 'ggrtghfwe',
+    //   newFileUrl: 'http://localhost:9000/bucket/dukov.png',
+    // });
+    //console.log(resp);
     // } catch (e: any) {
     //   console.log(e);
     // }

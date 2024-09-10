@@ -79,7 +79,8 @@ export class TelegramPostService {
     });
     if (success) {
       for (const element of request.messages) {
-        await this.postDatabaseProvider.createTelegramMessage({
+        await this.postDatabaseProvider.updateTelegramMessageById({
+          id: element.id,
           messageContentId: element.messageContentId,
           tgId: element.tgId,
           postId: success.id,

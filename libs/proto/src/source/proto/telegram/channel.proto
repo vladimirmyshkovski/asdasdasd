@@ -372,8 +372,8 @@ message GetAdminedPublicChannelsByIdResponse {
 ////////////////////////////////////////////////////
 
 message FileRequest{
-  string text = 1;
-  string url = 2;
+  optional string text = 1;
+  optional string url = 2;
   string id = 3;
   optional string prev = 4;
 }
