@@ -32,6 +32,9 @@ import {
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
   getTelegramPostCountByChannelId,
+  updateTelegramMessageById,
+  UpdateTelegramMessageByIdArgs,
+  UpdateTelegramMessageByIdReturns,
   updateTelegramMessageContentIdById,
   UpdateTelegramMessageContentIdByIdArgs,
   UpdateTelegramMessageContentIdByIdReturns,
@@ -107,6 +110,12 @@ export class TelegramPostDatabaseProvider {
     args: UpdateTelegramPostByIdArgs,
   ): Promise<UpdateTelegramPostByIdReturns> {
     return updateTelegramPostById(this.$edgedb.client, args);
+  }
+
+  async updateTelegramMessageById(
+    args: UpdateTelegramMessageByIdArgs,
+  ): Promise<UpdateTelegramMessageByIdReturns> {
+    return updateTelegramMessageById(this.$edgedb.client, args);
   }
 
   async updateTelegramMessageContentIdById(

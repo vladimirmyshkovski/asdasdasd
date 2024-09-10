@@ -323,8 +323,8 @@ export interface GetAdminedPublicChannelsByIdResponse {
 }
 
 export interface FileRequest {
-  text: string;
-  url: string;
+  text?: string | undefined;
+  url?: string | undefined;
   id: string;
   prev?: string | undefined;
 }

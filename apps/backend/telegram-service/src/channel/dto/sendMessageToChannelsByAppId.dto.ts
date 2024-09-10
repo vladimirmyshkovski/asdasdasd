@@ -31,8 +31,8 @@ export class SendMessageInChannelByAppIdRequestDto
 }
 
 export class FileRequestDto implements FileRequest {
-  text: string;
-  url: string;
+  text?: string;
+  url?: string;
   id: string;
   prev?: string | undefined;
 
@@ -43,10 +43,28 @@ export class FileRequestDto implements FileRequest {
     this.prev = file.prev;
   }
 
+  public IsTextEqual(text: string | undefined) {
+    if (
+      (!this.text && !text) ||
+      (this.text && text && this.text.localeCompare(text) == 0)
+    )
+      return true;
+    else return false;
+  }
+
+  public IsUrlEqual(url: string | undefined) {
+    if (
+      (!this.url && !url) ||
+      (this.url && url && this.url.localeCompare(url) == 0)
+    )
+      return true;
+    else return false;
+  }
+
   public equals(file: FileRequestDto): boolean {
     if (
-      this.text.localeCompare(file.text) == 0 &&
-      this.url.localeCompare(file.url) == 0 &&
+      this.IsTextEqual(file.text) &&
+      this.IsUrlEqual(file.url) &&
       this.id.localeCompare(file.id) == 0
     )
       return true;
