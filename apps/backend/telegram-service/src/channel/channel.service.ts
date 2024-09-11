@@ -46,6 +46,7 @@ import {
   DeleteTelegramChannelByIdResponse,
   DeletePostByIdRequest,
   DeletePostByIdResponse,
+  ReactionEmoji_ReactionTypes,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -77,6 +78,9 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
 } from './dto/getChannelParticipant.dto';
+import { SendReactionRequestDto } from './dto/sendReaction.dto';
+import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
+import { IfUserReactedOnMessageRequestDto, IfUserReactedOnMessageResponseDto } from './dto/ifUserReactedOnMessage.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -466,11 +470,17 @@ export class TelegramChannelService {
     let caption = '';
     for (let i = 0; i < inputFiles.length; i++) {
       const url = inputFiles[i].url;
-      if (!url)
+      if (!url) {
+        if(inputFiles.length > 1)
         throw new RPCError(
           'CAN_NOT_GROUP_DIFFERENT_FILES',
           new Api.messages.SendMultiMedia({}),
         );
+        else {
+          return [];
+        }
+      }
+        
       let fileMetadata = await FileMetadata.fromUrl(
         url,
       );
@@ -610,6 +620,7 @@ export class TelegramChannelService {
 
         return { success: { postId } };
       } catch (e) {
+        console.log('sendMessageToChannelsByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -659,6 +670,7 @@ export class TelegramChannelService {
           offset: getMessagesInput.offset,
         });
       } catch (e) {
+        console.log('getMessageHistoryOfChannelByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -698,6 +710,7 @@ export class TelegramChannelService {
           messageIds: deleteMessagesInput.messageIds,
         });
       } catch (e) {
+        console.log('deleteMessagesFromChannelByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -797,21 +810,26 @@ export class TelegramChannelService {
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          id: Number(newMessageInput.message.id),
+          id: Number(newMessageInput.messageId),
         });
-        if (!msg.hasMedia && newMessageInput.message.fileMetadata !== undefined) {
+        if (!msg.hasMedia && newMessageInput.newFileMetadata !== undefined) {
           throw new RPCError('CAN_NOT_ADD_FILE_WHILE_EDITING',
+                new Api.messages.SendMultiMedia({}),)
+        }
+        if (msg.hasMedia && newMessageInput.newFileMetadata == undefined) {
+          throw new RPCError('CAN_NOT_DELETE_FILE_WHILE_EDITING',
                 new Api.messages.SendMultiMedia({}),)
         }
         await this.channelClient.editMessageInChannelByAppId({
           client: channelCredentialsDto.channel.client,
-          messageId: Number(newMessageInput.message.id),
-          newMessage: newMessageInput.message.text,
-          newFileMetadata: newMessageInput.message.fileMetadata,
+          messageId: Number(newMessageInput.messageId),
+          newMessage: newMessageInput.newMessage,
+          newFileMetadata: newMessageInput.newFileMetadata,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
+        console.log('editMessageInChannelsByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -868,17 +886,16 @@ export class TelegramChannelService {
         });
 
         for (const file of diff.mutatedFiles) {
+          const newFile = newFiles.find((newFile) => newFile.id == file.id);
           await this.editMessageInChannelsByAppId({
             channelId: post.channel,
-            message: {
-              id:  post.messages.filter((x) => {
-                if (x.messageContentId == file.prev) {
-                  return x;
-                }
-              })[0].tgId,
-              text: file.text ? file.text : '',
-              fileMetadata: newFiles.filter((newFile) => newFile.id == file.id)[0].fileMetadata
-            }
+            messageId: Number(post.messages.filter((x) => {
+              if (x.messageContentId == file.prev) {
+                return x;
+              }
+            })[0].tgId),
+            newMessage: file.text,
+            newFileMetadata: newFile ? newFile.fileMetadata : undefined
           });
         }
 
@@ -902,7 +919,7 @@ export class TelegramChannelService {
           success: { postId: updatePostInput.postId },
         };
       } catch (e) {
-        console.log(e)
+        console.log('updatePostById::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -933,6 +950,7 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
+        console.log('inviteToChannelByUsernames::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -968,6 +986,7 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
+        console.log('getChannelInfo::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1004,6 +1023,7 @@ export class TelegramChannelService {
           username: getParticipantInput.username,
         });
       } catch (e) {
+        console.log('getChannelParticipant::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1020,9 +1040,84 @@ export class TelegramChannelService {
     return { error: channelCredentialsDto.error };
   }
 
-  checkFileLoadingProgress(url: string): number {
-    const progress = this.channelClient.getLoadingState();
-    if (progress === 0.0) return -1;
-    return progress;
+  async sendReaction(sendReactionInput: SendReactionRequestDto) {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: sendReactionInput.channelId,
+      });
+    
+    if (channelCredentialsDto.channel) { 
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        await this.channelClient.sendReaction({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          msgId: sendReactionInput.msgId,
+          reaction: {type: ReactionEmoji_ReactionTypes.STANDART, emoji: sendReactionInput.emoji}
+        })
+      }
+      catch (e) {
+        console.log('sendReaction::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: 'successfully sended',
+      };
+    }
+    return { error: channelCredentialsDto.error };
   }
+
+  async ifUserReactedOnMessage(
+    ifUserReactedInput: IfUserReactedOnMessageRequestDto
+  ): Promise<IfUserReactedOnMessageResponseDto> { 
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: ifUserReactedInput.channelId,
+      });
+    
+    if (channelCredentialsDto.channel) { 
+      let result: boolean;
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        result = await this.channelClient.ifUserReactedOnMessage({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          msgId: ifUserReactedInput.msgId,
+          reaction: {type: ReactionEmoji_ReactionTypes.STANDART, emoji: ifUserReactedInput.emoji}
+        })
+      }
+      catch (e) {
+        console.log('ifUserReactedOnMessage::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: {
+          hasReacted: result
+        },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  // checkFileLoadingProgress(url: string): number {
+  //   const progress = this.channelClient.getLoadingState();
+  //   if (progress === 0.0) return -1;
+  //   return progress;
+  // }
 }

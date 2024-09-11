@@ -45,6 +45,8 @@ import {
 import { EntityLike, MessageIDLike } from 'telegram/define';
 import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
 import { ForwardMessagesParams } from 'telegram/client/messages';
+import { SendReactionInputDto } from '../dto/sendReaction.dto';
+import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -751,24 +753,64 @@ export class TelegramChannelClientProvider {
   }
 
   async sendReaction({
-    peer,
+    client,
+    channelId,
+    accessHash,
     msgId,
     reaction,
+  }: SendReactionInputDto): Promise<Api.TypeUpdates> {
+    if (
+      reaction.type == ReactionEmoji_ReactionTypes.EMPTY ||
+      reaction.type == ReactionEmoji_ReactionTypes.UNRECOGNIZED
+    )
+      throw new Error('sendReaction::reaction.type was EMPTY or UNRECOGNIZED');
+
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    if (reaction.type == ReactionEmoji_ReactionTypes.STANDART) {
+      const response: Api.TypeUpdates = await client.invoke(
+        new Api.messages.SendReaction({
+          peer: channel,
+          msgId,
+          reaction: [new Api.ReactionEmoji({ emoticon: reaction.emoji! })],
+          addToRecent: false,
+        }),
+      );
+      return response;
+    } else {
+      throw new Error('sendReaction::custom reactions have not done yet');
+    }
+  }
+
+  async ifUserReactedOnMessage({
     client,
-  }: {
-    peer: EntityLike;
-    msgId: MessageIDLike;
-    reaction: Api.TypeReaction[];
-    client: TelegramClient;
-  }): Promise<Api.TypeUpdates> {
-    const response: Api.TypeUpdates = await client.invoke(
-      new Api.messages.SendReaction({
-        peer,
-        msgId,
-        reaction,
-      }),
-    );
-    return response;
+    channelId,
+    accessHash,
+    msgId,
+    reaction,
+  }: SendReactionInputDto): Promise<boolean> {
+    if (!reaction.emoji)
+      throw new Error('ifUserReactedOnMessage::reaction.emoji was undefined');
+
+    const msg = await this.getMessage({
+      client,
+      channelId,
+      accessHash,
+      id: msgId,
+    });
+
+    for (const _reaction of msg.reactions) {
+      if (
+        _reaction.reactionEmoji.emoji !== undefined &&
+        _reaction.reactionEmoji.emoji.localeCompare(reaction.emoji) == 0 &&
+        _reaction.currentUserAlsoSent
+      )
+        return true;
+    }
+    return false;
   }
 
   async downloadProfilePhoto(params: {

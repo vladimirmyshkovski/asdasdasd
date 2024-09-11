@@ -12,6 +12,7 @@ export declare enum TelegramChannelServiceErrorCode {
     FILE_IS_TOO_BIG = 8,
     POST_IS_NOT_EXISTS = 9,
     CAN_NOT_ADD_FILE_WHILE_EDITING = 10,
+    CAN_NOT_DELETE_FILE_WHILE_EDITING = 11,
     UNRECOGNIZED = -1
 }
 export interface CreateTelegramChannelsRequest {

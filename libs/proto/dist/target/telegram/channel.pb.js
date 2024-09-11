@@ -16,6 +16,7 @@ var TelegramChannelServiceErrorCode;
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["FILE_IS_TOO_BIG"] = 8] = "FILE_IS_TOO_BIG";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["POST_IS_NOT_EXISTS"] = 9] = "POST_IS_NOT_EXISTS";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["CAN_NOT_ADD_FILE_WHILE_EDITING"] = 10] = "CAN_NOT_ADD_FILE_WHILE_EDITING";
+    TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["CAN_NOT_DELETE_FILE_WHILE_EDITING"] = 11] = "CAN_NOT_DELETE_FILE_WHILE_EDITING";
     TelegramChannelServiceErrorCode[TelegramChannelServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(TelegramChannelServiceErrorCode || (exports.TelegramChannelServiceErrorCode = TelegramChannelServiceErrorCode = {}));
 var GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
