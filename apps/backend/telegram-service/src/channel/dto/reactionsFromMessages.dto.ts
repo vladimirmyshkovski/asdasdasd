@@ -23,7 +23,7 @@ export class ReactionFromMessageDto implements ReactionFromMessage {
         'ReactionFromMessage.constructor::reactionCount can not be null',
       );
     this.count = reactionCount.count;
-    if (reactionCount.chosenOrder) this.currentUserAlsoSent = true;
+    if (reactionCount.chosenOrder != undefined) this.currentUserAlsoSent = true;
     else this.currentUserAlsoSent = false;
     this.reactionEmoji = new ReactionEmojiDto();
     if (reactionCount.reaction.className === 'ReactionEmpty') {

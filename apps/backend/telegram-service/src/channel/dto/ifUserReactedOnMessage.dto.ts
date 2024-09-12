@@ -14,7 +14,6 @@ export class IfUserReactedOnMessageRequestDto {
   channelId: string;
   msgId: number;
   emoji: string;
-  client: TelegramClient;
 }
 
 export class IfUserReactedOnMessageSuccessResponseDto {

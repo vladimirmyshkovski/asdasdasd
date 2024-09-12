@@ -57,7 +57,7 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
         GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.SERVICE,
       );
       this.setText(message.action.className.replace('MessageAction', ''));
-      this.setReactions([]);
+      //this.setReactions([]);
     }
   }
 
