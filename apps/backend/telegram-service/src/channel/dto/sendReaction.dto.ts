@@ -13,5 +13,4 @@ export class SendReactionRequestDto {
   channelId: string;
   msgId: number;
   emoji: string;
-  client: TelegramClient;
 }

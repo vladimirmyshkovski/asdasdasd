@@ -1049,13 +1049,14 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) { 
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        await this.channelClient.sendReaction({
+        const resp = await this.channelClient.sendReaction({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
           msgId: sendReactionInput.msgId,
-          reaction: {type: ReactionEmoji_ReactionTypes.STANDART, emoji: sendReactionInput.emoji}
-        })
+          reaction: { type: ReactionEmoji_ReactionTypes.STANDART, emoji: sendReactionInput.emoji }
+        });
+        console.log(resp);
       }
       catch (e) {
         console.log('sendReaction::');

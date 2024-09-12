@@ -149,6 +149,22 @@ export class TelegramChannelController
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
+    // await this.service.sendReaction({
+    //   channelId: request.channelId,
+    //   msgId: 406,
+    //   emoji: '\uD83D\uDC4D',
+    //   //emoji: '\uD83D\uDD25',
+    // });
+
+    const resp = await this.service.ifUserReactedOnMessage({
+      channelId: request.channelId,
+      msgId: 406,
+      //emoji: '\uD83D\uDC4D',
+      emoji: '\uD83D\uDD25',
+    });
+
+    console.log(resp);
+
     //try {
     // const resp = await this.service.editMessageInChannelsByAppId({
     //   channelId: request.channelId,
