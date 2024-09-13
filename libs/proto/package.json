@@ -31,15 +31,18 @@
     "generate:proto:telegram:bot": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number --ts_proto_opt=fileSuffix=.pb bot.proto",
     "generate:proto:telegram:channel": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb channel.proto",
     "generate:proto:telegram:post": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/telegram --ts_proto_out=./src/target/telegram --ts_proto_opt=nestJs=true --ts_proto_opt=longs=Number  --ts_proto_opt=fileSuffix=.pb post.proto",
-    "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content && pnpm generate:proto:cms:order && pnpm generate:proto:cms:currency",
+    "generate:proto:cms": "pnpm generate:proto:cms:plan && pnpm generate:proto:cms:publication && pnpm generate:proto:cms:content && pnpm generate:proto:cms:order",
     "generate:proto:cms:publication": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/publication --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb publication.proto",
     "generate:proto:cms:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/ --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:cms:content": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/content --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb content.proto",
     "generate:proto:cms:order": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/order --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb order.proto",
     "generate:proto:cms:currency": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/cms --ts_proto_out=./src/target/cms/currency --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb currency.proto",
-    "generate:proto:payment": "pnpm generate:proto:payment:bill && pnpm generate:proto:payment:plan",
-    "generate:proto:payment:bill": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/bill --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb bill.proto",
-    "generate:proto:payment:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto"
+    "generate:proto:payment": "pnpm generate:proto:payment:invoice && pnpm generate:proto:payment:plan && pnpm generate:proto:payment:operation && pnpm generate:proto:payment:currency && pnpm generate:proto:payment:amount",
+    "generate:proto:payment:invoice": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/invoice --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb invoice.proto",
+    "generate:proto:payment:plan": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
+    "generate:proto:payment:operation": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/operation --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb operation.proto",
+    "generate:proto:payment:currency": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/currency --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb currency.proto",
+    "generate:proto:payment:amount": "protoc --plugin=node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/amount --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb amount.proto"
   },
   "husky": {
     "pre-commit": "yarn lint:fix && yarn format"

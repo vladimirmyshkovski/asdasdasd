@@ -1,0 +1,65 @@
+
+syntax = "proto3";
+
+package payment;
+
+service PaymentCurrencyService {
+  rpc CreatePaymentCurrency(CreatePaymentCurrencyRequest) returns (CreatePaymentCurrencyResponse) {}
+  rpc GetPaymentCurrencies(GetPaymentCurrenciesRequest) returns (GetPaymentCurrenciesResponse) {}
+}
+
+
+enum PaymentCurrencyServiceErrorCode {
+  CURRENCY_DOES_NOT_EXIST = 0;
+}
+
+
+message CreatePaymentCurrencyRequest {
+  string symbol = 1;
+  string name = 2;
+  int32 value = 3;
+}
+
+message CreatePaymentCurrencySuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentCurrencyErrorResponse {
+  PaymentCurrencyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentCurrencyResponse {
+  oneof response {
+    CreatePaymentCurrencySuccessResponse success = 1;
+    CreatePaymentCurrencyErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentCurrenciesRequest {
+  optional int32 offset = 1;
+  optional int32 limit = 2;
+}
+
+message PaymentCurrency {
+  string id = 1;
+  string symbol = 2;
+  string name = 3;
+}
+
+message GetPaymentCurrenciesSuccessResponse {
+  repeated PaymentCurrency currencies = 1;
+}
+
+message GetPaymentCurrenciesErrorResponse {
+  PaymentCurrencyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentCurrenciesResponse {
+  oneof response {
+    GetPaymentCurrenciesSuccessResponse success = 1;
+    GetPaymentCurrenciesErrorResponse error = 2;
+  }
+}
