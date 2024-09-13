@@ -1,5 +1,12 @@
 import { TelegramClient } from 'telegram';
 import { ReactionEmojiDto } from './reactionsFromMessages.dto';
+import {
+  SendReactionRequest,
+  SendReactionResponse,
+  SendReactionErrorResponse,
+  SendReactionSuccessResponse,
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 export class SendReactionInputDto {
   channelId: bigInt.BigInteger;
@@ -9,8 +16,24 @@ export class SendReactionInputDto {
   client: TelegramClient;
 }
 
-export class SendReactionRequestDto {
+export class SendReactionRequestDto implements SendReactionRequest {
   channelId: string;
-  msgId: number;
+  messageId: string;
   emoji: string;
+}
+
+export class SendReactionResponseDto implements SendReactionResponse {
+  error?: SendReactionErrorResponseDto;
+  success?: SendReactionSuccessResponseDto;
+}
+
+export class SendReactionSuccessResponseDto
+  implements SendReactionSuccessResponse
+{
+  emoji: string;
+}
+
+export class SendReactionErrorResponseDto implements SendReactionErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
 }
