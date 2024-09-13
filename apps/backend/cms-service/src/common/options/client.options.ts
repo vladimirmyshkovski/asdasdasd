@@ -14,6 +14,12 @@ import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/au
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TELEGRAM_POST_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/post.pb';
 import { TELEGRAM_CHANNEL_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  PAYMENT_AMOUNT_SERVICE_NAME,
+  PAYMENT_PACKAGE_NAME,
+} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import { PAYMENT_CURRENCY_SERVICE_NAME } from '@kvads/proto/dist/target/payment/currency/currency.pb';
+import { PAYMENT_OPERATION_SERVICE_NAME } from '@kvads/proto/dist/target/payment/operation/operation.pb';
 
 export const options = {
   [TELEGRAM_AUTH_SERVICE_NAME]: {
@@ -112,6 +118,42 @@ export const options = {
       url: 'localhost:4002',
     },
   } as const,
+  [PAYMENT_AMOUNT_SERVICE_NAME]: {
+    name: PAYMENT_AMOUNT_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/amount.proto',
+      ),
+      url: 'localhost:4004',
+    },
+  } as const,
+  [PAYMENT_CURRENCY_SERVICE_NAME]: {
+    name: PAYMENT_CURRENCY_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/currency.proto',
+      ),
+      url: 'localhost:4004',
+    },
+  } as const,
+  [PAYMENT_OPERATION_SERVICE_NAME]: {
+    name: PAYMENT_OPERATION_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/operation.proto',
+      ),
+      url: 'localhost:4004',
+    },
+  } as const,
 } as const;
 
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
@@ -128,3 +170,9 @@ export const TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_CHANNEL_SERVICE_NAME];
 export const TELEGRAM_POST_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_POST_SERVICE_NAME];
+export const PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_AMOUNT_SERVICE_NAME];
+export const PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_CURRENCY_SERVICE_NAME];
+export const PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_OPERATION_SERVICE_NAME];
