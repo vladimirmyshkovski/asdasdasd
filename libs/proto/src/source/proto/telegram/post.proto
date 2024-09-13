@@ -7,12 +7,19 @@ service TelegramPostService {
   rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
   rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
   rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
+  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) { }
 }
+
+enum TelegramPostServiceErrorCode {
+  CHANNEL_DOES_NOT_EXIST = 0;
+  POST_DOES_NOT_EXIST = 1;
+ }
 
 message CreateTelegramPostRequest {
     string channel = 1;
     string raw = 2;
     string url = 3;
+    optional string groupedId = 4;
   }
 
   message CreateTelegramPostSuccessResponse {
@@ -20,10 +27,7 @@ message CreateTelegramPostRequest {
   }
 
   message CreateTelegramPostErrorResponse {
-    enum ErrorCode {
-      CHANNEL_DOES_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
+    TelegramPostServiceErrorCode code = 1;
     string message = 2;
   }
 
@@ -44,13 +48,11 @@ message CreateTelegramPostRequest {
     string channel = 1;
     string url = 2;
     string raw = 3;
+    optional string groupedId = 4;
   }
 
   message GetTelegramPostByIdErrorResponse {
-    enum ErrorCode {
-      POST_DOES_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
+    TelegramPostServiceErrorCode code = 1;
     string message = 2;
   }
 
@@ -72,10 +74,7 @@ message CreateTelegramPostRequest {
   }
 
   message GetTelegramPostsCountByChannelIdErrorResponse {
-    enum ErrorCode {
-      POST_DOES_NOT_EXIST = 0;
-    }
-    ErrorCode code = 1;
+    TelegramPostServiceErrorCode code = 1;
     string message = 2;
   }
 
@@ -93,6 +92,7 @@ message CreateTelegramPostRequest {
     string channel = 2;
     string raw = 3;
     string url = 4;
+    optional string groupedId = 5;
   }
 
   message UpdateTelegramPostByIdSuccessResponse {
@@ -100,11 +100,7 @@ message CreateTelegramPostRequest {
   }
 
   message UpdateTelegramPostByIdErrorResponse {
-    enum ErrorCode {
-      POST_DOES_NOT_EXIST = 0;
-      CHANNEL_DOES_NOT_EXIST = 1;
-    }
-    ErrorCode code = 1;
+    TelegramPostServiceErrorCode code = 1;
     string message = 2;
   }
 
@@ -112,6 +108,28 @@ message CreateTelegramPostRequest {
     oneof response {
       UpdateTelegramPostByIdSuccessResponse success = 1;
       UpdateTelegramPostByIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message DeleteTelegramPostByIdRequest {
+    string id = 1;
+  }
+
+  message DeleteTelegramPostByIdSuccessResponse {
+    string id = 1;
+  }
+
+  message DeleteTelegramPostByIdErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message DeleteTelegramPostByIdResponse {
+    oneof response {
+      DeleteTelegramPostByIdSuccessResponse success = 1;
+      DeleteTelegramPostByIdErrorResponse error = 2;
     }
   }
 

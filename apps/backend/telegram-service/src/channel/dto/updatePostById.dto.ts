@@ -48,8 +48,8 @@ export class ContentDto implements Content {
           )[0];
           const newfile: FileRequestDto = content.files[i];
 
-          if (oldFile.text.localeCompare(newfile.text) == 0) newfile.text = '';
-          if (oldFile.url.localeCompare(newfile.url) == 0) newfile.url = '';
+          if (oldFile.IsTextEqual(newfile.text)) newfile.text = '';
+          if (oldFile.IsUrlEqual(newfile.url)) newfile.url = '';
           diff.mutatedFiles.push(newfile);
         }
       }
@@ -76,12 +76,14 @@ export class UpdatePostByIdResponseDto implements UpdatePostByIdResponse {
 }
 
 export class UpdatePostByIdSuccessResponseDto
-  implements UpdatePostByIdSuccessResponse {
+  implements UpdatePostByIdSuccessResponse
+{
   postId: string;
 }
 
 export class UpdatePostByIdErrorResponseDto
-  implements UpdatePostByIdErrorResponse {
+  implements UpdatePostByIdErrorResponse
+{
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

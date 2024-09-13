@@ -40,6 +40,7 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   id: number;
   type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
+  hasMedia: boolean;
   reactions: ReactionFromMessageDto[];
 
   constructor(message: Api.TypeMessage) {
@@ -49,13 +50,14 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
         GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.REGULAR,
       );
       this.setText(message.message);
+      this.setHasMedia(message.media);
       this.setReactions(this.getReactionsFromMessage(message));
     } else if (message.className == 'MessageService') {
       this.setType(
         GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.SERVICE,
       );
       this.setText(message.action.className.replace('MessageAction', ''));
-      this.setReactions([]);
+      //this.setReactions([]);
     }
   }
 
@@ -67,6 +69,11 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   setType(type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType) {
     if (type == null) throw new Error('type can not be null');
     this.type = type;
+  }
+
+  setHasMedia(media: Api.TypeMessageMedia | undefined) {
+    if (media) this.hasMedia = true;
+    else this.hasMedia = false;
   }
 
   setReactions(reactions: ReactionFromMessageDto[]) {

@@ -2,11 +2,13 @@ import { Controller } from '@nestjs/common';
 import {
   DeleteTelegramPostByIdRequest,
   DeleteTelegramPostByIdResponse,
+  GetTelegramPostsCountByChannelIdRequest,
+  GetTelegramPostsCountByChannelIdResponse,
   TelegramPostServiceController,
   TelegramPostServiceControllerMethods,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
-} from './post.pb';
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import { TelegramPostService } from './post.service';
 import {
   CreateTelegramPostRequestDto,
@@ -14,6 +16,7 @@ import {
   GetTelegramPostByIdRequestDto,
   GetTelegramPostByIdResponseDto,
 } from './dto';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramPostServiceControllerMethods()
@@ -35,13 +38,24 @@ export class TelegramPostController implements TelegramPostServiceController {
   async updateTelegramPostById(
     request: UpdateTelegramPostByIdRequest,
   ): Promise<UpdateTelegramPostByIdResponse> {
-    return await this.postService.updateTelegramPostById(request);
+    return await this.postService.updateTelegramPostById({
+      ...request,
+      messages: [],
+    });
   }
 
   async deleteTelegramPostById(
     request: DeleteTelegramPostByIdRequest,
   ): Promise<DeleteTelegramPostByIdResponse> {
     return await this.postService.deleteTelegramPostById({
+      ...request,
+    });
+  }
+
+  async getTelegramPostsCountByChannelId(
+    request: GetTelegramPostsCountByChannelIdRequest,
+  ): Promise<GetTelegramPostsCountByChannelIdResponse> {
+    return await this.postService.getTelegramPostsCountByChannelId({
       ...request,
     });
   }

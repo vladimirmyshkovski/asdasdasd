@@ -45,11 +45,12 @@ import { MinioClientService } from 'modules/minio-client-module/dist';
 @Controller()
 @TelegramChannelServiceControllerMethods()
 export class TelegramChannelController
-  implements TelegramChannelServiceController {
+  implements TelegramChannelServiceController
+{
   constructor(
     private readonly service: TelegramChannelService,
     private readonly minio: MinioClientService,
-  ) { }
+  ) {}
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
@@ -148,6 +149,35 @@ export class TelegramChannelController
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
+    // await this.service.sendReaction({
+    //   channelId: request.channelId,
+    //   msgId: 406,
+    //   emoji: '\uD83D\uDC4D',
+    //   //emoji: '\uD83D\uDD25',
+    // });
+
+    const resp = await this.service.ifUserReactedOnMessage({
+      channelId: request.channelId,
+      msgId: 406,
+      //emoji: '\uD83D\uDC4D',
+      emoji: '\uD83D\uDD25',
+    });
+
+    console.log(resp);
+
+    //try {
+    // const resp = await this.service.editMessageInChannelsByAppId({
+    //   channelId: request.channelId,
+    //   message: {
+    //   messageId: 372,
+    //   newMessage: 'ggrtghfwe',
+    //   newFileUrl: 'http://localhost:9000/bucket/dukov.png',
+    // });
+    //console.log(resp);
+    // } catch (e: any) {
+    //   console.log(e);
+    // }
+
     // saveFileData(
     //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
     //   'src/app/files/videos/blat_copy.mp4',
