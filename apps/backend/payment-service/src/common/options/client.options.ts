@@ -6,8 +6,8 @@ import {
 import { Transport } from '@nestjs/microservices';
 import {
   PAYMENT_PACKAGE_NAME,
-  PAYMENT_EVM_BILL_SERVICE_NAME,
-} from '@kvads/proto/dist/target/payment/bill/bill.pb';
+  PAYMENT_EVM_INVOICE_SERVICE_NAME,
+} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
 import { PAYMENT_PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/payment/plan/plan.pb';
 import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
@@ -46,14 +46,14 @@ export const options = {
       ),
     },
   } as const,
-  [PAYMENT_EVM_BILL_SERVICE_NAME]: {
-    name: PAYMENT_EVM_BILL_SERVICE_NAME,
+  [PAYMENT_EVM_INVOICE_SERVICE_NAME]: {
+    name: PAYMENT_EVM_INVOICE_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: PAYMENT_PACKAGE_NAME,
       protoPath: join(
         __dirname,
-        '../../../node_modules/@kvads/proto/src/source/proto/payment/bill.proto',
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/invoice.proto',
       ),
     },
   } as const,
@@ -76,5 +76,5 @@ export const TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_LEGACY_AUTH_SERVICE_NAME];
 export const TELEGRAM_APP_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_APP_SERVICE_NAME];
-export const PAYMENT_EVM_BILL_SERVICE_CLIENT_OPTIONS =
-  options[PAYMENT_EVM_BILL_SERVICE_NAME];
+export const PAYMENT_EVM_INVOICE_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_EVM_INVOICE_SERVICE_NAME];

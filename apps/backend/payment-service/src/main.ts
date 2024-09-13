@@ -12,11 +12,23 @@ async function bootstrap() {
       protoPath: [
         join(
           __dirname,
-          '../node_modules/@kvads/proto/src/source/proto/payment/bill.proto',
+          '../node_modules/@kvads/proto/src/source/proto/payment/invoice.proto',
         ),
         join(
           __dirname,
           '../node_modules/@kvads/proto/src/source/proto/payment/plan.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/payment/operation.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/payment/currency.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/payment/amount.proto',
         ),
       ],
     },

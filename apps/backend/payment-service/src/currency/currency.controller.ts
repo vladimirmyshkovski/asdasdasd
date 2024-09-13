@@ -1,0 +1,38 @@
+import { Controller } from '@nestjs/common';
+import {
+  CreatePaymentCurrencyRequest,
+  CreatePaymentCurrencyResponse,
+  GetPaymentCurrenciesRequest,
+  GetPaymentCurrenciesResponse,
+  PaymentCurrencyServiceController,
+  PaymentCurrencyServiceControllerMethods,
+} from '@kvads/proto/dist/target/payment/currency/currency.pb';
+import { PaymentCurrencyService } from './currency.service';
+
+@Controller()
+@PaymentCurrencyServiceControllerMethods()
+export class PaymentCurrencyController
+  implements PaymentCurrencyServiceController
+{
+  constructor(private readonly currencyService: PaymentCurrencyService) {}
+
+  async createPaymentCurrency(
+    request: CreatePaymentCurrencyRequest,
+  ): Promise<CreatePaymentCurrencyResponse> {
+    const success = await this.currencyService.createPaymentCurrency(request);
+    if (success) {
+      return { success };
+    }
+    throw Error();
+  }
+
+  async getPaymentCurrencies(
+    request: GetPaymentCurrenciesRequest,
+  ): Promise<GetPaymentCurrenciesResponse> {
+    const currencies = await this.currencyService.getPaymentCurrencies(request);
+    if (currencies) {
+      return { success: { currencies } };
+    }
+    throw Error();
+  }
+}
