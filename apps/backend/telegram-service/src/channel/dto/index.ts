@@ -16,9 +16,18 @@ export class ChannelCredentialsDto {
 
 export class GetMessagesInputDto {
   client: TelegramClient;
-  channel: string;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
 
-  id: Api.TypeInputMessage[];
+  ids: number[];
+}
+
+export class GetMessageInputDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
+  accessHash: bigInt.BigInteger;
+
+  id: number;
 }
 
 export class GetMessagesViewsInputDto {

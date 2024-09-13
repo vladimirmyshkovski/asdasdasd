@@ -29,6 +29,7 @@ export enum PublicationServiceErrorCode {
   INVALID_END_DATE = 6,
   INVALID_ID = 7,
   IS_NOT_DELETED = 8,
+  PUBLICATION_IS_ALREADY_PUBLISHED = 9,
   UNRECOGNIZED = -1,
 }
 

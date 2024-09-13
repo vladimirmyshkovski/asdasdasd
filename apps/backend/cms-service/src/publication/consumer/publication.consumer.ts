@@ -5,6 +5,7 @@ import {
   OnQueueWaiting,
   OnQueueError,
   OnQueueCompleted,
+  OnQueueFailed,
 } from '@nestjs/bull';
 import { Job } from 'bull';
 import { PublicationService } from '../publication.service';
@@ -15,9 +16,9 @@ export class PublicationConsumer {
 
   @OnQueueCompleted()
   onCompleted(job: Job) {
-    console.log(
-      `Completed job ${job.id} of type ${job.name} with data ${job.data}...`,
-    );
+    console.log(`Completed job ${job.id} of type ${job.name} with data `);
+    console.log(job.data, '...');
+    console.log('returnvalue', job.returnvalue);
   }
 
   @OnQueueActive()
@@ -34,23 +35,31 @@ export class PublicationConsumer {
     );
   }
 
-  @OnQueueError()
-  onError(job: Job) {
+  @OnQueueFailed()
+  onFailed(job: Job, error: Error) {
+    console.log(2);
     console.error(
-      `Error job ${job.id} of type ${job.name} with data ${job.data}...`,
+      `Error job ${job.id} of type ${job.name} with error ${error}...`,
     );
+  }
+
+  @OnQueueError()
+  onError(error: Error) {
+    console.log(2);
+    console.error(`Error in job ${error}...`);
   }
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
     const data = await this.publicationService.publishPublicationById(job.data);
     console.log('data in PublicationConsumer.publish', data);
-    if (data.success) {
-      return { ...data.success };
-    }
-    if (data.error) {
-      return { ...data.error };
-    }
+    return { ...data };
+    // if (data.success) {
+    //   return { ...data.success };
+    // }
+    // if (data.error) {
+    //   return { ...data.error };
+    // }
   }
 
   @Process('update')

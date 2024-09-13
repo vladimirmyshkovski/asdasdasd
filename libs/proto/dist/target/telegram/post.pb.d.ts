@@ -1,20 +1,22 @@
 import { Observable } from "rxjs";
 export declare const protobufPackage = "telegram";
+export declare enum TelegramPostServiceErrorCode {
+    CHANNEL_DOES_NOT_EXIST = 0,
+    POST_DOES_NOT_EXIST = 1,
+    UNRECOGNIZED = -1
+}
 export interface CreateTelegramPostRequest {
     channel: string;
     raw: string;
     url: string;
+    groupedId?: string | undefined;
 }
 export interface CreateTelegramPostSuccessResponse {
     id: string;
 }
 export interface CreateTelegramPostErrorResponse {
-    code: CreateTelegramPostErrorResponse_ErrorCode;
+    code: TelegramPostServiceErrorCode;
     message: string;
-}
-export declare enum CreateTelegramPostErrorResponse_ErrorCode {
-    CHANNEL_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface CreateTelegramPostResponse {
     success?: CreateTelegramPostSuccessResponse | undefined;
@@ -27,14 +29,11 @@ export interface GetTelegramPostByIdSuccessResponse {
     channel: string;
     url: string;
     raw: string;
+    groupedId?: string | undefined;
 }
 export interface GetTelegramPostByIdErrorResponse {
-    code: GetTelegramPostByIdErrorResponse_ErrorCode;
+    code: TelegramPostServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramPostByIdErrorResponse_ErrorCode {
-    POST_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramPostByIdResponse {
     success?: GetTelegramPostByIdSuccessResponse | undefined;
@@ -47,12 +46,8 @@ export interface GetTelegramPostsCountByChannelIdSuccessResponse {
     count: number;
 }
 export interface GetTelegramPostsCountByChannelIdErrorResponse {
-    code: GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode;
+    code: TelegramPostServiceErrorCode;
     message: string;
-}
-export declare enum GetTelegramPostsCountByChannelIdErrorResponse_ErrorCode {
-    POST_DOES_NOT_EXIST = 0,
-    UNRECOGNIZED = -1
 }
 export interface GetTelegramPostsCountByChannelIdResponse {
     success?: GetTelegramPostsCountByChannelIdSuccessResponse | undefined;
@@ -63,22 +58,32 @@ export interface UpdateTelegramPostByIdRequest {
     channel: string;
     raw: string;
     url: string;
+    groupedId?: string | undefined;
 }
 export interface UpdateTelegramPostByIdSuccessResponse {
     id: string;
 }
 export interface UpdateTelegramPostByIdErrorResponse {
-    code: UpdateTelegramPostByIdErrorResponse_ErrorCode;
+    code: TelegramPostServiceErrorCode;
     message: string;
-}
-export declare enum UpdateTelegramPostByIdErrorResponse_ErrorCode {
-    POST_DOES_NOT_EXIST = 0,
-    CHANNEL_DOES_NOT_EXIST = 1,
-    UNRECOGNIZED = -1
 }
 export interface UpdateTelegramPostByIdResponse {
     success?: UpdateTelegramPostByIdSuccessResponse | undefined;
     error?: UpdateTelegramPostByIdErrorResponse | undefined;
+}
+export interface DeleteTelegramPostByIdRequest {
+    id: string;
+}
+export interface DeleteTelegramPostByIdSuccessResponse {
+    id: string;
+}
+export interface DeleteTelegramPostByIdErrorResponse {
+    code: TelegramPostServiceErrorCode;
+    message: string;
+}
+export interface DeleteTelegramPostByIdResponse {
+    success?: DeleteTelegramPostByIdSuccessResponse | undefined;
+    error?: DeleteTelegramPostByIdErrorResponse | undefined;
 }
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramPostServiceClient {
@@ -86,12 +91,14 @@ export interface TelegramPostServiceClient {
     getTelegramPostById(request: GetTelegramPostByIdRequest): Observable<GetTelegramPostByIdResponse>;
     getTelegramPostsCountByChannelId(request: GetTelegramPostsCountByChannelIdRequest): Observable<GetTelegramPostsCountByChannelIdResponse>;
     updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Observable<UpdateTelegramPostByIdResponse>;
+    deleteTelegramPostById(request: DeleteTelegramPostByIdRequest): Observable<DeleteTelegramPostByIdResponse>;
 }
 export interface TelegramPostServiceController {
     createTelegramPost(request: CreateTelegramPostRequest): Promise<CreateTelegramPostResponse> | Observable<CreateTelegramPostResponse> | CreateTelegramPostResponse;
     getTelegramPostById(request: GetTelegramPostByIdRequest): Promise<GetTelegramPostByIdResponse> | Observable<GetTelegramPostByIdResponse> | GetTelegramPostByIdResponse;
     getTelegramPostsCountByChannelId(request: GetTelegramPostsCountByChannelIdRequest): Promise<GetTelegramPostsCountByChannelIdResponse> | Observable<GetTelegramPostsCountByChannelIdResponse> | GetTelegramPostsCountByChannelIdResponse;
     updateTelegramPostById(request: UpdateTelegramPostByIdRequest): Promise<UpdateTelegramPostByIdResponse> | Observable<UpdateTelegramPostByIdResponse> | UpdateTelegramPostByIdResponse;
+    deleteTelegramPostById(request: DeleteTelegramPostByIdRequest): Promise<DeleteTelegramPostByIdResponse> | Observable<DeleteTelegramPostByIdResponse> | DeleteTelegramPostByIdResponse;
 }
 export declare function TelegramPostServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_POST_SERVICE_NAME = "TelegramPostService";

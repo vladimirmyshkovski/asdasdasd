@@ -29,7 +29,6 @@ import {
   CreatePublicationRequestDto,
   GetPublicationByIdInputDto,
   GetPublicationByIdOutputDto,
-  UpdatePublicationByIdRequestDto,
   RestorePublicationByIdRequestDto,
   DeletePublicationByIdRequestDto,
   PublishPostInputDto,
@@ -48,6 +47,7 @@ import {
 } from './provider';
 import { logger } from './publication.logger';
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
+import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 
 @Injectable()
 export class PublicationService {
@@ -184,6 +184,14 @@ export class PublicationService {
     try {
       const { id } = input;
       const publication = await this.getPublicationById({ id });
+    if (publication.postId) {
+        return {
+          error: {
+            code: PublicationServiceErrorCode.PUBLICATION_IS_ALREADY_PUBLISHED,
+            message: 'PUBLICATION_IS_ALREADY_PUBLISHED',
+          },
+        };
+      }
       this.logger.log('publication in publishPublicationById', publication);
       const content = await this.getContentByPublication(publication);
       this.logger.log('content in publishPublicationById', content);
@@ -210,7 +218,7 @@ export class PublicationService {
         status,
       });
       return { success: { id: postOutput.postId } };
-      //return { success: { id: 'id' } };
+      return { success: { id: 'id' } };
     } catch (err) {
       console.log(err);
       return {
@@ -240,7 +248,7 @@ export class PublicationService {
           contentId: publication.content ? publication.content.id : '',
           planId: publication.plan ? publication.plan.id : '',
           channelId: publication.channelId ? publication.channelId : '',
-          postId: '',
+          postId: undefined,
           status: 'Created' as unknown as PublicationStatus,
         });
 
@@ -385,7 +393,7 @@ export class PublicationService {
         request;
       const publication = await this.getPublicationById({ id });
       if (
-        postId &&
+        publication.postId && postId &&
         publication.content &&
         publication.content.id !== contentId
       ) {
@@ -401,7 +409,7 @@ export class PublicationService {
         );
 
         await this.telegramChannelGrcpServiseProvider.updatePost({
-          postId,
+          postId: postId,
           oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
           newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
         });
@@ -415,7 +423,7 @@ export class PublicationService {
           channelId: channelId ? channelId : '',
           contentId,
           planId,
-          postId,
+          postId: publication.postId ? publication.postId : undefined,
           startDate: startDate ? startDate : '',
           endDate: endDate ? endDate : '',
           status,
@@ -434,7 +442,7 @@ export class PublicationService {
       if (msg.includes('CONTENT_DOES_NOT_EXIST'))
         return {
           error: {
-            code: PublicationServiceErrorCode.CHANNEL_DOES_NOT_EXIST,
+            code: PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST,
             message: err.message,
           },
         };

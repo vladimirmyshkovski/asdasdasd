@@ -43,14 +43,14 @@ import {
 import {
   CreatePublicationInputDto,
   CreatePublicationOutputDto,
-  UpdatePublicationByIdInputDto,
   GetPublicationsByPlanChannelIdInputDto,
   CreateJobInputDto,
   CreateJobOutputDto,
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
-import e from '../../../edgeql';
+import edgedb from '../../../edgeql';
+import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 
 @Injectable()
 export class PublicationDatabaseProvider {

@@ -1,52 +1,59 @@
+/* eslint-disable prettier/prettier */
 import {
   GetTelegramPostByIdErrorResponse,
-  GetTelegramPostByIdErrorResponse_ErrorCode,
+  TelegramPostServiceErrorCode,
   GetTelegramPostByIdRequest,
   GetTelegramPostByIdResponse,
   GetTelegramPostByIdSuccessResponse,
-} from '../post.pb';
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import {
+  GetTelegramMessageByPostIdReturns,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
 } from '../../../edgeql/queries';
+import { ArrayElement } from '../../common/utils';
 
 export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
   id: string;
 }
 
+export class TelegramMessageByPostDto implements ArrayElement<GetTelegramMessageByPostIdReturns>{
+  id: string;
+  messageContentId: string;
+  tgId: string;
+}
+
 export class GetTelegramPostByIdOutputDto
-  implements NonNullable<GetTelegramPostByIdReturns>
-{
+  implements NonNullable<GetTelegramPostByIdReturns> {
   raw: unknown;
   id: string;
   channel: { id: string };
   url: string;
+  groupedId: string;
 }
 
 export class GetTelegramPostByIdRequestDto
-  implements GetTelegramPostByIdRequest
-{
+  implements GetTelegramPostByIdRequest {
   id: string;
 }
 
 export class GetTelegramPostByIdSuccessResponseDto
-  implements GetTelegramPostByIdSuccessResponse
-{
+  implements GetTelegramPostByIdSuccessResponse {
   raw: string;
+  messages: TelegramMessageByPostDto[];
   channel: string;
   url: string;
+  groupedId?: string;
 }
 
 export class GetTelegramPostByIdErrorResponseDto
-  implements GetTelegramPostByIdErrorResponse
-{
-  code: GetTelegramPostByIdErrorResponse_ErrorCode;
+  implements GetTelegramPostByIdErrorResponse {
+  code: TelegramPostServiceErrorCode;
   message: string;
 }
 
 export class GetTelegramPostByIdResponseDto
-  implements GetTelegramPostByIdResponse
-{
+  implements GetTelegramPostByIdResponse {
   success?: GetTelegramPostByIdSuccessResponseDto;
   error?: GetTelegramPostByIdErrorResponseDto;
 }
