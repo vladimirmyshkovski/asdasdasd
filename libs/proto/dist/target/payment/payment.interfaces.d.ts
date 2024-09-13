@@ -119,23 +119,28 @@ export declare namespace $default {
     interface PaymentAmount extends base.Amount {
         "currency": PaymentCurrency;
     }
-    interface PaymentBill extends base.Timestamp, base.Event {
-        "payedAt"?: Date | null;
-        "plan": PaymentPlan;
-        "active"?: boolean | null;
-        "account": string;
-        "amount": PaymentAmount;
-    }
     interface PaymentCurrency extends base.Currency {
     }
-    interface PaymentEvmBill extends PaymentBill {
+    interface PaymentInvoice extends base.Timestamp, base.Event {
+        "payedAt"?: Date | null;
+        "account": string;
+        "amount": PaymentAmount;
+        "address": string;
+        "privateKey": string;
+    }
+    interface PaymentEvmInvoice extends PaymentInvoice {
         "chainId": string;
-        "txHash"?: string | null;
+        "transactionHash": string;
+        "confirmedAt"?: Date | null;
+    }
+    interface PaymentOperation extends base.Timestamp {
+        "amount": PaymentAmount;
+        "account": string;
+        "income": boolean;
     }
     interface PaymentPlan extends std.$Object {
         "duration": edgedb.Duration;
         "name": string;
-        "bills": PaymentBill[];
     }
     interface PaymentPlanConfiguration extends std.$Object {
         "cmsPlans": number;
@@ -146,9 +151,10 @@ export declare namespace $default {
     }
 }
 export type PaymentAmount = $default.PaymentAmount;
-export type PaymentBill = $default.PaymentBill;
 export type PaymentCurrency = $default.PaymentCurrency;
-export type PaymentEvmBill = $default.PaymentEvmBill;
+export type PaymentInvoice = $default.PaymentInvoice;
+export type PaymentEvmInvoice = $default.PaymentEvmInvoice;
+export type PaymentOperation = $default.PaymentOperation;
 export type PaymentPlan = $default.PaymentPlan;
 export type PaymentPlanConfiguration = $default.PaymentPlanConfiguration;
 export declare namespace ext {
@@ -534,9 +540,10 @@ export interface types {
     };
     "default": {
         "PaymentAmount": $default.PaymentAmount;
-        "PaymentBill": $default.PaymentBill;
         "PaymentCurrency": $default.PaymentCurrency;
-        "PaymentEvmBill": $default.PaymentEvmBill;
+        "PaymentInvoice": $default.PaymentInvoice;
+        "PaymentEvmInvoice": $default.PaymentEvmInvoice;
+        "PaymentOperation": $default.PaymentOperation;
         "PaymentPlan": $default.PaymentPlan;
         "PaymentPlanConfiguration": $default.PaymentPlanConfiguration;
     };

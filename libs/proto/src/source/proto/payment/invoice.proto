@@ -1,0 +1,126 @@
+
+syntax = "proto3";
+
+package payment;
+
+service PaymentEvmInvoiceService {
+  rpc CreatePaymentEvmInvoice (CreatePaymentEvmInvoiceRequest) returns (CreatePaymentEvmInvoiceResponse) {}
+  rpc GetPaymentEvmInvoiceById (GetPaymentEvmInvoiceByIdRequest) returns (GetPaymentEvmInvoiceByIdResponse) {}
+  rpc GetPaymentEvmInvoiceByAccount (GetPaymentEvmInvoiceByAccountRequest) returns (GetPaymentEvmInvoiceByAccountResponse) {}
+  rpc UpdatePaymentEvmInvoicePayedAtById (UpdatePaymentEvmInvoicePayedAtByIdRequest) returns (UpdatePaymentEvmInvoicePayedAtByIdResponse) {}
+}
+
+enum PaymentEvmInvoiceServiceErrorCode {
+  PAYMENT_INVOICE_ALREADY_EXISTS = 0;
+  PAYMENT_INVOICE_DOES_NOT_EXISTS = 1;
+}
+
+message Currency {
+  string name = 1;
+  string symbol = 2;
+}
+
+message Amount {
+  int32 value = 1;
+  Currency currency = 2;
+}
+
+message CreatePaymentEvmInvoiceRequest {
+  string account = 1;
+  Amount amount = 2;
+  string chainId = 3;
+  optional string startDate = 5;
+  optional string endDate = 6;
+}
+
+message CreatePaymentEvmInvoiceSuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentEvmInvoiceErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentEvmInvoiceResponse {
+  oneof response {
+    CreatePaymentEvmInvoiceSuccessResponse success = 1;
+    CreatePaymentEvmInvoiceErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentEvmInvoiceByIdRequest {
+  string id = 1;
+}
+
+message GetPaymentEvmInvoiceByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  Amount amount = 3;
+  string chainId = 4;
+  string address = 6;
+  string transactionHash = 7;
+  optional string startDate = 8;
+  optional string endDate = 9;
+}
+
+message GetPaymentEvmInvoiceByIdErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentEvmInvoiceByIdResponse {
+  oneof response {
+    GetPaymentEvmInvoiceByIdSuccessResponse success = 1;
+    GetPaymentEvmInvoiceByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentEvmInvoiceByAccountRequest {
+  string account = 1;
+}
+
+message GetPaymentEvmInvoiceByAccountSuccessResponse {
+  string id = 1;
+  Amount amount = 2;
+  string chainId = 3;
+  string address = 4;
+  string transactionHash = 5;
+  optional string startDate = 6;
+  optional string endDate = 7;
+}
+
+message GetPaymentEvmInvoiceByAccountErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentEvmInvoiceByAccountResponse {
+  oneof response {
+    GetPaymentEvmInvoiceByAccountSuccessResponse success = 1;
+    GetPaymentEvmInvoiceByAccountErrorResponse error = 2;
+  }
+}
+
+
+message UpdatePaymentEvmInvoicePayedAtByIdRequest {
+  string id = 1;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdResponse {
+  oneof response {
+    UpdatePaymentEvmInvoicePayedAtByIdSuccessResponse success = 1;
+    UpdatePaymentEvmInvoicePayedAtByIdErrorResponse error = 2;
+  }
+}
