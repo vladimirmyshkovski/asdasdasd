@@ -7,6 +7,14 @@ import { PublicationActionOrderController } from './order.controller';
 import { PublicationActionOrderService } from './order.service';
 import { PublicationActionOrderConsumer } from './order.consumer';
 import { edgedbClient as client } from '../common';
+import { PublicationModule } from '../publication';
+import { ClientsModule } from '@nestjs/microservices';
+import {
+  PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
+  PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS,
+  PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+} from '../common/options';
 
 @Module({
   imports: [
@@ -14,6 +22,13 @@ import { edgedbClient as client } from '../common';
     BullModule.registerQueue({
       name: 'cms:order',
     }),
+    PublicationModule,
+    ClientsModule.register([
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+      PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS,
+      PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
+      PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS,
+    ]),
   ],
   controllers: [PublicationActionOrderController],
   providers: [
