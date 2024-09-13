@@ -78,9 +78,9 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
 } from './dto/getChannelParticipant.dto';
-import { SendReactionRequestDto } from './dto/sendReaction.dto';
+import { SendReactionRequestDto, SendReactionResponseDto } from './dto/sendReaction.dto';
 import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
-import { IfUserReactedOnMessageRequestDto, IfUserReactedOnMessageResponseDto } from './dto/ifUserReactedOnMessage.dto';
+import { CheckReactionRequestDto, CheckReactionResponseDto } from './dto/ifUserReactedOnMessage.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -1040,7 +1040,8 @@ export class TelegramChannelService {
     return { error: channelCredentialsDto.error };
   }
 
-  async sendReaction(sendReactionInput: SendReactionRequestDto) {
+  async sendReaction(sendReactionInput: SendReactionRequestDto):
+    Promise<SendReactionResponseDto> {
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
         channelIdStr: sendReactionInput.channelId,
@@ -1053,7 +1054,7 @@ export class TelegramChannelService {
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          msgId: sendReactionInput.msgId,
+          msgId: Number(sendReactionInput.messageId),
           reaction: { type: ReactionEmoji_ReactionTypes.STANDART, emoji: sendReactionInput.emoji }
         });
         console.log(resp);
@@ -1070,15 +1071,15 @@ export class TelegramChannelService {
       }
 
       return {
-        success: 'successfully sended',
+        success: {emoji: sendReactionInput.emoji},
       };
     }
     return { error: channelCredentialsDto.error };
   }
 
   async ifUserReactedOnMessage(
-    ifUserReactedInput: IfUserReactedOnMessageRequestDto
-  ): Promise<IfUserReactedOnMessageResponseDto> { 
+    ifUserReactedInput: CheckReactionRequestDto
+  ): Promise<CheckReactionResponseDto> { 
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
         channelIdStr: ifUserReactedInput.channelId,
@@ -1092,7 +1093,7 @@ export class TelegramChannelService {
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          msgId: ifUserReactedInput.msgId,
+          msgId: Number(ifUserReactedInput.messageId),
           reaction: {type: ReactionEmoji_ReactionTypes.STANDART, emoji: ifUserReactedInput.emoji}
         })
       }
@@ -1109,7 +1110,7 @@ export class TelegramChannelService {
 
       return {
         success: {
-          hasReacted: result
+          isReacted: result
         },
       };
     }

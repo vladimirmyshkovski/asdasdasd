@@ -1,6 +1,12 @@
 import { TelegramClient } from 'telegram';
 import { ReactionEmojiDto } from './reactionsFromMessages.dto';
-import { TelegramChannelServiceErrorCode } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  CheckReactionRequest,
+  CheckReactionResponse,
+  CheckReactionErrorResponse,
+  CheckReactionSuccessResponse,
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 export class IfUserReactedOnMessageInputDto {
   channelId: bigInt.BigInteger;
@@ -10,22 +16,26 @@ export class IfUserReactedOnMessageInputDto {
   client: TelegramClient;
 }
 
-export class IfUserReactedOnMessageRequestDto {
+export class CheckReactionRequestDto implements CheckReactionRequest {
   channelId: string;
-  msgId: number;
+  messageId: string;
   emoji: string;
 }
 
-export class IfUserReactedOnMessageSuccessResponseDto {
-  hasReacted: boolean;
+export class CheckReactionSuccessResponseDto
+  implements CheckReactionSuccessResponse
+{
+  isReacted: boolean;
 }
 
-export class IfUserReactedOnMessageErrorResponseDto {
+export class CheckReactionErrorResponseDto
+  implements CheckReactionErrorResponse
+{
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class IfUserReactedOnMessageResponseDto {
-  error?: IfUserReactedOnMessageErrorResponseDto;
-  success?: IfUserReactedOnMessageSuccessResponseDto;
+export class CheckReactionResponseDto implements CheckReactionResponse {
+  error?: CheckReactionErrorResponseDto;
+  success?: CheckReactionSuccessResponseDto;
 }

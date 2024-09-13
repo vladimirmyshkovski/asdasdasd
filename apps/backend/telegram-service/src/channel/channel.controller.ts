@@ -24,6 +24,10 @@ import {
   GetChannelParticipantResponse,
   DeletePostByIdRequest,
   DeletePostByIdResponse,
+  SendReactionRequest,
+  SendReactionResponse,
+  CheckReactionRequest,
+  CheckReactionResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -41,6 +45,7 @@ import {
 } from './dto';
 import { TelegramChannelService } from './channel.service';
 import { MinioClientService } from 'modules/minio-client-module/dist';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -146,6 +151,26 @@ export class TelegramChannelController
     return await this.service.getChannelInfo(request);
   }
 
+  async sendReaction(
+    request: SendReactionRequest,
+  ): Promise<SendReactionResponse> {
+    return await this.service.sendReaction({
+      channelId: request.channelId,
+      messageId: request.messageId,
+      emoji: request.emoji,
+    });
+  }
+
+  async checkReaction(
+    request: CheckReactionRequest,
+  ): Promise<CheckReactionResponse> {
+    return await this.service.ifUserReactedOnMessage({
+      channelId: request.channelId,
+      messageId: request.messageId,
+      emoji: request.emoji,
+    });
+  }
+
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
@@ -156,14 +181,14 @@ export class TelegramChannelController
     //   //emoji: '\uD83D\uDD25',
     // });
 
-    const resp = await this.service.ifUserReactedOnMessage({
-      channelId: request.channelId,
-      msgId: 406,
-      //emoji: '\uD83D\uDC4D',
-      emoji: '\uD83D\uDD25',
-    });
+    // const resp = await this.service.ifUserReactedOnMessage({
+    //   channelId: request.channelId,
+    //   messageId: '406',
+    //   //emoji: '\uD83D\uDC4D',
+    //   emoji: '\uD83D\uDD25',
+    // });
 
-    console.log(resp);
+    //console.log(resp);
 
     //try {
     // const resp = await this.service.editMessageInChannelsByAppId({
