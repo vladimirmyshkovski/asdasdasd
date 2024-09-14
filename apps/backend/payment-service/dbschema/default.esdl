@@ -12,7 +12,6 @@ module default {
   type PaymentPlan {
 		required name: str;
     required duration: duration;
-    multi bills := .<plan[is PaymentBill];
   }
 
   type PaymentPlanConfiguration {
@@ -44,18 +43,63 @@ module default {
     }
   }
 
-  abstract type PaymentBill extending base::Timestamp, base::Event {
+  abstract type PaymentInvoice extending base::Timestamp, base::Event {
     payedAt: datetime;
+    required privateKey: str {
+      constraint exclusive;
+      default := '';
+    };
+    required address: str {
+      constraint exclusive;
+      default := '';
+    };
 		required account: uuid {
       constraint exclusive;
     }
     required amount: PaymentAmount;
-    required plan: PaymentPlan;
-    active := .payedAt + .plan.duration < datetime_of_statement() + .plan.duration;
+
+    index on (.address);
+    index on (.account);
+    index on (.payedAt);
   }
 
-  type PaymentEvmBill extending PaymentBill {
+  type PaymentEvmInvoice extending PaymentInvoice {
+    confirmedAt: datetime;
 		required chainId: str;
-		txHash: str;
+		required transactionHash: str {
+      default := '';
+    };
+
+    index on (.chainId);
+    index on (.transactionHash);
+    index on (.confirmedAt);
+
+
+  #    trigger log_update after update for each do (
+  #      if (__new__.payedAt) {
+  #        insert PaymentOperation {
+  #          income := true,
+  #          amount := __new__.amount,
+  #          account:= __new__.account
+  #        }
+  #      }
+  #
+  #    );
+  }
+
+  type PaymentOperation extending base::Timestamp {
+    required income: bool {
+      default := true;
+    };
+    required amount: PaymentAmount;
+    required account: uuid;
+    required from: uuid;
+    required to: uuid;
+    required contentId: uuid;
+
+
+    index on (.income);
+    index on (.amount);
   }
 }
+

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderExecutionArgs,
@@ -30,17 +30,189 @@ import type {
 import { PublicationActionOrderDatabaseProvider } from './provider';
 import { logger } from './order.logger';
 
+import {
+  GetPaymentAmountByIdSuccessResponse,
+  PAYMENT_AMOUNT_SERVICE_NAME,
+  PaymentAmountServiceController,
+} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import {
+  GetBalanceByAccountSuccessResponse,
+  PAYMENT_OPERATION_SERVICE_NAME,
+  PaymentOperationServiceController,
+} from '@kvads/proto/dist/target/payment/operation/operation.pb';
+import {
+  GetTelegramChannelByIdSuccessResponse,
+  TELEGRAM_CHANNEL_SERVICE_NAME,
+  TelegramChannelServiceController,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+import { ClientGrpc } from '@nestjs/microservices';
+import { Observable, firstValueFrom } from 'rxjs';
+import { PublicationService } from '../publication';
+import {
+  CreatePaymentOperationRequest,
+  CreatePaymentOperationSuccessResponse,
+} from 'libs/proto/dist/target/payment/operation/operation.pb';
+
 @Injectable()
 export class PublicationActionOrderService {
   private logger = logger;
+
+  private paymentAmountGRPCService: PaymentAmountServiceController;
+  private paymentOperationGRPCService: PaymentOperationServiceController;
+  private telegramChannelGRPCService: TelegramChannelServiceController;
+
+  private publicationService: PublicationService;
+
+  onModuleInit() {
+    this.paymentAmountGRPCService =
+      this.paymentAmountClient.getService<PaymentAmountServiceController>(
+        PAYMENT_AMOUNT_SERVICE_NAME,
+      );
+    this.paymentOperationGRPCService =
+      this.paymentOperationClient.getService<PaymentOperationServiceController>(
+        PAYMENT_OPERATION_SERVICE_NAME,
+      );
+    this.telegramChannelGRPCService =
+      this.telegramChannelClient.getService<TelegramChannelServiceController>(
+        TELEGRAM_CHANNEL_SERVICE_NAME,
+      );
+  }
+
   constructor(
     private readonly database: PublicationActionOrderDatabaseProvider,
+
+    @Inject(PAYMENT_AMOUNT_SERVICE_NAME)
+    private paymentAmountClient: ClientGrpc,
+
+    @Inject(PAYMENT_OPERATION_SERVICE_NAME)
+    private paymentOperationClient: ClientGrpc,
+
+    @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
+    private telegramChannelClient: ClientGrpc,
   ) {}
+
+  private async getPaymentAmountById(request: {
+    id: string;
+  }): Promise<GetPaymentAmountByIdSuccessResponse> {
+    const { id } = request;
+    const paymentAmountResponse =
+      this.paymentAmountGRPCService.getPaymentAmountById({
+        id,
+      });
+    if (paymentAmountResponse instanceof Observable) {
+      const paymentAmountData = await firstValueFrom(paymentAmountResponse);
+      if (paymentAmountData.success) {
+        return paymentAmountData.success;
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
+
+  private async getBalanceByAccount(request: {
+    account: string;
+  }): Promise<GetBalanceByAccountSuccessResponse> {
+    const { account } = request;
+    const response = this.paymentOperationGRPCService.getBalanceByAccount({
+      account,
+    });
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return success;
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
+
+  private async getTelegramChannelById(request: {
+    id: string;
+  }): Promise<GetTelegramChannelByIdSuccessResponse> {
+    const { id } = request;
+    const response =
+      await this.telegramChannelGRPCService.getTelegramChannelById({
+        id,
+      });
+
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (!error && success) {
+        // const { account } = success;
+        return success;
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
+
+  private async createPaymentOperation(
+    request: CreatePaymentOperationRequest,
+  ): Promise<CreatePaymentOperationSuccessResponse> {
+    const response =
+      await this.paymentOperationGRPCService.createPaymentOperation(request);
+
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      if (!error && success) {
+        // const { account } = success;
+        return success;
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
 
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
-    return this.database.createPublicationJoinsOrder(request);
+    // Get Amount
+    const { value, currency } = await this.getPaymentAmountById({
+      id: request.priceId,
+    });
+    const amount = Number(value) * request.count;
+
+    const { channelId } = await this.publicationService.getPublicationById({
+      id: request.publicationId,
+    });
+
+    // accountData.
+    const { account } = await this.getTelegramChannelById({
+      id: channelId || '',
+    });
+
+    // Get Balance
+    const { balance } = await this.getBalanceByAccount({
+      account,
+    });
+    // const balance = paymentBalanceData.balance;
+
+    if (balance >= amount) {
+      if (currency) {
+        const amountResponse =
+          await this.paymentAmountGRPCService.createPaymentAmount({
+            ...currency,
+            value: amount,
+            currencyId: currency.id,
+          });
+        if (amountResponse instanceof Observable) {
+          const amountData = await firstValueFrom(amountResponse);
+          if (amountData.success) {
+            const amountId = amountData.success.id;
+            const operation = await this.createPaymentOperation({
+              income: false,
+              amountId,
+              account,
+            });
+            if (operation.id) {
+              return this.database.createPublicationJoinsOrder(request);
+            }
+          }
+        }
+      }
+      throw new Error('Not enought balance');
+    }
+    throw new Error('Not enought balance');
   }
 
   async createPublicationJoinsOrderExecution(

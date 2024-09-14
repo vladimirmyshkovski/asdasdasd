@@ -11,11 +11,8 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@api/*": ["./apps/api-gateway/src/*"],
-      "@auth/*": ["./apps/auth-service/src/*"],
-      "@tag/*": ["./apps/tag-service/src/*"],
-      "@telegram/*": ["./apps/telegram-service/src/*"],
-      "@publication/*": ["./apps/publication-service/src/*"],
+      "@api/*": ["./apps/backend/api-gateway/src/*"],
+      "@auth/*": ["./apps/backend/auth-service/src/*"],
       "@edgedb-module/*": ["./modules/edgedb-module/lib/*"],
       "@apps/*": ["./apps/*"]
     }

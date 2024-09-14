@@ -38,7 +38,7 @@ export class PaymentPlanResolver {
       if (success) {
         return {
           ...success,
-          bills: [],
+          invoices: [],
           // duration: {} as Duration,
         };
       }
@@ -58,7 +58,7 @@ export class PaymentPlanResolver {
     if (success) {
       return {
         ...success,
-        bills: [],
+        invoices: [],
         // duration: {} as Duration,
       };
     }

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PaymentEvmBillModule } from './bill';
+import { PaymentEvmInvoiceModule } from './invoice';
 import { PaymentPlanModule } from './plan';
 
 @Module({
-  imports: [PaymentEvmBillModule, PaymentPlanModule],
+  imports: [PaymentEvmInvoiceModule, PaymentPlanModule],
 })
 export class PaymentModule {}
