@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
-import { PaymentBillModule } from './bill';
-import { config } from './common';
+import { PaymentInvoiceModule } from './invoice';
 import { PaymentPlanModule } from './plan';
+import { PaymentGatewayModule } from './gateway';
+import { config } from './common';
+import { PaymentOperationModule } from './operation';
+import { PaymentCurrencyModule } from './currency';
+import { PaymentAmountModule } from './amount';
 
 @Module({
   providers: [],
@@ -15,8 +19,12 @@ import { PaymentPlanModule } from './plan';
         port: 6379,
       },
     }),
-    PaymentBillModule,
+    PaymentInvoiceModule,
+    PaymentGatewayModule,
+    PaymentOperationModule,
     PaymentPlanModule,
+    PaymentCurrencyModule,
+    PaymentAmountModule,
   ],
   exports: [],
 })

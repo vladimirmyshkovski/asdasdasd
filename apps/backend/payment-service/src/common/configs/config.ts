@@ -1,3 +1,5 @@
+import CacheConfig from './cache.config';
+import RedisConfig from './redis.config';
 import type { Config } from './config.interface';
 import { StringSession } from 'telegram/sessions';
 
@@ -16,6 +18,13 @@ const config: Config = {
       connectionRetries: 5,
     },
   },
+  redis: () => ({
+    url: 'redis://localhost:6379',
+  }),
+  cache: () => ({
+    ttl: 1000,
+    max: 1000,
+  }),
 };
 
 export default (): Config => config;
