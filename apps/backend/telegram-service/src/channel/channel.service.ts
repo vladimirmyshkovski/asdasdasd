@@ -1015,7 +1015,13 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        
+        // const resp = await this.channelClient.getAdminedPublicChannels({
+        //   id: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
+        //   checkLimit: false,
+        //   byLocation: false,
+        //   client: channelCredentialsDto.channel.client,
+        // })
+        // //console.log(resp)
         result = await this.channelClient.getChannelParticipant({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
