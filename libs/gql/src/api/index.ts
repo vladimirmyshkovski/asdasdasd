@@ -4,6 +4,7 @@ import { CmsGraphApiClient } from './cms';
 export * from './media';
 export * from './cms';
 export * from './telegram';
+export * from './payment';
 
 export class GraphApiClient {
   token: string;
