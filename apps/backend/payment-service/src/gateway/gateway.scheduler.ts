@@ -33,24 +33,30 @@ export class PaymentGatewayScheduler implements OnModuleInit {
       onLogs: (events) => {
         events.forEach(async (event) => {
           if (event.eventName === 'Transfer') {
-            console.log('event', event);
-            const { value } = event.args;
-            console.log('value', Number(value));
+            // console.log('event', event);
+            const value = parseInt(
+              event.args.value ? event.args.value.toString() : '0',
+            );
+            // console.log('value', Number(value));
             const address = event.args.to as `0x${string}`;
-            const invoice =
-              await this.invoiceService.getPaymentEvmInvoiceByAddress({
+            const invoices =
+              await this.invoiceService.getPaymentEvmInvoicesByAddress({
                 address,
               });
 
-            if (invoice) {
-              const { id } = invoice;
-              const { transactionHash } = event;
-              await this.invoiceService.updatePaymentEvmInvoiceTransactionHashById(
-                {
-                  id,
-                  transactionHash,
-                },
-              );
+            if (invoices) {
+              for (const invoice of invoices) {
+                if (invoice.payedAt && invoice.amount.value === value) {
+                  const { id } = invoice;
+                  const { transactionHash } = event;
+                  await this.invoiceService.updatePaymentEvmInvoiceTransactionHashById(
+                    {
+                      id,
+                      transactionHash,
+                    },
+                  );
+                }
+              }
             }
           }
         });
@@ -72,7 +78,7 @@ export class PaymentGatewayScheduler implements OnModuleInit {
     });
   }
 
-  @Interval(10000)
+  @Interval(1000000)
   async checkInvoicesTransactionConfirmationsCount() {
     console.log('check');
     const invoices = await this.invoiceService.getPaymentEvmInvoicesByUnpaid({

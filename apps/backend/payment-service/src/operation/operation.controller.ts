@@ -58,7 +58,7 @@ export class PaymentOperationController
       ...request,
     });
     if (success) {
-      return { success: { operations: success } };
+      return { success: { operations: success || [] } };
     }
     return {
       error: {
@@ -89,18 +89,19 @@ export class PaymentOperationController
   async getBalanceByAccount(
     request: GetPaymentOperationsByAccountRequest,
   ): Promise<GetBalanceByAccountResponse> {
-    const success = await this.operationService.getBalanceByAccount({
-      ...request,
-    });
-    if (success) {
-      return { success: { balance: success } };
+    try {
+      const balance = await this.operationService.getBalanceByAccount({
+        ...request,
+      });
+      return { success: { balance } };
+    } catch {
+      return {
+        error: {
+          message: 'UNRECOGNIZED',
+          code: PaymentOperationServiceErrorCode.UNRECOGNIZED,
+        },
+      };
     }
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: PaymentOperationServiceErrorCode.UNRECOGNIZED,
-      },
-    };
   }
 
   async getBalanceByAccountAndCurrencyId(

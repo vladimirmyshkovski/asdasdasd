@@ -14,5 +14,6 @@ select PaymentEvmInvoice {
   chainId,
   address,
   privateKey,
-  transactionHash
+  transactionHash,
+  payedAt
 } filter .id = <uuid>$id

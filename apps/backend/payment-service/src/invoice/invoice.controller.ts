@@ -26,10 +26,8 @@ export class PaymentEvmInvoiceController
   async createPaymentEvmInvoice(
     request: CreatePaymentEvmInvoiceRequest,
   ): Promise<CreatePaymentEvmInvoiceResponse> {
-    const value: number = request.amount?.value || 0;
     const success = await this.evmInvoiceService.createPaymentEvmInvoice({
       ...request,
-      value,
       privateKey: '',
       address: '',
     });

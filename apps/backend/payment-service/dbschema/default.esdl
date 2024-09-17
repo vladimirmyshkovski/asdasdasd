@@ -46,15 +46,15 @@ module default {
   abstract type PaymentInvoice extending base::Timestamp, base::Event {
     payedAt: datetime;
     required privateKey: str {
-      constraint exclusive;
+      # constraint exclusive;
       default := '';
     };
     required address: str {
-      constraint exclusive;
+      # constraint exclusive;
       default := '';
     };
 		required account: uuid {
-      constraint exclusive;
+      # constraint exclusive;
     }
     required amount: PaymentAmount;
 
@@ -93,10 +93,15 @@ module default {
     };
     required amount: PaymentAmount;
     required account: uuid;
-    required from: uuid;
-    required to: uuid;
-    required contentId: uuid;
-
+    required from: uuid {
+      default := .account;
+    };
+    required to: uuid {
+      default := .account;
+    };
+    required contentId: uuid {
+      default := .account;
+    };
 
     index on (.income);
     index on (.amount);

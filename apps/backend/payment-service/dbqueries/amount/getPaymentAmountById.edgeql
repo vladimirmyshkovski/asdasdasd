@@ -5,6 +5,7 @@ select PaymentAmount {
     name,
     symbol
   },
+  currencyId := .currency.id,
   value
 } filter .id = <uuid>$id;
 

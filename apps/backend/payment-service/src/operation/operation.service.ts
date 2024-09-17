@@ -33,6 +33,7 @@ export class PaymentOperationService {
     args: CreatePaymentOperationArgs,
   ): Promise<CreatePaymentOperationReturns> {
     const balance = await this.getBalanceByAccount(args);
+    console.log('balance', balance);
     const id = args.amountId;
     const amount = await this.amountService.getPaymentAmountById({ id });
     if (amount) {
@@ -85,10 +86,13 @@ export class PaymentOperationService {
     args: GetPaymentOperationsByAccountArgs,
   ): Promise<number> {
     const operations = await this.getPaymentOperationsByAccount(args);
+    console.log('operations', operations);
     let balance = 0;
-    for (const operation of operations) {
-      if (operation.income) balance += operation.amount.value;
-      else balance -= operation.amount.value;
+    if (operations && Array.isArray(Object.values(operations))) {
+      for (const operation of Object.values(operations)) {
+        if (operation.income) balance += operation.amount.value;
+        else balance -= operation.amount.value;
+      }
     }
     return balance;
   }
