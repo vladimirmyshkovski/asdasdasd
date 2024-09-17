@@ -75,10 +75,25 @@ export type CreateContentInput = {
     raw: Scalars['String']['input'];
     versionId: Scalars['String']['input'];
 };
-export type CreateCurrencyInput = {
+export type CreatePaymentAmountInput = {
+    currencyId: Scalars['String']['input'];
+    value: Scalars['Int']['input'];
+};
+export type CreatePaymentCurrencyInput = {
     name: Scalars['String']['input'];
     symbol: Scalars['String']['input'];
     value: Scalars['Int']['input'];
+};
+export type CreatePaymentEvmInvoiceInput = {
+    account: Scalars['String']['input'];
+    chainId: Scalars['String']['input'];
+    paymentAmountValue: Scalars['Int']['input'];
+    paymentCurrencyId: Scalars['String']['input'];
+    planId: Scalars['String']['input'];
+};
+export type CreatePaymentPlanInput = {
+    name: Scalars['String']['input'];
+    period: Scalars['String']['input'];
 };
 export type CreatePlanInput = {
     channelId: Scalars['String']['input'];
@@ -93,14 +108,13 @@ export type CreatePublicationEmojisOrderExecutionInput = {
     telegramAppId: Scalars['ID']['input'];
 };
 export type CreatePublicationEmojisOrderInput = {
-    amount: Scalars['Float']['input'];
     count: Scalars['Float']['input'];
     emoji: PublicationEmojiInput;
     endDate: Scalars['String']['input'];
-    name: Scalars['String']['input'];
+    paymentAmountValue: Scalars['Int']['input'];
+    paymentCurrencyId: Scalars['String']['input'];
     publicationId: Scalars['ID']['input'];
     startDate: Scalars['String']['input'];
-    symbol: Scalars['String']['input'];
 };
 export type CreatePublicationInput = {
     channelId: Scalars['String']['input'];
@@ -116,13 +130,12 @@ export type CreatePublicationJoinsOrderExecutionInput = {
     telegramAppId: Scalars['ID']['input'];
 };
 export type CreatePublicationJoinsOrderInput = {
-    amount: Scalars['Float']['input'];
     count: Scalars['Float']['input'];
     endDate: Scalars['String']['input'];
-    name: Scalars['String']['input'];
+    paymentAmountValue: Scalars['Int']['input'];
+    paymentCurrencyId: Scalars['String']['input'];
     publicationId: Scalars['ID']['input'];
     startDate: Scalars['String']['input'];
-    symbol: Scalars['String']['input'];
 };
 export type CreatePublicationViewsOrderExecutionInput = {
     endDate: Scalars['String']['input'];
@@ -131,13 +144,12 @@ export type CreatePublicationViewsOrderExecutionInput = {
     telegramAppId: Scalars['ID']['input'];
 };
 export type CreatePublicationViewsOrderInput = {
-    amount: Scalars['Float']['input'];
     count: Scalars['Float']['input'];
     endDate: Scalars['String']['input'];
-    name: Scalars['String']['input'];
+    paymentAmountValue: Scalars['Int']['input'];
+    paymentCurrencyId: Scalars['String']['input'];
     publicationId: Scalars['ID']['input'];
     startDate: Scalars['String']['input'];
-    symbol: Scalars['String']['input'];
 };
 export type CreateTelegramAppInput = {
     apiHash: Scalars['String']['input'];
@@ -166,12 +178,6 @@ export type CreateTelegramChannelsOutput = {
     __typename?: 'CreateTelegramChannelsOutput';
     channels: Array<CreateTelegramChannelByIdOutput>;
 };
-export type CurrencyModel = {
-    __typename?: 'CurrencyModel';
-    id: Scalars['ID']['output'];
-    name: Scalars['String']['output'];
-    symbol: Scalars['String']['output'];
-};
 export type DeactivateByIdOutput = {
     __typename?: 'DeactivateByIdOutput';
     active: Scalars['Boolean']['output'];
@@ -184,7 +190,7 @@ export type DeleteTelegramAppByIdOutput = {
     __typename?: 'DeleteTelegramAppByIdOutput';
     id: Scalars['ID']['output'];
 };
-export type GetCurrenciesInput = {
+export type GetPaymentCurrenciesInput = {
     limit?: InputMaybe<Scalars['Int']['input']>;
     offset?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -206,7 +212,10 @@ export type MessagesHistoryModel = {
 export type Mutation = {
     __typename?: 'Mutation';
     createContent: ContentModel;
-    createCurrency: CurrencyModel;
+    createPaymentAmount: PaymentAmountModel;
+    createPaymentCurrency: PaymentCurrencyModel;
+    createPaymentEvmInvoice: PaymentEvmInvoiceModel;
+    createPaymentPlan: PaymentPlanModel;
     createPlan: PlanModel;
     createPublication: PublicationModel;
     createPublicationEmojisOrder: PublicationActionOrderModel;
@@ -232,8 +241,17 @@ export type Mutation = {
 export type MutationCreateContentArgs = {
     createContentData: CreateContentInput;
 };
-export type MutationCreateCurrencyArgs = {
-    createCurrencyData: CreateCurrencyInput;
+export type MutationCreatePaymentAmountArgs = {
+    createPaymentAmountData: CreatePaymentAmountInput;
+};
+export type MutationCreatePaymentCurrencyArgs = {
+    createPaymentCurrencyData: CreatePaymentCurrencyInput;
+};
+export type MutationCreatePaymentEvmInvoiceArgs = {
+    createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
+};
+export type MutationCreatePaymentPlanArgs = {
+    createPaymentPlanData: CreatePaymentPlanInput;
 };
 export type MutationCreatePlanArgs = {
     createPlanData: CreatePlanInput;
@@ -303,12 +321,19 @@ export type PaymentAmountModel = {
     __typename?: 'PaymentAmountModel';
     currency: PaymentCurrencyModel;
     id: Scalars['ID']['output'];
-    value: Scalars['Float']['output'];
+    value: Scalars['Int']['output'];
 };
-export type PaymentBillModel = {
-    __typename?: 'PaymentBillModel';
+export type PaymentCurrencyModel = {
+    __typename?: 'PaymentCurrencyModel';
+    id: Scalars['ID']['output'];
+    name: Scalars['String']['output'];
+    symbol: Scalars['String']['output'];
+};
+export type PaymentEvmInvoiceModel = {
+    __typename?: 'PaymentEvmInvoiceModel';
     account: Scalars['String']['output'];
     amount: PaymentAmountModel;
+    amountId: Scalars['ID']['output'];
     chainId: Scalars['String']['output'];
     createdAt: Scalars['DateTime']['output'];
     endAt: Scalars['DateTime']['output'];
@@ -317,16 +342,23 @@ export type PaymentBillModel = {
     startAt: Scalars['DateTime']['output'];
     updatedAt: Scalars['DateTime']['output'];
 };
-export type PaymentCurrencyModel = {
-    __typename?: 'PaymentCurrencyModel';
+export type PaymentInvoiceModel = {
+    __typename?: 'PaymentInvoiceModel';
+    account: Scalars['String']['output'];
+    amount: PaymentAmountModel;
+    amountId: Scalars['ID']['output'];
+    chainId: Scalars['String']['output'];
+    createdAt: Scalars['DateTime']['output'];
+    endAt: Scalars['DateTime']['output'];
     id: Scalars['ID']['output'];
-    name: Scalars['String']['output'];
-    symbol: Scalars['String']['output'];
+    plan: PaymentPlanModel;
+    startAt: Scalars['DateTime']['output'];
+    updatedAt: Scalars['DateTime']['output'];
 };
 export type PaymentPlanModel = {
     __typename?: 'PaymentPlanModel';
-    bills: PaymentBillModel;
     id: Scalars['ID']['output'];
+    invoices: PaymentInvoiceModel;
     name: Scalars['String']['output'];
 };
 export type PlanModel = {
@@ -371,12 +403,6 @@ export type PresignedUrl = {
     __typename?: 'PresignedUrl';
     url: Scalars['String']['output'];
 };
-export type PriceModel = {
-    __typename?: 'PriceModel';
-    currency: CurrencyModel;
-    id: Scalars['String']['output'];
-    value: Scalars['String']['output'];
-};
 export type PublicationActionOrderExecutionModel = {
     __typename?: 'PublicationActionOrderExecutionModel';
     createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -384,7 +410,6 @@ export type PublicationActionOrderExecutionModel = {
     id: Scalars['ID']['output'];
     isDeleted?: Maybe<Scalars['Boolean']['output']>;
     order?: Maybe<PublicationActionOrderModel>;
-    price?: Maybe<PriceModel>;
     startAt?: Maybe<Scalars['DateTime']['output']>;
     status?: Maybe<Scalars['String']['output']>;
     telegramAppId: Scalars['String']['output'];
@@ -392,6 +417,8 @@ export type PublicationActionOrderExecutionModel = {
 };
 export type PublicationActionOrderModel = {
     __typename?: 'PublicationActionOrderModel';
+    amount: Scalars['ID']['output'];
+    amountId: Scalars['ID']['output'];
     archivedExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
     archivedExecutionsCount?: Maybe<Scalars['Float']['output']>;
     canceledExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
@@ -464,7 +491,9 @@ export type PublicationModel = {
 export type Query = {
     __typename?: 'Query';
     getContentById: ContentModel;
-    getCurrencies: CurrencyModel;
+    getPaymentCurrencies: Array<PaymentCurrencyModel>;
+    getPaymentEvmInvoiceById: PaymentEvmInvoiceModel;
+    getPaymentPlanById: PaymentPlanModel;
     getPlanById: PlanModel;
     getPlansByAccount: Array<PlanModel>;
     getPlansByChannelId: Array<PlanModel>;
@@ -489,8 +518,14 @@ export type Query = {
 export type QueryGetContentByIdArgs = {
     id: Scalars['String']['input'];
 };
-export type QueryGetCurrenciesArgs = {
-    getCurrenciesData: GetCurrenciesInput;
+export type QueryGetPaymentCurrenciesArgs = {
+    getPaymentCurrenciesData: GetPaymentCurrenciesInput;
+};
+export type QueryGetPaymentEvmInvoiceByIdArgs = {
+    id: Scalars['ID']['input'];
+};
+export type QueryGetPaymentPlanByIdArgs = {
+    id: Scalars['ID']['input'];
 };
 export type QueryGetPlanByIdArgs = {
     id: Scalars['ID']['input'];
@@ -1021,6 +1056,28 @@ export type PresignedPutObjectQuery = {
         url: string;
     };
 };
+export type GetPaymentCurrenciesQueryVariables = Exact<{
+    getPaymentCurrenciesData: GetPaymentCurrenciesInput;
+}>;
+export type GetPaymentCurrenciesQuery = {
+    __typename?: 'Query';
+    getPaymentCurrencies: Array<{
+        __typename?: 'PaymentCurrencyModel';
+        id: string;
+        name: string;
+        symbol: string;
+    }>;
+};
+export type CreatePaymentEvmInvoiceMutationVariables = Exact<{
+    createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
+}>;
+export type CreatePaymentEvmInvoiceMutation = {
+    __typename?: 'Mutation';
+    createPaymentEvmInvoice: {
+        __typename?: 'PaymentEvmInvoiceModel';
+        id: string;
+    };
+};
 export type CreateTelegramAppMutationVariables = Exact<{
     createTelegramAppData: CreateTelegramAppInput;
 }>;
@@ -1252,6 +1309,12 @@ export declare const PresignedGetObjectDocument: DocumentNode<PresignedGetObject
 }>>;
 export declare const PresignedPutObjectDocument: DocumentNode<PresignedPutObjectQuery, Exact<{
     presignedPutObject: PresignedPutObjectInput;
+}>>;
+export declare const GetPaymentCurrenciesDocument: DocumentNode<GetPaymentCurrenciesQuery, Exact<{
+    getPaymentCurrenciesData: GetPaymentCurrenciesInput;
+}>>;
+export declare const CreatePaymentEvmInvoiceDocument: DocumentNode<CreatePaymentEvmInvoiceMutation, Exact<{
+    createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
 }>>;
 export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, Exact<{
     createTelegramAppData: CreateTelegramAppInput;

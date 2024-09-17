@@ -39,6 +39,8 @@ const documents = {
     "\n  query getPublicationsByPlanId($planId: String!) {\n    getPublicationsByPlanId(planId: $planId) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id,\n        name,\n        startDate,\n        endDate\n      },\n      channel {\n        id,\n        username\n      },\n      status,\n      startDate,\n      endDate\n    }\n  }\n": types.GetPublicationsByPlanIdDocument,
     "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": types.PresignedGetObjectDocument,
     "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n": types.PresignedPutObjectDocument,
+    "\n  query getPaymentCurrencies($getPaymentCurrenciesData: GetPaymentCurrenciesInput!) {\n    getPaymentCurrencies(getPaymentCurrenciesData: $getPaymentCurrenciesData) {\n      id,\n      name,\n      symbol\n    }\n  }\n": types.GetPaymentCurrenciesDocument,
+    "\n  mutation createPaymentEvmInvoice($createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!) {\n    createPaymentEvmInvoice(createPaymentEvmInvoiceData: $createPaymentEvmInvoiceData) {\n      id,\n    }\n  }\n": types.CreatePaymentEvmInvoiceDocument,
     "\n  mutation createTelegramApp($createTelegramAppData: CreateTelegramAppInput!) {\n    createTelegramApp(createTelegramAppData: $createTelegramAppData) {\n      id,\n    }\n  }\n": types.CreateTelegramAppDocument,
     "\n  mutation deactivateById($id: ID!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n": types.DeactivateByIdDocument,
     "\n  mutation deleteTelegramAppById($id: ID!) {\n    deleteTelegramAppById(id: $id) {\n      id \n    }\n  }\n": types.DeleteTelegramAppByIdDocument,
@@ -172,6 +174,14 @@ export function gql(source: "\n  query presignedGetObject($presignedGetObject: P
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query presignedPutObject($presignedPutObject: PresignedPutObjectInput!) {\n    presignedPutObject(presignedPutObject: $presignedPutObject) {\n      url\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getPaymentCurrencies($getPaymentCurrenciesData: GetPaymentCurrenciesInput!) {\n    getPaymentCurrencies(getPaymentCurrenciesData: $getPaymentCurrenciesData) {\n      id,\n      name,\n      symbol\n    }\n  }\n"): (typeof documents)["\n  query getPaymentCurrencies($getPaymentCurrenciesData: GetPaymentCurrenciesInput!) {\n    getPaymentCurrencies(getPaymentCurrenciesData: $getPaymentCurrenciesData) {\n      id,\n      name,\n      symbol\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createPaymentEvmInvoice($createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!) {\n    createPaymentEvmInvoice(createPaymentEvmInvoiceData: $createPaymentEvmInvoiceData) {\n      id,\n    }\n  }\n"): (typeof documents)["\n  mutation createPaymentEvmInvoice($createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!) {\n    createPaymentEvmInvoice(createPaymentEvmInvoiceData: $createPaymentEvmInvoiceData) {\n      id,\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

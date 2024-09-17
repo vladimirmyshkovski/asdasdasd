@@ -19,6 +19,7 @@ const cms_1 = require("./cms");
 __exportStar(require("./media"), exports);
 __exportStar(require("./cms"), exports);
 __exportStar(require("./telegram"), exports);
+__exportStar(require("./payment"), exports);
 class GraphApiClient {
     constructor(options) {
         this.token = options.token;

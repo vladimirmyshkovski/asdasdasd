@@ -51,10 +51,28 @@ export type CreateContentInput = {
   versionId: Scalars['String']['input'];
 };
 
-export type CreateCurrencyInput = {
+export type CreatePaymentAmountInput = {
+  currencyId: Scalars['String']['input'];
+  value: Scalars['Int']['input'];
+};
+
+export type CreatePaymentCurrencyInput = {
   name: Scalars['String']['input'];
   symbol: Scalars['String']['input'];
   value: Scalars['Int']['input'];
+};
+
+export type CreatePaymentEvmInvoiceInput = {
+  account: Scalars['String']['input'];
+  chainId: Scalars['String']['input'];
+  paymentAmountValue: Scalars['Int']['input'];
+  paymentCurrencyId: Scalars['String']['input'];
+  planId: Scalars['String']['input'];
+};
+
+export type CreatePaymentPlanInput = {
+  name: Scalars['String']['input'];
+  period: Scalars['String']['input'];
 };
 
 export type CreatePlanInput = {
@@ -72,14 +90,13 @@ export type CreatePublicationEmojisOrderExecutionInput = {
 };
 
 export type CreatePublicationEmojisOrderInput = {
-  amount: Scalars['Float']['input'];
   count: Scalars['Float']['input'];
   emoji: PublicationEmojiInput;
   endDate: Scalars['String']['input'];
-  name: Scalars['String']['input'];
+  paymentAmountValue: Scalars['Int']['input'];
+  paymentCurrencyId: Scalars['String']['input'];
   publicationId: Scalars['ID']['input'];
   startDate: Scalars['String']['input'];
-  symbol: Scalars['String']['input'];
 };
 
 export type CreatePublicationInput = {
@@ -98,13 +115,12 @@ export type CreatePublicationJoinsOrderExecutionInput = {
 };
 
 export type CreatePublicationJoinsOrderInput = {
-  amount: Scalars['Float']['input'];
   count: Scalars['Float']['input'];
   endDate: Scalars['String']['input'];
-  name: Scalars['String']['input'];
+  paymentAmountValue: Scalars['Int']['input'];
+  paymentCurrencyId: Scalars['String']['input'];
   publicationId: Scalars['ID']['input'];
   startDate: Scalars['String']['input'];
-  symbol: Scalars['String']['input'];
 };
 
 export type CreatePublicationViewsOrderExecutionInput = {
@@ -115,13 +131,12 @@ export type CreatePublicationViewsOrderExecutionInput = {
 };
 
 export type CreatePublicationViewsOrderInput = {
-  amount: Scalars['Float']['input'];
   count: Scalars['Float']['input'];
   endDate: Scalars['String']['input'];
-  name: Scalars['String']['input'];
+  paymentAmountValue: Scalars['Int']['input'];
+  paymentCurrencyId: Scalars['String']['input'];
   publicationId: Scalars['ID']['input'];
   startDate: Scalars['String']['input'];
-  symbol: Scalars['String']['input'];
 };
 
 export type CreateTelegramAppInput = {
@@ -156,13 +171,6 @@ export type CreateTelegramChannelsOutput = {
   channels: Array<CreateTelegramChannelByIdOutput>;
 };
 
-export type CurrencyModel = {
-  __typename?: 'CurrencyModel';
-  id: Scalars['ID']['output'];
-  name: Scalars['String']['output'];
-  symbol: Scalars['String']['output'];
-};
-
 export type DeactivateByIdOutput = {
   __typename?: 'DeactivateByIdOutput';
   active: Scalars['Boolean']['output'];
@@ -178,7 +186,7 @@ export type DeleteTelegramAppByIdOutput = {
   id: Scalars['ID']['output'];
 };
 
-export type GetCurrenciesInput = {
+export type GetPaymentCurrenciesInput = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -204,7 +212,10 @@ export type MessagesHistoryModel = {
 export type Mutation = {
   __typename?: 'Mutation';
   createContent: ContentModel;
-  createCurrency: CurrencyModel;
+  createPaymentAmount: PaymentAmountModel;
+  createPaymentCurrency: PaymentCurrencyModel;
+  createPaymentEvmInvoice: PaymentEvmInvoiceModel;
+  createPaymentPlan: PaymentPlanModel;
   createPlan: PlanModel;
   createPublication: PublicationModel;
   createPublicationEmojisOrder: PublicationActionOrderModel;
@@ -234,8 +245,23 @@ export type MutationCreateContentArgs = {
 };
 
 
-export type MutationCreateCurrencyArgs = {
-  createCurrencyData: CreateCurrencyInput;
+export type MutationCreatePaymentAmountArgs = {
+  createPaymentAmountData: CreatePaymentAmountInput;
+};
+
+
+export type MutationCreatePaymentCurrencyArgs = {
+  createPaymentCurrencyData: CreatePaymentCurrencyInput;
+};
+
+
+export type MutationCreatePaymentEvmInvoiceArgs = {
+  createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
+};
+
+
+export type MutationCreatePaymentPlanArgs = {
+  createPaymentPlanData: CreatePaymentPlanInput;
 };
 
 
@@ -348,20 +374,7 @@ export type PaymentAmountModel = {
   __typename?: 'PaymentAmountModel';
   currency: PaymentCurrencyModel;
   id: Scalars['ID']['output'];
-  value: Scalars['Float']['output'];
-};
-
-export type PaymentBillModel = {
-  __typename?: 'PaymentBillModel';
-  account: Scalars['String']['output'];
-  amount: PaymentAmountModel;
-  chainId: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  endAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  plan: PaymentPlanModel;
-  startAt: Scalars['DateTime']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  value: Scalars['Int']['output'];
 };
 
 export type PaymentCurrencyModel = {
@@ -371,10 +384,38 @@ export type PaymentCurrencyModel = {
   symbol: Scalars['String']['output'];
 };
 
+export type PaymentEvmInvoiceModel = {
+  __typename?: 'PaymentEvmInvoiceModel';
+  account: Scalars['String']['output'];
+  amount: PaymentAmountModel;
+  amountId: Scalars['ID']['output'];
+  chainId: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  endAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  plan: PaymentPlanModel;
+  startAt: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type PaymentInvoiceModel = {
+  __typename?: 'PaymentInvoiceModel';
+  account: Scalars['String']['output'];
+  amount: PaymentAmountModel;
+  amountId: Scalars['ID']['output'];
+  chainId: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  endAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  plan: PaymentPlanModel;
+  startAt: Scalars['DateTime']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
 export type PaymentPlanModel = {
   __typename?: 'PaymentPlanModel';
-  bills: PaymentBillModel;
   id: Scalars['ID']['output'];
+  invoices: PaymentInvoiceModel;
   name: Scalars['String']['output'];
 };
 
@@ -426,13 +467,6 @@ export type PresignedUrl = {
   url: Scalars['String']['output'];
 };
 
-export type PriceModel = {
-  __typename?: 'PriceModel';
-  currency: CurrencyModel;
-  id: Scalars['String']['output'];
-  value: Scalars['String']['output'];
-};
-
 export type PublicationActionOrderExecutionModel = {
   __typename?: 'PublicationActionOrderExecutionModel';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -440,7 +474,6 @@ export type PublicationActionOrderExecutionModel = {
   id: Scalars['ID']['output'];
   isDeleted?: Maybe<Scalars['Boolean']['output']>;
   order?: Maybe<PublicationActionOrderModel>;
-  price?: Maybe<PriceModel>;
   startAt?: Maybe<Scalars['DateTime']['output']>;
   status?: Maybe<Scalars['String']['output']>;
   telegramAppId: Scalars['String']['output'];
@@ -449,6 +482,8 @@ export type PublicationActionOrderExecutionModel = {
 
 export type PublicationActionOrderModel = {
   __typename?: 'PublicationActionOrderModel';
+  amount: Scalars['ID']['output'];
+  amountId: Scalars['ID']['output'];
   archivedExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
   archivedExecutionsCount?: Maybe<Scalars['Float']['output']>;
   canceledExecutions?: Maybe<Array<PublicationActionOrderExecutionModel>>;
@@ -525,7 +560,9 @@ export type PublicationModel = {
 export type Query = {
   __typename?: 'Query';
   getContentById: ContentModel;
-  getCurrencies: CurrencyModel;
+  getPaymentCurrencies: Array<PaymentCurrencyModel>;
+  getPaymentEvmInvoiceById: PaymentEvmInvoiceModel;
+  getPaymentPlanById: PaymentPlanModel;
   getPlanById: PlanModel;
   getPlansByAccount: Array<PlanModel>;
   getPlansByChannelId: Array<PlanModel>;
@@ -554,8 +591,18 @@ export type QueryGetContentByIdArgs = {
 };
 
 
-export type QueryGetCurrenciesArgs = {
-  getCurrenciesData: GetCurrenciesInput;
+export type QueryGetPaymentCurrenciesArgs = {
+  getPaymentCurrenciesData: GetPaymentCurrenciesInput;
+};
+
+
+export type QueryGetPaymentEvmInvoiceByIdArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryGetPaymentPlanByIdArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -924,6 +971,20 @@ export type PresignedPutObjectQueryVariables = Exact<{
 
 export type PresignedPutObjectQuery = { __typename?: 'Query', presignedPutObject: { __typename?: 'PresignedUrl', url: string } };
 
+export type GetPaymentCurrenciesQueryVariables = Exact<{
+  getPaymentCurrenciesData: GetPaymentCurrenciesInput;
+}>;
+
+
+export type GetPaymentCurrenciesQuery = { __typename?: 'Query', getPaymentCurrencies: Array<{ __typename?: 'PaymentCurrencyModel', id: string, name: string, symbol: string }> };
+
+export type CreatePaymentEvmInvoiceMutationVariables = Exact<{
+  createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
+}>;
+
+
+export type CreatePaymentEvmInvoiceMutation = { __typename?: 'Mutation', createPaymentEvmInvoice: { __typename?: 'PaymentEvmInvoiceModel', id: string } };
+
 export type CreateTelegramAppMutationVariables = Exact<{
   createTelegramAppData: CreateTelegramAppInput;
 }>;
@@ -1035,6 +1096,8 @@ export const GetPublicationByIdDocument = {"kind":"Document","definitions":[{"ki
 export const GetPublicationsByPlanIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationsByPlanId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"planId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationsByPlanId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"planId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"planId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"content"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"postId"}},{"kind":"Field","name":{"kind":"Name","value":"plan"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}}]}},{"kind":"Field","name":{"kind":"Name","value":"channel"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}}]}}]}}]} as unknown as DocumentNode<GetPublicationsByPlanIdQuery, GetPublicationsByPlanIdQueryVariables>;
 export const PresignedGetObjectDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"presignedGetObject"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"presignedGetObject"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PresignedGetObjectInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"presignedGetObject"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"presignedGetObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"presignedGetObject"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PresignedGetObjectQuery, PresignedGetObjectQueryVariables>;
 export const PresignedPutObjectDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"presignedPutObject"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PresignedPutObjectInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"presignedPutObject"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"presignedPutObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PresignedPutObjectQuery, PresignedPutObjectQueryVariables>;
+export const GetPaymentCurrenciesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPaymentCurrencies"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"getPaymentCurrenciesData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"GetPaymentCurrenciesInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPaymentCurrencies"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"getPaymentCurrenciesData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"getPaymentCurrenciesData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}}]}}]}}]} as unknown as DocumentNode<GetPaymentCurrenciesQuery, GetPaymentCurrenciesQueryVariables>;
+export const CreatePaymentEvmInvoiceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPaymentEvmInvoice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePaymentEvmInvoiceInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPaymentEvmInvoice"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePaymentEvmInvoiceMutation, CreatePaymentEvmInvoiceMutationVariables>;
 export const CreateTelegramAppDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramApp"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramAppInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramApp"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramAppData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreateTelegramAppMutation, CreateTelegramAppMutationVariables>;
 export const DeactivateByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deactivateById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deactivateById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"active"}}]}}]}}]} as unknown as DocumentNode<DeactivateByIdMutation, DeactivateByIdMutationVariables>;
 export const DeleteTelegramAppByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteTelegramAppById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteTelegramAppById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteTelegramAppByIdMutation, DeleteTelegramAppByIdMutationVariables>;
