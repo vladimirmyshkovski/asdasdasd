@@ -51,7 +51,7 @@ import { PublicationService } from '../publication';
 import {
   CreatePaymentOperationRequest,
   CreatePaymentOperationSuccessResponse,
-} from 'libs/proto/dist/target/payment/operation/operation.pb';
+} from '@kvads/proto/dist/target/payment/operation/operation.pb';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -61,7 +61,7 @@ export class PublicationActionOrderService {
   private paymentOperationGRPCService: PaymentOperationServiceController;
   private telegramChannelGRPCService: TelegramChannelServiceController;
 
-  private publicationService: PublicationService;
+  // private publicationService: PublicationService;
 
   onModuleInit() {
     this.paymentAmountGRPCService =
@@ -80,6 +80,7 @@ export class PublicationActionOrderService {
 
   constructor(
     private readonly database: PublicationActionOrderDatabaseProvider,
+    private readonly publicationService: PublicationService,
 
     @Inject(PAYMENT_AMOUNT_SERVICE_NAME)
     private paymentAmountClient: ClientGrpc,
@@ -118,6 +119,8 @@ export class PublicationActionOrderService {
     });
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
+      console.log('success', success);
+      console.log('error', error);
       if (success) {
         return success;
       }
@@ -167,8 +170,8 @@ export class PublicationActionOrderService {
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
     // Get Amount
-    const { value, currency } = await this.getPaymentAmountById({
-      id: request.priceId,
+    const { value, currencyId } = await this.getPaymentAmountById({
+      id: request.amountId,
     });
     const amount = Number(value) * request.count;
 
@@ -188,12 +191,11 @@ export class PublicationActionOrderService {
     // const balance = paymentBalanceData.balance;
 
     if (balance >= amount) {
-      if (currency) {
+      if (currencyId) {
         const amountResponse =
           await this.paymentAmountGRPCService.createPaymentAmount({
-            ...currency,
             value: amount,
-            currencyId: currency.id,
+            currencyId,
           });
         if (amountResponse instanceof Observable) {
           const amountData = await firstValueFrom(amountResponse);
@@ -276,7 +278,60 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
-    return this.database.createPublicationEmojisOrder(request);
+    // Get Amount
+    console.log('request', request);
+    const { value, currencyId } = await this.getPaymentAmountById({
+      id: request.amountId,
+    });
+    console.log('value', value);
+    console.log('currencyId', currencyId);
+    const amount = Number(value) * request.count;
+    console.log('amount', amount);
+
+    // Get Publication .
+    const { channelId } = await this.publicationService.getPublicationById({
+      id: request.publicationId,
+    });
+    console.log('channelId', channelId);
+
+    // accountData.
+    const { account } = await this.getTelegramChannelById({
+      id: channelId || '',
+    });
+    console.log('account', account);
+
+    // Get Balance
+    const { balance } = await this.getBalanceByAccount({
+      account,
+    });
+    // const balance = paymentBalanceData.balance;
+    console.log('balance', balance);
+
+    if (balance >= amount) {
+      if (currencyId) {
+        const amountResponse =
+          await this.paymentAmountGRPCService.createPaymentAmount({
+            value: amount,
+            currencyId,
+          });
+        if (amountResponse instanceof Observable) {
+          const amountData = await firstValueFrom(amountResponse);
+          if (amountData.success) {
+            const amountId = amountData.success.id;
+            const operation = await this.createPaymentOperation({
+              income: false,
+              amountId,
+              account,
+            });
+            if (operation.id) {
+              return this.database.createPublicationEmojisOrder(request);
+            }
+          }
+        }
+      }
+      throw new Error('Not enought balance');
+    }
+    throw new Error('Not enought balance');
   }
 
   async createPublicationEmojisOrderExecution(

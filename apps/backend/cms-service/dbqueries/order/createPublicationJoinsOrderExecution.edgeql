@@ -1,4 +1,3 @@
-
 with
   startDate := <optional str>$startDate,
   endDate := <optional str>$endDate,

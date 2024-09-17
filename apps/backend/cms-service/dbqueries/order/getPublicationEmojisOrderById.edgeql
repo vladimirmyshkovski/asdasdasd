@@ -1,5 +1,6 @@
 select PublicationEmojisOrder {
   id,
+  amountId,
   publication: {
     id
   },

@@ -1,5 +1,6 @@
 select PublicationJoinsOrder {
   id,
+  amountId,
   publication: {
     id
   },
