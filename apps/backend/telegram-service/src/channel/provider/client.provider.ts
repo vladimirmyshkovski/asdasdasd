@@ -726,6 +726,28 @@ export class TelegramChannelClientProvider {
     );
   }
 
+  async readMessageContents({
+    client,
+    channelId,
+    accessHash,
+    ids,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    ids: number[];
+  }) {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response: boolean = await client.invoke(
+      new Api.channels.ReadMessageContents({ channel, id: ids }),
+    );
+    return response;
+  }
+
   async joinChannel({
     channel,
     client,
