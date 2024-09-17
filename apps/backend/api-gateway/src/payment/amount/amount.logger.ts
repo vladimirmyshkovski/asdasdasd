@@ -1,5 +1,5 @@
 import { ConsoleLogger, Logger } from '@nestjs/common';
-export const LOGGER_NAME = 'CmsPublicationService';
+export const LOGGER_NAME = 'PaymentAmountService';
 export const logger = process.env.NODE_ENV?.startsWith('dev')
   ? new ConsoleLogger(LOGGER_NAME)
   : new ConsoleLogger(LOGGER_NAME);

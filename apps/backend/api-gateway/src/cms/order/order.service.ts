@@ -30,14 +30,24 @@ import {
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import {
+  CreatePaymentAmountRequest,
+  CreatePaymentAmountSuccessResponse,
+  PAYMENT_AMOUNT_SERVICE_NAME,
+  PaymentAmountServiceClient,
+} from '@kvads/proto/dist/target/payment/amount/amount.pb';
 
 @Controller()
 export class PublicationActionOrderService implements OnModuleInit {
   private orderGRPCService: PublicationActionOrderServiceClient;
+  private paymentAmountGRPCService: PaymentAmountServiceClient;
   private readonly logger = logger;
   constructor(
     @Inject(PUBLICATION_ACTION_ORDER_SERVICE_NAME)
     private orderClient: ClientGrpc,
+
+    @Inject(PAYMENT_AMOUNT_SERVICE_NAME)
+    private paymentAmountClient: ClientGrpc,
   ) {}
 
   onModuleInit() {
@@ -45,12 +55,38 @@ export class PublicationActionOrderService implements OnModuleInit {
       this.orderClient.getService<PublicationActionOrderServiceClient>(
         PUBLICATION_ACTION_ORDER_SERVICE_NAME,
       );
+    this.paymentAmountGRPCService =
+      this.paymentAmountClient.getService<PaymentAmountServiceClient>(
+        PAYMENT_AMOUNT_SERVICE_NAME,
+      );
+  }
+
+  private async createPaymentAmount(
+    request: CreatePaymentAmountRequest,
+  ): Promise<CreatePaymentAmountSuccessResponse> {
+    const response = this.paymentAmountGRPCService.createPaymentAmount(request);
+    const { success, error } = await firstValueFrom(response);
+    if (success) {
+      return success;
+    }
+    throw new Error();
   }
 
   async createPublicationJoinsOrder(
-    request: CreatePublicationJoinsOrderRequest,
+    request: {
+      paymentAmountValue: number;
+      paymentCurrencyId: string;
+    } & CreatePublicationJoinsOrderRequest,
   ): Promise<CreatePublicationJoinsOrderResponse> {
-    const response = this.orderGRPCService.createPublicationJoinsOrder(request);
+    const amount = await this.createPaymentAmount({
+      value: request.paymentAmountValue,
+      currencyId: request.paymentCurrencyId,
+    });
+    console.log('amount', amount);
+    const response = this.orderGRPCService.createPublicationJoinsOrder({
+      ...request,
+      amountId: amount.id,
+    });
     const { success, error } = await firstValueFrom(response);
     return { success };
   }
@@ -118,11 +154,16 @@ export class PublicationActionOrderService implements OnModuleInit {
   }
 
   async createPublicationEmojisOrder(
-    request: CreatePublicationEmojisOrderRequest,
+    request: { paymentCurrencyId: string; paymentAmountValue: number } & CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
-    console.log('request in createPublicationEmojisOrder', request);
+    const amount = await this.createPaymentAmount({
+      value: request.paymentAmountValue,
+      currencyId: request.paymentCurrencyId,
+    });
+    console.log('amount', amount);
+    console.log('request in createPublicationEmojisOrder', { ...request, amountId: amount.id });
     const response =
-      this.orderGRPCService.createPublicationEmojisOrder(request);
+      this.orderGRPCService.createPublicationEmojisOrder({ ...request, amountId: amount.id });
     console.log('response', response);
     const { success, error } = await firstValueFrom(response);
     console.log('success in createPublicationEmojisOrder', success);

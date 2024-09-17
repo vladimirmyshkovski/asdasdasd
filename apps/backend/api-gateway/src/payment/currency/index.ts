@@ -1,4 +1,4 @@
-export * from './currency.module';
+export { PaymentCurrencyModule } from './currency.module';
 export * from './currency.service';
 export * from './currency.model';
 export * from './currency.resolver';

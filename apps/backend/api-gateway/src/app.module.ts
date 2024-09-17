@@ -16,16 +16,8 @@ import { PaymentModule } from './payment';
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      include: [CmsModule, MediaModule, TelegramModule],
+      include: [CmsModule, MediaModule, TelegramModule, PaymentModule],
       playground: process.env.NODE_ENV?.startsWith('dev'),
-      /*
-        ? {
-            settings: {
-              'request.credentials': 'include', // Otherwise cookies won't be sent
-            },
-          }
-        : false,
-      */
       autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
       installSubscriptionHandlers: true,

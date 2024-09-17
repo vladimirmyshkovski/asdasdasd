@@ -47,7 +47,7 @@ export class PaymentEvmInvoiceResolver {
         return {
           ...success,
           plan: {
-            id: success.planId,
+            id: '',
             invoices: [],
             name: '',
             //  duration: {} as Duration,
@@ -85,7 +85,7 @@ export class PaymentEvmInvoiceResolver {
       return {
         ...success,
         plan: {
-          id: success.planId,
+          id: '',
           invoices: [],
           name: '',
           // duration: {} as Duration,

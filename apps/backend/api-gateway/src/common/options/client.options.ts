@@ -20,7 +20,9 @@ import {
 import { CONTENT_SERVICE_NAME } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME } from '../../auth/auth.pb';
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@kvads/proto/dist/target/cms/order/order.pb';
-import { CURRENCY_SERVICE_NAME } from '@kvads/proto/dist/target/cms/currency/currency.pb';
+import { PAYMENT_CURRENCY_SERVICE_NAME } from '@kvads/proto/dist/target/payment/currency/currency.pb';
+import { PAYMENT_AMOUNT_SERVICE_NAME } from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import { TELEGRAM_BOT_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/bot.pb';
 
 const baseProtoPath = join(
   __dirname,
@@ -100,6 +102,15 @@ export const options = {
       protoPath: baseProtoPath + '/telegram/app.proto',
     },
   } as const,
+  [TELEGRAM_BOT_SERVICE_NAME]: {
+    name: TELEGRAM_BOT_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      url: 'localhost:4003',
+      package: TELEGRAM_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/telegram/bot.proto',
+    },
+  } as const,
   [TELEGRAM_CHANNEL_SERVICE_NAME]: {
     name: TELEGRAM_CHANNEL_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
@@ -133,15 +144,27 @@ export const options = {
       ),
     },
   } as const,
-  [CURRENCY_SERVICE_NAME]: {
-    name: CURRENCY_SERVICE_NAME,
+  [PAYMENT_CURRENCY_SERVICE_NAME]: {
+    name: PAYMENT_CURRENCY_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       url: 'localhost:4004',
-      package: CMS_PACKAGE_NAME,
+      package: PAYMENT_PACKAGE_NAME,
       protoPath: join(
         __dirname,
-        '../../../node_modules/@kvads/proto/src/source/proto/cms/currency.proto',
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/currency.proto',
+      ),
+    },
+  } as const,
+  [PAYMENT_AMOUNT_SERVICE_NAME]: {
+    name: PAYMENT_AMOUNT_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      url: 'localhost:4004',
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/amount.proto',
       ),
     },
   } as const,
@@ -160,10 +183,15 @@ export const TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_LEGACY_AUTH_SERVICE_NAME];
 export const TELEGRAM_APP_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_APP_SERVICE_NAME];
+export const TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS =
+  options[TELEGRAM_BOT_SERVICE_NAME];
 export const TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS =
   options[TELEGRAM_CHANNEL_SERVICE_NAME];
 export const PAYMENT_EVM_INVOICE_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_EVM_INVOICE_SERVICE_NAME];
 export const PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_PLAN_SERVICE_NAME];
-export const CURRENCY_SERVICE_CLIENT_OPTIONS = options[CURRENCY_SERVICE_NAME];
+export const PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_CURRENCY_SERVICE_NAME];
+export const PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_AMOUNT_SERVICE_NAME];

@@ -7,11 +7,11 @@ import {
   PublicationActionOrderStatus,
   PublicationActionOrder,
 } from '@kvads/proto/dist/target/cms/cms.interfaces';
-import { PlanModel } from '../../plan/models';
 import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import { PlanModel } from '../../plan/models';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram/channel/models';
-import { CurrencyModel } from '../../currency';
+import { PaymentAmountModel } from '../../../payment/amount';
 
 @ObjectType()
 export class PublicationModel implements Publication {
@@ -193,6 +193,12 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
 
   @Field((type) => Number, { nullable: true })
   processedExecutionsCount: number;
+
+  @Field(() => ID!)
+  amountId: string;
+
+  @Field(() => ID!)
+  amount: PaymentAmountModel;
 }
 
 /*
@@ -207,6 +213,7 @@ class CurrencyModel {
 }
 */
 
+/*
 @ObjectType()
 class PriceModel {
   @Field((type) => String)
@@ -216,6 +223,7 @@ class PriceModel {
   @Field((type) => String)
   value: string;
 }
+*/
 
 @ObjectType()
 export class PublicationActionOrderExecutionModel
@@ -247,9 +255,6 @@ export class PublicationActionOrderExecutionModel
 
   @Field((type) => PublicationActionOrderModel, { nullable: true })
   order: PublicationActionOrderModel;
-
-  @Field((type) => PriceModel, { nullable: true })
-  price: PriceModel;
 }
 
 @InputType()
