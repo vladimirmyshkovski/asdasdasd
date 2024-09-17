@@ -53,7 +53,6 @@ export declare class PublicationActionOrderExecutionModel implements Publication
     endAt: Date;
     isDeleted: boolean;
     order: PublicationActionOrderModel;
-    price: PriceModel;
 }
 export declare class PublicationActionOrderModel implements PublicationActionOrder {
     id: string;
@@ -64,6 +63,7 @@ export declare class PublicationActionOrderModel implements PublicationActionOrd
     processedExecutions: PublicationActionOrderExecutionModel[];
     completedExecutions: PublicationActionOrderExecutionModel[];
     count: number;
+    amountId: string;
     totalExecutionsCount: number;
     archivedExecutionsCount: number;
     createdExecutionsCount: number;
@@ -88,14 +88,3 @@ export declare class CreatePublicationInput implements CreatePublicationRequest 
     startDate: string;
     endDate: string;
 }
-declare class PriceModel {
-    id: string;
-    currency: CurrencyModel;
-    value: string;
-}
-declare class CurrencyModel {
-    id: string;
-    name: string;
-    symbol: string;
-}
-export {};

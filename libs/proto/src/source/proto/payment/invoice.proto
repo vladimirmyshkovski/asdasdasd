@@ -15,19 +15,9 @@ enum PaymentEvmInvoiceServiceErrorCode {
   PAYMENT_INVOICE_DOES_NOT_EXISTS = 1;
 }
 
-message Currency {
-  string name = 1;
-  string symbol = 2;
-}
-
-message Amount {
-  int32 value = 1;
-  Currency currency = 2;
-}
-
 message CreatePaymentEvmInvoiceRequest {
   string account = 1;
-  Amount amount = 2;
+  string amountId = 2;
   string chainId = 3;
   optional string startDate = 5;
   optional string endDate = 6;
@@ -57,7 +47,7 @@ message GetPaymentEvmInvoiceByIdRequest {
 message GetPaymentEvmInvoiceByIdSuccessResponse {
   string id = 1;
   string account = 2;
-  Amount amount = 3;
+  string amountId = 3;
   string chainId = 4;
   string address = 6;
   string transactionHash = 7;
@@ -84,7 +74,7 @@ message GetPaymentEvmInvoiceByAccountRequest {
 
 message GetPaymentEvmInvoiceByAccountSuccessResponse {
   string id = 1;
-  Amount amount = 2;
+  string amountId = 2;
   string chainId = 3;
   string address = 4;
   string transactionHash = 5;

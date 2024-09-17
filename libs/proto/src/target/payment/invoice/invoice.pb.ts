@@ -16,19 +16,9 @@ export enum PaymentEvmInvoiceServiceErrorCode {
   UNRECOGNIZED = -1,
 }
 
-export interface Currency {
-  name: string;
-  symbol: string;
-}
-
-export interface Amount {
-  value: number;
-  currency: Currency | undefined;
-}
-
 export interface CreatePaymentEvmInvoiceRequest {
   account: string;
-  amount: Amount | undefined;
+  amountId: string;
   chainId: string;
   startDate?: string | undefined;
   endDate?: string | undefined;
@@ -55,7 +45,7 @@ export interface GetPaymentEvmInvoiceByIdRequest {
 export interface GetPaymentEvmInvoiceByIdSuccessResponse {
   id: string;
   account: string;
-  amount: Amount | undefined;
+  amountId: string;
   chainId: string;
   address: string;
   transactionHash: string;
@@ -79,7 +69,7 @@ export interface GetPaymentEvmInvoiceByAccountRequest {
 
 export interface GetPaymentEvmInvoiceByAccountSuccessResponse {
   id: string;
-  amount: Amount | undefined;
+  amountId: string;
   chainId: string;
   address: string;
   transactionHash: string;
