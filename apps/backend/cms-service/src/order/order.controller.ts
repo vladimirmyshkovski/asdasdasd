@@ -41,13 +41,12 @@ export class PublicationActionOrderController
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderRequest,
   ): Promise<CreatePublicationJoinsOrderResponse> {
-    console.log('request in createPublicationEmojisOrder', request);
+    console.log('request in createPublicationJoinsOrder', request);
     const success =
       await this.publicationOrderService.createPublicationJoinsOrder({
         ...request,
-        priceId: '',
       });
-    console.log('success in createPublicationEmojisOrder', success);
+    console.log('success in createPublicationJoinsOrder', success);
     return { success };
   }
 
@@ -97,7 +96,6 @@ export class PublicationActionOrderController
     const success =
       await this.publicationOrderService.createPublicationViewsOrder({
         ...request,
-        priceId: '',
       });
     return { success };
   }
@@ -108,7 +106,6 @@ export class PublicationActionOrderController
     const success =
       await this.publicationOrderService.createPublicationViewsOrderExecution({
         ...request,
-        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
       });
     return { success };
   }
@@ -176,6 +173,7 @@ export class PublicationActionOrderController
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
+    console.log('123');
     const success =
       await this.publicationOrderService.createPublicationEmojisOrder({
         ...request,
@@ -187,7 +185,6 @@ export class PublicationActionOrderController
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionRequest,
   ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
-    console.log('123');
     const success =
       await this.publicationOrderService.createPublicationEmojisOrderExecution({
         ...request,

@@ -18,26 +18,6 @@ module default {
     }
   }
 
-  type Currency {
-    required name: str {
-      constraint exclusive;
-    }
-    required symbol: str {
-      constraint exclusive;
-    }
-
-    index on (.name);
-    index on (.symbol);
-  }
-
-  type Amount {
-    required value: int32;
-    required link currency: Currency;
-
-    index on (.value);
-    index on (.currency);
-  }
-
   abstract type PublicationActionOrder extending base::Timestamp, base::Event, base::SoftDeleteble {
     required publication: Publication;
     required status: PublicationActionOrderStatus {
@@ -49,8 +29,11 @@ module default {
       default := 0;
     };
 
-    # should be required
-    price: Amount;
+    required amountId: uuid {
+      default := std::to_uuid(
+        std::to_bytes("501daf92-4e44-4854-b50a-fc9e247f1fe3")
+      );
+    };
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
     processedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Processed ));
@@ -65,8 +48,6 @@ module default {
     processedExecutionsCount := count(.processedExecutions);
     completedExecutionsCount := count(.completedExecutions);
     canceledExecutionsCount := count(.canceledExecutions);
-
-    processedExecutionsAmount := .processedExecutionsCount * .price.value;
   }
 
   type PublicationActionOrderExecution extending base::Timestamp, base::Event, base::SoftDeleteble {
