@@ -4,9 +4,15 @@ interface Props {
   id?: string;
   count?: number;
   emoji?: string;
+  paymentAmountValue?: number;
   publication?: {
     id: string;
   };
+  currencies?: {
+    id: string;
+    name: string;
+    symbol: string;
+  }[],
   publications?: {
     id: string;
   }[],
@@ -25,18 +31,42 @@ interface Props {
 const {
   id,
   count,
+  paymentAmountValue,
   emoji,
   publication,
   startDate,
   endDate
 } = Astro.props;
 const publications = Astro.props.publications || [];
+const currencies = Astro.props.currencies || [];
 const errors = Astro.props.errors;
 console.log('publications in PlanForm', publications);
+console.log('currencies in PlanForm', currencies);
 ---
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Currency</span>
+        </label>
+        <select name="paymentCurrencyId" class="select select-bordered">
+          <option disabled selected>Pick Currency</option>
+          { currencies.map((currency) => <option value={currency.id}>{currency.name} ({currency.symbol})</option>) }
+        </select>
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Amount</span>
+        </label>
+        <input
+          class="input input-bordered"
+          type="number"
+          name="paymentAmountValue"
+          value={count}
+        >
+        {errors && errors.count && <p>{errors.count}</p>}
+      </div>
       { publications.length > 0 ?
       <div class="form-control">
         <label class="label">
@@ -49,10 +79,8 @@ console.log('publications in PlanForm', publications);
       </div>
       :
       <div class="form-control">
-        <label class="label">
-          <span class="label-text">Publication</span>
-        </label>
         <input
+          hidden
           type="text"
           name="publicationId"
           placeholder="Publication"
