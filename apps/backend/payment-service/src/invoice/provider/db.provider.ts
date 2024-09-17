@@ -4,7 +4,7 @@ import {
   createPaymentEvmInvoice,
   getPaymentEvmInvoiceById,
   getPaymentEvmInvoicesByAccount,
-  getPaymentEvmInvoiceByAddress,
+  getPaymentEvmInvoicesByAddress,
   getPaymentEvmInvoicesByUnpaid,
   updatePaymentEvmInvoiceTransactionHashById,
   updatePaymentEvmInvoiceConfirmedAtById,
@@ -13,8 +13,8 @@ import {
 import type {
   CreatePaymentEvmInvoiceArgs,
   CreatePaymentEvmInvoiceReturns,
-  GetPaymentEvmInvoiceByAddressArgs,
-  GetPaymentEvmInvoiceByAddressReturns,
+  GetPaymentEvmInvoicesByAddressArgs,
+  GetPaymentEvmInvoicesByAddressReturns,
   GetPaymentEvmInvoiceByIdArgs,
   GetPaymentEvmInvoiceByIdReturns,
   GetPaymentEvmInvoicesByAccountArgs,
@@ -45,10 +45,10 @@ export class PaymentEvmInvoiceDatabaseProvider {
     return await getPaymentEvmInvoiceById(this.$edgedb.client, args);
   }
 
-  async getPaymentEvmInvoiceByAddress(
-    args: GetPaymentEvmInvoiceByAddressArgs,
-  ): Promise<GetPaymentEvmInvoiceByAddressReturns> {
-    return await getPaymentEvmInvoiceByAddress(this.$edgedb.client, args);
+  async getPaymentEvmInvoicesByAddress(
+    args: GetPaymentEvmInvoicesByAddressArgs,
+  ): Promise<GetPaymentEvmInvoicesByAddressReturns> {
+    return await getPaymentEvmInvoicesByAddress(this.$edgedb.client, args);
   }
 
   async getPaymentEvmInvoicesByAccount(

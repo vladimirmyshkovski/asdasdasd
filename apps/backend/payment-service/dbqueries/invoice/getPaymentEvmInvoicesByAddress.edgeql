@@ -14,5 +14,8 @@ select PaymentEvmInvoice {
   chainId,
   privateKey,
   address,
-  transactionHash
+  transactionHash,
+  payedAt
 } filter .address = <str>$address
+offset <optional int32>$offset
+limit <optional int32>$limit

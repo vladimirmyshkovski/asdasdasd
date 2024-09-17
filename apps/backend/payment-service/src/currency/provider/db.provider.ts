@@ -4,8 +4,11 @@ import {
   CreatePaymentCurrencyReturns,
   GetPaymentCurrenciesArgs,
   GetPaymentCurrenciesReturns,
+  GetPaymentCurrencyByIdArgs,
+  GetPaymentCurrencyByIdReturns,
   createPaymentCurrency,
   getPaymentCurrencies,
+  getPaymentCurrencyById,
 } from '../../../edgeql/queries';
 import { EdgeDBService } from 'modules/edgedb-module/dist';
 
@@ -18,6 +21,12 @@ export class PaymentCurrencyDatabaseProvider {
   ): Promise<CreatePaymentCurrencyReturns> {
     const { id } = await createPaymentCurrency(this.$edgedb.client, request);
     return { id };
+  }
+
+  async getPaymentCurrencyById(
+    request: GetPaymentCurrencyByIdArgs,
+  ): Promise<GetPaymentCurrencyByIdReturns> {
+    return await getPaymentCurrencyById(this.$edgedb.client, request);
   }
 
   async getPaymentCurrencies(

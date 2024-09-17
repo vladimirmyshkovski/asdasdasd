@@ -4,6 +4,8 @@ import {
   CreatePaymentCurrencyResponse,
   GetPaymentCurrenciesRequest,
   GetPaymentCurrenciesResponse,
+  GetPaymentCurrencyByIdRequest,
+  GetPaymentCurrencyByIdResponse,
   PaymentCurrencyServiceController,
   PaymentCurrencyServiceControllerMethods,
 } from '@kvads/proto/dist/target/payment/currency/currency.pb';
@@ -26,10 +28,22 @@ export class PaymentCurrencyController
     throw Error();
   }
 
+  async getPaymentCurrencyById(
+    request: GetPaymentCurrencyByIdRequest,
+  ): Promise<GetPaymentCurrencyByIdResponse> {
+    const { id } = request;
+    const success = await this.currencyService.getPaymentCurrencyById(request);
+    if (success) {
+      return { success: { id, ...success } };
+    }
+    throw Error();
+  }
+
   async getPaymentCurrencies(
     request: GetPaymentCurrenciesRequest,
   ): Promise<GetPaymentCurrenciesResponse> {
     const currencies = await this.currencyService.getPaymentCurrencies(request);
+    console.log('currencies in getPaymentCurrencies', currencies);
     if (currencies) {
       return { success: { currencies } };
     }

@@ -6,6 +6,8 @@ import {
   CreatePaymentCurrencyReturns,
   GetPaymentCurrenciesArgs,
   GetPaymentCurrenciesReturns,
+  GetPaymentCurrencyByIdArgs,
+  GetPaymentCurrencyByIdReturns,
 } from '../../edgeql/queries';
 
 @Injectable()
@@ -19,6 +21,12 @@ export class PaymentCurrencyService {
     request: CreatePaymentCurrencyArgs,
   ): Promise<CreatePaymentCurrencyReturns> {
     return await this.currencyDatabaseProvider.createPaymentCurrency(request);
+  }
+
+  async getPaymentCurrencyById(
+    request: GetPaymentCurrencyByIdArgs,
+  ): Promise<GetPaymentCurrencyByIdReturns> {
+    return await this.currencyDatabaseProvider.getPaymentCurrencyById(request);
   }
 
   async getPaymentCurrencies(

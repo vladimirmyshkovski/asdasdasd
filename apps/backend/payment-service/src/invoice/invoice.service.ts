@@ -5,10 +5,12 @@ import { PaymentEvmInvoiceDatabaseProvider } from './provider';
 import type {
   CreatePaymentEvmInvoiceArgs,
   CreatePaymentEvmInvoiceReturns,
-  GetPaymentEvmInvoiceByAddressArgs,
-  GetPaymentEvmInvoiceByAddressReturns,
+  GetPaymentEvmInvoicesByAddressArgs,
+  GetPaymentEvmInvoicesByAddressReturns,
   GetPaymentEvmInvoiceByIdArgs,
   GetPaymentEvmInvoiceByIdReturns,
+  GetPaymentEvmInvoicesByAccountArgs,
+  GetPaymentEvmInvoicesByAccountReturns,
   GetPaymentEvmInvoicesByUnpaidArgs,
   GetPaymentEvmInvoicesByUnpaidReturns,
   UpdatePaymentEvmInvoiceConfirmedAtByIdArgs,
@@ -38,42 +40,34 @@ export class PaymentEvmInvoiceService {
   async createPaymentEvmInvoice(
     args: CreatePaymentEvmInvoiceArgs,
   ): Promise<CreatePaymentEvmInvoiceReturns> {
-    return await this.database.createPaymentEvmInvoice(args);
+    const invoices = await this.getPaymentEvmInvoicesByAccount({
+      account: args.account,
+    });
+    if (invoices && invoices.length > 0) {
+      const invoice = invoices[0];
+      const { address, privateKey } = invoice;
+      return await this.database.createPaymentEvmInvoice({
+        ...args,
+        address,
+        privateKey,
+      });
+    }
+    const { address, privateKey } = await this.crypto.generateKeypair();
+    return await this.database.createPaymentEvmInvoice({
+      ...args,
+      address,
+      privateKey,
+    });
   }
 
-  async getPaymentEvmInvoiceByAddress(
-    args: GetPaymentEvmInvoiceByAddressArgs,
-  ): Promise<GetPaymentEvmInvoiceByAddressReturns> {
-    const invoice = await this.database.getPaymentEvmInvoiceByAddress(args);
+  async getPaymentEvmInvoicesByAddress(
+    args: GetPaymentEvmInvoicesByAddressArgs,
+  ): Promise<GetPaymentEvmInvoicesByAddressReturns> {
+    const invoice = await this.database.getPaymentEvmInvoicesByAddress(args);
     if (invoice) {
-      // const privateKey = invoice?.privateKey?.toString() as `0x${string}`;
-      /*
-      const { address } = (await this.gateway.privateKeyToAccount(
-        privateKey,
-      )) as { address: `0x${string}` };
-      */
-      // const address = invoice.address.toString() || '';
-      /*
-      const account = invoice.account.toString() || '';
-      const chainId = invoice.chainId.toString() || '';
-      const txHash = invoice.txHash?.toString() || '';
-      const amount = invoice.amount || {
-        value: 0,
-        currency: { name: '', symbol: '' },
-      };
-      */
-      return {
-        ...invoice,
-        // id: args.id,
-        // account,
-        //amount,
-        // address: '',
-        // chainId,
-        // txHash,
-        // privateKey,
-      };
+      return invoice;
     }
-    return null;
+    throw new Error();
   }
 
   async getPaymentEvmInvoiceById(
@@ -81,29 +75,7 @@ export class PaymentEvmInvoiceService {
   ): Promise<GetPaymentEvmInvoiceByIdWithAddressReturns> {
     const invoice = await this.database.getPaymentEvmInvoiceById(args);
     if (invoice) {
-      const privateKey = invoice?.privateKey?.toString() as `0x${string}`;
-      /*
-      const { address } = (await this.gateway.privateKeyToAccount(
-        privateKey,
-      )) as { address: `0x${string}` };
-      */
-      // const address = invoice.address.toString() || '';
-      const account = invoice.account.toString() || '';
-      const chainId = invoice.chainId.toString() || '';
-      const amount = invoice.amount || {
-        value: 0,
-        currency: { name: '', symbol: '' },
-      };
-      return {
-        ...invoice,
-        // id: args.id,
-        // account,
-        // amount,
-        // address: '',
-        // chainId,
-        // txHash,
-        // privateKey,
-      };
+      return invoice;
     }
     throw Error();
   }
@@ -125,16 +97,16 @@ export class PaymentEvmInvoiceService {
   ): Promise<UpdatePaymentEvmInvoiceConfirmedAtByIdReturns> {
     return await this.database.updatePaymentEvmInvoiceConfirmedAtById(args);
   }
-  /*
-  async checkPainInvoiceId(params: { id: string }) {
-    const { id } = params;
-    const invoice = await this.getPaymentEvmInvoiceById({ id });
-  }
-  */
 
   async getPaymentEvmInvoicesByUnpaid(
     args: GetPaymentEvmInvoicesByUnpaidArgs,
   ): Promise<GetPaymentEvmInvoicesByUnpaidReturns> {
     return await this.database.getPaymentEvmInvoicesByUnpaid(args);
+  }
+
+  async getPaymentEvmInvoicesByAccount(
+    args: GetPaymentEvmInvoicesByAccountArgs,
+  ): Promise<GetPaymentEvmInvoicesByAccountReturns> {
+    return await this.database.getPaymentEvmInvoicesByAccount(args);
   }
 }
