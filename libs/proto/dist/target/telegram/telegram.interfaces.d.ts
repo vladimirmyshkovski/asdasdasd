@@ -143,17 +143,24 @@ export declare namespace $default {
         "raw": unknown;
         "selected": boolean;
     }
+    interface TelegramMessage extends base.Timestamp, base.SoftDeleteble {
+        "post": TelegramPost;
+        "messageContentId": string;
+        "tgId": string;
+    }
     interface TelegramPost extends base.Timestamp, base.SoftDeleteble {
         "platform": Platform;
         "raw"?: unknown | null;
         "url": string;
         "channel": TelegramChannel;
+        "groupedId"?: string | null;
     }
 }
 export type Platform = $default.Platform;
 export type TelegramApp = $default.TelegramApp;
 export type TelegramBot = $default.TelegramBot;
 export type TelegramChannel = $default.TelegramChannel;
+export type TelegramMessage = $default.TelegramMessage;
 export type TelegramPost = $default.TelegramPost;
 export declare namespace ext {
     namespace ai {
@@ -541,6 +548,7 @@ export interface types {
         "TelegramApp": $default.TelegramApp;
         "TelegramBot": $default.TelegramBot;
         "TelegramChannel": $default.TelegramChannel;
+        "TelegramMessage": $default.TelegramMessage;
         "TelegramPost": $default.TelegramPost;
     };
     "ext": {

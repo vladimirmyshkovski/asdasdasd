@@ -23,6 +23,8 @@ export enum TelegramChannelServiceErrorCode {
   POST_IS_NOT_EXISTS = 9,
   CAN_NOT_ADD_FILE_WHILE_EDITING = 10,
   CAN_NOT_DELETE_FILE_WHILE_EDITING = 11,
+  MESSAGE_DOES_NOT_EXIST = 12,
+  EMOJI_NOT_SUPPOTED = 13,
   UNRECOGNIZED = -1,
 }
 
@@ -509,6 +511,46 @@ export interface GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
+export interface SendReactionRequest {
+  channelId: string;
+  messageId: string;
+  emoji: string;
+}
+
+export interface SendReactionResponse {
+  success?: SendReactionSuccessResponse | undefined;
+  error?: SendReactionErrorResponse | undefined;
+}
+
+export interface SendReactionErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface SendReactionSuccessResponse {
+  emoji: string;
+}
+
+export interface CheckReactionRequest {
+  channelId: string;
+  messageId: string;
+  emoji: string;
+}
+
+export interface CheckReactionResponse {
+  success?: CheckReactionSuccessResponse | undefined;
+  error?: CheckReactionErrorResponse | undefined;
+}
+
+export interface CheckReactionErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface CheckReactionSuccessResponse {
+  isReacted: boolean;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
@@ -559,6 +601,10 @@ export interface TelegramChannelServiceClient {
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+
+  sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
+
+  checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
 }
 
 export interface TelegramChannelServiceController {
@@ -661,6 +707,14 @@ export interface TelegramChannelServiceController {
   getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
+
+  sendReaction(
+    request: SendReactionRequest,
+  ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
+
+  checkReaction(
+    request: CheckReactionRequest,
+  ): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -682,6 +736,8 @@ export function TelegramChannelServiceControllerMethods() {
       "inviteToTelegramChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
+      "sendReaction",
+      "checkReaction",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

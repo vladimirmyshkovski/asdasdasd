@@ -11,7 +11,10 @@ export class TelegramChannelClientParser {
 
   parseChat(chat: Api.TypeChat) {
     if (chat.className != 'Channel') return;
-    if (!('creator' in chat.originalArgs)) return;
+    const adminRights = chat.adminRights;
+    if (!adminRights) return;
+    if (!chat.originalArgs.broadcast) return;
+    //if (!('creator' in chat.originalArgs)) return;
 
     let image = {
       id: '',
