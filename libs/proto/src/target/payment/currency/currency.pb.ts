@@ -12,13 +12,13 @@ export const protobufPackage = "payment";
 
 export enum PaymentCurrencyServiceErrorCode {
   CURRENCY_DOES_NOT_EXIST = 0,
+  CURRENCY_ALREADY_EXIST = 1,
   UNRECOGNIZED = -1,
 }
 
 export interface CreatePaymentCurrencyRequest {
   symbol: string;
   name: string;
-  value: number;
 }
 
 export interface CreatePaymentCurrencySuccessResponse {
@@ -60,12 +60,34 @@ export interface GetPaymentCurrenciesResponse {
   error?: GetPaymentCurrenciesErrorResponse | undefined;
 }
 
+export interface GetPaymentCurrencyByIdRequest {
+  id: string;
+}
+
+export interface GetPaymentCurrencyByIdSuccessResponse {
+  id: string;
+  symbol: string;
+  name: string;
+}
+
+export interface GetPaymentCurrencyByIdErrorResponse {
+  code: PaymentCurrencyServiceErrorCode;
+  message: string;
+}
+
+export interface GetPaymentCurrencyByIdResponse {
+  success?: GetPaymentCurrencyByIdSuccessResponse | undefined;
+  error?: GetPaymentCurrencyByIdErrorResponse | undefined;
+}
+
 export const PAYMENT_PACKAGE_NAME = "payment";
 
 export interface PaymentCurrencyServiceClient {
   createPaymentCurrency(request: CreatePaymentCurrencyRequest): Observable<CreatePaymentCurrencyResponse>;
 
   getPaymentCurrencies(request: GetPaymentCurrenciesRequest): Observable<GetPaymentCurrenciesResponse>;
+
+  getPaymentCurrencyById(request: GetPaymentCurrencyByIdRequest): Observable<GetPaymentCurrencyByIdResponse>;
 }
 
 export interface PaymentCurrencyServiceController {
@@ -76,11 +98,18 @@ export interface PaymentCurrencyServiceController {
   getPaymentCurrencies(
     request: GetPaymentCurrenciesRequest,
   ): Promise<GetPaymentCurrenciesResponse> | Observable<GetPaymentCurrenciesResponse> | GetPaymentCurrenciesResponse;
+
+  getPaymentCurrencyById(
+    request: GetPaymentCurrencyByIdRequest,
+  ):
+    | Promise<GetPaymentCurrencyByIdResponse>
+    | Observable<GetPaymentCurrencyByIdResponse>
+    | GetPaymentCurrencyByIdResponse;
 }
 
 export function PaymentCurrencyServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["createPaymentCurrency", "getPaymentCurrencies"];
+    const grpcMethods: string[] = ["createPaymentCurrency", "getPaymentCurrencies", "getPaymentCurrencyById"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PaymentCurrencyService", method)(constructor.prototype[method], method, descriptor);

@@ -115,8 +115,8 @@ export namespace $default {
   export interface PaymentCurrency extends base.Currency {}
   export interface PaymentInvoice extends base.Timestamp, base.Event {
     "payedAt"?: Date | null;
-    "account": string;
     "amount": PaymentAmount;
+    "account": string;
     "address": string;
     "privateKey": string;
   }
@@ -129,6 +129,9 @@ export namespace $default {
     "amount": PaymentAmount;
     "account": string;
     "income": boolean;
+    "contentId": string;
+    "from": string;
+    "to": string;
   }
   export interface PaymentPlan extends std.$Object {
     "duration": edgedb.Duration;

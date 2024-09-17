@@ -116,19 +116,11 @@ export declare namespace cfg {
     }
 }
 export declare namespace $default {
-    interface Amount extends std.$Object {
-        "currency": Currency;
-        "value": number;
-    }
     interface Content extends base.Timestamp, base.SoftDeleteble {
         "versionId": string;
         "raw": unknown;
         "next"?: string | null;
         "prev"?: string | null;
-    }
-    interface Currency extends std.$Object {
-        "name": string;
-        "symbol": string;
     }
     interface Language extends std.$Object {
         "name": string;
@@ -192,12 +184,12 @@ export declare namespace $default {
         "createdExecutionsCount": number;
         "processedExecutionsCount": number;
         "totalExecutionsCount": number;
+        "amountId": string;
     }
     interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
-        "order": PublicationActionOrder;
         "status": PublicationActionOrderStatus;
-        "price": base.Amount;
         "telegramAppId": string;
+        "order"?: PublicationActionOrder | null;
     }
     type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
     interface PublicationChannel extends std.$Object {
@@ -229,9 +221,7 @@ export declare namespace $default {
         "slug": string;
     }
 }
-export type Amount = $default.Amount;
 export type Content = $default.Content;
-export type Currency = $default.Currency;
 export type Language = $default.Language;
 export type MessageContent = $default.MessageContent;
 export type Plan = $default.Plan;
@@ -543,9 +533,7 @@ export interface types {
         "mTLS": cfg.mTLS;
     };
     "default": {
-        "Amount": $default.Amount;
         "Content": $default.Content;
-        "Currency": $default.Currency;
         "Language": $default.Language;
         "MessageContent": $default.MessageContent;
         "Plan": $default.Plan;

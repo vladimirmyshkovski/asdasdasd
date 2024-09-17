@@ -27,8 +27,9 @@ enum PublicationActionOrderServiceErrorCode {
 message CreatePublicationJoinsOrderRequest {
   string publicationId  = 1;
   int32 count = 2;
-  string startDate = 3;
-  string endDate = 4;
+  string amountId = 3;
+  string startDate = 4;
+  string endDate = 5;
 }
 
 message CreatePublicationJoinsOrderSuccessResponse {
@@ -79,10 +80,11 @@ message GetPublicationJoinsOrderByIdRequest {
 
 message GetPublicationJoinsOrderByIdSuccessResponse {
   string id = 1;
-  string publicationId  = 2;
-  int32 count = 3;
-  string startDate = 4;
-  string endDate = 5;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
 }
 
 message GetPublicationJoinsOrderByIdErrorResponse {
@@ -127,8 +129,9 @@ message GetPublicationJoinsOrderExecutionByIdResponse {
 message CreatePublicationViewsOrderRequest {
   string publicationId  = 1;
   int32 count = 2;
-  string startDate = 3;
-  string endDate = 4;
+  string amountId = 3;
+  string startDate = 4;
+  string endDate = 5;
 }
 
 message CreatePublicationViewsOrderSuccessResponse {
@@ -178,10 +181,11 @@ message GetPublicationViewsOrderByIdRequest {
 
 message GetPublicationViewsOrderByIdSuccessResponse {
   string id = 1;
-  string publicationId  = 2;
-  int32 count = 3;
-  string startDate = 4;
-  string endDate = 5;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
 }
 
 message GetPublicationViewsOrderByIdErrorResponse {
@@ -229,12 +233,10 @@ message PublicationEmoji {
 message CreatePublicationEmojisOrderRequest {
   string publicationId  = 1;
   int32 count = 2;
-  PublicationEmoji emoji = 3;
-  string startDate = 4;
-  string endDate = 5;
-  string name = 6;
-  string symbol = 7;
-  int32 amount = 8;
+  string amountId = 3;
+  PublicationEmoji emoji = 4;
+  string startDate = 5;
+  string endDate = 6;
 }
 
 message CreatePublicationEmojisOrderSuccessResponse {
@@ -285,10 +287,11 @@ message GetPublicationEmojisOrderByIdRequest {
 
 message GetPublicationEmojisOrderByIdSuccessResponse {
   string id = 1;
-  string publicationId  = 2;
-  int32 count = 3;
-  string startDate = 4;
-  string endDate = 5;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
 }
 
 message GetPublicationEmojisOrderByIdErrorResponse {

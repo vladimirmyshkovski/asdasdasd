@@ -7,6 +7,7 @@ export declare enum PublicationActionOrderServiceErrorCode {
 export interface CreatePublicationJoinsOrderRequest {
     publicationId: string;
     count: number;
+    amountId: string;
     startDate: string;
     endDate: string;
 }
@@ -43,8 +44,9 @@ export interface GetPublicationJoinsOrderByIdRequest {
 }
 export interface GetPublicationJoinsOrderByIdSuccessResponse {
     id: string;
-    publicationId: string;
     count: number;
+    amountId: string;
+    publicationId: string;
     startDate: string;
     endDate: string;
 }
@@ -77,6 +79,7 @@ export interface GetPublicationJoinsOrderExecutionByIdResponse {
 export interface CreatePublicationViewsOrderRequest {
     publicationId: string;
     count: number;
+    amountId: string;
     startDate: string;
     endDate: string;
 }
@@ -113,8 +116,9 @@ export interface GetPublicationViewsOrderByIdRequest {
 }
 export interface GetPublicationViewsOrderByIdSuccessResponse {
     id: string;
-    publicationId: string;
     count: number;
+    amountId: string;
+    publicationId: string;
     startDate: string;
     endDate: string;
 }
@@ -150,12 +154,10 @@ export interface PublicationEmoji {
 export interface CreatePublicationEmojisOrderRequest {
     publicationId: string;
     count: number;
+    amountId: string;
     emoji: PublicationEmoji | undefined;
     startDate: string;
     endDate: string;
-    name: string;
-    symbol: string;
-    amount: number;
 }
 export interface CreatePublicationEmojisOrderSuccessResponse {
     id: string;
@@ -190,8 +192,9 @@ export interface GetPublicationEmojisOrderByIdRequest {
 }
 export interface GetPublicationEmojisOrderByIdSuccessResponse {
     id: string;
-    publicationId: string;
     count: number;
+    amountId: string;
+    publicationId: string;
     startDate: string;
     endDate: string;
 }

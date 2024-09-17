@@ -5,8 +5,6 @@ export declare enum PaymentAmountServiceErrorCode {
     UNRECOGNIZED = -1
 }
 export interface CreatePaymentAmountRequest {
-    symbol: string;
-    name: string;
     currencyId: string;
     value: number;
 }
@@ -24,25 +22,10 @@ export interface CreatePaymentAmountResponse {
 export interface GetPaymentAmountByIdRequest {
     id: string;
 }
-export interface PaymentAmount {
-    id: string;
-    value: number;
-    currency: PaymentAmount_PaymentCurrency | undefined;
-}
-export interface PaymentAmount_PaymentCurrency {
-    id: string;
-    symbol: string;
-    name: string;
-}
 export interface GetPaymentAmountByIdSuccessResponse {
     id: string;
+    currencyId: string;
     value: number;
-    currency: GetPaymentAmountByIdSuccessResponse_PaymentCurrency | undefined;
-}
-export interface GetPaymentAmountByIdSuccessResponse_PaymentCurrency {
-    id: string;
-    symbol: string;
-    name: string;
 }
 export interface GetPaymentAmountByIdErrorResponse {
     code: PaymentAmountServiceErrorCode;
