@@ -7,23 +7,20 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CurrencyService } from './currency.service';
+import { PaymentCurrencyService } from './currency.service';
 import {
-  CreateCurrencyRequest,
-  CreateCurrencyResponse,
-  GetCurrenciesRequest,
-  GetCurrenciesResponse,
-} from '@kvads/proto/dist/target/cms/currency/currency.pb';
-import { CreateCurrencyInput, GetCurrenciesInput } from './currency.model';
+  CreatePaymentCurrencyRequest,
+  CreatePaymentCurrencyResponse,
+} from '@kvads/proto/dist/target/payment/currency/currency.pb';
 
 @Controller('cms/currencies')
 @ApiTags('cms/currencies')
-export class CurrencyController {
-  constructor(private readonly currencyService: CurrencyService) {}
+export class PaymentCurrencyController {
+  constructor(private readonly currencyService: PaymentCurrencyService) {}
 
   /**
    * Get currencies
-   */
+
   @Get()
   @ApiResponse({
     description: 'Get currency by id',
@@ -40,6 +37,7 @@ export class CurrencyController {
     }
     throw new BadRequestException();
   }
+   */
 
   /**
    * Create currency
@@ -47,12 +45,12 @@ export class CurrencyController {
   @Post('')
   @ApiCreatedResponse({
     description: 'Create currency',
-    type: CreateCurrencyInput,
+    //type: CreatePaymentCurrencyInput,
   })
-  async createCurrency(
-    @Body() request: CreateCurrencyRequest,
-  ): Promise<CreateCurrencyResponse> {
-    const { success, error } = await this.currencyService.createCurrency(
+  async createPaymentCurrency(
+    @Body() request: CreatePaymentCurrencyRequest,
+  ): Promise<CreatePaymentCurrencyResponse> {
+    const { success, error } = await this.currencyService.createPaymentCurrency(
       request,
     );
     if (success) {

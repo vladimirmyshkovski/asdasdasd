@@ -1,4 +1,3 @@
-import { GraphQLError } from 'graphql';
 import { UseGuards } from '@nestjs/common';
 import {
   Query,
@@ -32,7 +31,7 @@ import {
   PublicationActionOrderModel,
 } from '../publication';
 import { GqlAuthGuard, GqlUser } from '../../auth';
-import { CreatePublicationEmojisOrderSuccessResponse } from '@kvads/proto/dist/target/cms/order/order.pb';
+import { GraphQLError } from 'graphql';
 
 @Resolver(() => PublicationActionOrderModel)
 export class PublicationActionOrderResolver {

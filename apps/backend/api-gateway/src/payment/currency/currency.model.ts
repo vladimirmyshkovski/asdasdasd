@@ -1,12 +1,12 @@
 import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { Currency } from '@kvads/proto/dist/target/cms/cms.interfaces';
+import { PaymentCurrency } from '@kvads/proto/dist/target/payment/payment.interfaces';
 import {
-  CreateCurrencyRequest,
-  GetCurrenciesRequest,
-} from '@kvads/proto/dist/target/cms/currency/currency.pb';
+  CreatePaymentCurrencyRequest,
+  GetPaymentCurrenciesRequest,
+} from '@kvads/proto/dist/target/payment/currency/currency.pb';
 
 @ObjectType()
-export class CurrencyModel implements Currency {
+export class PaymentCurrencyModel implements PaymentCurrency {
   @Field(() => ID!)
   id: string;
 
@@ -18,7 +18,7 @@ export class CurrencyModel implements Currency {
 }
 
 @InputType()
-export class GetCurrenciesInput implements GetCurrenciesRequest {
+export class GetPaymentCurrenciesInput implements GetPaymentCurrenciesRequest {
   @Field(() => Int!, { nullable: true })
   offset?: number;
 
@@ -27,7 +27,9 @@ export class GetCurrenciesInput implements GetCurrenciesRequest {
 }
 
 @InputType()
-export class CreateCurrencyInput implements CreateCurrencyRequest {
+export class CreatePaymentCurrencyInput
+  implements CreatePaymentCurrencyRequest
+{
   @Field(() => String!)
   name: string;
 

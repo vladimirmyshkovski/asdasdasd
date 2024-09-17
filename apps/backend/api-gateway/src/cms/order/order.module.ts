@@ -1,7 +1,10 @@
 import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
 import { AuthModule } from '../../auth';
-import { PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS } from '../../common';
+import {
+  PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
+  PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,
+} from '../../common';
 import { TelegramChannelModule } from '../../telegram';
 import { ContentModule } from '../content';
 import { PlanModule } from '../plan';
@@ -17,7 +20,10 @@ import {
     forwardRef(() => PlanModule),
     forwardRef(() => ContentModule),
     forwardRef(() => TelegramChannelModule),
-    ClientsModule.register([PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([
+      PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,
+      PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
+    ]),
   ],
   controllers: [],
   providers: [

@@ -1,36 +1,14 @@
-import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
 import {
-  PaymentAmount,
-  PaymentInvoice,
-  PaymentCurrency,
-  PaymentEvmInvoice,
-} from '@kvads/proto/dist/target/payment/payment.interfaces';
+  Field,
+  InputType,
+  Int,
+  ObjectType,
+  ID,
+  HideField,
+} from '@nestjs/graphql';
 import { CreatePaymentEvmInvoiceRequest } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
 import { PaymentPlanModel } from '../plan';
-
-@ObjectType()
-export class PaymentCurrencyModel {
-  @Field(() => ID!)
-  id: string;
-
-  @Field(() => String)
-  name: string;
-
-  @Field(() => String)
-  symbol: string;
-}
-
-@ObjectType()
-export class PaymentAmountModel {
-  @Field(() => ID!)
-  id: string;
-
-  @Field(() => Number)
-  value: number;
-
-  @Field(() => PaymentCurrencyModel)
-  currency: PaymentCurrencyModel;
-}
+import { PaymentAmountModel } from '../amount';
 
 @ObjectType()
 export class PaymentInvoiceModel {
@@ -60,6 +38,9 @@ export class PaymentInvoiceModel {
 
   @Field(() => PaymentAmountModel)
   amount: PaymentAmountModel;
+
+  @Field(() => ID!)
+  amountId: string;
 }
 
 @ObjectType()
@@ -75,6 +56,9 @@ export class PaymentEvmInvoiceModel {
 
   @Field(() => PaymentPlanModel)
   plan: PaymentPlanModel;
+
+  @Field(() => ID!)
+  amountId: string;
 
   @Field(() => PaymentAmountModel)
   amount: PaymentAmountModel;
@@ -99,8 +83,14 @@ export class CreatePaymentEvmInvoiceInput
   @Field(() => String)
   account: string;
 
-  @Field(() => PaymentAmountModel)
-  amount: PaymentAmountModel;
+  @HideField()
+  amountId: string;
+
+  @Field(() => String!)
+  paymentCurrencyId: string;
+
+  @Field(() => Int!)
+  paymentAmountValue: number;
 
   @Field(() => String)
   chainId: string;

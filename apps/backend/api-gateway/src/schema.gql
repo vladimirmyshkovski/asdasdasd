@@ -32,10 +32,28 @@ input CreateContentInput {
   versionId: String!
 }
 
-input CreateCurrencyInput {
+input CreatePaymentAmountInput {
+  currencyId: String!
+  value: Int!
+}
+
+input CreatePaymentCurrencyInput {
   name: String!
   symbol: String!
   value: Int!
+}
+
+input CreatePaymentEvmInvoiceInput {
+  account: String!
+  chainId: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
+  planId: String!
+}
+
+input CreatePaymentPlanInput {
+  name: String!
+  period: String!
 }
 
 input CreatePlanInput {
@@ -53,14 +71,13 @@ input CreatePublicationEmojisOrderExecutionInput {
 }
 
 input CreatePublicationEmojisOrderInput {
-  amount: Float!
   count: Float!
   emoji: PublicationEmojiInput!
   endDate: String!
-  name: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
   publicationId: ID!
   startDate: String!
-  symbol: String!
 }
 
 input CreatePublicationInput {
@@ -79,13 +96,12 @@ input CreatePublicationJoinsOrderExecutionInput {
 }
 
 input CreatePublicationJoinsOrderInput {
-  amount: Float!
   count: Float!
   endDate: String!
-  name: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
   publicationId: ID!
   startDate: String!
-  symbol: String!
 }
 
 input CreatePublicationViewsOrderExecutionInput {
@@ -96,13 +112,12 @@ input CreatePublicationViewsOrderExecutionInput {
 }
 
 input CreatePublicationViewsOrderInput {
-  amount: Float!
   count: Float!
   endDate: String!
-  name: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
   publicationId: ID!
   startDate: String!
-  symbol: String!
 }
 
 input CreateTelegramAppInput {
@@ -135,12 +150,6 @@ type CreateTelegramChannelsOutput {
   channels: [CreateTelegramChannelByIdOutput!]!
 }
 
-type CurrencyModel {
-  id: ID!
-  name: String!
-  symbol: String!
-}
-
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -158,7 +167,7 @@ type DeleteTelegramAppByIdOutput {
   id: ID!
 }
 
-input GetCurrenciesInput {
+input GetPaymentCurrenciesInput {
   limit: Int
   offset: Int
 }
@@ -180,7 +189,10 @@ type MessagesHistoryModel {
 
 type Mutation {
   createContent(createContentData: CreateContentInput!): ContentModel!
-  createCurrency(createCurrencyData: CreateCurrencyInput!): CurrencyModel!
+  createPaymentAmount(createPaymentAmountData: CreatePaymentAmountInput!): PaymentAmountModel!
+  createPaymentCurrency(createPaymentCurrencyData: CreatePaymentCurrencyInput!): PaymentCurrencyModel!
+  createPaymentEvmInvoice(createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!): PaymentEvmInvoiceModel!
+  createPaymentPlan(createPaymentPlanData: CreatePaymentPlanInput!): PaymentPlanModel!
   createPlan(createPlanData: CreatePlanInput!): PlanModel!
   createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
   createPublicationEmojisOrder(createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput!): PublicationActionOrderModel!
@@ -207,12 +219,19 @@ type Mutation {
 type PaymentAmountModel {
   currency: PaymentCurrencyModel!
   id: ID!
-  value: Float!
+  value: Int!
 }
 
-type PaymentBillModel {
+type PaymentCurrencyModel {
+  id: ID!
+  name: String!
+  symbol: String!
+}
+
+type PaymentEvmInvoiceModel {
   account: String!
   amount: PaymentAmountModel!
+  amountId: ID!
   chainId: String!
   createdAt: DateTime!
   endAt: DateTime!
@@ -222,15 +241,22 @@ type PaymentBillModel {
   updatedAt: DateTime!
 }
 
-type PaymentCurrencyModel {
+type PaymentInvoiceModel {
+  account: String!
+  amount: PaymentAmountModel!
+  amountId: ID!
+  chainId: String!
+  createdAt: DateTime!
+  endAt: DateTime!
   id: ID!
-  name: String!
-  symbol: String!
+  plan: PaymentPlanModel!
+  startAt: DateTime!
+  updatedAt: DateTime!
 }
 
 type PaymentPlanModel {
-  bills: PaymentBillModel!
   id: ID!
+  invoices: PaymentInvoiceModel!
   name: String!
 }
 
@@ -274,19 +300,12 @@ type PresignedUrl {
   url: String!
 }
 
-type PriceModel {
-  currency: CurrencyModel!
-  id: String!
-  value: String!
-}
-
 type PublicationActionOrderExecutionModel {
   createdAt: DateTime
   endAt: DateTime
   id: ID!
   isDeleted: Boolean
   order: PublicationActionOrderModel
-  price: PriceModel
   startAt: DateTime
   status: String
   telegramAppId: String!
@@ -294,6 +313,8 @@ type PublicationActionOrderExecutionModel {
 }
 
 type PublicationActionOrderModel {
+  amount: ID!
+  amountId: ID!
   archivedExecutions: [PublicationActionOrderExecutionModel!]
   archivedExecutionsCount: Float
   canceledExecutions: [PublicationActionOrderExecutionModel!]
@@ -367,7 +388,9 @@ type PublicationModel {
 
 type Query {
   getContentById(id: String!): ContentModel!
-  getCurrencies(getCurrenciesData: GetCurrenciesInput!): CurrencyModel!
+  getPaymentCurrencies(getPaymentCurrenciesData: GetPaymentCurrenciesInput!): [PaymentCurrencyModel!]!
+  getPaymentEvmInvoiceById(id: ID!): PaymentEvmInvoiceModel!
+  getPaymentPlanById(id: ID!): PaymentPlanModel!
   getPlanById(id: ID!): PlanModel!
   getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!

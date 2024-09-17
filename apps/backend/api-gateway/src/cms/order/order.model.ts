@@ -1,4 +1,11 @@
-import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
+import {
+  Field,
+  HideField,
+  ID,
+  InputType,
+  Int,
+  ObjectType,
+} from '@nestjs/graphql';
 import { PublicationEmoji } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import {
   CreatePublicationEmojisOrderExecutionRequest,
@@ -58,14 +65,14 @@ export class CreatePublicationJoinsOrderInput
   @Field(() => String!)
   endDate: string;
 
-  @Field(() => Number!)
-  amount: number;
+  @HideField()
+  amountId: string;
 
   @Field(() => String!)
-  name: string;
+  paymentCurrencyId: string;
 
-  @Field(() => String!)
-  symbol: string;
+  @Field(() => Int!)
+  paymentAmountValue: number;
 }
 
 @InputType()
@@ -101,14 +108,14 @@ export class CreatePublicationViewsOrderInput
   @Field(() => String!)
   endDate: string;
 
-  @Field(() => Number!)
-  amount: number;
+  @HideField()
+  amountId: string;
 
   @Field(() => String!)
-  name: string;
+  paymentCurrencyId: string;
 
-  @Field(() => String!)
-  symbol: string;
+  @Field(() => Int!)
+  paymentAmountValue: number;
 }
 
 @InputType()
@@ -147,14 +154,14 @@ export class CreatePublicationEmojisOrderInput
   @Field(() => PublicationEmojiInput!)
   emoji: PublicationEmojiInput;
 
-  @Field(() => Number!)
-  amount: number;
+  @HideField()
+  amountId: string;
 
   @Field(() => String!)
-  name: string;
+  paymentCurrencyId: string;
 
-  @Field(() => String!)
-  symbol: string;
+  @Field(() => Int!)
+  paymentAmountValue: number;
 }
 
 @InputType()
