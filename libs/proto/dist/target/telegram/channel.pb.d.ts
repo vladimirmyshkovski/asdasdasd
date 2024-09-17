@@ -13,6 +13,8 @@ export declare enum TelegramChannelServiceErrorCode {
     POST_IS_NOT_EXISTS = 9,
     CAN_NOT_ADD_FILE_WHILE_EDITING = 10,
     CAN_NOT_DELETE_FILE_WHILE_EDITING = 11,
+    MESSAGE_DOES_NOT_EXIST = 12,
+    EMOJI_NOT_SUPPOTED = 13,
     UNRECOGNIZED = -1
 }
 export interface CreateTelegramChannelsRequest {
@@ -406,6 +408,38 @@ export interface GetChannelParticipantErrorResponse {
 export interface GetChannelParticipantSuccessResponse {
     dateJoined: string;
 }
+export interface SendReactionRequest {
+    channelId: string;
+    messageId: string;
+    emoji: string;
+}
+export interface SendReactionResponse {
+    success?: SendReactionSuccessResponse | undefined;
+    error?: SendReactionErrorResponse | undefined;
+}
+export interface SendReactionErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface SendReactionSuccessResponse {
+    emoji: string;
+}
+export interface CheckReactionRequest {
+    channelId: string;
+    messageId: string;
+    emoji: string;
+}
+export interface CheckReactionResponse {
+    success?: CheckReactionSuccessResponse | undefined;
+    error?: CheckReactionErrorResponse | undefined;
+}
+export interface CheckReactionErrorResponse {
+    code: TelegramChannelServiceErrorCode;
+    message: string;
+}
+export interface CheckReactionSuccessResponse {
+    isReacted: boolean;
+}
 export declare const TELEGRAM_PACKAGE_NAME = "telegram";
 export interface TelegramChannelServiceClient {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
@@ -424,6 +458,8 @@ export interface TelegramChannelServiceClient {
     inviteToTelegramChannelByUsernames(request: InviteToTelegramChannelByUsernamesRequest): Observable<InviteToTelegramChannelByUsernamesResponse>;
     getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
     getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+    sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
+    checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
 }
 export interface TelegramChannelServiceController {
     createTelegramChannels(request: CreateTelegramChannelsRequest): Promise<CreateTelegramChannelsResponse> | Observable<CreateTelegramChannelsResponse> | CreateTelegramChannelsResponse;
@@ -442,6 +478,8 @@ export interface TelegramChannelServiceController {
     inviteToTelegramChannelByUsernames(request: InviteToTelegramChannelByUsernamesRequest): Promise<InviteToTelegramChannelByUsernamesResponse> | Observable<InviteToTelegramChannelByUsernamesResponse> | InviteToTelegramChannelByUsernamesResponse;
     getChannelInfo(request: GetChannelInfoRequest): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
     getChannelParticipant(request: GetChannelParticipantRequest): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
+    sendReaction(request: SendReactionRequest): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
+    checkReaction(request: CheckReactionRequest): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
 }
 export declare function TelegramChannelServiceControllerMethods(): (constructor: Function) => void;
 export declare const TELEGRAM_CHANNEL_SERVICE_NAME = "TelegramChannelService";

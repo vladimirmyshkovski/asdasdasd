@@ -20,6 +20,8 @@ service TelegramChannelService {
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
+  rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
 }
 
 
@@ -36,6 +38,8 @@ enum TelegramChannelServiceErrorCode {
  POST_IS_NOT_EXISTS = 9;
  CAN_NOT_ADD_FILE_WHILE_EDITING = 10;
  CAN_NOT_DELETE_FILE_WHILE_EDITING = 11;
+ MESSAGE_DOES_NOT_EXIST = 12;
+ EMOJI_NOT_SUPPOTED = 13;
 }
 
 message CreateTelegramChannelsRequest {
@@ -569,4 +573,52 @@ message GetChannelParticipantErrorResponse{
 
 message GetChannelParticipantSuccessResponse{
   string dateJoined = 1;
+}
+
+//////////////////////////////////////////////
+
+message SendReactionRequest {
+  string channelId = 1;
+  string messageId = 2;
+  string emoji = 3;
+}
+
+message SendReactionResponse{
+  oneof response {
+    SendReactionSuccessResponse success = 1;
+    SendReactionErrorResponse error = 2;
+  }
+}
+
+message SendReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SendReactionSuccessResponse{
+  string emoji = 1;
+}
+
+//////////////////////////////////////////////
+
+message CheckReactionRequest {
+  string channelId = 1;
+  string messageId = 2;
+  string emoji = 3;
+}
+
+message CheckReactionResponse{
+  oneof response {
+    CheckReactionSuccessResponse success = 1;
+    CheckReactionErrorResponse error = 2;
+  }
+}
+
+message CheckReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CheckReactionSuccessResponse{
+  bool isReacted = 1;
 }
