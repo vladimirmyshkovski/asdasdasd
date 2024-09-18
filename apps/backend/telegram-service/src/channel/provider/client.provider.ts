@@ -807,7 +807,7 @@ export class TelegramChannelClientProvider {
     }
   }
 
-  async ifUserReactedOnMessage({
+  async checkReacted({
     client,
     channelId,
     accessHash,
@@ -815,7 +815,7 @@ export class TelegramChannelClientProvider {
     reaction,
   }: SendReactionInputDto): Promise<boolean> {
     if (!reaction.emoji)
-      throw new Error('ifUserReactedOnMessage::reaction.emoji was undefined');
+      throw new Error('checkReacted::reaction.emoji was undefined');
 
     const msg = await this.getMessage({
       client,

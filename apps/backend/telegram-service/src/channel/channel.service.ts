@@ -81,6 +81,7 @@ import {
 import { SendReactionRequestDto, SendReactionResponseDto } from './dto/sendReaction.dto';
 import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
 import { CheckReactionRequestDto, CheckReactionResponseDto } from './dto/ifUserReactedOnMessage.dto';
+import { toEmoticon } from './dto/emoticons.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -454,6 +455,11 @@ export class TelegramChannelService {
       else if (msg.includes('Empty File'))
         return {
           code: channelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
+          message: error.message,
+        };
+      else if (msg.includes('Emoji not supported'))
+        return {
+          code: channelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
           message: error.message,
         };
       return {
@@ -1061,7 +1067,10 @@ export class TelegramChannelService {
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
           msgId: Number(sendReactionInput.messageId),
-          reaction: { type: ReactionEmoji_ReactionTypes.STANDART, emoji: sendReactionInput.emoji }
+          reaction: {
+            type: ReactionEmoji_ReactionTypes.STANDART,
+            emoji: toEmoticon(sendReactionInput.emoji),
+          }
         });
         console.log(resp);
       }
@@ -1095,12 +1104,15 @@ export class TelegramChannelService {
       let result: boolean;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        result = await this.channelClient.ifUserReactedOnMessage({
+        result = await this.channelClient.checkReacted({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
           msgId: Number(ifUserReactedInput.messageId),
-          reaction: {type: ReactionEmoji_ReactionTypes.STANDART, emoji: ifUserReactedInput.emoji}
+          reaction: {
+            type: ReactionEmoji_ReactionTypes.STANDART,
+            emoji: toEmoticon(ifUserReactedInput.emoji),
+          }
         })
       }
       catch (e) {
