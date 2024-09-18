@@ -24,6 +24,7 @@ export class ChannelErrors {
       TelegramChannelServiceErrorCode.CAN_NOT_ADD_FILE_WHILE_EDITING,
     CAN_NOT_DELETE_FILE_WHILE_EDITING:
       TelegramChannelServiceErrorCode.CAN_NOT_DELETE_FILE_WHILE_EDITING,
+    EMOJI_NOT_SUPPOTED: TelegramChannelServiceErrorCode.EMOJI_NOT_SUPPOTED,
   };
 
   getErrorValue(key: string): TelegramChannelServiceErrorCode {

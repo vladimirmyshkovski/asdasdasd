@@ -4,6 +4,7 @@ import {
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Emoticon, toEmoticon } from './emoticons.dto';
 
 // export enum ReactionTypes {
 //   EMPTY,
@@ -13,7 +14,7 @@ import {
 
 export class ReactionEmojiDto implements ReactionEmoji {
   type: ReactionEmoji_ReactionTypes;
-  emoji?: string;
+  emoji?: Emoticon;
 }
 
 export class ReactionFromMessageDto implements ReactionFromMessage {
@@ -30,10 +31,10 @@ export class ReactionFromMessageDto implements ReactionFromMessage {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.EMPTY;
     } else if (reactionCount.reaction.className === 'ReactionEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.STANDART;
-      this.reactionEmoji.emoji = reactionCount.reaction.emoticon;
+      this.reactionEmoji.emoji = toEmoticon(reactionCount.reaction.emoticon); //reactionCount.reaction.emoticon as Emoticon;
     } else if (reactionCount.reaction.className === 'ReactionCustomEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.CUSTOM;
-      this.reactionEmoji.emoji = reactionCount.reaction.documentId.toString();
+      this.reactionEmoji.emoji = undefined; //reactionCount.reaction.documentId.toString();
     } else {
       throw new Error('ReactionFromMessage.constructor::unknown reaction type');
     }
