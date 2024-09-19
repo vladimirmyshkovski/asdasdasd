@@ -42,6 +42,17 @@ enum TelegramChannelServiceErrorCode {
  EMOJI_NOT_SUPPOTED = 13;
 }
 
+enum EmoticonEnum {
+  THUMB_UP = 0;
+  HEART = 1;
+  FIRE = 2;
+  DOVE = 3;
+  SALUTING_FACE = 4;
+  OK_HAND = 5;
+  HUNDER_POINTS = 6;
+  SHIT = 7;
+}
+
 message CreateTelegramChannelsRequest {
   string account = 1;
   repeated Channel channels = 2;
@@ -580,7 +591,7 @@ message GetChannelParticipantSuccessResponse{
 message SendReactionRequest {
   string channelId = 1;
   string messageId = 2;
-  string emoji = 3;
+  EmoticonEnum emoji = 3;
 }
 
 message SendReactionResponse{
@@ -604,7 +615,7 @@ message SendReactionSuccessResponse{
 message CheckReactionRequest {
   string channelId = 1;
   string messageId = 2;
-  string emoji = 3;
+  EmoticonEnum emoji = 3;
 }
 
 message CheckReactionResponse{

@@ -47,6 +47,7 @@ import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   ReactionEmoji_ReactionTypes,
+  EmoticonEnum,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -81,7 +82,7 @@ import {
 import { SendReactionRequestDto, SendReactionResponseDto } from './dto/sendReaction.dto';
 import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
 import { CheckReactionRequestDto, CheckReactionResponseDto } from './dto/ifUserReactedOnMessage.dto';
-import { toEmoticon } from './dto/emoticons.dto';
+import { Emoji } from './dto/emoticons.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -1021,6 +1022,8 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
+        //console.log('emojisArray', emojisArray);
+        console.log('emoji', Emoji.toEmoticon('\uD83D\uDCA9'));
         // const resp = await this.channelClient.getAdminedPublicChannels({
         //   id: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
         //   checkLimit: false,
@@ -1069,7 +1072,7 @@ export class TelegramChannelService {
           msgId: Number(sendReactionInput.messageId),
           reaction: {
             type: ReactionEmoji_ReactionTypes.STANDART,
-            emoji: toEmoticon(sendReactionInput.emoji),
+            emoji: Emoji.getEmoji(sendReactionInput.emoji),
           }
         });
         console.log(resp);
@@ -1086,7 +1089,7 @@ export class TelegramChannelService {
       }
 
       return {
-        success: {emoji: sendReactionInput.emoji},
+        success: {emoji: Emoji.getEmoji(sendReactionInput.emoji)},
       };
     }
     return { error: channelCredentialsDto.error };
@@ -1111,7 +1114,7 @@ export class TelegramChannelService {
           msgId: Number(ifUserReactedInput.messageId),
           reaction: {
             type: ReactionEmoji_ReactionTypes.STANDART,
-            emoji: toEmoticon(ifUserReactedInput.emoji),
+            emoji: Emoji.getEmoji(ifUserReactedInput.emoji),
           }
         })
       }

@@ -4,7 +4,7 @@ import {
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { Emoticon, toEmoticon } from './emoticons.dto';
+import { Emoticon, Emoji } from './emoticons.dto';
 
 // export enum ReactionTypes {
 //   EMPTY,
@@ -31,7 +31,9 @@ export class ReactionFromMessageDto implements ReactionFromMessage {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.EMPTY;
     } else if (reactionCount.reaction.className === 'ReactionEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.STANDART;
-      this.reactionEmoji.emoji = toEmoticon(reactionCount.reaction.emoticon); //reactionCount.reaction.emoticon as Emoticon;
+      this.reactionEmoji.emoji = Emoji.toEmoticon(
+        reactionCount.reaction.emoticon,
+      ); //reactionCount.reaction.emoticon as Emoticon;
     } else if (reactionCount.reaction.className === 'ReactionCustomEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.CUSTOM;
       this.reactionEmoji.emoji = undefined; //reactionCount.reaction.documentId.toString();
