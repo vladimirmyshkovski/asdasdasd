@@ -1,3 +1,6 @@
+import { Pair } from '../../common/utils';
+import { EmoticonEnum } from '@kvads/proto/dist/target/telegram/channel.pb';
+
 export type Emoticon =
   | 'UNKNOWN'
   | '\uD83D\uDC4D'
@@ -9,32 +12,40 @@ export type Emoticon =
   | '\uD83D\uDCAF'
   | '\uD83D\uDCA9';
 
-type EmoticonsMap = Record<string, Emoticon>;
+type EmoticonsMap = Record<EmoticonEnum, Emoticon>;
 
-export const emojis: EmoticonsMap = {
-  thumbup: '\uD83D\uDC4D',
-  heart: '❤',
-  fire: '\uD83D\uDD25',
-  dove: '\uD83D\uDD4A',
-  salutingFace: '\uD83E\uDEE1',
-  okHand: '\uD83D\uDC4C',
-  hunderPoints: '\uD83D\uDCAF',
-  shit: '\uD83D\uDCA9',
-};
+export abstract class Emoji {
+  private static readonly emojis: EmoticonsMap = {
+    '-1': 'UNKNOWN',
+    0: '\uD83D\uDC4D',
+    1: '❤',
+    2: '\uD83D\uDD25',
+    3: '\uD83D\uDD4A',
+    4: '\uD83E\uDEE1',
+    5: '\uD83D\uDC4C',
+    6: '\uD83D\uDCAF',
+    7: '\uD83D\uDCA9',
+  };
 
-export function toEmoticon(tgEmoji: string): Emoticon {
-  for (const key in emojis) {
-    if (emojis[key] == tgEmoji) return emojis[key];
+  public static toEmoticon(tgEmoji: string): Emoticon {
+    for (const key in Emoji.emojis) {
+      const _key: EmoticonEnum = Number(key);
+      if (Emoji.emojis[_key] == tgEmoji) return Emoji.emojis[_key];
+    }
+    throw new Error('Emoji not supported');
   }
-  throw new Error('Emoji not supported');
-}
 
-function emojisToArray(): EmoticonsMap[] {
-  const res: EmoticonsMap[] = [];
-  for (const key in emojis) {
-    res.push({ key: emojis[key] });
+  public static emojisToArray(): Pair<EmoticonEnum, Emoticon>[] {
+    const res: Pair<EmoticonEnum, Emoticon>[] = [];
+    for (const key in Emoji.emojis) {
+      const _key: EmoticonEnum = Number(key);
+      res.push({ left: _key, right: Emoji.emojis[_key] });
+    }
+    return res;
   }
-  return res;
-}
 
-export const emojisArray: EmoticonsMap[] = emojisToArray();
+  public static getEmoji(emojiNumber: EmoticonEnum): Emoticon {
+    if (emojiNumber == undefined) emojiNumber = 0;
+    return Emoji.emojis[emojiNumber];
+  }
+}

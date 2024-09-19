@@ -112,6 +112,14 @@ export const getVideoPreview = async (url: string): Promise<Buffer> => {
   if (buffer) return buffer;
   else throw new Error('getVideoPreview::thumb buffer was null');
 };
+
+export type ArrayElement<ArrayType extends readonly unknown[]> =
+  ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
+
+export type Pair<L, R> = {
+  left: L;
+  right: R;
+};
 ////////////////////////////////////////////////////////////////////////
 
 export const getBufferToKreyaString = (buffer: Buffer): string => {
