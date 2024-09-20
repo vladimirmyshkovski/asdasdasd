@@ -20,6 +20,7 @@ service TelegramChannelService {
   rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
   rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {}
   rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
   rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
 }
@@ -40,6 +41,7 @@ enum TelegramChannelServiceErrorCode {
  CAN_NOT_DELETE_FILE_WHILE_EDITING = 11;
  MESSAGE_DOES_NOT_EXIST = 12;
  EMOJI_NOT_SUPPOTED = 13;
+ CHANNEL_PRIVATE = 14;
 }
 
 enum EmoticonEnum {
@@ -608,6 +610,29 @@ message SendReactionErrorResponse{
 
 message SendReactionSuccessResponse{
   string emoji = 1;
+}
+
+//////////////////////////////////////////////
+
+message ReadMessagesRequest {
+  string channelId = 1;
+  repeated string messageIds = 2;
+}
+
+message ReadMessagesResponse{
+  oneof response {
+    ReadMessagesSuccessResponse success = 1;
+    ReadMessagesErrorResponse error = 2;
+  }
+}
+
+message ReadMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ReadMessagesSuccessResponse{
+  bool read = 1;
 }
 
 //////////////////////////////////////////////

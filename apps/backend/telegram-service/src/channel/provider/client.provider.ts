@@ -47,6 +47,7 @@ import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
 import { ForwardMessagesParams } from 'telegram/client/messages';
 import { SendReactionInputDto } from '../dto/sendReaction.dto';
 import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { ReadMessagesInputDto } from '../dto/readMessages.dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -731,12 +732,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     ids,
-  }: {
-    client: TelegramClient;
-    channelId: bigInt.BigInteger;
-    accessHash: bigInt.BigInteger;
-    ids: number[];
-  }) {
+  }: ReadMessagesInputDto): Promise<boolean> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,

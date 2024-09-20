@@ -28,6 +28,8 @@ import {
   SendReactionResponse,
   CheckReactionRequest,
   CheckReactionResponse,
+  ReadMessagesRequest,
+  ReadMessagesResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -149,6 +151,12 @@ export class TelegramChannelController
     request: GetChannelInfoRequest,
   ): Promise<GetChannelInfoResponse> {
     return await this.service.getChannelInfo(request);
+  }
+
+  async readMessages(
+    request: ReadMessagesRequest,
+  ): Promise<ReadMessagesResponse> {
+    return await this.service.readMessages(request);
   }
 
   async sendReaction(
