@@ -25,6 +25,7 @@ export enum TelegramChannelServiceErrorCode {
   CAN_NOT_DELETE_FILE_WHILE_EDITING = 11,
   MESSAGE_DOES_NOT_EXIST = 12,
   EMOJI_NOT_SUPPOTED = 13,
+  CHANNEL_PRIVATE = 14,
   UNRECOGNIZED = -1,
 }
 
@@ -543,6 +544,25 @@ export interface SendReactionSuccessResponse {
   emoji: string;
 }
 
+export interface ReadMessagesRequest {
+  channelId: string;
+  messageIds: string[];
+}
+
+export interface ReadMessagesResponse {
+  success?: ReadMessagesSuccessResponse | undefined;
+  error?: ReadMessagesErrorResponse | undefined;
+}
+
+export interface ReadMessagesErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface ReadMessagesSuccessResponse {
+  read: boolean;
+}
+
 export interface CheckReactionRequest {
   channelId: string;
   messageId: string;
@@ -613,6 +633,8 @@ export interface TelegramChannelServiceClient {
   getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
 
   getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+
+  readMessages(request: ReadMessagesRequest): Observable<ReadMessagesResponse>;
 
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
@@ -720,6 +742,10 @@ export interface TelegramChannelServiceController {
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
 
+  readMessages(
+    request: ReadMessagesRequest,
+  ): Promise<ReadMessagesResponse> | Observable<ReadMessagesResponse> | ReadMessagesResponse;
+
   sendReaction(
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
@@ -748,6 +774,7 @@ export function TelegramChannelServiceControllerMethods() {
       "inviteToTelegramChannelByUsernames",
       "getChannelInfo",
       "getChannelParticipant",
+      "readMessages",
       "sendReaction",
       "checkReaction",
     ];

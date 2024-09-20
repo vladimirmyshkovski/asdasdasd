@@ -11,6 +11,8 @@ export class ChannelErrors {
       TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    TELEGRAM_CHANNEL_ALREADY_EXISTS:
+      TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
     FILE_IS_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
     FILE_PART_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
     CAN_NOT_GROUP_DIFFERENT_FILES:
@@ -25,6 +27,7 @@ export class ChannelErrors {
     CAN_NOT_DELETE_FILE_WHILE_EDITING:
       TelegramChannelServiceErrorCode.CAN_NOT_DELETE_FILE_WHILE_EDITING,
     EMOJI_NOT_SUPPOTED: TelegramChannelServiceErrorCode.EMOJI_NOT_SUPPOTED,
+    CHANNEL_PRIVATE: TelegramChannelServiceErrorCode.CHANNEL_PRIVATE,
   };
 
   getErrorValue(key: string): TelegramChannelServiceErrorCode {
