@@ -28,10 +28,23 @@ export class ChannelErrors {
       TelegramChannelServiceErrorCode.CAN_NOT_DELETE_FILE_WHILE_EDITING,
     EMOJI_NOT_SUPPOTED: TelegramChannelServiceErrorCode.EMOJI_NOT_SUPPOTED,
     CHANNEL_PRIVATE: TelegramChannelServiceErrorCode.CHANNEL_PRIVATE,
+    USER_CREATOR: TelegramChannelServiceErrorCode.USER_CREATOR,
+    USER_ALREADY_PARTICIPANT:
+      TelegramChannelServiceErrorCode.USER_ALREADY_PARTICIPANT,
+    USER_NOT_PARTICIPANT: TelegramChannelServiceErrorCode.USER_NOT_PARTICIPANT,
   };
 
   getErrorValue(key: string): TelegramChannelServiceErrorCode {
     return this.getErrors[key];
+  }
+
+  handleError(errorMessage: string): TelegramChannelServiceErrorCode {
+    for (const key in this.getErrors) {
+      if (errorMessage.includes(key)) {
+        return this.getErrorValue(key);
+      }
+    }
+    return TelegramChannelServiceErrorCode.UNRECOGNIZED;
   }
 }
 

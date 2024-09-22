@@ -30,6 +30,8 @@ import {
   CheckReactionResponse,
   ReadMessagesRequest,
   ReadMessagesResponse,
+  JoinLeaveChannelRequest,
+  JoinLeaveChannelResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -177,6 +179,18 @@ export class TelegramChannelController
       messageId: request.messageId,
       emoji: request.emoji,
     });
+  }
+
+  async joinChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> {
+    return await this.service.joinChannel(request);
+  }
+
+  async leaveChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> {
+    return await this.service.leaveChannel(request);
   }
 
   async getChannelParticipant(

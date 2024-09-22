@@ -49,7 +49,70 @@ export class GetChannelInfoInputDto {
   accessHash: bigInt.BigInteger;
 }
 
-export class GetChannelInfoOutputDto implements GetChannelInfoSuccessResponse {
+export class ChatPhoto {
+  hasVideo?: boolean;
+  id: bigInt.BigInteger;
+  strippedThumb?: Buffer;
+  dcId: number;
+}
+
+export class GetChannelInfoOutputDto {
+  constructor(channel: Api.TypeChat) {
+    if (channel.className == 'Channel') {
+      channel.photo;
+      this.setCreator(channel.creator);
+      this.setLeft(channel.left);
+      this.setTitle(channel.title);
+      this.setDate(channel.date);
+      if (channel.photo.className == 'ChatPhoto') this.setPhoto(channel.photo);
+    } else
+      throw new Error('GetChannelInfoOutputDto.constructor::IS_NOT_CHANNEL');
+  }
+
+  setCreator(creator: boolean | undefined) {
+    if (creator === undefined) return;
+    this.creator = creator;
+  }
+
+  setLeft(left: boolean | undefined) {
+    if (left === undefined) return;
+    this.left = left;
+  }
+
+  setTitle(title: string) {
+    this.title = title;
+  }
+
+  setUsername(username: string) {
+    if (username === undefined) return;
+    this.username = username;
+  }
+
+  setDate(date: number) {
+    this.date = date;
+  }
+
+  setPhoto(photo: Api.ChatPhoto | undefined) {
+    if (photo)
+      this.photo = {
+        hasVideo: photo.hasVideo,
+        id: photo.photoId,
+        strippedThumb: photo.strippedThumb,
+        dcId: photo.dcId,
+      };
+  }
+
+  creator: boolean;
+  left: boolean;
+  title: string;
+  username: string;
+  photo?: ChatPhoto;
+  date: number;
+}
+
+export class GetFullChannelInfoOutputDto
+  implements GetChannelInfoSuccessResponse
+{
   constructor(channelFull: Api.ChannelFull) {
     this.setBlocked(channelFull.blocked);
     this.setHiddenPrehistory(channelFull.hiddenPrehistory);

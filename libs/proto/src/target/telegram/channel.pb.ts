@@ -26,6 +26,12 @@ export enum TelegramChannelServiceErrorCode {
   MESSAGE_DOES_NOT_EXIST = 12,
   EMOJI_NOT_SUPPOTED = 13,
   CHANNEL_PRIVATE = 14,
+  CHANNEL_INVALID = 15,
+  CHANNELS_TOO_MUCH = 16,
+  USER_ALREADY_PARTICIPANT = 17,
+  USER_CHANNELS_TOO_MUCH = 18,
+  USER_CREATOR = 19,
+  USER_NOT_PARTICIPANT = 20,
   UNRECOGNIZED = -1,
 }
 
@@ -583,6 +589,24 @@ export interface CheckReactionSuccessResponse {
   isReacted: boolean;
 }
 
+export interface JoinLeaveChannelRequest {
+  channelId: string;
+}
+
+export interface JoinLeaveChannelResponse {
+  success?: JoinLeaveChannelSuccessResponse | undefined;
+  error?: JoinLeaveChannelErrorResponse | undefined;
+}
+
+export interface JoinLeaveChannelErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface JoinLeaveChannelSuccessResponse {
+  succeed: boolean;
+}
+
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
@@ -639,6 +663,10 @@ export interface TelegramChannelServiceClient {
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
   checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
+
+  joinChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
+
+  leaveChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
 }
 
 export interface TelegramChannelServiceController {
@@ -753,6 +781,14 @@ export interface TelegramChannelServiceController {
   checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
+
+  joinChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
+
+  leaveChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -777,6 +813,8 @@ export function TelegramChannelServiceControllerMethods() {
       "readMessages",
       "sendReaction",
       "checkReaction",
+      "joinChannel",
+      "leaveChannel",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
