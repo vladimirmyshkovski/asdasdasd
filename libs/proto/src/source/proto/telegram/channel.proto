@@ -23,6 +23,8 @@ service TelegramChannelService {
   rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {}
   rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
   rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
+  rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
 }
 
 
@@ -42,6 +44,12 @@ enum TelegramChannelServiceErrorCode {
  MESSAGE_DOES_NOT_EXIST = 12;
  EMOJI_NOT_SUPPOTED = 13;
  CHANNEL_PRIVATE = 14;
+ CHANNEL_INVALID = 15;
+ CHANNELS_TOO_MUCH = 16;
+ USER_ALREADY_PARTICIPANT = 17;
+ USER_CHANNELS_TOO_MUCH = 18;
+ USER_CREATOR = 19;
+ USER_NOT_PARTICIPANT = 20;
 }
 
 enum EmoticonEnum {
@@ -657,4 +665,26 @@ message CheckReactionErrorResponse{
 
 message CheckReactionSuccessResponse{
   bool isReacted = 1;
+}
+
+//////////////////////////////////////////////
+
+message JoinLeaveChannelRequest {
+  string channelId = 1;
+}
+
+message JoinLeaveChannelResponse{
+  oneof response {
+    JoinLeaveChannelSuccessResponse success = 1;
+    JoinLeaveChannelErrorResponse error = 2;
+  }
+}
+
+message JoinLeaveChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message JoinLeaveChannelSuccessResponse{
+  bool succeed = 1;
 }

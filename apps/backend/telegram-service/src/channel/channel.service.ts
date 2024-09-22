@@ -69,7 +69,7 @@ import {
   InviteToTelegramChannelByUsernamesResponseDto,
 } from './dto/inviteToChannelByUsernames.dto';
 import {
-  GetChannelInfoOutputDto,
+  GetFullChannelInfoOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
 } from './dto/getChannelInfo.dto';
@@ -92,6 +92,10 @@ import {
   ReadMessagesRequestDto,
   ReadMessagesResponseDto,
 } from './dto/readMessages.dto';
+import {
+  JoinLeaveChannelRequestDto,
+  JoinLeaveChannelResponseDto,
+} from './dto/joinLeaveChannel.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -472,8 +476,9 @@ export class TelegramChannelService {
           code: channelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
           message: error.message,
         };
+      //else if(channelErrors.getErrors().)
       return {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
+        code: channelErrors.handleError(msg), //channelErrors.getErrorValue('UNRECOGNIZED'),
         message: error.message,
       };
     }
@@ -995,10 +1000,10 @@ export class TelegramChannelService {
       });
 
     if (channelCredentialsDto.channel) {
-      let result: GetChannelInfoOutputDto;
+      let result: GetFullChannelInfoOutputDto;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        result = await this.channelClient.getChannelInfo({
+        result = await this.channelClient.getFullChannelInfo({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
@@ -1185,6 +1190,91 @@ export class TelegramChannelService {
       return {
         success: {
           isReacted: result,
+        },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async joinChannel({
+    channelId,
+  }: JoinLeaveChannelRequestDto): Promise<JoinLeaveChannelResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const channelInfo = await this.channelClient.getChannelInfo({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+        if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
+        await this.channelClient.joinChannel({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+      } catch (e) {
+        console.log('joinChannel::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: {
+          succeed: true,
+        },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async leaveChannel({
+    channelId,
+  }: JoinLeaveChannelRequestDto): Promise<JoinLeaveChannelResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const channelInfo = await this.channelClient.getChannelInfo({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+        if (channelInfo.creator) throw new Error('USER_CREATOR');
+        if (channelInfo.left) throw new Error('USER_NOT_PARTICIPANT');
+        await this.channelClient.leaveChannel({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+      } catch (e) {
+        console.log('leaveChannel::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: {
+          succeed: true,
         },
       };
     }

@@ -37,6 +37,7 @@ import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/inviteToChann
 import {
   GetChannelInfoInputDto,
   GetChannelInfoOutputDto,
+  GetFullChannelInfoOutputDto,
 } from '../dto/getChannelInfo.dto';
 import {
   GetChannelParticipantInputDto,
@@ -48,6 +49,7 @@ import { ForwardMessagesParams } from 'telegram/client/messages';
 import { SendReactionInputDto } from '../dto/sendReaction.dto';
 import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ReadMessagesInputDto } from '../dto/readMessages.dto';
+import { JoinLeaveChannelInputDto } from '../dto/joinLeaveChannel.dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -684,10 +686,29 @@ export class TelegramChannelClientProvider {
     });
 
     const response = await client.invoke(
+      new Api.channels.GetChannels({ id: [channel] }),
+    );
+
+    return new GetChannelInfoOutputDto(response.chats[0]);
+  }
+
+  async getFullChannelInfo({
+    client,
+    channelId,
+    accessHash,
+  }: GetChannelInfoInputDto): Promise<GetFullChannelInfoOutputDto> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response = await client.invoke(
       new Api.channels.GetFullChannel({ channel }),
     );
 
-    return new GetChannelInfoOutputDto(response.fullChat as Api.ChannelFull);
+    return new GetFullChannelInfoOutputDto(
+      response.fullChat as Api.ChannelFull,
+    );
   }
 
   async getChannelParticipant({
@@ -745,12 +766,15 @@ export class TelegramChannelClientProvider {
   }
 
   async joinChannel({
-    channel,
+    channelId,
+    accessHash,
     client,
-  }: {
-    channel: EntityLike;
-    client: TelegramClient;
-  }) {
+  }: JoinLeaveChannelInputDto) {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
     const response: Api.TypeUpdates = await client.invoke(
       new Api.channels.JoinChannel({ channel }),
     );
@@ -758,12 +782,15 @@ export class TelegramChannelClientProvider {
   }
 
   async leaveChannel({
-    channel,
+    channelId,
+    accessHash,
     client,
-  }: {
-    channel: EntityLike;
-    client: TelegramClient;
-  }) {
+  }: JoinLeaveChannelInputDto) {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
     const response: Api.TypeUpdates = await client.invoke(
       new Api.channels.LeaveChannel({ channel }),
     );
