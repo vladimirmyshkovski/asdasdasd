@@ -1038,15 +1038,14 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        //console.log('emojisArray', emojisArray);
-        console.log('emoji', Emoji.toEmoticon('\uD83D\uDCA9'));
-        // const resp = await this.channelClient.getAdminedPublicChannels({
-        //   id: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
-        //   checkLimit: false,
-        //   byLocation: false,
+        // await this.channelClient.forwardMessages({
         //   client: channelCredentialsDto.channel.client,
-        // })
-        // //console.log(resp)
+        //   entity: 'test_channel_nm2',
+        //   forwardMessagesParams: {
+        //     messages: [406, 407],
+        //     fromPeer: 'test_channel_nm12',
+        //   },
+        // });
         result = await this.channelClient.getChannelParticipant({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,

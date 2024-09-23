@@ -44,6 +44,10 @@ export enum EmoticonEnum {
   OK_HAND = 5,
   HUNDER_POINTS = 6,
   SHIT = 7,
+  CRYING_FACE = 8,
+  ROFL = 9,
+  CLOWN = 10,
+  CHAMPAGNE = 11,
   UNRECOGNIZED = -1,
 }
 
