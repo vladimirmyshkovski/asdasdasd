@@ -4,8 +4,8 @@ type ErrorsMap = {
   [key: string]: TelegramChannelServiceErrorCode;
 };
 
-export class ChannelErrors {
-  getErrors: ErrorsMap = {
+export abstract class ChannelErrors {
+  public static readonly getErrors: ErrorsMap = {
     UNRECOGNIZED: TelegramChannelServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
@@ -34,14 +34,14 @@ export class ChannelErrors {
     USER_NOT_PARTICIPANT: TelegramChannelServiceErrorCode.USER_NOT_PARTICIPANT,
   };
 
-  getErrorValue(key: string): TelegramChannelServiceErrorCode {
-    return this.getErrors[key];
+  static getErrorValue(key: string): TelegramChannelServiceErrorCode {
+    return ChannelErrors.getErrors[key];
   }
 
-  handleError(errorMessage: string): TelegramChannelServiceErrorCode {
-    for (const key in this.getErrors) {
+  static handleError(errorMessage: string): TelegramChannelServiceErrorCode {
+    for (const key in ChannelErrors.getErrors) {
       if (errorMessage.includes(key)) {
-        return this.getErrorValue(key);
+        return ChannelErrors.getErrorValue(key);
       }
     }
     return TelegramChannelServiceErrorCode.UNRECOGNIZED;

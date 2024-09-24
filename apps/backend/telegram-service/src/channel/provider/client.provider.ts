@@ -45,11 +45,11 @@ import {
 } from '../dto/getChannelParticipant.dto';
 import { EntityLike, MessageIDLike } from 'telegram/define';
 import { DownloadProfilePhotoParams } from 'telegram/client/downloads';
-import { ForwardMessagesParams } from 'telegram/client/messages';
 import { SendReactionInputDto } from '../dto/sendReaction.dto';
 import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ReadMessagesInputDto } from '../dto/readMessages.dto';
 import { JoinLeaveChannelInputDto } from '../dto/joinLeaveChannel.dto';
+import { ForwardMessagesInputDto } from '../dto/forwardMessages.dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -184,6 +184,16 @@ export class TelegramChannelClientProvider {
       );
       return [];
     }
+  }
+
+  async checkUsername({
+    client,
+    username,
+  }: {
+    client: TelegramClient;
+    username: string;
+  }): Promise<boolean> {
+    return await client.invoke(new Api.account.CheckUsername({ username }));
   }
 
   private getInputChannel({
@@ -498,21 +508,20 @@ export class TelegramChannelClientProvider {
 
   async getMessagesHistoryOfChannelByAppId({
     client,
-    channelId,
-    accessHash,
+    username,
     limit,
     offset,
   }: GetMessageHistoryOfChannelByAppIdInputDto): Promise<
     GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
   > {
-    const channel: Api.InputPeerChannel = this.getInputChannel({
-      channelId,
-      accessHash,
-    });
+    // const channel: Api.InputPeerChannel = this.getInputChannel({
+    //   channelId,
+    //   accessHash,
+    // });
 
     const response: Api.messages.TypeMessages = await client.invoke(
       new Api.messages.GetHistory({
-        peer: channel,
+        peer: username,
         addOffset: offset,
         limit: Number(limit),
       }),
@@ -871,15 +880,18 @@ export class TelegramChannelClientProvider {
     return response;
   }
 
-  async forwardMessages(params: {
-    entity: EntityLike;
-    forwardMessagesParams: ForwardMessagesParams;
-    client: TelegramClient;
-  }) {
-    const { client, entity, forwardMessagesParams } = params;
-    const response = await client.forwardMessages(
-      entity,
-      forwardMessagesParams,
+  async forwardMessages({
+    client,
+    usernameFrom,
+    usernameTo,
+    ids,
+  }: ForwardMessagesInputDto) {
+    const response = await client.invoke(
+      new Api.messages.ForwardMessages({
+        fromPeer: usernameFrom,
+        toPeer: usernameTo,
+        id: ids,
+      }),
     );
     return response;
   }

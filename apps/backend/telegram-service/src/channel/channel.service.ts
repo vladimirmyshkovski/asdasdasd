@@ -57,7 +57,7 @@ import { TelegramChannelClientProvider } from './provider/client.provider';
 import { RPCError } from 'telegram/errors';
 import * as bigInt from 'big-integer';
 
-import { Api } from 'telegram';
+import { Api, TelegramClient } from 'telegram';
 import * as Sharp from 'sharp';
 import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
 import {
@@ -96,6 +96,7 @@ import {
   JoinLeaveChannelRequestDto,
   JoinLeaveChannelResponseDto,
 } from './dto/joinLeaveChannel.dto';
+import { TelegramClientResponseDto } from './dto/telegramClient.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -125,18 +126,32 @@ export class TelegramChannelService {
   }
 
   async checkExistingChannels(request: ChannelDto[]) {
-    const usernames = request.map((channel) => ({
-      username: channel.username,
-    }));
+    // const usernames = request.map((channel) => ({
+    //   username: channel.username,
+    // }));
 
-    const existingUsernames = await this.database.getExistingChannels({
-      data: usernames,
-    });
+    // const existingUsernames = await this.database.getExistingChannels({
+    //   data: usernames,
+    // });
+
+    const client = await this.getTelegramClientByAppId(request[0].appId);
+    if (!client.client) {
+      if (client.error) throw new Error(client.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    const existingUsernames: string[] = [];
+    for (const channelDto of request) {
+      const usernameExists: boolean = await this.channelClient.checkUsername({
+        client: client.client,
+        username: channelDto.username,
+      });
+      if (usernameExists) {
+        existingUsernames.push(channelDto.username);
+      }
+    }
 
     if (existingUsernames.length > 0) {
-      const existingUsernamesStr = existingUsernames
-        .map((existingUsername) => existingUsername.username)
-        .join(', ');
+      const existingUsernamesStr = existingUsernames.join(', ');
       const error: CreateTelegramChannelsErrorResponseDto = {
         code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
         message: `channels with usernames: ${existingUsernamesStr} already exists`,
@@ -400,35 +415,18 @@ export class TelegramChannelService {
     }
   }
 
-  async getChannelCredentialsDto({
-    channelIdStr,
-  }: {
-    channelIdStr: string;
-  }): Promise<ChannelCredentialsDto> {
-    const channel = await this.getTelegramChannelById({
-      id: channelIdStr,
-    });
-    const channelErrors: ChannelErrors = new ChannelErrors();
-    if (!channel.success) {
-      console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
-      return {
-        error: {
-          code: channelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
-        },
-      };
-    }
-
-    const { channelId, accessHash, username, appId } = channel.success;
-
+  async getTelegramClientByAppId(
+    appId: string,
+  ): Promise<TelegramClientResponseDto> {
     const app = await this.appService.getTelegramAppById({ id: appId });
     if (!app) {
       return {
         error: {
-          code: channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          code: ChannelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
           message: 'TELEGRAM_APP_IS_NOT_EXISTS',
         },
       };
+      //throw new Error('TELEGRAM_APP_IS_NOT_EXISTS');
     }
     const { sessionString, apiHash } = app;
     const apiId = parseInt(app.apiId);
@@ -440,10 +438,44 @@ export class TelegramChannelService {
         connectionRetries: 5,
       },
     });
+    return { client };
+  }
+
+  async getChannelCredentialsDto({
+    channelIdStr,
+  }: {
+    channelIdStr: string;
+  }): Promise<ChannelCredentialsDto> {
+    const channel = await this.getTelegramChannelById({
+      id: channelIdStr,
+    });
+    if (!channel.success) {
+      console.log(ChannelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
+      return {
+        error: {
+          code: ChannelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash, username, appId } = channel.success;
+    const clientResponse = await this.getTelegramClientByAppId(appId);
+    if (!clientResponse.client) {
+      if (clientResponse.error) {
+        return { error: clientResponse.error };
+      } else
+        return {
+          error: {
+            code: ChannelErrors.getErrorValue('UNRECOGNIZED'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+            message: 'UNRECOGNIZED',
+          },
+        };
+    }
 
     return {
       channel: {
-        client,
+        client: clientResponse.client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
         username,
@@ -453,32 +485,31 @@ export class TelegramChannelService {
   }
 
   providerErrorsHandler({ error }: { error: any }): ChannelError {
-    const channelErrors: ChannelErrors = new ChannelErrors();
     if (error instanceof RPCError) {
       return {
-        code: channelErrors.getErrorValue(error.errorMessage),
+        code: ChannelErrors.getErrorValue(error.errorMessage),
         message: error.errorMessage,
       };
     } else {
       const msg: string = error.message;
       if (msg.includes('no such file or directory'))
         return {
-          code: channelErrors.getErrorValue('WRONG_FILE_URL'),
+          code: ChannelErrors.getErrorValue('WRONG_FILE_URL'),
           message: error.message,
         };
       else if (msg.includes('Empty File'))
         return {
-          code: channelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
+          code: ChannelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
           message: error.message,
         };
       else if (msg.includes('Emoji not supported'))
         return {
-          code: channelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
+          code: ChannelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
           message: error.message,
         };
       //else if(channelErrors.getErrors().)
       return {
-        code: channelErrors.handleError(msg), //channelErrors.getErrorValue('UNRECOGNIZED'),
+        code: ChannelErrors.handleError(msg), //channelErrors.getErrorValue('UNRECOGNIZED'),
         message: error.message,
       };
     }
@@ -669,41 +700,59 @@ export class TelegramChannelService {
   async getMessageHistoryOfChannelByAppId(
     getMessagesInput: GetMessageHistoryOfChannelByAppIdRequestDto,
   ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
-    const channelCredentialsDto: ChannelCredentialsDto =
-      await this.getChannelCredentialsDto({
-        channelIdStr: getMessagesInput.channelId,
-      });
+    // const channelCredentialsDto: ChannelCredentialsDto =
+    //   await this.getChannelCredentialsDto({
+    //     channelIdStr: getMessagesInput.channelId,
+    //   });
 
-    if (channelCredentialsDto.channel) {
-      let result;
-      try {
-        await this.client.connect(channelCredentialsDto.channel.client);
-
-        result = await this.channelClient.getMessagesHistoryOfChannelByAppId({
-          client: channelCredentialsDto.channel.client,
-          channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
-          limit: getMessagesInput.limit,
-          offset: getMessagesInput.offset,
-        });
-      } catch (e) {
-        console.log('getMessageHistoryOfChannelByAppId::');
-        return {
-          error: this.providerErrorsHandler({
-            error: e,
-          }),
-        };
-      } finally {
-        await this.client.disconnect(channelCredentialsDto.channel.client);
+    const clientResponse = await this.getTelegramClientByAppId(
+      getMessagesInput.appId,
+    );
+    if (!clientResponse.client) {
+      if (clientResponse.error) {
+        return { error: clientResponse.error };
       }
-
       return {
-        success: {
-          messages: result,
+        error: {
+          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+          message: 'UNRECOGNIZED',
         },
       };
     }
-    return { error: channelCredentialsDto.error };
+    const client = clientResponse.client;
+    let result;
+    try {
+      await this.client.connect(client);
+      if (
+        await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: getMessagesInput.channelUsername,
+        })
+      ) {
+        throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
+      }
+      result = await this.channelClient.getMessagesHistoryOfChannelByAppId({
+        client: client,
+        username: getMessagesInput.channelUsername,
+        limit: getMessagesInput.limit,
+        offset: getMessagesInput.offset,
+      });
+    } catch (e) {
+      console.log('getMessageHistoryOfChannelByAppId::');
+      return {
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.client.disconnect(client);
+    }
+
+    return {
+      success: {
+        messages: result,
+      },
+    };
   }
 
   async deleteMessagesFromChannelByAppId(
