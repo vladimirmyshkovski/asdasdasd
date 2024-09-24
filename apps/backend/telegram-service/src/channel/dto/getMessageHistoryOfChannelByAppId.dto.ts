@@ -13,8 +13,9 @@ import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
 
 export class GetMessageHistoryOfChannelByAppIdInputDto {
   client: TelegramClient;
-  channelId: bigInt.BigInteger;
-  accessHash: bigInt.BigInteger;
+  // channelId: bigInt.BigInteger;
+  // accessHash: bigInt.BigInteger;
+  username: string;
   limit: number;
   offset: number;
 }
@@ -24,7 +25,8 @@ export class GetMessageHistoryOfChannelByAppIdRequestDto
 {
   limit: number;
   offset: number;
-  channelId: string;
+  channelUsername: string;
+  appId: string;
 }
 
 export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
