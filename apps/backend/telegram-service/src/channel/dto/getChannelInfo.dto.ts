@@ -46,6 +46,11 @@ export class GetChannelInfoResponseDto implements GetChannelInfoResponse {
 export class GetChannelInfoInputDto {
   client: TelegramClient;
   channelId: bigInt.BigInteger;
+}
+
+export class GetFullChannelInfoInputDto {
+  client: TelegramClient;
+  channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
 }
 
@@ -64,6 +69,7 @@ export class GetChannelInfoOutputDto {
       this.setLeft(channel.left);
       this.setTitle(channel.title);
       this.setDate(channel.date);
+      this.setUsername(channel.username);
       if (channel.photo.className == 'ChatPhoto') this.setPhoto(channel.photo);
     } else
       throw new Error('GetChannelInfoOutputDto.constructor::IS_NOT_CHANNEL');
@@ -83,7 +89,7 @@ export class GetChannelInfoOutputDto {
     this.title = title;
   }
 
-  setUsername(username: string) {
+  setUsername(username: string | undefined) {
     if (username === undefined) return;
     this.username = username;
   }

@@ -38,6 +38,8 @@ import {
   UpdatePostByIdRequestDto,
   ContentDto,
   FileRequestDto,
+  GetMessageHistoryOfChannelByAppIdOutputDto,
+  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
 } from './dto';
 import {
   TelegramChannelServiceErrorCode,
@@ -97,6 +99,10 @@ import {
   JoinLeaveChannelResponseDto,
 } from './dto/joinLeaveChannel.dto';
 import { TelegramClientResponseDto } from './dto/telegramClient.dto';
+import {
+  ForwardMessagesRequestDto,
+  ForwardMessagesResponseDto,
+} from './dto/forwardMessages.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -441,6 +447,17 @@ export class TelegramChannelService {
     return { client };
   }
 
+  getTelegramCientHandlingError(
+    clientResponse: TelegramClientResponseDto,
+  ): ChannelError {
+    if (clientResponse.error) return clientResponse.error;
+    else
+      return {
+        code: ChannelErrors.getErrorValue('UNRECOGNIZED'),
+        message: 'UNRECOGNIZED',
+      };
+  }
+
   async getChannelCredentialsDto({
     channelIdStr,
   }: {
@@ -720,7 +737,7 @@ export class TelegramChannelService {
       };
     }
     const client = clientResponse.client;
-    let result;
+    const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
     try {
       await this.client.connect(client);
       if (
@@ -731,12 +748,32 @@ export class TelegramChannelService {
       ) {
         throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
       }
-      result = await this.channelClient.getMessagesHistoryOfChannelByAppId({
-        client: client,
-        username: getMessagesInput.channelUsername,
-        limit: getMessagesInput.limit,
-        offset: getMessagesInput.offset,
-      });
+      const resultOutput =
+        await this.channelClient.getMessagesHistoryOfChannelByAppId({
+          client,
+          username: getMessagesInput.channelUsername,
+          limit: getMessagesInput.limit,
+          offset: getMessagesInput.offset,
+        });
+      for (const messageOutput of resultOutput) {
+        const message: GetMessageHistoryOfChannelByAppIdSuccessResponseDto = {
+          id: messageOutput.id,
+          type: messageOutput.type,
+          text: messageOutput.text,
+          reactions: messageOutput.reactions,
+        };
+        if (messageOutput.forwardedFrom) {
+          const channel = await this.channelClient.getChannelInfo({
+            client,
+            channelId: messageOutput.forwardedFrom.channelId,
+          });
+          message.forwardedFrom = {
+            originalMessageId: messageOutput.forwardedFrom.originalMessageId,
+            channelUsername: channel.username,
+          };
+        }
+        result.push(message);
+      }
     } catch (e) {
       console.log('getMessageHistoryOfChannelByAppId::');
       return {
@@ -1087,14 +1124,6 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        // await this.channelClient.forwardMessages({
-        //   client: channelCredentialsDto.channel.client,
-        //   entity: 'test_channel_nm2',
-        //   forwardMessagesParams: {
-        //     messages: [406, 407],
-        //     fromPeer: 'test_channel_nm12',
-        //   },
-        // });
         result = await this.channelClient.getChannelParticipant({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
@@ -1258,7 +1287,7 @@ export class TelegramChannelService {
         const channelInfo = await this.channelClient.getChannelInfo({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
+          //accessHash: channelCredentialsDto.channel.accessHash,
         });
         if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
         await this.channelClient.joinChannel({
@@ -1300,7 +1329,7 @@ export class TelegramChannelService {
         const channelInfo = await this.channelClient.getChannelInfo({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
+          //accessHash: channelCredentialsDto.channel.accessHash,
         });
         if (channelInfo.creator) throw new Error('USER_CREATOR');
         if (channelInfo.left) throw new Error('USER_NOT_PARTICIPANT');
@@ -1329,9 +1358,58 @@ export class TelegramChannelService {
     return { error: channelCredentialsDto.error };
   }
 
-  // checkFileLoadingProgress(url: string): number {
-  //   const progress = this.channelClient.getLoadingState();
-  //   if (progress === 0.0) return -1;
-  //   return progress;
-  // }
+  async forwardMessages({
+    appId,
+    fromChannelUsername,
+    toChannelUsername,
+    messageIds,
+  }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
+    const clientResponse = await this.getTelegramClientByAppId(appId);
+    if (!clientResponse.client) {
+      return {
+        error: { ...this.getTelegramCientHandlingError(clientResponse) },
+      };
+    } else {
+      try {
+        await this.client.connect(clientResponse.client);
+
+        const fromNotExist = await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: fromChannelUsername,
+        });
+        if (fromNotExist) {
+          throw new Error(
+            'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + fromChannelUsername,
+          );
+        }
+
+        const toNotExist = await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: toChannelUsername,
+        });
+        if (toNotExist) {
+          throw new Error(
+            'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + toChannelUsername,
+          );
+        }
+
+        await this.channelClient.forwardMessages({
+          client: clientResponse.client,
+          usernameFrom: fromChannelUsername,
+          usernameTo: toChannelUsername,
+          ids: messageIds.map((id) => Number(id)),
+        });
+        return { success: { succeed: true } };
+      } catch (e) {
+        console.log('forwardMessages::' + e);
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(clientResponse.client);
+      }
+    }
+  }
 }

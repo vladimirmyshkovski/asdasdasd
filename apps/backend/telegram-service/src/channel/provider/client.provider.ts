@@ -21,6 +21,7 @@ import {
   GetInputMultiMediaDto,
   GetInputPreviewDto,
   GetMessageHistoryOfChannelByAppIdInputDto,
+  GetMessageHistoryOfChannelByAppIdOutputDto,
   GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
   GetMessageInputDto,
   GetMessageMediaDto,
@@ -37,6 +38,7 @@ import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/inviteToChann
 import {
   GetChannelInfoInputDto,
   GetChannelInfoOutputDto,
+  GetFullChannelInfoInputDto,
   GetFullChannelInfoOutputDto,
 } from '../dto/getChannelInfo.dto';
 import {
@@ -78,7 +80,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     id,
-  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelByAppIdSuccessResponseDto> {
+  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelByAppIdOutputDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -88,7 +90,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: [msg] }),
     );
 
-    return new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
+    return new GetMessageHistoryOfChannelByAppIdOutputDto(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -99,7 +101,7 @@ export class TelegramChannelClientProvider {
     accessHash,
     ids,
   }: GetMessagesInputDto): Promise<
-    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+    GetMessageHistoryOfChannelByAppIdOutputDto[]
   > {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
@@ -113,12 +115,10 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: msgs }),
     );
 
-    const res: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+    const res: GetMessageHistoryOfChannelByAppIdOutputDto[] = [];
 
     for (const element of (resp as Api.messages.Messages).messages) {
-      res.push(
-        new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(element),
-      );
+      res.push(new GetMessageHistoryOfChannelByAppIdOutputDto(element));
     }
 
     return res;
@@ -512,7 +512,7 @@ export class TelegramChannelClientProvider {
     limit,
     offset,
   }: GetMessageHistoryOfChannelByAppIdInputDto): Promise<
-    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+    GetMessageHistoryOfChannelByAppIdOutputDto[]
   > {
     // const channel: Api.InputPeerChannel = this.getInputChannel({
     //   channelId,
@@ -527,7 +527,7 @@ export class TelegramChannelClientProvider {
       }),
     );
 
-    const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+    const result: GetMessageHistoryOfChannelByAppIdOutputDto[] = [];
 
     for (const message of (response as Api.messages.Messages).messages) {
       if (message.className == 'Message') {
@@ -555,8 +555,9 @@ export class TelegramChannelClientProvider {
         //   }
       }
       try {
-        const adaptedMessage =
-          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
+        const adaptedMessage = new GetMessageHistoryOfChannelByAppIdOutputDto(
+          message,
+        );
         result.push(adaptedMessage);
       } catch (e) {
         console.log((message as Api.Message).id, e.message);
@@ -687,15 +688,16 @@ export class TelegramChannelClientProvider {
   async getChannelInfo({
     client,
     channelId,
-    accessHash,
   }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
-    const channel: Api.InputPeerChannel = this.getInputChannel({
-      channelId,
-      accessHash,
-    });
+    // const channel: Api.InputPeerChannel = this.getInputChannel({
+    //   channelId,
+    //   accessHash,
+    // });
 
     const response = await client.invoke(
-      new Api.channels.GetChannels({ id: [channel] }),
+      new Api.channels.GetChannels({
+        id: [new Api.PeerChannel({ channelId })],
+      }),
     );
 
     return new GetChannelInfoOutputDto(response.chats[0]);
@@ -705,7 +707,7 @@ export class TelegramChannelClientProvider {
     client,
     channelId,
     accessHash,
-  }: GetChannelInfoInputDto): Promise<GetFullChannelInfoOutputDto> {
+  }: GetFullChannelInfoInputDto): Promise<GetFullChannelInfoOutputDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
