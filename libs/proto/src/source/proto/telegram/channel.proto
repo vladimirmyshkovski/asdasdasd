@@ -25,6 +25,7 @@ service TelegramChannelService {
   rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
   rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
   rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc ForwardMessages(ForwardMessagesRequest) returns (ForwardMessagesResponse) {}
 }
 
 
@@ -461,6 +462,12 @@ message GetMessageHistoryOfChannelByAppIdSuccessResponse{
   MessageType type = 2;
   string text = 3;
   repeated ReactionFromMessage reactions = 4;
+  optional ForwardedFrom forwardedFrom = 5;
+}
+
+message ForwardedFrom{
+  string channelUsername = 1;
+  string originalMessageId = 2;
 }
 
 message ReactionFromMessage{
@@ -691,5 +698,30 @@ message JoinLeaveChannelErrorResponse{
 }
 
 message JoinLeaveChannelSuccessResponse{
+  bool succeed = 1;
+}
+
+//////////////////////////////////////////////
+
+message ForwardMessagesRequest {
+  string appId = 1;
+  string fromChannelUsername = 2;
+  string toChannelUsername = 3;
+  repeated string messageIds = 4;
+}
+
+message ForwardMessagesResponse{
+  oneof response {
+    ForwardMessagesSuccessResponse success = 1;
+    ForwardMessagesErrorResponse error = 2;
+  }
+}
+
+message ForwardMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ForwardMessagesSuccessResponse{
   bool succeed = 1;
 }

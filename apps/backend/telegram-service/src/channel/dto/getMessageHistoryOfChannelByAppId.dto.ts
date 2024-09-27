@@ -6,10 +6,13 @@ import {
   MessagesHistoryOfChannelByAppIdSuccessResponse,
   GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
   TelegramChannelServiceErrorCode,
+  ForwardedFrom,
+  ReactionFromMessage,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
+import { TelegramChannelClientProvider } from '../provider';
 
 export class GetMessageHistoryOfChannelByAppIdInputDto {
   client: TelegramClient;
@@ -36,14 +39,13 @@ export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
   message: string;
 }
 
-export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
-  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
-{
+export class GetMessageHistoryOfChannelByAppIdOutputDto {
   id: number;
   type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
   text: string;
   hasMedia: boolean;
   reactions: ReactionFromMessageDto[];
+  forwardedFrom?: ForwardedFromOutputDto;
 
   constructor(message: Api.TypeMessage) {
     this.id = message.id;
@@ -54,12 +56,14 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
       this.setText(message.message);
       this.setHasMedia(message.media);
       this.setReactions(this.getReactionsFromMessage(message));
+      if (message.fwdFrom) {
+        this.setForwardedFrom(message.fwdFrom);
+      }
     } else if (message.className == 'MessageService') {
       this.setType(
         GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.SERVICE,
       );
       this.setText(message.action.className.replace('MessageAction', ''));
-      //this.setReactions([]);
     }
   }
 
@@ -83,6 +87,23 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
     this.reactions = reactions;
   }
 
+  setForwardedFrom(fwdFrom: Api.MessageFwdHeader | undefined) {
+    if (
+      fwdFrom == null ||
+      fwdFrom.channelPost == null ||
+      fwdFrom.fromId == null ||
+      fwdFrom.fromId.className != 'PeerChannel'
+    )
+      throw new Error(
+        'value of source of forwarding was null or not is channel',
+      );
+
+    this.forwardedFrom = {
+      channelId: fwdFrom.fromId.channelId,
+      originalMessageId: fwdFrom.channelPost.toString(),
+    };
+  }
+
   getReactionsFromMessage(message: Api.Message): ReactionFromMessageDto[] {
     const reactions: ReactionFromMessageDto[] = [];
     const reactionsCount: Api.ReactionCount[] | undefined =
@@ -97,9 +118,29 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   }
 }
 
+export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
+  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
+{
+  id: number;
+  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+  text: string;
+  reactions: ReactionFromMessage[];
+  forwardedFrom?: ForwardedFromDto;
+}
+
 export class GetMessageHistoryOfChannelByAppIdResponseDto
   implements GetMessageHistoryOfChannelByAppIdResponse
 {
   error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
   success?: MessagesHistoryOfChannelByAppIdSuccessResponse;
+}
+
+export class ForwardedFromOutputDto {
+  channelId: bigInt.BigInteger;
+  originalMessageId: string;
+}
+
+export class ForwardedFromDto implements ForwardedFrom {
+  channelUsername: string;
+  originalMessageId: string;
 }

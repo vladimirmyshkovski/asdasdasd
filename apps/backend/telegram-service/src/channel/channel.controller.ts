@@ -32,6 +32,8 @@ import {
   ReadMessagesResponse,
   JoinLeaveChannelRequest,
   JoinLeaveChannelResponse,
+  ForwardMessagesRequest,
+  ForwardMessagesResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -191,6 +193,12 @@ export class TelegramChannelController
     request: JoinLeaveChannelRequest,
   ): Promise<JoinLeaveChannelResponse> {
     return await this.service.leaveChannel(request);
+  }
+
+  async forwardMessages(
+    request: ForwardMessagesRequest,
+  ): Promise<ForwardMessagesResponse> {
+    return await this.service.forwardMessages(request);
   }
 
   async getChannelParticipant(

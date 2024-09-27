@@ -11,6 +11,8 @@ export abstract class ChannelErrors {
       TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    TELEGRAM_CHANNEL_DOES_NOT_EXIST:
+      TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
     TELEGRAM_CHANNEL_ALREADY_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
     FILE_IS_TOO_BIG: TelegramChannelServiceErrorCode.FILE_IS_TOO_BIG,
@@ -32,6 +34,8 @@ export abstract class ChannelErrors {
     USER_ALREADY_PARTICIPANT:
       TelegramChannelServiceErrorCode.USER_ALREADY_PARTICIPANT,
     USER_NOT_PARTICIPANT: TelegramChannelServiceErrorCode.USER_NOT_PARTICIPANT,
+    MESSAGE_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
+    MSG_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
   };
 
   static getErrorValue(key: string): TelegramChannelServiceErrorCode {
