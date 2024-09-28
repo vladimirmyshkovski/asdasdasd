@@ -636,7 +636,7 @@ export interface ForwardMessagesErrorResponse {
 }
 
 export interface ForwardMessagesSuccessResponse {
-  succeed: boolean;
+  newMessageId: string;
 }
 
 export const TELEGRAM_PACKAGE_NAME = "telegram";

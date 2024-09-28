@@ -723,5 +723,5 @@ message ForwardMessagesErrorResponse{
 }
 
 message ForwardMessagesSuccessResponse{
-  bool succeed = 1;
+  string newMessageId = 1;
 }

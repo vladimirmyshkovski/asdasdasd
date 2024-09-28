@@ -1393,13 +1393,13 @@ export class TelegramChannelService {
           );
         }
 
-        await this.channelClient.forwardMessages({
+        const newMessageId = await this.channelClient.forwardMessages({
           client: clientResponse.client,
           usernameFrom: fromChannelUsername,
           usernameTo: toChannelUsername,
           ids: messageIds.map((id) => Number(id)),
         });
-        return { success: { succeed: true } };
+        return { success: { newMessageId: newMessageId.toString() } };
       } catch (e) {
         console.log('forwardMessages::' + e);
         return {
