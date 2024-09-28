@@ -887,7 +887,7 @@ export class TelegramChannelClientProvider {
     usernameFrom,
     usernameTo,
     ids,
-  }: ForwardMessagesInputDto) {
+  }: ForwardMessagesInputDto): Promise<number> {
     const response = await client.invoke(
       new Api.messages.ForwardMessages({
         fromPeer: usernameFrom,
@@ -895,6 +895,27 @@ export class TelegramChannelClientProvider {
         id: ids,
       }),
     );
-    return response;
+    if (response.className == 'Updates') {
+      // const channelTo = response.chats[0];
+      // if (channelTo.className == 'Channel') {
+      //   console.log('channelTo username: ', channelTo.username);
+      // }
+      // if (channelTo.className == 'Chat') {
+      //   console.log('chatTo username: ', channelTo.id);
+      // }
+      const messageId = response.updates[0];
+      if (messageId.className == 'UpdateMessageID') {
+        return messageId.id;
+      } else {
+        throw new Error(
+          'can not resolve forward messageId with className ' +
+            messageId.className,
+        );
+      }
+    } else {
+      throw new Error(
+        'can not resolve forward updates with className ' + response.className,
+      );
+    }
   }
 }

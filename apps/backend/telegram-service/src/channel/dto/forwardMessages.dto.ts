@@ -25,7 +25,7 @@ export class ForwardMessagesRequestDto implements ForwardMessagesRequest {
 export class ForwardMessagesSuccessResponseDto
   implements ForwardMessagesSuccessResponse
 {
-  succeed: boolean;
+  newMessageId: string;
 }
 
 export class ForwardMessagesErrorResponseDto
