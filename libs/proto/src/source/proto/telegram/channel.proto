@@ -22,6 +22,7 @@ service TelegramChannelService {
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {}
   rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
+  rpc CancelReaction(CancelReactionRequest) returns (CancelReactionResponse) {}
   rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
   rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
   rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
@@ -630,6 +631,28 @@ message SendReactionErrorResponse{
 
 message SendReactionSuccessResponse{
   string emoji = 1;
+}
+
+//////////////////////////////////////////////
+
+message CancelReactionRequest {
+  string channelId = 1;
+  string messageId = 2;
+}
+
+message CancelReactionResponse{
+  oneof response {
+    CancelReactionErrorResponse error = 2;
+  }
+}
+
+message CancelReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CancelReactionSuccessResponse{
+  bool succeed = 1;
 }
 
 //////////////////////////////////////////////

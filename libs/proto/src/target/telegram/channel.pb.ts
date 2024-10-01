@@ -561,6 +561,24 @@ export interface SendReactionSuccessResponse {
   emoji: string;
 }
 
+export interface CancelReactionRequest {
+  channelId: string;
+  messageId: string;
+}
+
+export interface CancelReactionResponse {
+  error?: CancelReactionErrorResponse | undefined;
+}
+
+export interface CancelReactionErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface CancelReactionSuccessResponse {
+  succeed: boolean;
+}
+
 export interface ReadMessagesRequest {
   channelId: string;
   messageIds: string[];
@@ -694,6 +712,8 @@ export interface TelegramChannelServiceClient {
 
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
+  cancelReaction(request: CancelReactionRequest): Observable<CancelReactionResponse>;
+
   checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
 
   joinChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
@@ -812,6 +832,10 @@ export interface TelegramChannelServiceController {
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
 
+  cancelReaction(
+    request: CancelReactionRequest,
+  ): Promise<CancelReactionResponse> | Observable<CancelReactionResponse> | CancelReactionResponse;
+
   checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
@@ -850,6 +874,7 @@ export function TelegramChannelServiceControllerMethods() {
       "getChannelParticipant",
       "readMessages",
       "sendReaction",
+      "cancelReaction",
       "checkReaction",
       "joinChannel",
       "leaveChannel",
