@@ -38,8 +38,31 @@ import {
   UpdatePostByIdRequestDto,
   ContentDto,
   FileRequestDto,
-  GetMessageHistoryOfChannelByAppIdOutputDto,
   GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
+  TelegramClientResponseDto,
+  EditMessageInChannelByAppIdRequestDto,
+  EditMessageInChannelByAppIdResponseDto,
+  InviteToTelegramChannelByUsernamesRequestDto,
+  InviteToTelegramChannelByUsernamesResponseDto,
+  GetChannelInfoRequestDto,
+  GetChannelInfoResponseDto,
+  GetFullChannelInfoOutputDto,
+  GetChannelParticipantRequestDto,
+  GetChannelParticipantResponseDto,
+  GetChannelParticipantOutputDto,
+  ReadMessagesRequestDto,
+  ReadMessagesResponseDto,
+  SendReactionRequestDto,
+  SendReactionResponseDto,
+  Emoji,
+  CancelReactionRequestDto,
+  CancelReactionResponseDto,
+  JoinLeaveChannelRequestDto,
+  JoinLeaveChannelResponseDto,
+  ForwardMessagesRequestDto,
+  ForwardMessagesResponseDto,
+  CheckReactionRequestDto,
+  CheckReactionResponseDto,
 } from './dto';
 import {
   TelegramChannelServiceErrorCode,
@@ -48,7 +71,6 @@ import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   ReactionEmoji_ReactionTypes,
-  EmoticonEnum,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -59,50 +81,9 @@ import { TelegramChannelClientProvider } from './provider/client.provider';
 import { RPCError } from 'telegram/errors';
 import * as bigInt from 'big-integer';
 
-import { Api, TelegramClient } from 'telegram';
+import { Api } from 'telegram';
 import * as Sharp from 'sharp';
 import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
-import {
-  EditMessageInChannelByAppIdRequestDto,
-  EditMessageInChannelByAppIdResponseDto,
-} from './dto/editMessageInChannelByAppId.dto';
-import {
-  InviteToTelegramChannelByUsernamesRequestDto,
-  InviteToTelegramChannelByUsernamesResponseDto,
-} from './dto/inviteToChannelByUsernames.dto';
-import {
-  GetFullChannelInfoOutputDto,
-  GetChannelInfoRequestDto,
-  GetChannelInfoResponseDto,
-} from './dto/getChannelInfo.dto';
-import {
-  GetChannelParticipantOutputDto,
-  GetChannelParticipantRequestDto,
-  GetChannelParticipantResponseDto,
-} from './dto/getChannelParticipant.dto';
-import {
-  SendReactionRequestDto,
-  SendReactionResponseDto,
-} from './dto/sendReaction.dto';
-import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
-import {
-  CheckReactionRequestDto,
-  CheckReactionResponseDto,
-} from './dto/ifUserReactedOnMessage.dto';
-import { Emoji } from './dto/emoticons.dto';
-import {
-  ReadMessagesRequestDto,
-  ReadMessagesResponseDto,
-} from './dto/readMessages.dto';
-import {
-  JoinLeaveChannelRequestDto,
-  JoinLeaveChannelResponseDto,
-} from './dto/joinLeaveChannel.dto';
-import { TelegramClientResponseDto } from './dto/telegramClient.dto';
-import {
-  ForwardMessagesRequestDto,
-  ForwardMessagesResponseDto,
-} from './dto/forwardMessages.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -1202,7 +1183,7 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
           ids: [Number(sendReactionInput.messageId)],
         });
-        const resp = await this.channelClient.sendReaction({
+        await this.channelClient.sendReaction({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
@@ -1211,6 +1192,42 @@ export class TelegramChannelService {
             type: ReactionEmoji_ReactionTypes.STANDART,
             emoji: Emoji.getEmoji(sendReactionInput.emoji),
           },
+        });
+        //console.log(resp);
+      } catch (e) {
+        console.log('sendReaction::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: { emoji: Emoji.getEmoji(sendReactionInput.emoji) },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async cancelReaction(
+    sendReactionInput: CancelReactionRequestDto,
+  ): Promise<CancelReactionResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: sendReactionInput.channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const resp = await this.channelClient.cancelReaction({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          msgId: Number(sendReactionInput.messageId),
         });
         console.log(resp);
       } catch (e) {
@@ -1225,7 +1242,7 @@ export class TelegramChannelService {
       }
 
       return {
-        success: { emoji: Emoji.getEmoji(sendReactionInput.emoji) },
+        success: { succeed: true },
       };
     }
     return { error: channelCredentialsDto.error };

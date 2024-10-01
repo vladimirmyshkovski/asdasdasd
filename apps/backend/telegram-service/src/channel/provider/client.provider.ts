@@ -52,6 +52,7 @@ import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/c
 import { ReadMessagesInputDto } from '../dto/readMessages.dto';
 import { JoinLeaveChannelInputDto } from '../dto/joinLeaveChannel.dto';
 import { ForwardMessagesInputDto } from '../dto/forwardMessages.dto';
+import { CancelReactionInputDto } from '../dto/cancelReaction.dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -839,6 +840,28 @@ export class TelegramChannelClientProvider {
     } else {
       throw new Error('sendReaction::custom reactions have not done yet');
     }
+  }
+
+  async cancelReaction({
+    client,
+    channelId,
+    accessHash,
+    msgId,
+  }: CancelReactionInputDto): Promise<Api.TypeUpdates> {
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.messages.SendReaction({
+        peer: channel,
+        msgId,
+        reaction: [new Api.ReactionEmpty()],
+        addToRecent: false,
+      }),
+    );
+    return response;
   }
 
   async checkReacted({

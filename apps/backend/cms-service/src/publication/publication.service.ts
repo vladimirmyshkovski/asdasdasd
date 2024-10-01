@@ -184,7 +184,7 @@ export class PublicationService {
     try {
       const { id } = input;
       const publication = await this.getPublicationById({ id });
-    if (publication.postId) {
+      if (publication.postId) {
         return {
           error: {
             code: PublicationServiceErrorCode.PUBLICATION_IS_ALREADY_PUBLISHED,
@@ -393,7 +393,8 @@ export class PublicationService {
         request;
       const publication = await this.getPublicationById({ id });
       if (
-        publication.postId && postId &&
+        publication.postId &&
+        postId &&
         publication.content &&
         publication.content.id !== contentId
       ) {

@@ -34,6 +34,8 @@ import {
   JoinLeaveChannelResponse,
   ForwardMessagesRequest,
   ForwardMessagesResponse,
+  CancelReactionRequest,
+  CancelReactionResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -171,6 +173,12 @@ export class TelegramChannelController
       messageId: request.messageId,
       emoji: request.emoji,
     });
+  }
+
+  async cancelReaction(
+    request: CancelReactionRequest,
+  ): Promise<CancelReactionResponse> {
+    return await this.service.cancelReaction(request);
   }
 
   async checkReaction(
