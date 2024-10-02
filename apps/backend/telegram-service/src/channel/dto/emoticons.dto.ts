@@ -51,11 +51,11 @@ export abstract class Emoji {
     );
   }
 
-  public static emojisToArray(): Pair<EmoticonEnum, Emoticon>[] {
-    const res: Pair<EmoticonEnum, Emoticon>[] = [];
+  public static emojisToArray(): Pair<Emoticon, EmoticonEnum>[] {
+    const res: Pair<Emoticon, EmoticonEnum>[] = [];
     for (const key in Emoji.emojis) {
       const _key: EmoticonEnum = Number(key);
-      res.push({ left: _key, right: Emoji.emojis[_key] });
+      res.push({ left: Emoji.emojis[_key], right: _key });
     }
     return res;
   }

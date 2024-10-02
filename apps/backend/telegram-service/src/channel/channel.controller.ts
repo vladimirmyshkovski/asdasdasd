@@ -36,6 +36,8 @@ import {
   ForwardMessagesResponse,
   CancelReactionRequest,
   CancelReactionResponse,
+  GetEmojisListRequest,
+  GetEmojisListResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -163,6 +165,10 @@ export class TelegramChannelController
     request: ReadMessagesRequest,
   ): Promise<ReadMessagesResponse> {
     return await this.service.readMessages(request);
+  }
+
+  getEmojisList(request: GetEmojisListRequest): GetEmojisListResponse {
+    return this.service.getEmojisList();
   }
 
   async sendReaction(

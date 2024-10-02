@@ -561,6 +561,18 @@ export interface SendReactionSuccessResponse {
   emoji: string;
 }
 
+export interface EmojiKeyValue {
+  emoticon: string;
+  emoticonValue: EmoticonEnum;
+}
+
+export interface GetEmojisListRequest {
+}
+
+export interface GetEmojisListResponse {
+  emojis: EmojiKeyValue[];
+}
+
 export interface CancelReactionRequest {
   channelId: string;
   messageId: string;
@@ -712,6 +724,8 @@ export interface TelegramChannelServiceClient {
 
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
+  getEmojisList(request: GetEmojisListRequest): Observable<GetEmojisListResponse>;
+
   cancelReaction(request: CancelReactionRequest): Observable<CancelReactionResponse>;
 
   checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
@@ -832,6 +846,10 @@ export interface TelegramChannelServiceController {
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
 
+  getEmojisList(
+    request: GetEmojisListRequest,
+  ): Promise<GetEmojisListResponse> | Observable<GetEmojisListResponse> | GetEmojisListResponse;
+
   cancelReaction(
     request: CancelReactionRequest,
   ): Promise<CancelReactionResponse> | Observable<CancelReactionResponse> | CancelReactionResponse;
@@ -874,6 +892,7 @@ export function TelegramChannelServiceControllerMethods() {
       "getChannelParticipant",
       "readMessages",
       "sendReaction",
+      "getEmojisList",
       "cancelReaction",
       "checkReaction",
       "joinChannel",
