@@ -71,6 +71,8 @@ import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   ReactionEmoji_ReactionTypes,
+  GetEmojisListResponse,
+  EmojiKeyValue,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -1164,6 +1166,18 @@ export class TelegramChannelService {
       };
     }
     return { error: channelCredentialsDto.error };
+  }
+
+  getEmojisList(): GetEmojisListResponse {
+    const emojis: EmojiKeyValue[] = [];
+    const emojisInput = Emoji.emojisToArray();
+    for (const emojiPair of emojisInput) {
+      emojis.push({
+        emoticon: emojiPair.left,
+        emoticonValue: emojiPair.right,
+      });
+    }
+    return { emojis };
   }
 
   async sendReaction(
