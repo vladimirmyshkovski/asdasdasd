@@ -18,9 +18,8 @@ export class SendReactionInputDto {
 }
 
 export class SendReactionRequestDto implements SendReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export class SendReactionResponseDto implements SendReactionResponse {

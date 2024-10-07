@@ -58,7 +58,7 @@ export class PublicationService {
     private schedulerRegistry: SchedulerRegistry,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
-    private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
+    //private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}

@@ -14,7 +14,7 @@ import { Emoticon, Emoji } from './emoticons.dto';
 
 export class ReactionEmojiDto implements ReactionEmoji {
   type: ReactionEmoji_ReactionTypes;
-  emoji?: Emoticon;
+  emoji?: string;
 }
 
 export class ReactionFromMessageDto implements ReactionFromMessage {

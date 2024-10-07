@@ -520,17 +520,23 @@ export class TelegramChannelClientProvider {
     //   accessHash,
     // });
 
-    const response: Api.messages.TypeMessages = await client.invoke(
-      new Api.messages.GetHistory({
-        peer: username,
-        addOffset: offset,
-        limit: Number(limit),
-      }),
-    );
+    let response: Api.messages.TypeMessages;
+
+    try {
+      response = await client.invoke(
+        new Api.messages.GetHistory({
+          peer: username,
+          addOffset: offset,
+          limit: Number(limit),
+        }),
+      );
+    } catch (e) {
+      console.log(e.message);
+    }
 
     const result: GetMessageHistoryOfChannelByAppIdOutputDto[] = [];
 
-    for (const message of (response as Api.messages.Messages).messages) {
+    for (const message of (response! as Api.messages.Messages).messages) {
       if (message.className == 'Message') {
         //console.log('canSeeList', message.reactions?.canSeeList);
         //const resp = await client.invoke(

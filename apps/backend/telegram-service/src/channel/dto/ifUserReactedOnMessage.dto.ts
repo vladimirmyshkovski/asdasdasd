@@ -18,9 +18,8 @@ export class IfUserReactedOnMessageInputDto {
 }
 
 export class CheckReactionRequestDto implements CheckReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export class CheckReactionSuccessResponseDto

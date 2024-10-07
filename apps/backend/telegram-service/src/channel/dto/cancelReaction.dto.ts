@@ -16,8 +16,7 @@ export class CancelReactionInputDto {
 }
 
 export class CancelReactionRequestDto implements CancelReactionRequest {
-  channelId: string;
-  messageId: string;
+  postId: string;
 }
 
 export class CancelReactionResponseDto implements CancelReactionResponse {
