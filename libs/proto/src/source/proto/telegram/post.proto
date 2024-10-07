@@ -3,11 +3,11 @@ syntax = "proto3";
 package telegram;
 
 service TelegramPostService {
-  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) { }
-  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
+  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) {}
+  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) {}
   rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
-  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
-  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) { }
+  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) {}
+  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) {}
 }
 
 enum TelegramPostServiceErrorCode {
