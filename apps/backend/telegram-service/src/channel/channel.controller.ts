@@ -174,11 +174,7 @@ export class TelegramChannelController
   async sendReaction(
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> {
-    return await this.service.sendReaction({
-      channelId: request.channelId,
-      messageId: request.messageId,
-      emoji: request.emoji,
-    });
+    return await this.service.sendReaction(request);
   }
 
   async cancelReaction(
@@ -190,11 +186,7 @@ export class TelegramChannelController
   async checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> {
-    return await this.service.ifUserReactedOnMessage({
-      channelId: request.channelId,
-      messageId: request.messageId,
-      emoji: request.emoji,
-    });
+    return await this.service.ifUserReactedOnMessage(request);
   }
 
   async joinChannel(

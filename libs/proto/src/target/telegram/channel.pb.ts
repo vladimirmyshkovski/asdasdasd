@@ -542,9 +542,8 @@ export interface GetChannelParticipantSuccessResponse {
 }
 
 export interface SendReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export interface SendReactionResponse {
@@ -570,12 +569,11 @@ export interface GetEmojisListRequest {
 }
 
 export interface GetEmojisListResponse {
-  emojis: EmojiKeyValue[];
+  emojis: string[];
 }
 
 export interface CancelReactionRequest {
-  channelId: string;
-  messageId: string;
+  postId: string;
 }
 
 export interface CancelReactionResponse {
@@ -611,9 +609,8 @@ export interface ReadMessagesSuccessResponse {
 }
 
 export interface CheckReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export interface CheckReactionResponse {

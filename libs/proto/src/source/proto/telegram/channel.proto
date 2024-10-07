@@ -613,9 +613,8 @@ message GetChannelParticipantSuccessResponse{
 //////////////////////////////////////////////
 
 message SendReactionRequest {
-  string channelId = 1;
-  string messageId = 2;
-  EmoticonEnum emoji = 3;
+  string postId = 1;
+  string emoji = 2;
 }
 
 message SendReactionResponse{
@@ -643,14 +642,13 @@ message GetEmojisListRequest{
 }
 
 message GetEmojisListResponse{
-  repeated EmojiKeyValue emojis = 1;
+  repeated string emojis = 1;
 }
 
 //////////////////////////////////////////////
 
 message CancelReactionRequest {
-  string channelId = 1;
-  string messageId = 2;
+  string postId = 1;
 }
 
 message CancelReactionResponse{
@@ -694,9 +692,8 @@ message ReadMessagesSuccessResponse{
 //////////////////////////////////////////////
 
 message CheckReactionRequest {
-  string channelId = 1;
-  string messageId = 2;
-  EmoticonEnum emoji = 3;
+  string postId = 1;
+  string emoji = 2;
 }
 
 message CheckReactionResponse{

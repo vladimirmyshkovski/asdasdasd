@@ -45,6 +45,10 @@ import {
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  TELEGRAM_POST_SERVICE_NAME,
+  TelegramPostServiceController,
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { Observable, firstValueFrom } from 'rxjs';
 import { PublicationService } from '../publication';
@@ -60,6 +64,7 @@ export class PublicationActionOrderService {
   private paymentAmountGRPCService: PaymentAmountServiceController;
   private paymentOperationGRPCService: PaymentOperationServiceController;
   private telegramChannelGRPCService: TelegramChannelServiceController;
+  private telegramPostGRPCService: TelegramPostServiceController;
 
   // private publicationService: PublicationService;
 
@@ -76,6 +81,10 @@ export class PublicationActionOrderService {
       this.telegramChannelClient.getService<TelegramChannelServiceController>(
         TELEGRAM_CHANNEL_SERVICE_NAME,
       );
+    this.telegramPostGRPCService =
+      this.telegramPostClient.getService<TelegramPostServiceController>(
+        TELEGRAM_POST_SERVICE_NAME,
+      );
   }
 
   constructor(
@@ -90,7 +99,19 @@ export class PublicationActionOrderService {
 
     @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
     private telegramChannelClient: ClientGrpc,
+
+    @Inject(TELEGRAM_POST_SERVICE_NAME)
+    private telegramPostClient: ClientGrpc,
   ) {}
+
+  private async getEmojisList(): Promise<string[]> {
+    const emojisResp = await this.telegramChannelGRPCService.getEmojisList({});
+    if (emojisResp instanceof Observable) {
+      const emojisList = await firstValueFrom(emojisResp);
+      return emojisList.emojis;
+    }
+    throw new Error('getEmojisList::internal error');
+  }
 
   private async getPaymentAmountById(request: {
     id: string;
@@ -100,6 +121,7 @@ export class PublicationActionOrderService {
       this.paymentAmountGRPCService.getPaymentAmountById({
         id,
       });
+
     if (paymentAmountResponse instanceof Observable) {
       const paymentAmountData = await firstValueFrom(paymentAmountResponse);
       if (paymentAmountData.success) {
@@ -287,7 +309,6 @@ export class PublicationActionOrderService {
     console.log('currencyId', currencyId);
     const amount = Number(value) * request.count;
     console.log('amount', amount);
-
     // Get Publication .
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
@@ -337,6 +358,41 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    const order = await this.getPublicationEmojisOrderById({
+      id: request.orderId,
+    });
+    if (!order) {
+      throw new Error('createPublicationEmojisOrderExecution::order not exist');
+    }
+    const publbication = await this.publicationService.getPublicationById({
+      id: order.publicationId,
+    });
+    const channelId = publbication.channelId;
+    const postId = publbication.postId;
+    if (!channelId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::channels not added',
+      );
+    }
+
+    if (!postId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::publication has no posts',
+      );
+    }
+
+    const resp = await this.telegramChannelGRPCService.sendReaction({
+      postId,
+      emoji: order.emoji.emoji,
+    });
+    if (resp instanceof Observable) {
+      const respValue = await firstValueFrom(resp);
+      console.log(
+        'createPublicationEmojisOrderExecution -> sendReaction: ',
+        respValue,
+      );
+    }
+
     return this.database.createPublicationEmojisOrderExecution(request);
   }
 
