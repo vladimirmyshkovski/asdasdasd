@@ -417,10 +417,7 @@ export class PublicationActionOrderService {
   async getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
-    await this.resendReaction({
-      telegramAppId: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
-      orderId: '6da9cf7e-8268-11ef-afb7-6384af397824',
-    });
+    await this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
     return this.database.getPublicationEmojisOrderExecutionById(request);
   }
 
@@ -454,6 +451,19 @@ export class PublicationActionOrderService {
       throw new Error('isOrderedPostReactedByUser::UNRECOGNIZED');
     }
     return checkResult.success.isReacted;
+  }
+
+  async checkUserOrderExecutions(telegramAppId: string) {
+    const orderExecutions =
+      await this.database.getPublicationEmojisOrderExecutionByTelegramAppId({
+        telegramAppId,
+      });
+    for (const orderExecution of orderExecutions) {
+      const orderId = orderExecution.orderId;
+      if (orderId != null) {
+        await this.resendReaction({ telegramAppId, orderId });
+      }
+    }
   }
 
   async resendReaction({
