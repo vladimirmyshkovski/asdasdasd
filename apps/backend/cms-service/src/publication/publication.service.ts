@@ -327,11 +327,11 @@ export class PublicationService {
   async getPublicationById(
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
-    console.log('request in getPublicationById', request);
+    //console.log('request in getPublicationById', request);
     const response = await this.publicationDatabaseProvider.getPublicationById(
       request,
     );
-    console.log('response in getPublicationById', response);
+    //console.log('response in getPublicationById', response);
 
     if (!response) throw new Error('getPublicationById::response was null');
     return {
@@ -370,10 +370,10 @@ export class PublicationService {
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    console.log('request in getPublicationsByPlanId', request);
+    //console.log('request in getPublicationsByPlanId', request);
     const response =
       await this.publicationDatabaseProvider.getPublicationsByPlanId(request);
-    console.log('response in getPublicationsByPlanId', response);
+    //console.log('response in getPublicationsByPlanId', response);
     return response;
   }
 
