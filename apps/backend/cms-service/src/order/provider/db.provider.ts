@@ -222,6 +222,17 @@ export class PublicationActionOrderDatabaseProvider {
     );
   }
 
+  async getPublicationEmojisOrderExecutionByTelegramAppId(
+    request: GetPublicationEmojisOrdersExecutionByTelegramAppIdArgs,
+  ): Promise<GetPublicationEmojisOrdersExecutionByTelegramAppIdReturns> {
+    return await getPublicationEmojisOrdersExecutionByTelegramAppId(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
   async getPublicationEmojisOrderExecutionByOrderAndApp(
     request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns> {
