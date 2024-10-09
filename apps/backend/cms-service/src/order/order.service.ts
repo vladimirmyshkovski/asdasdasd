@@ -451,7 +451,7 @@ export class PublicationActionOrderService {
     }
     if (!checkResult.success) {
       if (checkResult.error) throw new Error(checkResult.error.message);
-      throw new Error('UNRECOGNIZED');
+      throw new Error('isOrderedPostReactedByUser::UNRECOGNIZED');
     }
     return checkResult.success.isReacted;
   }
@@ -463,52 +463,39 @@ export class PublicationActionOrderService {
     telegramAppId: string;
     orderId: string;
   }): Promise<void> {
-    if (
-      await this.hasUserExecutedOrder({
-        telegramAppId,
-        orderId,
-      })
-    ) {
-      const order = await this.database.getPublicationEmojisOrderById({
-        id: orderId,
-      });
-      if (!order) {
-        throw new Error('resendReaction::order not exist');
-      }
-      const emoji = order.emoji.emoji;
-      const publbication = await this.publicationService.getPublicationById({
-        id: order.publicationId,
-      });
-      const postId = publbication.postId;
-      if (!postId) {
-        throw new Error('resendReaction::publication of order has no posts');
-      }
-      const isPostReacted = await this.isOrderedPostReactedByUser(
+    const order = await this.database.getPublicationEmojisOrderById({
+      id: orderId,
+    });
+    if (!order) {
+      throw new Error('resendReaction::order not exist');
+    }
+    const emoji = order.emoji.emoji;
+    const publbication = await this.publicationService.getPublicationById({
+      id: order.publicationId,
+    });
+    const postId = publbication.postId;
+    if (!postId) {
+      throw new Error('resendReaction::publication of order has no posts');
+    }
+    const isPostReacted = await this.isOrderedPostReactedByUser(postId, emoji);
+    if (!isPostReacted) {
+      const resp = await this.telegramChannelGRPCService.sendReaction({
         postId,
-        emoji,
-      );
-      if (!isPostReacted) {
-        const resp = await this.telegramChannelGRPCService.sendReaction({
-          postId,
-          emoji: order.emoji.emoji,
-        });
-        if (resp instanceof Observable) {
-          const respValue = await firstValueFrom(resp);
-          console.log(
-            'createPublicationEmojisOrderExecution -> sendReaction: ',
-            respValue,
-          );
-        }
-      } else {
-        console.log(
-          'resendReaction::user: ' +
-            telegramAppId +
-            ' has reacted on telegram post: ' +
-            postId +
-            ' ordered in ' +
-            orderId,
-        );
+        emoji: order.emoji.emoji,
+      });
+      if (resp instanceof Observable) {
+        const respValue = await firstValueFrom(resp);
+        console.log('resendReaction -> sendReaction: ', respValue);
       }
+    } else {
+      console.log(
+        'resendReaction::user: ' +
+          telegramAppId +
+          ' has reacted on telegram post: ' +
+          postId +
+          ' ordered in ' +
+          orderId,
+      );
     }
   }
 }
