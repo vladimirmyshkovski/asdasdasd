@@ -59,6 +59,7 @@ import {
   CreatePaymentOperationRequest,
   CreatePaymentOperationSuccessResponse,
 } from '@kvads/proto/dist/target/payment/operation/operation.pb';
+import { Cron, CronExpression, Interval } from '@nestjs/schedule';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -417,7 +418,6 @@ export class PublicationActionOrderService {
   async getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
-    await this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
     return this.database.getPublicationEmojisOrderExecutionById(request);
   }
 
@@ -453,7 +453,13 @@ export class PublicationActionOrderService {
     return checkResult.success.isReacted;
   }
 
-  async checkUserOrderExecutions(telegramAppId: string) {
+  //@Cron(CronExpression.EVERY_SECOND)
+  //@Interval(100)
+  async resender(): Promise<void> {
+    await this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
+  }
+
+  async checkUserOrderExecutions(telegramAppId: string): Promise<void> {
     const orderExecutions =
       await this.database.getPublicationEmojisOrderExecutionByTelegramAppId({
         telegramAppId,
