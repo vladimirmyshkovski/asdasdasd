@@ -31,7 +31,7 @@ import {
       PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS,
       TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
     ]),
-    ScheduleModule.forRoot(),
+    //ScheduleModule.forRoot(),
   ],
   controllers: [PublicationActionOrderController],
   providers: [

@@ -59,12 +59,12 @@ import {
   CreatePaymentOperationRequest,
   CreatePaymentOperationSuccessResponse,
 } from '@kvads/proto/dist/target/payment/operation/operation.pb';
-import { Cron, CronExpression, Interval } from '@nestjs/schedule';
+import { Cron, CronExpression, SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
 
 @Injectable()
 export class PublicationActionOrderService {
   private logger = logger;
-
   private paymentAmountGRPCService: PaymentAmountServiceController;
   private paymentOperationGRPCService: PaymentOperationServiceController;
   private telegramChannelGRPCService: TelegramChannelServiceController;
@@ -94,6 +94,7 @@ export class PublicationActionOrderService {
   constructor(
     private readonly database: PublicationActionOrderDatabaseProvider,
     private readonly publicationService: PublicationService,
+    private schedulerRegistry: SchedulerRegistry,
 
     @Inject(PAYMENT_AMOUNT_SERVICE_NAME)
     private paymentAmountClient: ClientGrpc,
@@ -106,7 +107,18 @@ export class PublicationActionOrderService {
 
     @Inject(TELEGRAM_POST_SERVICE_NAME)
     private telegramPostClient: ClientGrpc,
-  ) {}
+  ) {
+    //this.addResender('970af2f8-5419-11ef-becf-cb1b68b1f44c');
+  }
+
+  addResender(telegramAppId: string) {
+    const job = new CronJob(CronExpression.EVERY_5_SECONDS, async () => {
+      await this.checkUserOrderExecutions(telegramAppId);
+    });
+
+    this.schedulerRegistry.addCronJob(telegramAppId, job);
+    job.start();
+  }
 
   private async getEmojisList(): Promise<string[]> {
     const emojisResp = await this.telegramChannelGRPCService.getEmojisList({});
@@ -455,9 +467,9 @@ export class PublicationActionOrderService {
 
   //@Cron(CronExpression.EVERY_SECOND)
   //@Interval(100)
-  async resender(): Promise<void> {
-    await this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
-  }
+  // async resender(): Promise<void> {
+  //   await this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
+  // }
 
   async checkUserOrderExecutions(telegramAppId: string): Promise<void> {
     const orderExecutions =
