@@ -14,6 +14,8 @@ import type {
   GetPublicationEmojisOrderByIdReturns,
   GetPublicationEmojisOrderExecutionByIdArgs,
   GetPublicationEmojisOrderExecutionByIdReturns,
+  GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
+  GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
   GetPublicationJoinsOrderByIdArgs,
   GetPublicationJoinsOrderByIdReturns,
   GetPublicationJoinsOrderExecutionByIdArgs,
@@ -41,6 +43,7 @@ import {
   PaymentOperationServiceController,
 } from '@kvads/proto/dist/target/payment/operation/operation.pb';
 import {
+  CheckReactionResponse,
   GetTelegramChannelByIdSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
@@ -358,6 +361,15 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    if (
+      await this.hasUserExecutedOrder({
+        telegramAppId: request.telegramAppId,
+        orderId: request.orderId,
+      })
+    )
+      throw new Error(
+        'createPublicationEmojisOrderExecution::execution for this user exist',
+      );
     const order = await this.getPublicationEmojisOrderById({
       id: request.orderId,
     });
@@ -405,6 +417,98 @@ export class PublicationActionOrderService {
   async getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
+    await this.resendReaction({
+      telegramAppId: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
+      orderId: '6da9cf7e-8268-11ef-afb7-6384af397824',
+    });
     return this.database.getPublicationEmojisOrderExecutionById(request);
+  }
+
+  async hasUserExecutedOrder(
+    request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
+  ): Promise<boolean> {
+    const resp =
+      await this.database.getPublicationEmojisOrderExecutionByOrderAndApp(
+        request,
+      );
+    if (resp.length == 0) return false;
+    else return true;
+  }
+
+  async isOrderedPostReactedByUser(
+    postId: string,
+    emoji: string,
+  ): Promise<boolean> {
+    const resp = await this.telegramChannelGRPCService.checkReaction({
+      postId,
+      emoji,
+    });
+    let checkResult: CheckReactionResponse;
+    if (resp instanceof Observable) {
+      checkResult = await firstValueFrom(resp);
+    } else {
+      checkResult = resp;
+    }
+    if (!checkResult.success) {
+      if (checkResult.error) throw new Error(checkResult.error.message);
+      throw new Error('UNRECOGNIZED');
+    }
+    return checkResult.success.isReacted;
+  }
+
+  async resendReaction({
+    telegramAppId,
+    orderId,
+  }: {
+    telegramAppId: string;
+    orderId: string;
+  }): Promise<void> {
+    if (
+      await this.hasUserExecutedOrder({
+        telegramAppId,
+        orderId,
+      })
+    ) {
+      const order = await this.database.getPublicationEmojisOrderById({
+        id: orderId,
+      });
+      if (!order) {
+        throw new Error('resendReaction::order not exist');
+      }
+      const emoji = order.emoji.emoji;
+      const publbication = await this.publicationService.getPublicationById({
+        id: order.publicationId,
+      });
+      const postId = publbication.postId;
+      if (!postId) {
+        throw new Error('resendReaction::publication of order has no posts');
+      }
+      const isPostReacted = await this.isOrderedPostReactedByUser(
+        postId,
+        emoji,
+      );
+      if (!isPostReacted) {
+        const resp = await this.telegramChannelGRPCService.sendReaction({
+          postId,
+          emoji: order.emoji.emoji,
+        });
+        if (resp instanceof Observable) {
+          const respValue = await firstValueFrom(resp);
+          console.log(
+            'createPublicationEmojisOrderExecution -> sendReaction: ',
+            respValue,
+          );
+        }
+      } else {
+        console.log(
+          'resendReaction::user: ' +
+            telegramAppId +
+            ' has reacted on telegram post: ' +
+            postId +
+            ' ordered in ' +
+            orderId,
+        );
+      }
+    }
   }
 }
