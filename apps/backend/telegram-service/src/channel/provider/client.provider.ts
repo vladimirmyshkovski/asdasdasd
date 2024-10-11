@@ -20,8 +20,8 @@ import {
   GetInputMediaUploadedPhoto,
   GetInputMultiMediaDto,
   GetInputPreviewDto,
-  GetMessageHistoryOfChannelByAppIdInputDto,
-  GetMessageHistoryOfChannelByAppIdSuccessResponseDto,
+  GetMessageHistoryOfChannelByChannelIdInputDto,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponseDto,
   GetMessageInputDto,
   GetMessageMediaDto,
   GetMessagesInputDto,
@@ -76,7 +76,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     id,
-  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelByAppIdSuccessResponseDto> {
+  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelByChannelIdSuccessResponseDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -86,7 +86,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: [msg] }),
     );
 
-    return new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(
+    return new GetMessageHistoryOfChannelByChannelIdSuccessResponseDto(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -97,7 +97,7 @@ export class TelegramChannelClientProvider {
     accessHash,
     ids,
   }: GetMessagesInputDto): Promise<
-    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+    GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[]
   > {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
@@ -111,11 +111,11 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: msgs }),
     );
 
-    const res: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+    const res: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[] = [];
 
     for (const element of (resp as Api.messages.Messages).messages) {
       res.push(
-        new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(element),
+        new GetMessageHistoryOfChannelByChannelIdSuccessResponseDto(element),
       );
     }
 
@@ -500,8 +500,8 @@ export class TelegramChannelClientProvider {
     accessHash,
     limit,
     offset,
-  }: GetMessageHistoryOfChannelByAppIdInputDto): Promise<
-    GetMessageHistoryOfChannelByAppIdSuccessResponseDto[]
+  }: GetMessageHistoryOfChannelByChannelIdInputDto): Promise<
+    GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[]
   > {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
@@ -516,7 +516,8 @@ export class TelegramChannelClientProvider {
       }),
     );
 
-    const result: GetMessageHistoryOfChannelByAppIdSuccessResponseDto[] = [];
+    const result: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[] =
+      [];
 
     for (const message of (response as Api.messages.Messages).messages) {
       if (message.className == 'Message') {
@@ -545,7 +546,7 @@ export class TelegramChannelClientProvider {
       }
       try {
         const adaptedMessage =
-          new GetMessageHistoryOfChannelByAppIdSuccessResponseDto(message);
+          new GetMessageHistoryOfChannelByChannelIdSuccessResponseDto(message);
         result.push(adaptedMessage);
       } catch (e) {
         console.log((message as Api.Message).id, e.message);
