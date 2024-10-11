@@ -62,6 +62,10 @@ export type AdminedPublicChannelPhotoModel = {
     buffer: Scalars['String']['output'];
     id: Scalars['ID']['output'];
 };
+export type BalanceModel = {
+    __typename?: 'BalanceModel';
+    balance: Scalars['Int']['output'];
+};
 export type ContentModel = {
     __typename?: 'ContentModel';
     createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -85,11 +89,8 @@ export type CreatePaymentCurrencyInput = {
     value: Scalars['Int']['input'];
 };
 export type CreatePaymentEvmInvoiceInput = {
-    account: Scalars['String']['input'];
-    chainId: Scalars['String']['input'];
-    paymentAmountValue: Scalars['Int']['input'];
-    paymentCurrencyId: Scalars['String']['input'];
-    planId: Scalars['String']['input'];
+    currencyId: Scalars['String']['input'];
+    value: Scalars['Int']['input'];
 };
 export type CreatePaymentPlanInput = {
     name: Scalars['String']['input'];
@@ -335,12 +336,12 @@ export type PaymentEvmInvoiceModel = {
     amount: PaymentAmountModel;
     amountId: Scalars['ID']['output'];
     chainId: Scalars['String']['output'];
-    createdAt: Scalars['DateTime']['output'];
-    endAt: Scalars['DateTime']['output'];
+    createdDate?: Maybe<Scalars['DateTime']['output']>;
+    endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['ID']['output'];
     plan: PaymentPlanModel;
-    startAt: Scalars['DateTime']['output'];
-    updatedAt: Scalars['DateTime']['output'];
+    startDate?: Maybe<Scalars['DateTime']['output']>;
+    updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 export type PaymentInvoiceModel = {
     __typename?: 'PaymentInvoiceModel';
@@ -348,12 +349,12 @@ export type PaymentInvoiceModel = {
     amount: PaymentAmountModel;
     amountId: Scalars['ID']['output'];
     chainId: Scalars['String']['output'];
-    createdAt: Scalars['DateTime']['output'];
-    endAt: Scalars['DateTime']['output'];
+    createdDate?: Maybe<Scalars['DateTime']['output']>;
+    endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['ID']['output'];
     plan: PaymentPlanModel;
-    startAt: Scalars['DateTime']['output'];
-    updatedAt: Scalars['DateTime']['output'];
+    startDate?: Maybe<Scalars['DateTime']['output']>;
+    updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 export type PaymentPlanModel = {
     __typename?: 'PaymentPlanModel';
@@ -490,16 +491,19 @@ export type PublicationModel = {
 };
 export type Query = {
     __typename?: 'Query';
+    getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
+    getBalanceByAccount: BalanceModel;
     getContentById: ContentModel;
     getPaymentCurrencies: Array<PaymentCurrencyModel>;
     getPaymentEvmInvoiceById: PaymentEvmInvoiceModel;
+    getPaymentEvmInvoicesByAccount: Array<PaymentEvmInvoiceModel>;
     getPaymentPlanById: PaymentPlanModel;
     getPlanById: PlanModel;
-    getPlansByAccount: Array<PlanModel>;
     getPlansByChannelId: Array<PlanModel>;
     getPublicationById: PublicationModel;
     getPublicationEmojisOrderById: PublicationActionOrderModel;
     getPublicationEmojisOrderExecutionById: PublicationActionOrderExecutionModel;
+    getPublicationEmojisOrderExecutionsByTelegramAppId: Array<PublicationActionOrderExecutionModel>;
     getPublicationJoinsOrderById: PublicationActionOrderModel;
     getPublicationJoinsOrderExecutionById: PublicationActionOrderExecutionModel;
     getPublicationViewsOrderById: PublicationActionOrderModel;
@@ -514,6 +518,9 @@ export type Query = {
     getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput;
     presignedGetObject: PresignedUrl;
     presignedPutObject: PresignedUrl;
+};
+export type QueryGetAdminedPublicChannelsByIdArgs = {
+    id: Scalars['ID']['input'];
 };
 export type QueryGetContentByIdArgs = {
     id: Scalars['String']['input'];
@@ -541,6 +548,9 @@ export type QueryGetPublicationEmojisOrderByIdArgs = {
 };
 export type QueryGetPublicationEmojisOrderExecutionByIdArgs = {
     id: Scalars['ID']['input'];
+};
+export type QueryGetPublicationEmojisOrderExecutionsByTelegramAppIdArgs = {
+    telegramAppId: Scalars['String']['input'];
 };
 export type QueryGetPublicationJoinsOrderByIdArgs = {
     id: Scalars['ID']['input'];
@@ -640,6 +650,10 @@ export type TelegramChannelModel = {
     selected: Scalars['Boolean']['output'];
     updatedAt: Scalars['DateTime']['output'];
     username: Scalars['String']['output'];
+};
+export type TelegramChannelModelHistoryArgs = {
+    limit?: InputMaybe<Scalars['Int']['input']>;
+    offset?: InputMaybe<Scalars['Int']['input']>;
 };
 export type UpdatePlanInput = {
     channelId: Scalars['String']['input'];
@@ -759,6 +773,11 @@ export type GetPublicationEmojisOrderByIdQuery = {
             __typename?: 'PublicationModel';
             id: string;
         } | null;
+        executions?: {
+            __typename?: 'PublicationActionOrderExecutionModel';
+            id: string;
+            status?: string | null;
+        } | null;
     };
 };
 export type GetPublicationEmojisOrderExecutionByIdQueryVariables = Exact<{
@@ -775,6 +794,21 @@ export type GetPublicationEmojisOrderExecutionByIdQuery = {
             id: string;
         } | null;
     };
+};
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdQueryVariables = Exact<{
+    telegramAppId: Scalars['String']['input'];
+}>;
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery = {
+    __typename?: 'Query';
+    getPublicationEmojisOrderExecutionsByTelegramAppId: Array<{
+        __typename?: 'PublicationActionOrderExecutionModel';
+        id: string;
+        telegramAppId: string;
+        order?: {
+            __typename?: 'PublicationActionOrderModel';
+            id: string;
+        } | null;
+    }>;
 };
 export type GetPublicationJoinsOrderByIdQueryVariables = Exact<{
     id: Scalars['ID']['input'];
@@ -1078,6 +1112,70 @@ export type CreatePaymentEvmInvoiceMutation = {
         id: string;
     };
 };
+export type GetPaymentEvmInvoiceByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetPaymentEvmInvoiceByIdQuery = {
+    __typename?: 'Query';
+    getPaymentEvmInvoiceById: {
+        __typename?: 'PaymentEvmInvoiceModel';
+        id: string;
+        account: string;
+        chainId: string;
+        createdDate?: any | null;
+        updatedDate?: any | null;
+        startDate?: any | null;
+        endDate?: any | null;
+        amount: {
+            __typename?: 'PaymentAmountModel';
+            id: string;
+            value: number;
+            currency: {
+                __typename?: 'PaymentCurrencyModel';
+                id: string;
+                name: string;
+                symbol: string;
+            };
+        };
+    };
+};
+export type GetPaymentEvmInvoicesByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetPaymentEvmInvoicesByAccountQuery = {
+    __typename?: 'Query';
+    getPaymentEvmInvoicesByAccount: Array<{
+        __typename?: 'PaymentEvmInvoiceModel';
+        id: string;
+        account: string;
+        chainId: string;
+        createdDate?: any | null;
+        updatedDate?: any | null;
+        startDate?: any | null;
+        endDate?: any | null;
+        amount: {
+            __typename?: 'PaymentAmountModel';
+            id: string;
+            value: number;
+            currency: {
+                __typename?: 'PaymentCurrencyModel';
+                id: string;
+                name: string;
+                symbol: string;
+            };
+        };
+    }>;
+};
+export type GetBalanceByAccountQueryVariables = Exact<{
+    [key: string]: never;
+}>;
+export type GetBalanceByAccountQuery = {
+    __typename?: 'Query';
+    getBalanceByAccount: {
+        __typename?: 'BalanceModel';
+        balance: number;
+    };
+};
 export type CreateTelegramAppMutationVariables = Exact<{
     createTelegramAppData: CreateTelegramAppInput;
 }>;
@@ -1128,6 +1226,22 @@ export type VerifyCodeByIdMutation = {
         __typename?: 'VerifyCodeByIdOutput';
         verified: boolean;
     };
+};
+export type GetAdminedPublicChannelsByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetAdminedPublicChannelsByIdQuery = {
+    __typename?: 'Query';
+    getAdminedPublicChannelsById: Array<{
+        __typename?: 'AdminedPublicChannelModel';
+        title: string;
+        participantsCount: number;
+        username: string;
+        accessHash: string;
+        creator: boolean;
+        channelId: string;
+        date: string;
+    }>;
 };
 export type GetTelegramAppByIdQueryVariables = Exact<{
     id: Scalars['ID']['input'];
@@ -1203,6 +1317,52 @@ export type UpdateTelegramChannelByIdMutation = {
         username: string;
     };
 };
+export type GetTelegramChannelByIdQueryVariables = Exact<{
+    id: Scalars['ID']['input'];
+}>;
+export type GetTelegramChannelByIdQuery = {
+    __typename?: 'Query';
+    getTelegramChannelById: {
+        __typename?: 'TelegramChannelModel';
+        id: string;
+        accessHash: string;
+        account: string;
+        channelId: string;
+        selected: boolean;
+        username: string;
+        info?: {
+            __typename?: 'TelegramChannelInfoModel';
+            blocked: boolean;
+            hiddenPrehistory: boolean;
+            antispam: boolean;
+            participantsHidden: boolean;
+            about: string;
+            participantsCount: number;
+            adminsCount: number;
+            kickedCount: number;
+            bannedCount: number;
+            onlineCount?: number | null;
+            unreadCount: number;
+            pinnedMsgId?: number | null;
+            linkedChatId?: number | null;
+        } | null;
+        history?: Array<{
+            __typename?: 'MessagesHistoryModel';
+            id: number;
+            type: string;
+            text: string;
+            reactions?: Array<{
+                __typename?: 'ReactionFromMessageModel';
+                count: number;
+                reactionEmoji?: {
+                    __typename?: 'ReactionEmojiModel';
+                    type: string;
+                    emoji?: string | null;
+                } | null;
+            }> | null;
+        }> | null;
+    };
+};
 export type GetTelegramChannelsByAccountQueryVariables = Exact<{
     [key: string]: never;
 }>;
@@ -1258,6 +1418,9 @@ export declare const GetPublicationEmojisOrderByIdDocument: DocumentNode<GetPubl
 }>>;
 export declare const GetPublicationEmojisOrderExecutionByIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionByIdQuery, Exact<{
     id: Scalars['ID']['input'];
+}>>;
+export declare const GetPublicationEmojisOrderExecutionsByTelegramAppIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery, Exact<{
+    telegramAppId: Scalars['String']['input'];
 }>>;
 export declare const GetPublicationJoinsOrderByIdDocument: DocumentNode<GetPublicationJoinsOrderByIdQuery, Exact<{
     id: Scalars['ID']['input'];
@@ -1316,6 +1479,15 @@ export declare const GetPaymentCurrenciesDocument: DocumentNode<GetPaymentCurren
 export declare const CreatePaymentEvmInvoiceDocument: DocumentNode<CreatePaymentEvmInvoiceMutation, Exact<{
     createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
 }>>;
+export declare const GetPaymentEvmInvoiceByIdDocument: DocumentNode<GetPaymentEvmInvoiceByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
+}>>;
+export declare const GetPaymentEvmInvoicesByAccountDocument: DocumentNode<GetPaymentEvmInvoicesByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;
+export declare const GetBalanceByAccountDocument: DocumentNode<GetBalanceByAccountQuery, Exact<{
+    [key: string]: never;
+}>>;
 export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, Exact<{
     createTelegramAppData: CreateTelegramAppInput;
 }>>;
@@ -1331,6 +1503,9 @@ export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, Ex
 export declare const VerifyCodeByIdDocument: DocumentNode<VerifyCodeByIdMutation, Exact<{
     id: Scalars['ID']['input'];
     code: Scalars['String']['input'];
+}>>;
+export declare const GetAdminedPublicChannelsByIdDocument: DocumentNode<GetAdminedPublicChannelsByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppByIdQuery, Exact<{
     id: Scalars['ID']['input'];
@@ -1349,6 +1524,9 @@ export declare const DeleteTelegramChannelByIdDocument: DocumentNode<DeleteTeleg
 }>>;
 export declare const UpdateTelegramChannelByIdDocument: DocumentNode<UpdateTelegramChannelByIdMutation, Exact<{
     updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
+}>>;
+export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
+    id: Scalars['ID']['input'];
 }>>;
 export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, Exact<{
     [key: string]: never;

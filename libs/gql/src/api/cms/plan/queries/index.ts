@@ -1,2 +1,2 @@
-export { getPlansByChannelId } from './getPlansByChannelId';
-export { getPlanById } from './getPlanById';
+export { getPlansByChannelId } from "./getPlansByChannelId";
+export { getPlanById } from "./getPlanById";

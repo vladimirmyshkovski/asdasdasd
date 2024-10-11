@@ -16,6 +16,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./getPublicationEmojisOrderById"), exports);
 __exportStar(require("./getPublicationEmojisOrderExecutionById"), exports);
+__exportStar(require("./getPublicationEmojisOrderExecutionsByTelegramAppId"), exports);
 __exportStar(require("./getPublicationJoinsOrderById"), exports);
 __exportStar(require("./getPublicationJoinsOrderExecutionById"), exports);
 __exportStar(require("./getPublicationViewsOrderById"), exports);

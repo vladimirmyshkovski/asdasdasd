@@ -1,4 +1,4 @@
-import { FetchPolicy } from '@apollo/client/core';
+import { FetchPolicy } from "@apollo/client/core";
 export declare const getPublicationEmojisOrderById: (variables: {
     id: string;
 }, options: {
@@ -11,5 +11,10 @@ export declare const getPublicationEmojisOrderById: (variables: {
     publication?: {
         __typename?: "PublicationModel" | undefined;
         id: string;
+    } | null | undefined;
+    executions?: {
+        __typename?: "PublicationActionOrderExecutionModel" | undefined;
+        id: string;
+        status?: string | null | undefined;
     } | null | undefined;
 } | undefined>;

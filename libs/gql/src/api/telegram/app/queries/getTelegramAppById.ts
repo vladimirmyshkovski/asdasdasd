@@ -1,8 +1,8 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import type { QueryGetTelegramAppByIdArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import type { QueryGetTelegramAppByIdArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_TELEGRAM_APP_BY_ID = gql(`
   query getTelegramAppById($id: ID!) {
@@ -34,21 +34,21 @@ export const getTelegramAppById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (error) {
-      console.error('Error in getTelegramAppsByAccount', error);
+      console.error("Error in getTelegramAppsByAccount", error);
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
       return data.getTelegramAppById;
     }
   } catch (error) {
-    console.error('Error in getTelegramAppsById', error);
-    let message = 'error';
+    console.error("Error in getTelegramAppsById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

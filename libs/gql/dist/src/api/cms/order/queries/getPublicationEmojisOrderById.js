@@ -11,7 +11,11 @@ const GET_PUBLICATION_EMOJIS_ORDER_BY_ID = (0, __generated__1.gql)(`
         publication {
           id
         },
-        count
+        count,
+        executions {
+          id,
+          status
+        }
       }
     }
 `);
@@ -23,18 +27,18 @@ const getPublicationEmojisOrderById = async (variables, options) => {
             variables,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         if (data) {
             return data.getPublicationEmojisOrderById;
         }
     }
     catch (error) {
-        console.error('Error in getPublicationEmojisOrderById', error);
-        let message = 'error';
+        console.error("Error in getPublicationEmojisOrderById", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }

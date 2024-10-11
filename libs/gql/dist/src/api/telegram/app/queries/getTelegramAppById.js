@@ -24,13 +24,13 @@ const getTelegramAppById = async (variables, options) => {
             variables,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         if (error) {
-            console.error('Error in getTelegramAppsByAccount', error);
+            console.error("Error in getTelegramAppsByAccount", error);
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
@@ -38,8 +38,8 @@ const getTelegramAppById = async (variables, options) => {
         }
     }
     catch (error) {
-        console.error('Error in getTelegramAppsById', error);
-        let message = 'error';
+        console.error("Error in getTelegramAppsById", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }

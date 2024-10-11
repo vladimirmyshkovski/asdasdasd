@@ -1,5 +1,5 @@
-import type { QueryGetTelegramAppByIdArgs } from '../../../../__generated__/graphql';
-import { FetchPolicy } from '@apollo/client/core';
+import type { QueryGetTelegramAppByIdArgs } from "../../../../__generated__/graphql";
+import { FetchPolicy } from "@apollo/client/core";
 export declare const getTelegramAppById: (variables: QueryGetTelegramAppByIdArgs, options: {
     token: string;
     withAdminedPublicChannels?: boolean;
