@@ -5,6 +5,8 @@ import {
   getPaymentOperationById,
   getPaymentOperationsByAccount,
   getPaymentOperationsByAccountAndCurrencyId,
+  getPaymentOperationsByAccountTotalIncome,
+  getPaymentOperationsByAccountTotalOutcome,
 } from '../../../edgeql/queries';
 import type {
   CreatePaymentOperationArgs,
@@ -15,6 +17,10 @@ import type {
   GetPaymentOperationsByAccountReturns,
   GetPaymentOperationsByAccountAndCurrencyIdArgs,
   GetPaymentOperationsByAccountAndCurrencyIdReturns,
+  GetPaymentOperationsByAccountTotalIncomeArgs,
+  GetPaymentOperationsByAccountTotalIncomeReturns,
+  GetPaymentOperationsByAccountTotalOutcomeReturns,
+  GetPaymentOperationsByAccountTotalOutcomeArgs,
 } from '../../../edgeql/queries';
 
 @Injectable()
@@ -43,6 +49,24 @@ export class PaymentOperationDatabaseProvider {
     args: GetPaymentOperationsByAccountAndCurrencyIdArgs,
   ): Promise<GetPaymentOperationsByAccountAndCurrencyIdReturns> {
     return await getPaymentOperationsByAccountAndCurrencyId(
+      this.$edgedb.client,
+      args,
+    );
+  }
+
+  async getPaymentOperationsByAccountTotalIncome(
+    args: GetPaymentOperationsByAccountTotalIncomeArgs,
+  ): Promise<GetPaymentOperationsByAccountTotalIncomeReturns> {
+    return await getPaymentOperationsByAccountTotalIncome(
+      this.$edgedb.client,
+      args,
+    );
+  }
+
+  async getPaymentOperationsByAccountTotalOutcome(
+    args: GetPaymentOperationsByAccountTotalOutcomeArgs,
+  ): Promise<GetPaymentOperationsByAccountTotalOutcomeReturns> {
+    return await getPaymentOperationsByAccountTotalOutcome(
       this.$edgedb.client,
       args,
     );

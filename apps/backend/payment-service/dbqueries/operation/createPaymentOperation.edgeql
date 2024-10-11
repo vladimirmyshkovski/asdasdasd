@@ -1,7 +1,7 @@
 insert PaymentOperation {
-  income := <bool>$income,
   amount := ((
     select PaymentAmount { id } filter .id = <uuid>$amountId
   )),
-  account := <uuid>$account
+  from := <uuid>$from,
+  to := <uuid>$to
 }

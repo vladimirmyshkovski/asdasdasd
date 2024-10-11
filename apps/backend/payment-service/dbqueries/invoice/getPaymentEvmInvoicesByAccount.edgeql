@@ -7,15 +7,19 @@ select PaymentEvmInvoice {
     currency: {
       id,
       name,
-      symbol
+      symbol,
+      chainId
     }
   },
   amountId := .amount.id,
-  chainId,
   privateKey,
   address,
   transactionHash,
-  payedAt
+  payedAt,
+  createdDate:= to_str(.createdAt),
+  updatedDate := to_str(.updatedAt),
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
 } filter .account = <uuid>$account
 offset <optional int32>$offset
 limit <optional int32>$limit

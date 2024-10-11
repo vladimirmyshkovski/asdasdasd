@@ -22,7 +22,7 @@ export class PaymentCryptoProvider {
 
   async generateKeypair() {
     const privateKey = await this.generatePrivateKey();
-    const account = await this.privateKeyToAccount(privateKey);
+    const account = await this.privateKeyToAccount(`0x${privateKey}`);
     return { privateKey, ...account };
   }
 }

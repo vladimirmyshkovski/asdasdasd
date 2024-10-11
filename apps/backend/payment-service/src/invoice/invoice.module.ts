@@ -8,6 +8,7 @@ import { PaymentEvmInvoiceController } from './invoice.controller';
 import { PaymentEvmInvoiceService } from './invoice.service';
 import { PaymentEvmInvoiceDatabaseProvider } from './provider';
 import { PaymentCryptoProvider } from '../common';
+import { PaymentAmountModule } from '../amount';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { PaymentCryptoProvider } from '../common';
       name: 'payment:invoice',
     }),
     EdgeDBModule.register(edgedbClient),
+    PaymentAmountModule,
   ],
   providers: [
     ConfigService,

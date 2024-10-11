@@ -5,7 +5,7 @@ insert PaymentEvmInvoice {
   amount := ((
     select PaymentAmount filter .id = <uuid>$amountId
   )),
-  chainId := <str>$chainId,
+  transactionHash := <str>$transactionHash,
   startAt := to_datetime(<optional str>$startDate),
   endAt := to_datetime(<optional str>$endDate)
 }

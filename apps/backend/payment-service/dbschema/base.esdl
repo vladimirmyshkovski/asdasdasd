@@ -7,6 +7,8 @@ module base {
       required symbol: str {
         constraint exclusive;
       }
+      index on (.name);
+      index on (.symbol);
     }
 
     abstract type Amount {
@@ -68,10 +70,6 @@ module base {
     }
 
     abstract type TimestampEvent extending base::Timestamp, base::Event {
-        # required startAt: datetime;
-        # required endAt: datetime;
-        # constraint expression on
-        #     (.startAt < .endAt);
     }
 
     abstract type Creator extending Timestamp {
