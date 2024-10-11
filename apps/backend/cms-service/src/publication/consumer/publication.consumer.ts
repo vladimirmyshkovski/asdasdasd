@@ -7,7 +7,7 @@ import {
   OnQueueCompleted,
   OnQueueFailed,
 } from '@nestjs/bull';
-import { Job } from 'bull';
+import type { Job } from 'bull';
 import { PublicationService } from '../publication.service';
 
 @Processor('cms:publication')

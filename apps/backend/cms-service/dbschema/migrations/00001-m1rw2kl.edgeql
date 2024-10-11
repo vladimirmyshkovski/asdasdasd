@@ -1,4 +1,4 @@
-CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
+CREATE MIGRATION m1rw2kl3bx2kp2eihe3mq3nvuknjfbn3maxiz6br4f2tjlffbcu27q
     ONTO initial
 {
   CREATE MODULE base IF NOT EXISTS;
@@ -48,6 +48,32 @@ CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
           CREATE ANNOTATION std::title := 'Raw data (JSON)';
       };
       CREATE INDEX ON (.raw);
+      CREATE PROPERTY next: std::uuid {
+          CREATE ANNOTATION std::description := 'Link on next version of this content if such one exist';
+          CREATE ANNOTATION std::title := 'Next content';
+      };
+      CREATE PROPERTY prev: std::uuid {
+          CREATE ANNOTATION std::description := 'Link on previous version of this content if such one exist';
+          CREATE ANNOTATION std::title := 'Previous content';
+      };
+  };
+  CREATE TYPE default::MessageContent EXTENDING base::Timestamp, base::SoftDeleteble {
+      CREATE REQUIRED LINK content: default::Content {
+          CREATE ANNOTATION std::description := 'Content of post which consist this message';
+          CREATE ANNOTATION std::title := 'Content';
+      };
+      CREATE PROPERTY prev: std::uuid {
+          CREATE ANNOTATION std::description := 'Previous version of this messageContent';
+          CREATE ANNOTATION std::title := 'Previous messageContent';
+      };
+      CREATE PROPERTY text: std::str {
+          CREATE ANNOTATION std::description := 'Message text or file caption';
+          CREATE ANNOTATION std::title := 'Text (String)';
+      };
+      CREATE PROPERTY url: std::str {
+          CREATE ANNOTATION std::description := 'URL to file in remote file storage';
+          CREATE ANNOTATION std::title := 'File URL (String)';
+      };
   };
   CREATE ABSTRACT TYPE base::Event {
       CREATE REQUIRED PROPERTY endAt: std::datetime;
@@ -78,20 +104,9 @@ CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
       CREATE PROPERTY channelId: std::uuid;
       CREATE INDEX ON (.channelId);
   };
-  CREATE ABSTRACT TYPE base::Currency {
-      CREATE REQUIRED PROPERTY name: std::str;
-      CREATE INDEX ON (.name);
-      CREATE REQUIRED PROPERTY symbol: std::str;
-      CREATE INDEX ON (.symbol);
-  };
-  CREATE ABSTRACT TYPE base::Amount {
-      CREATE REQUIRED LINK currency: base::Currency;
-      CREATE INDEX ON (.currency);
-      CREATE REQUIRED PROPERTY value: std::str;
-      CREATE INDEX ON (.value);
-  };
   CREATE ABSTRACT TYPE default::PublicationActionOrder EXTENDING base::Timestamp, base::Event, base::SoftDeleteble {
       CREATE REQUIRED LINK publication: default::Publication;
+      CREATE REQUIRED PROPERTY amountId: std::uuid;
       CREATE REQUIRED PROPERTY count: std::int32 {
           SET default := 0;
       };
@@ -100,11 +115,10 @@ CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
       };
   };
   CREATE TYPE default::PublicationActionOrderExecution EXTENDING base::Timestamp, base::Event, base::SoftDeleteble {
-      CREATE REQUIRED LINK order: default::PublicationActionOrder;
+      CREATE LINK order: default::PublicationActionOrder;
       CREATE REQUIRED PROPERTY status: default::PublicationActionOrderStatus {
           SET default := (default::PublicationActionOrderStatus.Created);
       };
-      CREATE REQUIRED LINK price: base::Amount;
       CREATE REQUIRED PROPERTY telegramAppId: std::uuid;
   };
   CREATE TYPE default::PublicationEmoji EXTENDING base::Timestamp, base::SoftDeleteble {
@@ -158,6 +172,22 @@ CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
   };
   CREATE TYPE default::PublicationJoinsOrder EXTENDING default::PublicationActionOrder;
   CREATE TYPE default::PublicationViewsOrder EXTENDING default::PublicationActionOrder;
+  CREATE ABSTRACT TYPE base::Currency {
+      CREATE REQUIRED PROPERTY name: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE INDEX ON (.name);
+      CREATE REQUIRED PROPERTY symbol: std::str {
+          CREATE CONSTRAINT std::exclusive;
+      };
+      CREATE INDEX ON (.symbol);
+  };
+  CREATE ABSTRACT TYPE base::Amount {
+      CREATE REQUIRED LINK currency: base::Currency;
+      CREATE INDEX ON (.currency);
+      CREATE REQUIRED PROPERTY value: std::str;
+      CREATE INDEX ON (.value);
+  };
   CREATE ABSTRACT TYPE base::Creator EXTENDING base::Timestamp {
       CREATE REQUIRED PROPERTY creator: std::uuid;
       CREATE INDEX ON (.creator);
@@ -183,18 +213,6 @@ CREATE MIGRATION m1mwccy5kofxotloyj3ilb4fswqfdsz63lkqf4axbaqpu4lhgup4ia
           SET default := false;
       };
       CREATE INDEX ON (.verified);
-  };
-  CREATE TYPE default::Currency {
-      CREATE REQUIRED PROPERTY name: std::str;
-      CREATE INDEX ON (.name);
-      CREATE REQUIRED PROPERTY symbol: std::str;
-      CREATE INDEX ON (.symbol);
-  };
-  CREATE TYPE default::Amount {
-      CREATE REQUIRED LINK currency: default::Currency;
-      CREATE INDEX ON (.currency);
-      CREATE REQUIRED PROPERTY value: std::int32;
-      CREATE INDEX ON (.value);
   };
   CREATE ABSTRACT TYPE default::Language {
       CREATE REQUIRED PROPERTY name: std::str {

@@ -1,17 +1,14 @@
-import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
-import { InjectQueue } from '@nestjs/bull';
-import {
+import type {
   DeletePublicationByIdResponse,
-  PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
   UnpublishPublicationByIdRequest,
   UnpublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import {
+import type {
   SendMessageInChannelByAppIdSuccessResponse,
   FileRequest,
   DeletePostByIdRequest,
@@ -39,26 +36,28 @@ import {
   FileRequestDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
-
+import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
+import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
-  TelegramAppGrpcServiseProvider,
   PublicationDatabaseProvider,
   PublicationJobDatabaseProvider,
 } from './provider';
+import { Injectable } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bull';
+import { PublicationServiceErrorCode } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { logger } from './publication.logger';
-import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
-import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
+import { EdgeDBError } from 'edgedb';
 
 @Injectable()
 export class PublicationService {
   private logger = logger;
   constructor(
+    private schedulerRegistry: SchedulerRegistry,
     @InjectQueue('cms:publication')
     private publicationQueue: Queue,
-    private schedulerRegistry: SchedulerRegistry,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
-    private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
+    // private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}
@@ -184,7 +183,7 @@ export class PublicationService {
     try {
       const { id } = input;
       const publication = await this.getPublicationById({ id });
-    if (publication.postId) {
+      if (publication.postId) {
         return {
           error: {
             code: PublicationServiceErrorCode.PUBLICATION_IS_ALREADY_PUBLISHED,
@@ -195,7 +194,7 @@ export class PublicationService {
       this.logger.log('publication in publishPublicationById', publication);
       const content = await this.getContentByPublication(publication);
       this.logger.log('content in publishPublicationById', content);
-      const channelId = publication.channelId!;
+      const channelId = publication.channelId || '';
       const files = JSON.parse(content) as FileRequestDto[];
       const postOutput = await this.publishPostAndGetOutput({
         channelId,
@@ -218,7 +217,6 @@ export class PublicationService {
         status,
       });
       return { success: { id: postOutput.postId } };
-      return { success: { id: 'id' } };
     } catch (err) {
       console.log(err);
       return {
@@ -261,7 +259,7 @@ export class PublicationService {
       return {
         success: { deletedMessagesAmount: 0 },
       };
-    } catch (e: any) {
+    } catch (e) {
       if (e.message.includes('response was null')) {
         return {
           error: {
@@ -289,7 +287,7 @@ export class PublicationService {
     if (!resp.success) {
       console.log(resp.error);
       if (resp.error) throw new Error(resp.error.message);
-      else throw new Error('UNRECOGNISED');
+      throw new Error('UNRECOGNISED');
     }
     return resp.success;
   }
@@ -297,7 +295,6 @@ export class PublicationService {
   async getContentByPublication(
     input: GetPublicationByIdOutputDto,
   ): Promise<string> {
-    //console.log('content', input);
     if (input.content) {
       const id = input.content.id;
       const content = await this.contentService.getContentById({
@@ -306,10 +303,14 @@ export class PublicationService {
       if (!content.success) {
         console.log(content.error);
         if (content.error) throw new Error(content.error?.message);
-        else throw new Error('UNRECOGNISED');
+        // else throw new Error('UNRECOGNISED');
       }
-      return content.success.raw;
-    } else throw new Error('UNRECOGNISED');
+      if (content.success) {
+        return content.success.raw;
+      }
+      throw new Error('UNRECOGNISED');
+    }
+    throw new Error('UNRECOGNISED');
   }
 
   private async addPublicationTask(opts: {
@@ -357,14 +358,13 @@ export class PublicationService {
       return {
         success,
       };
-    } else {
-      return {
-        error: {
-          code: PublicationServiceErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
     }
+    return {
+      error: {
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+        message: '',
+      },
+    };
   }
 
   async getPublicationsByPlanId(
@@ -393,7 +393,8 @@ export class PublicationService {
         request;
       const publication = await this.getPublicationById({ id });
       if (
-        publication.postId && postId &&
+        publication.postId &&
+        postId &&
         publication.content &&
         publication.content.id !== contentId
       ) {
@@ -430,6 +431,7 @@ export class PublicationService {
         });
       console.log('response in updatePublicationById', response);
       if (response) return { success: { id: response.id } };
+      /*
       else
         return {
           error: {
@@ -437,7 +439,21 @@ export class PublicationService {
             message: 'PUBLICATION_DOES_NOT_EXIST',
           },
         };
-    } catch (err: any) {
+        */
+      return {
+        error: {
+          code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+          message: 'PUBLICATION_DOES_NOT_EXIST',
+        },
+      };
+    } catch (err) {
+      return {
+        error: {
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error',
+        },
+      };
+      /*
       const msg: string = err.message;
       if (msg.includes('CONTENT_DOES_NOT_EXIST'))
         return {
@@ -453,6 +469,7 @@ export class PublicationService {
             message: 'UNRECOGNIZED',
           },
         };
+        */
     }
   }
 
@@ -485,14 +502,21 @@ export class PublicationService {
       };
     } catch (err) {
       console.log(err);
-      if (err.message === PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST)
+      return {
+        error: {
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error',
+        },
+      };
+      /*
+      if (err.code === PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST)
         return {
           error: {
             code: PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === PublicationServiceErrorCode.INVALID_ID)
+      else if (err.code === PublicationServiceErrorCode.INVALID_ID)
         return {
           error: {
             code: PublicationServiceErrorCode.INVALID_ID,
@@ -506,21 +530,22 @@ export class PublicationService {
             message: 'unknown error',
           },
         };
+        */
     }
   }
 
   private async deletePost(
     postInput: DeletePostByIdRequest,
   ): Promise<DeletePostByIdSuccessResponse> {
-    const resp = await this.telegramChannelGrcpServiseProvider.deletePost({
-      ...postInput,
-    });
-    if (!resp.success) {
-      console.log(resp.error);
-      if (resp.error) throw new Error(resp.error.message);
-      else throw new Error('UNRECOGNISED');
+    const { success, error } =
+      await this.telegramChannelGrcpServiseProvider.deletePost({
+        ...postInput,
+      });
+    if (!success) {
+      if (error) throw new Error(error.message);
+      throw new Error('UNRECOGNISED');
     }
-    return resp.success;
+    return success;
   }
 
   async restorePublicationById(
@@ -548,24 +573,33 @@ export class PublicationService {
         },
       };
     } catch (err) {
+      if (err instanceof EdgeDBError) {
+        console.error('EdgedDB Error in RestorePublicationById:', err.name);
+      }
+      return {
+        error: {
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error',
+        },
+      };
+
+      /*
       console.log(err);
-      if (
-        err.message === PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
-      )
+      if (err.code === PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST)
         return {
           error: {
             code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
             message: 'publication does not exist',
           },
         };
-      else if (err.message === PublicationServiceErrorCode.INVALID_ID)
+      else if (err.code === PublicationServiceErrorCode.INVALID_ID)
         return {
           error: {
             code: PublicationServiceErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
-      else if (err.message === PublicationServiceErrorCode.IS_NOT_DELETED)
+      else if (err.code === PublicationServiceErrorCode.IS_NOT_DELETED)
         return {
           error: {
             code: PublicationServiceErrorCode.IS_NOT_DELETED,
@@ -579,6 +613,7 @@ export class PublicationService {
             message: 'unknown error',
           },
         };
+      */
     }
   }
 }
