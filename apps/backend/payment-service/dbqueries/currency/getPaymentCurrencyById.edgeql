@@ -1,5 +1,6 @@
 select PaymentCurrency {
   name,
-  symbol
+  symbol,
+  chainId
 } filter .id = <uuid>$id
 

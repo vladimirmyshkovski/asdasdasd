@@ -21,7 +21,11 @@ export class PaymentCurrencyController
   async createPaymentCurrency(
     request: CreatePaymentCurrencyRequest,
   ): Promise<CreatePaymentCurrencyResponse> {
-    const success = await this.currencyService.createPaymentCurrency(request);
+    const success = await this.currencyService.createPaymentCurrency({
+      chainId: '',
+      decimalPlaces: 0,
+      ...request,
+    });
     if (success) {
       return { success };
     }

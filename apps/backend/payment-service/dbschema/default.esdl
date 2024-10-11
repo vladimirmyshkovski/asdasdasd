@@ -1,8 +1,18 @@
 using extension ai;
 module default {
+  scalar type PaymentInvoiceStatus extending enum<
+    Created,
+    Payed,
+    Received,
+    Confirmed,
+    Canceled,
+    Expired
+  >;
 
   type PaymentCurrency extending base::Currency {
-
+    required chainId: str;
+    required decimalPlaces: int32;
+    index on (.chainId);
   }
 
   type PaymentAmount extending base::Amount {
@@ -12,6 +22,7 @@ module default {
   type PaymentPlan {
 		required name: str;
     required duration: duration;
+    required amount: PaymentAmount;
   }
 
   type PaymentPlanConfiguration {
@@ -44,20 +55,18 @@ module default {
   }
 
   abstract type PaymentInvoice extending base::Timestamp, base::Event {
-    payedAt: datetime;
-    required privateKey: str {
-      # constraint exclusive;
-      default := '';
-    };
-    required address: str {
-      # constraint exclusive;
-      default := '';
-    };
-		required account: uuid {
-      # constraint exclusive;
+    required status: PaymentInvoiceStatus {
+      default := PaymentInvoiceStatus.Created;
     }
-    required amount: PaymentAmount;
 
+    required amount: PaymentAmount;
+    required privateKey: str;
+    required address: str; 
+		required account: uuid;
+    
+    payedAt: datetime;
+
+    index on (.status);
     index on (.address);
     index on (.account);
     index on (.payedAt);
@@ -65,46 +74,22 @@ module default {
 
   type PaymentEvmInvoice extending PaymentInvoice {
     confirmedAt: datetime;
-		required chainId: str;
-		required transactionHash: str {
-      default := '';
-    };
-
-    index on (.chainId);
-    index on (.transactionHash);
+		required transactionHash: str;
+		
     index on (.confirmedAt);
-
-
-  #    trigger log_update after update for each do (
-  #      if (__new__.payedAt) {
-  #        insert PaymentOperation {
-  #          income := true,
-  #          amount := __new__.amount,
-  #          account:= __new__.account
-  #        }
-  #      }
-  #
-  #    );
+    index on (.transactionHash);
   }
 
   type PaymentOperation extending base::Timestamp {
-    required income: bool {
-      default := true;
-    };
     required amount: PaymentAmount;
-    required account: uuid;
-    required from: uuid {
-      default := .account;
-    };
-    required to: uuid {
-      default := .account;
-    };
-    required contentId: uuid {
-      default := .account;
-    };
+    required from: uuid; 
+    required to: uuid; 
+    
+    contentId: uuid;
 
-    index on (.income);
     index on (.amount);
+    index on (.from);
+    index on (.to);
   }
 }
 

@@ -1,5 +1,6 @@
 select PaymentOperation {
-  income,
+  from,
+  to,
   amountId := .amount.id,
   amount: {
     id,
@@ -7,8 +8,8 @@ select PaymentOperation {
     currency: {
       id,
       name,
-      symbol
+      symbol,
+      chainId
     }
-  },
-  account
+  }
 } filter .id = <uuid>$id

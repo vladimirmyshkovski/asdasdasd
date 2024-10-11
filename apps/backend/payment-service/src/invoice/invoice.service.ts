@@ -1,16 +1,19 @@
-import { LoggerService } from '@nestjs/common';
-import { Injectable } from '@nestjs/common';
+import { Injectable, LoggerService } from '@nestjs/common';
+import {
+  CreatePaymentEvmInvoiceRequest,
+  CreatePaymentEvmInvoiceSuccessResponse,
+} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+import { PaymentAmountService } from '../amount';
+import { PaymentCryptoProvider } from '../common';
 import { getLogger } from './invoice.logger';
 import { PaymentEvmInvoiceDatabaseProvider } from './provider';
 import type {
-  CreatePaymentEvmInvoiceArgs,
-  CreatePaymentEvmInvoiceReturns,
-  GetPaymentEvmInvoicesByAddressArgs,
-  GetPaymentEvmInvoicesByAddressReturns,
   GetPaymentEvmInvoiceByIdArgs,
   GetPaymentEvmInvoiceByIdReturns,
   GetPaymentEvmInvoicesByAccountArgs,
   GetPaymentEvmInvoicesByAccountReturns,
+  GetPaymentEvmInvoicesByAddressArgs,
+  GetPaymentEvmInvoicesByAddressReturns,
   GetPaymentEvmInvoicesByUnpaidArgs,
   GetPaymentEvmInvoicesByUnpaidReturns,
   UpdatePaymentEvmInvoiceConfirmedAtByIdArgs,
@@ -20,7 +23,6 @@ import type {
   UpdatePaymentEvmInvoiceTransactionHashByIdArgs,
   UpdatePaymentEvmInvoiceTransactionHashByIdReturns,
 } from '../../edgeql/queries';
-import { PaymentCryptoProvider } from '../common';
 
 interface GetPaymentEvmInvoiceByIdWithAddressReturns
   extends NonNullable<GetPaymentEvmInvoiceByIdReturns> {
@@ -33,31 +35,53 @@ export class PaymentEvmInvoiceService {
   constructor(
     private readonly database: PaymentEvmInvoiceDatabaseProvider,
     private readonly crypto: PaymentCryptoProvider,
+    private readonly amountService: PaymentAmountService,
   ) {
     this.logger = getLogger();
   }
 
   async createPaymentEvmInvoice(
-    args: CreatePaymentEvmInvoiceArgs,
-  ): Promise<CreatePaymentEvmInvoiceReturns> {
+    args: CreatePaymentEvmInvoiceRequest,
+  ): Promise<CreatePaymentEvmInvoiceSuccessResponse> {
+    const { account } = args;
     const invoices = await this.getPaymentEvmInvoicesByAccount({
-      account: args.account,
+      account,
     });
+    const { currencyId, value } = args;
+    const amount = await this.amountService.createPaymentAmount({
+      currencyId,
+      value,
+    });
+    const amountId = amount.id;
+    console.log('ARGS', args);
     if (invoices && invoices.length > 0) {
       const invoice = invoices[0];
       const { address, privateKey } = invoice;
       return await this.database.createPaymentEvmInvoice({
-        ...args,
+        account,
+        amountId,
         address,
         privateKey,
+        transactionHash: '',
+        startDate: '2024-12-27T23:59:59-07:00',
+        endDate: '2025-12-27T23:59:59-07:00',
       });
     }
-    const { address, privateKey } = await this.crypto.generateKeypair();
-    return await this.database.createPaymentEvmInvoice({
-      ...args,
-      address,
-      privateKey,
-    });
+    try {
+      const { address, privateKey } = await this.crypto.generateKeypair();
+      return await this.database.createPaymentEvmInvoice({
+        account,
+        amountId,
+        address,
+        privateKey,
+        transactionHash: '',
+        startDate: '2024-12-27T23:59:59-07:00',
+        endDate: '2025-12-27T23:59:59-07:00',
+      });
+    } catch (error) {
+      console.error('error', error);
+    }
+    throw new Error();
   }
 
   async getPaymentEvmInvoicesByAddress(

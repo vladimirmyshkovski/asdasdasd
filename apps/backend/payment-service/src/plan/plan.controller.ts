@@ -26,6 +26,7 @@ export class PaymentPlanController implements PaymentPlanServiceController {
     const success = await this.planService.createPaymentPlan({
       ...request,
       duration: new Duration(parseInt(request.period)),
+      amountId: '',
     });
     return { success };
   }

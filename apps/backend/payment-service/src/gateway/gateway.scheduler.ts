@@ -71,7 +71,7 @@ export class PaymentGatewayScheduler implements OnModuleInit {
 
   async getTransactionConfirmations(params: {
     hash: `0x${string}`;
-  }): Promise<BigInt> {
+  }): Promise<bigint> {
     const { hash } = params;
     return await getTransactionConfirmations(config, {
       hash,
@@ -95,8 +95,8 @@ export class PaymentGatewayScheduler implements OnModuleInit {
           id,
         });
         await this.operationService.createPaymentOperation({
-          account,
-          income: true,
+          from: account,
+          to: account,
           amountId,
         });
       }

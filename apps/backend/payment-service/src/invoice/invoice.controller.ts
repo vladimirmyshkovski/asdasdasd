@@ -4,8 +4,8 @@ import {
   PaymentEvmInvoiceServiceController,
   GetPaymentEvmInvoiceByIdRequest,
   GetPaymentEvmInvoiceByIdResponse,
-  GetPaymentEvmInvoiceByAccountRequest,
-  GetPaymentEvmInvoiceByAccountResponse,
+  GetPaymentEvmInvoicesByAccountRequest,
+  GetPaymentEvmInvoicesByAccountResponse,
   CreatePaymentEvmInvoiceRequest,
   CreatePaymentEvmInvoiceResponse,
   PaymentEvmInvoiceServiceErrorCode,
@@ -26,10 +26,9 @@ export class PaymentEvmInvoiceController
   async createPaymentEvmInvoice(
     request: CreatePaymentEvmInvoiceRequest,
   ): Promise<CreatePaymentEvmInvoiceResponse> {
+    console.log('request', request);
     const success = await this.evmInvoiceService.createPaymentEvmInvoice({
       ...request,
-      privateKey: '',
-      address: '',
     });
     return { success };
   }
@@ -51,14 +50,16 @@ export class PaymentEvmInvoiceController
     };
   }
 
-  async getPaymentEvmInvoiceByAccount(
-    request: GetPaymentEvmInvoiceByAccountRequest,
-  ): Promise<GetPaymentEvmInvoiceByAccountResponse> {
-    const success = await this.evmInvoiceService.getPaymentEvmInvoiceById({
-      id: request.account,
-    });
+  async getPaymentEvmInvoicesByAccount(
+    request: GetPaymentEvmInvoicesByAccountRequest,
+  ): Promise<GetPaymentEvmInvoicesByAccountResponse> {
+    const success = await this.evmInvoiceService.getPaymentEvmInvoicesByAccount(
+      {
+        account: request.account,
+      },
+    );
     if (success) {
-      return { success: { ...success } };
+      return { success: { invoices: success } };
     }
     return {
       error: {
