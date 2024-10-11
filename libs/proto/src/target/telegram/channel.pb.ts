@@ -364,34 +364,34 @@ export interface SendMessageInChannelByAppIdSuccessResponse {
   postId: string;
 }
 
-export interface GetMessageHistoryOfChannelByAppIdRequest {
+export interface GetMessageHistoryOfChannelByChannelIdRequest {
   channelId: string;
   limit: number;
   offset: number;
 }
 
-export interface GetMessageHistoryOfChannelByAppIdResponse {
-  success?: MessagesHistoryOfChannelByAppIdSuccessResponse | undefined;
-  error?: GetMessageHistoryOfChannelByAppIdErrorResponse | undefined;
+export interface GetMessageHistoryOfChannelByChannelIdResponse {
+  success?: MessagesHistoryOfChannelByChannelIdSuccessResponse | undefined;
+  error?: GetMessageHistoryOfChannelByChannelIdErrorResponse | undefined;
 }
 
-export interface GetMessageHistoryOfChannelByAppIdErrorResponse {
+export interface GetMessageHistoryOfChannelByChannelIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export interface MessagesHistoryOfChannelByAppIdSuccessResponse {
-  messages: GetMessageHistoryOfChannelByAppIdSuccessResponse[];
+export interface MessagesHistoryOfChannelByChannelIdSuccessResponse {
+  messages: GetMessageHistoryOfChannelByChannelIdSuccessResponse[];
 }
 
-export interface GetMessageHistoryOfChannelByAppIdSuccessResponse {
+export interface GetMessageHistoryOfChannelByChannelIdSuccessResponse {
   id: number;
-  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessage[];
 }
 
-export enum GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType {
+export enum GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType {
   REGULAR = 0,
   SERVICE = 1,
   UNRECOGNIZED = -1,
@@ -614,9 +614,9 @@ export interface TelegramChannelServiceClient {
     request: SendMessageInChannelByAppIdRequest,
   ): Observable<SendMessageInChannelByAppIdResponse>;
 
-  getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
-  ): Observable<GetMessageHistoryOfChannelByAppIdResponse>;
+  getMessageHistoryOfChannelByChannelId(
+    request: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Observable<GetMessageHistoryOfChannelByChannelIdResponse>;
 
   deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
@@ -705,12 +705,12 @@ export interface TelegramChannelServiceController {
     | Observable<SendMessageInChannelByAppIdResponse>
     | SendMessageInChannelByAppIdResponse;
 
-  getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
+  getMessageHistoryOfChannelByChannelId(
+    request: GetMessageHistoryOfChannelByChannelIdRequest,
   ):
-    | Promise<GetMessageHistoryOfChannelByAppIdResponse>
-    | Observable<GetMessageHistoryOfChannelByAppIdResponse>
-    | GetMessageHistoryOfChannelByAppIdResponse;
+    | Promise<GetMessageHistoryOfChannelByChannelIdResponse>
+    | Observable<GetMessageHistoryOfChannelByChannelIdResponse>
+    | GetMessageHistoryOfChannelByChannelIdResponse;
 
   deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
@@ -767,7 +767,7 @@ export function TelegramChannelServiceControllerMethods() {
       "deleteTelegramChannelById",
       "getAdminedPublicChannelsById",
       "sendMessageInChannelByAppId",
-      "getMessageHistoryOfChannelByAppId",
+      "getMessageHistoryOfChannelByChannelId",
       "deleteMessagesFromChannelByAppId",
       "updatePostById",
       "deletePostById",

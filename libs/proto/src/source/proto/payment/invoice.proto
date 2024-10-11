@@ -6,7 +6,7 @@ package payment;
 service PaymentEvmInvoiceService {
   rpc CreatePaymentEvmInvoice (CreatePaymentEvmInvoiceRequest) returns (CreatePaymentEvmInvoiceResponse) {}
   rpc GetPaymentEvmInvoiceById (GetPaymentEvmInvoiceByIdRequest) returns (GetPaymentEvmInvoiceByIdResponse) {}
-  rpc GetPaymentEvmInvoiceByAccount (GetPaymentEvmInvoiceByAccountRequest) returns (GetPaymentEvmInvoiceByAccountResponse) {}
+  rpc GetPaymentEvmInvoicesByAccount (GetPaymentEvmInvoicesByAccountRequest) returns (GetPaymentEvmInvoicesByAccountResponse) {}
   rpc UpdatePaymentEvmInvoicePayedAtById (UpdatePaymentEvmInvoicePayedAtByIdRequest) returns (UpdatePaymentEvmInvoicePayedAtByIdResponse) {}
 }
 
@@ -17,10 +17,8 @@ enum PaymentEvmInvoiceServiceErrorCode {
 
 message CreatePaymentEvmInvoiceRequest {
   string account = 1;
-  string amountId = 2;
-  string chainId = 3;
-  optional string startDate = 5;
-  optional string endDate = 6;
+  string currencyId = 2;
+  int32 value = 3;
 }
 
 message CreatePaymentEvmInvoiceSuccessResponse {
@@ -48,9 +46,10 @@ message GetPaymentEvmInvoiceByIdSuccessResponse {
   string id = 1;
   string account = 2;
   string amountId = 3;
-  string chainId = 4;
-  string address = 6;
-  string transactionHash = 7;
+  string address = 4;
+  string transactionHash = 5;
+  optional string createdDate = 6;
+  optional string updatedDate  = 7;
   optional string startDate = 8;
   optional string endDate = 9;
 }
@@ -68,29 +67,23 @@ message GetPaymentEvmInvoiceByIdResponse {
 }
 
 
-message GetPaymentEvmInvoiceByAccountRequest {
+message GetPaymentEvmInvoicesByAccountRequest {
   string account = 1;
 }
 
-message GetPaymentEvmInvoiceByAccountSuccessResponse {
-  string id = 1;
-  string amountId = 2;
-  string chainId = 3;
-  string address = 4;
-  string transactionHash = 5;
-  optional string startDate = 6;
-  optional string endDate = 7;
+message GetPaymentEvmInvoicesByAccountSuccessResponse {
+  repeated GetPaymentEvmInvoiceByIdSuccessResponse invoices = 1;
 }
 
-message GetPaymentEvmInvoiceByAccountErrorResponse {
+message GetPaymentEvmInvoicesByAccountErrorResponse {
   PaymentEvmInvoiceServiceErrorCode code = 1;
   string message = 2;
 }
 
-message GetPaymentEvmInvoiceByAccountResponse {
+message GetPaymentEvmInvoicesByAccountResponse {
   oneof response {
-    GetPaymentEvmInvoiceByAccountSuccessResponse success = 1;
-    GetPaymentEvmInvoiceByAccountErrorResponse error = 2;
+    GetPaymentEvmInvoicesByAccountSuccessResponse success = 1;
+    GetPaymentEvmInvoicesByAccountErrorResponse error = 2;
   }
 }
 

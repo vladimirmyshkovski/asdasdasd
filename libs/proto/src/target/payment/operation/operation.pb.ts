@@ -17,9 +17,9 @@ export enum PaymentOperationServiceErrorCode {
 }
 
 export interface CreatePaymentOperationRequest {
-  account: string;
+  from: string;
+  to: string;
   amountId: string;
-  income: boolean;
 }
 
 export interface CreatePaymentOperationSuccessResponse {
@@ -42,9 +42,9 @@ export interface GetPaymentOperationByIdRequest {
 
 export interface GetPaymentOperationByIdSuccessResponse {
   id: string;
-  account: string;
+  from: string;
+  to: string;
   amountId: string;
-  income: boolean;
 }
 
 export interface GetPaymentOperationByIdErrorResponse {
@@ -66,9 +66,9 @@ export interface GetPaymentOperationsByAccountAndCurrencyIdRequest {
 
 export interface GetPaymentOperationByAccountAndCurrencyIdResponse {
   id: string;
-  account: string;
+  from: string;
+  to: string;
   amountId: string;
-  income: boolean;
 }
 
 export interface GetPaymentOperationsByAccountAndCurrencyIdSuccessResponse {
@@ -93,9 +93,9 @@ export interface GetPaymentOperationsByAccountRequest {
 
 export interface GetPaymentOperationByAccountResponse {
   id: string;
-  account: string;
+  from: string;
+  to: string;
   amountId: string;
-  income: boolean;
 }
 
 export interface GetPaymentOperationsByAccountSuccessResponse {

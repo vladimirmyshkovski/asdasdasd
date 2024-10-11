@@ -18,9 +18,9 @@ enum PaymentOperationServiceErrorCode {
 }
 
 message CreatePaymentOperationRequest {
-  string account = 1;
-  string amountId = 2;
-  bool income = 3;
+  string from = 1;
+  string to = 2;
+  string amountId = 3;
 }
 
 message CreatePaymentOperationSuccessResponse {
@@ -47,9 +47,9 @@ message GetPaymentOperationByIdRequest {
 
 message GetPaymentOperationByIdSuccessResponse {
   string id = 1;
-  string account = 2;
-  string amountId = 3;
-  bool income = 4;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
 }
 
 message GetPaymentOperationByIdErrorResponse {
@@ -75,9 +75,9 @@ message GetPaymentOperationsByAccountAndCurrencyIdRequest {
 
 message GetPaymentOperationByAccountAndCurrencyIdResponse {
   string id = 1;
-  string account = 2;
-  string amountId = 3;
-  bool income = 4;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
 }
 
 message GetPaymentOperationsByAccountAndCurrencyIdSuccessResponse {
@@ -105,9 +105,9 @@ message GetPaymentOperationsByAccountRequest {
 
 message GetPaymentOperationByAccountResponse {
   string id = 1;
-  string account = 2;
-  string amountId = 3;
-  bool income = 4;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
 }
 
 message GetPaymentOperationsByAccountSuccessResponse {
