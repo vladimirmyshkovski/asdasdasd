@@ -1,11 +1,10 @@
 
 ---
 import Dashboard from '../../../../../../../../../layouts/Dashboard.astro';
-import PublicationEmojisOrderForm from '../../../../../../../../../components/cms/orders/CreatePublicationEmojisOrderForm.astro';
 
 import {
   getPublicationById,
-  getPublicationEmojisOrderById,
+  getTelegramAppsByAccount,
   createPublicationEmojisOrderExecution
 } from '@kvads/gql/src';
 
@@ -58,10 +57,12 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     console.log('data', data)
-    // const publicationId = data.get("publicationId") as string;
     const startDate = data.get("startDate") || '2019-01-01T00:00:00.000Z' as string;
     const endDate = data.get("endDate") || '2035-01-01T00:00:00.000Z' as string;
-    const telegramAppId =  publicationId;
+    const telegramApps = await getTelegramAppsByAccount({
+        token, fetchPolicy 
+    })
+    const telegramAppId = telegramApps && telegramApps.length  > 0 ? telegramApps[0].id  : '';
     const hasErrors = Object.values(errors).some(msg => msg)
     if (!hasErrors) {
       const createPublicationEmojisOrderExecutionData = {
@@ -69,7 +70,7 @@ if (Astro.request.method === "POST") {
         telegramAppId,
         startDate,
         endDate
-      }
+      }; 
       console.log('createPublicationEmojisOrderExecutionData', createPublicationEmojisOrderExecutionData);
       const response = await createPublicationEmojisOrderExecution({
         createPublicationEmojisOrderExecutionData

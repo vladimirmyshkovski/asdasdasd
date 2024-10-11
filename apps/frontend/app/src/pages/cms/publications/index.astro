@@ -1,25 +1,100 @@
 ---
-import Layout from '../../../layouts/Dashboard.astro';
 import {
+  getPublicationsByPlanId,
+  getPlanById,
+  getPlansByAccount,
+  getPlansByChannelId,
   getTelegramChannelsByAccount,
 } from '@kvads/gql/src';
+import Layout from '../../../layouts/Dashboard.astro';
+import PublicationTable from '../../../components/cms/publications/PublicationTable.astro';
+
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-let channels: {id: string}[];
-let channel: string;
+console.log('url', Astro.request.url);
+
+const id = Astro.url.searchParams.get('planId') || '';
+
+console.log('id', id);
+console.log('url', Astro.request.url);
+type Publications = Awaited<ReturnType<typeof getPublicationsByPlanId>>;
+type Plan = Awaited<ReturnType<typeof getPlanById>>;
+type Plans = Awaited<ReturnType<typeof getPlansByAccount>>;
+type TelegramChannels = Awaited<ReturnType<typeof getTelegramChannelsByAccount>>;
+
+let channelId = Astro.url.searchParams.get('channelId') || '';
+let publications: Publications; 
+let plan: Plan; 
+let plans: Plans = []
+let channels: TelegramChannels = []
+
 
 try {
-  channels = await getTelegramChannelsByAccount({ token }) || [];
-  channel = channels[0].id || '';
+  channels = await getTelegramChannelsByAccount(
+    { token, fetchPolicy }
+  ) || [];
+
+  channelId  = channels.length > 0 ? channels[0].id : '';
+  if (channelId) {
+    plans = await getPlansByChannelId(
+      { channelId },
+      { token, fetchPolicy }
+    );
+  }
+
+  if (id) {
+    const plan = await getPlanById(
+      { id },
+      { token, fetchPolicy }
+    );
+    publications = await getPublicationsByPlanId(
+      { planId: id },
+      { token, fetchPolicy }
+    ) || [];
+  }
 } catch (error) {
   console.error('error', error);
+  // return Astro.redirect('/404');
 }
 ---
 <Layout title="CMS plans">
-    <div class="flex flex-column justify-center align-center p-20">
-    </div>
+  <div class="">
+    <form method="GET">
+      <div class="card flex-shrink-0 w-full max-w shadow-2xl bg-base-100">
+        <div class="card-body">
+          <!--div class="form-control">
+            <label class="label">
+              <span class="label-text">Channel</span>
+            </label>
+            <select name="channelId" class="select select-bordered">
+              <option disabled selected>Pick Telegram Channel</option>
+              { channels.map((channel) => <option value={channel.id}>{ channel.username }</option>) }
+            </select>
+          </div-->
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Plan</span>
+            </label>
+              <select name="planId" required class="select select-bordered">
+              { plans.map((plan) => <option value={plan.id}>{ plan.name }</option>) }
+            </select>
+          </div>
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary btn-outline">
+             { 'Select' }
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="flex flex-column justify-center align-center p-20">
+    <PublicationTable planId={id} {publications} />
+  </div>
 </Layout>
 
 

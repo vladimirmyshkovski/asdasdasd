@@ -1,0 +1,33 @@
+---
+import { getPublicationById } from '@kvads/gql/src';
+import Layout from '../../../../layouts/Dashboard.astro';
+import PublicationCard from '../../../../components/cms/publications/PublicationCard.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+
+let publication: Awaited<ReturnType<typeof getPublicationById>>;
+let raw = { text: '', message: '' };
+const fetchPolicy = 'cache-first'
+
+try {
+  const publicationFromServer = await getPublicationById(
+    { id },
+    { token , fetchPolicy }
+  );
+  if (publicationFromServer) publication = publicationFromServer;
+  raw = JSON.parse(publication?.content?.raw || '{}')
+} catch (error) {
+  console.error('error', error);
+}
+if (!publication) {
+  Astro.redirect('/404')
+}  
+---
+<Layout title={`CMS publicationo #${publication!.id}`}>
+  <PublicationCard {...publication!} />
+</Layout>

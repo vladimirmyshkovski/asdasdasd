@@ -1,5 +1,5 @@
 ---
-import Dashboard from '../../../../../../../../layouts/Dashboard.astro';
+import Dashboard from '../../../../layouts/Dashboard.astro';
 
 import {
   getPublicationById,
@@ -60,12 +60,11 @@ try {
 } catch (error) {
   console.error('Error in plans/create', error);
 }
-
 ---
-<Dashboard title="Crete new Telegram Application">
+<Dashboard title="Publication Orders">
   <div class="flex flex-column justify-center align-center p-20">
     <ul>
-      { publication.orders.map((order) =>
+      { publication?.orders?.map((order) =>
         <li>{ order.id }</li>
       )}
     </ul>

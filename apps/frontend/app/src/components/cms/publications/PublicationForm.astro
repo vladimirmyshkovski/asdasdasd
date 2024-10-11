@@ -1,19 +1,19 @@
 ---
-interface Props {
-  id?: string;
-  content?: {
-    raw?: string;
-    versionId?: string;
-  };
-  startDate?: string;
-  endDate?: string;
-  errors?: {
-    versionId: string;
-    raw: string
-  }
+import { getPublicationById } from '@kvads/gql/src';
+
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
+
+interface Props extends Publication { 
+  errors: { 
+    raw: string,
+    versionId: string 
+  } 
 }
+
 const { id , content, startDate, endDate }= Astro.props;
+
 let message = '';
+
 if (id && content) {
   try {
     message = content.raw ? JSON.parse(content.raw).message : ''
@@ -21,6 +21,7 @@ if (id && content) {
     console.error('error', error);
   }
 }
+
 const errors = Astro.props.errors;
 ---
 <!-- Include stylesheet -->
