@@ -1,18 +1,10 @@
-import {
-  Field,
-  InputType,
-  Int,
-  ObjectType,
-  ID,
-  HideField,
-} from '@nestjs/graphql';
-import { CreatePaymentEvmInvoiceRequest } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { PaymentPlanModel } from '../plan';
 import { PaymentAmountModel } from '../amount';
 
 @ObjectType()
 export class PaymentInvoiceModel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -21,17 +13,17 @@ export class PaymentInvoiceModel {
   @Field(() => String)
   chainId: string;
 
-  @Field(() => Date)
-  createdAt: Date;
+  @Field(() => Date, { nullable: true })
+  createdDate?: Date;
 
-  @Field(() => Date)
-  updatedAt: Date;
+  @Field(() => Date, { nullable: true })
+  updatedDate?: Date;
 
-  @Field(() => Date)
-  startAt: Date;
+  @Field(() => Date, { nullable: true })
+  startDate?: Date;
 
-  @Field(() => Date)
-  endAt: Date;
+  @Field(() => Date, { nullable: true })
+  endDate?: Date;
 
   @Field(() => PaymentPlanModel)
   plan: PaymentPlanModel;
@@ -39,13 +31,13 @@ export class PaymentInvoiceModel {
   @Field(() => PaymentAmountModel)
   amount: PaymentAmountModel;
 
-  @Field(() => ID!)
+  @Field(() => ID)
   amountId: string;
 }
 
 @ObjectType()
 export class PaymentEvmInvoiceModel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -57,44 +49,30 @@ export class PaymentEvmInvoiceModel {
   @Field(() => PaymentPlanModel)
   plan: PaymentPlanModel;
 
-  @Field(() => ID!)
+  @Field(() => ID)
   amountId: string;
 
   @Field(() => PaymentAmountModel)
   amount: PaymentAmountModel;
 
-  @Field(() => Date)
-  createdAt: Date;
+  @Field(() => Date, { nullable: true })
+  createdDate?: Date;
 
-  @Field(() => Date)
-  updatedAt: Date;
+  @Field(() => Date, { nullable: true })
+  updatedDate?: Date;
 
-  @Field(() => Date)
-  startAt: Date;
+  @Field(() => Date, { nullable: true })
+  startDate?: Date;
 
-  @Field(() => Date)
-  endAt: Date;
+  @Field(() => Date, { nullable: true })
+  endDate?: Date;
 }
 
 @InputType()
-export class CreatePaymentEvmInvoiceInput
-  implements CreatePaymentEvmInvoiceRequest
-{
+export class CreatePaymentEvmInvoiceInput {
   @Field(() => String)
-  account: string;
+  currencyId: string;
 
-  @HideField()
-  amountId: string;
-
-  @Field(() => String!)
-  paymentCurrencyId: string;
-
-  @Field(() => Int!)
-  paymentAmountValue: number;
-
-  @Field(() => String)
-  chainId: string;
-
-  @Field(() => String)
-  planId: string;
+  @Field(() => Int)
+  value: number;
 }

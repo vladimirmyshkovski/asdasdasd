@@ -4,8 +4,10 @@ import { logger } from './amount.logger';
 import { PaymentAmountService } from './amount.service';
 import { CreatePaymentAmountInput, PaymentAmountModel } from './amount.model';
 import { GqlAuthGuard, GqlUser } from '../../auth';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
 @Resolver(() => PaymentAmountModel)
+@Logger()
 export class PaymentAmountResolver {
   private readonly logger = logger;
 

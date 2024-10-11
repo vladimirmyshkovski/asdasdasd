@@ -13,6 +13,6 @@ import { PaymentCurrencyController } from './currency.controller';
   ],
   controllers: [PaymentCurrencyController],
   providers: [PaymentCurrencyResolver, PaymentCurrencyService],
-  exports: [PaymentCurrencyResolver, PaymentCurrencyService],
+  exports: [PaymentCurrencyService],
 })
 export class PaymentCurrencyModule {}

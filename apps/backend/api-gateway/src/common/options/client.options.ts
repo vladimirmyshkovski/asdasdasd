@@ -1,8 +1,8 @@
 import { join } from 'path';
 import { Transport } from '@nestjs/microservices';
 import {
-  TELEGRAM_PACKAGE_NAME,
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
+  TELEGRAM_PACKAGE_NAME,
 } from '@kvads/proto/dist/target/telegram/legacyauth.pb';
 import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
@@ -22,6 +22,7 @@ import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME } from '../../auth/auth.pb';
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@kvads/proto/dist/target/cms/order/order.pb';
 import { PAYMENT_CURRENCY_SERVICE_NAME } from '@kvads/proto/dist/target/payment/currency/currency.pb';
 import { PAYMENT_AMOUNT_SERVICE_NAME } from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import { PAYMENT_OPERATION_SERVICE_NAME } from '@kvads/proto/dist/target/payment/operation/operation.pb';
 import { TELEGRAM_BOT_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/bot.pb';
 
 const baseProtoPath = join(
@@ -168,6 +169,18 @@ export const options = {
       ),
     },
   } as const,
+  [PAYMENT_OPERATION_SERVICE_NAME]: {
+    name: PAYMENT_OPERATION_SERVICE_NAME,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      url: 'localhost:4004',
+      package: PAYMENT_PACKAGE_NAME,
+      protoPath: join(
+        __dirname,
+        '../../../node_modules/@kvads/proto/src/source/proto/payment/operation.proto',
+      ),
+    },
+  } as const,
 } as const;
 
 export const AUTH_SERVICE_CLIENT_OPTIONS = options[AUTH_SERVICE_NAME];
@@ -195,3 +208,5 @@ export const PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_CURRENCY_SERVICE_NAME];
 export const PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_AMOUNT_SERVICE_NAME];
+export const PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS =
+  options[PAYMENT_OPERATION_SERVICE_NAME];

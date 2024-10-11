@@ -5,30 +5,30 @@ import { PaymentCurrencyModel } from '../currency';
 
 @ObjectType()
 export class PaymentAmountModel implements PaymentAmount {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => PaymentCurrencyModel)
   currency: PaymentCurrencyModel;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   value: number;
 }
 
 @InputType()
 export class GetPaymentCurrenciesInput {
-  @Field(() => Int!, { nullable: true })
+  @Field(() => Int, { nullable: true })
   offset?: number;
 
-  @Field(() => Int!, { nullable: true })
+  @Field(() => Int, { nullable: true })
   limit?: number;
 }
 
 @InputType()
 export class CreatePaymentAmountInput implements CreatePaymentAmountRequest {
-  @Field(() => Int!)
+  @Field(() => Int)
   value: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   currencyId: string;
 }

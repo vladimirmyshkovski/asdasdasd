@@ -1,17 +1,26 @@
-import { Inject, LoggerService, OnModuleInit } from '@nestjs/common';
-import { Injectable } from '@nestjs/common';
-import { logger } from './invoice.logger';
-import { ClientGrpc } from '@nestjs/microservices';
 import {
   CreatePaymentEvmInvoiceRequest,
   CreatePaymentEvmInvoiceResponse,
   GetPaymentEvmInvoiceByIdRequest,
   GetPaymentEvmInvoiceByIdResponse,
+  GetPaymentEvmInvoicesByAccountRequest,
+  GetPaymentEvmInvoicesByAccountResponse,
   PAYMENT_EVM_INVOICE_SERVICE_NAME,
   PaymentEvmInvoiceServiceController,
 } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
-import { Observable, firstValueFrom } from 'rxjs';
+import {
+  Inject,
+  Injectable,
+  LoggerService,
+  OnModuleInit,
+} from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
 
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { parseGRPCResponse } from '../../common/helpers';
+import { logger } from './invoice.logger';
+
+@Logger()
 @Injectable()
 export class PaymentEvmInvoiceService implements OnModuleInit {
   private readonly logger: LoggerService = logger;
@@ -30,28 +39,36 @@ export class PaymentEvmInvoiceService implements OnModuleInit {
   async createPaymentEvmInvoice(
     args: CreatePaymentEvmInvoiceRequest,
   ): Promise<CreatePaymentEvmInvoiceResponse> {
-    const response =
-      this.paymentEvmInvoiceGrpcService.createPaymentEvmInvoice(args);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      }
-    }
-    throw new Error();
+    // this.logger.log('args in createPaymentEvmInvoice', args);
+    const { success, error } = await parseGRPCResponse(
+      this.paymentEvmInvoiceGrpcService.createPaymentEvmInvoice(args),
+    );
+    // this.logger.log('success in createPaymentEvmInvoice', success);
+    // this.logger.log('error in createPaymentEvmInvoice', error);
+    return { success, error };
   }
 
   async getPaymentEvmInvoiceById(
     args: GetPaymentEvmInvoiceByIdRequest,
   ): Promise<GetPaymentEvmInvoiceByIdResponse> {
-    const response =
-      await this.paymentEvmInvoiceGrpcService.getPaymentEvmInvoiceById(args);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      }
-    }
-    throw new Error();
+    // this.logger.log('args in getPaymentEvmInvoiceById', args);
+    const { success, error } = await parseGRPCResponse(
+      this.paymentEvmInvoiceGrpcService.getPaymentEvmInvoiceById(args),
+    );
+    // this.logger.log('success in getPaymentEvmInvoiceById', success);
+    // this.logger.log('error in getPaymentEvmInvoiceById', error);
+    return { success, error };
+  }
+
+  async getPaymentEvmInvoicesByAccount(
+    args: GetPaymentEvmInvoicesByAccountRequest,
+  ): Promise<GetPaymentEvmInvoicesByAccountResponse> {
+    // this.logger.log('args in getPaymentEvmInvoicesByAccount', args);
+    const { success, error } = await parseGRPCResponse(
+      this.paymentEvmInvoiceGrpcService.getPaymentEvmInvoicesByAccount(args),
+    );
+    // this.logger.log('success in getPaymentEvmInvoicesByAccount', success);
+    // this.logger.log('error in getPaymentEvmInvoicesByAccount', error);
+    return { success, error };
   }
 }

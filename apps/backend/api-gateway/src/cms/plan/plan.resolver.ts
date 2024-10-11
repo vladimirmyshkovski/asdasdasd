@@ -1,20 +1,22 @@
 import {
-  Resolver,
   Args,
-  Query,
-  Mutation,
-  ResolveField,
-  Parent,
   ID,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlUser, GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '../../auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
 import { PlanService } from './plan.service';
 import { TelegramChannelService } from '../../telegram';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Resolver(() => PlanModel)
 export class PlanResolver {
   constructor(
@@ -24,13 +26,9 @@ export class PlanResolver {
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
-  @Mutation((returns) => PlanModel)
+  @Mutation(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async createPlan(
-    @Args('createPlanData') input: CreatePlanInput,
-    @GqlUser() user: { token: string; account: string },
-  ) {
-    const { account } = user;
+  async createPlan(@Args('createPlanData') input: CreatePlanInput) {
     const { success, error } = await this.planService.createPlan({ ...input });
     console.log('success in createPlan', success);
     console.log('error in createPlan', error);
@@ -44,14 +42,10 @@ export class PlanResolver {
     }
   }
 
-  @Mutation((returns) => PlanModel)
+  @Mutation(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async updatePlanById(
-    @Args('updatePlanData') input: UpdatePlanInput,
-    @GqlUser() user: { token: string; account: string },
-  ) {
-    const { account } = user;
-    const { success, error } = await this.planService.updatePlanById({
+  async updatePlanById(@Args('updatePlanData') input: UpdatePlanInput) {
+    const { success } = await this.planService.updatePlanById({
       ...input,
     });
     if (success && success.id) {
@@ -62,27 +56,28 @@ export class PlanResolver {
     }
   }
 
-  @Mutation((returns) => PlanModel)
+  @Mutation(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async deletePlanById(@Args('id', { type: () => ID! }) id: string) {
+  async deletePlanById(@Args('id', { type: () => ID }) id: string) {
     console.log('id in deletePlanById', id);
-    const { success, error } = await this.planService.deletePlanById({
+    const { success } = await this.planService.deletePlanById({
       id,
     });
     console.log('success in deletePlanById', success);
     return { id, ...success };
   }
 
-  @Query((returns) => PlanModel)
+  @Query(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async getPlanById(@Args('id', { type: () => ID! }) id: string) {
-    const { success, error } = await this.planService.getPlanById({
+  async getPlanById(@Args('id', { type: () => ID }) id: string) {
+    const { success } = await this.planService.getPlanById({
       id,
     });
     console.log('success in getPlanById', success);
     return { id, ...success };
   }
 
+  /*
   @Query((returns) => [PlanModel])
   @UseGuards(GqlAuthGuard)
   async getPlansByAccount(@GqlUser() user: { token: string; account: string }) {
@@ -108,50 +103,46 @@ export class PlanResolver {
     }
     return plans;
   }
+  */
 
-  @Query((returns) => [PlanModel])
+  @Query(() => [PlanModel])
   @UseGuards(GqlAuthGuard)
   async getPlansByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
-    @GqlUser() user: { token: string; account: string },
   ) {
     console.log('channelId in getPlansByChannel', channelId);
-    const { success, error } = await this.planService.getPlansByChannelId({
+    const { success } = await this.planService.getPlansByChannelId({
       channelId,
     });
     if (success) {
+      console.log('success in  getPlansByChannelId', success);
       return success.plans || [];
     }
   }
 
-  @ResolveField((returns) => [PublicationModel])
+  @ResolveField(() => [PublicationModel])
   @UseGuards(GqlAuthGuard)
   async publications(
     @Parent() plan: PlanModel,
     @Args('offset', { type: () => Number, nullable: true }) offset: number,
     @Args('limit', { type: () => Number, nullable: true }) limit: number,
-    @GqlUser() user: { token: string; account: string },
   ) {
     const planId = plan.id;
-    const { success, error } =
-      await this.publicationService.getPublicationsByPlanId({
-        planId,
-        offset,
-        limit,
-      });
+    const { success } = await this.publicationService.getPublicationsByPlanId({
+      planId,
+      offset,
+      limit,
+    });
     return success?.publications;
   }
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)
-  async channel(
-    @Parent() plan: PlanModel,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async channel(@Parent() plan: PlanModel) {
     const id = plan.channelId;
 
     if (id) {
-      const { success, error } =
+      const { success } =
         await this.telegramChannelService.getTelegramChannelById({
           id,
         });

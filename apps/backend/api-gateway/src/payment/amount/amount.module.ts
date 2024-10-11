@@ -11,7 +11,6 @@ import { PaymentAmountResolver } from './amount.resolver';
     AuthModule,
     ClientsModule.register([PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS]),
   ],
-  // controllers: [PaymentAmountController],
   providers: [PaymentAmountService, PaymentAmountResolver],
   exports: [PaymentAmountService, PaymentAmountResolver],
 })

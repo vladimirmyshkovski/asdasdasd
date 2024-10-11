@@ -1,23 +1,22 @@
 import { UseGuards } from '@nestjs/common';
-import { Resolver, Args, Query, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth';
-import { GqlUser } from '../../auth';
-import { CreateContentInput, ContentModel } from './models';
+import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
-@Resolver((of: any) => ContentModel)
+@Logger()
+@Resolver(() => ContentModel)
 export class ContentResolver {
   constructor(private readonly contentService: ContentService) {}
 
-  @Mutation((returns) => ContentModel)
+  @Mutation(() => ContentModel)
   @UseGuards(GqlAuthGuard)
   async createContent(
     @Args('createContentData') input: CreateContentInput,
-    @GqlUser() user: { token: string; account: string },
   ): Promise<ContentModel> {
-    const { account } = user;
-    const { success, error } = await this.contentService.createContent(input);
+    const { success } = await this.contentService.createContent(input);
     if (success) {
       const id = success.id as string;
       const content = await this.contentService.getContentById({ id });
@@ -35,7 +34,7 @@ export class ContentResolver {
     throw new GraphQLError('');
   }
 
-  @Query((returns) => ContentModel)
+  @Query(() => ContentModel)
   @UseGuards(GqlAuthGuard)
   async getContentById(@Args('id', { type: () => String }) id: string) {
     return await this.contentService.getContentById({

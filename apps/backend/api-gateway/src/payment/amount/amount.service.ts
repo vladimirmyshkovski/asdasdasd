@@ -1,14 +1,18 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { logger } from './amount.logger';
 import {
-  PAYMENT_AMOUNT_SERVICE_NAME,
   CreatePaymentAmountRequest,
   CreatePaymentAmountResponse,
+  GetPaymentAmountByIdRequest,
+  GetPaymentAmountByIdResponse,
+  PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
 } from '@kvads/proto/dist/target/payment/amount/amount.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Injectable()
 export class PaymentAmountService implements OnModuleInit {
   private paymentAmountGRPCService: PaymentAmountServiceClient;
@@ -36,5 +40,15 @@ export class PaymentAmountService implements OnModuleInit {
       throw Error();
     }
     throw Error();
+  }
+
+  async getPaymentAmountById(
+    request: GetPaymentAmountByIdRequest,
+  ): Promise<GetPaymentAmountByIdResponse> {
+    const response =
+      this.paymentAmountGRPCService.getPaymentAmountById(request);
+    const { success } = await firstValueFrom(response);
+    console.log('success  in getPaymentAmountById', success);
+    return { success };
   }
 }

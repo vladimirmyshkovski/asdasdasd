@@ -1,10 +1,10 @@
 import { IsUUID } from 'class-validator';
 import {
   CreatePlanErrorResponse,
-  CreatePlanErrorResponse_ErrorCode,
   CreatePlanRequest,
   CreatePlanResponse,
   CreatePlanSuccessResponse,
+  PlanServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 
 export class CreatePlanRequestDto implements CreatePlanRequest {
@@ -20,7 +20,7 @@ export class CreatePlanSuccessResponseDto implements CreatePlanSuccessResponse {
 }
 
 export class CreatePlanErrorResponseDto implements CreatePlanErrorResponse {
-  code: CreatePlanErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
 }
 

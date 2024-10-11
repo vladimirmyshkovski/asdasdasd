@@ -1,34 +1,38 @@
 import {
-  Resolver,
   Args,
-  Query,
+  ID,
   Mutation,
   Parent,
+  Query,
   ResolveField,
-  ID,
+  Resolver,
 } from '@nestjs/graphql';
-import { ConsoleLogger, Logger, UseGuards } from '@nestjs/common';
-import { GqlUser, GqlAuthGuard } from '../../auth';
+import {
+  Logger as CommonLogger,
+  ConsoleLogger,
+  UseGuards,
+} from '@nestjs/common';
+import { GqlAuthGuard, GqlUser } from '../../auth';
 import { TelegramChannelService } from '../channel';
 import {
-  CreateTelegramAppInput,
-  TelegramAppModel,
   AdminedPublicChannelModel,
-  SendCodeByIdOutput,
-  VerifyCodeByIdOutput,
+  CreateTelegramAppInput,
   DeactivateByIdOutput,
-  GetTelegramAppsCountByAccountOutput,
-  UpdatePostByIdInput,
-  UpdatePostByIdOutput,
   DeleteTelegramAppByIdOutput,
+  GetTelegramAppsCountByAccountOutput,
+  SendCodeByIdOutput,
+  TelegramAppModel,
+  VerifyCodeByIdOutput,
 } from './models';
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
 import { TelegramChannelModel } from '../channel/models';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Resolver(() => TelegramAppModel)
 export class TelegramAppResolver {
-  private logger: Logger | ConsoleLogger = logger;
+  private logger: CommonLogger | ConsoleLogger = logger;
   constructor(
     private readonly telegramAppService: TelegramAppService,
     private readonly telegramChannelService: TelegramChannelService,
@@ -146,7 +150,6 @@ export class TelegramAppResolver {
     }
   }
 
-  /*
   @Query(() => [AdminedPublicChannelModel])
   @UseGuards(GqlAuthGuard)
   async getAdminedPublicChannelsById(
@@ -178,7 +181,6 @@ export class TelegramAppResolver {
     }
     return [];
   }
-  */
 
   @ResolveField(() => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)

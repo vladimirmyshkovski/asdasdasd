@@ -18,6 +18,10 @@ type AdminedPublicChannelPhotoModel {
   id: ID!
 }
 
+type BalanceModel {
+  balance: Int!
+}
+
 type ContentModel {
   createdAt: DateTime
   id: String!
@@ -44,11 +48,8 @@ input CreatePaymentCurrencyInput {
 }
 
 input CreatePaymentEvmInvoiceInput {
-  account: String!
-  chainId: String!
-  paymentAmountValue: Int!
-  paymentCurrencyId: String!
-  planId: String!
+  currencyId: String!
+  value: Int!
 }
 
 input CreatePaymentPlanInput {
@@ -223,6 +224,8 @@ type PaymentAmountModel {
 }
 
 type PaymentCurrencyModel {
+  chainId: String!
+  decimalPlaces: Float!
   id: ID!
   name: String!
   symbol: String!
@@ -233,12 +236,12 @@ type PaymentEvmInvoiceModel {
   amount: PaymentAmountModel!
   amountId: ID!
   chainId: String!
-  createdAt: DateTime!
-  endAt: DateTime!
+  createdDate: DateTime
+  endDate: DateTime
   id: ID!
   plan: PaymentPlanModel!
-  startAt: DateTime!
-  updatedAt: DateTime!
+  startDate: DateTime
+  updatedDate: DateTime
 }
 
 type PaymentInvoiceModel {
@@ -246,12 +249,12 @@ type PaymentInvoiceModel {
   amount: PaymentAmountModel!
   amountId: ID!
   chainId: String!
-  createdAt: DateTime!
-  endAt: DateTime!
+  createdDate: DateTime
+  endDate: DateTime
   id: ID!
   plan: PaymentPlanModel!
-  startAt: DateTime!
-  updatedAt: DateTime!
+  startDate: DateTime
+  updatedDate: DateTime
 }
 
 type PaymentPlanModel {
@@ -387,16 +390,19 @@ type PublicationModel {
 }
 
 type Query {
+  getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
+  getBalanceByAccount: BalanceModel!
   getContentById(id: String!): ContentModel!
   getPaymentCurrencies(getPaymentCurrenciesData: GetPaymentCurrenciesInput!): [PaymentCurrencyModel!]!
   getPaymentEvmInvoiceById(id: ID!): PaymentEvmInvoiceModel!
+  getPaymentEvmInvoicesByAccount: [PaymentEvmInvoiceModel!]!
   getPaymentPlanById(id: ID!): PaymentPlanModel!
   getPlanById(id: ID!): PlanModel!
-  getPlansByAccount: [PlanModel!]!
   getPlansByChannelId(channelId: String!): [PlanModel!]!
   getPublicationById(id: ID!): PublicationModel!
   getPublicationEmojisOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationEmojisOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationEmojisOrderExecutionsByTelegramAppId(telegramAppId: String!): [PublicationActionOrderExecutionModel!]!
   getPublicationJoinsOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationJoinsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
   getPublicationViewsOrderById(id: ID!): PublicationActionOrderModel!
@@ -469,7 +475,7 @@ type TelegramChannelModel {
   channel: TelegramChannelModel!
   channelId: String!
   createdAt: DateTime!
-  history: [MessagesHistoryModel!]
+  history(limit: Int, offset: Int): [MessagesHistoryModel!]
   id: ID!
   info: TelegramChannelInfoModel
   isDeleted: Boolean!

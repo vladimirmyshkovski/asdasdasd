@@ -1,8 +1,8 @@
 import {
   CreateContentErrorResponse,
-  ErrorCode,
   CreateContentRequest,
   CreateContentResponse,
+  ErrorCode,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
 
 export class CreateContentRequestDto implements CreateContentRequest {

@@ -1,16 +1,16 @@
 import { UseGuards } from '@nestjs/common';
 import {
-  Resolver,
   Args,
-  Query,
-  Mutation,
-  ResolveField,
-  Parent,
   ID,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
 } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
-import { GqlUser, GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '../../auth';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
 import { PlanModel } from '../plan/models';
@@ -22,7 +22,9 @@ import {
 } from './models';
 import { PublicationService } from './publication.service';
 import { logger } from './publication.logger';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Resolver(() => PublicationModel)
 export class PublicationResolver {
   private readonly logger = logger;
@@ -34,7 +36,7 @@ export class PublicationResolver {
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
 
-  @Mutation((returns) => PublicationModel)
+  @Mutation(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async createPublication(
     @Args('createPublicationData') input: CreatePublicationInput,
@@ -43,8 +45,9 @@ export class PublicationResolver {
     const { account } = user;
     this.logger.log('createPublicationData', { ...input, account });
     try {
-      const { success, error } =
-        await this.publicationService.createPublication(input);
+      const { success } = await this.publicationService.createPublication(
+        input,
+      );
       if (success) {
         const { id } = success;
         const publication = await this.publicationService.getPublicationById({
@@ -58,7 +61,7 @@ export class PublicationResolver {
     }
   }
 
-  @Mutation((returns) => PublicationModel)
+  @Mutation(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async updatePublicationById(
     @Args('updatePublicationData') input: UpdatePublicationInput,
@@ -97,13 +100,12 @@ export class PublicationResolver {
     }
   }
 
-  @Mutation((returns) => PublicationModel)
+  @Mutation(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async publishPublicationById(@Args('id', { type: () => ID! }) id: string) {
-    const { success, error } =
-      await this.publicationService.publishPublicationById({
-        id,
-      });
+    const { success } = await this.publicationService.publishPublicationById({
+      id,
+    });
     if (success) {
       const { id } = success;
       const publication = await this.publicationService.getPublicationById({
@@ -113,27 +115,24 @@ export class PublicationResolver {
     }
   }
 
-  @Mutation((returns) => DeletePublicationOutput)
+  @Mutation(() => DeletePublicationOutput)
   @UseGuards(GqlAuthGuard)
   async deletePublicationById(@Args('id', { type: () => ID! }) id: string) {
-    const { success, error } =
-      await this.publicationService.deletePublicationById({
-        id,
-      });
+    const { success } = await this.publicationService.deletePublicationById({
+      id,
+    });
     if (success) {
       const { id } = success;
       return { id };
     }
   }
 
-  @Query((returns) => PublicationModel)
+  @Query(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationById(@Args('id', { type: () => ID! }) id: string) {
-    const { success, error } = await this.publicationService.getPublicationById(
-      {
-        id,
-      },
-    );
+    const { success } = await this.publicationService.getPublicationById({
+      id,
+    });
     const publication = success;
     if (publication?.orders) {
       for (const order of publication.orders) {
@@ -148,38 +147,33 @@ export class PublicationResolver {
     return success;
   }
 
-  @Query((returns) => [PublicationModel])
+  @Query(() => [PublicationModel])
   @UseGuards(GqlAuthGuard)
   async getPublicationsByPlanId(
-    @GqlUser() user: { token: string; account: string },
     @Args('planId', { type: () => String }) planId: string,
     @Args('offset', { type: () => Number, nullable: true })
     offset?: number | undefined,
     @Args('limit', { type: () => Number, nullable: true })
     limit?: number | undefined,
   ) {
-    const { account } = user;
-    const { success, error } =
-      await this.publicationService.getPublicationsByPlanId({
-        planId,
-        offset,
-        limit,
-      });
+    const { success } = await this.publicationService.getPublicationsByPlanId({
+      planId,
+      offset,
+      limit,
+    });
     return success?.publications || [];
   }
 
-  @Query((returns) => [PublicationModel])
+  @Query(() => [PublicationModel])
   @UseGuards(GqlAuthGuard)
   async getPublicationsByChannelId(
-    @GqlUser() user: { token: string; account: string },
     @Args('channelId', { type: () => String }) channelId: string,
     @Args('offset', { type: () => Number, nullable: true })
     offset?: number | undefined,
     @Args('limit', { type: () => Number, nullable: true })
     limit?: number | undefined,
   ) {
-    const { account } = user;
-    const { success, error } =
+    const { success } =
       await this.publicationService.getPublicationsByChannelId({
         channelId,
         offset: offset || 0,
@@ -188,35 +182,29 @@ export class PublicationResolver {
     return success?.publications || [];
   }
 
-  @ResolveField((returns) => PlanModel)
+  @ResolveField(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async plan(
-    @Parent() publication: PublicationModel,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async plan(@Parent() publication: PublicationModel) {
     const {
       plan: { id },
     } = publication;
     if (id) {
-      const { success, error } = await this.planService.getPlanById({
+      const { success } = await this.planService.getPlanById({
         id,
       });
       if (success) {
-        return { id, ...success };
+        return { ...success };
       }
     }
   }
 
-  @ResolveField((returns) => PlanModel)
+  @ResolveField(() => PlanModel)
   @UseGuards(GqlAuthGuard)
-  async content(
-    @Parent() publication: PublicationModel,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async content(@Parent() publication: PublicationModel) {
     const {
       content: { id },
     } = publication;
-    const { success, error } = await this.contentService.getContentById({
+    const { success } = await this.contentService.getContentById({
       id,
     });
     if (success) {
@@ -226,14 +214,11 @@ export class PublicationResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)
-  async channel(
-    @Parent() publication: PublicationModel,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async channel(@Parent() publication: PublicationModel) {
     const id = publication.channelId;
 
     if (id) {
-      const { success, error } =
+      const { success } =
         await this.telegramChannelService.getTelegramChannelById({
           id,
         });
@@ -245,10 +230,7 @@ export class PublicationResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)
-  async orders(
-    @Parent() publication: PublicationModel,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async orders(@Parent() publication: PublicationModel) {
     return publication.orders || [];
   }
 
