@@ -1,26 +1,28 @@
+import { GraphQLError } from 'graphql';
 import { UseGuards } from '@nestjs/common';
 import {
-  Resolver,
   Args,
-  Query,
-  Mutation,
-  ResolveField,
-  Parent,
   ID,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
 } from '@nestjs/graphql';
-import { GraphQLError } from 'graphql';
-import { GqlUser, GqlAuthGuard } from '../../auth';
+import { GetPaymentEvmInvoiceByIdSuccessResponse } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+import { PaymentPlanService } from '../plan';
+import { logger } from './invoice.logger';
 import {
   CreatePaymentEvmInvoiceInput,
   PaymentEvmInvoiceModel,
 } from './invoice.model';
 import { PaymentEvmInvoiceService } from './invoice.service';
-import { logger } from './invoice.logger';
-import { PaymentPlan } from '@kvads/proto/dist/target/payment/payment.interfaces';
-import { PaymentPlanModel, PaymentPlanService } from '../plan';
+import { GqlAuthGuard, GqlUser } from '../../auth';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { PaymentAmountService } from '../amount';
+import { PaymentCurrencyService } from '../currency';
 
-type Duration = PaymentPlan['duration'];
-
+@Logger()
 @Resolver(() => PaymentEvmInvoiceModel)
 export class PaymentEvmInvoiceResolver {
   private readonly logger = logger;
@@ -28,81 +30,78 @@ export class PaymentEvmInvoiceResolver {
   constructor(
     private readonly invoiceService: PaymentEvmInvoiceService,
     private readonly planService: PaymentPlanService,
+    private readonly currencyService: PaymentCurrencyService,
+    private readonly amountService: PaymentAmountService,
   ) {}
 
-  @Mutation((returns) => PaymentEvmInvoiceModel)
+  @Mutation(() => PaymentEvmInvoiceModel)
   @UseGuards(GqlAuthGuard)
   async createPaymentEvmInvoice(
-    @Args('createPaymentEvmInvoiceData') args: CreatePaymentEvmInvoiceInput,
     @GqlUser() user: { token: string; account: string },
-  ): Promise<PaymentEvmInvoiceModel> {
-    const created = await this.invoiceService.createPaymentEvmInvoice(args);
+    @Args('createPaymentEvmInvoiceData') args: CreatePaymentEvmInvoiceInput,
+  ): Promise<GetPaymentEvmInvoiceByIdSuccessResponse> {
+    const { account } = user;
+    const created = await this.invoiceService.createPaymentEvmInvoice({
+      ...args,
+      account,
+    });
     if (created.success) {
       const { id } = created.success;
-      const { success, error } =
-        await this.invoiceService.getPaymentEvmInvoiceById({
-          id,
-        });
+      const { success } = await this.invoiceService.getPaymentEvmInvoiceById({
+        id,
+      });
       if (success) {
         return {
           ...success,
-          plan: {
-            id: '',
-            invoices: [],
-            name: '',
-            //  duration: {} as Duration,
-          },
-          amount: {
-            id: '',
-            value: 1,
-            currency: {
-              id: '',
-              name: '',
-              symbol: '',
-            },
-          },
-          startAt: new Date(success.startDate ? success.startDate : ''),
-          endAt: new Date(success.endDate ? success.endDate : ''),
-          createdAt: new Date(success.startDate ? success.startDate : ''),
-          updatedAt: new Date(success.endDate ? success.endDate : ''),
         };
       }
     }
     throw new Error();
   }
 
-  @Query((returns) => PaymentEvmInvoiceModel)
+  @Query(() => PaymentEvmInvoiceModel)
   @UseGuards(GqlAuthGuard)
   async getPaymentEvmInvoiceById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
-  ): Promise<PaymentEvmInvoiceModel> {
-    const { success, error } =
-      await this.invoiceService.getPaymentEvmInvoiceById({
-        id,
-      });
+  ): Promise<GetPaymentEvmInvoiceByIdSuccessResponse> {
+    const { success } = await this.invoiceService.getPaymentEvmInvoiceById({
+      id,
+    });
     if (success) {
       return {
         ...success,
-        plan: {
-          id: '',
-          invoices: [],
-          name: '',
-          // duration: {} as Duration,
-        },
-        amount: {
-          id: '',
-          value: 1,
-          currency: {
-            id: '',
-            name: '',
-            symbol: '',
-          },
-        },
-        startAt: new Date(success.startDate ? success.startDate : ''),
-        endAt: new Date(success.endDate ? success.endDate : ''),
-        createdAt: new Date(success.startDate ? success.startDate : ''),
-        updatedAt: new Date(success.endDate ? success.endDate : ''),
+      };
+    }
+    throw new GraphQLError('');
+  }
+
+  @Query(() => [PaymentEvmInvoiceModel])
+  @UseGuards(GqlAuthGuard)
+  async getPaymentEvmInvoicesByAccount(
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<GetPaymentEvmInvoiceByIdSuccessResponse[]> {
+    const { account } = user;
+    const { success } =
+      await this.invoiceService.getPaymentEvmInvoicesByAccount({
+        account,
+      });
+    if (success) {
+      return success.invoices || [];
+    }
+    throw new GraphQLError('');
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async plan(@Parent() invoice: PaymentEvmInvoiceModel) {
+    const { id } = invoice.plan;
+    const { success } = await this.planService.getPaymentPlanById({
+      id,
+    });
+    if (success) {
+      return {
+        ...success,
+        invoices: [],
       };
     }
     throw new GraphQLError('');
@@ -110,20 +109,39 @@ export class PaymentEvmInvoiceResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)
-  async plan(
-    @Parent() invoice: PaymentEvmInvoiceModel,
-  ): Promise<PaymentPlanModel> {
-    const { id } = invoice.plan;
-    const { success, error } = await this.planService.getPaymentPlanById({
+  async amount(@Parent() invoice: PaymentEvmInvoiceModel) {
+    const id = invoice.amountId;
+    const amount = await this.amountService.getPaymentAmountById({
       id,
     });
-    if (success) {
-      return {
-        ...success,
-        invoices: [],
-        // duration: {} as Duration,
-      };
-    }
-    throw new GraphQLError('');
+    const currency = await this.currencyService.getPaymentCurrencyById({
+      id: amount.success?.currencyId || '',
+    });
+
+    return { ...amount.success, currency: currency.success };
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async endDate(@Parent() invoice: PaymentEvmInvoiceModel) {
+    return new Date(String(invoice.endDate));
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async startDate(@Parent() invoice: PaymentEvmInvoiceModel) {
+    return new Date(String(invoice.startDate));
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async createdDate(@Parent() invoice: PaymentEvmInvoiceModel) {
+    return new Date(String(invoice.createdDate));
+  }
+
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async updatedDate(@Parent() invoice: PaymentEvmInvoiceModel) {
+    return new Date(String(invoice.updatedDate));
   }
 }

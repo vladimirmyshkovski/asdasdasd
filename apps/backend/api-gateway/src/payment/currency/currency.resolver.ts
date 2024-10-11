@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
-import { Resolver, Args, Query, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+
 import {
   CreatePaymentCurrencyInput,
   GetPaymentCurrenciesInput,
@@ -7,7 +8,7 @@ import {
 } from './currency.model';
 import { getLogger } from './currency.logger';
 import { PaymentCurrencyService } from './currency.service';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard } from '../../auth';
 
 @Resolver(() => PaymentCurrencyModel)
 export class PaymentCurrencyResolver {
@@ -19,11 +20,8 @@ export class PaymentCurrencyResolver {
   @UseGuards(GqlAuthGuard)
   async createPaymentCurrency(
     @Args('createPaymentCurrencyData') input: CreatePaymentCurrencyInput,
-    @GqlUser() user: { token: string; account: string },
   ) {
-    const { success, error } = await this.currencyService.createPaymentCurrency(
-      input,
-    );
+    const { success } = await this.currencyService.createPaymentCurrency(input);
     if (success) {
       return success;
     }
@@ -34,8 +32,6 @@ export class PaymentCurrencyResolver {
   async getPaymentCurrencies(
     @Args('getPaymentCurrenciesData')
     input: GetPaymentCurrenciesInput,
-    @GqlUser()
-    user: { token: string; account: string },
   ) {
     const { success, error } = await this.currencyService.getPaymentCurrencies(
       input,

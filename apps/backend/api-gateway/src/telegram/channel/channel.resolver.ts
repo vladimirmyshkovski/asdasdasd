@@ -1,28 +1,35 @@
 import {
-  Resolver,
+  Args,
+  ID,
+  Int,
+  Mutation,
+  Parent,
   Query,
   ResolveField,
-  Parent,
-  Args,
-  Mutation,
-  ID,
+  Resolver,
 } from '@nestjs/graphql';
 import {
   CreateTelegramChannelsInput,
   CreateTelegramChannelsOutput,
+  GetTelegramChannelsCountByAccountOutput,
+  MessagesHistoryModel,
   TelegramChannelModel,
   UpdateTelegramChannelByIdInput,
-  GetTelegramChannelsCountByAccountOutput,
 } from './models';
 import { TelegramChannelService } from './channel.service';
-import { GqlUser, GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '../../auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { logger } from './channel.logger';
 
+@Logger()
 @Resolver(() => TelegramChannelModel)
 export class TelegramChannelResolver {
+  private readonly logger = logger;
+
   constructor(
     private readonly telegramChannelService: TelegramChannelService,
     private readonly telegramAppService: TelegramAppService,
@@ -134,7 +141,7 @@ export class TelegramChannelResolver {
     }
     throw new GraphQLError('');
   }
-  /*
+
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async history(
@@ -149,14 +156,14 @@ export class TelegramChannelResolver {
     console.log('limit in history', limit);
     const { id, app } = channel;
     const { messages } =
-      await this.telegramAppService.getMessageHistoryOfChannelByAppId({
+      await this.telegramChannelService.getMessageHistoryOfChannelByChannelId({
         channelId: id,
         offset: offset || 0,
         limit: limit || 10,
       });
     return messages;
   }
-
+  /*
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async info(

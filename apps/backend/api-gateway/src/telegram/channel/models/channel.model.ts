@@ -1,18 +1,18 @@
 import {
-  InputType,
   Field,
-  Int,
-  ObjectType,
   HideField,
   ID,
+  InputType,
+  Int,
+  ObjectType,
 } from '@nestjs/graphql';
 import { TelegramChannel } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
 import { TelegramAppModel } from '../../app/models';
 import { UpdateTelegramChannelByIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   GetChannelInfoSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponse,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType,
   ReactionEmoji,
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
@@ -192,13 +192,13 @@ export class UpdateTelegramChannelByIdInput
 
 @ObjectType()
 export class MessagesHistoryModel
-  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
+  implements GetMessageHistoryOfChannelByChannelIdSuccessResponse
 {
   @Field(() => Int!)
   id: number;
 
   @Field(() => String!)
-  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
 
   @Field(() => String!)
   text: string;

@@ -1,52 +1,67 @@
 import { GraphQLError } from 'graphql';
 import {
   BadRequestException,
+  Logger as CommonLogger,
   ConsoleLogger,
   Inject,
   Injectable,
-  Logger,
   OnModuleInit,
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { Observable, firstValueFrom } from 'rxjs';
 import {
+  DeleteTelegramAppByIdRequest,
+  DeleteTelegramAppByIdSuccessResponse,
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
   TelegramAppServiceErrorCode,
-  DeleteTelegramAppByIdRequest,
-  DeleteTelegramAppByIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
+  DeactivateByIdInputDto,
+  DeactivateByIdOutputDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
   GetTelegramAppByIdInputDto,
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountInputDto,
   GetTelegramAppsByAccountOutputDto,
-  VerifyCodeByIdInputDto,
-  VerifyCodeByIdOutputDto,
-  SendCodeByIdInputDto,
-  SendCodeByIdOutputDto,
-  DeactivateByIdInputDto,
-  DeactivateByIdOutputDto,
   GetTelegramAppsCountByAccountInputDto,
   GetTelegramAppsCountByAccountOutputDto,
+  SendCodeByIdInputDto,
+  SendCodeByIdOutputDto,
+  VerifyCodeByIdInputDto,
+  VerifyCodeByIdOutputDto,
 } from './dtos';
 import { logger } from './app.logger';
 import { parseGRPCResponse } from '../../common/helpers';
+import {
+  TELEGRAM_CHANNEL_SERVICE_NAME,
+  TelegramChannelServiceController,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
 @Injectable()
+@Logger()
 export class TelegramAppService implements OnModuleInit {
   private telegramAppGRPCService: TelegramAppServiceController;
-  private logger: Logger | ConsoleLogger = logger;
+  private telegramChannelGRPCService: TelegramChannelServiceController;
+  private logger: CommonLogger | ConsoleLogger = logger;
 
   constructor(
     @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
+    @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
+    private telegramChannelClient: ClientGrpc,
   ) {}
   onModuleInit() {
     this.telegramAppGRPCService =
       this.telegramAppClient.getService<TelegramAppServiceController>(
         TELEGRAM_APP_SERVICE_NAME,
+      );
+    this.telegramChannelGRPCService =
+      this.telegramChannelClient.getService<TelegramChannelServiceController>(
+        TELEGRAM_CHANNEL_SERVICE_NAME,
       );
   }
 
@@ -186,7 +201,6 @@ export class TelegramAppService implements OnModuleInit {
     }
   }
 
-  /*
   async getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdInputDto,
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
@@ -201,7 +215,9 @@ export class TelegramAppService implements OnModuleInit {
     //     throw new BadRequestException();
 
     const response =
-      await this.telegramAppGRPCService.getAdminedPublicChannelsById(request);
+      await this.telegramChannelGRPCService.getAdminedPublicChannelsById(
+        request,
+      );
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -210,7 +226,6 @@ export class TelegramAppService implements OnModuleInit {
     }
     throw new BadRequestException();
   }
-  */
 
   /*
   async getChannelInfo(

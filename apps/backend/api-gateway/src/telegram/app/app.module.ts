@@ -5,12 +5,18 @@ import { TelegramAppService } from './app.service';
 import { TelegramAppResolver } from './app.resolver';
 import { TelegramChannelModule } from '../channel';
 import { AuthModule } from '../../auth';
-import { TELEGRAM_APP_SERVICE_CLIENT_OPTIONS } from '../../common';
+import {
+  TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+} from '../../common';
 
 @Module({
   imports: [
     AuthModule,
-    ClientsModule.register([TELEGRAM_APP_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([
+      TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+    ]),
     forwardRef(() => TelegramChannelModule),
   ],
   providers: [TelegramAppService, TelegramAppResolver],

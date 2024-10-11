@@ -22,6 +22,8 @@ import {
   UpdateTelegramChannelByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  MessagesHistoryOfChannelByChannelIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import { Observable, firstValueFrom } from 'rxjs';
@@ -168,5 +170,22 @@ export class TelegramChannelService implements OnModuleInit {
       }
     }
     throw new BadRequestException();
+  }
+
+  async getMessageHistoryOfChannelByChannelId(
+    request: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Promise<MessagesHistoryOfChannelByChannelIdSuccessResponse> {
+    const response =
+      await this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
+        request,
+      );
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+
+      if (success) {
+        return success;
+      }
+    }
+    throw new Error();
   }
 }

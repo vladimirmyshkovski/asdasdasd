@@ -1,4 +1,4 @@
-import { Controller, Inject, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
   CreatePublicationJoinsOrderRequest,
   CreatePublicationJoinsOrderResponse,
@@ -26,6 +26,8 @@ import {
   GetPublicationJoinsOrderByIdRequest,
   GetPublicationViewsOrderByIdResponse,
   GetPublicationViewsOrderByIdRequest,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -36,8 +38,10 @@ import {
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
 } from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
-@Controller()
+@Logger()
+@Injectable()
 export class PublicationActionOrderService implements OnModuleInit {
   private orderGRPCService: PublicationActionOrderServiceClient;
   private paymentAmountGRPCService: PaymentAmountServiceClient;
@@ -154,16 +158,24 @@ export class PublicationActionOrderService implements OnModuleInit {
   }
 
   async createPublicationEmojisOrder(
-    request: { paymentCurrencyId: string; paymentAmountValue: number } & CreatePublicationEmojisOrderRequest,
+    request: {
+      paymentCurrencyId: string;
+      paymentAmountValue: number;
+    } & CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
     const amount = await this.createPaymentAmount({
       value: request.paymentAmountValue,
       currencyId: request.paymentCurrencyId,
     });
     console.log('amount', amount);
-    console.log('request in createPublicationEmojisOrder', { ...request, amountId: amount.id });
-    const response =
-      this.orderGRPCService.createPublicationEmojisOrder({ ...request, amountId: amount.id });
+    console.log('request in createPublicationEmojisOrder', {
+      ...request,
+      amountId: amount.id,
+    });
+    const response = this.orderGRPCService.createPublicationEmojisOrder({
+      ...request,
+      amountId: amount.id,
+    });
     console.log('response', response);
     const { success, error } = await firstValueFrom(response);
     console.log('success in createPublicationEmojisOrder', success);
@@ -190,6 +202,21 @@ export class PublicationActionOrderService implements OnModuleInit {
     console.log('request in getPublicationEmojisOrderExecutionById', request);
     const response =
       this.orderGRPCService.getPublicationEmojisOrderExecutionById(request);
+    console.log('response', response);
+    const { success, error } = await firstValueFrom(response);
+    console.log('success in getPublicationEmojisOrderExecutionById', success);
+    console.log('error in getPublicationEmojisOrderExecutionById', error);
+    return { success };
+  }
+
+  async getPublicationEmojisOrderExecutionsByTelegramAppId(
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+    console.log('request in getPublicationEmojisOrderExecutionById', request);
+    const response =
+      this.orderGRPCService.getPublicationEmojisOrderExecutionsByTelegramAppId(
+        request,
+      );
     console.log('response', response);
     const { success, error } = await firstValueFrom(response);
     console.log('success in getPublicationEmojisOrderExecutionById', success);

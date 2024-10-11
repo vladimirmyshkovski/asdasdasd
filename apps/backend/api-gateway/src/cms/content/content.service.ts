@@ -15,7 +15,9 @@ import {
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/content/dto';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Injectable()
 export class ContentService {
   private contentGRPCService: ContentServiceController;

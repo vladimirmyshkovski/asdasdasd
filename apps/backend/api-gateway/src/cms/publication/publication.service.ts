@@ -11,13 +11,13 @@ import { firstValueFrom } from 'rxjs';
 import {
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
+  GetPublicationsByChannelIdRequest,
+  GetPublicationsByChannelIdResponse,
   PUBLICATION_SERVICE_NAME,
   PublicationServiceClient,
   PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-  GetPublicationsByChannelIdRequest,
-  GetPublicationsByChannelIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
@@ -31,7 +31,9 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { GraphQLError } from 'graphql';
 import { logger } from './publication.logger';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Injectable()
 export class PublicationService implements OnModuleInit {
   private publicationGRPCService: PublicationServiceClient;

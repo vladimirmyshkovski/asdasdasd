@@ -1,6 +1,8 @@
 module auth {
 	type User {
-		required property email -> str { constraint exclusive };
+		required property email -> str {
+		  constraint exclusive 
+		};
 		required property password -> str;
 	}
 

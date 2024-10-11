@@ -1,10 +1,10 @@
 import { IsString, IsUUID } from 'class-validator';
 import {
   GetPlanByIdErrorResponse,
-  GetPlanByIdErrorResponse_ErrorCode,
   GetPlanByIdRequest,
   GetPlanByIdResponse,
   GetPlanByIdSuccessResponse,
+  PlanServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 
 export class GetPlanByIdRequestDto implements GetPlanByIdRequest {
@@ -15,6 +15,9 @@ export class GetPlanByIdRequestDto implements GetPlanByIdRequest {
 export class GetPlanByIdSuccessResponseDto
   implements GetPlanByIdSuccessResponse
 {
+  @IsUUID()
+  id: string;
+
   @IsUUID()
   channelId: string;
 
@@ -32,16 +35,10 @@ export class GetPlanByIdSuccessResponseDto
 
   @IsString()
   updatedDate: string;
-
-  @IsString()
-  deletedDate: string;
-
-  @IsString()
-  isDeleted: boolean;
 }
 
 export class GetPlanByIdErrorResponseDto implements GetPlanByIdErrorResponse {
-  code: GetPlanByIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
 }
 

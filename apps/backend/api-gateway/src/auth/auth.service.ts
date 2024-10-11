@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import {
   BadGatewayException,
   BadRequestException,
@@ -13,7 +14,8 @@ import {
   GetCurrentAccountResponse,
 } from '@kvads/proto/dist/target/auth/auth.pb';
 import { parseGRPCResponse } from '../common/helpers';
-import { randomBytes, createHash } from 'node:crypto';
+import { ClassLoggerDecorator as Logger } from '../common/decorators';
+import { logger } from './auth.logger';
 
 /**
  * You can get this value by running `edgedb instance credentials`.
@@ -37,8 +39,10 @@ export const generatePKCE = () => {
   return { verifier, challenge };
 };
 
+@Logger()
 @Injectable()
 export class AuthService implements OnModuleInit {
+  private readonly logger = logger;
   private authGRPCService: AuthServiceClient;
   constructor(@Inject(AUTH_SERVICE_NAME) private authClient: ClientGrpc) {}
 

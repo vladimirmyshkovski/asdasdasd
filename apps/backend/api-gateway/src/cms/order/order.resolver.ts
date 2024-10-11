@@ -1,16 +1,18 @@
+import { GraphQLError } from 'graphql';
 import { UseGuards } from '@nestjs/common';
 import {
-  Query,
-  Resolver,
   Args,
-  Mutation,
   ID,
-  ResolveField,
+  Mutation,
   Parent,
+  Query,
+  ResolveField,
+  Resolver,
 } from '@nestjs/graphql';
 import {
   GetPublicationEmojisOrderByIdSuccessResponse,
   GetPublicationEmojisOrderExecutionByIdSuccessResponse,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse,
   GetPublicationJoinsOrderByIdSuccessResponse,
   GetPublicationJoinsOrderExecutionByIdSuccessResponse,
   GetPublicationViewsOrderByIdSuccessResponse,
@@ -31,8 +33,9 @@ import {
   PublicationActionOrderModel,
 } from '../publication';
 import { GqlAuthGuard, GqlUser } from '../../auth';
-import { GraphQLError } from 'graphql';
+import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 
+@Logger()
 @Resolver(() => PublicationActionOrderModel)
 export class PublicationActionOrderResolver {
   private readonly logger = logger;
@@ -152,8 +155,9 @@ export class PublicationActionOrderResolver {
     const execution = await this.orderService.getPublicationEmojisOrderById({
       id,
     });
+    console.log('execution', execution.success);
     if (execution.success) {
-      return { ...execution.success };
+      return execution.success;
     }
     throw new GraphQLError('Error');
   }
@@ -283,6 +287,29 @@ export class PublicationActionOrderExecutionResolver {
       });
     if (execution.success) {
       return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Query(() => [PublicationActionOrderExecutionModel])
+  @UseGuards(GqlAuthGuard)
+  async getPublicationEmojisOrderExecutionsByTelegramAppId(
+    @Args('telegramAppId', { type: () => String! }) telegramAppId: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<
+    GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse['executions']
+  > {
+    console.log('telegramAppId', telegramAppId);
+    const execution =
+      await this.orderService.getPublicationEmojisOrderExecutionsByTelegramAppId(
+        {
+          telegramAppId,
+        },
+      );
+    console.log('execution', execution);
+    if (execution.success) {
+      console.log('execution.success', execution.success);
+      return execution.success.executions || [];
     }
     throw new GraphQLError('Error');
   }
