@@ -109,29 +109,21 @@ export namespace cfg {
   }
 }
 export namespace $default {
-  export interface Amount extends std.$Object {
-    "currency": Currency;
-    "value": number;
-  }
   export interface Content extends base.Timestamp, base.SoftDeleteble {
     "versionId": string;
     "raw": unknown;
     "next"?: string | null;
     "prev"?: string | null;
   }
-  export interface Currency extends std.$Object {
-    "name": string;
-    "symbol": string;
-  }
   export interface Language extends std.$Object {
     "name": string;
     "slug": string;
   }
   export interface MessageContent extends base.Timestamp, base.SoftDeleteble {
-    "text"?: string | null;
-    "url"?: string | null;
     "content": Content;
     "prev"?: string | null;
+    "text"?: string | null;
+    "url"?: string | null;
   }
   export interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
     "name": string;
@@ -170,6 +162,7 @@ export namespace $default {
   }
   export interface PublicationActionOrder extends base.Timestamp, base.Event, base.SoftDeleteble {
     "publication": Publication;
+    "amountId": string;
     "count": number;
     "status": PublicationActionOrderStatus;
     "executions": PublicationActionOrderExecution[];
@@ -185,13 +178,11 @@ export namespace $default {
     "createdExecutionsCount": number;
     "processedExecutionsCount": number;
     "totalExecutionsCount": number;
-    "price"?: Amount | null;
-    "processedExecutionsAmount"?: number | null;
   }
   export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationActionOrderStatus;
     "telegramAppId": string;
-    "order"?: PublicationActionOrder | null;
+    "order": PublicationActionOrder;
   }
   export type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
   export interface PublicationChannel extends std.$Object {
@@ -221,9 +212,7 @@ export namespace $default {
     "slug": string;
   }
 }
-export type Amount = $default.Amount;
 export type Content = $default.Content;
-export type Currency = $default.Currency;
 export type Language = $default.Language;
 export type MessageContent = $default.MessageContent;
 export type Plan = $default.Plan;
@@ -514,9 +503,7 @@ export interface types {
     "mTLS": cfg.mTLS;
   };
   "default": {
-    "Amount": $default.Amount;
     "Content": $default.Content;
-    "Currency": $default.Currency;
     "Language": $default.Language;
     "MessageContent": $default.MessageContent;
     "Plan": $default.Plan;

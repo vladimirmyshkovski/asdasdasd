@@ -13,7 +13,7 @@ service TelegramChannelService {
   
   rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
   rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
-  rpc GetMessageHistoryOfChannelByAppId (GetMessageHistoryOfChannelByAppIdRequest) returns (GetMessageHistoryOfChannelByAppIdResponse) {}
+  rpc GetMessageHistoryOfChannelByChannelId (GetMessageHistoryOfChannelByChannelIdRequest) returns (GetMessageHistoryOfChannelByChannelIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
   rpc DeletePostById (DeletePostByIdRequest) returns (DeletePostByIdResponse) {}
@@ -417,29 +417,29 @@ message SendMessageInChannelByAppIdSuccessResponse{
   string postId = 1;
 }
 
-message GetMessageHistoryOfChannelByAppIdRequest {
+message GetMessageHistoryOfChannelByChannelIdRequest {
   string channelId = 1;
   int32 limit = 2;
   int32 offset = 3;
 }
 
-message GetMessageHistoryOfChannelByAppIdResponse{
+message GetMessageHistoryOfChannelByChannelIdResponse{
   oneof response {
-    MessagesHistoryOfChannelByAppIdSuccessResponse success = 1;
-    GetMessageHistoryOfChannelByAppIdErrorResponse error = 2;
+    MessagesHistoryOfChannelByChannelIdSuccessResponse success = 1;
+    GetMessageHistoryOfChannelByChannelIdErrorResponse error = 2;
   }
 }
 
-message GetMessageHistoryOfChannelByAppIdErrorResponse{
+message GetMessageHistoryOfChannelByChannelIdErrorResponse{
   TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
-message MessagesHistoryOfChannelByAppIdSuccessResponse{
-  repeated GetMessageHistoryOfChannelByAppIdSuccessResponse messages = 1;
+message MessagesHistoryOfChannelByChannelIdSuccessResponse{
+  repeated GetMessageHistoryOfChannelByChannelIdSuccessResponse messages = 1;
 }
 
-message GetMessageHistoryOfChannelByAppIdSuccessResponse{
+message GetMessageHistoryOfChannelByChannelIdSuccessResponse{
   enum MessageType {
     REGULAR = 0;
     SERVICE = 1;

@@ -284,6 +284,24 @@ export interface GetPublicationEmojisOrderExecutionByIdResponse {
   error?: GetPublicationEmojisOrderExecutionByIdErrorResponse | undefined;
 }
 
+export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest {
+  telegramAppId: string;
+}
+
+export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse {
+  executions: GetPublicationEmojisOrderExecutionByIdSuccessResponse[];
+}
+
+export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse {
+  code: PublicationActionOrderServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse {
+  success?: GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse | undefined;
+  error?: GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse | undefined;
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationActionOrderServiceClient {
@@ -334,6 +352,10 @@ export interface PublicationActionOrderServiceClient {
   getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdRequest,
   ): Observable<GetPublicationEmojisOrderExecutionByIdResponse>;
+
+  getPublicationEmojisOrderExecutionsByTelegramAppId(
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  ): Observable<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>;
 }
 
 export interface PublicationActionOrderServiceController {
@@ -420,6 +442,13 @@ export interface PublicationActionOrderServiceController {
     | Promise<GetPublicationEmojisOrderExecutionByIdResponse>
     | Observable<GetPublicationEmojisOrderExecutionByIdResponse>
     | GetPublicationEmojisOrderExecutionByIdResponse;
+
+  getPublicationEmojisOrderExecutionsByTelegramAppId(
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  ):
+    | Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>
+    | Observable<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>
+    | GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse;
 }
 
 export function PublicationActionOrderServiceControllerMethods() {
@@ -437,6 +466,7 @@ export function PublicationActionOrderServiceControllerMethods() {
       "createPublicationEmojisOrderExecution",
       "getPublicationEmojisOrderById",
       "getPublicationEmojisOrderExecutionById",
+      "getPublicationEmojisOrderExecutionsByTelegramAppId",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

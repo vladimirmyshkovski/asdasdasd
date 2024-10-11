@@ -10,6 +10,14 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "cms";
 
+export enum PlanServiceErrorCode {
+  PLAN_DOES_NOT_EXIST = 0,
+  CHANNEL_DOES_NOT_EXIST = 1,
+  INVALID_ID = 2,
+  PLAN_IS_NOT_DELETED = 3,
+  UNRECOGNIZED = -1,
+}
+
 export interface CreatePlanRequest {
   channelId: string;
   name: string;
@@ -22,13 +30,8 @@ export interface CreatePlanSuccessResponse {
 }
 
 export interface CreatePlanErrorResponse {
-  code: CreatePlanErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum CreatePlanErrorResponse_ErrorCode {
-  CHANNEL_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface CreatePlanResponse {
@@ -42,25 +45,13 @@ export interface GetPlansByChannelIdRequest {
   limit?: number | undefined;
 }
 
-export interface GetPlansByChannelIdSuccessResponseItem {
-  id: string;
-  name: string;
-  startDate?: string | undefined;
-  endDate?: string | undefined;
-}
-
 export interface GetPlansByChannelIdSuccessResponse {
-  plans: GetPlansByChannelIdSuccessResponseItem[];
+  plans: GetPlanByIdSuccessResponse[];
 }
 
 export interface GetPlansByChannelIdErrorResponse {
-  code: GetPlansByChannelIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum GetPlansByChannelIdErrorResponse_ErrorCode {
-  CHANNEL_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPlansByChannelIdResponse {
@@ -74,27 +65,13 @@ export interface GetPlansByChannelIdsRequest {
   limit?: number | undefined;
 }
 
-export interface GetPlansByChannelIdsSuccessResponseItem {
-  id: string;
-  name: string;
-  startDate?: string | undefined;
-  endDate?: string | undefined;
-  createdDate?: string | undefined;
-  updatedDate?: string | undefined;
-}
-
 export interface GetPlansByChannelIdsSuccessResponse {
-  plans: GetPlansByChannelIdsSuccessResponseItem[];
+  plans: GetPlanByIdSuccessResponse[];
 }
 
 export interface GetPlansByChannelIdsErrorResponse {
-  code: GetPlansByChannelIdsErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum GetPlansByChannelIdsErrorResponse_ErrorCode {
-  CHANNEL_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPlansByChannelIdsResponse {
@@ -107,24 +84,18 @@ export interface GetPlanByIdRequest {
 }
 
 export interface GetPlanByIdSuccessResponse {
+  id: string;
   channelId: string;
   name: string;
   startDate: string;
   endDate: string;
   createdDate: string;
   updatedDate: string;
-  deletedDate: string;
-  isDeleted: boolean;
 }
 
 export interface GetPlanByIdErrorResponse {
-  code: GetPlanByIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum GetPlanByIdErrorResponse_ErrorCode {
-  PLAN_DOES_NOT_EXIST = 0,
-  UNRECOGNIZED = -1,
 }
 
 export interface GetPlanByIdResponse {
@@ -145,14 +116,8 @@ export interface UpdatePlanByIdSuccessResponse {
 }
 
 export interface UpdatePlanByIdErrorResponse {
-  code: UpdatePlanByIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum UpdatePlanByIdErrorResponse_ErrorCode {
-  PLAN_DOES_NOT_EXIST = 0,
-  CHANNEL_DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface UpdatePlanByIdResponse {
@@ -169,14 +134,8 @@ export interface DeletePlanByIdSuccessResponse {
 }
 
 export interface DeletePlanByIdErrorResponse {
-  code: DeletePlanByIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum DeletePlanByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  UNRECOGNIZED = -1,
 }
 
 export interface DeletePlanByIdResponse {
@@ -193,15 +152,8 @@ export interface RestorePlanByIdSuccessResponse {
 }
 
 export interface RestorePlanByIdErrorResponse {
-  code: RestorePlanByIdErrorResponse_ErrorCode;
+  code: PlanServiceErrorCode;
   message: string;
-}
-
-export enum RestorePlanByIdErrorResponse_ErrorCode {
-  INVALID_ID = 0,
-  DOES_NOT_EXIST = 1,
-  IS_NOT_DELETED = 2,
-  UNRECOGNIZED = -1,
 }
 
 export interface RestorePlanByIdResponse {
@@ -217,8 +169,6 @@ export interface PlanServiceClient {
   getPlansByChannelId(request: GetPlansByChannelIdRequest): Observable<GetPlansByChannelIdResponse>;
 
   getPlansByChannelIds(request: GetPlansByChannelIdsRequest): Observable<GetPlansByChannelIdsResponse>;
-
-  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
 
   getPlanById(request: GetPlanByIdRequest): Observable<GetPlanByIdResponse>;
 
@@ -241,8 +191,6 @@ export interface PlanServiceController {
   getPlansByChannelIds(
     request: GetPlansByChannelIdsRequest,
   ): Promise<GetPlansByChannelIdsResponse> | Observable<GetPlansByChannelIdsResponse> | GetPlansByChannelIdsResponse;
-
-  /** rpc GetPlansByAccount(GetPlansByAccountRequest) returns (GetPlansByAccountResponse) {} */
 
   getPlanById(
     request: GetPlanByIdRequest,

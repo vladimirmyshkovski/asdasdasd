@@ -112,28 +112,31 @@ export namespace $default {
   export interface PaymentAmount extends base.Amount {
     "currency": PaymentCurrency;
   }
-  export interface PaymentCurrency extends base.Currency {}
+  export interface PaymentCurrency extends base.Currency {
+    "chainId": string;
+    "decimalPlaces": number;
+  }
   export interface PaymentInvoice extends base.Timestamp, base.Event {
-    "payedAt"?: Date | null;
     "amount": PaymentAmount;
     "account": string;
     "address": string;
+    "payedAt"?: Date | null;
     "privateKey": string;
+    "status": PaymentInvoiceStatus;
   }
   export interface PaymentEvmInvoice extends PaymentInvoice {
-    "chainId": string;
-    "transactionHash": string;
     "confirmedAt"?: Date | null;
+    "transactionHash": string;
   }
+  export type PaymentInvoiceStatus = "Created" | "Payed" | "Received" | "Confirmed" | "Canceled" | "Expired";
   export interface PaymentOperation extends base.Timestamp {
     "amount": PaymentAmount;
-    "account": string;
-    "income": boolean;
-    "contentId": string;
     "from": string;
     "to": string;
+    "contentId"?: string | null;
   }
   export interface PaymentPlan extends std.$Object {
+    "amount": PaymentAmount;
     "duration": edgedb.Duration;
     "name": string;
   }
@@ -149,6 +152,7 @@ export type PaymentAmount = $default.PaymentAmount;
 export type PaymentCurrency = $default.PaymentCurrency;
 export type PaymentInvoice = $default.PaymentInvoice;
 export type PaymentEvmInvoice = $default.PaymentEvmInvoice;
+export type PaymentInvoiceStatus = $default.PaymentInvoiceStatus;
 export type PaymentOperation = $default.PaymentOperation;
 export type PaymentPlan = $default.PaymentPlan;
 export type PaymentPlanConfiguration = $default.PaymentPlanConfiguration;
@@ -502,6 +506,7 @@ export interface types {
     "PaymentCurrency": $default.PaymentCurrency;
     "PaymentInvoice": $default.PaymentInvoice;
     "PaymentEvmInvoice": $default.PaymentEvmInvoice;
+    "PaymentInvoiceStatus": $default.PaymentInvoiceStatus;
     "PaymentOperation": $default.PaymentOperation;
     "PaymentPlan": $default.PaymentPlan;
     "PaymentPlanConfiguration": $default.PaymentPlanConfiguration;

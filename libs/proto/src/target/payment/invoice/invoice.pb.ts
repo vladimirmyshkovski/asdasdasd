@@ -18,10 +18,8 @@ export enum PaymentEvmInvoiceServiceErrorCode {
 
 export interface CreatePaymentEvmInvoiceRequest {
   account: string;
-  amountId: string;
-  chainId: string;
-  startDate?: string | undefined;
-  endDate?: string | undefined;
+  currencyId: string;
+  value: number;
 }
 
 export interface CreatePaymentEvmInvoiceSuccessResponse {
@@ -46,9 +44,10 @@ export interface GetPaymentEvmInvoiceByIdSuccessResponse {
   id: string;
   account: string;
   amountId: string;
-  chainId: string;
   address: string;
   transactionHash: string;
+  createdDate?: string | undefined;
+  updatedDate?: string | undefined;
   startDate?: string | undefined;
   endDate?: string | undefined;
 }
@@ -63,28 +62,22 @@ export interface GetPaymentEvmInvoiceByIdResponse {
   error?: GetPaymentEvmInvoiceByIdErrorResponse | undefined;
 }
 
-export interface GetPaymentEvmInvoiceByAccountRequest {
+export interface GetPaymentEvmInvoicesByAccountRequest {
   account: string;
 }
 
-export interface GetPaymentEvmInvoiceByAccountSuccessResponse {
-  id: string;
-  amountId: string;
-  chainId: string;
-  address: string;
-  transactionHash: string;
-  startDate?: string | undefined;
-  endDate?: string | undefined;
+export interface GetPaymentEvmInvoicesByAccountSuccessResponse {
+  invoices: GetPaymentEvmInvoiceByIdSuccessResponse[];
 }
 
-export interface GetPaymentEvmInvoiceByAccountErrorResponse {
+export interface GetPaymentEvmInvoicesByAccountErrorResponse {
   code: PaymentEvmInvoiceServiceErrorCode;
   message: string;
 }
 
-export interface GetPaymentEvmInvoiceByAccountResponse {
-  success?: GetPaymentEvmInvoiceByAccountSuccessResponse | undefined;
-  error?: GetPaymentEvmInvoiceByAccountErrorResponse | undefined;
+export interface GetPaymentEvmInvoicesByAccountResponse {
+  success?: GetPaymentEvmInvoicesByAccountSuccessResponse | undefined;
+  error?: GetPaymentEvmInvoicesByAccountErrorResponse | undefined;
 }
 
 export interface UpdatePaymentEvmInvoicePayedAtByIdRequest {
@@ -112,9 +105,9 @@ export interface PaymentEvmInvoiceServiceClient {
 
   getPaymentEvmInvoiceById(request: GetPaymentEvmInvoiceByIdRequest): Observable<GetPaymentEvmInvoiceByIdResponse>;
 
-  getPaymentEvmInvoiceByAccount(
-    request: GetPaymentEvmInvoiceByAccountRequest,
-  ): Observable<GetPaymentEvmInvoiceByAccountResponse>;
+  getPaymentEvmInvoicesByAccount(
+    request: GetPaymentEvmInvoicesByAccountRequest,
+  ): Observable<GetPaymentEvmInvoicesByAccountResponse>;
 
   updatePaymentEvmInvoicePayedAtById(
     request: UpdatePaymentEvmInvoicePayedAtByIdRequest,
@@ -136,12 +129,12 @@ export interface PaymentEvmInvoiceServiceController {
     | Observable<GetPaymentEvmInvoiceByIdResponse>
     | GetPaymentEvmInvoiceByIdResponse;
 
-  getPaymentEvmInvoiceByAccount(
-    request: GetPaymentEvmInvoiceByAccountRequest,
+  getPaymentEvmInvoicesByAccount(
+    request: GetPaymentEvmInvoicesByAccountRequest,
   ):
-    | Promise<GetPaymentEvmInvoiceByAccountResponse>
-    | Observable<GetPaymentEvmInvoiceByAccountResponse>
-    | GetPaymentEvmInvoiceByAccountResponse;
+    | Promise<GetPaymentEvmInvoicesByAccountResponse>
+    | Observable<GetPaymentEvmInvoicesByAccountResponse>
+    | GetPaymentEvmInvoicesByAccountResponse;
 
   updatePaymentEvmInvoicePayedAtById(
     request: UpdatePaymentEvmInvoicePayedAtByIdRequest,
@@ -156,7 +149,7 @@ export function PaymentEvmInvoiceServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createPaymentEvmInvoice",
       "getPaymentEvmInvoiceById",
-      "getPaymentEvmInvoiceByAccount",
+      "getPaymentEvmInvoicesByAccount",
       "updatePaymentEvmInvoicePayedAtById",
     ];
     for (const method of grpcMethods) {
