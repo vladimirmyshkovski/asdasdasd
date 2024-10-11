@@ -10,8 +10,6 @@ import {
   GetAdminedPublicChannelsByIdResponse,
   SendMessageInChannelByAppIdRequest,
   SendMessageInChannelByAppIdResponse,
-  GetMessageHistoryOfChannelByAppIdResponse,
-  GetMessageHistoryOfChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
   UpdatePostByIdRequest,
@@ -30,6 +28,8 @@ import {
   CheckReactionResponse,
   ReadMessagesRequest,
   ReadMessagesResponse,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessageHistoryOfChannelByChannelIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   CreateTelegramChannelsRequestDto,
@@ -47,7 +47,6 @@ import {
 } from './dto';
 import { TelegramChannelService } from './channel.service';
 import { MinioClientService } from 'modules/minio-client-module/dist';
-import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -115,10 +114,10 @@ export class TelegramChannelController
     );
   }
 
-  async getMessageHistoryOfChannelByAppId(
-    request: GetMessageHistoryOfChannelByAppIdRequest,
-  ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-    return await this.service.getMessageHistoryOfChannelByAppId(request);
+  async getMessageHistoryOfChannelByChannelId(
+    request: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+    return await this.service.getMessageHistoryOfChannelByChannelId(request);
   }
 
   async deleteMessagesFromChannelByAppId(

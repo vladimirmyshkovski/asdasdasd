@@ -1,17 +1,17 @@
 import {
-  GetMessageHistoryOfChannelByAppIdRequest,
-  GetMessageHistoryOfChannelByAppIdResponse,
-  GetMessageHistoryOfChannelByAppIdErrorResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse,
-  MessagesHistoryOfChannelByAppIdSuccessResponse,
-  GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessageHistoryOfChannelByChannelIdResponse,
+  GetMessageHistoryOfChannelByChannelIdErrorResponse,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponse,
+  MessagesHistoryOfChannelByChannelIdSuccessResponse,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
 
-export class GetMessageHistoryOfChannelByAppIdInputDto {
+export class GetMessageHistoryOfChannelByChannelIdInputDto {
   client: TelegramClient;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
@@ -19,26 +19,26 @@ export class GetMessageHistoryOfChannelByAppIdInputDto {
   offset: number;
 }
 
-export class GetMessageHistoryOfChannelByAppIdRequestDto
-  implements GetMessageHistoryOfChannelByAppIdRequest
+export class GetMessageHistoryOfChannelByChannelIdRequestDto
+  implements GetMessageHistoryOfChannelByChannelIdRequest
 {
   limit: number;
   offset: number;
   channelId: string;
 }
 
-export class GetMessageHistoryOfChannelByAppIdErrorResponseDto
-  implements GetMessageHistoryOfChannelByAppIdErrorResponse
+export class GetMessageHistoryOfChannelByChannelIdErrorResponseDto
+  implements GetMessageHistoryOfChannelByChannelIdErrorResponse
 {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
-  implements GetMessageHistoryOfChannelByAppIdSuccessResponse
+export class GetMessageHistoryOfChannelByChannelIdSuccessResponseDto
+  implements GetMessageHistoryOfChannelByChannelIdSuccessResponse
 {
   id: number;
-  type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
   text: string;
   hasMedia: boolean;
   reactions: ReactionFromMessageDto[];
@@ -47,14 +47,14 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
     this.id = message.id;
     if (message.className == 'Message') {
       this.setType(
-        GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.REGULAR,
+        GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType.REGULAR,
       );
       this.setText(message.message);
       this.setHasMedia(message.media);
       this.setReactions(this.getReactionsFromMessage(message));
     } else if (message.className == 'MessageService') {
       this.setType(
-        GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType.SERVICE,
+        GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType.SERVICE,
       );
       this.setText(message.action.className.replace('MessageAction', ''));
       //this.setReactions([]);
@@ -66,7 +66,9 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
     this.text = text;
   }
 
-  setType(type: GetMessageHistoryOfChannelByAppIdSuccessResponse_MessageType) {
+  setType(
+    type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType,
+  ) {
     if (type == null) throw new Error('type can not be null');
     this.type = type;
   }
@@ -95,9 +97,9 @@ export class GetMessageHistoryOfChannelByAppIdSuccessResponseDto
   }
 }
 
-export class GetMessageHistoryOfChannelByAppIdResponseDto
-  implements GetMessageHistoryOfChannelByAppIdResponse
+export class GetMessageHistoryOfChannelByChannelIdResponseDto
+  implements GetMessageHistoryOfChannelByChannelIdResponse
 {
-  error?: GetMessageHistoryOfChannelByAppIdErrorResponseDto;
-  success?: MessagesHistoryOfChannelByAppIdSuccessResponse;
+  error?: GetMessageHistoryOfChannelByChannelIdErrorResponseDto;
+  success?: MessagesHistoryOfChannelByChannelIdSuccessResponse;
 }

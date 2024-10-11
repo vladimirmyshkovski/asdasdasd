@@ -32,8 +32,6 @@ import {
   FileMetadata,
   FileDto,
   ImageDementions,
-  GetMessageHistoryOfChannelByAppIdRequestDto,
-  GetMessageHistoryOfChannelByAppIdResponseDto,
   UpdatePostByIdResponseDto,
   UpdatePostByIdRequestDto,
   ContentDto,
@@ -43,10 +41,11 @@ import {
   TelegramChannelServiceErrorCode,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessageHistoryOfChannelByChannelIdResponse,
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   ReactionEmoji_ReactionTypes,
-  EmoticonEnum,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
@@ -661,9 +660,9 @@ export class TelegramChannelService {
     return postId.success.id;
   }
 
-  async getMessageHistoryOfChannelByAppId(
-    getMessagesInput: GetMessageHistoryOfChannelByAppIdRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByAppIdResponseDto> {
+  async getMessageHistoryOfChannelByChannelId(
+    getMessagesInput: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
         channelIdStr: getMessagesInput.channelId,

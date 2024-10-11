@@ -44,7 +44,7 @@ export * from './getTelegramChannelsCountByAccount.dto';
 export * from './getTelegramChannelsByAppId.dto';
 export * from './getExistingChannels.dto';
 export * from './updateTelegramChannelById.dto';
-export * from './getMessageHistoryOfChannelByAppId.dto';
+export * from './getMessageHistoryOfChannelByChannelId.dto';
 export * from './sendMessageToChannelsByAppId.dto';
 export * from './sendMedia.dto';
 export * from './getAdminedPublicChannelsById.dto';
