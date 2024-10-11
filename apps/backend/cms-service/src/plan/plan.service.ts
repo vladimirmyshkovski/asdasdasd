@@ -4,18 +4,15 @@ import {
   CreatePlanResponse,
   GetPlanByIdRequest,
   GetPlanByIdResponse,
-  GetPlanByIdErrorResponse_ErrorCode,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
-  UpdatePlanByIdErrorResponse_ErrorCode,
   DeletePlanByIdResponse,
   RestorePlanByIdResponse,
-  DeletePlanByIdErrorResponse_ErrorCode,
-  RestorePlanByIdErrorResponse_ErrorCode,
   GetPlansByChannelIdResponse,
   GetPlansByChannelIdRequest,
   GetPlansByChannelIdsRequest,
   GetPlansByChannelIdsResponse,
+  PlanServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanDatabaseProvider } from './providers';
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
@@ -30,6 +27,7 @@ export class PlanService {
   }
 
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
+    const { id } = request;
     const success = await this.planDatabaseProvider.getPlanById({
       id: request.id,
     });
@@ -37,15 +35,14 @@ export class PlanService {
     if (success) {
       return {
         success: {
+          id,
           ...success,
-          deletedDate:
-            success && success.deletedDate ? success.deletedDate : '',
         },
       };
     } else {
       return {
         error: {
-          code: GetPlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PlanServiceErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -57,8 +54,7 @@ export class PlanService {
   ): Promise<GetPlansByChannelIdResponse> {
     // TODO: We need to check if channel exists, but, we can filter for `channel` even it's not exists in the database
     const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
-    console.log('plans', plans);
-    return { success: { plans } };
+    return { success: { plans: plans || [] } };
   }
 
   async updatePlanById(
@@ -72,7 +68,7 @@ export class PlanService {
     } else {
       return {
         error: {
-          code: UpdatePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PlanServiceErrorCode.UNRECOGNIZED,
           message: 'unknown error',
         },
       };
@@ -102,30 +98,30 @@ export class PlanService {
       if (success) return { success };
       return {
         error: {
-          code: DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
     } catch (err) {
       console.log(err);
-      if (err.message === DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST)
+      if (err.message === PlanServiceErrorCode.PLAN_DOES_NOT_EXIST)
         return {
           error: {
-            code: DeletePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (err.message === DeletePlanByIdErrorResponse_ErrorCode.INVALID_ID)
+      else if (err.message === PlanServiceErrorCode.INVALID_ID)
         return {
           error: {
-            code: DeletePlanByIdErrorResponse_ErrorCode.INVALID_ID,
+            code: PlanServiceErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
       else
         return {
           error: {
-            code: DeletePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: PlanServiceErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };
@@ -147,41 +143,37 @@ export class PlanService {
       if (success) return { success };
       return {
         error: {
-          code: RestorePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+          code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
           message: 'content does not exist',
         },
       };
     } catch (err) {
       console.log(err);
-      if (err.message === RestorePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST)
+      if (err.message === PlanServiceErrorCode.PLAN_DOES_NOT_EXIST)
         return {
           error: {
-            code: RestorePlanByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
+            code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
             message: 'content does not exist',
           },
         };
-      else if (
-        err.message === RestorePlanByIdErrorResponse_ErrorCode.INVALID_ID
-      )
+      else if (err.message === PlanServiceErrorCode.INVALID_ID)
         return {
           error: {
-            code: RestorePlanByIdErrorResponse_ErrorCode.INVALID_ID,
+            code: PlanServiceErrorCode.INVALID_ID,
             message: 'invalid id',
           },
         };
-      else if (
-        err.message === RestorePlanByIdErrorResponse_ErrorCode.IS_NOT_DELETED
-      )
+      else if (err.message === PlanServiceErrorCode.PLAN_IS_NOT_DELETED)
         return {
           error: {
-            code: RestorePlanByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
+            code: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,
             message: 'content is not deleted',
           },
         };
       else
         return {
           error: {
-            code: RestorePlanByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+            code: PlanServiceErrorCode.UNRECOGNIZED,
             message: 'unknown error',
           },
         };

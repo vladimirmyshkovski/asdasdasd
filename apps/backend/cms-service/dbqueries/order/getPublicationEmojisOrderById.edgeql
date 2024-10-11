@@ -11,5 +11,12 @@ select PublicationEmojisOrder {
   count,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
+  executions: {
+    id,
+    telegramAppId,
+    status
+  }
+  offset <optional int32>$offset 
+  limit <optional int32>$limit
 }
 filter .id = <uuid>$id

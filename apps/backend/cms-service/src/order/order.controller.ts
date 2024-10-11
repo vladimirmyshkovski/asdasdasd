@@ -27,6 +27,8 @@ import {
   GetPublicationJoinsOrderByIdResponse,
   GetPublicationJoinsOrderExecutionByIdRequest,
   GetPublicationJoinsOrderExecutionByIdResponse,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
 } from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Controller()
@@ -166,6 +168,21 @@ export class PublicationActionOrderController
     const orderId = success?.orderId?.toString() || '';
     if (success) {
       return { success: { ...success, orderId } };
+    }
+    throw new Error();
+  }
+
+  async getPublicationEmojisOrderExecutionsByTelegramAppId(
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+    const { success } =
+      await this.publicationOrderService.getPublicationEmojisOrderExecutionsByTelegramAppId(
+        {
+          ...request,
+        },
+      );
+    if (success) {
+      return { success: { executions: success.executions } };
     }
     throw new Error();
   }

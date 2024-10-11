@@ -28,12 +28,8 @@ module default {
     required count: int32 {
       default := 0;
     };
+    [equired amountId: uuid;
 
-    required amountId: uuid {
-      default := std::to_uuid(
-        std::to_bytes("501daf92-4e44-4854-b50a-fc9e247f1fe3")
-      );
-    };
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
     processedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Processed ));
@@ -55,7 +51,11 @@ module default {
     required status: PublicationActionOrderStatus {
       default := PublicationActionOrderStatus.Created;
     }
-    order: PublicationActionOrder;
+    required order: PublicationActionOrder {
+        default := (( 
+          select PublicationActionOrder filter .id = std::to_uuid(std::to_bytes("a5322cd5-b1e8-4dc6-97fc-7b9c3b99047f")) 
+        )); 
+    };
   }
 
   type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {

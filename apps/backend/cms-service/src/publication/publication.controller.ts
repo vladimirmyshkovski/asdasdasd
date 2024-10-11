@@ -1,7 +1,6 @@
 import { Controller } from '@nestjs/common';
 import {
   PublicationServiceController,
-  PublicationServiceControllerMethods,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
   GetPublicationsByChannelIdRequest,
@@ -11,7 +10,6 @@ import {
   RestorePublicationByIdResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-  PublicationServiceErrorCode,
   UnpublishPublicationByIdRequest,
   UnpublishPublicationByIdResponse,
   UpdatePublicationByIdRequest,
@@ -28,6 +26,10 @@ import {
   GetPublicationsByPlanChannelIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
+import {
+  PublicationServiceControllerMethods,
+  PublicationServiceErrorCode,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { PublicationDirector } from './builder';
 
 @Controller()

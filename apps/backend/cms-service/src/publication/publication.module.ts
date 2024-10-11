@@ -24,6 +24,7 @@ import {
   TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
 } from '../common/options';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import {
     BullModule.registerQueue({
       name: 'cms:publication',
     }),
+    ScheduleModule.forRoot(),
     ClientsModule.register([
       TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
       TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,

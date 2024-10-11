@@ -52,6 +52,16 @@ import {
   CreatePaymentOperationRequest,
   CreatePaymentOperationSuccessResponse,
 } from '@kvads/proto/dist/target/payment/operation/operation.pb';
+import {
+  GetTelegramAppByIdRequest,
+  GetTelegramAppByIdSuccessResponse,
+  TELEGRAM_APP_SERVICE_NAME,
+  TelegramAppServiceController,
+} from '@kvads/proto/dist/target/telegram/app.pb';
+import {
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
+} from '@kvads/proto/dist/target/cms/order/order.pb';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -60,6 +70,7 @@ export class PublicationActionOrderService {
   private paymentAmountGRPCService: PaymentAmountServiceController;
   private paymentOperationGRPCService: PaymentOperationServiceController;
   private telegramChannelGRPCService: TelegramChannelServiceController;
+  private telegramAppGRPCService: TelegramAppServiceController;
 
   // private publicationService: PublicationService;
 
@@ -76,6 +87,10 @@ export class PublicationActionOrderService {
       this.telegramChannelClient.getService<TelegramChannelServiceController>(
         TELEGRAM_CHANNEL_SERVICE_NAME,
       );
+    this.telegramAppGRPCService =
+      this.telegramAppClient.getService<TelegramAppServiceController>(
+        TELEGRAM_APP_SERVICE_NAME,
+      );
   }
 
   constructor(
@@ -90,6 +105,9 @@ export class PublicationActionOrderService {
 
     @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
     private telegramChannelClient: ClientGrpc,
+
+    @Inject(TELEGRAM_APP_SERVICE_NAME)
+    private telegramAppClient: ClientGrpc,
   ) {}
 
   private async getPaymentAmountById(request: {
@@ -129,6 +147,26 @@ export class PublicationActionOrderService {
     throw new Error();
   }
 
+  private async getTelegramAppById(
+    request: GetTelegramAppByIdRequest,
+  ): Promise<GetTelegramAppByIdSuccessResponse> {
+    const { id } = request;
+
+    const response = await this.telegramAppGRPCService.getTelegramAppById({
+      id,
+    });
+
+    if (response instanceof Observable) {
+      const { success, error } = await firstValueFrom(response);
+      console.log('success', success);
+      console.log('error', error);
+      if (!error && success) {
+        return success;
+      }
+      throw new Error();
+    }
+    throw new Error();
+  }
   private async getTelegramChannelById(request: {
     id: string;
   }): Promise<GetTelegramChannelByIdSuccessResponse> {
@@ -202,9 +240,9 @@ export class PublicationActionOrderService {
           if (amountData.success) {
             const amountId = amountData.success.id;
             const operation = await this.createPaymentOperation({
-              income: false,
               amountId,
-              account,
+              from: account,
+              to: account,
             });
             if (operation.id) {
               return this.database.createPublicationJoinsOrder(request);
@@ -319,9 +357,9 @@ export class PublicationActionOrderService {
           if (amountData.success) {
             const amountId = amountData.success.id;
             const operation = await this.createPaymentOperation({
-              income: false,
               amountId,
-              account,
+              from: account,
+              to: account,
             });
             if (operation.id) {
               return this.database.createPublicationEmojisOrder(request);
@@ -337,7 +375,76 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
-    return this.database.createPublicationEmojisOrderExecution(request);
+    // Get Order By `orderId`
+    const order = await this.getPublicationEmojisOrderById({
+      id: request.orderId,
+    });
+    if (order) {
+      // Get Amount by `amountId`
+      const { value, currencyId } = await this.getPaymentAmountById({
+        id: order.amountId,
+      });
+      console.log('value', value);
+      console.log('currencyId', currencyId);
+
+      // Get Publication
+      const { channelId } = await this.publicationService.getPublicationById({
+        id: order.publicationId,
+      });
+      // TODO: Need to handle if channelId does not exist.
+      console.log('channelId', channelId);
+
+      // Get Telegram Channel By `channelId`
+      const { account } = await this.getTelegramChannelById({
+        id: channelId || '',
+      });
+      console.log('account', account);
+
+      // Get Telegram App By `id`
+      console.log('request', request);
+      const app = await this.getTelegramAppById({ id: request.telegramAppId });
+      console.log('app', app);
+
+      // Get Balance
+      const { balance } = await this.getBalanceByAccount({
+        account,
+      });
+      // const balance = paymentBalanceData.balance;
+      console.log('balance', balance);
+
+      if (balance >= value) {
+        if (currencyId) {
+          const amountResponse =
+            await this.paymentAmountGRPCService.createPaymentAmount({
+              value,
+              currencyId,
+            });
+          if (amountResponse instanceof Observable) {
+            const amountData = await firstValueFrom(amountResponse);
+            if (amountData.success) {
+              const amountId = amountData.success.id;
+              const outcomeOperation = await this.createPaymentOperation({
+                amountId,
+                from: account,
+                to: account,
+              });
+              const incomeOperation = await this.createPaymentOperation({
+                amountId,
+                from: app.account,
+                to: app.account,
+              });
+              if (outcomeOperation.id && incomeOperation.id) {
+                return this.database.createPublicationEmojisOrderExecution(
+                  request,
+                );
+              }
+            }
+          }
+        }
+        throw new Error('Not enought balance');
+      }
+    }
+    throw new Error('Not enought balance');
   }
 
   async getPublicationEmojisOrderById(
@@ -350,5 +457,15 @@ export class PublicationActionOrderService {
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
     return this.database.getPublicationEmojisOrderExecutionById(request);
+  }
+
+  async getPublicationEmojisOrderExecutionsByTelegramAppId(
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+    const executions =
+      await this.database.getPublicationEmojisOrderExecutionsByTelegramAppId(
+        request,
+      );
+    return { success: { executions } };
   }
 }

@@ -1,6 +1,7 @@
 select Plan {
   id,
   name,
+  channelId,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
   createdDate := to_str(.createdAt),
