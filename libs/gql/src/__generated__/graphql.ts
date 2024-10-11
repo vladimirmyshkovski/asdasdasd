@@ -36,6 +36,11 @@ export type AdminedPublicChannelPhotoModel = {
   id: Scalars['ID']['output'];
 };
 
+export type BalanceModel = {
+  __typename?: 'BalanceModel';
+  balance: Scalars['Int']['output'];
+};
+
 export type ContentModel = {
   __typename?: 'ContentModel';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -63,11 +68,8 @@ export type CreatePaymentCurrencyInput = {
 };
 
 export type CreatePaymentEvmInvoiceInput = {
-  account: Scalars['String']['input'];
-  chainId: Scalars['String']['input'];
-  paymentAmountValue: Scalars['Int']['input'];
-  paymentCurrencyId: Scalars['String']['input'];
-  planId: Scalars['String']['input'];
+  currencyId: Scalars['String']['input'];
+  value: Scalars['Int']['input'];
 };
 
 export type CreatePaymentPlanInput = {
@@ -390,12 +392,12 @@ export type PaymentEvmInvoiceModel = {
   amount: PaymentAmountModel;
   amountId: Scalars['ID']['output'];
   chainId: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  endAt: Scalars['DateTime']['output'];
+  createdDate?: Maybe<Scalars['DateTime']['output']>;
+  endDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   plan: PaymentPlanModel;
-  startAt: Scalars['DateTime']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  startDate?: Maybe<Scalars['DateTime']['output']>;
+  updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 
 export type PaymentInvoiceModel = {
@@ -404,12 +406,12 @@ export type PaymentInvoiceModel = {
   amount: PaymentAmountModel;
   amountId: Scalars['ID']['output'];
   chainId: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
-  endAt: Scalars['DateTime']['output'];
+  createdDate?: Maybe<Scalars['DateTime']['output']>;
+  endDate?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
   plan: PaymentPlanModel;
-  startAt: Scalars['DateTime']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  startDate?: Maybe<Scalars['DateTime']['output']>;
+  updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 
 export type PaymentPlanModel = {
@@ -559,16 +561,19 @@ export type PublicationModel = {
 
 export type Query = {
   __typename?: 'Query';
+  getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
+  getBalanceByAccount: BalanceModel;
   getContentById: ContentModel;
   getPaymentCurrencies: Array<PaymentCurrencyModel>;
   getPaymentEvmInvoiceById: PaymentEvmInvoiceModel;
+  getPaymentEvmInvoicesByAccount: Array<PaymentEvmInvoiceModel>;
   getPaymentPlanById: PaymentPlanModel;
   getPlanById: PlanModel;
-  getPlansByAccount: Array<PlanModel>;
   getPlansByChannelId: Array<PlanModel>;
   getPublicationById: PublicationModel;
   getPublicationEmojisOrderById: PublicationActionOrderModel;
   getPublicationEmojisOrderExecutionById: PublicationActionOrderExecutionModel;
+  getPublicationEmojisOrderExecutionsByTelegramAppId: Array<PublicationActionOrderExecutionModel>;
   getPublicationJoinsOrderById: PublicationActionOrderModel;
   getPublicationJoinsOrderExecutionById: PublicationActionOrderExecutionModel;
   getPublicationViewsOrderById: PublicationActionOrderModel;
@@ -583,6 +588,11 @@ export type Query = {
   getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput;
   presignedGetObject: PresignedUrl;
   presignedPutObject: PresignedUrl;
+};
+
+
+export type QueryGetAdminedPublicChannelsByIdArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -628,6 +638,11 @@ export type QueryGetPublicationEmojisOrderByIdArgs = {
 
 export type QueryGetPublicationEmojisOrderExecutionByIdArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryGetPublicationEmojisOrderExecutionsByTelegramAppIdArgs = {
+  telegramAppId: Scalars['String']['input'];
 };
 
 
@@ -755,6 +770,12 @@ export type TelegramChannelModel = {
   username: Scalars['String']['output'];
 };
 
+
+export type TelegramChannelModelHistoryArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type UpdatePlanInput = {
   channelId: Scalars['String']['input'];
   endDate?: InputMaybe<Scalars['String']['input']>;
@@ -843,7 +864,7 @@ export type GetPublicationEmojisOrderByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetPublicationEmojisOrderByIdQuery = { __typename?: 'Query', getPublicationEmojisOrderById: { __typename?: 'PublicationActionOrderModel', id: string, count: number, publication?: { __typename?: 'PublicationModel', id: string } | null } };
+export type GetPublicationEmojisOrderByIdQuery = { __typename?: 'Query', getPublicationEmojisOrderById: { __typename?: 'PublicationActionOrderModel', id: string, count: number, publication?: { __typename?: 'PublicationModel', id: string } | null, executions?: { __typename?: 'PublicationActionOrderExecutionModel', id: string, status?: string | null } | null } };
 
 export type GetPublicationEmojisOrderExecutionByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -851,6 +872,13 @@ export type GetPublicationEmojisOrderExecutionByIdQueryVariables = Exact<{
 
 
 export type GetPublicationEmojisOrderExecutionByIdQuery = { __typename?: 'Query', getPublicationEmojisOrderExecutionById: { __typename?: 'PublicationActionOrderExecutionModel', id: string, telegramAppId: string, order?: { __typename?: 'PublicationActionOrderModel', id: string } | null } };
+
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdQueryVariables = Exact<{
+  telegramAppId: Scalars['String']['input'];
+}>;
+
+
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery = { __typename?: 'Query', getPublicationEmojisOrderExecutionsByTelegramAppId: Array<{ __typename?: 'PublicationActionOrderExecutionModel', id: string, telegramAppId: string, order?: { __typename?: 'PublicationActionOrderModel', id: string } | null }> };
 
 export type GetPublicationJoinsOrderByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -985,6 +1013,23 @@ export type CreatePaymentEvmInvoiceMutationVariables = Exact<{
 
 export type CreatePaymentEvmInvoiceMutation = { __typename?: 'Mutation', createPaymentEvmInvoice: { __typename?: 'PaymentEvmInvoiceModel', id: string } };
 
+export type GetPaymentEvmInvoiceByIdQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetPaymentEvmInvoiceByIdQuery = { __typename?: 'Query', getPaymentEvmInvoiceById: { __typename?: 'PaymentEvmInvoiceModel', id: string, account: string, chainId: string, createdDate?: any | null, updatedDate?: any | null, startDate?: any | null, endDate?: any | null, amount: { __typename?: 'PaymentAmountModel', id: string, value: number, currency: { __typename?: 'PaymentCurrencyModel', id: string, name: string, symbol: string } } } };
+
+export type GetPaymentEvmInvoicesByAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPaymentEvmInvoicesByAccountQuery = { __typename?: 'Query', getPaymentEvmInvoicesByAccount: Array<{ __typename?: 'PaymentEvmInvoiceModel', id: string, account: string, chainId: string, createdDate?: any | null, updatedDate?: any | null, startDate?: any | null, endDate?: any | null, amount: { __typename?: 'PaymentAmountModel', id: string, value: number, currency: { __typename?: 'PaymentCurrencyModel', id: string, name: string, symbol: string } } }> };
+
+export type GetBalanceByAccountQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetBalanceByAccountQuery = { __typename?: 'Query', getBalanceByAccount: { __typename?: 'BalanceModel', balance: number } };
+
 export type CreateTelegramAppMutationVariables = Exact<{
   createTelegramAppData: CreateTelegramAppInput;
 }>;
@@ -1020,6 +1065,13 @@ export type VerifyCodeByIdMutationVariables = Exact<{
 
 
 export type VerifyCodeByIdMutation = { __typename?: 'Mutation', verifyCodeById: { __typename?: 'VerifyCodeByIdOutput', verified: boolean } };
+
+export type GetAdminedPublicChannelsByIdQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetAdminedPublicChannelsByIdQuery = { __typename?: 'Query', getAdminedPublicChannelsById: Array<{ __typename?: 'AdminedPublicChannelModel', title: string, participantsCount: number, username: string, accessHash: string, creator: boolean, channelId: string, date: string }> };
 
 export type GetTelegramAppByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1059,6 +1111,13 @@ export type UpdateTelegramChannelByIdMutationVariables = Exact<{
 
 export type UpdateTelegramChannelByIdMutation = { __typename?: 'Mutation', updateTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, username: string } };
 
+export type GetTelegramChannelByIdQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetTelegramChannelByIdQuery = { __typename?: 'Query', getTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, accessHash: string, account: string, channelId: string, selected: boolean, username: string, info?: { __typename?: 'TelegramChannelInfoModel', blocked: boolean, hiddenPrehistory: boolean, antispam: boolean, participantsHidden: boolean, about: string, participantsCount: number, adminsCount: number, kickedCount: number, bannedCount: number, onlineCount?: number | null, unreadCount: number, pinnedMsgId?: number | null, linkedChatId?: number | null } | null, history?: Array<{ __typename?: 'MessagesHistoryModel', id: number, type: string, text: string, reactions?: Array<{ __typename?: 'ReactionFromMessageModel', count: number, reactionEmoji?: { __typename?: 'ReactionEmojiModel', type: string, emoji?: string | null } | null }> | null }> | null } };
+
 export type GetTelegramChannelsByAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1077,8 +1136,9 @@ export const CreatePublicationJoinsOrderDocument = {"kind":"Document","definitio
 export const CreatePublicationJoinsOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationJoinsOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationJoinsOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationJoinsOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationJoinsOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationJoinsOrderExecutionMutation, CreatePublicationJoinsOrderExecutionMutationVariables>;
 export const CreatePublicationViewsOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationViewsOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationViewsOrderInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationViewsOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationViewsOrderData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationViewsOrderMutation, CreatePublicationViewsOrderMutationVariables>;
 export const CreatePublicationViewsOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationViewsOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationViewsOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationViewsOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationViewsOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationViewsOrderExecutionMutation, CreatePublicationViewsOrderExecutionMutationVariables>;
-export const GetPublicationEmojisOrderByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationEmojisOrderById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationEmojisOrderById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"publication"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<GetPublicationEmojisOrderByIdQuery, GetPublicationEmojisOrderByIdQueryVariables>;
+export const GetPublicationEmojisOrderByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationEmojisOrderById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationEmojisOrderById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"publication"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"executions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}}]}}]}}]}}]} as unknown as DocumentNode<GetPublicationEmojisOrderByIdQuery, GetPublicationEmojisOrderByIdQueryVariables>;
 export const GetPublicationEmojisOrderExecutionByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationEmojisOrderExecutionById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationEmojisOrderExecutionById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"telegramAppId"}},{"kind":"Field","name":{"kind":"Name","value":"order"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]} as unknown as DocumentNode<GetPublicationEmojisOrderExecutionByIdQuery, GetPublicationEmojisOrderExecutionByIdQueryVariables>;
+export const GetPublicationEmojisOrderExecutionsByTelegramAppIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationEmojisOrderExecutionsByTelegramAppId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"telegramAppId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationEmojisOrderExecutionsByTelegramAppId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"telegramAppId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"telegramAppId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"telegramAppId"}},{"kind":"Field","name":{"kind":"Name","value":"order"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]} as unknown as DocumentNode<GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery, GetPublicationEmojisOrderExecutionsByTelegramAppIdQueryVariables>;
 export const GetPublicationJoinsOrderByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationJoinsOrderById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationJoinsOrderById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"publication"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<GetPublicationJoinsOrderByIdQuery, GetPublicationJoinsOrderByIdQueryVariables>;
 export const GetPublicationJoinsOrderExecutionByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationJoinsOrderExecutionById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationJoinsOrderExecutionById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"telegramAppId"}},{"kind":"Field","name":{"kind":"Name","value":"order"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]} as unknown as DocumentNode<GetPublicationJoinsOrderExecutionByIdQuery, GetPublicationJoinsOrderExecutionByIdQueryVariables>;
 export const GetPublicationViewsOrderByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPublicationViewsOrderById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPublicationViewsOrderById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"publication"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<GetPublicationViewsOrderByIdQuery, GetPublicationViewsOrderByIdQueryVariables>;
@@ -1098,16 +1158,21 @@ export const PresignedGetObjectDocument = {"kind":"Document","definitions":[{"ki
 export const PresignedPutObjectDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"presignedPutObject"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PresignedPutObjectInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"presignedPutObject"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"presignedPutObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"presignedPutObject"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PresignedPutObjectQuery, PresignedPutObjectQueryVariables>;
 export const GetPaymentCurrenciesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPaymentCurrencies"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"getPaymentCurrenciesData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"GetPaymentCurrenciesInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPaymentCurrencies"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"getPaymentCurrenciesData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"getPaymentCurrenciesData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}}]}}]}}]} as unknown as DocumentNode<GetPaymentCurrenciesQuery, GetPaymentCurrenciesQueryVariables>;
 export const CreatePaymentEvmInvoiceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPaymentEvmInvoice"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePaymentEvmInvoiceInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPaymentEvmInvoice"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPaymentEvmInvoiceData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePaymentEvmInvoiceMutation, CreatePaymentEvmInvoiceMutationVariables>;
+export const GetPaymentEvmInvoiceByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPaymentEvmInvoiceById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPaymentEvmInvoiceById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"chainId"}},{"kind":"Field","name":{"kind":"Name","value":"createdDate"}},{"kind":"Field","name":{"kind":"Name","value":"updatedDate"}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}},{"kind":"Field","name":{"kind":"Name","value":"amount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"value"}},{"kind":"Field","name":{"kind":"Name","value":"currency"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetPaymentEvmInvoiceByIdQuery, GetPaymentEvmInvoiceByIdQueryVariables>;
+export const GetPaymentEvmInvoicesByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getPaymentEvmInvoicesByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPaymentEvmInvoicesByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"chainId"}},{"kind":"Field","name":{"kind":"Name","value":"createdDate"}},{"kind":"Field","name":{"kind":"Name","value":"updatedDate"}},{"kind":"Field","name":{"kind":"Name","value":"startDate"}},{"kind":"Field","name":{"kind":"Name","value":"endDate"}},{"kind":"Field","name":{"kind":"Name","value":"amount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"value"}},{"kind":"Field","name":{"kind":"Name","value":"currency"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetPaymentEvmInvoicesByAccountQuery, GetPaymentEvmInvoicesByAccountQueryVariables>;
+export const GetBalanceByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getBalanceByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getBalanceByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"balance"}}]}}]}}]} as unknown as DocumentNode<GetBalanceByAccountQuery, GetBalanceByAccountQueryVariables>;
 export const CreateTelegramAppDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramApp"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramAppInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramApp"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramAppData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramAppData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreateTelegramAppMutation, CreateTelegramAppMutationVariables>;
 export const DeactivateByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deactivateById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deactivateById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"active"}}]}}]}}]} as unknown as DocumentNode<DeactivateByIdMutation, DeactivateByIdMutationVariables>;
 export const DeleteTelegramAppByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteTelegramAppById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteTelegramAppById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteTelegramAppByIdMutation, DeleteTelegramAppByIdMutationVariables>;
 export const SendCodeByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"sendCodeById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sendCodeById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"sent"}}]}}]}}]} as unknown as DocumentNode<SendCodeByIdMutation, SendCodeByIdMutationVariables>;
 export const VerifyCodeByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"verifyCodeById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"code"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"verifyCodeById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"code"},"value":{"kind":"Variable","name":{"kind":"Name","value":"code"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"verified"}}]}}]}}]} as unknown as DocumentNode<VerifyCodeByIdMutation, VerifyCodeByIdMutationVariables>;
+export const GetAdminedPublicChannelsByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getAdminedPublicChannelsById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAdminedPublicChannelsById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"participantsCount"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"creator"}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"date"}}]}}]}}]} as unknown as DocumentNode<GetAdminedPublicChannelsByIdQuery, GetAdminedPublicChannelsByIdQueryVariables>;
 export const GetTelegramAppByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"apiId"}},{"kind":"Field","name":{"kind":"Name","value":"apiHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"active"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppByIdQuery, GetTelegramAppByIdQueryVariables>;
 export const GetTelegramAppsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"apiId"}},{"kind":"Field","name":{"kind":"Name","value":"apiHash"}},{"kind":"Field","name":{"kind":"Name","value":"phone"}},{"kind":"Field","name":{"kind":"Name","value":"active"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppsByAccountQuery, GetTelegramAppsByAccountQueryVariables>;
 export const GetTelegramAppsCountByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramAppsCountByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramAppsCountByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<GetTelegramAppsCountByAccountQuery, GetTelegramAppsCountByAccountQueryVariables>;
 export const CreateTelegramChannelsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTelegramChannels"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTelegramChannelsInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTelegramChannels"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTelegramChannelsData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTelegramChannelsData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"channels"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]}}]} as unknown as DocumentNode<CreateTelegramChannelsMutation, CreateTelegramChannelsMutationVariables>;
 export const DeleteTelegramChannelByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteTelegramChannelById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteTelegramChannelById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DeleteTelegramChannelByIdMutation, DeleteTelegramChannelByIdMutationVariables>;
 export const UpdateTelegramChannelByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateTelegramChannelById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"updateTelegramChannelByIdData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateTelegramChannelByIdInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateTelegramChannelById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"updateTelegramChannelByIdData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"updateTelegramChannelByIdData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<UpdateTelegramChannelByIdMutation, UpdateTelegramChannelByIdMutationVariables>;
+export const GetTelegramChannelByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"blocked"}},{"kind":"Field","name":{"kind":"Name","value":"hiddenPrehistory"}},{"kind":"Field","name":{"kind":"Name","value":"antispam"}},{"kind":"Field","name":{"kind":"Name","value":"participantsHidden"}},{"kind":"Field","name":{"kind":"Name","value":"about"}},{"kind":"Field","name":{"kind":"Name","value":"participantsCount"}},{"kind":"Field","name":{"kind":"Name","value":"adminsCount"}},{"kind":"Field","name":{"kind":"Name","value":"kickedCount"}},{"kind":"Field","name":{"kind":"Name","value":"bannedCount"}},{"kind":"Field","name":{"kind":"Name","value":"onlineCount"}},{"kind":"Field","name":{"kind":"Name","value":"unreadCount"}},{"kind":"Field","name":{"kind":"Name","value":"pinnedMsgId"}},{"kind":"Field","name":{"kind":"Name","value":"linkedChatId"}}]}},{"kind":"Field","name":{"kind":"Name","value":"history"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"text"}},{"kind":"Field","name":{"kind":"Name","value":"reactions"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"reactionEmoji"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"emoji"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelByIdQuery, GetTelegramChannelByIdQueryVariables>;
 export const GetTelegramChannelsByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelsByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"accessHash"}},{"kind":"Field","name":{"kind":"Name","value":"account"}},{"kind":"Field","name":{"kind":"Name","value":"app"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"channelId"}},{"kind":"Field","name":{"kind":"Name","value":"selected"}},{"kind":"Field","name":{"kind":"Name","value":"username"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelsByAccountQuery, GetTelegramChannelsByAccountQueryVariables>;
 export const GetTelegramChannelsCountByAccountDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTelegramChannelsCountByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTelegramChannelsCountByAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<GetTelegramChannelsCountByAccountQuery, GetTelegramChannelsCountByAccountQueryVariables>;

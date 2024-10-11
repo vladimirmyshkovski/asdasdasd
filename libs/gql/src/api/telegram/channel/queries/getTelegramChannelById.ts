@@ -1,9 +1,7 @@
-/*
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
-import { QueryGetTelegramChannelByIdArgs } from 'libs/gql/src/__generated__/graphql';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { FetchPolicy } from "@apollo/client/core";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
 
 const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
   query getTelegramChannelById($id: ID!) {
@@ -29,7 +27,7 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
         pinnedMsgId,
         linkedChatId
       },
-      history (){
+      history {
         id,
         type,
         text,
@@ -46,7 +44,7 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
 `);
 
 export const getTelegramChannelById = async (
-  variables: QueryGetTelegramChannelByIdArgs,
+  variables: { id: string },
   options: {
     token: string;
     fetchPolicy?: FetchPolicy;
@@ -59,25 +57,24 @@ export const getTelegramChannelById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (error) {
-      console.error('Error in getTelegramChannelById', error);
+      console.error("Error in getTelegramChannelById", error);
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
       return data.getTelegramChannelById;
     }
   } catch (error) {
-    console.error('Error in getTelegramChannelById', error);
-    let message = 'error';
+    console.error("Error in getTelegramChannelById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }
     throw new GraphQLError(message);
   }
 };
-*/
