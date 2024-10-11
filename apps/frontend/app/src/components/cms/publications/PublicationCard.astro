@@ -1,59 +1,78 @@
 ---
-interface Props {
-  id: string;
-  versionId: string;
-  raw: string;
-  publication: {
-    id: string;
-    status: string;
-    channel: {
-      id: string;
-    }
-  }
+import { getPublicationById } from '@kvads/gql/src';
+
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
+
+interface Props extends Publication { }
+const { id, status, channel } = Astro.props;
+const a = Astro.props;
+const c = Astro.props.content;
+let content =  { text: '', message: '' };
+if (c) {
+  content = JSON.parse(c.raw) 
 }
-const { id, raw, publication, versionId } = Astro.props;
-let content = JSON.parse(raw) || { text: '', message: '' };
 const fetchPolicy = 'cache-first'
-
 ---
-
-<div class="flex flex-column justify-end align-center p-5">
-  <div>
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href={`/cms/publications/create`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+          Create new Publication
+      </a>
+      <a
+          href={`/cms/publications/${id}/update`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+          Edit Publication
+      </a>
+      <a
+          href={`/cms/publications/${id}/orders`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+         View Orders
+      </a>
+      <a
+          href={`/cms/publications/${id}/publish`}
+          class="btn btn-sm btn-outline btn-success"
+      >
+          Publish Publication
+      </a>
+      <a
+          href={`/cms/publications/${id}/delete`}
+          class="btn btn-sm btn-outline btn-error"
+      >
+          Delete Publication
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center" set:html={ content.message || content.text }>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    Status: { status }
+  </div>
+  <div class="flex flex-column justify-center align-center">
     <a
-        href={`/cms/plans/${id}/publications/create`}
-        class="btn btn-primary"
+      class="link link-primary"
+      href={`/cms/plans/${id}/publications/${id}`}
     >
-        Create new Publication
+      Publication
     </a>
   </div>
-</div>
-<div class="flex flex-column justify-center align-center">
-  { content.message || content.text }
-</div>
-<div class="flex flex-column justify-center align-center">
-  Status: { publication.status }
-</div>
-<div class="flex flex-column justify-center align-center">
-  <a
-    class="link link-primary"
-    href={`/cms/plans/${id}/publications/${publication.id}`}
-  >
-    Publication
-  </a>
-</div>
-<div class="flex flex-column justify-center align-center">
-  <a
-    class="link link-primary"
-    href={`/telegram/channels/${publication.channel.id}`}
-  >
-    Channel
-  </a>
-</div>
-<div class="flex flex-column justify-center align-center">
-  <a
-    class="link link-primary"
-    href={`/cms/plans/${id}`}
-  >
-    Plan
-  </a>
-</div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/telegram/channels/${channel?.id}`}
+    >
+      Channel
+    </a>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/cms/plans/${id}`}
+    >
+      Plan
+    </a>
+  </div>

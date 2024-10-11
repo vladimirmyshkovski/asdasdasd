@@ -1,20 +1,14 @@
 ---
+import { getPublicationsByPlanId } from '@kvads/gql/src';
+type Publications = Awaited<ReturnType<typeof getPublicationsByPlanId>>;
+
 interface Props {
   planId: string;
-  publications: {
-    id: string
-    status: string;
-    channel: {
-      id: string
-      username: string
-    }
-    startDate: string;
-    endDate: string;
-  }[];
+  publications: Publications; 
 }
 
 const id = Astro.props.planId;
-const publications = Astro.props.publications;
+const publications = Astro.props.publications || [];
 console.log('publications', publications);
 ---
 <script>
@@ -65,9 +59,9 @@ if (generalCheckbox) {
         <td>
           <a
             class="link link-primary"
-            href={`/telegram/channels/${publication.channel.id}`}
+            href={`/telegram/channels/${publication.channel?.id}`}
           >
-            { publication.channel.username }
+            { publication.channel?.username }
           </a>
         </td>
         <td>
@@ -88,27 +82,27 @@ if (generalCheckbox) {
             }
             href={
               publication.status === 'Published' ?
-              `/cms/plans/${id}/publications/${publication.id}/unpublish` :
-              `/cms/plans/${id}/publications/${publication.id}/publish`
+              `/cms/publications/${publication.id}/unpublish` :
+              `/cms/publications/${publication.id}/publish`
             }
           >
           { publication.status === 'Published' ? 'Unpublish' : 'Publish' }
           </a>
           <a
             class={`btn btn-sm btn-outline btn-primary`}
-            href={`/cms/plans/${id}/publications/${publication.id}`}
+            href={`/cms/publications/${publication.id}`}
           >
             View
           </a>
           <a
             class={`btn btn-sm btn-outline btn-primary`}
-            href={`/cms/plans/${id}/publications/${publication.id}/update`}
+            href={`/cms/publications/${publication.id}/update`}
           >
             Edit
           </a>
           <a
             class={`btn btn-sm btn-outline btn-error`}
-            href={`/cms/plans/${id}/publications/${publication.id}/delete`}
+            href={`/cms/publications/${publication.id}/delete`}
           >
             Delete
           </a>

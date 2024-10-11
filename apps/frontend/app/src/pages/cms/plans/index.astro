@@ -6,11 +6,14 @@ import {
   getPlansByChannelId,
   getTelegramChannelById
 } from '@kvads/gql/src';
+
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
+
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
+
 let channelId = Astro.url.searchParams.get('channelId') || '';
 let channels: { id: string }[] = [];
 let plans: {
@@ -29,17 +32,17 @@ try {
     channels = await getTelegramChannelsByAccount(
       { token, fetchPolicy }
     ) || [];
-    console.log('channels', channels);
     channelId = channels.length > 0 ? channels[0].id : '';
-    console.log('channelId', channelId);
   }
+    
   if (channelId) {
     plans = await getPlansByChannelId(
       { channelId },
       { token, fetchPolicy }
     ) || [];
+  } else {
+    Astro.redirect('/404');
   }
-  console.log('plans', plans);
 } catch (error) {
   console.error('error', error);
 }
