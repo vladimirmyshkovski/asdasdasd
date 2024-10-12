@@ -18,6 +18,22 @@ async function bootstrap() {
           __dirname,
           '../node_modules/@kvads/proto/src/source/proto/telegram/channel.proto',
         ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/telegram/post.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/telegram/bot.proto',
+        ),
+        // join(
+        //   __dirname,
+        //   '../node_modules/@kvads/proto/src/source/proto/telegram/legacyauth.proto',
+        // ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/telegram/auth.proto',
+        ),
       ],
     },
   });

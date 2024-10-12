@@ -12,7 +12,7 @@ service TelegramChannelService {
   rpc DeleteTelegramChannelById (DeleteTelegramChannelByIdRequest) returns (DeleteTelegramChannelByIdResponse) {}
   
   rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
-  rpc SendMessageInChannelByAppId (SendMessageInChannelByAppIdRequest) returns (SendMessageInChannelByAppIdResponse) {}
+  rpc SendMessageInChannelByChannelId (SendMessageInChannelByChannelIdRequest) returns (SendMessageInChannelByChannelIdResponse) {}
   rpc GetMessageHistoryOfChannelByChannelId (GetMessageHistoryOfChannelByChannelIdRequest) returns (GetMessageHistoryOfChannelByChannelIdResponse) {}
   rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
   rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
@@ -22,7 +22,12 @@ service TelegramChannelService {
   rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
   rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {}
   rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
+  rpc GetEmojisList(GetEmojisListRequest) returns (GetEmojisListResponse) {}
+  rpc CancelReaction(CancelReactionRequest) returns (CancelReactionResponse) {}
   rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
+  rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc ForwardMessages(ForwardMessagesRequest) returns (ForwardMessagesResponse) {}
 }
 
 
@@ -42,6 +47,12 @@ enum TelegramChannelServiceErrorCode {
  MESSAGE_DOES_NOT_EXIST = 12;
  EMOJI_NOT_SUPPOTED = 13;
  CHANNEL_PRIVATE = 14;
+ CHANNEL_INVALID = 15;
+ CHANNELS_TOO_MUCH = 16;
+ USER_ALREADY_PARTICIPANT = 17;
+ USER_CHANNELS_TOO_MUCH = 18;
+ USER_CREATOR = 19;
+ USER_NOT_PARTICIPANT = 20;
 }
 
 enum EmoticonEnum {
@@ -53,6 +64,10 @@ enum EmoticonEnum {
   OK_HAND = 5;
   HUNDER_POINTS = 6;
   SHIT = 7;
+  CRYING_FACE = 8;
+  ROFL = 9;
+  CLOWN = 10;
+  CHAMPAGNE = 11;
 }
 
 message CreateTelegramChannelsRequest {
@@ -396,24 +411,24 @@ message FileRequest{
   optional string prev = 4;
 }
 
-message SendMessageInChannelByAppIdRequest {
+message SendMessageInChannelByChannelIdRequest {
   string channelId = 1;
   repeated FileRequest files = 2;
 }
 
-message SendMessageInChannelByAppIdResponse{
+message SendMessageInChannelByChannelIdResponse{
   oneof response {
-    SendMessageInChannelByAppIdSuccessResponse success = 1;
-    SendMessageInChannelByAppIdErrorResponse error = 2;
+    SendMessageInChannelByChannelIdSuccessResponse success = 1;
+    SendMessageInChannelByChannelIdErrorResponse error = 2;
   }
 }
 
-message SendMessageInChannelByAppIdErrorResponse{
+message SendMessageInChannelByChannelIdErrorResponse{
   TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
-message SendMessageInChannelByAppIdSuccessResponse{
+message SendMessageInChannelByChannelIdSuccessResponse{
   string postId = 1;
 }
 
@@ -421,6 +436,13 @@ message GetMessageHistoryOfChannelByChannelIdRequest {
   string channelId = 1;
   int32 limit = 2;
   int32 offset = 3;
+}
+
+message GetMessageHistoryOfChannelByAppIdRequest {
+  string channelUsername = 1;
+  string appId = 2;
+  int32 limit = 3;
+  int32 offset = 4;
 }
 
 message GetMessageHistoryOfChannelByChannelIdResponse{
@@ -448,6 +470,12 @@ message GetMessageHistoryOfChannelByChannelIdSuccessResponse{
   MessageType type = 2;
   string text = 3;
   repeated ReactionFromMessage reactions = 4;
+  optional ForwardedFrom forwardedFrom = 5;
+}
+
+message ForwardedFrom{
+  string channelUsername = 1;
+  string originalMessageId = 2;
 }
 
 message ReactionFromMessage{
@@ -591,9 +619,8 @@ message GetChannelParticipantSuccessResponse{
 //////////////////////////////////////////////
 
 message SendReactionRequest {
-  string channelId = 1;
-  string messageId = 2;
-  EmoticonEnum emoji = 3;
+  string postId = 1;
+  string emoji = 2;
 }
 
 message SendReactionResponse{
@@ -610,6 +637,39 @@ message SendReactionErrorResponse{
 
 message SendReactionSuccessResponse{
   string emoji = 1;
+}
+
+message EmojiKeyValue{
+  string emoticon = 1;
+  EmoticonEnum emoticonValue = 2;
+}
+
+message GetEmojisListRequest{
+}
+
+message GetEmojisListResponse{
+  repeated string emojis = 1;
+}
+
+//////////////////////////////////////////////
+
+message CancelReactionRequest {
+  string postId = 1;
+}
+
+message CancelReactionResponse{
+  oneof response {
+    CancelReactionErrorResponse error = 2;
+  }
+}
+
+message CancelReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CancelReactionSuccessResponse{
+  bool succeed = 1;
 }
 
 //////////////////////////////////////////////
@@ -638,9 +698,8 @@ message ReadMessagesSuccessResponse{
 //////////////////////////////////////////////
 
 message CheckReactionRequest {
-  string channelId = 1;
-  string messageId = 2;
-  EmoticonEnum emoji = 3;
+  string postId = 1;
+  string emoji = 2;
 }
 
 message CheckReactionResponse{
@@ -657,4 +716,51 @@ message CheckReactionErrorResponse{
 
 message CheckReactionSuccessResponse{
   bool isReacted = 1;
+}
+
+//////////////////////////////////////////////
+
+message JoinLeaveChannelRequest {
+  string channelId = 1;
+}
+
+message JoinLeaveChannelResponse{
+  oneof response {
+    JoinLeaveChannelSuccessResponse success = 1;
+    JoinLeaveChannelErrorResponse error = 2;
+  }
+}
+
+message JoinLeaveChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message JoinLeaveChannelSuccessResponse{
+  bool succeed = 1;
+}
+
+//////////////////////////////////////////////
+
+message ForwardMessagesRequest {
+  string appId = 1;
+  string fromChannelUsername = 2;
+  string toChannelUsername = 3;
+  repeated string messageIds = 4;
+}
+
+message ForwardMessagesResponse{
+  oneof response {
+    ForwardMessagesSuccessResponse success = 1;
+    ForwardMessagesErrorResponse error = 2;
+  }
+}
+
+message ForwardMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ForwardMessagesSuccessResponse{
+  string newMessageId = 1;
 }

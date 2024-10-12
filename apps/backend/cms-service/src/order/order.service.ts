@@ -1,4 +1,41 @@
+import {
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
+} from '@kvads/proto/dist/target/cms/order/order.pb';
+import {
+  GetPaymentAmountByIdSuccessResponse,
+  PAYMENT_AMOUNT_SERVICE_NAME,
+  PaymentAmountServiceController,
+} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import {
+  CreatePaymentOperationRequest,
+  CreatePaymentOperationSuccessResponse,
+  GetBalanceByAccountSuccessResponse,
+  PAYMENT_OPERATION_SERVICE_NAME,
+  PaymentOperationServiceController,
+} from '@kvads/proto/dist/target/payment/operation/operation.pb';
+import {
+  GetTelegramAppByIdRequest,
+  GetTelegramAppByIdSuccessResponse,
+  TELEGRAM_APP_SERVICE_NAME,
+  TelegramAppServiceController,
+} from '@kvads/proto/dist/target/telegram/app.pb';
+import {
+  CheckReactionResponse,
+  GetTelegramChannelByIdSuccessResponse,
+  TELEGRAM_CHANNEL_SERVICE_NAME,
+  TelegramChannelServiceController,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  TELEGRAM_POST_SERVICE_NAME,
+  TelegramPostServiceController,
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import { Inject, Injectable } from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
+import { Cron, CronExpression, SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
+import { firstValueFrom, Observable } from 'rxjs';
+
 import type {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderExecutionArgs,
@@ -14,6 +51,7 @@ import type {
   GetPublicationEmojisOrderByIdReturns,
   GetPublicationEmojisOrderExecutionByIdArgs,
   GetPublicationEmojisOrderExecutionByIdReturns,
+  GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   GetPublicationJoinsOrderByIdArgs,
   GetPublicationJoinsOrderByIdReturns,
   GetPublicationJoinsOrderExecutionByIdArgs,
@@ -27,50 +65,19 @@ import type {
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
 } from '../../edgeql/queries';
-import { PublicationActionOrderDatabaseProvider } from './provider';
-import { logger } from './order.logger';
-
-import {
-  GetPaymentAmountByIdSuccessResponse,
-  PAYMENT_AMOUNT_SERVICE_NAME,
-  PaymentAmountServiceController,
-} from '@kvads/proto/dist/target/payment/amount/amount.pb';
-import {
-  GetBalanceByAccountSuccessResponse,
-  PAYMENT_OPERATION_SERVICE_NAME,
-  PaymentOperationServiceController,
-} from '@kvads/proto/dist/target/payment/operation/operation.pb';
-import {
-  GetTelegramChannelByIdSuccessResponse,
-  TELEGRAM_CHANNEL_SERVICE_NAME,
-  TelegramChannelServiceController,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
-import { ClientGrpc } from '@nestjs/microservices';
-import { Observable, firstValueFrom } from 'rxjs';
 import { PublicationService } from '../publication';
-import {
-  CreatePaymentOperationRequest,
-  CreatePaymentOperationSuccessResponse,
-} from '@kvads/proto/dist/target/payment/operation/operation.pb';
-import {
-  GetTelegramAppByIdRequest,
-  GetTelegramAppByIdSuccessResponse,
-  TELEGRAM_APP_SERVICE_NAME,
-  TelegramAppServiceController,
-} from '@kvads/proto/dist/target/telegram/app.pb';
-import {
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/dist/target/cms/order/order.pb';
+
+import { logger } from './order.logger';
+import { PublicationActionOrderDatabaseProvider } from './provider';
 
 @Injectable()
 export class PublicationActionOrderService {
   private logger = logger;
-
   private paymentAmountGRPCService: PaymentAmountServiceController;
   private paymentOperationGRPCService: PaymentOperationServiceController;
   private telegramChannelGRPCService: TelegramChannelServiceController;
   private telegramAppGRPCService: TelegramAppServiceController;
+  private telegramPostGRPCService: TelegramPostServiceController;
 
   // private publicationService: PublicationService;
 
@@ -91,11 +98,16 @@ export class PublicationActionOrderService {
       this.telegramAppClient.getService<TelegramAppServiceController>(
         TELEGRAM_APP_SERVICE_NAME,
       );
+    this.telegramPostGRPCService =
+      this.telegramPostClient.getService<TelegramPostServiceController>(
+        TELEGRAM_POST_SERVICE_NAME,
+      );
   }
 
   constructor(
     private readonly database: PublicationActionOrderDatabaseProvider,
     private readonly publicationService: PublicationService,
+    private schedulerRegistry: SchedulerRegistry,
 
     @Inject(PAYMENT_AMOUNT_SERVICE_NAME)
     private paymentAmountClient: ClientGrpc,
@@ -106,9 +118,27 @@ export class PublicationActionOrderService {
     @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
     private telegramChannelClient: ClientGrpc,
 
-    @Inject(TELEGRAM_APP_SERVICE_NAME)
-    private telegramAppClient: ClientGrpc,
+    @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
+    @Inject(TELEGRAM_POST_SERVICE_NAME) private telegramPostClient: ClientGrpc,
   ) {}
+
+  addResender(telegramAppId: string) {
+    const job = new CronJob(CronExpression.EVERY_5_MINUTES, async () => {
+      await this.checkUserOrderExecutions(telegramAppId);
+    });
+
+    // this.schedulerRegistry.addCronJob(telegramAppId, job);
+    job.start();
+  }
+
+  private async getEmojisList(): Promise<string[]> {
+    const emojisResp = await this.telegramChannelGRPCService.getEmojisList({});
+    if (emojisResp instanceof Observable) {
+      const emojisList = await firstValueFrom(emojisResp);
+      return emojisList.emojis;
+    }
+    throw new Error('getEmojisList::internal error');
+  }
 
   private async getPaymentAmountById(request: {
     id: string;
@@ -118,6 +148,7 @@ export class PublicationActionOrderService {
       this.paymentAmountGRPCService.getPaymentAmountById({
         id,
       });
+
     if (paymentAmountResponse instanceof Observable) {
       const paymentAmountData = await firstValueFrom(paymentAmountResponse);
       if (paymentAmountData.success) {
@@ -167,6 +198,7 @@ export class PublicationActionOrderService {
     }
     throw new Error();
   }
+
   private async getTelegramChannelById(request: {
     id: string;
   }): Promise<GetTelegramChannelByIdSuccessResponse> {
@@ -325,7 +357,6 @@ export class PublicationActionOrderService {
     console.log('currencyId', currencyId);
     const amount = Number(value) * request.count;
     console.log('amount', amount);
-
     // Get Publication .
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
@@ -375,6 +406,7 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    /*
     // Get Order By `orderId`
     const order = await this.getPublicationEmojisOrderById({
       id: request.orderId,
@@ -445,6 +477,52 @@ export class PublicationActionOrderService {
       }
     }
     throw new Error('Not enought balance');
+*/
+    if (
+      await this.hasUserExecutedOrder({
+        telegramAppId: request.telegramAppId,
+        orderId: request.orderId,
+      })
+    )
+      throw new Error(
+        'createPublicationEmojisOrderExecution::execution for this user exist',
+      );
+    const order = await this.getPublicationEmojisOrderById({
+      id: request.orderId,
+    });
+    if (!order) {
+      throw new Error('createPublicationEmojisOrderExecution::order not exist');
+    }
+    const publbication = await this.publicationService.getPublicationById({
+      id: order.publicationId,
+    });
+    const channelId = publbication.channelId;
+    const postId = publbication.postId;
+    if (!channelId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::channels not added',
+      );
+    }
+
+    if (!postId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::publication has no posts',
+      );
+    }
+
+    const resp = await this.telegramChannelGRPCService.sendReaction({
+      postId,
+      emoji: order.emoji.emoji,
+    });
+    if (resp instanceof Observable) {
+      const respValue = await firstValueFrom(resp);
+      console.log(
+        'createPublicationEmojisOrderExecution -> sendReaction: ',
+        respValue,
+      );
+    }
+
+    return this.database.createPublicationEmojisOrderExecution(request);
   }
 
   async getPublicationEmojisOrderById(
@@ -467,5 +545,99 @@ export class PublicationActionOrderService {
         request,
       );
     return { success: { executions } };
+  }
+  async hasUserExecutedOrder(
+    request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
+  ): Promise<boolean> {
+    const resp =
+      await this.database.getPublicationEmojisOrderExecutionByOrderAndApp(
+        request,
+      );
+    if (resp.length == 0) return false;
+    else return true;
+  }
+
+  async isOrderedPostReactedByUser(
+    postId: string,
+    emoji: string,
+  ): Promise<boolean> {
+    const resp = await this.telegramChannelGRPCService.checkReaction({
+      postId,
+      emoji,
+    });
+    let checkResult: CheckReactionResponse;
+    if (resp instanceof Observable) {
+      checkResult = await firstValueFrom(resp);
+    } else {
+      checkResult = resp;
+    }
+    if (!checkResult.success) {
+      if (checkResult.error) throw new Error(checkResult.error.message);
+      throw new Error('isOrderedPostReactedByUser::UNRECOGNIZED');
+    }
+    return checkResult.success.isReacted;
+  }
+
+  //@Cron(CronExpression.EVERY_SECOND)
+  //@Interval(100)
+  // async resender(): Promise<void> {
+  //   await
+  //   this.checkUserOrderExecutions('970af2f8-5419-11ef-becf-cb1b68b1f44c');
+  // }
+
+  async checkUserOrderExecutions(telegramAppId: string): Promise<void> {
+    const orderExecutions =
+      await this.database.getPublicationEmojisOrderExecutionsByTelegramAppId({
+        telegramAppId,
+      });
+    for (const orderExecution of orderExecutions) {
+      const orderId = orderExecution.orderId;
+      if (orderId != null) {
+        await this.resendReaction({ telegramAppId, orderId });
+      }
+    }
+  }
+
+  async resendReaction({
+    telegramAppId,
+    orderId,
+  }: {
+    telegramAppId: string;
+    orderId: string;
+  }): Promise<void> {
+    const order = await this.database.getPublicationEmojisOrderById({
+      id: orderId,
+    });
+    if (!order) {
+      throw new Error('resendReaction::order not exist');
+    }
+    const emoji = order.emoji.emoji;
+    const publbication = await this.publicationService.getPublicationById({
+      id: order.publicationId,
+    });
+    const postId = publbication.postId;
+    if (!postId) {
+      throw new Error('resendReaction::publication of order has no posts');
+    }
+    const isPostReacted = await this.isOrderedPostReactedByUser(postId, emoji);
+    if (!isPostReacted) {
+      const resp = await this.telegramChannelGRPCService.sendReaction({
+        postId,
+        emoji: order.emoji.emoji,
+      });
+      if (resp instanceof Observable) {
+        const respValue = await firstValueFrom(resp);
+        console.log('resendReaction -> sendReaction: ', respValue);
+      }
+    } else {
+      console.log(
+        'resendReaction::user: ' +
+          telegramAppId +
+          ' has reacted on telegram post: ' +
+          postId +
+          ' ordered in ' +
+          orderId,
+      );
+    }
   }
 }

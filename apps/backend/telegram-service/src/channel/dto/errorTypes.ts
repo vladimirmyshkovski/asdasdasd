@@ -4,12 +4,14 @@ type ErrorsMap = {
   [key: string]: TelegramChannelServiceErrorCode;
 };
 
-export class ChannelErrors {
-  getErrors: ErrorsMap = {
+export abstract class ChannelErrors {
+  public static readonly getErrors: ErrorsMap = {
     UNRECOGNIZED: TelegramChannelServiceErrorCode.UNRECOGNIZED,
     TELEGRAM_APP_IS_NOT_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
     TELEGRAM_CHANNEL_IS_NOT_EXISTS:
+      TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+    TELEGRAM_CHANNEL_DOES_NOT_EXIST:
       TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
     TELEGRAM_CHANNEL_ALREADY_EXISTS:
       TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
@@ -28,10 +30,25 @@ export class ChannelErrors {
       TelegramChannelServiceErrorCode.CAN_NOT_DELETE_FILE_WHILE_EDITING,
     EMOJI_NOT_SUPPOTED: TelegramChannelServiceErrorCode.EMOJI_NOT_SUPPOTED,
     CHANNEL_PRIVATE: TelegramChannelServiceErrorCode.CHANNEL_PRIVATE,
+    USER_CREATOR: TelegramChannelServiceErrorCode.USER_CREATOR,
+    USER_ALREADY_PARTICIPANT:
+      TelegramChannelServiceErrorCode.USER_ALREADY_PARTICIPANT,
+    USER_NOT_PARTICIPANT: TelegramChannelServiceErrorCode.USER_NOT_PARTICIPANT,
+    MESSAGE_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
+    MSG_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
   };
 
-  getErrorValue(key: string): TelegramChannelServiceErrorCode {
-    return this.getErrors[key];
+  static getErrorValue(key: string): TelegramChannelServiceErrorCode {
+    return ChannelErrors.getErrors[key];
+  }
+
+  static handleError(errorMessage: string): TelegramChannelServiceErrorCode {
+    for (const key in ChannelErrors.getErrors) {
+      if (errorMessage.includes(key)) {
+        return ChannelErrors.getErrorValue(key);
+      }
+    }
+    return TelegramChannelServiceErrorCode.UNRECOGNIZED;
   }
 }
 

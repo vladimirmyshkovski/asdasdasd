@@ -26,6 +26,12 @@ export enum TelegramChannelServiceErrorCode {
   MESSAGE_DOES_NOT_EXIST = 12,
   EMOJI_NOT_SUPPOTED = 13,
   CHANNEL_PRIVATE = 14,
+  CHANNEL_INVALID = 15,
+  CHANNELS_TOO_MUCH = 16,
+  USER_ALREADY_PARTICIPANT = 17,
+  USER_CHANNELS_TOO_MUCH = 18,
+  USER_CREATOR = 19,
+  USER_NOT_PARTICIPANT = 20,
   UNRECOGNIZED = -1,
 }
 
@@ -38,6 +44,10 @@ export enum EmoticonEnum {
   OK_HAND = 5,
   HUNDER_POINTS = 6,
   SHIT = 7,
+  CRYING_FACE = 8,
+  ROFL = 9,
+  CLOWN = 10,
+  CHAMPAGNE = 11,
   UNRECOGNIZED = -1,
 }
 
@@ -345,27 +355,34 @@ export interface FileRequest {
   prev?: string | undefined;
 }
 
-export interface SendMessageInChannelByAppIdRequest {
+export interface SendMessageInChannelByChannelIdRequest {
   channelId: string;
   files: FileRequest[];
 }
 
-export interface SendMessageInChannelByAppIdResponse {
-  success?: SendMessageInChannelByAppIdSuccessResponse | undefined;
-  error?: SendMessageInChannelByAppIdErrorResponse | undefined;
+export interface SendMessageInChannelByChannelIdResponse {
+  success?: SendMessageInChannelByChannelIdSuccessResponse | undefined;
+  error?: SendMessageInChannelByChannelIdErrorResponse | undefined;
 }
 
-export interface SendMessageInChannelByAppIdErrorResponse {
+export interface SendMessageInChannelByChannelIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export interface SendMessageInChannelByAppIdSuccessResponse {
+export interface SendMessageInChannelByChannelIdSuccessResponse {
   postId: string;
 }
 
 export interface GetMessageHistoryOfChannelByChannelIdRequest {
   channelId: string;
+  limit: number;
+  offset: number;
+}
+
+export interface GetMessageHistoryOfChannelByAppIdRequest {
+  channelUsername: string;
+  appId: string;
   limit: number;
   offset: number;
 }
@@ -389,12 +406,18 @@ export interface GetMessageHistoryOfChannelByChannelIdSuccessResponse {
   type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessage[];
+  forwardedFrom?: ForwardedFrom | undefined;
 }
 
 export enum GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType {
   REGULAR = 0,
   SERVICE = 1,
   UNRECOGNIZED = -1,
+}
+
+export interface ForwardedFrom {
+  channelUsername: string;
+  originalMessageId: string;
 }
 
 export interface ReactionFromMessage {
@@ -525,9 +548,8 @@ export interface GetChannelParticipantSuccessResponse {
 }
 
 export interface SendReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export interface SendReactionResponse {
@@ -542,6 +564,35 @@ export interface SendReactionErrorResponse {
 
 export interface SendReactionSuccessResponse {
   emoji: string;
+}
+
+export interface EmojiKeyValue {
+  emoticon: string;
+  emoticonValue: EmoticonEnum;
+}
+
+export interface GetEmojisListRequest {
+}
+
+export interface GetEmojisListResponse {
+  emojis: string[];
+}
+
+export interface CancelReactionRequest {
+  postId: string;
+}
+
+export interface CancelReactionResponse {
+  error?: CancelReactionErrorResponse | undefined;
+}
+
+export interface CancelReactionErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface CancelReactionSuccessResponse {
+  succeed: boolean;
 }
 
 export interface ReadMessagesRequest {
@@ -564,9 +615,8 @@ export interface ReadMessagesSuccessResponse {
 }
 
 export interface CheckReactionRequest {
-  channelId: string;
-  messageId: string;
-  emoji: EmoticonEnum;
+  postId: string;
+  emoji: string;
 }
 
 export interface CheckReactionResponse {
@@ -581,6 +631,45 @@ export interface CheckReactionErrorResponse {
 
 export interface CheckReactionSuccessResponse {
   isReacted: boolean;
+}
+
+export interface JoinLeaveChannelRequest {
+  channelId: string;
+}
+
+export interface JoinLeaveChannelResponse {
+  success?: JoinLeaveChannelSuccessResponse | undefined;
+  error?: JoinLeaveChannelErrorResponse | undefined;
+}
+
+export interface JoinLeaveChannelErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface JoinLeaveChannelSuccessResponse {
+  succeed: boolean;
+}
+
+export interface ForwardMessagesRequest {
+  appId: string;
+  fromChannelUsername: string;
+  toChannelUsername: string;
+  messageIds: string[];
+}
+
+export interface ForwardMessagesResponse {
+  success?: ForwardMessagesSuccessResponse | undefined;
+  error?: ForwardMessagesErrorResponse | undefined;
+}
+
+export interface ForwardMessagesErrorResponse {
+  code: TelegramChannelServiceErrorCode;
+  message: string;
+}
+
+export interface ForwardMessagesSuccessResponse {
+  newMessageId: string;
 }
 
 export const TELEGRAM_PACKAGE_NAME = "telegram";
@@ -610,9 +699,9 @@ export interface TelegramChannelServiceClient {
     request: GetAdminedPublicChannelsByIdRequest,
   ): Observable<GetAdminedPublicChannelsByIdResponse>;
 
-  sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ): Observable<SendMessageInChannelByAppIdResponse>;
+  sendMessageInChannelByChannelId(
+    request: SendMessageInChannelByChannelIdRequest,
+  ): Observable<SendMessageInChannelByChannelIdResponse>;
 
   getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
@@ -638,7 +727,17 @@ export interface TelegramChannelServiceClient {
 
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
+  getEmojisList(request: GetEmojisListRequest): Observable<GetEmojisListResponse>;
+
+  cancelReaction(request: CancelReactionRequest): Observable<CancelReactionResponse>;
+
   checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
+
+  joinChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
+
+  leaveChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
+
+  forwardMessages(request: ForwardMessagesRequest): Observable<ForwardMessagesResponse>;
 }
 
 export interface TelegramChannelServiceController {
@@ -698,12 +797,12 @@ export interface TelegramChannelServiceController {
     | Observable<GetAdminedPublicChannelsByIdResponse>
     | GetAdminedPublicChannelsByIdResponse;
 
-  sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
+  sendMessageInChannelByChannelId(
+    request: SendMessageInChannelByChannelIdRequest,
   ):
-    | Promise<SendMessageInChannelByAppIdResponse>
-    | Observable<SendMessageInChannelByAppIdResponse>
-    | SendMessageInChannelByAppIdResponse;
+    | Promise<SendMessageInChannelByChannelIdResponse>
+    | Observable<SendMessageInChannelByChannelIdResponse>
+    | SendMessageInChannelByChannelIdResponse;
 
   getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
@@ -750,9 +849,29 @@ export interface TelegramChannelServiceController {
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
 
+  getEmojisList(
+    request: GetEmojisListRequest,
+  ): Promise<GetEmojisListResponse> | Observable<GetEmojisListResponse> | GetEmojisListResponse;
+
+  cancelReaction(
+    request: CancelReactionRequest,
+  ): Promise<CancelReactionResponse> | Observable<CancelReactionResponse> | CancelReactionResponse;
+
   checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
+
+  joinChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
+
+  leaveChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
+
+  forwardMessages(
+    request: ForwardMessagesRequest,
+  ): Promise<ForwardMessagesResponse> | Observable<ForwardMessagesResponse> | ForwardMessagesResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -766,7 +885,7 @@ export function TelegramChannelServiceControllerMethods() {
       "updateTelegramChannelById",
       "deleteTelegramChannelById",
       "getAdminedPublicChannelsById",
-      "sendMessageInChannelByAppId",
+      "sendMessageInChannelByChannelId",
       "getMessageHistoryOfChannelByChannelId",
       "deleteMessagesFromChannelByAppId",
       "updatePostById",
@@ -776,7 +895,12 @@ export function TelegramChannelServiceControllerMethods() {
       "getChannelParticipant",
       "readMessages",
       "sendReaction",
+      "getEmojisList",
+      "cancelReaction",
       "checkReaction",
+      "joinChannel",
+      "leaveChannel",
+      "forwardMessages",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

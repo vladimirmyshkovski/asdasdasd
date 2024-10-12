@@ -1,14 +1,63 @@
-import { forwardRef, Inject, LoggerService } from '@nestjs/common';
-import { Injectable } from '@nestjs/common';
-import { logger } from './channel.logger';
-import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
+  DeletePostByIdRequest,
+  DeletePostByIdResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
+  GetEmojisListResponse,
+  ReactionEmoji_ReactionTypes,
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
+import * as bigInt from 'big-integer';
+import { ConstraintViolationError } from 'edgedb/dist/errors';
+import * as Sharp from 'sharp';
+import { Api, TelegramClient } from 'telegram';
+import { RPCError } from 'telegram/errors';
+
+import { TelegramAppService } from '../app';
+import { TelegramClientProvider } from '../common/provider/client.provider';
+import {
+  CreateTelegramPostRequestDto,
+  GetTelegramPostByIdSuccessResponseDto,
+  TelegramPostService,
+} from '../post';
+
+import { logger } from './channel.logger';
+import {
+  CancelReactionRequestDto,
+  CancelReactionResponseDto,
+  ChannelCredentialsDto,
   ChannelDto,
-  TelegramChannelResponseDto,
+  ChannelError,
+  ChannelErrors,
+  CheckReactionRequestDto,
+  CheckReactionResponseDto,
+  ContentDto,
   CreateTelegramChannelsErrorResponseDto,
   CreateTelegramChannelsOutputDto,
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
+  DeleteMessagesFromChannelByAppIdRequestDto,
+  DeleteMessagesFromChannelByAppIdResponseDto,
+  EditMessageInChannelByAppIdRequestDto,
+  EditMessageInChannelByAppIdResponseDto,
+  Emoji,
+  FileDto,
+  FileMetadata,
+  FileRequestDto,
+  ForwardMessagesRequestDto,
+  ForwardMessagesResponseDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
+  GetChannelInfoRequestDto,
+  GetChannelInfoResponseDto,
+  GetChannelParticipantOutputDto,
+  GetChannelParticipantRequestDto,
+  GetChannelParticipantResponseDto,
+  GetFullChannelInfoOutputDto,
+  GetMessageHistoryOfChannelByChannelIdRequestDto,
+  GetMessageHistoryOfChannelByChannelIdResponseDto,
+  GetMessageHistoryOfChannelByChannelIdSuccessResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -17,80 +66,27 @@ import {
   GetTelegramChannelsByAppIdResponseDto,
   GetTelegramChannelsCountByAccountRequestDto,
   GetTelegramChannelsCountByAccountResponseDto,
-  UpdateTelegramChannelByIdRequestDto,
-  UpdateTelegramChannelByIdResponseDto,
-  ChannelCredentialsDto,
-  DeleteMessagesFromChannelByAppIdRequestDto,
-  DeleteMessagesFromChannelByAppIdResponseDto,
-  GetAdminedPublicChannelsByIdInputDto,
-  GetAdminedPublicChannelsByIdOutputDto,
-  ChannelErrors,
-  ChannelError,
-  SendMessageInChannelByAppIdRequestDto,
-  SendMessageInChannelByAppIdResponseDto,
-  SendMessageInChannelByAppIdOutputDto,
-  FileMetadata,
-  FileDto,
   ImageDementions,
-  UpdatePostByIdResponseDto,
-  UpdatePostByIdRequestDto,
-  ContentDto,
-  FileRequestDto,
-} from './dto';
-import {
-  TelegramChannelServiceErrorCode,
-  DeleteTelegramChannelByIdRequest,
-  DeleteTelegramChannelByIdResponse,
-  GetMessageHistoryOfChannelByChannelIdRequest,
-  GetMessageHistoryOfChannelByChannelIdResponse,
-  DeletePostByIdRequest,
-  DeletePostByIdResponse,
-  ReactionEmoji_ReactionTypes,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
-import { ConstraintViolationError } from 'edgedb/dist/errors';
-
-import { TelegramAppService } from '../app';
-import { TelegramClientProvider } from '../common/provider/client.provider';
-import { TelegramChannelClientProvider } from './provider/client.provider';
-
-import { RPCError } from 'telegram/errors';
-import * as bigInt from 'big-integer';
-
-import { Api } from 'telegram';
-import * as Sharp from 'sharp';
-import { CreateTelegramPostRequestDto, TelegramPostService } from '../post';
-import {
-  EditMessageInChannelByAppIdRequestDto,
-  EditMessageInChannelByAppIdResponseDto,
-} from './dto/editMessageInChannelByAppId.dto';
-import {
   InviteToTelegramChannelByUsernamesRequestDto,
   InviteToTelegramChannelByUsernamesResponseDto,
-} from './dto/inviteToChannelByUsernames.dto';
-import {
-  GetChannelInfoOutputDto,
-  GetChannelInfoRequestDto,
-  GetChannelInfoResponseDto,
-} from './dto/getChannelInfo.dto';
-import {
-  GetChannelParticipantOutputDto,
-  GetChannelParticipantRequestDto,
-  GetChannelParticipantResponseDto,
-} from './dto/getChannelParticipant.dto';
-import {
-  SendReactionRequestDto,
-  SendReactionResponseDto,
-} from './dto/sendReaction.dto';
-import { ReactionEmojiDto } from './dto/reactionsFromMessages.dto';
-import {
-  CheckReactionRequestDto,
-  CheckReactionResponseDto,
-} from './dto/ifUserReactedOnMessage.dto';
-import { Emoji } from './dto/emoticons.dto';
-import {
+  JoinLeaveChannelRequestDto,
+  JoinLeaveChannelResponseDto,
   ReadMessagesRequestDto,
   ReadMessagesResponseDto,
-} from './dto/readMessages.dto';
+  SendMessageInChannelByChannelIdOutputDto,
+  SendMessageInChannelByChannelIdRequestDto,
+  SendMessageInChannelByChannelIdResponseDto,
+  SendReactionRequestDto,
+  SendReactionResponseDto,
+  TelegramChannelResponseDto,
+  TelegramClientResponseDto,
+  UpdatePostByIdRequestDto,
+  UpdatePostByIdResponseDto,
+  UpdateTelegramChannelByIdRequestDto,
+  UpdateTelegramChannelByIdResponseDto,
+} from './dto';
+import { TelegramChannelClientProvider } from './provider/client.provider';
+import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 
 @Injectable()
 export class TelegramChannelService {
@@ -120,23 +116,37 @@ export class TelegramChannelService {
   }
 
   async checkExistingChannels(request: ChannelDto[]) {
-    const usernames = request.map((channel) => ({
-      username: channel.username,
-    }));
+    // const usernames = request.map((channel) => ({
+    //   username: channel.username,
+    // }));
 
-    const existingUsernames = await this.database.getExistingChannels({
-      data: usernames,
-    });
+    // const existingUsernames = await this.database.getExistingChannels({
+    //   data: usernames,
+    // });
+
+    const client = await this.getTelegramClientByAppId(request[0].appId);
+    if (!client.client) {
+      if (client.error) throw new Error(client.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    const existingUsernames: string[] = [];
+    for (const channelDto of request) {
+      const usernameExists: boolean = await this.channelClient.checkUsername({
+        client: client.client,
+        username: channelDto.username,
+      });
+      if (usernameExists) {
+        existingUsernames.push(channelDto.username);
+      }
+    }
 
     if (existingUsernames.length > 0) {
-      const existingUsernamesStr = existingUsernames
-        .map((existingUsername) => existingUsername.username)
-        .join(', ');
+      const existingUsernamesStr = existingUsernames.join(', ');
       const error: CreateTelegramChannelsErrorResponseDto = {
         code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
         message: `channels with usernames: ${existingUsernamesStr} already exists`,
       };
-      //console.log(error);
+      // console.log(error);
       throw error;
     }
   }
@@ -197,7 +207,7 @@ export class TelegramChannelService {
         id: input.id,
       });
 
-      //console.log(channel);
+      // console.log(channel);
 
       if (channel) {
         return {
@@ -395,35 +405,18 @@ export class TelegramChannelService {
     }
   }
 
-  async getChannelCredentialsDto({
-    channelIdStr,
-  }: {
-    channelIdStr: string;
-  }): Promise<ChannelCredentialsDto> {
-    const channel = await this.getTelegramChannelById({
-      id: channelIdStr,
-    });
-    const channelErrors: ChannelErrors = new ChannelErrors();
-    if (!channel.success) {
-      console.log(channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
-      return {
-        error: {
-          code: channelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
-        },
-      };
-    }
-
-    const { channelId, accessHash, username, appId } = channel.success;
-
+  async getTelegramClientByAppId(
+    appId: string,
+  ): Promise<TelegramClientResponseDto> {
     const app = await this.appService.getTelegramAppById({ id: appId });
     if (!app) {
       return {
         error: {
-          code: channelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'), //SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
+          code: ChannelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'), // SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
           message: 'TELEGRAM_APP_IS_NOT_EXISTS',
         },
       };
+      // throw new Error('TELEGRAM_APP_IS_NOT_EXISTS');
     }
     const { sessionString, apiHash } = app;
     const apiId = parseInt(app.apiId);
@@ -435,10 +428,55 @@ export class TelegramChannelService {
         connectionRetries: 5,
       },
     });
+    return { client };
+  }
+
+  getTelegramCientHandlingError(
+    clientResponse: TelegramClientResponseDto,
+  ): ChannelError {
+    if (clientResponse.error) return clientResponse.error;
+    else
+      return {
+        code: ChannelErrors.getErrorValue('UNRECOGNIZED'),
+        message: 'UNRECOGNIZED',
+      };
+  }
+
+  async getChannelCredentialsDto({
+    channelIdStr,
+  }: {
+    channelIdStr: string;
+  }): Promise<ChannelCredentialsDto> {
+    const channel = await this.getTelegramChannelById({
+      id: channelIdStr,
+    });
+    if (!channel.success) {
+      console.log(ChannelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
+      return {
+        error: {
+          code: ChannelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), // SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
+        },
+      };
+    }
+
+    const { channelId, accessHash, username, appId } = channel.success;
+    const clientResponse = await this.getTelegramClientByAppId(appId);
+    if (!clientResponse.client) {
+      if (clientResponse.error) {
+        return { error: clientResponse.error };
+      } else
+        return {
+          error: {
+            code: ChannelErrors.getErrorValue('UNRECOGNIZED'), // SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
+            message: 'UNRECOGNIZED',
+          },
+        };
+    }
 
     return {
       channel: {
-        client,
+        client: clientResponse.client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
         username,
@@ -448,31 +486,31 @@ export class TelegramChannelService {
   }
 
   providerErrorsHandler({ error }: { error: any }): ChannelError {
-    const channelErrors: ChannelErrors = new ChannelErrors();
     if (error instanceof RPCError) {
       return {
-        code: channelErrors.getErrorValue(error.errorMessage),
+        code: ChannelErrors.getErrorValue(error.errorMessage),
         message: error.errorMessage,
       };
     } else {
       const msg: string = error.message;
       if (msg.includes('no such file or directory'))
         return {
-          code: channelErrors.getErrorValue('WRONG_FILE_URL'),
+          code: ChannelErrors.getErrorValue('WRONG_FILE_URL'),
           message: error.message,
         };
       else if (msg.includes('Empty File'))
         return {
-          code: channelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
+          code: ChannelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
           message: error.message,
         };
       else if (msg.includes('Emoji not supported'))
         return {
-          code: channelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
+          code: ChannelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
           message: error.message,
         };
+      // else if(channelErrors.getErrors().)
       return {
-        code: channelErrors.getErrorValue('UNRECOGNIZED'),
+        code: ChannelErrors.handleError(msg), // channelErrors.getErrorValue('UNRECOGNIZED'),
         message: error.message,
       };
     }
@@ -556,8 +594,8 @@ export class TelegramChannelService {
   }
 
   async sendMessageToChannelsByAppId(
-    messageInput: SendMessageInChannelByAppIdRequestDto,
-  ): Promise<SendMessageInChannelByAppIdResponseDto> {
+    messageInput: SendMessageInChannelByChannelIdRequestDto,
+  ): Promise<SendMessageInChannelByChannelIdResponseDto> {
     const channelCredentialsDto: ChannelCredentialsDto =
       await this.getChannelCredentialsDto({
         channelIdStr: messageInput.channelId,
@@ -570,14 +608,14 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        let response: SendMessageInChannelByAppIdOutputDto = {
+        let response: SendMessageInChannelByChannelIdOutputDto = {
           url: ``,
           fileIds: [],
         };
         if (messageInput.files.length == 1) {
           let resp: number;
           if (!messageInput.files[0].url || messageInput.files[0].url == '') {
-            resp = await this.channelClient.sendMessageInChannelByAppId({
+            resp = await this.channelClient.sendMessageInChannelByChannelId({
               client: channelCredentialsDto.channel.client,
               message: messageInput.files[0].text
                 ? messageInput.files[0].text
@@ -661,43 +699,92 @@ export class TelegramChannelService {
   }
 
   async getMessageHistoryOfChannelByChannelId(
-    getMessagesInput: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
-    const channelCredentialsDto: ChannelCredentialsDto =
-      await this.getChannelCredentialsDto({
-        channelIdStr: getMessagesInput.channelId,
-      });
+    getMessagesInput: GetMessageHistoryOfChannelByChannelIdRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
+    // const channelCredentialsDto: ChannelCredentialsDto =
+    //   await this.getChannelCredentialsDto({
+    //     channelIdStr: getMessagesInput.channelId,
+    //   });
 
-    if (channelCredentialsDto.channel) {
-      let result;
-      try {
-        await this.client.connect(channelCredentialsDto.channel.client);
-
-        result = await this.channelClient.getMessagesHistoryOfChannelByAppId({
-          client: channelCredentialsDto.channel.client,
-          channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
-          limit: getMessagesInput.limit,
-          offset: getMessagesInput.offset,
-        });
-      } catch (e) {
-        console.log('getMessageHistoryOfChannelByAppId::');
-        return {
-          error: this.providerErrorsHandler({
-            error: e,
-          }),
-        };
-      } finally {
-        await this.client.disconnect(channelCredentialsDto.channel.client);
+    const clientResponse = await this.getTelegramClientByAppId(
+      getMessagesInput.appId,
+    );
+    if (!clientResponse.client) {
+      if (clientResponse.error) {
+        return { error: clientResponse.error };
       }
-
       return {
-        success: {
-          messages: result,
+        error: {
+          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+          message: 'UNRECOGNIZED',
         },
       };
     }
-    return { error: channelCredentialsDto.error };
+    const client = clientResponse.client;
+    const result: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[] =
+      [];
+    try {
+      await this.client.connect(client);
+      if (
+        await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: getMessagesInput.channelUsername,
+        })
+      ) {
+        throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
+      }
+      const resultOutput =
+        await this.channelClient.getMessagesHistoryOfChannelByChannelId({
+          client,
+          username: getMessagesInput.channelUsername,
+          limit: getMessagesInput.limit,
+          offset: getMessagesInput.offset,
+        });
+      for (const messageOutput of resultOutput) {
+        const message: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto =
+          {
+            id: messageOutput.id,
+            type: messageOutput.type,
+            text: messageOutput.text,
+            reactions: messageOutput.reactions,
+          };
+        if (messageOutput.forwardedFrom) {
+          let channelUsername = 'dont have access';
+          try {
+            const channel = await this.channelClient.getChannelInfo({
+              client,
+              channelId: messageOutput.forwardedFrom.channelId,
+            });
+            channelUsername = channel.username;
+          } catch (e) {
+            channelUsername = this.providerErrorsHandler({
+              error: e,
+            }).message;
+            console.log(e);
+          }
+          message.forwardedFrom = {
+            originalMessageId: messageOutput.forwardedFrom.originalMessageId,
+            channelUsername: channelUsername,
+          };
+        }
+        result.push(message);
+      }
+    } catch (e) {
+      console.log('getMessageHistoryOfChannelByAppId::');
+      return {
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.client.disconnect(client);
+    }
+
+    return {
+      success: {
+        messages: result,
+      },
+    };
   }
 
   async deleteMessagesFromChannelByAppId(
@@ -714,7 +801,7 @@ export class TelegramChannelService {
         await this.client.connect(channelCredentialsDto.channel.client);
         // console.log('deleteMessagesFromChannelByAppId');
         // result = 2;
-        result = await this.channelClient.deleteMessagesFromChannelByAppId({
+        result = await this.channelClient.deleteMessagesFromChannelByChannelId({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
@@ -740,57 +827,61 @@ export class TelegramChannelService {
     return { error: channelCredentialsDto.error };
   }
 
-  async deletePostById(
-    deletePostInput: DeletePostByIdRequest,
-  ): Promise<DeletePostByIdResponse> {
+  private async getPostAndHandleRequest(
+    postId: string,
+  ): Promise<GetTelegramPostByIdSuccessResponseDto> {
     const post = await this.postService.getTelegramPostById({
-      id: deletePostInput.postId,
+      id: postId,
     });
 
     if (!post.success) {
-      if (!post.error)
-        return {
-          error: {
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
-          },
-        };
-      return {
-        error: {
-          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          message: post.error.message,
-        },
-      };
+      if (!post.error) throw new Error('UNRECOGNIZED');
+      throw new Error(post.error.message);
     }
 
-    const messageIds: number[] = post.success.messages.map((msg) =>
-      Number(msg.tgId),
-    );
+    return post.success;
+  }
 
-    console.log(messageIds);
+  async deletePostById(
+    deletePostInput: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdResponse> {
+    try {
+      const post = await this.getPostAndHandleRequest(deletePostInput.postId);
 
-    const resp = await this.deleteMessagesFromChannelByAppId({
-      channelId: post.success.channel,
-      messageIds,
-    });
-    const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
-    console.log('deletedPostId', deletedPostId);
+      const messageIds: number[] = post.messages.map((msg) => Number(msg.tgId));
 
-    if (resp.success) {
-      return {
-        success: {
-          deletedMessagesAmount: resp.success?.deletedAmount,
-        },
-      };
-    } else {
-      if (resp.error) return { error: resp.error };
-      else
+      console.log(messageIds);
+
+      const resp = await this.deleteMessagesFromChannelByAppId({
+        channelId: post.channel,
+        messageIds,
+      });
+      const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
+      console.log('deletedPostId', deletedPostId);
+
+      if (resp.success) {
         return {
-          error: {
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
+          success: {
+            deletedMessagesAmount: resp.success?.deletedAmount,
           },
         };
+      } else {
+        if (resp.error) return { error: resp.error };
+        else
+          return {
+            error: {
+              code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+              message: 'UNRECOGNIZED',
+            },
+          };
+      }
+    } catch (e) {
+      console.log('editMessageInChannelsByAppId::', e.message);
+      return {
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
+      };
     }
   }
 
@@ -835,7 +926,7 @@ export class TelegramChannelService {
             new Api.messages.SendMultiMedia({}),
           );
         }
-        await this.channelClient.editMessageInChannelByAppId({
+        await this.channelClient.editMessageInChannelByChannelId({
           client: channelCredentialsDto.channel.client,
           messageId: Number(newMessageInput.messageId),
           newMessage: newMessageInput.newMessage,
@@ -994,10 +1085,10 @@ export class TelegramChannelService {
       });
 
     if (channelCredentialsDto.channel) {
-      let result: GetChannelInfoOutputDto;
+      let result: GetFullChannelInfoOutputDto;
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        result = await this.channelClient.getChannelInfo({
+        result = await this.channelClient.getFullChannelInfo({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
@@ -1032,15 +1123,6 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        //console.log('emojisArray', emojisArray);
-        console.log('emoji', Emoji.toEmoticon('\uD83D\uDCA9'));
-        // const resp = await this.channelClient.getAdminedPublicChannels({
-        //   id: '970af2f8-5419-11ef-becf-cb1b68b1f44c',
-        //   checkLimit: false,
-        //   byLocation: false,
-        //   client: channelCredentialsDto.channel.client,
-        // })
-        // //console.log(resp)
         result = await this.channelClient.getChannelParticipant({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
@@ -1102,76 +1184,174 @@ export class TelegramChannelService {
     return { error: channelCredentialsDto.error };
   }
 
+  getEmojisList(): GetEmojisListResponse {
+    const emojis: string[] = [];
+    const emojisInput = Emoji.emojisToArray();
+    for (const emojiPair of emojisInput) {
+      emojis.push(emojiPair.left);
+    }
+    return { emojis };
+  }
+
   async sendReaction(
     sendReactionInput: SendReactionRequestDto,
   ): Promise<SendReactionResponseDto> {
-    const channelCredentialsDto: ChannelCredentialsDto =
-      await this.getChannelCredentialsDto({
-        channelIdStr: sendReactionInput.channelId,
-      });
-
-    if (channelCredentialsDto.channel) {
-      try {
-        await this.client.connect(channelCredentialsDto.channel.client);
-        await this.channelClient.readMessageContents({
-          client: channelCredentialsDto.channel.client,
-          channelId: channelCredentialsDto.channel.channelId,
-          accessHash: channelCredentialsDto.channel.accessHash,
-          ids: [Number(sendReactionInput.messageId)],
+    let client: TelegramClient | undefined = undefined;
+    try {
+      const post = await this.getPostAndHandleRequest(sendReactionInput.postId);
+      const channelCredentialsDto: ChannelCredentialsDto =
+        await this.getChannelCredentialsDto({
+          channelIdStr: post.channel,
         });
-        const resp = await this.channelClient.sendReaction({
-          client: channelCredentialsDto.channel.client,
+
+      if (channelCredentialsDto.channel) {
+        client = channelCredentialsDto.channel.client;
+        await this.client.connect(client);
+        await this.channelClient.readMessageContents({
+          client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          msgId: Number(sendReactionInput.messageId),
+          ids: post.messages.map((message) => Number(message.tgId)),
+        });
+        await this.channelClient.sendReaction({
+          client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          msgId: Number(post.messages[0].tgId),
           reaction: {
             type: ReactionEmoji_ReactionTypes.STANDART,
-            emoji: Emoji.getEmoji(sendReactionInput.emoji),
+            emoji: sendReactionInput.emoji,
           },
         });
-        console.log(resp);
-      } catch (e) {
-        console.log('sendReaction::');
-        return {
-          error: this.providerErrorsHandler({
-            error: e,
-          }),
-        };
-      } finally {
-        await this.client.disconnect(channelCredentialsDto.channel.client);
-      }
 
+        return {
+          success: { emoji: sendReactionInput.emoji },
+        };
+      }
+      return { error: channelCredentialsDto.error };
+    } catch (e) {
+      console.log('sendReaction::');
       return {
-        success: { emoji: Emoji.getEmoji(sendReactionInput.emoji) },
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
       };
+    } finally {
+      if (client) await this.client.disconnect(client);
     }
-    return { error: channelCredentialsDto.error };
+  }
+
+  async cancelReaction(
+    cancelReactionInput: CancelReactionRequestDto,
+  ): Promise<CancelReactionResponseDto> {
+    let client: TelegramClient | undefined = undefined;
+    try {
+      const post = await this.getPostAndHandleRequest(
+        cancelReactionInput.postId,
+      );
+      const channelCredentialsDto: ChannelCredentialsDto =
+        await this.getChannelCredentialsDto({
+          channelIdStr: post.channel,
+        });
+
+      if (channelCredentialsDto.channel) {
+        client = channelCredentialsDto.channel.client;
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const resp = await this.channelClient.cancelReaction({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+          msgId: Number(post.messages[0].tgId),
+        });
+        console.log(resp);
+
+        return {
+          success: { succeed: true },
+        };
+      }
+      return { error: channelCredentialsDto.error };
+    } catch (e) {
+      console.log('sendReaction::', e);
+      return {
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      if (client) await this.client.disconnect(client);
+    }
   }
 
   async ifUserReactedOnMessage(
     ifUserReactedInput: CheckReactionRequestDto,
   ): Promise<CheckReactionResponseDto> {
-    const channelCredentialsDto: ChannelCredentialsDto =
-      await this.getChannelCredentialsDto({
-        channelIdStr: ifUserReactedInput.channelId,
-      });
+    let client: TelegramClient | undefined = undefined;
+    try {
+      const post = await this.getPostAndHandleRequest(
+        ifUserReactedInput.postId,
+      );
+      const channelCredentialsDto: ChannelCredentialsDto =
+        await this.getChannelCredentialsDto({
+          channelIdStr: post.channel,
+        });
 
-    if (channelCredentialsDto.channel) {
-      let result: boolean;
-      try {
+      if (channelCredentialsDto.channel) {
+        client = channelCredentialsDto.channel.client;
         await this.client.connect(channelCredentialsDto.channel.client);
-        result = await this.channelClient.checkReacted({
+        const result = await this.channelClient.checkReacted({
           client: channelCredentialsDto.channel.client,
           channelId: channelCredentialsDto.channel.channelId,
           accessHash: channelCredentialsDto.channel.accessHash,
-          msgId: Number(ifUserReactedInput.messageId),
+          msgId: Number(post.messages[0].tgId),
           reaction: {
             type: ReactionEmoji_ReactionTypes.STANDART,
-            emoji: Emoji.getEmoji(ifUserReactedInput.emoji),
+            emoji: ifUserReactedInput.emoji,
           },
         });
+
+        return {
+          success: {
+            isReacted: result,
+          },
+        };
+      }
+      return { error: channelCredentialsDto.error };
+    } catch (e) {
+      console.log('sendReaction::', e);
+      return {
+        error: this.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      if (client) await this.client.disconnect(client);
+    }
+  }
+
+  async joinChannel({
+    channelId,
+  }: JoinLeaveChannelRequestDto): Promise<JoinLeaveChannelResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const channelInfo = await this.channelClient.getChannelInfo({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          // accessHash: channelCredentialsDto.channel.accessHash,
+        });
+        if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
+        await this.channelClient.joinChannel({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
       } catch (e) {
-        console.log('ifUserReactedOnMessage::');
+        console.log('joinChannel::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1183,16 +1363,108 @@ export class TelegramChannelService {
 
       return {
         success: {
-          isReacted: result,
+          succeed: true,
         },
       };
     }
     return { error: channelCredentialsDto.error };
   }
 
-  // checkFileLoadingProgress(url: string): number {
-  //   const progress = this.channelClient.getLoadingState();
-  //   if (progress === 0.0) return -1;
-  //   return progress;
-  // }
+  async leaveChannel({
+    channelId,
+  }: JoinLeaveChannelRequestDto): Promise<JoinLeaveChannelResponseDto> {
+    const channelCredentialsDto: ChannelCredentialsDto =
+      await this.getChannelCredentialsDto({
+        channelIdStr: channelId,
+      });
+
+    if (channelCredentialsDto.channel) {
+      try {
+        await this.client.connect(channelCredentialsDto.channel.client);
+        const channelInfo = await this.channelClient.getChannelInfo({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          // accessHash: channelCredentialsDto.channel.accessHash,
+        });
+        if (channelInfo.creator) throw new Error('USER_CREATOR');
+        if (channelInfo.left) throw new Error('USER_NOT_PARTICIPANT');
+        await this.channelClient.leaveChannel({
+          client: channelCredentialsDto.channel.client,
+          channelId: channelCredentialsDto.channel.channelId,
+          accessHash: channelCredentialsDto.channel.accessHash,
+        });
+      } catch (e) {
+        console.log('leaveChannel::');
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(channelCredentialsDto.channel.client);
+      }
+
+      return {
+        success: {
+          succeed: true,
+        },
+      };
+    }
+    return { error: channelCredentialsDto.error };
+  }
+
+  async forwardMessages({
+    appId,
+    fromChannelUsername,
+    toChannelUsername,
+    messageIds,
+  }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
+    const clientResponse = await this.getTelegramClientByAppId(appId);
+    if (!clientResponse.client) {
+      return {
+        error: { ...this.getTelegramCientHandlingError(clientResponse) },
+      };
+    } else {
+      try {
+        await this.client.connect(clientResponse.client);
+
+        const fromNotExist = await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: fromChannelUsername,
+        });
+        if (fromNotExist) {
+          throw new Error(
+            'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + fromChannelUsername,
+          );
+        }
+
+        const toNotExist = await this.channelClient.checkUsername({
+          client: clientResponse.client,
+          username: toChannelUsername,
+        });
+        if (toNotExist) {
+          throw new Error(
+            'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + toChannelUsername,
+          );
+        }
+
+        const newMessageId = await this.channelClient.forwardMessages({
+          client: clientResponse.client,
+          usernameFrom: fromChannelUsername,
+          usernameTo: toChannelUsername,
+          ids: messageIds.map((id) => Number(id)),
+        });
+        return { success: { newMessageId: newMessageId.toString() } };
+      } catch (e) {
+        console.log('forwardMessages::' + e);
+        return {
+          error: this.providerErrorsHandler({
+            error: e,
+          }),
+        };
+      } finally {
+        await this.client.disconnect(clientResponse.client);
+      }
+    }
+  }
 }
