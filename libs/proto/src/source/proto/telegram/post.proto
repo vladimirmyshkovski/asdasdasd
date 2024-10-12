@@ -3,11 +3,11 @@ syntax = "proto3";
 package telegram;
 
 service TelegramPostService {
-  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) { }
-  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) { }
+  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) {}
+  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) {}
   rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
-  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) { }
-  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) { }
+  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) {}
+  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) {}
 }
 
 enum TelegramPostServiceErrorCode {
@@ -40,6 +40,12 @@ message CreateTelegramPostRequest {
 
   ////////////////////////////////////////////////
 
+  message TelegramMessage{
+    string id = 1;
+    string tgId = 2;
+    string messageContentId = 3;
+  }
+
   message GetTelegramPostByIdRequest {
     string id = 1;
   }
@@ -47,7 +53,7 @@ message CreateTelegramPostRequest {
   message GetTelegramPostByIdSuccessResponse {
     string channel = 1;
     string url = 2;
-    string raw = 3;
+    repeated TelegramMessage messages = 3;
     optional string groupedId = 4;
   }
 

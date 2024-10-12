@@ -14,7 +14,7 @@ import { Emoticon, Emoji } from './emoticons.dto';
 
 export class ReactionEmojiDto implements ReactionEmoji {
   type: ReactionEmoji_ReactionTypes;
-  emoji?: Emoticon;
+  emoji?: string;
 }
 
 export class ReactionFromMessageDto implements ReactionFromMessage {
@@ -31,9 +31,14 @@ export class ReactionFromMessageDto implements ReactionFromMessage {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.EMPTY;
     } else if (reactionCount.reaction.className === 'ReactionEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.STANDART;
-      this.reactionEmoji.emoji = Emoji.toEmoticon(
-        reactionCount.reaction.emoticon,
-      ); //reactionCount.reaction.emoticon as Emoticon;
+      try {
+        this.reactionEmoji.emoji = Emoji.toEmoticon(
+          reactionCount.reaction.emoticon,
+        ); //reactionCount.reaction.emoticon as Emoticon;
+      } catch (err) {
+        console.log(err.message);
+        this.reactionEmoji.emoji = Emoji.getEmoji(-1);
+      }
     } else if (reactionCount.reaction.className === 'ReactionCustomEmoji') {
       this.reactionEmoji.type = ReactionEmoji_ReactionTypes.CUSTOM;
       this.reactionEmoji.emoji = undefined; //reactionCount.reaction.documentId.toString();

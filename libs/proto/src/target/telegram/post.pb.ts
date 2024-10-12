@@ -37,6 +37,12 @@ export interface CreateTelegramPostResponse {
   error?: CreateTelegramPostErrorResponse | undefined;
 }
 
+export interface TelegramMessage {
+  id: string;
+  tgId: string;
+  messageContentId: string;
+}
+
 export interface GetTelegramPostByIdRequest {
   id: string;
 }
@@ -44,7 +50,7 @@ export interface GetTelegramPostByIdRequest {
 export interface GetTelegramPostByIdSuccessResponse {
   channel: string;
   url: string;
-  raw: string;
+  messages: TelegramMessage[];
   groupedId?: string | undefined;
 }
 

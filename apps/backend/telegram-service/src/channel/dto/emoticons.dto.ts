@@ -10,7 +10,11 @@ export type Emoticon =
   | '\uD83E\uDEE1'
   | '\uD83D\uDC4C'
   | '\uD83D\uDCAF'
-  | '\uD83D\uDCA9';
+  | '\uD83D\uDCA9'
+  | '\uD83D\uDE22'
+  | '\uD83E\uDD23'
+  | '\uD83E\uDD21'
+  | '\uD83C\uDF7E';
 
 type EmoticonsMap = Record<EmoticonEnum, Emoticon>;
 
@@ -25,6 +29,10 @@ export abstract class Emoji {
     5: '\uD83D\uDC4C',
     6: '\uD83D\uDCAF',
     7: '\uD83D\uDCA9',
+    8: '\uD83D\uDE22',
+    9: '\uD83E\uDD23',
+    10: '\uD83E\uDD21',
+    11: '\uD83C\uDF7E',
   };
 
   public static toEmoticon(tgEmoji: string): Emoticon {
@@ -32,14 +40,22 @@ export abstract class Emoji {
       const _key: EmoticonEnum = Number(key);
       if (Emoji.emojis[_key] == tgEmoji) return Emoji.emojis[_key];
     }
-    throw new Error('Emoji not supported');
+    throw new Error(
+      `Emoji ${tgEmoji} \\u${tgEmoji[0]
+        .charCodeAt(0)
+        .toString(16)
+        .toUpperCase()}\\u${tgEmoji[1]
+        .charCodeAt(0)
+        .toString(16)
+        .toUpperCase()} not supported`,
+    );
   }
 
-  public static emojisToArray(): Pair<EmoticonEnum, Emoticon>[] {
-    const res: Pair<EmoticonEnum, Emoticon>[] = [];
+  public static emojisToArray(): Pair<Emoticon, EmoticonEnum>[] {
+    const res: Pair<Emoticon, EmoticonEnum>[] = [];
     for (const key in Emoji.emojis) {
       const _key: EmoticonEnum = Number(key);
-      res.push({ left: _key, right: Emoji.emojis[_key] });
+      res.push({ left: Emoji.emojis[_key], right: _key });
     }
     return res;
   }

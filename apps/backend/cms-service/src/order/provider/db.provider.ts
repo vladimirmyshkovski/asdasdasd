@@ -37,7 +37,6 @@ import {
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
   GetPublicationEmojisOrderExecutionByIdArgs,
   GetPublicationEmojisOrderExecutionByIdReturns,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns,
   GetPublicationEmojisOrderByIdArgs,
   GetPublicationEmojisOrderByIdReturns,
@@ -45,6 +44,10 @@ import {
   GetPublicationJoinsOrderByIdReturns,
   GetPublicationViewsOrderByIdArgs,
   GetPublicationViewsOrderByIdReturns,
+  getPublicationEmojisOrderExecutionByOrderAndApp,
+  GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
+  GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
 } from '../../../edgeql/queries';
 
 @Injectable()
@@ -223,6 +226,17 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns> {
     return await getPublicationEmojisOrderExecutionsByTelegramAppId(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationEmojisOrderExecutionByOrderAndApp(
+    request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
+  ): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns> {
+    return await getPublicationEmojisOrderExecutionByOrderAndApp(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),

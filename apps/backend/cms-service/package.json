@@ -32,6 +32,7 @@
     "postinstall": "pnpm generate"
   },
   "dependencies": {
+          "cron": "^3.1.7",
     "@grpc/grpc-js": "^1.9.12",
     "@grpc/proto-loader": "^0.7.10",
     "@kvads/proto": "workspace:^",

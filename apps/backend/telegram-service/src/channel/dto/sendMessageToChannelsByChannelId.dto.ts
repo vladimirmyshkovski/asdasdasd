@@ -1,24 +1,24 @@
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import {
-  SendMessageInChannelByAppIdRequest,
-  SendMessageInChannelByAppIdResponse,
-  SendMessageInChannelByAppIdErrorResponse,
-  SendMessageInChannelByAppIdSuccessResponse,
+  SendMessageInChannelByChannelIdRequest,
+  SendMessageInChannelByChannelIdResponse,
+  SendMessageInChannelByChannelIdErrorResponse,
+  SendMessageInChannelByChannelIdSuccessResponse,
   FileRequest,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
-export class SendMessageInChannelByAppIdInputDto {
+export class SendMessageInChannelByChannelIdInputDto {
   client: TelegramClient;
   message: string;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
 }
 
-export class SendMessageInChannelByAppIdRequestDto
-  implements SendMessageInChannelByAppIdRequest
+export class SendMessageInChannelByChannelIdRequestDto
+  implements SendMessageInChannelByChannelIdRequest
 {
-  constructor(request: SendMessageInChannelByAppIdRequest) {
+  constructor(request: SendMessageInChannelByChannelIdRequest) {
     this.channelId = request.channelId;
     this.files =
       request.files == undefined
@@ -72,20 +72,20 @@ export class FileRequestDto implements FileRequest {
   }
 }
 
-export class SendMessageInChannelByAppIdErrorResponseDto
-  implements SendMessageInChannelByAppIdErrorResponse
+export class SendMessageInChannelByChannelIdErrorResponseDto
+  implements SendMessageInChannelByChannelIdErrorResponse
 {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class SendMessageInChannelByAppIdSuccessResponseDto
-  implements SendMessageInChannelByAppIdSuccessResponse
+export class SendMessageInChannelByChannelIdSuccessResponseDto
+  implements SendMessageInChannelByChannelIdSuccessResponse
 {
   postId: string;
 }
 
-export class SendMessageInChannelByAppIdOutputDto {
+export class SendMessageInChannelByChannelIdOutputDto {
   url: string;
   groupedId?: string | undefined;
   fileIds: FileResponseDto[];
@@ -96,9 +96,9 @@ export class FileResponseDto {
   tgId: string;
 }
 
-export class SendMessageInChannelByAppIdResponseDto
-  implements SendMessageInChannelByAppIdResponse
+export class SendMessageInChannelByChannelIdResponseDto
+  implements SendMessageInChannelByChannelIdResponse
 {
-  error?: SendMessageInChannelByAppIdErrorResponseDto;
-  success?: SendMessageInChannelByAppIdSuccessResponseDto;
+  error?: SendMessageInChannelByChannelIdErrorResponseDto;
+  success?: SendMessageInChannelByChannelIdSuccessResponseDto;
 }

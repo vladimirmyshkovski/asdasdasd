@@ -9,7 +9,7 @@ import {
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
 } from '../../../edgeql/queries';
-import { TelegramMessageByPostDto } from './getTelegramPostById.dto';
+import { TelegramMessageByPostOutputDto } from './getTelegramPostById.dto';
 
 export class UpdateTelegramPostByIdInputDto
   implements UpdateTelegramPostByIdArgs
@@ -33,7 +33,7 @@ export class UpdateTelegramPostByIdRequestDto
   implements UpdateTelegramPostByIdRequest
 {
   raw: string;
-  messages: TelegramMessageByPostDto[];
+  messages: TelegramMessageByPostOutputDto[];
   id: string;
   url: string;
   channel: string;

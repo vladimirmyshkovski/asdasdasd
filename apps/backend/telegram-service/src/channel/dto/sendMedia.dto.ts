@@ -3,8 +3,8 @@ import { Api } from 'telegram/tl/api';
 import { getFullNameFromPath, getAllFileData } from '../../common/utils';
 import {
   FileResponseDto,
-  SendMessageInChannelByAppIdInputDto,
-} from './sendMessageToChannelsByAppId.dto';
+  SendMessageInChannelByChannelIdInputDto,
+} from './sendMessageToChannelsByChannelId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
 import { TelegramChannelClientProvider } from '../provider';
 import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';
@@ -210,7 +210,7 @@ export class GetInputMediaUploadedDocumentDto {
 }
 
 export class SendMediaDto {
-  sendMessageInput: SendMessageInChannelByAppIdInputDto;
+  sendMessageInput: SendMessageInChannelByChannelIdInputDto;
   inputMedia: Api.TypeInputMedia;
 }
 
@@ -280,7 +280,7 @@ export class GetInputPreviewDto {
 }
 
 export class SendFileDto {
-  sendMessageInput: SendMessageInChannelByAppIdInputDto;
+  sendMessageInput: SendMessageInChannelByChannelIdInputDto;
   fileMetadata: FileMetadata;
 }
 
@@ -310,13 +310,13 @@ export class MessageDto {
 }
 
 export class SendBigFileDto {
-  sendMessageInput: SendMessageInChannelByAppIdInputDto;
+  sendMessageInput: SendMessageInChannelByChannelIdInputDto;
   fileMetadata: FileMetadata;
   fileMetadataPreview?: FileMetadata;
 }
 
 export class SendMultiMediaToChannelDto {
-  sendMessageInput: SendMessageInChannelByAppIdInputDto;
+  sendMessageInput: SendMessageInChannelByChannelIdInputDto;
   fileMetadata: FileMetadata;
   fileMetadataPreview?: FileMetadata;
 }

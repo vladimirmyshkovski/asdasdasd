@@ -9,7 +9,7 @@ import type {
   UnpublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import type {
-  SendMessageInChannelByAppIdSuccessResponse,
+  SendMessageInChannelByChannelIdSuccessResponse,
   FileRequest,
   DeletePostByIdRequest,
   DeletePostByIdSuccessResponse,
@@ -57,7 +57,6 @@ export class PublicationService {
     private publicationQueue: Queue,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
-    // private readonly telegramAppGrcpServiseProvider: TelegramAppGrpcServiseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
   ) {}
@@ -279,7 +278,7 @@ export class PublicationService {
 
   private async publishPostAndGetOutput(
     postInput: PublishPostInputDto,
-  ): Promise<SendMessageInChannelByAppIdSuccessResponse> {
+  ): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
     const resp = await this.telegramChannelGrcpServiseProvider.publishPost({
       channelId: postInput.channelId,
       files: postInput.files,
@@ -328,11 +327,11 @@ export class PublicationService {
   async getPublicationById(
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
-    console.log('request in getPublicationById', request);
+    //console.log('request in getPublicationById', request);
     const response = await this.publicationDatabaseProvider.getPublicationById(
       request,
     );
-    console.log('response in getPublicationById', response);
+    //console.log('response in getPublicationById', response);
 
     if (!response) throw new Error('getPublicationById::response was null');
     return {
@@ -370,10 +369,10 @@ export class PublicationService {
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    console.log('request in getPublicationsByPlanId', request);
+    //console.log('request in getPublicationsByPlanId', request);
     const response =
       await this.publicationDatabaseProvider.getPublicationsByPlanId(request);
-    console.log('response in getPublicationsByPlanId', response);
+    //console.log('response in getPublicationsByPlanId', response);
     return response;
   }
 

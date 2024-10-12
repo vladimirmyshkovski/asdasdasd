@@ -1,4 +1,4 @@
-import { Processor, Process } from '@nestjs/bull';
+import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
 
 @Processor('telegram:channel')

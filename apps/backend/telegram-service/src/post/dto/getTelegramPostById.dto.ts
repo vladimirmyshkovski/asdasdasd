@@ -5,6 +5,7 @@ import {
   GetTelegramPostByIdRequest,
   GetTelegramPostByIdResponse,
   GetTelegramPostByIdSuccessResponse,
+  TelegramMessage,
 } from '@kvads/proto/dist/target/telegram/post.pb';
 import {
   GetTelegramMessageByPostIdReturns,
@@ -17,7 +18,7 @@ export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
   id: string;
 }
 
-export class TelegramMessageByPostDto implements ArrayElement<GetTelegramMessageByPostIdReturns>{
+export class TelegramMessageByPostOutputDto implements ArrayElement<GetTelegramMessageByPostIdReturns>{
   id: string;
   messageContentId: string;
   tgId: string;
@@ -40,7 +41,7 @@ export class GetTelegramPostByIdRequestDto
 export class GetTelegramPostByIdSuccessResponseDto
   implements GetTelegramPostByIdSuccessResponse {
   raw: string;
-  messages: TelegramMessageByPostDto[];
+  messages: TelegramMessageByPostOutputDto[];
   channel: string;
   url: string;
   groupedId?: string;

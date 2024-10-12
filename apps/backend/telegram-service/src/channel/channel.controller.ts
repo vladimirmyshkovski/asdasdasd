@@ -1,36 +1,47 @@
-import { Controller } from '@nestjs/common';
 import {
-  TelegramChannelServiceController,
-  TelegramChannelServiceControllerMethods,
-  UpdateTelegramChannelByIdRequest,
-  UpdateTelegramChannelByIdResponse,
-  DeleteTelegramChannelByIdRequest,
-  DeleteTelegramChannelByIdResponse,
-  GetAdminedPublicChannelsByIdRequest,
-  GetAdminedPublicChannelsByIdResponse,
-  SendMessageInChannelByAppIdRequest,
-  SendMessageInChannelByAppIdResponse,
+  CancelReactionRequest,
+  CancelReactionResponse,
+  CheckReactionRequest,
+  CheckReactionResponse,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
-  UpdatePostByIdRequest,
-  UpdatePostByIdResponse,
-  InviteToTelegramChannelByUsernamesRequest,
-  InviteToTelegramChannelByUsernamesResponse,
+  DeletePostByIdRequest,
+  DeletePostByIdResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
+  ForwardMessagesRequest,
+  ForwardMessagesResponse,
+  GetAdminedPublicChannelsByIdRequest,
+  GetAdminedPublicChannelsByIdResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
-  DeletePostByIdRequest,
-  DeletePostByIdResponse,
-  SendReactionRequest,
-  SendReactionResponse,
-  CheckReactionRequest,
-  CheckReactionResponse,
-  ReadMessagesRequest,
-  ReadMessagesResponse,
+  GetEmojisListRequest,
+  GetEmojisListResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelByChannelIdResponse,
+  InviteToTelegramChannelByUsernamesRequest,
+  InviteToTelegramChannelByUsernamesResponse,
+  JoinLeaveChannelRequest,
+  JoinLeaveChannelResponse,
+  ReadMessagesRequest,
+  ReadMessagesResponse,
+  SendMessageInChannelByChannelIdRequest,
+  SendMessageInChannelByChannelIdResponse,
+  SendReactionRequest,
+  SendReactionResponse,
+  TelegramChannelServiceController,
+  TelegramChannelServiceControllerMethods,
+  UpdatePostByIdRequest,
+  UpdatePostByIdResponse,
+  UpdateTelegramChannelByIdRequest,
+  UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Controller } from '@nestjs/common';
+import { MinioClientService } from 'modules/minio-client-module/dist';
+
+import { TelegramChannelService } from './channel.service';
 import {
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
@@ -42,11 +53,9 @@ import {
   GetTelegramChannelsByAppIdResponseDto,
   GetTelegramChannelsCountByAccountRequestDto,
   GetTelegramChannelsCountByAccountResponseDto,
-  SendMessageInChannelByAppIdRequestDto,
+  SendMessageInChannelByChannelIdRequestDto,
   UpdatePostByIdRequestDto,
 } from './dto';
-import { TelegramChannelService } from './channel.service';
-import { MinioClientService } from 'modules/minio-client-module/dist';
 
 @Controller()
 @TelegramChannelServiceControllerMethods()
@@ -107,17 +116,21 @@ export class TelegramChannelController
   }
 
   async sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ): Promise<SendMessageInChannelByAppIdResponse> {
+    request: SendMessageInChannelByChannelIdRequest,
+  ): Promise<SendMessageInChannelByChannelIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByAppIdRequestDto(request),
+      new SendMessageInChannelByChannelIdRequestDto(request),
     );
   }
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
-    return await this.service.getMessageHistoryOfChannelByChannelId(request);
+    return await this.service.getMessageHistoryOfChannelByChannelId({
+      ...request,
+      appId: '',
+      channelUsername: '',
+    });
   }
 
   async deleteMessagesFromChannelByAppId(
@@ -158,24 +171,44 @@ export class TelegramChannelController
     return await this.service.readMessages(request);
   }
 
+  getEmojisList(request: GetEmojisListRequest): GetEmojisListResponse {
+    return this.service.getEmojisList();
+  }
+
   async sendReaction(
     request: SendReactionRequest,
   ): Promise<SendReactionResponse> {
-    return await this.service.sendReaction({
-      channelId: request.channelId,
-      messageId: request.messageId,
-      emoji: request.emoji,
-    });
+    return await this.service.sendReaction(request);
+  }
+
+  async cancelReaction(
+    request: CancelReactionRequest,
+  ): Promise<CancelReactionResponse> {
+    return await this.service.cancelReaction(request);
   }
 
   async checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> {
-    return await this.service.ifUserReactedOnMessage({
-      channelId: request.channelId,
-      messageId: request.messageId,
-      emoji: request.emoji,
-    });
+    return await this.service.ifUserReactedOnMessage(request);
+  }
+
+  async joinChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> {
+    return await this.service.joinChannel(request);
+  }
+
+  async leaveChannel(
+    request: JoinLeaveChannelRequest,
+  ): Promise<JoinLeaveChannelResponse> {
+    return await this.service.leaveChannel(request);
+  }
+
+  async forwardMessages(
+    request: ForwardMessagesRequest,
+  ): Promise<ForwardMessagesResponse> {
+    return await this.service.forwardMessages(request);
   }
 
   async getChannelParticipant(
@@ -195,20 +228,20 @@ export class TelegramChannelController
     //   emoji: '\uD83D\uDD25',
     // });
 
-    //console.log(resp);
+    // console.log(resp);
 
-    //try {
-    // const resp = await this.service.editMessageInChannelsByAppId({
-    //   channelId: request.channelId,
-    //   message: {
-    //   messageId: 372,
-    //   newMessage: 'ggrtghfwe',
-    //   newFileUrl: 'http://localhost:9000/bucket/dukov.png',
-    // });
-    //console.log(resp);
-    // } catch (e: any) {
-    //   console.log(e);
-    // }
+    // try {
+    //  const resp = await this.service.editMessageInChannelsByAppId({
+    //    channelId: request.channelId,
+    //    message: {
+    //    messageId: 372,
+    //    newMessage: 'ggrtghfwe',
+    //    newFileUrl: 'http://localhost:9000/bucket/dukov.png',
+    //  });
+    // console.log(resp);
+    //  } catch (e: any) {
+    //    console.log(e);
+    //  }
 
     // saveFileData(
     //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
@@ -231,5 +264,11 @@ export class TelegramChannelController
     // }
 
     return await this.service.getChannelParticipant(request);
+  }
+
+  async sendMessageInChannelByChannelId(
+    request: SendMessageInChannelByChannelIdRequest,
+  ): Promise<SendMessageInChannelByChannelIdResponse> {
+    throw new Error();
   }
 }
