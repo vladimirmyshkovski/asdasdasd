@@ -120,14 +120,18 @@ export class PublicationActionOrderService {
 
     @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
     @Inject(TELEGRAM_POST_SERVICE_NAME) private telegramPostClient: ClientGrpc,
-  ) {}
+  ) {
+    this.addResender('970af2f8-5419-11ef-becf-cb1b68b1f44c');
+  }
 
   addResender(telegramAppId: string) {
-    const job = new CronJob(CronExpression.EVERY_5_MINUTES, async () => {
+    //const oldJob = this.schedulerRegistry.getCronJob(telegramAppId);
+
+    const job = new CronJob(CronExpression.EVERY_5_SECONDS, async () => {
       await this.checkUserOrderExecutions(telegramAppId);
     });
 
-    // this.schedulerRegistry.addCronJob(telegramAppId, job);
+    this.schedulerRegistry.addCronJob(telegramAppId, job);
     job.start();
   }
 
