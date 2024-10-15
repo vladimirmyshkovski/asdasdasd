@@ -28,7 +28,7 @@ module default {
     required count: int32 {
       default := 0;
     };
-    [equired amountId: uuid;
+    required amountId: uuid;
 
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
