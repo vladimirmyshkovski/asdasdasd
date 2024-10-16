@@ -32,7 +32,12 @@ import {
 } from '@kvads/proto/dist/target/telegram/post.pb';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { Cron, CronExpression, SchedulerRegistry } from '@nestjs/schedule';
+import {
+  Cron,
+  CronExpression,
+  Interval,
+  SchedulerRegistry,
+} from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -81,7 +86,7 @@ export class PublicationActionOrderService {
 
   // private publicationService: PublicationService;
 
-  onModuleInit() {
+  async onModuleInit() {
     this.paymentAmountGRPCService =
       this.paymentAmountClient.getService<PaymentAmountServiceController>(
         PAYMENT_AMOUNT_SERVICE_NAME,
@@ -102,6 +107,22 @@ export class PublicationActionOrderService {
       this.telegramPostClient.getService<TelegramPostServiceController>(
         TELEGRAM_POST_SERVICE_NAME,
       );
+
+    const usersResp = await this.telegramAppGRPCService.getAllTelegramAppIds(
+      {},
+    );
+    if (usersResp instanceof Observable) {
+      const users = await firstValueFrom(usersResp);
+      if (users.success) {
+        for (const appId of users.success.appIds) {
+          try {
+            //this.addResender(appId);
+          } catch (e) {
+            console.log('onModuleInit.addResender::', e.message);
+          }
+        }
+      }
+    }
   }
 
   constructor(
@@ -120,19 +141,19 @@ export class PublicationActionOrderService {
 
     @Inject(TELEGRAM_APP_SERVICE_NAME) private telegramAppClient: ClientGrpc,
     @Inject(TELEGRAM_POST_SERVICE_NAME) private telegramPostClient: ClientGrpc,
-  ) {
-    this.addResender('970af2f8-5419-11ef-becf-cb1b68b1f44c');
-  }
-
+  ) {}
   addResender(telegramAppId: string) {
     //const oldJob = this.schedulerRegistry.getCronJob(telegramAppId);
-
-    const job = new CronJob(CronExpression.EVERY_5_SECONDS, async () => {
+    const interval = setInterval(async () => {
       await this.checkUserOrderExecutions(telegramAppId);
-    });
+    }, 5000);
+    this.schedulerRegistry.addInterval(telegramAppId, interval);
+    // const job = new CronJob(CronExpression.EVERY_5_SECONDS, async () => {
+    //   await this.checkUserOrderExecutions(telegramAppId);
+    // });
 
-    this.schedulerRegistry.addCronJob(telegramAppId, job);
-    job.start();
+    //this.schedulerRegistry.addCronJob(telegramAppId, job);
+    //job.start();
   }
 
   private async getEmojisList(): Promise<string[]> {
@@ -526,6 +547,7 @@ export class PublicationActionOrderService {
       );
     }
 
+    //this.addResender(request.telegramAppId);
     return this.database.createPublicationEmojisOrderExecution(request);
   }
 
