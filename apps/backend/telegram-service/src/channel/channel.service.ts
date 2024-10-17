@@ -130,14 +130,22 @@ export class TelegramChannelService {
       else throw new Error('UNRECOGNIZED');
     }
     const existingUsernames: string[] = [];
-    for (const channelDto of request) {
-      const usernameExists: boolean = await this.channelClient.checkUsername({
-        client: client.client,
-        username: channelDto.username,
-      });
-      if (usernameExists) {
-        existingUsernames.push(channelDto.username);
+    try {
+      client.client.connect();
+      for (const channelDto of request) {
+        const usernameExists: boolean = await this.channelClient.checkUsername({
+          client: client.client,
+          username: channelDto.username,
+        });
+        if (usernameExists) {
+          existingUsernames.push(channelDto.username);
+        }
       }
+    } catch (e) {
+      console.log(e);
+      throw new Error(e.message);
+    } finally {
+      client.client.disconnect();
     }
 
     if (existingUsernames.length > 0) {
