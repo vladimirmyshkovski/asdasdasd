@@ -1,0 +1,3 @@
+select TelegramApp {
+	id
+}
