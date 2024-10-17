@@ -29,6 +29,10 @@ import {
   DeleteTelegramAppByIdReturns,
 } from '../../edgeql/queries';
 import { TelegramClientProvider } from '../common/provider/client.provider';
+import {
+  GetAllTelegramAppIdsResponse,
+  TelegramAppServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/app.pb';
 
 @Injectable()
 export class TelegramAppService {
@@ -146,6 +150,25 @@ export class TelegramAppService {
     } catch (error) {
       console.error('error', error);
       return { verified: false };
+    }
+  }
+
+  async getAllTelegramAppIds(): Promise<GetAllTelegramAppIdsResponse> {
+    try {
+      const appIds = await this.database.getAllTelegramAppIds();
+      return {
+        success: {
+          appIds: appIds.map((appId) => appId.id),
+        },
+      };
+    } catch (e) {
+      console.log('getAllTelegramAppIds::' + e.message);
+      return {
+        error: {
+          message: e.message,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+        },
+      };
     }
   }
 }

@@ -13,6 +13,8 @@ import {
   deleteTelegramAppById,
   DeleteTelegramAppByIdReturns,
   DeleteTelegramAppByIdArgs,
+  getAllTelegramAppIds,
+  GetAllTelegramAppIdsReturns,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramAppInputDto,
@@ -152,5 +154,9 @@ export class TelegramAppDatabaseProvider {
     input: CreateTelegramAppInputDto[],
   ): Promise<CreateTelegramAppOutputDto[]> {
     return await createMultipleChannels(this.$edgedb.client, { data: input });
+  }
+
+  async getAllTelegramAppIds(): Promise<GetAllTelegramAppIdsReturns> {
+    return await getAllTelegramAppIds(this.$edgedb.client);
   }
 }

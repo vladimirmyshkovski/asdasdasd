@@ -18,12 +18,15 @@ import {
 import {
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
+  GetAllTelegramAppIdsRequest,
+  GetAllTelegramAppIdsResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { ConstraintViolationError } from 'edgedb';
+import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramAppServiceControllerMethods()
@@ -270,91 +273,7 @@ export class TelegramAppController implements TelegramAppServiceController {
     }
   }
 
-  // async getAdminedPublicChannelsById(
-  //   request: GetAdminedPublicChannelsByIdRequest,
-  // ): Promise<GetAdminedPublicChannelsByIdResponse> {
-  //   return await this.telegramAppService.getAdminedPublicChannelsById(request);
-  // }
-
-  // async sendMessageInChannelByAppId(
-  //   request: SendMessageInChannelByAppIdRequest,
-  // ): Promise<SendMessageInChannelByAppIdResponse> {
-  //   return await this.telegramAppService.sendMessageToChannelsByAppId(
-  //     new SendMessageInChannelByAppIdRequestDto(request),
-  //   );
-  // }
-
-  // async getMessageHistoryOfChannelByAppId(
-  //   request: GetMessageHistoryOfChannelByAppIdRequest,
-  // ): Promise<GetMessageHistoryOfChannelByAppIdResponse> {
-  //   return await this.telegramAppService.getMessageHistoryOfChannelByAppId(
-  //     request,
-  //   );
-  // }
-
-  // async deleteMessagesFromChannelByAppId(
-  //   request: DeleteMessagesFromChannelByAppIdRequest,
-  // ): Promise<DeleteMessagesFromChannelByAppIdResponse> {
-  //   return await this.telegramAppService.deleteMessagesFromChannelByAppId(
-  //     request,
-  //   );
-  // }
-
-  // async editMessageInChannelByAppId(
-  //   request: EditMessageInChannelByAppIdRequest,
-  // ): Promise<EditMessageInChannelByAppIdResponse> {
-  //   return await this.telegramAppService.editMessageInChannelsByAppId(request);
-  // }
-
-  // async inviteToChannelByUsernames(
-  //   request: InviteToChannelByUsernamesRequest,
-  // ): Promise<InviteToChannelByUsernamesResponse> {
-  //   return await this.telegramAppService.inviteToChannelByUsernames(request);
-  // }
-
-  // async getChannelInfo(
-  //   request: GetChannelInfoRequest,
-  // ): Promise<GetChannelInfoResponse> {
-  //   return await this.telegramAppService.getChannelInfo(request);
-  // }
-
-  // async getChannelParticipant(
-  //   request: GetChannelParticipantRequest,
-  // ): Promise<GetChannelParticipantResponse> {
-  //   // saveFileData(
-  //   //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
-  //   //   'src/app/files/videos/blat_copy.mp4',
-  //   // );
-
-  //   // const res = await this.minio.presignedGetObject({
-  //   //   account: '',
-  //   //   bucketName: 'bucket',
-  //   //   objectName: 'blat.mp4',
-  //   // });
-
-  //   // try {
-  //   //   // const fmd = await FileMetadata.fromUrl(
-  //   //   //   'http://localhost:9000/bucket/blat.mp4',
-  //   //   // );
-  //   //   console.log(res);
-  //   // } catch (err) {
-  //   //   console.log(err);
-  //   // }
-
-  //   return await this.telegramAppService.getChannelParticipant(request);
-  // }
-
-  // async updatePostById(
-  //   request: UpdatePostByIdRequest,
-  // ): Promise<UpdatePostByIdResponse> {
-  //   return await this.telegramAppService.updatePostById(
-  //     new UpdatePostByIdRequestDto(request),
-  //   );
-  // }
-
-  // async checkFileLoadingProgress(
-  //   request: CheckFileLoadingProgressRequest,
-  // ): Promise<CheckFileLoadingProgressResponse> {
-  //   return this.telegramAppService.checkFileLoadingProgress(request.url);
-  // }
+  async getAllTelegramAppIds(): Promise<GetAllTelegramAppIdsResponse> {
+    return await this.telegramAppService.getAllTelegramAppIds();
+  }
 }
