@@ -1,4 +1,3 @@
-# select global auth::current_account;
 select auth::Account {
   id,
   email
