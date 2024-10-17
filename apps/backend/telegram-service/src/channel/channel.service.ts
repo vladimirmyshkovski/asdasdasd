@@ -146,7 +146,6 @@ export class TelegramChannelService {
         code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
         message: `channels with usernames: ${existingUsernamesStr} already exists`,
       };
-      // console.log(error);
       throw error;
     }
   }
@@ -207,8 +206,6 @@ export class TelegramChannelService {
         id: input.id,
       });
 
-      // console.log(channel);
-
       if (channel) {
         return {
           success: {
@@ -225,7 +222,6 @@ export class TelegramChannelService {
         },
       };
     } catch (e: any) {
-      console.log(e);
       if (e instanceof ConstraintViolationError) {
         return {
           error: {
@@ -387,15 +383,12 @@ export class TelegramChannelService {
         await this.client.disconnect(client);
       }
 
-      console.log('channels', channels);
-
       return {
         success: {
           channels,
         },
       };
     } catch (error) {
-      console.error('error', error);
       return {
         error: {
           code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
@@ -451,7 +444,6 @@ export class TelegramChannelService {
       id: channelIdStr,
     });
     if (!channel.success) {
-      console.log(ChannelErrors.getErrorValue('TELEGRAM_APP_IS_NOT_EXISTS'));
       return {
         error: {
           code: ChannelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'), // SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
@@ -601,8 +593,6 @@ export class TelegramChannelService {
         channelIdStr: messageInput.channelId,
       });
 
-    console.log('messageInput', messageInput);
-
     // messageInput.message =
     //   messageInput.message === undefined ? '' : messageInput.message;
     if (channelCredentialsDto.channel) {
@@ -646,7 +636,6 @@ export class TelegramChannelService {
         } else {
           const files: FileDto[] = await this.groupMessages(messageInput.files);
 
-          console.log(files);
           const resp = await this.channelClient.sendFiles({
             client: channelCredentialsDto.channel.client,
             channelId: channelCredentialsDto.channel.channelId,
@@ -669,7 +658,6 @@ export class TelegramChannelService {
 
         return { success: { postId } };
       } catch (e) {
-        console.log('sendMessageToChannelsByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -691,7 +679,6 @@ export class TelegramChannelService {
       raw: postInput.raw,
     });
     if (!postId.success) {
-      console.log(postId.error);
       if (postId.error) throw new Error(postId.error.message);
       else throw new Error('UNRECOGNIZED');
     }
@@ -760,7 +747,6 @@ export class TelegramChannelService {
             channelUsername = this.providerErrorsHandler({
               error: e,
             }).message;
-            console.log(e);
           }
           message.forwardedFrom = {
             originalMessageId: messageOutput.forwardedFrom.originalMessageId,
@@ -770,7 +756,6 @@ export class TelegramChannelService {
         result.push(message);
       }
     } catch (e) {
-      console.log('getMessageHistoryOfChannelByAppId::');
       return {
         error: this.providerErrorsHandler({
           error: e,
@@ -799,7 +784,6 @@ export class TelegramChannelService {
     if (channelCredentialsDto.channel) {
       try {
         await this.client.connect(channelCredentialsDto.channel.client);
-        // console.log('deleteMessagesFromChannelByAppId');
         // result = 2;
         result = await this.channelClient.deleteMessagesFromChannelByChannelId({
           client: channelCredentialsDto.channel.client,
@@ -808,7 +792,6 @@ export class TelegramChannelService {
           messageIds: deleteMessagesInput.messageIds,
         });
       } catch (e) {
-        console.log('deleteMessagesFromChannelByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -850,14 +833,11 @@ export class TelegramChannelService {
 
       const messageIds: number[] = post.messages.map((msg) => Number(msg.tgId));
 
-      console.log(messageIds);
-
       const resp = await this.deleteMessagesFromChannelByAppId({
         channelId: post.channel,
         messageIds,
       });
       const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
-      console.log('deletedPostId', deletedPostId);
 
       if (resp.success) {
         return {
@@ -876,7 +856,6 @@ export class TelegramChannelService {
           };
       }
     } catch (e) {
-      console.log('editMessageInChannelsByAppId::', e.message);
       return {
         error: this.providerErrorsHandler({
           error: e,
@@ -890,7 +869,6 @@ export class TelegramChannelService {
       id,
     });
     if (!postId.success) {
-      console.log(postId.error);
       if (postId.error) throw new Error(postId.error.message);
       else throw new Error('UNRECOGNIZED');
     }
@@ -935,7 +913,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
-        console.log('editMessageInChannelsByAppId::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1027,7 +1004,6 @@ export class TelegramChannelService {
           success: { postId: updatePostInput.postId },
         };
       } catch (e) {
-        console.log('updatePostById::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1058,7 +1034,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
-        console.log('inviteToChannelByUsernames::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1094,7 +1069,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
-        console.log('getChannelInfo::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1130,7 +1104,6 @@ export class TelegramChannelService {
           username: getParticipantInput.username,
         });
       } catch (e) {
-        console.log('getChannelParticipant::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1165,9 +1138,7 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
           ids: readMessagesInput.messageIds.map((id) => Number(id)),
         });
-        console.log(result);
       } catch (e) {
-        console.log('readMessages::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1230,7 +1201,6 @@ export class TelegramChannelService {
       }
       return { error: channelCredentialsDto.error };
     } catch (e) {
-      console.log('sendReaction::');
       return {
         error: this.providerErrorsHandler({
           error: e,
@@ -1263,7 +1233,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
           msgId: Number(post.messages[0].tgId),
         });
-        console.log(resp);
 
         return {
           success: { succeed: true },
@@ -1271,7 +1240,6 @@ export class TelegramChannelService {
       }
       return { error: channelCredentialsDto.error };
     } catch (e) {
-      console.log('sendReaction::', e);
       return {
         error: this.providerErrorsHandler({
           error: e,
@@ -1317,7 +1285,6 @@ export class TelegramChannelService {
       }
       return { error: channelCredentialsDto.error };
     } catch (e) {
-      console.log('sendReaction::', e);
       return {
         error: this.providerErrorsHandler({
           error: e,
@@ -1351,7 +1318,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
-        console.log('joinChannel::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1394,7 +1360,6 @@ export class TelegramChannelService {
           accessHash: channelCredentialsDto.channel.accessHash,
         });
       } catch (e) {
-        console.log('leaveChannel::');
         return {
           error: this.providerErrorsHandler({
             error: e,
@@ -1456,7 +1421,6 @@ export class TelegramChannelService {
         });
         return { success: { newMessageId: newMessageId.toString() } };
       } catch (e) {
-        console.log('forwardMessages::' + e);
         return {
           error: this.providerErrorsHandler({
             error: e,
