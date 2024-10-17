@@ -23,7 +23,6 @@ import {
   TelegramAppClientProvider,
 } from './provider';
 import { logger } from './app.logger';
-import { TelegramChannelService } from '../channel/channel.service';
 import {
   DeleteTelegramAppByIdArgs,
   DeleteTelegramAppByIdReturns,
@@ -158,7 +157,7 @@ export class TelegramAppService {
       const appIds = await this.database.getAllTelegramAppIds();
       return {
         success: {
-          appIds: appIds.map((appId) => appId.id),
+          appIds: appIds.map((appId: { id: string }) => appId.id),
         },
       };
     } catch (e) {
