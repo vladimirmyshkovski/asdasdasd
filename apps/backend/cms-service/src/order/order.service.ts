@@ -32,13 +32,7 @@ import {
 } from '@kvads/proto/dist/target/telegram/post.pb';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import {
-  Cron,
-  CronExpression,
-  Interval,
-  SchedulerRegistry,
-} from '@nestjs/schedule';
-import { CronJob } from 'cron';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import type {
@@ -107,22 +101,7 @@ export class PublicationActionOrderService {
       this.telegramPostClient.getService<TelegramPostServiceController>(
         TELEGRAM_POST_SERVICE_NAME,
       );
-
-    const usersResp = await this.telegramAppGRPCService.getAllTelegramAppIds(
-      {},
-    );
-    if (usersResp instanceof Observable) {
-      const users = await firstValueFrom(usersResp);
-      if (users.success) {
-        for (const appId of users.success.appIds) {
-          try {
-            //this.addResender(appId);
-          } catch (e) {
-            console.log('onModuleInit.addResender::', e.message);
-          }
-        }
-      }
-    }
+    await this.initResendersOnExistingtelegramAppIds();
   }
 
   constructor(
@@ -154,6 +133,24 @@ export class PublicationActionOrderService {
 
     //this.schedulerRegistry.addCronJob(telegramAppId, job);
     //job.start();
+  }
+
+  private async initResendersOnExistingtelegramAppIds() {
+    const usersResp = await this.telegramAppGRPCService.getAllTelegramAppIds(
+      {},
+    );
+    if (usersResp instanceof Observable) {
+      const users = await firstValueFrom(usersResp);
+      if (users.success) {
+        for (const appId of users.success.appIds) {
+          try {
+            //this.addResender(appId);
+          } catch (e) {
+            console.log('onModuleInit.addResender::', e.message);
+          }
+        }
+      }
+    }
   }
 
   private async getEmojisList(): Promise<string[]> {
