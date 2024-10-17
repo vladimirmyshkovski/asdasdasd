@@ -1,13 +1,13 @@
 ---
+import {
+  getTelegramChannelsByAccount,
+} from '@kvads/gql/src';
+import ChannelTableRow from './ChannelTableRom.astro'
+
 interface Props {
-  channels: {
-    id: string;
-    username: string;
-    app: {
-      id: string
-    };
-  }[]
+  channels: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>> 
 }
+
 const channels = Astro.props.channels;
 ---
 <div class="overflow-x-auto w-full">
@@ -21,7 +21,7 @@ const channels = Astro.props.channels;
         <th>Actions</th>
       </tr>
     :
-      <div class="flex flex-column justify-center align-center p-10">
+      <div class="flex flex-column justify-center align-center p-10 text-center">
         <div>
           <p>You don't have a single channel. </p>
           <p>Create one new one.</p>
@@ -31,54 +31,7 @@ const channels = Astro.props.channels;
     }
     </thead>
     <tbody>
-    {channels.map((channel) =>
-        <tr>
-          <td>
-            <a
-              class="link link-primary"
-              href={`/telegram/channels/${channel.id}`}
-             >
-              { channel.id }
-             </a>
-          </td>
-          <td>
-            <a
-              class="link link-primary"
-              href={`https://t.me/${channel.username}`}
-             >
-              { channel.username}
-             </a>
-          </td>
-          <td>
-            <a
-              class="link link-primary"
-              href={`/telegram/apps/${channel.app.id}`}
-             >
-              { channel.app.id }
-             </a>
-          </td>
-          <td>
-            <a
-              class={`btn btn-sm btn-outline btn-primary`}
-              href={`/telegram/channels/${channel.id}/`}
-            >
-              View
-            </a>
-            <a
-              class={`btn btn-sm btn-outline btn-primary`}
-              href={`/telegram/channels/${channel.id}/update`}
-            >
-              Edit
-            </a>
-            <a
-              class={`btn btn-sm btn-outline btn-error`}
-              href={`/telegram/channels/${channel.id}/delete`}
-            >
-              Delete
-            </a>
-          </td>
-        </tr>
-    )}
+      {channels.map((channel) => <ChannelTableRow channel={channel} />)}
     </tbody>
   </table>
 </div>

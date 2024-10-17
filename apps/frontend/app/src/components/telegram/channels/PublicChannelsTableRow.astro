@@ -1,0 +1,55 @@
+---
+import { 
+  getTelegramAppById,
+  getTelegramAppAdminedPublicChannelsById
+} from '@kvads/gql/src';
+
+interface Props {
+  app: NonNullable<Awaited<ReturnType<typeof getTelegramAppById>>>; 
+  channel: NonNullable<Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>>[number]; 
+}
+
+const { username, participantsCount } = Astro.props.channel;
+const status  = "Not added"
+---
+  <tr>
+    <td>
+      <div class="btn-ghost btn-circle avatar w-10">
+        <img class="rounded-full" alt="Tailwind CSS Navbar component" src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp">
+      </div>
+    </td>
+    <td>
+      <a
+        href={`https://t.me/${username}`}
+        class={`link link-primary`}
+      >
+        { username }
+      </a>
+    </td>
+    <td>
+      { participantsCount }
+    </td>
+    <!--td>
+      <form
+        action={`/telegram/apps/${id}/public-channels`}
+        method="POST"
+      >
+        <input
+          name="username"
+          minlength="5"
+          type="text"
+          value={username}
+          required
+          hidden
+        />
+        <button class="btn btn-sm btn-success">
+          Add channel
+        </button>
+      </form>
+    </td-->
+    <td>
+      <label>
+              <input type="checkbox" name={`active:${username}`} class="checkbox secondary-checkbox" />
+      </label>
+    </td>
+  </tr>
