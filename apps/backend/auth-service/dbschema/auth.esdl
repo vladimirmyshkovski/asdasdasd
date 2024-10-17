@@ -8,7 +8,7 @@ module auth {
       select ext::auth::EmailPasswordFactor {
         id,
         email
-      } filter .identity = global ext::auth::ClientTokenIdentity
+      } filter .identity.id = Account.identity.id
     )).email
 	}
 }
