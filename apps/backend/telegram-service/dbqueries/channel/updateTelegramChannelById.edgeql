@@ -1,7 +1,6 @@
 update TelegramChannel
 filter .id = <uuid>$id
 set{
-  account := <uuid>$account,
   app := (
     select TelegramApp {
       id
