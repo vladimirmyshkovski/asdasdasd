@@ -1,12 +1,9 @@
 ---
+import AppTableRow from './AppTableRow.astro';
+import { getTelegramAppsByAccount } from '@kvads/gql/src';
+
 interface Props {
-  apps?: {
-    id: string;
-    apiId: string;
-    apiHash: string;
-    phone: string;
-    active: boolean;
-  }[]
+  apps?: Awaited<ReturnType<typeof getTelegramAppsByAccount>> 
 }
 
 const apps = Astro.props.apps || [];
@@ -22,75 +19,17 @@ const apps = Astro.props.apps || [];
           <th>Actions</th>
         </tr>
       :
-        <div class="flex flex-column justify-center align-center p-10">
+        <div class="flex flex-column justify-center align-center p-10 text-center">
           <div>
             <p>You don't have a single application. </p>
             <p>Create one new one.</p>
-            <a href="/telegram/apps/create" class="btn btn-primary">Create new App</a>
+            <a href="/telegram/apps/create" class="btn btn-primary mt-5">Create new App</a>
           </div>
         </div>
       }
     </thead>
     <tbody>
-    {apps.map((app) =>
-        <tr>
-          <td>
-            <a href={`/telegram/apps/${app.id}`}>
-              { app.apiId }
-            </a>
-          </td>
-          <td>
-            <a href={`/telegram/apps/${app.id}`}>
-              { app.apiHash }
-            </a>
-          </td>
-          <td>
-            <a href={`/telegram/apps/${app.id}`}>
-              { app.phone }
-            </a>
-          </td>
-          <td>
-            <a
-              class={
-                app.active
-                ? "btn btn-sm btn-outline btn-error"
-                : "btn btn-sm btn-outline btn-success"
-              }
-              href={
-                app.active
-                ? `/telegram/apps/${app.id}/deactivate`
-                : `/telegram/apps/${app.id}/send`
-              }
-            >
-              { app.active ? `Deactivate` : `Activete` }
-            </a>
-            <a
-              class="btn btn-sm btn-outline btn-error"
-              href={`/telegram/apps/${app.id}/delete`}
-            >
-              { `Delete` }
-            </a>
-            <a
-              class="btn btn-sm btn-outline btn-primary"
-              href={`/telegram/apps/${app.id}/update`}
-            >
-              { `Edit` }
-            </a>
-            <a
-              class="btn btn-sm btn-outline btn-primary"
-              href={`/telegram/apps/${app.id}`}
-            >
-              { `View` }
-            </a>
-            <a
-              class="btn btn-sm btn-outline btn-primary"
-              href={`/telegram/apps/${app.id}/public-channels`}
-            >
-              { `Public Channels` }
-            </a>
-          </td>
-        </tr>
-    )}
+      {apps.map((app) => <AppTableRow app={app} /> )}
     </tbody>
   </table>
 </div>

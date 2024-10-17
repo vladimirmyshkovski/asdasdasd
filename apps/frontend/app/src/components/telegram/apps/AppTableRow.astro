@@ -1,0 +1,70 @@
+---
+import {
+  getTelegramAppsByAccount,
+} from '@kvads/gql/src';
+
+
+interface Props {
+  app: NonNullable<Awaited<ReturnType<typeof getTelegramAppsByAccount>>>[number]; 
+}
+
+const { id, apiId, apiHash, phone, active }= Astro.props.app;
+---
+
+<tr>
+  <td>
+    <a href={`/telegram/apps/${id}`}>
+      { apiId }
+    </a>
+  </td>
+  <td>
+    <a href={`/telegram/apps/${id}`}>
+      { apiHash }
+    </a>
+  </td>
+  <td>
+    <a href={`/telegram/apps/${id}`}>
+      { phone }
+    </a>
+  </td>
+  <td>
+    <a
+      class={
+        active
+        ? "btn btn-sm btn-outline btn-error"
+        : "btn btn-sm btn-outline btn-success"
+      }
+      href={
+        active
+        ? `/telegram/apps/${id}/deactivate`
+        : `/telegram/apps/${id}/send`
+      }
+    >
+      { active ? `Deactivate` : `Activete` }
+    </a>
+    <a
+      class="btn btn-sm btn-outline btn-error"
+      href={`/telegram/apps/${id}/delete`}
+    >
+      { `Delete` }
+    </a>
+    <a
+      class="btn btn-sm btn-outline btn-primary"
+      href={`/telegram/apps/${id}/update`}
+    >
+      { `Edit` }
+    </a>
+    <a
+      class="btn btn-sm btn-outline btn-primary"
+      href={`/telegram/apps/${id}`}
+    >
+      { `View` }
+    </a>
+    <a
+      class="btn btn-sm btn-outline btn-primary"
+      href={`/telegram/apps/${id}/public-channels`}
+    >
+      { `Public Channels` }
+    </a>
+  </td>
+</tr>

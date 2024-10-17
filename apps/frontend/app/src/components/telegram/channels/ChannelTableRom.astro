@@ -1,0 +1,57 @@
+---
+import {
+  getTelegramChannelsByAccount,
+} from '@kvads/gql/src';
+
+interface Props {
+  channel: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>>[number]; 
+}
+
+const { id, username, app }= Astro.props.channel;
+---
+<tr>
+  <td>
+    <a
+      class="link link-primary"
+      href={`/telegram/channels/${id}`}
+     >
+      { id }
+     </a>
+  </td>
+  <td>
+    <a
+      class="link link-primary"
+      href={`https://t.me/${username}`}
+     >
+      { username }
+     </a>
+  </td>
+  <td>
+    <a
+      class="link link-primary"
+      href={`/telegram/apps/${app.id}`}
+     >
+      { app.id }
+     </a>
+  </td>
+  <td>
+    <a
+      class={`btn btn-sm btn-outline btn-primary`}
+      href={`/telegram/channels/${id}/`}
+    >
+      View
+    </a>
+    <a
+      class={`btn btn-sm btn-outline btn-primary`}
+      href={`/telegram/channels/${id}/update`}
+    >
+      Edit
+    </a>
+    <a
+      class={`btn btn-sm btn-outline btn-error`}
+      href={`/telegram/channels/${id}/delete`}
+    >
+      Delete
+    </a>
+  </td>
+</tr>

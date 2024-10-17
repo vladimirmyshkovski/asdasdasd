@@ -1,0 +1,115 @@
+---
+import {
+  getTelegramAppById,
+  getTelegramAppAdminedPublicChannelsById,
+} from '@kvads/gql/src';
+import PublicChannelsTableRow  from './PublicChannelsTableRow.astro';
+
+interface Props {
+  app: NonNullable<Awaited<ReturnType<typeof getTelegramAppById>>>; 
+  channels: NonNullable<Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>>; 
+}
+
+const { app, channels } = Astro.props;
+---
+<script>
+import { checkAuthCookie } from "@utils/cookies";
+var generalCheckbox = document.getElementById('general-checkbox');
+var checkboxes = document.getElementsByClassName('secondary-checkbox');
+var controls = document.getElementById('public-channels-table-controls');
+var all: boolean[] = [];
+
+if (generalCheckbox) {
+  generalCheckbox.addEventListener('click', (event) => {
+    controls = document.getElementById('public-channels-table-controls');
+          if (controls) {
+            if((event.target as HTMLInputElement).checked) {     
+              controls.style.display = "block";
+            } else {
+              controls.style.display = "none";
+            }
+          }
+    if (checkboxes) {
+      for (const checkbox of checkboxes) {
+        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked;
+      }
+    }
+  })
+}
+/*
+if (checkboxes) {
+  for (const checkbox of checkboxes) {
+      all.push(true);
+      checkbox.addEventListener('click', (event) => {
+        checkboxes = document.getElementsByClassName('secondary-checkbox');
+        if ((event.target as HTMLInputElement).checked && all.length < checkboxes.length) {
+        all.push(true);
+      } else {
+        all = all.slice(0, -1);
+      }
+      console.log(checkboxes.length)
+      console.log(all)
+      if (all.length === checkboxes.length) {
+        (generalCheckbox as HTMLInputElement).checked = true;
+      }
+      if (all.length !==  checkboxes.length) {
+        (generalCheckbox as HTMLInputElement).checked = false;
+      }
+      if (all.length > 0) {
+        if (controls) {
+          controls.style.display = "block";
+        }
+      }
+      if (all.length === 0) {
+        (generalCheckbox as HTMLInputElement).checked = false;
+        if (controls) {
+          controls.style.display = "none"; 
+        }
+      }
+    })
+  }
+}
+*/
+</script>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <form
+         id="public-channels-form"
+         hx-post={`/telegram/apps/${app.id}/public-channels/partial?`}
+         hx-swap="outerHTML settle:3s"
+        >
+<div class="flex flex-wrap">
+    <div class="flex flex-row-reverse w-full py-5" style="height: 100px;">
+      <div class="join" id="public-channels-table-controls">
+        <input type="submit" class="btn btn-error" id="delete-button">Delete</input>
+        <input type="submit" class="btn btn-success" id="add-button">Add</input>
+      </div>
+    </div>
+    <table class="table w-full">
+    <thead>
+    { channels.length > 0 ? () =>
+      <tr>
+        <th>Avatar</th>
+        <th>Username</th>
+        <th>Subscribers</th>
+        <th>
+          <label>
+            <input type="checkbox" id="general-checkbox" class="checkbox" />
+          </label>
+        </th>
+      </tr>
+      :
+      <div class="flex flex-column justify-center align-center p-10">
+        <div>
+          <p>You don't have a single application. </p>
+          <p>Create one new one.</p>
+          <a href="/telegram/channels/create" class="btn btn-primary">Create new Channel</a>
+        </div>
+      </div>
+      }
+    </thead>
+    <tbody>
+      { channels.map((channel) => <PublicChannelsTableRow channel={channel} app={app} /> )}
+    </tbody>
+  </table>
+</div>
+          </form>
