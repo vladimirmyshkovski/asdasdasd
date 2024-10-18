@@ -7,7 +7,6 @@ for item in json_array_unpack(raw_data) union (
         id
       } filter .id = <uuid>item['appId']
     )),
-    account := <uuid>$account,
     username := <str>item['username'],
     raw := <json>item['raw'],
     selected := <bool>item['selected'],

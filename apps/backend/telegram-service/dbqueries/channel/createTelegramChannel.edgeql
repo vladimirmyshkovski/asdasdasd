@@ -1,5 +1,4 @@
 insert TelegramChannel {
-  account := <uuid>$account,
   app := (
     select TelegramApp {
       id
