@@ -1,8 +1,8 @@
 import {
+  Logger as CommonLogger,
   ConsoleLogger,
   Inject,
   Injectable,
-  Logger,
   OnModuleInit,
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -14,11 +14,13 @@ import {
 import { VerifyCodeByAppIdInputDto, VerifyCodeByAppIdOutputDto } from './dtos';
 import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
 import { logger } from './auth.logger';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Injectable()
 export class TelegramAuthService implements OnModuleInit {
   private telegramAuthGRPCService: TelegramAuthServiceController;
-  private logger: Logger | ConsoleLogger = logger;
+  private logger: CommonLogger | ConsoleLogger = logger;
 
   constructor(
     @Inject(TELEGRAM_AUTH_SERVICE_NAME) private telegramAuthClient: ClientGrpc,
@@ -37,7 +39,7 @@ export class TelegramAuthService implements OnModuleInit {
       request,
     );
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, isCodeViaApp: false, phoneCodeHash: '' };
       }

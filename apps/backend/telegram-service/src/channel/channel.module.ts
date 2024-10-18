@@ -10,6 +10,7 @@ import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelClientParser } from './parser';
 import { TelegramPostModule } from '../post';
 import { MinioClientModule } from 'modules/minio-client-module/dist';
+import { TelegramChannelHelper } from './channel.helper';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { MinioClientModule } from 'modules/minio-client-module/dist';
   ],
   controllers: [TelegramChannelController],
   providers: [
+    TelegramChannelHelper,
     TelegramChannelService,
     TelegramChannelDatabaseProvider,
     TelegramClientProvider,

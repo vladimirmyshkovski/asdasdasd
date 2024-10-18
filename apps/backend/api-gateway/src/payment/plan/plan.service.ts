@@ -11,7 +11,9 @@ import {
   PaymentPlanServiceController,
 } from '@kvads/proto/dist/target/payment/plan/plan.pb';
 import { Observable, firstValueFrom } from 'rxjs';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Injectable()
 export class PaymentPlanService implements OnModuleInit {
   private readonly logger: LoggerService = logger;

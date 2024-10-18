@@ -1,38 +1,36 @@
-import { Resolver, Args, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { TelegramAuthService } from './auth.service';
 import { GqlAuthGuard } from '../../auth';
-import { GqlUser } from '../../auth';
-import { ConsoleLogger, Logger, UseGuards } from '@nestjs/common';
 import {
-  TelegramAppModel,
+  Logger as CommonLogger,
+  ConsoleLogger,
+  UseGuards,
+} from '@nestjs/common';
+import {
   SendCodeByIdOutput,
+  TelegramAppModel,
   VerifyCodeByIdOutput,
 } from '../../telegram/app/models';
 import { logger } from './auth.logger';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
-@Resolver((of: any) => TelegramAppModel)
+@Logger()
+@Resolver(() => TelegramAppModel)
 export class TelegramAuthResolver {
-  private logger: Logger | ConsoleLogger = logger;
+  private logger: CommonLogger | ConsoleLogger = logger;
   constructor(private readonly telegramAuthService: TelegramAuthService) {}
 
-  @Mutation((returns) => SendCodeByIdOutput)
+  @Mutation(() => SendCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async sendCodeById(
-    @Args('id') id: string,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async sendCodeById(@Args('id') id: string) {
     return await this.telegramAuthService.sendCodeByAppId({
       id,
     });
   }
 
-  @Mutation((returns) => VerifyCodeByIdOutput)
+  @Mutation(() => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async verifyCodeById(
-    @Args('id') id: string,
-    @Args('code') code: string,
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async verifyCodeById(@Args('id') id: string, @Args('code') code: string) {
     return await this.telegramAuthService.verifyCodeByAppId({
       id,
       code,

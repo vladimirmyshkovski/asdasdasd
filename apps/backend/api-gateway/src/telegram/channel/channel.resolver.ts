@@ -22,8 +22,8 @@ import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 import { logger } from './channel.logger';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Resolver(() => TelegramChannelModel)
@@ -154,7 +154,7 @@ export class TelegramChannelResolver {
   ): Promise<MessagesHistoryModel[]> {
     console.log('offset in history', offset);
     console.log('limit in history', limit);
-    const { id, app } = channel;
+    const { id } = channel;
     const { messages } =
       await this.telegramChannelService.getMessageHistoryOfChannelByChannelId({
         channelId: id,

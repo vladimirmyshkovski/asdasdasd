@@ -14,11 +14,13 @@ import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
 import { PlanService } from './plan.service';
 import { TelegramChannelService } from '../../telegram';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { logger } from './plan.logger';
 
 @Logger()
 @Resolver(() => PlanModel)
 export class PlanResolver {
+  private readonly logger = logger;
   constructor(
     @Inject(forwardRef(() => PublicationService))
     private readonly publicationService: PublicationService,

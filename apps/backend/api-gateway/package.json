@@ -28,6 +28,7 @@
     "@graphql-tools/utils": "^10.2.2",
     "@grpc/grpc-js": "^1.10.8",
     "@kvads/minio-client-module": "workspace:^",
+    "@kvads/common-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@nestjs/apollo": "^12.1.0",
     "@nestjs/axios": "^3.0.2",

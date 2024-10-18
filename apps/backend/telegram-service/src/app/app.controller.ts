@@ -18,7 +18,6 @@ import {
 import {
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
-  GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
@@ -26,8 +25,9 @@ import {
 } from '@kvads/proto/dist/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { ConstraintViolationError } from 'edgedb';
-import { Observable } from 'rxjs';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Controller()
 @TelegramAppServiceControllerMethods()
 export class TelegramAppController implements TelegramAppServiceController {

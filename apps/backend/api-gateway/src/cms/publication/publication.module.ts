@@ -1,11 +1,11 @@
 import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
+import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { AuthModule } from '../../auth';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
 import { PublicationResolver } from './publication.resolver';
 import { PlanModule } from '../plan';
-import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '../../common';
 import { ContentModule } from '../content';
 import { TelegramChannelModule } from '../../telegram';
 

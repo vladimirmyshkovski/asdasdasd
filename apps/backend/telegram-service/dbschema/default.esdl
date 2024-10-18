@@ -32,6 +32,7 @@ module default {
 
   type TelegramChannel extending base::Timestamp, base::SoftDeleteble {
     required app: TelegramApp;
+    required account := .app.account;
 
 		required username: str {
       constraint exclusive;
@@ -46,8 +47,6 @@ module default {
       constraint exclusive;
     }
     required raw: json;
-
-    account := ((select TelegramApp filter .id = TelegramChannel.app.id)).account;
 
     index on (.app);
     index on (.username);
@@ -70,9 +69,9 @@ module default {
   }
 
   type TelegramMessage extending base::Timestamp, base::SoftDeleteble {
+      required tgId: str;
       required post: TelegramPost;
       required messageContentId: uuid;
-      required tgId: str;
 
       index on (.post);
       index on (.messageContentId);

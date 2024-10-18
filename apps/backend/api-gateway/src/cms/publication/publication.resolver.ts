@@ -22,7 +22,7 @@ import {
 } from './models';
 import { PublicationService } from './publication.service';
 import { logger } from './publication.logger';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Resolver(() => PublicationModel)

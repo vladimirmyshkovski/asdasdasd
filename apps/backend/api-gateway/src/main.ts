@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type {
   CorsConfig,
@@ -14,9 +14,6 @@ import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { printSchema } from 'graphql';
 import { join } from 'path';
 import { writeFileSync } from 'fs';
-// import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-
-declare const module: any;
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);

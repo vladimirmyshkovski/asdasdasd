@@ -4,7 +4,7 @@ import { AuthModule } from '../../auth';
 import {
   PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
   PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,
-} from '../../common';
+} from '@kvads/common-module';
 import { TelegramChannelModule } from '../../telegram';
 import { ContentModule } from '../content';
 import { PlanModule } from '../plan';

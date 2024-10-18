@@ -15,8 +15,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { parseGRPCResponse } from '../../common/helpers';
 import { logger } from './invoice.logger';
 

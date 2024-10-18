@@ -8,27 +8,28 @@ import { ClientGrpc } from '@nestjs/microservices';
 import {
   CreateTelegramChannelsRequest,
   CreateTelegramChannelsResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
+  GetMessageHistoryOfChannelByChannelIdRequest,
   GetTelegramChannelByIdRequest,
   GetTelegramChannelByIdResponse,
   GetTelegramChannelsByAccountRequest,
   GetTelegramChannelsByAccountResponse,
-  GetTelegramChannelsCountByAccountRequest,
-  GetTelegramChannelsCountByAccountResponse,
   GetTelegramChannelsByAppIdRequest,
   GetTelegramChannelsByAppIdResponse,
+  GetTelegramChannelsCountByAccountRequest,
+  GetTelegramChannelsCountByAccountResponse,
+  MessagesHistoryOfChannelByChannelIdSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-  DeleteTelegramChannelByIdRequest,
-  DeleteTelegramChannelByIdResponse,
-  GetMessageHistoryOfChannelByChannelIdRequest,
-  MessagesHistoryOfChannelByChannelIdSuccessResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-
 import { Observable, firstValueFrom } from 'rxjs';
 import { GraphQLError } from 'graphql';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Injectable()
 export class TelegramChannelService implements OnModuleInit {
   private telegramChannelGRPCService: TelegramChannelServiceController;
