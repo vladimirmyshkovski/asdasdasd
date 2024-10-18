@@ -124,20 +124,21 @@ export class TelegramChannelService {
     //   data: usernames,
     // });
 
-    const client = await this.getTelegramClientByAppId(request[0].appId);
-    if (!client.client) {
-      if (client.error) throw new Error(client.error.message);
+    const clientResp = await this.getTelegramClientByAppId(request[0].appId);
+    if (!clientResp.client) {
+      if (clientResp.error) throw new Error(clientResp.error.message);
       else throw new Error('UNRECOGNIZED');
     }
+    const client = clientResp.client;
     const existingUsernames: string[] = [];
     try {
-      client.client.connect();
+      await client.connect();
       for (const channelDto of request) {
-        const usernameExists: boolean = await this.channelClient.checkUsername({
-          client: client.client,
+        const usernameFree: boolean = await this.channelClient.checkUsername({
+          client,
           username: channelDto.username,
         });
-        if (usernameExists) {
+        if (!usernameFree) {
           existingUsernames.push(channelDto.username);
         }
       }
@@ -145,7 +146,7 @@ export class TelegramChannelService {
       console.log(e);
       throw new Error(e.message);
     } finally {
-      client.client.disconnect();
+      await client.disconnect();
     }
 
     if (existingUsernames.length > 0) {
@@ -169,10 +170,15 @@ export class TelegramChannelService {
           (channel.selected = channel.selected === undefined ? false : true), // костыль
       );
 
-      const channels = await this.database.createTelegramChannel({
-        account: request.account,
-        data: request.channels,
-      });
+      // const channels = await this.database.createTelegramChannel({
+      //   account: request.account,
+      //   data: request.channels,
+      // });
+
+      const channels: CreateTelegramChannelsOutputDto[] = [
+        { id: 'ch1' },
+        { id: 'ch2' },
+      ];
 
       return {
         success: {
