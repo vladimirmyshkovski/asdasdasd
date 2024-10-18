@@ -518,14 +518,15 @@ export class PublicationActionOrderService {
     const publbication = await this.publicationService.getPublicationById({
       id: order.publicationId,
     });
+
     const channelId = publbication.channelId;
-    const postId = publbication.postId;
     if (!channelId) {
       throw new Error(
         'createPublicationEmojisOrderExecution::channels not added',
       );
     }
 
+    const postId = publbication.postId;
     if (!postId) {
       throw new Error(
         'createPublicationEmojisOrderExecution::publication has no posts',
@@ -542,10 +543,10 @@ export class PublicationActionOrderService {
         'createPublicationEmojisOrderExecution -> sendReaction: ',
         respValue,
       );
+      //this.addResender(request.telegramAppId);
+      return this.database.createPublicationEmojisOrderExecution(request);
     }
-
-    //this.addResender(request.telegramAppId);
-    return this.database.createPublicationEmojisOrderExecution(request);
+    throw new Error('UNRECOGNIZED');
   }
 
   async getPublicationEmojisOrderById(
