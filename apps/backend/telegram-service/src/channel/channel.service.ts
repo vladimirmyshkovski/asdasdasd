@@ -170,15 +170,10 @@ export class TelegramChannelService {
           (channel.selected = channel.selected === undefined ? false : true), // костыль
       );
 
-      // const channels = await this.database.createTelegramChannel({
-      //   account: request.account,
-      //   data: request.channels,
-      // });
-
-      const channels: CreateTelegramChannelsOutputDto[] = [
-        { id: 'ch1' },
-        { id: 'ch2' },
-      ];
+      const channels = await this.database.createTelegramChannel({
+        account: request.account,
+        data: request.channels,
+      });
 
       return {
         success: {

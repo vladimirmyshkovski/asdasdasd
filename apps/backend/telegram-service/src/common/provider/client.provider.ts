@@ -10,7 +10,7 @@ export class TelegramClientProvider {
   }
 
   async disconnect(client: TelegramClient) {
-    if (client.connected) await client.disconnect();
+    if (!client._destroyed) await client.destroy();
   }
 
   getClient({
