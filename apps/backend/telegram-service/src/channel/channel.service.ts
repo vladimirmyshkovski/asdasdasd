@@ -115,20 +115,22 @@ export class TelegramChannelService {
   }
 
   async checkExistingChannels(request: ChannelDto[]) {
-    const client = await this.getTelegramClientByAppId(request[0].appId);
-    if (!client.client) {
-      if (client.error) throw new Error(client.error.message);
+    const { client, error } = await this.getTelegramClientByAppId(
+      request[0].appId,
+    );
+    if (!client) {
+      if (error) throw new Error(error.message);
       else throw new Error('UNRECOGNIZED');
     }
     const existingUsernames: string[] = [];
     try {
-      client.client.connect();
+      await client.connect();
       for (const channelDto of request) {
-        const usernameExists: boolean = await this.channelClient.checkUsername({
-          client: client.client,
+        const usernameFree: boolean = await this.channelClient.checkUsername({
+          client,
           username: channelDto.username,
         });
-        if (usernameExists) {
+        if (!usernameFree) {
           existingUsernames.push(channelDto.username);
         }
       }
@@ -136,7 +138,7 @@ export class TelegramChannelService {
       console.log(e);
       throw new Error(e.message);
     } finally {
-      client.client.disconnect();
+      await client.disconnect();
     }
 
     if (existingUsernames.length > 0) {
@@ -771,7 +773,8 @@ export class TelegramChannelService {
         channelId: post.channel,
         messageIds,
       });
-      const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
+      // const deletedPostId = await
+      // this.deletePostInfo(deletePostInput.postId);
 
       if (resp.success) {
         return {
@@ -862,8 +865,15 @@ export class TelegramChannelService {
   async updatePostById(
     updatePostInput: UpdatePostByIdRequestDto,
   ): Promise<UpdatePostByIdResponseDto> {
-    const oldContent: ContentDto = updatePostInput.oldContent!;
-    const newContent: ContentDto = updatePostInput.newContent!;
+    if (!updatePostInput.oldContent || !updatePostInput.newContent)
+      return {
+        error: {
+          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
+          message: 'CONTENT_UNDEFINED',
+        },
+      };
+    const oldContent: ContentDto = updatePostInput.oldContent;
+    const newContent: ContentDto = updatePostInput.newContent;
 
     const postResp = await this.postService.getTelegramPostById({
       id: updatePostInput.postId,
