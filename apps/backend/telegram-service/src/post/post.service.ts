@@ -21,7 +21,7 @@ import {
 @Injectable()
 export class TelegramPostService {
   constructor(
-    private readonly postDatabaseProvider: TelegramPostDatabaseProvider, //private readonly tgstatService: TGStatService, // @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    private readonly postDatabaseProvider: TelegramPostDatabaseProvider,
   ) {}
 
   async createTelegramPost(

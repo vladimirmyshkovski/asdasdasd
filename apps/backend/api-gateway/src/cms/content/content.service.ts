@@ -15,7 +15,7 @@ import {
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/content/dto';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Injectable()

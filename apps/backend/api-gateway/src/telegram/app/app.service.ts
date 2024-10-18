@@ -40,7 +40,7 @@ import {
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Injectable()
 @Logger()

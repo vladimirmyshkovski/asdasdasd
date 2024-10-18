@@ -27,7 +27,7 @@ import {
 import { TelegramAppService } from './app.service';
 import { logger } from './app.logger';
 import { TelegramChannelModel } from '../channel/models';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Resolver(() => TelegramAppModel)

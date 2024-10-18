@@ -10,6 +10,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { GetPaymentEvmInvoiceByIdSuccessResponse } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { PaymentPlanService } from '../plan';
 import { logger } from './invoice.logger';
 import {
@@ -18,7 +19,6 @@ import {
 } from './invoice.model';
 import { PaymentEvmInvoiceService } from './invoice.service';
 import { GqlAuthGuard, GqlUser } from '../../auth';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
 import { PaymentAmountService } from '../amount';
 import { PaymentCurrencyService } from '../currency';
 

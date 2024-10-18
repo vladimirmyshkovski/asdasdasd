@@ -14,7 +14,7 @@ import {
   GetCurrentAccountResponse,
 } from '@kvads/proto/dist/target/auth/auth.pb';
 import { parseGRPCResponse } from '../common/helpers';
-import { ClassLoggerDecorator as Logger } from '../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { logger } from './auth.logger';
 
 /**

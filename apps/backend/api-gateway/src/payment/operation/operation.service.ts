@@ -13,7 +13,7 @@ import {
 import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
 import { logger } from './operation.logger';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Injectable()

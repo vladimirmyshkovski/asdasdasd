@@ -39,6 +39,7 @@
     "@kvads/edgedb-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@kvads/minio-client-module": "workspace:^",
+    "@kvads/common-module": "workspace:^",
     "@myrotvorets/buffer-stream": "^1.4.0",
     "@nestjs/bull": "^10.0.1",
     "@nestjs/common": "^9.4.3",

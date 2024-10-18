@@ -134,7 +134,7 @@ export namespace $default {
     "channelId": string;
     "raw": unknown;
     "selected": boolean;
-    "account"?: string | null;
+    "account": string;
   }
   export interface TelegramMessage extends base.Timestamp, base.SoftDeleteble {
     "post": TelegramPost;

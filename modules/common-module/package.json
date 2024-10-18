@@ -1,0 +1,52 @@
+{
+  "name": "@kvads/common-module",
+  "version": "0.0.1",
+  "description": "",
+  "author": "Vladimir Myshkovski",
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "scripts": {
+    "prebuild": "rimraf dist",
+    "build": "nest build",
+    "deploy": "sh ./publish.sh",
+    "lint": "eslint \"{lib,test}/**/*.ts\"",
+    "lint:fix": "eslint \"{lib,test}/**/*.ts\" --fix",
+    "format": "prettier **/**/*.ts --ignore-path ./.prettierignore --write",
+    "audit:convert": "yarn-audit-fix --flow=convert",
+    "audit:patch": "yarn-audit-fix --flow=patch",
+    "audit:fix": "npx yarn-audit-fix --package-lock-only=false --force --legacy-peer-deps --flow=convert",
+    "major": "npm run release -- --release-as major",
+    "minor": "npm run release -- --release-as minor",
+    "patch": "npm run release -- --release-as patch",
+    "generate:edgeql": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
+    "release": "standard-version",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@kvads/proto": "workspace:^",
+    "@nestjs/common": "^10.4.5",
+    "@nestjs/microservices": "^10.3.8",
+    "reflect-metadata": "^0.2.2",
+    "typescript": "^5.4.5"
+  },
+  "devDependencies": {
+    "tslib": "^2.6.2"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "lib",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node"
+  }
+}

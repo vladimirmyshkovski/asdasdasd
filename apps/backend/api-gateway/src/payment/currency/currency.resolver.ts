@@ -9,7 +9,9 @@ import {
 import { getLogger } from './currency.logger';
 import { PaymentCurrencyService } from './currency.service';
 import { GqlAuthGuard } from '../../auth';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Resolver(() => PaymentCurrencyModel)
 export class PaymentCurrencyResolver {
   private readonly logger = getLogger();

@@ -8,7 +8,7 @@ import { AuthModule } from '../../auth';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
-} from '../../common';
+} from '@kvads/common-module';
 
 @Module({
   imports: [

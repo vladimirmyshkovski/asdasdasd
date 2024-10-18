@@ -38,7 +38,7 @@ import {
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
 } from '@kvads/proto/dist/target/payment/amount/amount.pb';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Injectable()

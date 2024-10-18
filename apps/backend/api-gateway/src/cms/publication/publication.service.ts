@@ -31,7 +31,7 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { GraphQLError } from 'graphql';
 import { logger } from './publication.logger';
-import { ClassLoggerDecorator as Logger } from '../../common/decorators';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
 @Injectable()

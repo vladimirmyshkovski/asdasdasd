@@ -56,12 +56,16 @@ import {
   SendMessageInChannelByChannelIdRequestDto,
   UpdatePostByIdRequestDto,
 } from './dto';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
+import { logger } from './channel.logger';
 
+@Logger()
 @Controller()
 @TelegramChannelServiceControllerMethods()
 export class TelegramChannelController
   implements TelegramChannelServiceController
 {
+  private readonly logger = logger;
   constructor(
     private readonly service: TelegramChannelService,
     private readonly minio: MinioClientService,
@@ -128,8 +132,6 @@ export class TelegramChannelController
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     return await this.service.getMessageHistoryOfChannelByChannelId({
       ...request,
-      appId: '',
-      channelUsername: '',
     });
   }
 
