@@ -11,7 +11,7 @@ select Plan {
   totalPublicationsCount,
   archivedPublicationsCount,
   createdPublicationsCount,
-  planedPublicationsCount,
+  plannedPublicationsCount,
   publishedPublicationsCount,
 }
 filter .channelId in array_unpack(<array<uuid>>$channelIds)

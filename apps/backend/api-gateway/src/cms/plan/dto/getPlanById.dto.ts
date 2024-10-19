@@ -46,7 +46,7 @@ export class GetPlanByIdSuccessResponseDto
   createdPublicationsCount: number;
 
   @IsInt()
-  planedPublicationsCount: number;
+  plannedPublicationsCount: number;
 
   @IsInt()
   publishedPublicationsCount: number;

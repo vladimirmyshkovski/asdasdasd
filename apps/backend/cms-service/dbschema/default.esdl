@@ -1,9 +1,9 @@
 module default {
   scalar type Platform extending enum<Telegram>;
   scalar type PublicationStatus extending enum<
-    Archived, 
-    Created, 
-    Planned, 
+    Archived,
+    Created,
+    Planned,
     Published
   >;
   scalar type PublicationActionOrderStatus extending enum<
@@ -193,7 +193,7 @@ module default {
 
     archivedPublications := (( select .publications filter .status = PublicationStatus.Archived ));
     createdPublications := (( select .publications filter .status = PublicationStatus.Created ));
-    plannedPublications := (( select .publications filter .status = PublicationStatus.Planned ));
+    plannedPublications := (( select .publications filter .status = PublicationStatus.Planned));
     publishedPublications := (( select .publications filter .status = PublicationStatus.Published ));
 
     totalPublicationsCount := count(.publications);

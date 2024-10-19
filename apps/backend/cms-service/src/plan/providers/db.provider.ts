@@ -1,14 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { EdgeDBService } from '@kvads/edgedb-module';
+import { Injectable } from '@nestjs/common';
+
 import {
-  getPlansByChannelId,
-  getPlansByChannelIds,
   createPlan,
   CreatePlanArgs,
   CreatePlanReturns,
   getPlanById,
   GetPlanByIdArgs,
   GetPlanByIdReturns,
+  getPlansByChannelId,
+  GetPlansByChannelIdArgs,
+  GetPlansByChannelIdReturns,
+  getPlansByChannelIds,
+  GetPlansByChannelIdsArgs,
+  GetPlansByChannelIdsReturns,
   isPlanDeletedById,
   IsPlanDeletedByIdArgs,
   IsPlanDeletedByIdReturns,
@@ -18,20 +24,23 @@ import {
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
-  GetPlansByChannelIdReturns,
-  GetPlansByChannelIdArgs,
-  GetPlansByChannelIdsArgs,
-  GetPlansByChannelIdsReturns,
 } from '../../../edgeql/queries';
+import { getLogger } from '../plan.logger';
 
 @Injectable()
 export class PlanDatabaseProvider {
+  private readonly logger = getLogger('CmsPlanPlanDatabaseProvider');
   constructor(private readonly $edgedb: EdgeDBService) {}
 
   async getPlansByChannelId(
     args: GetPlansByChannelIdArgs,
   ): Promise<GetPlansByChannelIdReturns> {
-    return getPlansByChannelId(this.$edgedb.client, args);
+    try {
+      return getPlansByChannelId(this.$edgedb.client, args);
+    } catch (error) {
+      console.error('error', error);
+      return [];
+    }
   }
 
   async getPlansByChannelIds(

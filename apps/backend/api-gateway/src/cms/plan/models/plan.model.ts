@@ -67,7 +67,7 @@ export class PlanModel implements Plan {
   canceledPublications: PublicationModel[];
 
   @Field(() => [PublicationModel], { nullable: true })
-  planedPublications: PublicationModel[];
+  plannedPublications: PublicationModel[];
 
   @Field(() => [PublicationModel], { nullable: true })
   publishedPublications: PublicationModel[];
@@ -85,7 +85,7 @@ export class PlanModel implements Plan {
   createdPublicationsCount: number;
 
   @Field(() => Number)
-  planedPublicationsCount: number;
+  plannedPublicationsCount: number;
 
   @Field(() => Number)
   publishedPublicationsCount: number;

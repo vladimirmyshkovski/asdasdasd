@@ -79,12 +79,7 @@ module base {
       index on (.endAt);
     }
 
-    abstract type TimestampEvent extending base::Timestamp, base::Event {
-        # required startAt: datetime;
-        # required endAt: datetime;
-        # constraint expression on
-        #     (.startAt < .endAt);
-    }
+    abstract type TimestampEvent extending base::Timestamp, base::Event {}
 
     abstract type Creator extending Timestamp {
       required creator: uuid;

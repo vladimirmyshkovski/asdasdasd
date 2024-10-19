@@ -19,11 +19,13 @@ import {
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { getLogger } from './plan.logger';
 
 @Logger()
 @Controller()
 @PlanServiceControllerMethods()
 export class PlanController implements PlanServiceController {
+  private readonly logger = getLogger('CmsPlanController');
   constructor(private readonly planService: PlanService) {}
 
   async getPlansByChannelId(

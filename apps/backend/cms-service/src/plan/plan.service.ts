@@ -16,9 +16,13 @@ import {
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanDatabaseProvider } from './providers';
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { getLogger } from './plan.logger';
 
+@Logger()
 @Injectable()
 export class PlanService {
+  private readonly logger = getLogger('CmsPlanService');
   constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
