@@ -1,5 +1,5 @@
-import { QueryGetPlansByChannelIdArgs } from '../../../../__generated__/graphql';
-import { FetchPolicy } from '@apollo/client/core';
+import { QueryGetPlansByChannelIdArgs } from "../../../../__generated__/graphql";
+import { FetchPolicy } from "@apollo/client/core";
 export declare const getPlansByChannelId: (variables: QueryGetPlansByChannelIdArgs, options: {
     token: string;
     fetchPolicy?: FetchPolicy;
@@ -9,6 +9,11 @@ export declare const getPlansByChannelId: (variables: QueryGetPlansByChannelIdAr
     name: string;
     startDate?: any;
     endDate?: any;
+    totalPublicationsCount?: number | null | undefined;
+    archivedPublicationsCount?: number | null | undefined;
+    createdPublicationsCount?: number | null | undefined;
+    planedPublicationsCount?: number | null | undefined;
+    publishedPublicationsCount?: number | null | undefined;
     channel?: {
         __typename?: "TelegramChannelModel" | undefined;
         app: {

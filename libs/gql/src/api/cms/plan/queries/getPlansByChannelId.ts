@@ -1,8 +1,8 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { QueryGetPlansByChannelIdArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { QueryGetPlansByChannelIdArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PLANS_BY_CHANNEL_ID = gql(`
   query getPlansByChannelId($channelId: String!) {
@@ -11,6 +11,11 @@ const GET_PLANS_BY_CHANNEL_ID = gql(`
       name,
       startDate,
       endDate,
+      totalPublicationsCount,
+      archivedPublicationsCount,
+      createdPublicationsCount,
+      planedPublicationsCount,
+      publishedPublicationsCount,
       channel {
         app {
           id
@@ -31,21 +36,21 @@ export const getPlansByChannelId = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (error) {
-      console.error('Error in getPlansByChannel', error);
+      console.error("Error in getPlansByChannel", error);
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
       return data.getPlansByChannelId;
     }
   } catch (error) {
-    console.error('Error in getPlansByChannel', error);
-    let message = 'error';
+    console.error("Error in getPlansByChannel", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

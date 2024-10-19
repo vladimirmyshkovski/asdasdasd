@@ -91,6 +91,11 @@ export interface GetPlanByIdSuccessResponse {
   endDate: string;
   createdDate: string;
   updatedDate: string;
+  totalPublicationsCount: number;
+  archivedPublicationsCount: number;
+  createdPublicationsCount: number;
+  planedPublicationsCount: number;
+  publishedPublicationsCount: number;
 }
 
 export interface GetPlanByIdErrorResponse {

@@ -3,30 +3,40 @@ import Layout from '../../../../layouts/Dashboard.astro';
 import {
  getTelegramChannelById
 } from '@kvads/gql/src';
+
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
+const id = Astro.params.id || ''
+
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const id = Astro.params.id || ''
-let messages = [];
-let channel: any = {}
-if (id) {
-  channel = await getTelegramChannelById(
-    { id, offset: 0, limit: 100 }, { token, fetchPolicy }
-  )
-  console.log('channel', channel);
-  if (channel) {
-    for (const history of channel.history) {
-      messages = channel.history;
-      if (history.reactions) {
-        for (const reaction of history.reactions) {
-          console.log('reaction', reaction);
-          console.log('reactionEmoji', reaction.reactionEmoji);
+
+type Channel = Awaited<ReturnType<typeof getTelegramChannelById>>;
+type Message = NonNullable<NonNullable<Channel>['history']>[number];
+
+let channel: Channel; 
+let messages: Message[]  = [];
+
+try {
+  if (id) {
+    channel = await getTelegramChannelById(
+      { id }, { token, fetchPolicy }
+    )
+    if (channel && channel.history) {
+      messages = channel.history; 
+      for (const history of channel.history) {
+        if (history.reactions) {
+          for (const reaction of history.reactions) {
+            console.log('reaction', reaction);
+            console.log('reactionEmoji', reaction.reactionEmoji);
+          }
         }
       }
     }
   }
+} catch {
+  return  Astro.redirect('/telegram/channels')
 }
 ---
 <Layout title={id}>
@@ -35,16 +45,12 @@ if (id) {
       <div class="card-body">
         <a
           class="link link-primary"
-          href={`https://t.me/${channel.username}/${message.id}`}
+          href={`https://t.me/${channel?.username}/${message.id}`}
         >
           { message.id }
         </a>
         <p>
           { message.text }
-        </p>
-        <p>
-          { message.reactions ? message.reactions[0].count : null }
-          { message.reactions ? message.reactions[0].reactionEmoji.emoji : null }
         </p>
       </div>
       )}

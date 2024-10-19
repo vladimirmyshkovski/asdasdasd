@@ -1,9 +1,10 @@
 ---
+import { getPlansByChannelId  } from '@kvads/gql/src';
+
+type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number]
+
 interface Props {
-  plans?: {
-    id: string | number;
-    name: string;
-  }[]
+  plans?: Plan[]
 }
 
 const plans = Astro.props.plans || [];
@@ -29,8 +30,12 @@ if (generalCheckbox) {
           <th>
             <input id="general-checkbox" type="checkbox" checked="checked" class="checkbox" />
           </th>
-          <th>ID</th>
           <th>Name</th>
+          <th>Total</th>
+          <th>Archived</th>
+          <th>Created</th>
+          <th>Planned</th>
+          <th>Published</th>
         </tr>
       :
         <div class="flex flex-column justify-center align-center p-10">
@@ -54,11 +59,23 @@ if (generalCheckbox) {
         </td>
         <td>
           <a class="link link-primary" href={`/cms/plans/${plan.id}`}>
-            { plan.id }
+            { plan.name }
           </a>
         </td>
         <td>
-          { plan.name }
+          { plan.totalPublicationsCount }
+        </td>
+        <td>
+          { plan.archivedPublicationsCount }
+        </td>
+        <td>
+          { plan.createdPublicationsCount }
+        </td>
+        <td>
+          { plan.planedPublicationsCount }
+        </td>
+        <td>
+          { plan.publishedPublicationsCount }
         </td>
       </tr>
     )}
