@@ -265,27 +265,27 @@ type PaymentPlanModel {
 
 type PlanModel {
   archivedPublications: [PublicationModel!]
-  archivedPublicationsCount: Float
+  archivedPublicationsCount: Float!
   canceledPublications: [PublicationModel!]
   channel: TelegramChannelModel
   channelId: String!
   completedPublications: [PublicationModel!]
   createdDate: DateTime
   createdPublications: [PublicationModel!]
-  createdPublicationsCount: Float
+  createdPublicationsCount: Float!
   deletedDate: DateTime
   endDate: DateTime
   id: ID!
   isDeleted: Boolean!
   name: String!
   planedPublications: [PublicationModel!]
-  planedPublicationsCount: Float
+  planedPublicationsCount: Float!
   publications(limit: Float, offset: Float): [PublicationModel!]!
   publishedPublications: [PublicationModel!]
-  publishedPublicationsCount: Float
+  publishedPublicationsCount: Float!
   startDate: DateTime
   totalPublications: [PublicationModel!]
-  totalPublicationsCount: Float
+  totalPublicationsCount: Float!
   updatedDate: DateTime
 }
 

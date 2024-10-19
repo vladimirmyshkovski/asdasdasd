@@ -24,6 +24,7 @@ import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
 import { logger } from './channel.logger';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { PlanModel } from '@api/cms';
 
 @Logger()
 @Resolver(() => TelegramChannelModel)
@@ -207,6 +208,20 @@ export class TelegramChannelResolver {
   }
 
   /*
+  @ResolveField()
+  @UseGuards(GqlAuthGuard)
+  async plans(@Parent() channel: TelegramChannelModel): Promise<object[]> {
+    const channelId = channel.id;
+
+    if (channelId) {
+      const response = await this.telegramChannelService.getPlansByChannelId({
+        channelId,
+      });
+      return response?.plans || [];
+    }
+    return [];
+  }
+
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async publications(

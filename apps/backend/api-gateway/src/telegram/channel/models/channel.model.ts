@@ -32,7 +32,7 @@ export class TelegramChannelInfoModel implements GetChannelInfoSuccessResponse {
   @Field(() => Boolean)
   participantsHidden: boolean;
 
-  @Field(() => String!)
+  @Field(() => String)
   about: string;
 
   @Field(() => Int)
@@ -62,7 +62,7 @@ export class TelegramChannelInfoModel implements GetChannelInfoSuccessResponse {
 
 @ObjectType()
 export class TelegramChannelModel implements TelegramChannel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => TelegramAppModel)
@@ -124,7 +124,7 @@ export class CreateTelegramChannelsOutput {
 
 @ObjectType()
 export class GetTelegramChannelsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 
@@ -151,7 +151,7 @@ export class CreateTelegramChannelByIdInput {
 
 @ObjectType()
 export class CreateTelegramChannelByIdOutput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -162,7 +162,7 @@ export class CreateTelegramChannelByIdOutput {
 export class UpdateTelegramChannelByIdInput
   implements UpdateTelegramChannelByIdRequest
 {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -194,13 +194,13 @@ export class UpdateTelegramChannelByIdInput
 export class MessagesHistoryModel
   implements GetMessageHistoryOfChannelByChannelIdSuccessResponse
 {
-  @Field(() => Int!)
+  @Field(() => Int)
   id: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
 
-  @Field(() => String!)
+  @Field(() => String)
   text: string;
 
   @Field(() => [ReactionFromMessageModel], { nullable: true })
@@ -209,7 +209,7 @@ export class MessagesHistoryModel
 
 @ObjectType()
 export class ReactionFromMessageModel implements ReactionFromMessage {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 
   @Field(() => ReactionEmojiModel, { nullable: true })
@@ -218,22 +218,22 @@ export class ReactionFromMessageModel implements ReactionFromMessage {
 
 @ObjectType()
 export class ReactionEmojiModel implements ReactionEmoji {
-  @Field(() => String!)
+  @Field(() => String)
   type: ReactionEmoji_ReactionTypes;
 
-  @Field(() => String!)
+  @Field(() => String)
   emoji?: string | undefined;
 }
 
 @InputType()
 export class DeleteTelegramChannelByIdInput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
 @ObjectType()
 export class DeleteTelegramChannelByIdOutput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
