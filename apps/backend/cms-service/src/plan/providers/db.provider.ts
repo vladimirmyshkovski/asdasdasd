@@ -29,7 +29,7 @@ import { getLogger } from '../plan.logger';
 
 @Injectable()
 export class PlanDatabaseProvider {
-  private readonly logger = getLogger('CmsPlanPlanDatabaseProvider');
+  private readonly logger = getLogger('CmsPlanDatabaseProvider');
   constructor(private readonly $edgedb: EdgeDBService) {}
 
   async getPlansByChannelId(
