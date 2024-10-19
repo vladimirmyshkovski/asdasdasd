@@ -40,12 +40,17 @@ const MethodLoggerDecorator = (target, propertyKey, descriptor, options) => {
                 payload = args;
             }
             logger.log(`'${propertyKey}' invoke -> ${JSON.stringify(payload)}`);
-            const data = yield method.apply(this, args);
             const executeTime = (options === null || options === void 0 ? void 0 : options.timestamp)
                 ? `${Date.now() - currentTime}ms.`
                 : "";
-            logger.log(`'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`);
-            return data;
+            try {
+                const data = yield method.apply(this, args);
+                logger.log(`'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`);
+                return data;
+            }
+            catch (e) {
+                logger.error(`'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`);
+            }
         });
     };
 };
