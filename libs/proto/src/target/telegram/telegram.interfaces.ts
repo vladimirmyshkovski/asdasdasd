@@ -129,12 +129,12 @@ export namespace $default {
   }
   export interface TelegramChannel extends base.Timestamp, base.SoftDeleteble {
     "app": TelegramApp;
-    "account": string;
     "username": string;
     "accessHash": string;
     "channelId": string;
     "raw": unknown;
     "selected": boolean;
+    "account": string;
   }
   export interface TelegramMessage extends base.Timestamp, base.SoftDeleteble {
     "post": TelegramPost;
