@@ -94,7 +94,7 @@ export interface GetPlanByIdSuccessResponse {
   totalPublicationsCount: number;
   archivedPublicationsCount: number;
   createdPublicationsCount: number;
-  planedPublicationsCount: number;
+  plannedPublicationsCount: number;
   publishedPublicationsCount: number;
 }
 

@@ -107,7 +107,7 @@ message GetPlanByIdSuccessResponse {
   int32 totalPublicationsCount = 8; 
   int32 archivedPublicationsCount = 9; 
   int32 createdPublicationsCount = 10; 
-  int32 planedPublicationsCount = 11; 
+  int32 plannedPublicationsCount = 11; 
   int32 publishedPublicationsCount = 12; 
 }
 

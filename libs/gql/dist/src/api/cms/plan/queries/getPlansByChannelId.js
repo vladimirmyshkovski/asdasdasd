@@ -14,7 +14,7 @@ const GET_PLANS_BY_CHANNEL_ID = (0, __generated__1.gql)(`
       totalPublicationsCount,
       archivedPublicationsCount,
       createdPublicationsCount,
-      planedPublicationsCount,
+      plannedPublicationsCount,
       publishedPublicationsCount,
       channel {
         app {

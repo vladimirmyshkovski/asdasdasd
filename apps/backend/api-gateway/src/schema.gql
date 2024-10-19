@@ -278,8 +278,8 @@ type PlanModel {
   id: ID!
   isDeleted: Boolean!
   name: String!
-  planedPublications: [PublicationModel!]
-  planedPublicationsCount: Float!
+  plannedPublications: [PublicationModel!]
+  plannedPublicationsCount: Float!
   publications(limit: Float, offset: Float): [PublicationModel!]!
   publishedPublications: [PublicationModel!]
   publishedPublicationsCount: Float!

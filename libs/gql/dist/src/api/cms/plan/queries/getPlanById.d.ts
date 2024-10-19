@@ -9,11 +9,11 @@ export declare const getPlanById: (variables: QueryGetPlanByIdArgs, options: {
     name: string;
     startDate?: any;
     endDate?: any;
-    totalPublicationsCount?: number | null | undefined;
-    archivedPublicationsCount?: number | null | undefined;
-    createdPublicationsCount?: number | null | undefined;
-    planedPublicationsCount?: number | null | undefined;
-    publishedPublicationsCount?: number | null | undefined;
+    totalPublicationsCount: number;
+    archivedPublicationsCount: number;
+    createdPublicationsCount: number;
+    plannedPublicationsCount: number;
+    publishedPublicationsCount: number;
     channel?: {
         __typename?: "TelegramChannelModel" | undefined;
         id: string;

@@ -10,7 +10,7 @@ select Plan {
   totalPublicationsCount,
   archivedPublicationsCount,
   createdPublicationsCount,
-  planedPublicationsCount,
+  plannedPublicationsCount,
   publishedPublicationsCount,
 }
 filter .id = <uuid>$id

@@ -367,27 +367,27 @@ export type PaymentPlanModel = {
 export type PlanModel = {
     __typename?: 'PlanModel';
     archivedPublications?: Maybe<Array<PublicationModel>>;
-    archivedPublicationsCount?: Maybe<Scalars['Float']['output']>;
+    archivedPublicationsCount: Scalars['Float']['output'];
     canceledPublications?: Maybe<Array<PublicationModel>>;
     channel?: Maybe<TelegramChannelModel>;
     channelId: Scalars['String']['output'];
     completedPublications?: Maybe<Array<PublicationModel>>;
     createdDate?: Maybe<Scalars['DateTime']['output']>;
     createdPublications?: Maybe<Array<PublicationModel>>;
-    createdPublicationsCount?: Maybe<Scalars['Float']['output']>;
+    createdPublicationsCount: Scalars['Float']['output'];
     deletedDate?: Maybe<Scalars['DateTime']['output']>;
     endDate?: Maybe<Scalars['DateTime']['output']>;
     id: Scalars['ID']['output'];
     isDeleted: Scalars['Boolean']['output'];
     name: Scalars['String']['output'];
-    planedPublications?: Maybe<Array<PublicationModel>>;
-    planedPublicationsCount?: Maybe<Scalars['Float']['output']>;
+    plannedPublications?: Maybe<Array<PublicationModel>>;
+    plannedPublicationsCount: Scalars['Float']['output'];
     publications: Array<PublicationModel>;
     publishedPublications?: Maybe<Array<PublicationModel>>;
-    publishedPublicationsCount?: Maybe<Scalars['Float']['output']>;
+    publishedPublicationsCount: Scalars['Float']['output'];
     startDate?: Maybe<Scalars['DateTime']['output']>;
     totalPublications?: Maybe<Array<PublicationModel>>;
-    totalPublicationsCount?: Maybe<Scalars['Float']['output']>;
+    totalPublicationsCount: Scalars['Float']['output'];
     updatedDate?: Maybe<Scalars['DateTime']['output']>;
 };
 export type PlanModelPublicationsArgs = {
@@ -927,11 +927,11 @@ export type GetPlanByIdQuery = {
         name: string;
         startDate?: any | null;
         endDate?: any | null;
-        totalPublicationsCount?: number | null;
-        archivedPublicationsCount?: number | null;
-        createdPublicationsCount?: number | null;
-        planedPublicationsCount?: number | null;
-        publishedPublicationsCount?: number | null;
+        totalPublicationsCount: number;
+        archivedPublicationsCount: number;
+        createdPublicationsCount: number;
+        plannedPublicationsCount: number;
+        publishedPublicationsCount: number;
         channel?: {
             __typename?: 'TelegramChannelModel';
             id: string;
@@ -953,11 +953,11 @@ export type GetPlansByChannelIdQuery = {
         name: string;
         startDate?: any | null;
         endDate?: any | null;
-        totalPublicationsCount?: number | null;
-        archivedPublicationsCount?: number | null;
-        createdPublicationsCount?: number | null;
-        planedPublicationsCount?: number | null;
-        publishedPublicationsCount?: number | null;
+        totalPublicationsCount: number;
+        archivedPublicationsCount: number;
+        createdPublicationsCount: number;
+        plannedPublicationsCount: number;
+        publishedPublicationsCount: number;
         channel?: {
             __typename?: 'TelegramChannelModel';
             app: {
