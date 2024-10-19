@@ -58,6 +58,7 @@ import {
 } from './dto';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
 import { logger } from './channel.logger';
+import { TelegramChannelHelper } from './channel.helper';
 
 @Logger()
 @Controller()
@@ -68,7 +69,7 @@ export class TelegramChannelController
   private readonly logger = logger;
   constructor(
     private readonly service: TelegramChannelService,
-    private readonly minio: MinioClientService,
+    private readonly helper: TelegramChannelHelper,
   ) {}
 
   async createTelegramChannels(
@@ -173,8 +174,8 @@ export class TelegramChannelController
     return await this.service.readMessages(request);
   }
 
-  getEmojisList(request: GetEmojisListRequest): GetEmojisListResponse {
-    return this.service.getEmojisList();
+  getEmojisList(): GetEmojisListResponse {
+    return this.helper.getEmojisList();
   }
 
   async sendReaction(
