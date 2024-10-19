@@ -11,6 +11,7 @@ service PlanService {
   rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
   rpc RestorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
 }
+
 enum PlanServiceErrorCode {
     PLAN_DOES_NOT_EXIST = 0;
     CHANNEL_DOES_NOT_EXIST = 1;
@@ -103,6 +104,11 @@ message GetPlanByIdSuccessResponse {
   string endDate = 5;
   string createdDate = 6;
   string updatedDate = 7;
+  int32 totalPublicationsCount = 8; 
+  int32 archivedPublicationsCount = 9; 
+  int32 createdPublicationsCount = 10; 
+  int32 planedPublicationsCount = 11; 
+  int32 publishedPublicationsCount = 12; 
 }
 
 message GetPlanByIdErrorResponse {

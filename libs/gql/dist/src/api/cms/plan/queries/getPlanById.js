@@ -11,6 +11,11 @@ const GET_PLAN_BY_ID = (0, __generated__1.gql)(`
       name,
       startDate,
       endDate,
+      totalPublicationsCount,
+      archivedPublicationsCount,
+      createdPublicationsCount,
+      planedPublicationsCount,
+      publishedPublicationsCount,
       channel {
         id
         app {
@@ -28,13 +33,13 @@ const getPlanById = async (variables, options) => {
             variables,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         if (error) {
-            console.error('Error in getPlanById', error);
+            console.error("Error in getPlanById", error);
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
@@ -42,8 +47,8 @@ const getPlanById = async (variables, options) => {
         }
     }
     catch (error) {
-        console.error('Error in getPlanById', error);
-        let message = 'error';
+        console.error("Error in getPlanById", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }

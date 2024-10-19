@@ -326,6 +326,8 @@ export type PaymentAmountModel = {
 };
 export type PaymentCurrencyModel = {
     __typename?: 'PaymentCurrencyModel';
+    chainId: Scalars['String']['output'];
+    decimalPlaces: Scalars['Float']['output'];
     id: Scalars['ID']['output'];
     name: Scalars['String']['output'];
     symbol: Scalars['String']['output'];
@@ -925,6 +927,11 @@ export type GetPlanByIdQuery = {
         name: string;
         startDate?: any | null;
         endDate?: any | null;
+        totalPublicationsCount?: number | null;
+        archivedPublicationsCount?: number | null;
+        createdPublicationsCount?: number | null;
+        planedPublicationsCount?: number | null;
+        publishedPublicationsCount?: number | null;
         channel?: {
             __typename?: 'TelegramChannelModel';
             id: string;
@@ -946,6 +953,11 @@ export type GetPlansByChannelIdQuery = {
         name: string;
         startDate?: any | null;
         endDate?: any | null;
+        totalPublicationsCount?: number | null;
+        archivedPublicationsCount?: number | null;
+        createdPublicationsCount?: number | null;
+        planedPublicationsCount?: number | null;
+        publishedPublicationsCount?: number | null;
         channel?: {
             __typename?: 'TelegramChannelModel';
             app: {
