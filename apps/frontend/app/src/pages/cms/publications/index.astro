@@ -2,7 +2,6 @@
 import {
   getPublicationsByPlanId,
   getPlanById,
-  getPlansByAccount,
   getPlansByChannelId,
   getTelegramChannelsByAccount,
 } from '@kvads/gql/src';
@@ -23,7 +22,7 @@ console.log('id', id);
 console.log('url', Astro.request.url);
 type Publications = Awaited<ReturnType<typeof getPublicationsByPlanId>>;
 type Plan = Awaited<ReturnType<typeof getPlanById>>;
-type Plans = Awaited<ReturnType<typeof getPlansByAccount>>;
+type Plans = Awaited<ReturnType<typeof getPlansByChannelId>>;
 type TelegramChannels = Awaited<ReturnType<typeof getTelegramChannelsByAccount>>;
 
 let channelId = Astro.url.searchParams.get('channelId') || '';

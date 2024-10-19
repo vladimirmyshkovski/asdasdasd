@@ -1,11 +1,11 @@
 ---
 import Layout from '../../../../../layouts/Dashboard.astro';
-import { getTelegramChannelById, getPlansByChannelId } from '@kvads/gql/src';
+import { getPlansByChannelId } from '@kvads/gql/src';
 import PlanTable from '../../../../../components/cms/plans/PlanTable.astro';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
-const id = Astro.params.id || ''
+const channelId = Astro.params.id || ''
 
 if (!token) {
   return Astro.redirect('/auth/signin');
@@ -18,12 +18,10 @@ let channel: Channel;
 let plans: Plan[]; 
 
 try {
-  if (id) {
-    channel = await getTelegramChannelById(
-      { id }, { token, fetchPolicy }
-    )
+  if (channelId) {
     plans = await getPlansByChannelId(
-      { channelId: id }, { token, fetchPolicy }
+      { channelId },
+      { token, fetchPolicy }
     )
   }
 } catch (error) {
@@ -31,7 +29,7 @@ try {
   return  Astro.redirect('/telegram/channels')
 }
 ---
-<Layout title={id}>
+<Layout title={`Plans`}>
   <div class="flex flex-column justify-center align-center p-5">
     <PlanTable {plans} />
   </div>

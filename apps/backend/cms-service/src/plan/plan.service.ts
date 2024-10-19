@@ -64,7 +64,6 @@ export class PlanService {
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    console.log('request in updatePlanById', request);
     const success = await this.planDatabaseProvider.updatePlanById(request);
 
     if (success) {
@@ -86,9 +85,10 @@ export class PlanService {
   async deletePlanById(
     request: DeletePlanByIdRequestDto,
   ): Promise<DeletePlanByIdResponse> {
+    const { id } = request;
     try {
       const plan = await this.planDatabaseProvider.isPlanDeletedById({
-        id: request.id,
+        id,
       });
       if (!plan || plan.isDeleted) throw new Error('DOES_NOT_EXIST');
 
@@ -107,9 +107,10 @@ export class PlanService {
   async restorePlanById(
     request: RestorePlanByIdRequestDto,
   ): Promise<RestorePlanByIdResponse> {
+    const { id } = request;
     try {
       const result = await this.planDatabaseProvider.isPlanDeletedById({
-        id: request.id,
+        id,
       });
       if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
 

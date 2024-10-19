@@ -39,17 +39,17 @@ const MethodLoggerDecorator = (target, propertyKey, descriptor, options) => {
             else {
                 payload = args;
             }
-            logger.log(`'${propertyKey}' invoke -> ${JSON.stringify(payload)}`);
+            logger.log(`'${propertyKey}' invoke -> ${JSON.stringify(payload, null, 2)}`);
             let executeTime = "";
             try {
                 const data = yield method.apply(this, args);
                 executeTime = (options === null || options === void 0 ? void 0 : options.timestamp) ? `${Date.now() - currentTime}ms.` : "";
-                logger.log(`'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`);
+                logger.log(`'${propertyKey}' result -> ${JSON.stringify(data, null, 2)} | ${executeTime}`);
                 return data;
             }
             catch (e) {
                 executeTime = (options === null || options === void 0 ? void 0 : options.timestamp) ? `${Date.now() - currentTime}ms.` : "";
-                logger.error(`'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`);
+                logger.error(`'${propertyKey}' error -> ${JSON.stringify(e, null, 2)} | ${executeTime}`);
             }
         });
     };
