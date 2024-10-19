@@ -7,7 +7,12 @@ select Plan {
   createdDate := to_str(.createdAt),
   updatedDate := to_str(.updatedAt),
   deletedDate := to_str(.deletedAt),
-  isDeleted
+  isDeleted,
+  totalPublicationsCount,
+  archivedPublicationsCount,
+  createdPublicationsCount,
+  planedPublicationsCount,
+  publishedPublicationsCount,
 }
 filter .channelId = <uuid>$channelId
 offset <optional int64>$offset
