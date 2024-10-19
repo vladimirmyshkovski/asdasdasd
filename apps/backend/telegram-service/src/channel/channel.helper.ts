@@ -1,11 +1,88 @@
 import { Injectable } from '@nestjs/common';
-import { FileDto, FileRequestDto, FileMetadata, ImageDementions } from './dto';
+import {
+  FileDto,
+  FileRequestDto,
+  FileMetadata,
+  ImageDementions,
+  ChannelDto,
+  CreateTelegramChannelsOutputDto,
+  TelegramChannelResponseDto,
+  Emoji,
+  TelegramClientResponseDto,
+  ChannelError,
+  ChannelErrors,
+} from './dto';
 import { Api } from 'telegram';
 import { RPCError } from 'telegram/errors';
 import * as Sharp from 'sharp';
+import { GetEmojisListResponse } from 'libs/proto/dist/target/telegram/channel.pb';
 
 @Injectable()
 export class TelegramChannelHelper {
+  providerErrorsHandler({ error }: { error: any }): ChannelError {
+    if (error instanceof RPCError) {
+      return {
+        code: ChannelErrors.getErrorValue(error.errorMessage),
+        message: error.errorMessage,
+      };
+    } else {
+      const msg: string = error.message;
+      if (msg.includes('No such file or directory'))
+        return {
+          code: ChannelErrors.getErrorValue('WRONG_FILE_URL'),
+          message: error.message,
+        };
+      else if (msg.includes('Empty File'))
+        return {
+          code: ChannelErrors.getErrorValue('CAN_NOT_SEND_EMPTY_FILE'),
+          message: error.message,
+        };
+      else if (msg.includes('Emoji not supported'))
+        return {
+          code: ChannelErrors.getErrorValue('EMOJI_NOT_SUPPOTED'),
+          message: error.message,
+        };
+      return {
+        code: ChannelErrors.handleError(msg),
+        message: error.message,
+      };
+    }
+  }
+
+  getTelegramClientHandlingError({
+    error,
+  }: TelegramClientResponseDto): ChannelError {
+    if (error) return error;
+    else
+      return {
+        code: ChannelErrors.getErrorValue('UNRECOGNIZED'),
+        message: 'UNRECOGNIZED',
+      };
+  }
+
+  getEmojisList(): GetEmojisListResponse {
+    const emojis: string[] = [];
+    const emojisInput = Emoji.emojisToArray();
+    for (const emojiPair of emojisInput) {
+      emojis.push(emojiPair.left);
+    }
+    return { emojis };
+  }
+
+  paresChannelOutputDto(
+    channelsInput: ChannelDto[],
+    channelsOutput: CreateTelegramChannelsOutputDto[],
+  ): TelegramChannelResponseDto[] {
+    const result: TelegramChannelResponseDto[] = [];
+    for (let i = 0; i < channelsOutput.length; i++) {
+      result.push({
+        username: channelsInput[i].username,
+        id: channelsOutput[i].id,
+      });
+    }
+    return result;
+  }
+
   async groupMessages(inputFiles: FileRequestDto[]): Promise<FileDto[]> {
     const outputFiles: FileDto[] = [];
     let type = '';
