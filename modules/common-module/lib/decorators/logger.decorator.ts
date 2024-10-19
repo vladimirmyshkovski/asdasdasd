@@ -74,18 +74,18 @@ export const MethodLoggerDecorator = (
     }
 
     logger.log(`'${propertyKey}' invoke -> ${JSON.stringify(payload)}`);
-    const executeTime = options?.timestamp
-      ? `${Date.now() - currentTime}ms.`
-      : "";
+
+    let executeTime = "";
 
     try {
       const data = await method.apply(this, args);
+      executeTime = options?.timestamp ? `${Date.now() - currentTime}ms.` : "";
       logger.log(
         `'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`
       );
-
       return data;
     } catch (e) {
+      executeTime = options?.timestamp ? `${Date.now() - currentTime}ms.` : "";
       logger.error(
         `'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`
       );
