@@ -18,7 +18,9 @@ import {
   GetPlansByChannelIdsResponse,
 } from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Controller()
 @PlanServiceControllerMethods()
 export class PlanController implements PlanServiceController {
