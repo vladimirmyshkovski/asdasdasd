@@ -269,6 +269,8 @@ export class TelegramChannelController
   async sendMessageInChannelByChannelId(
     request: SendMessageInChannelByChannelIdRequest,
   ): Promise<SendMessageInChannelByChannelIdResponse> {
-    throw new Error();
+    return await this.service.sendMessageToChannelsByAppId(
+      new SendMessageInChannelByChannelIdRequestDto(request),
+    );
   }
 }

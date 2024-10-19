@@ -11,32 +11,16 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 const id = Astro.params.id as string;
-let publications: {
-  id: string;
-  status: string;
-  channel: {
-    id: string;
-    username: string;
-  } | undefined;
-  plan: {
-    id: string;
-  };
-  content: {
-    id: string;
-  } | undefined;
-  startDate: string;
-  endDate: string;
-}[] = [];
-let plan: object;
+let publications: Awaited<ReturnType<typeof getPublicationsByPlanId>> = [];
+let plan: Awaited<ReturnType<typeof getPlanById>>;
 
 try {
-  const planFromServer = await getPlanById(
+  /*
+  const plan = await getPlanById(
     { id },
     { token, fetchPolicy }
   );
-  if (planFromServer) {
-    plan = planFromServer
-  }
+  */
   publications = await getPublicationsByPlanId(
     { planId: id },
     { token, fetchPolicy }
@@ -51,6 +35,3 @@ try {
       <PublicationTable planId={id} {publications} />
     </div>
 </Layout>
-
-
-

@@ -37,8 +37,7 @@ export class PlanDatabaseProvider {
   ): Promise<GetPlansByChannelIdReturns> {
     try {
       return getPlansByChannelId(this.$edgedb.client, args);
-    } catch (error) {
-      console.error('error', error);
+    } catch {
       return [];
     }
   }
