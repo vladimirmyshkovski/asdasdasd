@@ -49,10 +49,12 @@ import {
   GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
 } from '../../../edgeql/queries';
+import { getLogger } from '../order.logger';
 
 @Injectable()
 export class PublicationActionOrderDatabaseProvider {
   constructor(private readonly $edgedb: EdgeDBService) {}
+  private readonly logger = getLogger('PublicationActionOrderDatabaseProvider');
 
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderArgs,

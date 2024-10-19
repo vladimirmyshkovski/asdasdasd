@@ -1,5 +1,10 @@
 import { ConsoleLogger } from '@nestjs/common';
 
-export const logger = process.env.NODE_ENV?.startsWith('dev')
-  ? new ConsoleLogger('TelegramChannelModule')
-  : new ConsoleLogger('TelegramChannelModule'); // newLogger('TelegramService');
+const LOGGER_NAME = 'TelegramChannelModule';
+
+export const getLogger = (name = LOGGER_NAME) =>
+  process.env.NODE_ENV?.startsWith('dev')
+    ? new ConsoleLogger(name)
+    : new ConsoleLogger(name);
+
+export const logger = getLogger();

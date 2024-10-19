@@ -21,13 +21,12 @@ import {
 } from '../post';
 
 import { TelegramChannelHelper } from './channel.helper';
-import { logger } from './channel.logger';
+import { getLogger } from './channel.logger';
 import {
   CancelReactionRequestDto,
   CancelReactionResponseDto,
   ChannelCredentialsDto,
   ChannelDto,
-  ChannelError,
   ChannelErrors,
   CheckReactionRequestDto,
   CheckReactionResponseDto,
@@ -83,7 +82,7 @@ import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 
 @Injectable()
 export class TelegramChannelService {
-  private readonly logger: LoggerService = logger;
+  private readonly logger: LoggerService = getLogger('TelegramChannelService');
   @Inject(forwardRef(() => TelegramPostService))
   private readonly postService: TelegramPostService;
   @Inject(forwardRef(() => TelegramAppService))

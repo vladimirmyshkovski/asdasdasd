@@ -17,7 +17,6 @@ import {
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
-  GetEmojisListRequest,
   GetEmojisListResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelByChannelIdResponse,
@@ -39,8 +38,6 @@ import {
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Controller } from '@nestjs/common';
-import { MinioClientService } from 'modules/minio-client-module/dist';
-
 import { TelegramChannelService } from './channel.service';
 import {
   CreateTelegramChannelsRequestDto,
@@ -57,7 +54,7 @@ import {
   UpdatePostByIdRequestDto,
 } from './dto';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
-import { logger } from './channel.logger';
+import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 
 @Logger()
@@ -66,7 +63,7 @@ import { TelegramChannelHelper } from './channel.helper';
 export class TelegramChannelController
   implements TelegramChannelServiceController
 {
-  private readonly logger = logger;
+  private readonly logger = getLogger('TelegramChannelController');
   constructor(
     private readonly service: TelegramChannelService,
     private readonly helper: TelegramChannelHelper,
