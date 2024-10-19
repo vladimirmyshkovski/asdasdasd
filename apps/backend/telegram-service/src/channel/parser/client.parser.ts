@@ -3,7 +3,7 @@ import type { Api } from 'telegram';
 
 @Injectable()
 export class TelegramChannelClientParser {
-  private parseChatPhoto(photo: Api.TypeChatPhoto) {
+  parseChatPhoto(photo: Api.TypeChatPhoto) {
     if (photo.className === 'ChatPhoto') {
       return photo.toJSON();
     }

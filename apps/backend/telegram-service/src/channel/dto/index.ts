@@ -1,4 +1,5 @@
 import { Api, TelegramClient } from 'telegram';
+
 import { ChannelError } from './errorTypes';
 
 export class ChannelCredentials {

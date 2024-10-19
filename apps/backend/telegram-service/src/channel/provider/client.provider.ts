@@ -158,7 +158,19 @@ export class TelegramChannelClientProvider {
       if (!client) {
         throw Error('Client does not exist!');
       }
-      const channels = [];
+      const channels: {
+        accessHash: string;
+        participantsCount: number;
+        creator: boolean;
+        date: string;
+        title: string;
+        username: string;
+        channelId: string;
+        photo: {
+          id: string;
+          buffer: string;
+        };
+      }[] = [];
       const response = await client.invoke(
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
@@ -171,7 +183,7 @@ export class TelegramChannelClientProvider {
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
         if (channel) {
-          channels.push(channel);
+          channels.push({ ...channel, accessHash: String(channel.accessHash) });
         }
       }
 
