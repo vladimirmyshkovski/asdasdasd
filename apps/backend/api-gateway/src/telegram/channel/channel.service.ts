@@ -28,51 +28,56 @@ import {
 import { Observable, firstValueFrom } from 'rxjs';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import {
+  PLAN_SERVICE_NAME,
+  PlanServiceController,
+} from '@kvads/proto/dist/target/cms/plan.pb';
+import { parseGRPCResponse } from '@kvads/common-module';
 
 @Logger()
 @Injectable()
 export class TelegramChannelService implements OnModuleInit {
+  @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
+  private telegramChannelClient: ClientGrpc;
   private telegramChannelGRPCService: TelegramChannelServiceController;
 
-  constructor(
-    @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
-    private telegramChannelClient: ClientGrpc,
-  ) {}
+  @Inject(PLAN_SERVICE_NAME)
+  private planClient: ClientGrpc;
+  private planGRPCService: PlanServiceController;
 
   onModuleInit() {
     this.telegramChannelGRPCService =
       this.telegramChannelClient.getService<TelegramChannelServiceController>(
         TELEGRAM_CHANNEL_SERVICE_NAME,
       );
+
+    this.planGRPCService =
+      this.planClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
   }
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequest,
   ): Promise<CreateTelegramChannelsResponse> {
-    const response =
-      await this.telegramChannelGRPCService.createTelegramChannels(request);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (response) {
-        return { success };
-      } else if (error) {
-      }
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.createTelegramChannels(request),
+    );
+    if (success) {
+      return { success };
+    } else if (error) {
+      throw new BadRequestException(error.message);
     }
-    // const { success, error } = await parseGRPCResponse();
     throw new BadRequestException();
   }
 
   async getTelegramChannelById(
     request: GetTelegramChannelByIdRequest,
   ): Promise<GetTelegramChannelByIdResponse> {
-    const response =
-      await this.telegramChannelGRPCService.getTelegramChannelById(request);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      } else if (error) {
-      }
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelById(request),
+    );
+    if (success) {
+      return { success };
+    } else if (error) {
     }
     throw new BadRequestException();
   }
@@ -81,16 +86,13 @@ export class TelegramChannelService implements OnModuleInit {
     request: GetTelegramChannelsByAccountRequest,
   ): Promise<GetTelegramChannelsByAccountResponse> {
     try {
-      const response =
-        await this.telegramChannelGRPCService.getTelegramChannelsByAccount(
-          request,
-        );
-      if (response instanceof Observable) {
-        const { success, error } = await firstValueFrom(response);
-        if (success) {
-          return { success };
-        } else if (error) {
-        }
+      const { success, error } = await parseGRPCResponse(
+        this.telegramChannelGRPCService.getTelegramChannelsByAccount(request),
+      );
+      if (success) {
+        return { success };
+      } else if (error) {
+        throw new BadRequestException(error.message);
       }
       throw new GraphQLError(
         `Error in getTelegramChannelsByAccount: Unknown error`,
@@ -105,16 +107,15 @@ export class TelegramChannelService implements OnModuleInit {
     request: GetTelegramChannelsCountByAccountRequest,
   ): Promise<GetTelegramChannelsCountByAccountResponse> {
     try {
-      const response =
-        await this.telegramChannelGRPCService.getTelegramChannelsCountByAccount(
+      const { success, error } = await parseGRPCResponse(
+        this.telegramChannelGRPCService.getTelegramChannelsCountByAccount(
           request,
-        );
-      if (response instanceof Observable) {
-        const { success, error } = await firstValueFrom(response);
-        if (success) {
-          return { success };
-        } else if (error) {
-        }
+        ),
+      );
+      if (success) {
+        return { success };
+      } else if (error) {
+        throw new BadRequestException(error.message);
       }
       throw new GraphQLError(
         `Error in getTelegramChannelsCountByAccount: Unknown error`,
@@ -130,15 +131,14 @@ export class TelegramChannelService implements OnModuleInit {
   async getTelegramChannelsByAppId(
     request: GetTelegramChannelsByAppIdRequest,
   ): Promise<GetTelegramChannelsByAppIdResponse> {
-    const response =
-      await this.telegramChannelGRPCService.getTelegramChannelsByAppId(request);
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelsByAppId(request),
+    );
 
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      } else if (error) {
-      }
+    if (success) {
+      return { success };
+    } else if (error) {
+      throw new BadRequestException(error.message);
     }
     throw new BadRequestException();
   }
@@ -146,14 +146,13 @@ export class TelegramChannelService implements OnModuleInit {
   async updateTelegramChannelById(
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
-    const response =
-      await this.telegramChannelGRPCService.updateTelegramChannelById(request);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      } else if (error) {
-      }
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.updateTelegramChannelById(request),
+    );
+    if (success && !error) {
+      return { success };
+    } else if (error) {
+      throw new BadRequestException(error.message);
     }
     throw new BadRequestException();
   }
@@ -161,14 +160,13 @@ export class TelegramChannelService implements OnModuleInit {
   async deleteTelegramChannelById(
     request: DeleteTelegramChannelByIdRequest,
   ): Promise<DeleteTelegramChannelByIdResponse> {
-    const response =
-      await this.telegramChannelGRPCService.deleteTelegramChannelById(request);
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (success) {
-        return { success };
-      } else if (error) {
-      }
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.deleteTelegramChannelById(request),
+    );
+    if (success && !error) {
+      return { success };
+    } else if (error) {
+      throw new BadRequestException(error.message);
     }
     throw new BadRequestException();
   }
@@ -176,17 +174,26 @@ export class TelegramChannelService implements OnModuleInit {
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
   ): Promise<MessagesHistoryOfChannelByChannelIdSuccessResponse> {
-    const response =
-      await this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
         request,
-      );
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-
-      if (success) {
-        return success;
-      }
+      ),
+    );
+    if (success && !error) {
+      return success;
+    } else if (error) {
+      throw new BadRequestException(error?.message);
     }
-    throw new Error();
+    throw new BadRequestException();
+  }
+
+  async getPlansByChannelId(request: { channelId: string }) {
+    const { channelId } = request;
+    const { success, error } = await parseGRPCResponse(
+      this.planGRPCService.getPlansByChannelId({ channelId }),
+    );
+    if (success && !error) {
+      return success;
+    }
   }
 }

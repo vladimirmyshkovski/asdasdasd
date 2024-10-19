@@ -6,7 +6,7 @@ import { TelegramChannelModel } from '../../../telegram/channel/models';
 
 @ObjectType()
 export class PlanModel implements Plan {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -54,40 +54,40 @@ export class PlanModel implements Plan {
   @Field(() => Boolean)
   isDeleted: boolean;
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   totalPublications: PublicationModel[];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   archivedPublications: [];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   createdPublications: [];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   canceledPublications: PublicationModel[];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   planedPublications: PublicationModel[];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   publishedPublications: PublicationModel[];
 
-  @Field((type) => [PublicationModel], { nullable: true })
+  @Field(() => [PublicationModel], { nullable: true })
   completedPublications: PublicationModel[];
 
-  @Field((type) => Number, { nullable: true })
+  @Field(() => Number)
   totalPublicationsCount: number;
 
-  @Field((type) => Number, { nullable: true })
+  @Field(() => Number)
   archivedPublicationsCount: number;
 
-  @Field((type) => Number, { nullable: true })
+  @Field(() => Number)
   createdPublicationsCount: number;
 
-  @Field((type) => Number, { nullable: true })
+  @Field(() => Number)
   planedPublicationsCount: number;
 
-  @Field((type) => Number, { nullable: true })
+  @Field(() => Number)
   publishedPublicationsCount: number;
 }
 
@@ -108,12 +108,12 @@ export class CreatePlanInput implements CreatePlanRequest {
 
 @InputType()
 export class UpdatePlanInput extends CreatePlanInput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
 @ObjectType()
 export class DeletePlanOutput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }

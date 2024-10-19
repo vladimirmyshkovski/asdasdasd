@@ -4,13 +4,19 @@ import { TelegramChannelService } from './channel.service';
 import { TelegramChannelController } from './channel.controller';
 import { TelegramChannelResolver } from './channel.resolver';
 import { AuthModule } from '../../auth';
-import { TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
+import {
+  PLAN_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+} from '@kvads/common-module';
 import { TelegramAppModule } from '../app';
 
 @Module({
   imports: [
     AuthModule,
-    ClientsModule.register([TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([
+      PLAN_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+    ]),
     forwardRef(() => TelegramAppModule),
   ],
   controllers: [TelegramChannelController],

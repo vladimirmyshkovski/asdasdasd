@@ -1,4 +1,4 @@
-import { IsString, IsUUID } from 'class-validator';
+import { IsInt, IsString, IsUUID } from 'class-validator';
 import {
   GetPlanByIdErrorResponse,
   GetPlanByIdRequest,
@@ -35,6 +35,21 @@ export class GetPlanByIdSuccessResponseDto
 
   @IsString()
   updatedDate: string;
+
+  @IsInt()
+  totalPublicationsCount: number;
+
+  @IsInt()
+  archivedPublicationsCount: number;
+
+  @IsInt()
+  createdPublicationsCount: number;
+
+  @IsInt()
+  planedPublicationsCount: number;
+
+  @IsInt()
+  publishedPublicationsCount: number;
 }
 
 export class GetPlanByIdErrorResponseDto implements GetPlanByIdErrorResponse {
