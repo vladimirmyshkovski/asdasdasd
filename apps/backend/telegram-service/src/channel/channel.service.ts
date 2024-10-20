@@ -443,7 +443,7 @@ export class TelegramChannelService {
       await this.getChannelCredentials({
         channelIdStr: messageInput.channelId,
       });
-    console.log('123');
+    //console.log('123');
     // messageInput.message =
     //   messageInput.message === undefined ? '' : messageInput.message;
     if (channelCredentials.channel) {

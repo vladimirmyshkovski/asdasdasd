@@ -9,7 +9,6 @@ import {
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
   GetPublicationsByPlanChannelIdSuccessResponseDto,
-  PublishPostInputDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
@@ -50,6 +49,7 @@ import {
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { handlePublicationServiceError } from './publication.handler';
 import { logger } from './publication.logger';
+import { PublishPostInputDto } from './dto/publishPost.dto';
 
 @Injectable()
 export class PublicationService {

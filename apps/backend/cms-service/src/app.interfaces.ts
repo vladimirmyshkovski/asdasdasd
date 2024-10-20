@@ -133,11 +133,11 @@ export namespace $default {
     "archivedPublicationsCount": number;
     "createdPublications": Publication[];
     "createdPublicationsCount": number;
+    "planedPublications": Publication[];
+    "planedPublicationsCount": number;
     "publishedPublications": Publication[];
     "publishedPublicationsCount": number;
     "totalPublicationsCount": number;
-    "plannedPublications": Publication[];
-    "plannedPublicationsCount": number;
   }
   export type Platform = "Telegram";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
@@ -204,7 +204,7 @@ export namespace $default {
     "jobId": string;
   }
   export interface PublicationJoinsOrder extends PublicationActionOrder {}
-  export type PublicationStatus = "Archived" | "Created" | "Planned" | "Published";
+  export type PublicationStatus = "Archived" | "Created" | "Planed" | "Published";
   export interface PublicationViewsOrder extends PublicationActionOrder {}
   export interface Tag extends std.$Object {
     "language": Language;
