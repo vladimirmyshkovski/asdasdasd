@@ -49,7 +49,7 @@ import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
-import edgedb from '../../../edgeql';
+import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 
 @Injectable()
@@ -146,7 +146,13 @@ export class PublicationDatabaseProvider {
     */
     const publication = await updatePublicationById(this.$edgedb.client, {
       ...request,
-      status: request.status as unknown as 'Archived' | 'Published',
+      planId: String(request.planId),
+      contentId: String(request.contentId),
+      status: request.status as unknown as
+        | 'Archived'
+        | 'Created'
+        | 'Planned'
+        | 'Published',
     });
     console.log(
       'publication in PublicationDatabaseProvider updatePublicationById',
