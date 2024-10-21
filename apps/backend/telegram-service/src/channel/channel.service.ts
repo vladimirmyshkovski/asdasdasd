@@ -50,8 +50,6 @@ import {
   GetChannelParticipantResponseDto,
   GetFullChannelInfoOutputDto,
   GetMessageHistoryOfChannelByChannelIdRequestDto,
-  GetMessageHistoryOfChannelByChannelIdResponseDto,
-  GetMessageHistoryOfChannelByChannelIdSuccessResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -79,6 +77,12 @@ import {
 } from './dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
+import {
+  GetMessageHistoryOfChannelRequestDto,
+  GetMessageHistoryOfChannelResponseDto,
+  GetMessageHistoryOfChannelSuccessResponseDto,
+} from './dto/getMessageHistoryOfChannel.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
 
 @Injectable()
 export class TelegramChannelService {
@@ -394,6 +398,16 @@ export class TelegramChannelService {
     return { client };
   }
 
+  ParseClientResponse(
+    clientResponse: TelegramClientResponseDto,
+  ): TelegramClient {
+    if (!clientResponse.client) {
+      if (clientResponse.error) throw new Error(clientResponse.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return clientResponse.client;
+  }
+
   async getChannelCredentials({
     channelIdStr,
   }: {
@@ -412,22 +426,13 @@ export class TelegramChannelService {
     }
 
     const { channelId, accessHash, username, appId } = channel.success;
-    const clientResponse = await this.getTelegramClientByAppId(appId);
-    if (!clientResponse.client) {
-      if (clientResponse.error) {
-        return { error: clientResponse.error };
-      } else
-        return {
-          error: {
-            code: ChannelErrors.getErrorValue('UNRECOGNIZED'),
-            message: 'UNRECOGNIZED',
-          },
-        };
-    }
+    const client = this.ParseClientResponse(
+      await this.getTelegramClientByAppId(appId),
+    );
 
     return {
       channel: {
-        client: clientResponse.client,
+        client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
         username,
@@ -540,9 +545,35 @@ export class TelegramChannelService {
     return postId.success.id;
   }
 
+  async getMessageHistoryOfChannelByChannelUsername(
+    input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
+  ): Promise<GetMessageHistoryOfChannelResponseDto> {
+    const { appId, channelUsername, offset, limit } = input;
+    let client: TelegramClient | undefined;
+    try {
+      client = this.ParseClientResponse(
+        await this.getTelegramClientByAppId(appId),
+      );
+      return await this.getMessageHistoryOfChannel({
+        client,
+        channelUsername,
+        offset,
+        limit,
+      });
+    } catch (e) {
+      return {
+        error: this.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      if (client) await this.client.disconnect(client);
+    }
+  }
+
   async getMessageHistoryOfChannelByChannelId(
     input: GetMessageHistoryOfChannelByChannelIdRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
+  ): Promise<GetMessageHistoryOfChannelResponseDto> {
     const { channelId, offset, limit } = input;
     const { success, error } = await this.getTelegramChannelById({
       id: channelId,
@@ -551,39 +582,29 @@ export class TelegramChannelService {
     if (success) {
       username = success.username;
     }
-    // TODO: It is necessary to save history in the database and read from it.
-    // Use this method only for filling the database, not for reading from the
-    // client.
-    // Need to refactor this method. Need to simplify, break it down into
-    // simpler functions.
-    /*
-    const clientResponse = await this.getTelegramClientByAppId(
-      getMessagesInput.appId,
-    );
-    if (!clientResponse.client) {
-      if (clientResponse.error) {
-        return { error: clientResponse.error };
-      }
-      return {
-        error: {
-          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          message: 'UNRECOGNIZED',
-        },
-      };
-    }
-    */
+
     const { client } = await this.getTelegramClientByChannelId(channelId);
     if (!client) {
       throw new Error();
     }
-    const result: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[] =
-      [];
+
+    return await this.getMessageHistoryOfChannel({
+      client,
+      channelUsername: username,
+      limit,
+      offset,
+    });
+  }
+
+  async getMessageHistoryOfChannel(
+    input: GetMessageHistoryOfChannelRequestDto,
+  ): Promise<GetMessageHistoryOfChannelResponseDto> {
     try {
-      await this.client.connect(client);
+      await this.client.connect(input.client);
       if (
         await this.channelClient.checkUsername({
-          client,
-          username,
+          client: input.client,
+          username: input.channelUsername,
         })
       ) {
         throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
@@ -596,27 +617,28 @@ export class TelegramChannelService {
       };
     }
 
+    const result: GetMessageHistoryOfChannelSuccessResponseDto[] = [];
+
     try {
       const resultOutput =
         await this.channelClient.getMessagesHistoryOfChannelByChannelId({
-          client,
-          username,
-          limit: limit,
-          offset: offset,
+          client: input.client,
+          username: input.channelUsername,
+          limit: input.limit,
+          offset: input.offset,
         });
       for (const messageOutput of resultOutput) {
-        const message: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto =
-          {
-            id: messageOutput.id,
-            type: messageOutput.type,
-            text: messageOutput.text,
-            reactions: messageOutput.reactions,
-          };
+        const message: GetMessageHistoryOfChannelSuccessResponseDto = {
+          id: messageOutput.id,
+          type: messageOutput.type,
+          text: messageOutput.text,
+          reactions: messageOutput.reactions,
+        };
         if (messageOutput.forwardedFrom) {
           let channelUsername = 'dont have access';
           try {
             const channel = await this.channelClient.getChannelInfo({
-              client,
+              client: input.client,
               channelId: messageOutput.forwardedFrom.channelId,
             });
             channelUsername = channel.username;
@@ -639,7 +661,7 @@ export class TelegramChannelService {
         }),
       };
     } finally {
-      await this.client.disconnect(client);
+      await this.client.disconnect(input.client);
     }
 
     return {
