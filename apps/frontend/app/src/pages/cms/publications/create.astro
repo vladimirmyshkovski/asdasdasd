@@ -10,7 +10,7 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const id = Astro.params.id as string;;
+const id = Astro.url.searchParams.get('planId') || ''
 const errors = {
   raw: '',
   versionId: ''
@@ -39,7 +39,7 @@ try {
     const raw = JSON.stringify({
       appId,
       message ,
-      files: [],
+      files: [{ text: message }],
       channelId,
     })
     const response = await createContent(

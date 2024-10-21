@@ -79,7 +79,7 @@ try {
               <span class="label-text">Plan</span>
             </label>
               <select name="planId" required class="select select-bordered">
-              { plans.map((plan) => <option value={plan.id}>{ plan.name }</option>) }
+              { plans?.map((plan) => <option value={plan.id}>{ plan.name }</option>) }
             </select>
           </div>
           <div class="form-control mt-6">
@@ -91,7 +91,7 @@ try {
       </div>
     </form>
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
+  <div class="flex flex-column justify-center align-center">
     <PublicationTable planId={id} {publications} />
   </div>
 </Layout>

@@ -1,15 +1,14 @@
 ---
 import { getPublicationsByPlanId } from '@kvads/gql/src';
-type Publications = Awaited<ReturnType<typeof getPublicationsByPlanId>>;
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationsByPlanId>>>[number];
 
 interface Props {
   planId: string;
-  publications: Publications; 
+  publications: Publication[] 
 }
 
 const id = Astro.props.planId;
 const publications = Astro.props.publications || [];
-console.log('publications', publications);
 ---
 <script>
 var generalCheckbox = document.getElementById('general-checkbox');
@@ -24,13 +23,12 @@ if (generalCheckbox) {
   })
 }
 </script>
-<div class="overflow-x-auto w-full">
   <table class="table w-full">
     <thead>
       { publications.length > 0 ? () =>
         <tr>
           <th>
-            <input id="general-checkbox" type="checkbox" class="checkbox checkbox-sm" />
+            <input id="general-checkbox" type="checkbox" class="checkbox" />
           </th>
           <th>Channel</th>
           <th>Status</th>
@@ -54,7 +52,7 @@ if (generalCheckbox) {
     {publications.map((publication) =>
       <tr>
         <td>
-          <input type="checkbox" class="checkbox checkbox-sm secondary-checkbox" />
+          <input type="checkbox" class="checkbox secondary-checkbox" />
         </td>
         <td>
           <a
@@ -111,4 +109,3 @@ if (generalCheckbox) {
     )}
     </tbody>
   </table>
-</div>
