@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../../../layouts/Dashboard.astro';
-import { getPlansByChannelId } from '@kvads/gql/src';
+import { getPlansByChannelId, getTelegramChannelById } from '@kvads/gql/src';
 import PlanTable from '../../../../../components/cms/plans/PlanTable.astro';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -15,8 +15,7 @@ type Channel = Awaited<ReturnType<typeof getTelegramChannelById>>;
 type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[0];
 
 let channel: Channel; 
-let plans: Plan[]; 
-
+let plans: Plan[] = []; 
 try {
   if (channelId) {
     plans = await getPlansByChannelId(
@@ -29,8 +28,20 @@ try {
   return  Astro.redirect('/telegram/channels')
 }
 ---
-<Layout title={`Plans`}>
-  <div class="flex flex-column justify-center align-center p-5">
-    <PlanTable {plans} />
+<Layout title="CMS plans">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/cms/plans/create"
+          class="btn btn-primary"
+      >
+          Create new Plan
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <PlanTable plans={plans} />
+    </div>
   </div>
 </Layout>

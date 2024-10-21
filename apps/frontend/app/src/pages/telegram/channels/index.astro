@@ -22,7 +22,19 @@ try {
 
 ---
 <Layout title="Telegram channels">
-  <div class="flex flex-column justify-center align-center p-20">
-    <ChannelTable channels={channels} />
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/telegram/channels/create"
+          class="btn btn-primary"
+      >
+          Create new Channel 
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <ChannelTable channels={channels} />
+    </div>
   </div>
 </Layout>

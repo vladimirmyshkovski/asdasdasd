@@ -62,7 +62,6 @@ const errors = Astro.props.errors;
           { message }
         </div>
         <input
-          style={"display: none"}
           class="input input-bordered"
           type="text"
           name="text"
@@ -79,7 +78,7 @@ const errors = Astro.props.errors;
 </form>
 <!-- Initialize Quill editor -->
 <script is:inline>
-  const quill = new Quill('#editor', {
+  const quill = new Quill('#editor2', {
     theme: 'snow',
     // debug: 'info',
     modules: {

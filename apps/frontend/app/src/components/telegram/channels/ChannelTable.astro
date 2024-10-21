@@ -10,28 +10,64 @@ interface Props {
 
 const channels = Astro.props.channels;
 ---
-<div class="overflow-x-auto w-full">
-  <table class="table w-full">
-    <thead>
-    { channels.length > 0 ? () =>
-      <tr>
-        <th>ID</th>
-        <th>Username</th>
-        <th>Application</th>
-        <th>Actions</th>
-      </tr>
+<script>
+  var generalCheckbox = document.getElementById("general-checkbox");
+  var checkboxes = document.getElementsByClassName("secondary-checkbox");
+  var controls = document.getElementById("public-channels-table-controls");
+
+  if (generalCheckbox) {
+    generalCheckbox.addEventListener("click", (event) => {
+      console.log('checkbox')
+      if (controls) {
+        if ((event.target as HTMLInputElement).checked) {
+          controls.style.display = "block";
+        } else {
+          controls.style.display = "none";
+        }
+      }
+      if (checkboxes) {
+        for (const checkbox of checkboxes) {
+          (checkbox as HTMLInputElement).checked = (
+            event.target as HTMLInputElement
+          ).checked;
+          checkbox.addEventListener("click", (event) => {
+            if (controls) {
+              if ((event.target as HTMLInputElement).checked) {
+                controls.style.display = "block";
+              } else {
+                controls.style.display = "none";
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+</script>
+<table class="table w-full">
+  <thead>
+  { channels.length > 0 ? () =>
+    <tr>
+      <th>
+        <label>
+          <input type="checkbox" id="general-checkbox" class="checkbox" />
+        </label>
+      </th>
+      <th>Username</th>
+      <th>Application</th>
+      <th>Actions</th>
+    </tr>
     :
-      <div class="flex flex-column justify-center align-center p-10 text-center">
-        <div>
-          <p>You don't have a single channel. </p>
-          <p>Create one new one.</p>
-          <a href="/telegram/channels/create" class="btn btn-primary">Create new Channel</a>
-        </div>
+    <div class="flex flex-column justify-center align-center p-10 text-center">
+      <div>
+        <p>You don't have a single channel. </p>
+        <p>Create one new one.</p>
+        <a href="/telegram/channels/create" class="btn btn-primary">Create new Channel</a>
       </div>
-    }
-    </thead>
-    <tbody>
-      {channels.map((channel) => <ChannelTableRow channel={channel} />)}
-    </tbody>
-  </table>
-</div>
+    </div>
+  }
+  </thead>
+  <tbody>
+    {channels.map((channel) => <ChannelTableRow channel={channel} />)}
+  </tbody>
+</table>

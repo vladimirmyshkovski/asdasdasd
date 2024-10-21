@@ -14,12 +14,12 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
+type Channel = NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>>[number];
+type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number];
+
 let channelId = Astro.url.searchParams.get('channelId') || '';
-let channels: { id: string }[] = [];
-let plans: {
-    id: string | number;
-    name: string;
-}[] = []
+let channels: Channel[] = [];
+let plans: Plan[] = []
 
 try {
   if (channelId) {
@@ -34,7 +34,6 @@ try {
     ) || [];
     channelId = channels.length > 0 ? channels[0].id : '';
   }
-    
   if (channelId) {
     plans = await getPlansByChannelId(
       { channelId },
@@ -58,8 +57,10 @@ try {
       </a>
     </div>
   </div>
-  <div class="flex flex-column justify-center align-center p-20">
-    <PlanTable plans={plans} />
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <PlanTable plans={plans} />
+    </div>
   </div>
 </Layout>
 
