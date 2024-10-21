@@ -601,12 +601,11 @@ export class TelegramChannelService {
   ): Promise<GetMessageHistoryOfChannelResponseDto> {
     try {
       await this.client.connect(input.client);
-      if (
-        await this.channelClient.checkUsername({
-          client: input.client,
-          username: input.channelUsername,
-        })
-      ) {
+      const ifExists = await this.channelClient.checkUsername({
+        client: input.client,
+        username: input.channelUsername,
+      });
+      if (!ifExists) {
         throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
       }
     } catch (error) {
