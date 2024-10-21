@@ -204,7 +204,11 @@ export class TelegramChannelClientProvider {
     client: TelegramClient;
     username: string;
   }): Promise<boolean> {
-    return await client.invoke(new Api.account.CheckUsername({ username }));
+    const resolved = await client.invoke(
+      new Api.contacts.ResolveUsername({ username }),
+    );
+    if (resolved) return true;
+    else return false;
   }
 
   private getInputChannel({
