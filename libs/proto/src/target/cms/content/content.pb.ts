@@ -10,7 +10,7 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "cms";
 
-export enum ErrorCode {
+export enum ContentServiceErrorCode {
   INVALID_ID = 0,
   INVALID_RAW = 1,
   DOES_NOT_EXIST = 2,
@@ -27,7 +27,7 @@ export interface CreateContentSuccessResponse {
 }
 
 export interface CreateContentErrorResponse {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 
@@ -46,7 +46,7 @@ export interface UpdateContentByIdSuccessResponse {
 }
 
 export interface UpdateContentByIdErrorResponse {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 
@@ -74,7 +74,7 @@ export interface GetContentByIdSuccessResponse {
 }
 
 export interface GetContentByIdErrorResponse {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 
@@ -92,7 +92,7 @@ export interface DeleteContentByIdSuccessResponse {
 }
 
 export interface DeleteContentByIdErrorResponse {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 
@@ -110,7 +110,7 @@ export interface RestoreContentByIdSuccessResponse {
 }
 
 export interface RestoreContentByIdErrorResponse {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 

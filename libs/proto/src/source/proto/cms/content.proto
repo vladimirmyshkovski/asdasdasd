@@ -10,7 +10,7 @@ service ContentService {
   rpc RestoreContentById(RestoreContentByIdRequest) returns (RestoreContentByIdResponse) {}
 }
 
-enum ErrorCode {
+enum ContentServiceErrorCode {
   INVALID_ID = 0;
   INVALID_RAW = 1;
   DOES_NOT_EXIST = 2;
@@ -27,7 +27,7 @@ message CreateContentSuccessResponse {
 }
 
 message CreateContentErrorResponse {
-  ErrorCode code = 1;
+  ContentServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -49,7 +49,7 @@ message UpdateContentByIdSuccessResponse {
 }
 
 message UpdateContentByIdErrorResponse {
-  ErrorCode code = 1;
+  ContentServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -79,7 +79,7 @@ message GetContentByIdSuccessResponse {
 }
 
 message GetContentByIdErrorResponse {
-  ErrorCode code = 1;
+  ContentServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -100,7 +100,7 @@ message DeleteContentByIdSuccessResponse {
 }
 
 message DeleteContentByIdErrorResponse {
-  ErrorCode code = 1;
+  ContentServiceErrorCode code = 1;
   string message = 2;
 }
 
@@ -121,7 +121,7 @@ message RestoreContentByIdSuccessResponse {
 }
 
 message RestoreContentByIdErrorResponse {
-  ErrorCode code = 1;
+  ContentServiceErrorCode code = 1;
   string message = 2;
 }
 
