@@ -148,11 +148,7 @@ export class PublicationDatabaseProvider {
       ...request,
       planId: String(request.planId),
       contentId: String(request.contentId),
-      status: request.status as unknown as
-        | 'Archived'
-        | 'Created'
-        | 'Planned'
-        | 'Published',
+      status: request.status as unknown as PublicationStatus,
     });
     console.log(
       'publication in PublicationDatabaseProvider updatePublicationById',
