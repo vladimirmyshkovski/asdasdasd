@@ -35,7 +35,7 @@ export class GetMessageHistoryOfChannelOutputDto {
   id: number;
   type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
   text: string;
-  hasMedia: boolean;
+  media: Api.TypeMessageMedia | undefined;
   reactions: ReactionFromMessageDto[];
   forwardedFrom?: ForwardedFromOutputDto;
 
@@ -46,7 +46,7 @@ export class GetMessageHistoryOfChannelOutputDto {
         GetMessageHistoryOfChannelSuccessResponse_MessageType.REGULAR,
       );
       this.setText(message.message);
-      this.setHasMedia(message.media);
+      this.setMedia(message.media);
       this.setReactions(this.getReactionsFromMessage(message));
       if (message.fwdFrom) {
         this.setForwardedFrom(message.fwdFrom);
@@ -69,9 +69,8 @@ export class GetMessageHistoryOfChannelOutputDto {
     this.type = type;
   }
 
-  setHasMedia(media: Api.TypeMessageMedia | undefined) {
-    if (media) this.hasMedia = true;
-    else this.hasMedia = false;
+  setMedia(media: Api.TypeMessageMedia | undefined) {
+    this.media = media;
   }
 
   setReactions(reactions: ReactionFromMessageDto[]) {
