@@ -21,13 +21,15 @@ import {
   UpdatePublicationInput,
 } from './models';
 import { PublicationService } from './publication.service';
-import { logger } from './publication.logger';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 
 @Logger()
 @Resolver(() => PublicationModel)
 export class PublicationResolver {
-  private readonly logger = logger;
+  private readonly logger = getLogger('PublicationResolver');
 
   constructor(
     private readonly planService: PlanService,
@@ -102,12 +104,11 @@ export class PublicationResolver {
 
   @Mutation(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
-  async publishPublicationById(@Args('id', { type: () => ID! }) id: string) {
+  async publishPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.publishPublicationById({
       id,
     });
     if (success) {
-      const { id } = success;
       const publication = await this.publicationService.getPublicationById({
         id,
       });
@@ -117,7 +118,7 @@ export class PublicationResolver {
 
   @Mutation(() => DeletePublicationOutput)
   @UseGuards(GqlAuthGuard)
-  async deletePublicationById(@Args('id', { type: () => ID! }) id: string) {
+  async deletePublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.deletePublicationById({
       id,
     });
@@ -129,21 +130,10 @@ export class PublicationResolver {
 
   @Query(() => PublicationModel)
   @UseGuards(GqlAuthGuard)
-  async getPublicationById(@Args('id', { type: () => ID! }) id: string) {
+  async getPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.getPublicationById({
       id,
     });
-    const publication = success;
-    if (publication?.orders) {
-      for (const order of publication.orders) {
-        console.log('order of publication.orders', order);
-        if (order.executions) {
-          for (const execution of order.executions) {
-            console.log('execution', execution);
-          }
-        }
-      }
-    }
     return success;
   }
 

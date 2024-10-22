@@ -1,13 +1,17 @@
 import {
-  BadGatewayException,
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  OnModuleInit,
-} from '@nestjs/common';
-import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
+import {
+  CreatePublicationRequestDto,
+  CreatePublicationResponseDto,
+  GetPublicationByIdRequestDto,
+  GetPublicationByIdResponseDto,
+  GetPublicationsByPlanIdRequestDto,
+  GetPublicationsByPlanIdResponseDto,
+  UpdatePublicationByIdRequestDto,
+  UpdatePublicationByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
 import {
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
@@ -19,25 +23,17 @@ import {
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import {
-  CreatePublicationRequestDto,
-  CreatePublicationResponseDto,
-  GetPublicationByIdRequestDto,
-  GetPublicationByIdResponseDto,
-  GetPublicationsByPlanIdRequestDto,
-  GetPublicationsByPlanIdResponseDto,
-  UpdatePublicationByIdRequestDto,
-  UpdatePublicationByIdResponseDto,
-} from '@kvads/proto/dist/target/cms/publication/dto';
-import { GraphQLError } from 'graphql';
-import { logger } from './publication.logger';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
+
+import { getPublicationServiceError } from './publication.helper';
 
 @Logger()
 @Injectable()
 export class PublicationService implements OnModuleInit {
   private publicationGRPCService: PublicationServiceClient;
-  private readonly logger = logger;
+  private readonly logger = getLogger('PublicationService');
   constructor(
     @Inject(PUBLICATION_SERVICE_NAME) private publicationClient: ClientGrpc,
   ) {}
@@ -53,46 +49,20 @@ export class PublicationService implements OnModuleInit {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
     try {
-      this.logger.log('request in createPublication', request);
       const response = this.publicationGRPCService.createPublication(request);
       const { success, error } = await firstValueFrom(response);
       if (success) {
         return { success };
       } else if (error) {
-        if (error.code == PublicationServiceErrorCode.INVALID_START_DATE) {
-          throw new BadRequestException(
-            `Invalid start date ${request.startDate} or ${request.endDate}`,
-          );
-        } else if (error.code == PublicationServiceErrorCode.INVALID_END_DATE) {
-          throw new BadRequestException(
-            `Invalid end date ${request.startDate} or ${request.endDate}`,
-          );
-        } else if (
-          error.code === PublicationServiceErrorCode.PLAN_DOES_NOT_EXIST
-        ) {
-          throw new NotFoundException(
-            `Plan with id ${request.planId} does not exist`,
-          );
-        } else if (
-          error.code === PublicationServiceErrorCode.POST_DOES_NOT_EXIST
-        ) {
-          throw new NotFoundException(
-            `Post with id ${request.postId} does not exist`,
-          );
-        } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-          throw new BadRequestException(`Unexpected behavior`);
-        }
-        throw new BadGatewayException(
-          `Critical Error. Can't parse error response of 'gRPC' service.`,
-        );
-      } else {
-        throw new BadGatewayException(
-          `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-        );
+        throw getPublicationServiceError(error);
       }
+      throw getPublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (error) {
-      console.error('error', error);
-      throw new GraphQLError(`Critical Error.`);
+      throw getPublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
     }
   }
 
@@ -102,7 +72,7 @@ export class PublicationService implements OnModuleInit {
     const response = this.publicationGRPCService.updatePublicationById({
       ...request,
     });
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -116,23 +86,11 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      if (
-        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
-      ) {
-        throw new NotFoundException(
-          `Publication by id ${request.id} not found`,
-        );
-      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-        throw new BadGatewayException(`Unexpected behavior`);
-      }
-      throw new BadGatewayException(
-        `Critical Error. Can't parse error response of 'gRPC' service.`,
-      );
-    } else {
-      throw new BadGatewayException(
-        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-      );
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async getPublicationsByPlanId(
@@ -147,19 +105,11 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      if (error.code == PublicationServiceErrorCode.PLAN_DOES_NOT_EXIST) {
-        throw new NotFoundException(`Plan with id ${request.planId} not found`);
-      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-        throw new BadGatewayException(`Unexpected behavior`);
-      }
-      throw new BadGatewayException(
-        `Critical Error. Can't parse error response of 'gRPC' service.`,
-      );
-    } else {
-      throw new BadGatewayException(
-        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-      );
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async getPublicationsByChannelId(
@@ -174,21 +124,11 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      if (error.code == PublicationServiceErrorCode.CHANNEL_DOES_NOT_EXIST) {
-        throw new NotFoundException(
-          `Channel with id ${request.channelId} not found`,
-        );
-      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-        throw new BadGatewayException(`Unexpected behavior`);
-      }
-      throw new BadGatewayException(
-        `Critical Error. Can't parse error response of 'gRPC' service.`,
-      );
-    } else {
-      throw new BadGatewayException(
-        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-      );
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async publishPublicationById(
@@ -202,23 +142,11 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      if (
-        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
-      ) {
-        throw new NotFoundException(
-          `Publication with id ${request.id} not found`,
-        );
-      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-        throw new BadGatewayException(`Unexpected behavior`);
-      }
-      throw new BadGatewayException(
-        `Critical Error. Can't parse error response of 'gRPC' service.`,
-      );
-    } else {
-      throw new BadGatewayException(
-        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-      );
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async deletePublicationById(
@@ -231,22 +159,10 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      if (
-        error.code == PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST
-      ) {
-        throw new NotFoundException(
-          `Publication with id ${request.id} not found`,
-        );
-      } else if (error.code === PublicationServiceErrorCode.UNRECOGNIZED) {
-        throw new BadGatewayException(`Unexpected behavior`);
-      }
-      throw new BadGatewayException(
-        `Critical Error. Can't parse error response of 'gRPC' service.`,
-      );
-    } else {
-      throw new BadGatewayException(
-        `Critical Error. Not 'success' and not 'error' in the response of 'gRPC' service.`,
-      );
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 }
