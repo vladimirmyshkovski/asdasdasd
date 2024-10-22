@@ -15,7 +15,7 @@ import {
 import { Api } from 'telegram';
 import { RPCError } from 'telegram/errors';
 import * as Sharp from 'sharp';
-import { GetEmojisListResponse } from 'libs/proto/dist/target/telegram/channel.pb';
+import { GetEmojisListResponse } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 @Injectable()
 export class TelegramChannelHelper {

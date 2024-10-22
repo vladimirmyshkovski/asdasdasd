@@ -11,7 +11,6 @@ import * as bigInt from 'big-integer';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 import { Api, TelegramClient } from 'telegram';
 import { RPCError } from 'telegram/errors';
-
 import { TelegramAppService } from '../app';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
@@ -399,10 +398,10 @@ export class TelegramChannelService {
   }: {
     channelIdStr: string;
   }): Promise<ChannelCredentialsDto> {
-    const channel = await this.getTelegramChannelById({
+    const { success } = await this.getTelegramChannelById({
       id: channelIdStr,
     });
-    if (!channel.success) {
+    if (!success) {
       return {
         error: {
           code: ChannelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'),
@@ -411,11 +410,11 @@ export class TelegramChannelService {
       };
     }
 
-    const { channelId, accessHash, username, appId } = channel.success;
-    const clientResponse = await this.getTelegramClientByAppId(appId);
-    if (!clientResponse.client) {
-      if (clientResponse.error) {
-        return { error: clientResponse.error };
+    const { channelId, accessHash, username, appId } = success;
+    const { client, error } = await this.getTelegramClientByAppId(appId);
+    if (!client) {
+      if (error) {
+        return { error };
       } else
         return {
           error: {
@@ -424,10 +423,9 @@ export class TelegramChannelService {
           },
         };
     }
-
     return {
       channel: {
-        client: clientResponse.client,
+        client,
         channelId: bigInt(channelId),
         accessHash: bigInt(accessHash),
         username,
@@ -437,78 +435,77 @@ export class TelegramChannelService {
   }
 
   async sendMessageToChannelsByAppId(
-    messageInput: SendMessageInChannelByChannelIdRequestDto,
+    request: SendMessageInChannelByChannelIdRequestDto,
   ): Promise<SendMessageInChannelByChannelIdResponseDto> {
-    const channelCredentials: ChannelCredentialsDto =
+    const { channel, error }: ChannelCredentialsDto =
       await this.getChannelCredentials({
-        channelIdStr: messageInput.channelId,
+        channelIdStr: request.channelId,
       });
-    console.log('123');
-    // messageInput.message =
-    //   messageInput.message === undefined ? '' : messageInput.message;
-    if (channelCredentials.channel) {
+    if (channel) {
+      const { channelId, username, accessHash, client } = channel;
       try {
-        await this.client.connect(channelCredentials.channel.client);
+        await this.client.connect(client);
         let response: SendMessageInChannelByChannelIdOutputDto = {
           url: ``,
           fileIds: [],
         };
-        if (messageInput.files.length == 1) {
+        if (request.files.length == 1) {
+          const message = request.files[0].text ? request.files[0].text : '';
           let resp: number;
-          if (!messageInput.files[0].url || messageInput.files[0].url == '') {
+          if (!request.files[0].url || request.files[0].url == '') {
             resp = await this.channelClient.sendMessageInChannelByChannelId({
-              client: channelCredentials.channel.client,
-              message: messageInput.files[0].text
-                ? messageInput.files[0].text
-                : '',
-              channelId: channelCredentials.channel.channelId,
-              accessHash: channelCredentials.channel.accessHash,
+              client,
+              message,
+              channelId,
+              accessHash,
             });
           } else {
             const fileMetadata = await FileMetadata.fromUrl(
-              messageInput.files[0].url,
+              request.files[0].url,
             );
             resp = await this.channelClient.sendFile({
               sendMessageInput: {
-                client: channelCredentials.channel.client,
-                channelId: channelCredentials.channel.channelId,
-                accessHash: channelCredentials.channel.accessHash,
-                message: messageInput.files[0].text
-                  ? messageInput.files[0].text
-                  : '',
+                client,
+                channelId,
+                accessHash,
+                message,
               },
               fileMetadata,
             });
           }
           response = {
-            url: `https://t.me/${channelCredentials.channel.username}/${resp}`,
-            fileIds: [{ messageContentId: '1', tgId: resp.toString() }],
+            url: `https://t.me/${channel.username}/${resp}`,
+            fileIds: [
+              {
+                messageContentId: request.files[0].id,
+                tgId: resp.toString(),
+              },
+            ],
           };
         } else {
           const files: FileDto[] = await this.helper.groupMessages(
-            messageInput.files,
+            request.files,
           );
-
           const resp = await this.channelClient.sendFiles({
-            client: channelCredentials.channel.client,
-            channelId: channelCredentials.channel.channelId,
-            accessHash: channelCredentials.channel.accessHash,
+            client,
+            channelId,
+            accessHash,
             files,
           });
-
+          const tgId = resp.fileIds.length > 0 ? resp.fileIds[0].tgId : '';
+          const url = `https://t.me/${username}/${tgId}`;
           response = {
             ...resp,
-            url: `https://t.me/${channelCredentials.channel.username}/${resp.fileIds[0].tgId}`,
+            url,
           };
         }
 
         const { groupedId, fileIds } = response;
         const postId = await this.savePostInfoAndGetId({
-          channel: messageInput.channelId,
+          channel: request.channelId,
           url: response.url,
           raw: JSON.stringify({ groupedId, fileIds }),
         });
-
         return { success: { postId } };
       } catch (e) {
         return {
@@ -517,10 +514,10 @@ export class TelegramChannelService {
           }),
         };
       } finally {
-        await this.client.disconnect(channelCredentials.channel.client);
+        await this.client.disconnect(client);
       }
     }
-    return { error: channelCredentials.error };
+    return { error };
   }
 
   private async savePostInfoAndGetId({
@@ -1143,7 +1140,7 @@ export class TelegramChannelService {
     }
   }
 
-  async ifUserReactedOnMessage(
+  async isUserReactedOnMessage(
     input: CheckReactionRequestDto,
   ): Promise<CheckReactionResponseDto> {
     const { postId, emoji } = input;

@@ -128,9 +128,7 @@ export class TelegramChannelController
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
-    return await this.service.getMessageHistoryOfChannelByChannelId({
-      ...request,
-    });
+    return await this.service.getMessageHistoryOfChannelByChannelId(request);
   }
 
   async deleteMessagesFromChannelByAppId(
@@ -190,7 +188,7 @@ export class TelegramChannelController
   async checkReaction(
     request: CheckReactionRequest,
   ): Promise<CheckReactionResponse> {
-    return await this.service.ifUserReactedOnMessage(request);
+    return await this.service.isUserReactedOnMessage(request);
   }
 
   async joinChannel(
@@ -214,55 +212,6 @@ export class TelegramChannelController
   async getChannelParticipant(
     request: GetChannelParticipantRequest,
   ): Promise<GetChannelParticipantResponse> {
-    // await this.service.sendReaction({
-    //   channelId: request.channelId,
-    //   msgId: 406,
-    //   emoji: '\uD83D\uDC4D',
-    //   //emoji: '\uD83D\uDD25',
-    // });
-
-    // const resp = await this.service.ifUserReactedOnMessage({
-    //   channelId: request.channelId,
-    //   messageId: '406',
-    //   //emoji: '\uD83D\uDC4D',
-    //   emoji: '\uD83D\uDD25',
-    // });
-
-    // console.log(resp);
-
-    // try {
-    //  const resp = await this.service.editMessageInChannelsByAppId({
-    //    channelId: request.channelId,
-    //    message: {
-    //    messageId: 372,
-    //    newMessage: 'ggrtghfwe',
-    //    newFileUrl: 'http://localhost:9000/bucket/dukov.png',
-    //  });
-    // console.log(resp);
-    //  } catch (e: any) {
-    //    console.log(e);
-    //  }
-
-    // saveFileData(
-    //   await getAllFileData('http://localhost:9000/bucket/blat.mp4'),
-    //   'src/app/files/videos/blat_copy.mp4',
-    // );
-
-    // const res = await this.minio.presignedGetObject({
-    //   account: '',
-    //   bucketName: 'bucket',
-    //   objectName: 'blat.mp4',
-    // });
-
-    // try {
-    //   // const fmd = await FileMetadata.fromUrl(
-    //   //   'http://localhost:9000/bucket/blat.mp4',
-    //   // );
-    //   console.log(res);
-    // } catch (err) {
-    //   console.log(err);
-    // }
-
     return await this.service.getChannelParticipant(request);
   }
 

@@ -99,7 +99,7 @@ export class TelegramAppService {
         return { sent: false };
       }
 
-      const job = await this.authQueue.add(
+      await this.authQueue.add(
         'sendCode',
         {
           id: input.id,
@@ -108,20 +108,8 @@ export class TelegramAppService {
         { timeout: 30000 },
       );
 
-      /*
-      this.authQueue.on('completed', function (result: { id: string }) {
-        console.log('result', result);
-        if (result.id === job.id) {
-          return result;
-        }
-      });
-      const finished = await job.finished();
-      console.log('finished', finished);
-      */
-      console.log('sendCode job', job);
       return { sent: true };
     } catch (error) {
-      console.error('error', error);
       return { sent: false };
     }
   }
@@ -132,11 +120,10 @@ export class TelegramAppService {
     try {
       const { id, code } = input;
       const app = await this.database.getTelegramAppById({ id });
-      console.log('app in verifyCodeByAppId', app);
       if (!app) {
         return { verified: false };
       }
-      const job = await this.authQueue.add(
+      await this.authQueue.add(
         'verifyCode',
         {
           id,
@@ -144,10 +131,8 @@ export class TelegramAppService {
         },
         { timeout: 30000 },
       );
-      console.log('verify job in verifyCodeByAppId', job);
       return { verified: true };
     } catch (error) {
-      console.error('error', error);
       return { verified: false };
     }
   }
@@ -161,7 +146,6 @@ export class TelegramAppService {
         },
       };
     } catch (e) {
-      console.log('getAllTelegramAppIds::' + e.message);
       return {
         error: {
           message: e.message,

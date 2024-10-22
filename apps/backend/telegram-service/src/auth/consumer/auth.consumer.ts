@@ -37,7 +37,6 @@ export class TelegramAuthenticationConsumer {
       } catch (error) {
         if (error instanceof Error) {
           if (error.message === 'Flood 2') {
-            console.log('Gotcha!!!');
           }
         }
         await job.moveToFailed(error.message);
