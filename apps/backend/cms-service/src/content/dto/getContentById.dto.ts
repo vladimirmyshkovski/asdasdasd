@@ -1,6 +1,6 @@
 import {
   GetContentByIdErrorResponse,
-  ErrorCode,
+  ContentServiceErrorCode,
   GetContentByIdRequest,
   GetContentByIdResponse,
   MessageContent,
@@ -14,7 +14,8 @@ export class GetContentByIdRequestDto implements GetContentByIdRequest {
 
 export class GetContentByIdSuccessResponseDto
   // eslint-disable-next-line prettier/prettier
-  implements GetContentByIdSuccessResponse {
+  implements GetContentByIdSuccessResponse
+{
   @IsUUID()
   id: string;
 
@@ -33,8 +34,9 @@ export class GetContentByIdSuccessResponseDto
 
 export class GetContentByIdErrorResponseDto
   // eslint-disable-next-line prettier/prettier
-  implements GetContentByIdErrorResponse {
-  code: ErrorCode;
+  implements GetContentByIdErrorResponse
+{
+  code: ContentServiceErrorCode;
   message: string;
 }
 

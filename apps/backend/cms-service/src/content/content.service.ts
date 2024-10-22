@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ErrorCode } from '@kvads/proto/dist/target/cms/content/content.pb';
+import { ContentServiceErrorCode } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { ContentDatabaseProvider } from './providers';
 import {
   CreateContentRequestDto,
@@ -7,8 +7,6 @@ import {
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
-  // GetContentByIdResponseDto,
-  //GetContentByIdSuccessResponseDto,
   RestoreContentByIdRequestDto,
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
@@ -19,17 +17,25 @@ import {
   GetContentByIdSuccessResponseDto,
 } from './dto/getContentById.dto';
 import { MessageContentDto } from './dto';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module/dist';
+import { handleContentServiceError } from './content.helper';
 
+@Logger()
 @Injectable()
 export class ContentService {
   // eslint-disable-next-line prettier/prettier
-  constructor(private readonly database: ContentDatabaseProvider) { }
+
+  private readonly = getLogger('ContentService');
+  constructor(private readonly database: ContentDatabaseProvider) {}
 
   async createContent(
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
     try {
-      const raw = JSON.parse(request.raw);
+      const raw = request.raw;
       const success = await this.database.createContent({
         raw,
         versionId: '1',
@@ -37,30 +43,11 @@ export class ContentService {
       if (success) {
         return { success };
       }
-      console.log(success);
-      return {
-        error: {
-          code: ErrorCode.UNRECOGNIZED,
-          message: 'unknown error',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.errorMessage === 'INVALID_RAW')
-        return {
-          error: {
-            code: ErrorCode.INVALID_RAW,
-            message: 'invalid data',
-          },
-        };
-      else {
-        console.log(err);
-        return {
-          error: {
-            code: ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
-      }
+      return handleContentServiceError(err);
     }
   }
 
@@ -77,37 +64,22 @@ export class ContentService {
         for (const message of resp) {
           messages.push(message as MessageContentDto);
         }
+        const raw = JSON.stringify(messages);
         return {
           success: {
             id: request.id,
-            raw: JSON.stringify(messages),
+            raw,
             versionId: success.versionId,
             prev: success.prev != null ? success.prev : undefined,
             next: success.next != null ? success.next : undefined,
           },
         };
       }
-      return {
-        error: {
-          code: ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.errorMessage === 'INVALID_ID')
-        return {
-          error: {
-            code: ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else console.log(err);
-      return {
-        error: {
-          code: ErrorCode.UNRECOGNIZED,
-          message: 'unknown error',
-        },
-      };
+      return handleContentServiceError(err);
     }
   }
 
@@ -130,19 +102,13 @@ export class ContentService {
       const prevContent = await this.getContentById({ id: request.id });
       if (!prevContent.success) {
         if (prevContent.error) {
-          return {
-            error: {
-              code: prevContent.error.code,
-              message: prevContent.error.message,
-            },
-          };
+          return handleContentServiceError({
+            code: prevContent.error.code,
+          });
         }
-        return {
-          error: {
-            code: ErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
-          },
-        };
+        return handleContentServiceError({
+          code: ContentServiceErrorCode.UNRECOGNIZED,
+        });
       }
       const newVersionId = (
         Number(prevContent.success.versionId) + 1
@@ -160,51 +126,13 @@ export class ContentService {
           prevContentId: prevContent.success.prev,
           nextContentId: nextContent.id,
         });
-
-        // const newMessages = await this.database.getMessageContentByContentId({
-        //   contentId: nextContent.id,
-        // });
-
-        // for (let i = 0; i < newMessages.length; i++) {
-        //   await this.database.updateMessageContentById({
-        //     id: newMessages[i].id,
-        //     contentId: nextContent.id,
-        //     text: newMessages[i].text,
-        //     url: newMessages[i].url,
-        //     prevId: '',
-        //   });
-        // }
-
         return { success: nextContent };
       }
-      return {
-        error: {
-          code: ErrorCode.UNRECOGNIZED,
-          message: 'UNRECOGNIZED',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.message === ErrorCode.DOES_NOT_EXIST)
-        return {
-          error: {
-            code: ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === ErrorCode.INVALID_RAW)
-        return {
-          error: {
-            code: ErrorCode.INVALID_RAW,
-            message: 'invalid row',
-          },
-        };
-      else
-        return {
-          error: {
-            code: ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 
@@ -219,35 +147,11 @@ export class ContentService {
 
       const success = await this.database.switchIsDeletedContentById(request);
       if (success) return { success };
-      return {
-        error: {
-          code: ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === ErrorCode.DOES_NOT_EXIST)
-        return {
-          error: {
-            code: ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === ErrorCode.INVALID_ID)
-        return {
-          error: {
-            code: ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else
-        return {
-          error: {
-            code: ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 
@@ -262,42 +166,11 @@ export class ContentService {
 
       const success = await this.database.switchIsDeletedContentById(request);
       if (success) return { success };
-      return {
-        error: {
-          code: ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === ErrorCode.DOES_NOT_EXIST)
-        return {
-          error: {
-            code: ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === ErrorCode.INVALID_ID)
-        return {
-          error: {
-            code: ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else if (err.message === ErrorCode.IS_NOT_DELETED)
-        return {
-          error: {
-            code: ErrorCode.IS_NOT_DELETED,
-            message: 'content is not deleted',
-          },
-        };
-      else
-        return {
-          error: {
-            code: ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 }

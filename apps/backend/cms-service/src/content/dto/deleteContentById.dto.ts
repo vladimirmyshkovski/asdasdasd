@@ -1,6 +1,6 @@
 import {
   DeleteContentByIdErrorResponse,
-  ErrorCode,
+  ContentServiceErrorCode,
   DeleteContentByIdRequest,
   DeleteContentByIdResponse,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
@@ -21,7 +21,7 @@ export class DeleteContentByIdSuccessResponseDto
 export class DeleteContentByIdErrorResponseDto
   implements DeleteContentByIdErrorResponse
 {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 

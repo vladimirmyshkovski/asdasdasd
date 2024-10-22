@@ -1,4 +1,4 @@
-import { PublicationServiceErrorCode } from 'libs/proto/dist/target/cms/publication/publication.pb';
+import { PublicationServiceErrorCode } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 
 export const handlePublicationServiceError = (error: {
   message?: string;
@@ -45,7 +45,7 @@ export const handlePublicationServiceError = (error: {
     return {
       error: {
         code: PublicationServiceErrorCode.UNRECOGNIZED,
-        message: error.message || 'Unknown erroror',
+        message: error.message || 'Unknown error',
       },
     };
 };

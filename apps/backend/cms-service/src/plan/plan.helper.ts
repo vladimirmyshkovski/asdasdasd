@@ -36,7 +36,7 @@ export const handlePlanServiceError = (error: {
     return {
       error: {
         code: PlanServiceErrorCode.UNRECOGNIZED,
-        message: 'Unknown erroror',
+        message: 'Unknown error',
       },
     };
 };
