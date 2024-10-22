@@ -1,6 +1,5 @@
 import {
   ForwardedFrom,
-  GetMessageHistoryOfChannelByChannelIdErrorResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelByChannelIdResponse,
   GetMessageHistoryOfChannelByChannelIdSuccessResponse,
@@ -10,17 +9,7 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
-
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
-
-export class GetMessageHistoryOfChannelByChannelIdInputDto {
-  client: TelegramClient;
-  // channelId: bigInt.BigInteger;
-  // accessHash: bigInt.BigInteger;
-  username: string;
-  limit: number;
-  offset: number;
-}
 
 export class GetMessageHistoryOfChannelByChannelIdRequestDto
   implements GetMessageHistoryOfChannelByChannelIdRequest
@@ -30,9 +19,14 @@ export class GetMessageHistoryOfChannelByChannelIdRequestDto
   channelId: string;
 }
 
-export class GetMessageHistoryOfChannelByChannelIdErrorResponseDto
-  implements GetMessageHistoryOfChannelByChannelIdErrorResponse
-{
+export class GetMessageHistoryOfChannelByChannelIdInputDto {
+  client: TelegramClient;
+  username: string;
+  limit: number;
+  offset: number;
+}
+
+export class GetMessageHistoryOfChannelByChannelIdErrorResponseDto {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

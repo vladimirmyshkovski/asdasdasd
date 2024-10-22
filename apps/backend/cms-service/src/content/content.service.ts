@@ -40,6 +40,15 @@ export class ContentService {
         raw,
         versionId: '1',
       });
+      const messageContent = raw as any;
+      for (let i = 0; i < messageContent.files.length; i++) {
+        await this.database.createMessageContent({
+          contentId: success.id,
+          prevId: messageContent.prevId,
+          text: messageContent.files[i].text,
+          url: messageContent.files[i].url,
+        });
+      }
       if (success) {
         return { success };
       }

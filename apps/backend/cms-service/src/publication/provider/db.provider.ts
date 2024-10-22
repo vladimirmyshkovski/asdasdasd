@@ -50,6 +50,7 @@ import {
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
+import { PublicationStatus } from '../../app.interfaces';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -124,7 +125,9 @@ export class PublicationDatabaseProvider {
   ): Promise<UpdatePublicationByIdReturns> {
     const publication = await updatePublicationById(this.$edgedb.client, {
       ...request,
-      status: request.status as unknown as 'Archived' | 'Published',
+      planId: String(request.planId),
+      contentId: String(request.contentId),
+      status: request.status as unknown as PublicationStatus,
     });
     return publication;
   }

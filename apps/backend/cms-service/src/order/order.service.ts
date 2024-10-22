@@ -500,15 +500,15 @@ export class PublicationActionOrderService {
     }
     throw new Error('Not enought balance');
 */
-    if (
-      await this.hasUserExecutedOrder({
-        telegramAppId: request.telegramAppId,
-        orderId: request.orderId,
-      })
-    )
-      throw new Error(
-        'createPublicationEmojisOrderExecution::execution for this user exist',
-      );
+    // if (
+    //   await this.hasUserExecutedOrder({
+    //     telegramAppId: request.telegramAppId,
+    //     orderId: request.orderId,
+    //   })
+    // )
+    //   throw new Error(
+    //     'createPublicationEmojisOrderExecution::execution for this user exist',
+    //   );
     const order = await this.getPublicationEmojisOrderById({
       id: request.orderId,
     });
@@ -543,7 +543,7 @@ export class PublicationActionOrderService {
         'createPublicationEmojisOrderExecution -> sendReaction: ',
         respValue,
       );
-      //this.addResender(request.telegramAppId);
+      this.addResender(request.telegramAppId);
       return this.database.createPublicationEmojisOrderExecution(request);
     }
     throw new Error('UNRECOGNIZED');

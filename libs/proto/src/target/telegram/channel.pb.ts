@@ -380,36 +380,36 @@ export interface GetMessageHistoryOfChannelByChannelIdRequest {
   offset: number;
 }
 
-export interface GetMessageHistoryOfChannelByAppIdRequest {
+export interface GetMessageHistoryOfChannelByChannelUsernameRequest {
   channelUsername: string;
   appId: string;
   limit: number;
   offset: number;
 }
 
-export interface GetMessageHistoryOfChannelByChannelIdResponse {
-  success?: MessagesHistoryOfChannelByChannelIdSuccessResponse | undefined;
-  error?: GetMessageHistoryOfChannelByChannelIdErrorResponse | undefined;
+export interface GetMessageHistoryOfChannelResponse {
+  success?: MessagesHistoryOfChannelSuccessResponse | undefined;
+  error?: GetMessageHistoryOfChannelErrorResponse | undefined;
 }
 
-export interface GetMessageHistoryOfChannelByChannelIdErrorResponse {
+export interface GetMessageHistoryOfChannelErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export interface MessagesHistoryOfChannelByChannelIdSuccessResponse {
-  messages: GetMessageHistoryOfChannelByChannelIdSuccessResponse[];
+export interface MessagesHistoryOfChannelSuccessResponse {
+  messages: GetMessageHistoryOfChannelSuccessResponse[];
 }
 
-export interface GetMessageHistoryOfChannelByChannelIdSuccessResponse {
+export interface GetMessageHistoryOfChannelSuccessResponse {
   id: number;
-  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessage[];
   forwardedFrom?: ForwardedFrom | undefined;
 }
 
-export enum GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType {
+export enum GetMessageHistoryOfChannelSuccessResponse_MessageType {
   REGULAR = 0,
   SERVICE = 1,
   UNRECOGNIZED = -1,
@@ -571,8 +571,7 @@ export interface EmojiKeyValue {
   emoticonValue: EmoticonEnum;
 }
 
-export interface GetEmojisListRequest {
-}
+export interface GetEmojisListRequest {}
 
 export interface GetEmojisListResponse {
   emojis: string[];
@@ -675,203 +674,278 @@ export interface ForwardMessagesSuccessResponse {
 export const TELEGRAM_PACKAGE_NAME = "telegram";
 
 export interface TelegramChannelServiceClient {
-  createTelegramChannels(request: CreateTelegramChannelsRequest): Observable<CreateTelegramChannelsResponse>;
+  createTelegramChannels(
+    request: CreateTelegramChannelsRequest
+  ): Observable<CreateTelegramChannelsResponse>;
 
   getTelegramChannelsByAccount(
-    request: GetTelegramChannelsByAccountRequest,
+    request: GetTelegramChannelsByAccountRequest
   ): Observable<GetTelegramChannelsByAccountResponse>;
 
   getTelegramChannelsCountByAccount(
-    request: GetTelegramChannelsCountByAccountRequest,
+    request: GetTelegramChannelsCountByAccountRequest
   ): Observable<GetTelegramChannelsCountByAccountResponse>;
 
   getTelegramChannelsByAppId(
-    request: GetTelegramChannelsByAppIdRequest,
+    request: GetTelegramChannelsByAppIdRequest
   ): Observable<GetTelegramChannelsByAppIdResponse>;
 
-  getTelegramChannelById(request: GetTelegramChannelByIdRequest): Observable<GetTelegramChannelByIdResponse>;
+  getTelegramChannelById(
+    request: GetTelegramChannelByIdRequest
+  ): Observable<GetTelegramChannelByIdResponse>;
 
-  updateTelegramChannelById(request: UpdateTelegramChannelByIdRequest): Observable<UpdateTelegramChannelByIdResponse>;
+  updateTelegramChannelById(
+    request: UpdateTelegramChannelByIdRequest
+  ): Observable<UpdateTelegramChannelByIdResponse>;
 
-  deleteTelegramChannelById(request: DeleteTelegramChannelByIdRequest): Observable<DeleteTelegramChannelByIdResponse>;
+  deleteTelegramChannelById(
+    request: DeleteTelegramChannelByIdRequest
+  ): Observable<DeleteTelegramChannelByIdResponse>;
 
   getAdminedPublicChannelsById(
-    request: GetAdminedPublicChannelsByIdRequest,
+    request: GetAdminedPublicChannelsByIdRequest
   ): Observable<GetAdminedPublicChannelsByIdResponse>;
 
   sendMessageInChannelByChannelId(
-    request: SendMessageInChannelByChannelIdRequest,
+    request: SendMessageInChannelByChannelIdRequest
   ): Observable<SendMessageInChannelByChannelIdResponse>;
 
   getMessageHistoryOfChannelByChannelId(
-    request: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Observable<GetMessageHistoryOfChannelByChannelIdResponse>;
+    request: GetMessageHistoryOfChannelByChannelIdRequest
+  ): Observable<GetMessageHistoryOfChannelResponse>;
+
+  getMessageHistoryOfChannelByChannelUsername(
+    request: GetMessageHistoryOfChannelByChannelUsernameRequest
+  ): Observable<GetMessageHistoryOfChannelResponse>;
 
   deleteMessagesFromChannelByAppId(
-    request: DeleteMessagesFromChannelByAppIdRequest,
+    request: DeleteMessagesFromChannelByAppIdRequest
   ): Observable<DeleteMessagesFromChannelByAppIdResponse>;
 
-  updatePostById(request: UpdatePostByIdRequest): Observable<UpdatePostByIdResponse>;
+  updatePostById(
+    request: UpdatePostByIdRequest
+  ): Observable<UpdatePostByIdResponse>;
 
-  deletePostById(request: DeletePostByIdRequest): Observable<DeletePostByIdResponse>;
+  deletePostById(
+    request: DeletePostByIdRequest
+  ): Observable<DeletePostByIdResponse>;
 
   inviteToTelegramChannelByUsernames(
-    request: InviteToTelegramChannelByUsernamesRequest,
+    request: InviteToTelegramChannelByUsernamesRequest
   ): Observable<InviteToTelegramChannelByUsernamesResponse>;
 
-  getChannelInfo(request: GetChannelInfoRequest): Observable<GetChannelInfoResponse>;
+  getChannelInfo(
+    request: GetChannelInfoRequest
+  ): Observable<GetChannelInfoResponse>;
 
-  getChannelParticipant(request: GetChannelParticipantRequest): Observable<GetChannelParticipantResponse>;
+  getChannelParticipant(
+    request: GetChannelParticipantRequest
+  ): Observable<GetChannelParticipantResponse>;
 
   readMessages(request: ReadMessagesRequest): Observable<ReadMessagesResponse>;
 
   sendReaction(request: SendReactionRequest): Observable<SendReactionResponse>;
 
-  getEmojisList(request: GetEmojisListRequest): Observable<GetEmojisListResponse>;
+  getEmojisList(
+    request: GetEmojisListRequest
+  ): Observable<GetEmojisListResponse>;
 
-  cancelReaction(request: CancelReactionRequest): Observable<CancelReactionResponse>;
+  cancelReaction(
+    request: CancelReactionRequest
+  ): Observable<CancelReactionResponse>;
 
-  checkReaction(request: CheckReactionRequest): Observable<CheckReactionResponse>;
+  checkReaction(
+    request: CheckReactionRequest
+  ): Observable<CheckReactionResponse>;
 
-  joinChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
+  joinChannel(
+    request: JoinLeaveChannelRequest
+  ): Observable<JoinLeaveChannelResponse>;
 
-  leaveChannel(request: JoinLeaveChannelRequest): Observable<JoinLeaveChannelResponse>;
+  leaveChannel(
+    request: JoinLeaveChannelRequest
+  ): Observable<JoinLeaveChannelResponse>;
 
-  forwardMessages(request: ForwardMessagesRequest): Observable<ForwardMessagesResponse>;
+  forwardMessages(
+    request: ForwardMessagesRequest
+  ): Observable<ForwardMessagesResponse>;
 }
 
 export interface TelegramChannelServiceController {
   createTelegramChannels(
-    request: CreateTelegramChannelsRequest,
+    request: CreateTelegramChannelsRequest
   ):
     | Promise<CreateTelegramChannelsResponse>
     | Observable<CreateTelegramChannelsResponse>
     | CreateTelegramChannelsResponse;
 
   getTelegramChannelsByAccount(
-    request: GetTelegramChannelsByAccountRequest,
+    request: GetTelegramChannelsByAccountRequest
   ):
     | Promise<GetTelegramChannelsByAccountResponse>
     | Observable<GetTelegramChannelsByAccountResponse>
     | GetTelegramChannelsByAccountResponse;
 
   getTelegramChannelsCountByAccount(
-    request: GetTelegramChannelsCountByAccountRequest,
+    request: GetTelegramChannelsCountByAccountRequest
   ):
     | Promise<GetTelegramChannelsCountByAccountResponse>
     | Observable<GetTelegramChannelsCountByAccountResponse>
     | GetTelegramChannelsCountByAccountResponse;
 
   getTelegramChannelsByAppId(
-    request: GetTelegramChannelsByAppIdRequest,
+    request: GetTelegramChannelsByAppIdRequest
   ):
     | Promise<GetTelegramChannelsByAppIdResponse>
     | Observable<GetTelegramChannelsByAppIdResponse>
     | GetTelegramChannelsByAppIdResponse;
 
   getTelegramChannelById(
-    request: GetTelegramChannelByIdRequest,
+    request: GetTelegramChannelByIdRequest
   ):
     | Promise<GetTelegramChannelByIdResponse>
     | Observable<GetTelegramChannelByIdResponse>
     | GetTelegramChannelByIdResponse;
 
   updateTelegramChannelById(
-    request: UpdateTelegramChannelByIdRequest,
+    request: UpdateTelegramChannelByIdRequest
   ):
     | Promise<UpdateTelegramChannelByIdResponse>
     | Observable<UpdateTelegramChannelByIdResponse>
     | UpdateTelegramChannelByIdResponse;
 
   deleteTelegramChannelById(
-    request: DeleteTelegramChannelByIdRequest,
+    request: DeleteTelegramChannelByIdRequest
   ):
     | Promise<DeleteTelegramChannelByIdResponse>
     | Observable<DeleteTelegramChannelByIdResponse>
     | DeleteTelegramChannelByIdResponse;
 
   getAdminedPublicChannelsById(
-    request: GetAdminedPublicChannelsByIdRequest,
+    request: GetAdminedPublicChannelsByIdRequest
   ):
     | Promise<GetAdminedPublicChannelsByIdResponse>
     | Observable<GetAdminedPublicChannelsByIdResponse>
     | GetAdminedPublicChannelsByIdResponse;
 
   sendMessageInChannelByChannelId(
-    request: SendMessageInChannelByChannelIdRequest,
+    request: SendMessageInChannelByChannelIdRequest
   ):
     | Promise<SendMessageInChannelByChannelIdResponse>
     | Observable<SendMessageInChannelByChannelIdResponse>
     | SendMessageInChannelByChannelIdResponse;
 
   getMessageHistoryOfChannelByChannelId(
-    request: GetMessageHistoryOfChannelByChannelIdRequest,
+    request: GetMessageHistoryOfChannelByChannelIdRequest
   ):
-    | Promise<GetMessageHistoryOfChannelByChannelIdResponse>
-    | Observable<GetMessageHistoryOfChannelByChannelIdResponse>
-    | GetMessageHistoryOfChannelByChannelIdResponse;
+    | Promise<GetMessageHistoryOfChannelResponse>
+    | Observable<GetMessageHistoryOfChannelResponse>
+    | GetMessageHistoryOfChannelResponse;
+
+  getMessageHistoryOfChannelByChannelUsername(
+    request: GetMessageHistoryOfChannelByChannelUsernameRequest
+  ):
+    | Promise<GetMessageHistoryOfChannelResponse>
+    | Observable<GetMessageHistoryOfChannelResponse>
+    | GetMessageHistoryOfChannelResponse;
 
   deleteMessagesFromChannelByAppId(
-    request: DeleteMessagesFromChannelByAppIdRequest,
+    request: DeleteMessagesFromChannelByAppIdRequest
   ):
     | Promise<DeleteMessagesFromChannelByAppIdResponse>
     | Observable<DeleteMessagesFromChannelByAppIdResponse>
     | DeleteMessagesFromChannelByAppIdResponse;
 
   updatePostById(
-    request: UpdatePostByIdRequest,
-  ): Promise<UpdatePostByIdResponse> | Observable<UpdatePostByIdResponse> | UpdatePostByIdResponse;
+    request: UpdatePostByIdRequest
+  ):
+    | Promise<UpdatePostByIdResponse>
+    | Observable<UpdatePostByIdResponse>
+    | UpdatePostByIdResponse;
 
   deletePostById(
-    request: DeletePostByIdRequest,
-  ): Promise<DeletePostByIdResponse> | Observable<DeletePostByIdResponse> | DeletePostByIdResponse;
+    request: DeletePostByIdRequest
+  ):
+    | Promise<DeletePostByIdResponse>
+    | Observable<DeletePostByIdResponse>
+    | DeletePostByIdResponse;
 
   inviteToTelegramChannelByUsernames(
-    request: InviteToTelegramChannelByUsernamesRequest,
+    request: InviteToTelegramChannelByUsernamesRequest
   ):
     | Promise<InviteToTelegramChannelByUsernamesResponse>
     | Observable<InviteToTelegramChannelByUsernamesResponse>
     | InviteToTelegramChannelByUsernamesResponse;
 
   getChannelInfo(
-    request: GetChannelInfoRequest,
-  ): Promise<GetChannelInfoResponse> | Observable<GetChannelInfoResponse> | GetChannelInfoResponse;
+    request: GetChannelInfoRequest
+  ):
+    | Promise<GetChannelInfoResponse>
+    | Observable<GetChannelInfoResponse>
+    | GetChannelInfoResponse;
 
   getChannelParticipant(
-    request: GetChannelParticipantRequest,
-  ): Promise<GetChannelParticipantResponse> | Observable<GetChannelParticipantResponse> | GetChannelParticipantResponse;
+    request: GetChannelParticipantRequest
+  ):
+    | Promise<GetChannelParticipantResponse>
+    | Observable<GetChannelParticipantResponse>
+    | GetChannelParticipantResponse;
 
   readMessages(
-    request: ReadMessagesRequest,
-  ): Promise<ReadMessagesResponse> | Observable<ReadMessagesResponse> | ReadMessagesResponse;
+    request: ReadMessagesRequest
+  ):
+    | Promise<ReadMessagesResponse>
+    | Observable<ReadMessagesResponse>
+    | ReadMessagesResponse;
 
   sendReaction(
-    request: SendReactionRequest,
-  ): Promise<SendReactionResponse> | Observable<SendReactionResponse> | SendReactionResponse;
+    request: SendReactionRequest
+  ):
+    | Promise<SendReactionResponse>
+    | Observable<SendReactionResponse>
+    | SendReactionResponse;
 
   getEmojisList(
-    request: GetEmojisListRequest,
-  ): Promise<GetEmojisListResponse> | Observable<GetEmojisListResponse> | GetEmojisListResponse;
+    request: GetEmojisListRequest
+  ):
+    | Promise<GetEmojisListResponse>
+    | Observable<GetEmojisListResponse>
+    | GetEmojisListResponse;
 
   cancelReaction(
-    request: CancelReactionRequest,
-  ): Promise<CancelReactionResponse> | Observable<CancelReactionResponse> | CancelReactionResponse;
+    request: CancelReactionRequest
+  ):
+    | Promise<CancelReactionResponse>
+    | Observable<CancelReactionResponse>
+    | CancelReactionResponse;
 
   checkReaction(
-    request: CheckReactionRequest,
-  ): Promise<CheckReactionResponse> | Observable<CheckReactionResponse> | CheckReactionResponse;
+    request: CheckReactionRequest
+  ):
+    | Promise<CheckReactionResponse>
+    | Observable<CheckReactionResponse>
+    | CheckReactionResponse;
 
   joinChannel(
-    request: JoinLeaveChannelRequest,
-  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
+    request: JoinLeaveChannelRequest
+  ):
+    | Promise<JoinLeaveChannelResponse>
+    | Observable<JoinLeaveChannelResponse>
+    | JoinLeaveChannelResponse;
 
   leaveChannel(
-    request: JoinLeaveChannelRequest,
-  ): Promise<JoinLeaveChannelResponse> | Observable<JoinLeaveChannelResponse> | JoinLeaveChannelResponse;
+    request: JoinLeaveChannelRequest
+  ):
+    | Promise<JoinLeaveChannelResponse>
+    | Observable<JoinLeaveChannelResponse>
+    | JoinLeaveChannelResponse;
 
   forwardMessages(
-    request: ForwardMessagesRequest,
-  ): Promise<ForwardMessagesResponse> | Observable<ForwardMessagesResponse> | ForwardMessagesResponse;
+    request: ForwardMessagesRequest
+  ):
+    | Promise<ForwardMessagesResponse>
+    | Observable<ForwardMessagesResponse>
+    | ForwardMessagesResponse;
 }
 
 export function TelegramChannelServiceControllerMethods() {
@@ -887,6 +961,7 @@ export function TelegramChannelServiceControllerMethods() {
       "getAdminedPublicChannelsById",
       "sendMessageInChannelByChannelId",
       "getMessageHistoryOfChannelByChannelId",
+      "getMessageHistoryOfChannelByChannelUsername",
       "deleteMessagesFromChannelByAppId",
       "updatePostById",
       "deletePostById",
@@ -903,13 +978,27 @@ export function TelegramChannelServiceControllerMethods() {
       "forwardMessages",
     ];
     for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("TelegramChannelService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method
+      );
+      GrpcMethod("TelegramChannelService", method)(
+        constructor.prototype[method],
+        method,
+        descriptor
+      );
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("TelegramChannelService", method)(constructor.prototype[method], method, descriptor);
+      const descriptor: any = Reflect.getOwnPropertyDescriptor(
+        constructor.prototype,
+        method
+      );
+      GrpcStreamMethod("TelegramChannelService", method)(
+        constructor.prototype[method],
+        method,
+        descriptor
+      );
     }
   };
 }

@@ -3,14 +3,18 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessageHistoryOfChannelByChannelIdResponse,
   ReactionEmoji_ReactionTypes,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
 import * as bigInt from 'big-integer';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
+import { GetMessageHistoryOfChannelResponse } from 'libs/proto/src/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
 import { RPCError } from 'telegram/errors';
+
 import { TelegramAppService } from '../app';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
@@ -48,9 +52,9 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
   GetFullChannelInfoOutputDto,
+  GetMessageHistoryOfChannelByChannelIdInputDto,
+  GetMessageHistoryOfChannelByChannelIdOutputDto,
   GetMessageHistoryOfChannelByChannelIdRequestDto,
-  GetMessageHistoryOfChannelByChannelIdResponseDto,
-  GetMessageHistoryOfChannelByChannelIdSuccessResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -76,6 +80,14 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './dto';
+import {
+  GetMessageHistoryOfChannelInputDto,
+  GetMessageHistoryOfChannelOutputDto,
+  GetMessageHistoryOfChannelRequestDto,
+  GetMessageHistoryOfChannelResponseDto,
+  GetMessageHistoryOfChannelSuccessResponseDto,
+} from './dto/getMessageHistoryOfChannel.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 
@@ -393,6 +405,16 @@ export class TelegramChannelService {
     return { client };
   }
 
+  ParseClientResponse(
+    clientResponse: TelegramClientResponseDto,
+  ): TelegramClient {
+    if (!clientResponse.client) {
+      if (clientResponse.error) throw new Error(clientResponse.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return clientResponse.client;
+  }
+
   async getChannelCredentials({
     channelIdStr,
   }: {
@@ -537,52 +559,68 @@ export class TelegramChannelService {
     return postId.success.id;
   }
 
+  async getMessageHistoryOfChannelByChannelUsername(
+    input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+    const { appId, channelUsername, offset, limit } = input;
+    let client: TelegramClient | undefined;
+    try {
+      client = this.ParseClientResponse(
+        await this.getTelegramClientByAppId(appId),
+      );
+      return await this.getMessageHistoryOfChannel({
+        client,
+        channelUsername,
+        offset,
+        limit,
+      });
+    } catch (e) {
+      return {
+        error: this.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      if (client) await this.client.disconnect(client);
+    }
+  }
+
   async getMessageHistoryOfChannelByChannelId(
-    input: GetMessageHistoryOfChannelByChannelIdRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
+    input: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     const { channelId, offset, limit } = input;
-    const { success, error } = await this.getTelegramChannelById({
+    const { success } = await this.getTelegramChannelById({
       id: channelId,
     });
     let username = '';
     if (success) {
       username = success.username;
     }
-    // TODO: It is necessary to save history in the database and read from it.
-    // Use this method only for filling the database, not for reading from the
-    // client.
-    // Need to refactor this method. Need to simplify, break it down into
-    // simpler functions.
-    /*
-    const clientResponse = await this.getTelegramClientByAppId(
-      getMessagesInput.appId,
-    );
-    if (!clientResponse.client) {
-      if (clientResponse.error) {
-        return { error: clientResponse.error };
-      }
-      return {
-        error: {
-          code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          message: 'UNRECOGNIZED',
-        },
-      };
-    }
-    */
+
     const { client } = await this.getTelegramClientByChannelId(channelId);
     if (!client) {
       throw new Error();
     }
-    const result: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto[] =
-      [];
+
+    const result = await this.getMessageHistoryOfChannel({
+      client,
+      channelUsername: username,
+      limit,
+      offset,
+    });
+    return result;
+  }
+
+  async getMessageHistoryOfChannel(
+    input: GetMessageHistoryOfChannelRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     try {
-      await this.client.connect(client);
-      if (
-        await this.channelClient.checkUsername({
-          client,
-          username,
-        })
-      ) {
+      await this.client.connect(input.client);
+      const ifExists = await this.channelClient.checkUsername({
+        client: input.client,
+        username: input.channelUsername,
+      });
+      if (!ifExists) {
         throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
       }
     } catch (error) {
@@ -593,27 +631,28 @@ export class TelegramChannelService {
       };
     }
 
+    const result: GetMessageHistoryOfChannelSuccessResponseDto[] = [];
+
     try {
       const resultOutput =
         await this.channelClient.getMessagesHistoryOfChannelByChannelId({
-          client,
-          username,
-          limit: limit,
-          offset: offset,
+          client: input.client,
+          username: input.channelUsername,
+          limit: input.limit,
+          offset: input.offset,
         });
       for (const messageOutput of resultOutput) {
-        const message: GetMessageHistoryOfChannelByChannelIdSuccessResponseDto =
-          {
-            id: messageOutput.id,
-            type: messageOutput.type,
-            text: messageOutput.text,
-            reactions: messageOutput.reactions,
-          };
+        const message: GetMessageHistoryOfChannelSuccessResponseDto = {
+          id: messageOutput.id,
+          type: messageOutput.type,
+          text: messageOutput.text,
+          reactions: messageOutput.reactions,
+        };
         if (messageOutput.forwardedFrom) {
           let channelUsername = 'dont have access';
           try {
             const channel = await this.channelClient.getChannelInfo({
-              client,
+              client: input.client,
               channelId: messageOutput.forwardedFrom.channelId,
             });
             channelUsername = channel.username;
@@ -636,7 +675,7 @@ export class TelegramChannelService {
         }),
       };
     } finally {
-      await this.client.disconnect(client);
+      await this.client.disconnect(input.client);
     }
 
     return {
@@ -711,8 +750,8 @@ export class TelegramChannelService {
         channelId: post.channel,
         messageIds,
       });
-      // const deletedPostId = await
-      // this.deletePostInfo(deletePostInput.postId);
+      const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
+      console.log('Post deleted: ', deletedPostId);
 
       if (resp.success) {
         return {
