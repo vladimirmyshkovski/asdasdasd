@@ -198,7 +198,10 @@ export class PublicationController implements PublicationServiceController {
   async publishPublicationById(
     request: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
-    return await this.publicationService.createPublishTask(request);
+    console.log('Controller.publishPublicationById');
+    const { success, error } =
+      await this.publicationService.publishPublicationById(request);
+    return { success, error };
   }
 
   async unpublishPublicationById(

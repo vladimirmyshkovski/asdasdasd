@@ -10,19 +10,24 @@ import {
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
-  //GetContentByIdResponseDto,
   RestoreContentByIdRequestDto,
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/content/dto';
 import { GetContentByIdResponseDto } from './dto/getContentById.dto';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module/dist';
 
+@Logger()
 @Controller()
 @ContentServiceControllerMethods()
 export class ContentController implements ContentServiceController {
   // eslint-disable-next-line prettier/prettier
-  constructor(private readonly contentService: ContentService) { }
+  private readonly logger = getLogger('ContentController');
+  constructor(private readonly contentService: ContentService) {}
 
   async createContent(
     request: CreateContentRequestDto,

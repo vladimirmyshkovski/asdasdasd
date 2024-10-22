@@ -49,7 +49,6 @@ import {
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
-import edgedb from '../../../edgeql';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 
 @Injectable()
@@ -111,47 +110,22 @@ export class PublicationDatabaseProvider {
     request: GetPublicationsByPlanIdArgs,
     auth?: { token: string },
   ): Promise<GetPublicationsByPlanIdReturns> {
-    console.log('request in getPublicationsByPlanId', request);
     const response = await getPublicationsByPlanId(
       this.$edgedb.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
     );
-    console.log('response in getPublicationsByPlanId', response);
     return response;
   }
 
   async updatePublicationById(
     request: UpdatePublicationByIdInputDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    console.log(
-      'request in PublicationDatabaseProvider updatePublicationById',
-      request,
-    );
-    /*
-    const query = e.update(e.Publication, (publication) => ({
-      set: { ...request },
-    }));
-    const result = await query.run(this.$edgedb.client);
-    console.log('result', result)
-    const pub = e.select(e.Publication, (publication) => ({
-      filter: e.op(publication.id, '==', request.id),
-      limit: e.int32(1),
-    }));
-    const query = e.insert(e.PublicationViewsOrder, {
-      startAt: e.datetime(''),
-      endAt: e.datetime(''),
-    });
-    */
     const publication = await updatePublicationById(this.$edgedb.client, {
       ...request,
       status: request.status as unknown as 'Archived' | 'Published',
     });
-    console.log(
-      'publication in PublicationDatabaseProvider updatePublicationById',
-      publication,
-    );
     return publication;
   }
 

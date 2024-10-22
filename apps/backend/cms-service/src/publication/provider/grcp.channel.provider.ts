@@ -11,7 +11,6 @@ import {
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
-import { GetContentByIdSuccessResponseDto } from '@kvads/proto/dist/target/cms/content/dto';
 
 @Injectable()
 export class TelegramChannelGrpcServiseProvider implements OnModuleInit {

@@ -40,7 +40,10 @@ export class ContentDatabaseProvider implements ContentProvider {
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
     const resp = await createContent(edgedbClient, { ...input, raw: {} });
-    const messageContent = input.raw as any;
+    const messageContent = JSON.parse(String(input.raw)) as {
+      prevId: string;
+      files: { text: string; url: string }[];
+    };
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.createMessageContent({
         contentId: resp.id,

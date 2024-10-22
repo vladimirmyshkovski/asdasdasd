@@ -8,11 +8,7 @@ import type {
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
 } from '../../../edgeql/queries';
-import {
-  createContent,
-  getContentById,
-  updateContentById,
-} from '../../../edgeql/queries';
+import { getContentById, updateContentById } from '../../../edgeql/queries';
 import type { ContentProvider } from '../types';
 import { ContentDatabaseProvider } from './db.provider';
 import { Cache } from 'cache-manager';

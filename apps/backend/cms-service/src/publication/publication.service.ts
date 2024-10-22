@@ -33,7 +33,6 @@ import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import { EdgeDBError } from 'edgedb';
-
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
@@ -41,7 +40,6 @@ import type {
   GetPublicationsByPlanIdReturns,
 } from '../../edgeql/queries';
 import { ContentService } from '../content';
-
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
   PublicationDatabaseProvider,
@@ -74,24 +72,14 @@ export class PublicationService {
 
     if (startDate) {
       const callback = async () => {
-        console.log('need to create publication');
-        console.log(`${channelId}`);
         await this.publishPublicationById({ id });
       };
       const date = new Date(startDate);
-      console.log('date', date);
       this.addPublicationTask({ id, callback, date });
 
       const now = new Date();
-      console.log('now', date);
       const delay = date.getTime() - now.getTime();
-      console.log('delay', delay);
-      const task = await this.publicationQueue.add(
-        'publish',
-        { id },
-        { delay },
-      );
-      console.log('task', task);
+      await this.publicationQueue.add('publish', { id }, { delay });
     }
 
     if (endDate) {
@@ -173,25 +161,28 @@ export class PublicationService {
       const channelId = String(publication.channelId);
       const content = await this.getContentByPublication(publication);
       const files = JSON.parse(content) as FileRequestDto[];
+
       const { postId } = await this.publishPostAndGetOutput({
         channelId,
         files,
       });
+      const contentId = String(publication.content?.id);
+      const planId = plan.id;
       const status = 'Published' as unknown as PublicationStatus;
 
       await this.publicationDatabaseProvider.updatePublicationById({
         id,
         channelId,
         postId,
-        contentId: String(publication.content?.id),
-        planId: plan.id,
+        contentId,
+        planId,
         startDate,
         endDate,
         status,
       });
+
       return { success: { id: postId } };
     } catch (err) {
-      console.log(err);
       return handlePublicationServiceError({
         code: PublicationServiceErrorCode.UNRECOGNIZED,
       });
@@ -412,7 +403,6 @@ export class PublicationService {
         code: PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST,
       });
     } catch (err) {
-      console.log(err);
       return handlePublicationServiceError({
         code: PublicationServiceErrorCode.UNRECOGNIZED,
       });
