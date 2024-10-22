@@ -1,8 +1,8 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
-import { QueryGetPaymentCurrenciesArgs } from 'libs/gql/src/__generated__/graphql';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
+import { QueryGetPaymentCurrenciesArgs } from "../../../../__generated__/graphql";
 
 const GET_PAYMENT_CURRENCIES = gql(`
   query getPaymentCurrencies($getPaymentCurrenciesData: GetPaymentCurrenciesInput!) {
@@ -28,15 +28,15 @@ export const getPaymentCurrencies = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     return data.getPaymentCurrencies;
   } catch (error) {
-    console.error('Error in getPaymentCurrencies', error);
-    let message = 'error';
+    console.error("Error in getPaymentCurrencies", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }
