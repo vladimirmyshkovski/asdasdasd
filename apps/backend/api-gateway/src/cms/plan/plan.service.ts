@@ -19,13 +19,15 @@ import {
   GetPlansByChannelIdRequestDto,
   GetPlansByChannelIdResponseDto,
 } from './dto';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { logger } from './plan.logger';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 
 @Logger()
 @Injectable()
 export class PlanService implements OnModuleInit {
-  private readonly logger = logger;
+  private readonly logger = getLogger('PlanService');
   private planGrpcService: PlanServiceController;
   constructor(
     @Inject(PLAN_SERVICE_NAME) private planServiceGrpcClient: ClientGrpc,

@@ -1,6 +1,6 @@
 import {
   GetContentByIdErrorResponse,
-  ErrorCode,
+  ContentServiceErrorCode,
   GetContentByIdRequest,
   GetContentByIdResponse,
 } from '@kvads/proto/dist/target/cms/content/content.pb';
@@ -26,7 +26,7 @@ export class GetContentByIdSuccessResponseDto
 export class GetContentByIdErrorResponseDto
   implements GetContentByIdErrorResponse
 {
-  code: ErrorCode;
+  code: ContentServiceErrorCode;
   message: string;
 }
 

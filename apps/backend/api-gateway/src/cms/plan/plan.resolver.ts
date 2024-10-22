@@ -14,13 +14,15 @@ import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
 import { PlanService } from './plan.service';
 import { TelegramChannelService } from '../../telegram';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { logger } from './plan.logger';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 
 @Logger()
 @Resolver(() => PlanModel)
 export class PlanResolver {
-  private readonly logger = logger;
+  private readonly logger = getLogger('PlanResolver');
   constructor(
     @Inject(forwardRef(() => PublicationService))
     private readonly publicationService: PublicationService,
@@ -31,13 +33,9 @@ export class PlanResolver {
   @Mutation(() => PlanModel)
   @UseGuards(GqlAuthGuard)
   async createPlan(@Args('createPlanData') input: CreatePlanInput) {
-    const { success, error } = await this.planService.createPlan({ ...input });
-    console.log('success in createPlan', success);
-    console.log('error in createPlan', error);
+    const { success } = await this.planService.createPlan({ ...input });
     if (success && success.id) {
       const plan = await this.planService.getPlanById({ id: success.id });
-      console.log('plan.success in createPlan', plan.success);
-      console.log('plan.error in createPlan', plan.error);
       if (plan.success) {
         return { ...success, ...plan.success };
       }
@@ -61,11 +59,9 @@ export class PlanResolver {
   @Mutation(() => PlanModel)
   @UseGuards(GqlAuthGuard)
   async deletePlanById(@Args('id', { type: () => ID }) id: string) {
-    console.log('id in deletePlanById', id);
     const { success } = await this.planService.deletePlanById({
       id,
     });
-    console.log('success in deletePlanById', success);
     return { id, ...success };
   }
 
@@ -75,7 +71,6 @@ export class PlanResolver {
     const { success } = await this.planService.getPlanById({
       id,
     });
-    console.log('success in getPlanById', success);
     return { id, ...success };
   }
 
@@ -112,12 +107,10 @@ export class PlanResolver {
   async getPlansByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
   ) {
-    console.log('channelId in getPlansByChannel', channelId);
     const { success } = await this.planService.getPlansByChannelId({
       channelId,
     });
     if (success) {
-      console.log('success in  getPlansByChannelId', success);
       return success.plans || [];
     }
   }
@@ -157,14 +150,12 @@ export class PlanResolver {
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async startDate(@Parent() plan: PlanModel) {
-    console.log('plan', plan);
     return plan.startDate ? new Date(plan.startDate) : null;
   }
 
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async endDate(@Parent() plan: PlanModel) {
-    console.log('plan', plan);
     return plan.endDate ? new Date(plan.endDate) : null;
   }
 }
