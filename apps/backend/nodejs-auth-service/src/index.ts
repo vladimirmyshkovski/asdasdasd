@@ -1,31 +1,31 @@
-import { createServer } from 'node:http';
-import { SERVER_PORT } from './config';
-import { getRequestUrl } from './base';
-import { handleUiSignUp, handleSignUp } from './signup';
-import { handleUiSignIn, handleSignIn } from './signin';
-import { handleVerify } from './verify';
-import { handleCallback } from './callback';
-import { handleUiResetPassword, handleResetPassword } from './resetPassword';
-import { handleSendPasswordResetEmail } from './sendPasswordEmail';
-import { handleIdentity } from './identity';
+import { createServer } from "node:http";
+import { SERVER_PORT } from "./config";
+import { getRequestUrl } from "./base";
+import { handleUiSignUp, handleSignUp } from "./signup";
+import { handleUiSignIn, handleSignIn } from "./signin";
+import { handleVerify } from "./verify";
+import { handleCallback } from "./callback";
+import { handleUiResetPassword, handleResetPassword } from "./resetPassword";
+import { handleSendPasswordResetEmail } from "./sendPasswordEmail";
+import { handleIdentity } from "./identity";
 
 const server = createServer(async (req, res) => {
   const requestUrl = getRequestUrl(req);
 
-  console.log('asdasd');
+  console.log("asdasd");
 
   switch (requestUrl.pathname) {
-    case '/auth/identity': {
+    case "/auth/identity": {
       await handleIdentity(req, res);
       break;
     }
 
-    case '/auth/callback': {
+    case "/auth/callback": {
       await handleCallback(req, res);
       break;
     }
 
-    case '/auth/ui/signin': {
+    case "/auth/ui/signin": {
       await handleUiSignIn(req, res);
       break;
     }
@@ -35,7 +35,7 @@ const server = createServer(async (req, res) => {
     //       break;
     //     }
 
-    case '/auth/ui/signup': {
+    case "/auth/ui/signup": {
       await handleUiSignUp(req, res);
       break;
     }
@@ -67,7 +67,7 @@ const server = createServer(async (req, res) => {
 
     default: {
       res.writeHead(404);
-      res.end('Not found!!!!!!!');
+      res.end("Not found!!!!!!!");
       break;
     }
   }
