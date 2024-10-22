@@ -11,6 +11,9 @@ interface FileSenderFactory {
     compressionCoefficient,
   }: GetInputMediaDto): Promise<Api.TypeInputMedia>;
   getInputUploadedMedia(messageMedia: Api.TypeMessageMedia): Api.TypeInputMedia;
+  getInputFileLocation(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.TypeInputFileLocation;
 }
 
 export default FileSenderFactory;

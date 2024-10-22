@@ -11,7 +11,6 @@ import {
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
 import * as bigInt from 'big-integer';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
-import { GetMessageHistoryOfChannelResponse } from 'libs/proto/src/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
 import { RPCError } from 'telegram/errors';
 
@@ -52,9 +51,6 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
   GetFullChannelInfoOutputDto,
-  GetMessageHistoryOfChannelByChannelIdInputDto,
-  GetMessageHistoryOfChannelByChannelIdOutputDto,
-  GetMessageHistoryOfChannelByChannelIdRequestDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -81,10 +77,7 @@ import {
   UpdateTelegramChannelByIdResponseDto,
 } from './dto';
 import {
-  GetMessageHistoryOfChannelInputDto,
-  GetMessageHistoryOfChannelOutputDto,
   GetMessageHistoryOfChannelRequestDto,
-  GetMessageHistoryOfChannelResponseDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
 } from './dto/getMessageHistoryOfChannel.dto';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
@@ -666,6 +659,21 @@ export class TelegramChannelService {
             channelUsername: channelUsername,
           };
         }
+        // if (messageOutput.media) {
+        //   const file = await this.channelClient.getFile({
+        //     client: input.client,
+        //     media: messageOutput.media,
+        //     channelUsername: input.channelUsername,
+        //     messageId: messageOutput.id,
+        //   });
+        //   await saveFileData(
+        //     file.buffer,
+        //     join(
+        //       process.cwd(),
+        //       'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType),
+        //     ),
+        //   );
+        // }
         result.push(message);
       }
     } catch (e) {
@@ -809,13 +817,13 @@ export class TelegramChannelService {
           accessHash,
           id,
         });
-        if (!msg.hasMedia && input.newFileMetadata !== undefined) {
+        if (!msg.media && input.newFileMetadata !== undefined) {
           throw new RPCError(
             'CAN_NOT_ADD_FILE_WHILE_EDITING',
             new Api.messages.SendMultiMedia({}),
           );
         }
-        if (msg.hasMedia && input.newFileMetadata == undefined) {
+        if (msg.media && input.newFileMetadata == undefined) {
           throw new RPCError(
             'CAN_NOT_DELETE_FILE_WHILE_EDITING',
             new Api.messages.SendMultiMedia({}),
