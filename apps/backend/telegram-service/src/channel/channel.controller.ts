@@ -131,6 +131,16 @@ export class TelegramChannelController
     return await this.service.getMessageHistoryOfChannelByChannelId(request);
   }
 
+  /*
+  async getMessageHistoryOfChannelByChannelUsername(
+    request: GetMessageHistoryOfChannelByChannelUsernameRequest,
+  ): Promise<GetMessageHistoryOfChannelResponse> {
+    return await this.service.getMessageHistoryOfChannelByChannelUsername(
+      request,
+    );
+  }
+  */
+
   async deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,
   ): Promise<DeleteMessagesFromChannelByAppIdResponse> {

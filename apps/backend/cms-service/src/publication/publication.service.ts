@@ -9,7 +9,6 @@ import {
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
   GetPublicationsByPlanChannelIdSuccessResponseDto,
-  PublishPostInputDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/dist/target/cms/publication/dto';
@@ -48,6 +47,7 @@ import {
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { handlePublicationServiceError } from './publication.handler';
 import { logger } from './publication.logger';
+import { PublishPostInputDto } from './dto/publishPost.dto';
 
 @Injectable()
 export class PublicationService {
@@ -202,8 +202,8 @@ export class PublicationService {
         });
         await this.updatePublicationById({
           ...publication,
-          contentId: String(content),
-          planId: String(plan),
+          contentId: content ? (content.id ? content.id : '') : '',
+          planId: plan.id,
           channelId: String(channelId),
           postId: undefined,
           status: 'Created' as unknown as PublicationStatus,
@@ -365,10 +365,10 @@ export class PublicationService {
           contentId,
           planId,
           status,
-          postId: publication.postId ? publication.postId : undefined,
-          channelId: String(channelId),
-          startDate: String(startDate),
-          endDate: String(endDate),
+          postId, //publication.postId ? publication.postId : undefined,
+          channelId,
+          startDate,
+          endDate,
         });
       if (response) return { success: { id: response.id } };
       return handlePublicationServiceError({
