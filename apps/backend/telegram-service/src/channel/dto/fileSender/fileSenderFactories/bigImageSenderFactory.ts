@@ -5,6 +5,11 @@ import { GetInputMediaDto } from '../../sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 
 class BigImageSenderFactory implements FileSenderFactory {
+  getInputFileLocation(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.InputFileLocation {
+    throw new Error('Method not implemented.');
+  }
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {

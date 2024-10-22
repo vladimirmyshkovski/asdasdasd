@@ -5,6 +5,11 @@ import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../sendMedia.dto';
 
 class GifSenderFactory implements FileSenderFactory {
+  getInputFileLocation(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.InputFileLocation {
+    throw new Error('Method not implemented.');
+  }
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
   ): Api.TypeInputMedia {

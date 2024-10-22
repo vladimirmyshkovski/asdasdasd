@@ -22,6 +22,7 @@ import {
   GetInputMediaUploadedPhoto,
   GetInputMultiMediaDto,
   GetInputPreviewDto,
+  GetMessageByChannelUsernameInputDto,
   GetMessageInputDto,
   GetMessageMediaDto,
   GetMessagesInputDto,
@@ -55,6 +56,8 @@ import {
   GetMessageHistoryOfChannelInputDto,
   GetMessageHistoryOfChannelOutputDto,
 } from '../dto/getMessageHistoryOfChannel.dto';
+import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
+import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -91,6 +94,25 @@ export class TelegramChannelClientProvider {
     const msg: Api.TypeInputMessage = new Api.InputMessageID({ id });
     const resp = await client.invoke(
       new Api.channels.GetMessages({ channel, id: [msg] }),
+    );
+
+    return new GetMessageHistoryOfChannelOutputDto(
+      (resp as Api.messages.Messages).messages[0],
+    );
+  }
+
+  async getMessageByChannelUsername({
+    client,
+    channelUsername,
+    id,
+  }: GetMessageByChannelUsernameInputDto): Promise<GetMessageHistoryOfChannelOutputDto> {
+    // const channel: Api.InputPeerChannel = this.getInputChannel({
+    //   channelId,
+    //   accessHash,
+    // });
+    const msg: Api.TypeInputMessage = new Api.InputMessageID({ id });
+    const resp = await client.invoke(
+      new Api.channels.GetMessages({ channel: channelUsername, id: [msg] }),
     );
 
     return new GetMessageHistoryOfChannelOutputDto(
@@ -584,6 +606,26 @@ export class TelegramChannelClientProvider {
     }
 
     return result;
+  }
+
+  async getFile({ client, media }: GetFileInputDto): Promise<GetFileOutputDto> {
+    const factory = new PhotoSenderFactory();
+    const location = factory.getInputFileLocation(media);
+    const response = await client.invoke(
+      new Api.upload.GetFile({
+        location,
+        offset: bigInt[0],
+        limit: 1024 * 1024,
+      }),
+    );
+    if (response.className == 'upload.File') {
+      return new GetFileOutputDto(
+        response.type,
+        response.mtime,
+        response.bytes,
+      );
+    }
+    throw new Error('CDN_REDIRECT_NOT_IMPLEMENTED_YET');
   }
 
   async deleteMessagesFromChannelByChannelId({

@@ -41,7 +41,7 @@ class FileSenderFactories {
     const type = fileMetadata.GetFileType();
     switch (type) {
       case 'image': {
-        if (fileMetadata.GetFileExt() == 'gif')
+        if (FileMetadata.GetFileExt(fileMetadata.GetMimeType()) == 'gif')
           return SenderFactoryType.GifSenderFactory;
         else if (fileMetadata.MoreOneMB())
           return SenderFactoryType.BigImageSenderFactory;

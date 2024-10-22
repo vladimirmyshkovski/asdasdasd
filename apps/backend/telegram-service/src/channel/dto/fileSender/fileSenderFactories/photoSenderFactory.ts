@@ -5,6 +5,39 @@ import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../sendMedia.dto';
 
 class PhotoSenderFactory implements FileSenderFactory {
+  getInputFileLocation(
+    messageMedia: Api.TypeMessageMedia,
+  ): Api.TypeInputFileLocation {
+    if (messageMedia.className !== 'MessageMediaPhoto')
+      throw new Error('WRONG_MEDIA_FORMAT: ' + messageMedia.className);
+
+    if (!messageMedia.photo || messageMedia.photo.className != 'Photo')
+      throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
+    const { id, accessHash, fileReference } = messageMedia.photo;
+    for (const size of messageMedia.photo.sizes) {
+      if (size.className == 'PhotoSize')
+        return new Api.InputPhotoFileLocation({
+          id,
+          accessHash,
+          fileReference,
+          thumbSize: size.type,
+        });
+    }
+    throw new Error('HAS_NOT_STRIPED_FORMAT');
+  }
+
+  getInputFileSize(messageMedia: Api.TypeMessageMedia): number {
+    if (messageMedia.className !== 'MessageMediaPhoto')
+      throw new Error('WRONG_MEDIA_FORMAT: ' + messageMedia.className);
+
+    if (!messageMedia.photo || messageMedia.photo.className != 'Photo')
+      throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
+    for (const size of messageMedia.photo.sizes) {
+      if (size.className == 'PhotoSize') return size.size;
+    }
+    throw new Error('HAS_NOT_SIZES');
+  }
+
   createDocumentAttributes(): DocumentAttributes {
     return new PhotoDocumentAttributes();
   }

@@ -147,11 +147,11 @@ export class FileMetadata {
     return type;
   }
 
-  GetFileExt(): string {
-    const indexOfSlach = this.mimeType.indexOf('/');
-    if (indexOfSlach == -1 || indexOfSlach + 1 >= this.mimeType.length)
+  public static GetFileExt(mime: string): string {
+    const indexOfSlach = mime.indexOf('/');
+    if (indexOfSlach == -1 || indexOfSlach + 1 >= mime.length)
       throw new Error('FileMetadata.GetFileExt::wrong fromat of mime type');
-    const type = this.mimeType.substring(indexOfSlach + 1);
+    const type = mime.substring(indexOfSlach + 1);
     return type;
   }
 
