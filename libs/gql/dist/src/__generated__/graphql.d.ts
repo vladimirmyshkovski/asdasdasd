@@ -1391,6 +1391,7 @@ export type GetTelegramChannelsByAccountQuery = {
         app: {
             __typename?: 'TelegramAppModel';
             id: string;
+            phone: string;
         };
     }>;
 };

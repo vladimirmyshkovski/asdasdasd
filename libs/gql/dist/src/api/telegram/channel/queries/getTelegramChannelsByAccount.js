@@ -11,7 +11,8 @@ const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = (0, __generated__1.gql)(`
       accessHash,
       account,
       app {
-        id
+        id,
+        phone 
       },
       channelId,
       selected,
@@ -26,13 +27,13 @@ const getTelegramChannelsByAccount = async (options) => {
             query: GET_TELEGRAM_CHANNELS_BY_ACCOUNT,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         if (error) {
-            console.error('Error in getTelegramAppsByAccount', error);
+            console.error("Error in getTelegramAppsByAccount", error);
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
@@ -40,8 +41,8 @@ const getTelegramChannelsByAccount = async (options) => {
         }
     }
     catch (error) {
-        console.error('Error in getTelegramAppsByAccount', error);
-        let message = 'error';
+        console.error("Error in getTelegramAppsByAccount", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }
