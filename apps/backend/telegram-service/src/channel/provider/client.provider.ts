@@ -238,7 +238,6 @@ export class TelegramChannelClientProvider {
       }),
     );
     const id = ((response as Api.Updates).updates[0] as Api.UpdateMessageID).id;
-    console.log(id);
     return id;
   }
 
