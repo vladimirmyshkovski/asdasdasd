@@ -115,7 +115,7 @@ export class TelegramChannelHelper {
           new Api.messages.SendMultiMedia({}),
         );
       if (fileMetadata.GetFileType() === 'image') {
-        if (fileMetadata.GetFileExt() === 'gif') {
+        if (FileMetadata.GetFileExt(fileMetadata.GetMimeType()) === 'gif') {
           if (i === 0) {
             hasGif = true;
           } else if (i > 0 && hasGif === false) {
@@ -124,13 +124,19 @@ export class TelegramChannelHelper {
               new Api.messages.SendMultiMedia({}),
             );
           }
-        } else if (fileMetadata.GetFileExt() !== 'gif' && hasGif === true) {
+        } else if (
+          FileMetadata.GetFileExt(fileMetadata.GetMimeType()) !== 'gif' &&
+          hasGif === true
+        ) {
           throw new RPCError(
             'CAN_NOT_GROUP_DIFFERENT_FILES',
             new Api.messages.SendMultiMedia({}),
           );
         }
-        if (fileMetadata.MoreOneMB() && fileMetadata.GetFileExt() !== 'gif') {
+        if (
+          fileMetadata.MoreOneMB() &&
+          FileMetadata.GetFileExt(fileMetadata.GetMimeType()) !== 'gif'
+        ) {
           const d = fileMetadata.getDementions() as ImageDementions;
           const width = Math.round(d.width / 2.5);
           const height = Math.round(d.height / 2.5);

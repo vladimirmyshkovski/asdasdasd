@@ -27,7 +27,12 @@ export class GetMessageInputDto {
   client: TelegramClient;
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
+  id: number;
+}
 
+export class GetMessageByChannelUsernameInputDto {
+  client: TelegramClient;
+  channelUsername: string;
   id: number;
 }
 

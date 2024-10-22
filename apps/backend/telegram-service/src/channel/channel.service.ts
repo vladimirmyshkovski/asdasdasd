@@ -83,6 +83,8 @@ import {
   GetMessageHistoryOfChannelSuccessResponseDto,
 } from './dto/getMessageHistoryOfChannel.dto';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
+import { saveFileData } from '../common/utils';
+import { join } from 'path';
 
 @Injectable()
 export class TelegramChannelService {
@@ -651,6 +653,21 @@ export class TelegramChannelService {
             channelUsername: channelUsername,
           };
         }
+        // if (messageOutput.media) {
+        //   const file = await this.channelClient.getFile({
+        //     client: input.client,
+        //     media: messageOutput.media,
+        //     channelUsername: input.channelUsername,
+        //     messageId: messageOutput.id,
+        //   });
+        //   await saveFileData(
+        //     file.buffer,
+        //     join(
+        //       process.cwd(),
+        //       'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType),
+        //     ),
+        //   );
+        // }
         result.push(message);
       }
     } catch (e) {
@@ -794,13 +811,13 @@ export class TelegramChannelService {
           accessHash,
           id,
         });
-        if (!msg.hasMedia && input.newFileMetadata !== undefined) {
+        if (!msg.media && input.newFileMetadata !== undefined) {
           throw new RPCError(
             'CAN_NOT_ADD_FILE_WHILE_EDITING',
             new Api.messages.SendMultiMedia({}),
           );
         }
-        if (msg.hasMedia && input.newFileMetadata == undefined) {
+        if (msg.media && input.newFileMetadata == undefined) {
           throw new RPCError(
             'CAN_NOT_DELETE_FILE_WHILE_EDITING',
             new Api.messages.SendMultiMedia({}),

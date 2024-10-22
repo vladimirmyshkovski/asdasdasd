@@ -16,7 +16,7 @@ export class PhotoDocumentAttributes implements DocumentAttributes {
         h: sizes.height,
       }),
     ];
-    if (fileMetadata.GetFileExt() == 'gif')
+    if (FileMetadata.GetFileExt(fileMetadata.GetMimeType()) == 'gif')
       attrs.push(new Api.DocumentAttributeAnimated());
     return attrs;
   }
