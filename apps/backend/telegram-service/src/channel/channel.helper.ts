@@ -15,7 +15,10 @@ import {
 import { Api } from 'telegram';
 import { RPCError } from 'telegram/errors';
 import * as Sharp from 'sharp';
-import { GetEmojisListResponse } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  GetEmojisListResponse,
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 @Injectable()
 export class TelegramChannelHelper {
@@ -166,3 +169,18 @@ export class TelegramChannelHelper {
     return outputFiles;
   }
 }
+
+export const telegramChannelServiceErrorHandler = (error: {
+  code: TelegramChannelServiceErrorCode;
+  message?: string;
+}): { message: string; code: TelegramChannelServiceErrorCode } => {
+  const { code } = error;
+  let message = error.message || 'Unrecognized';
+  if (code === TelegramChannelServiceErrorCode.UNRECOGNIZED) {
+  } else if (
+    code === TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS
+  ) {
+    message = 'Telegram channel already exist';
+  }
+  return { code, message };
+};
