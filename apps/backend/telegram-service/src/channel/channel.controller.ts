@@ -39,7 +39,6 @@ import {
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Controller } from '@nestjs/common';
-import { TelegramChannelService } from './channel.service';
 import {
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
