@@ -1,24 +1,25 @@
-import { Injectable } from '@nestjs/common';
-import {
-  FileDto,
-  FileRequestDto,
-  FileMetadata,
-  ImageDementions,
-  ChannelDto,
-  CreateTelegramChannelsOutputDto,
-  TelegramChannelResponseDto,
-  Emoji,
-  TelegramClientResponseDto,
-  ChannelError,
-  ChannelErrors,
-} from './dto';
-import { Api } from 'telegram';
-import { RPCError } from 'telegram/errors';
-import * as Sharp from 'sharp';
 import {
   GetEmojisListResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Injectable } from '@nestjs/common';
+import * as Sharp from 'sharp';
+import { Api } from 'telegram';
+import { RPCError } from 'telegram/errors';
+
+import {
+  ChannelDto,
+  ChannelError,
+  ChannelErrors,
+  CreateTelegramChannelsOutputDto,
+  Emoji,
+  FileDto,
+  FileMetadata,
+  FileRequestDto,
+  ImageDementions,
+  TelegramChannelResponseDto,
+  TelegramClientResponseDto,
+} from './dto';
 
 @Injectable()
 export class TelegramChannelHelper {
@@ -170,17 +171,26 @@ export class TelegramChannelHelper {
   }
 }
 
-export const telegramChannelServiceErrorHandler = (error: {
-  code: TelegramChannelServiceErrorCode;
+export const telegramChannelServiceErrorHandler = (error?: {
+  code?: TelegramChannelServiceErrorCode;
   message?: string;
-}): { message: string; code: TelegramChannelServiceErrorCode } => {
-  const { code } = error;
-  let message = error.message || 'Unrecognized';
+}): { error: { message: string; code: TelegramChannelServiceErrorCode } } => {
+  let code = error?.code;
+  let message = error?.message || 'Unrecognized';
   if (code === TelegramChannelServiceErrorCode.UNRECOGNIZED) {
   } else if (
     code === TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS
   ) {
     message = 'Telegram channel already exist';
+  } else if (
+    code === TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST
+  ) {
+    message = 'Telegram channel does not exist';
+  } else if (
+    code === TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS
+  ) {
+    message = 'Telegram channel does not exists';
   }
-  return { code, message };
+  if (!code) code = TelegramChannelServiceErrorCode.UNRECOGNIZED;
+  return { error: { code, message } };
 };

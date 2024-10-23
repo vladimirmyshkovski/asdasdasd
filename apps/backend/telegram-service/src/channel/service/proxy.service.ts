@@ -19,10 +19,11 @@ import {
   SendReactionRequestDto,
   SendReactionResponseDto,
 } from './../dto';
+import { TelegramAppService } from '../../app';
 import { BaseTelegramChannelService } from './base.service';
 import { MessageTelegramChannelService } from './message.service';
 import { ReactionTelegramChannelService } from './reaction.service';
-import { TelegramAppService } from '../../app';
+import { ChannelTelegramChannelService } from './channel.service';
 
 @Injectable()
 export class ProxyTelegramChannelService {
@@ -33,14 +34,15 @@ export class ProxyTelegramChannelService {
 
   constructor(
     readonly baseService: BaseTelegramChannelService,
-    readonly postService: TelegramPostService,
-    readonly appService: TelegramAppService,
     readonly messageService: MessageTelegramChannelService,
     readonly reactionService: ReactionTelegramChannelService,
+    readonly channelService: ChannelTelegramChannelService,
+    readonly postService: TelegramPostService,
+    readonly appService: TelegramAppService,
   ) {}
 
   async checkExistingChannels(request: ChannelDto[]) {
-    return this.baseService.checkExistingChannels(request);
+    return this.channelService.checkExistingChannels(request);
   }
 
   async readMessages(

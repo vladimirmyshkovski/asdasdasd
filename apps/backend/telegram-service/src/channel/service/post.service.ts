@@ -13,13 +13,15 @@ import {
 } from '../../post';
 import { MessageTelegramChannelService } from './message.service';
 import { UpdatePostByIdRequestDto, UpdatePostByIdResponseDto } from '../dto';
+import { ChannelTelegramChannelService } from './channel.service';
 
 @Injectable()
 export class PostTelegramChannelService {
   constructor(
-    readonly postService: TelegramPostService,
     readonly baseService: BaseTelegramChannelService,
+    readonly channelService: ChannelTelegramChannelService,
     readonly messageService: MessageTelegramChannelService,
+    readonly postService: TelegramPostService,
   ) {}
 
   async createTelegramPost({
@@ -59,7 +61,7 @@ export class PostTelegramChannelService {
     request: DeletePostByIdRequest,
   ): Promise<DeletePostByIdResponse> {
     try {
-      const post = await this.baseService.getTelegramPostById({
+      const post = await this.getTelegramPostById({
         id: request.postId,
       });
 
@@ -124,7 +126,7 @@ export class PostTelegramChannelService {
       id: postId,
     });
 
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: post.channel,
     });
     if (!channel) return { error };

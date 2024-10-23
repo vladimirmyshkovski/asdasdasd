@@ -29,15 +29,21 @@ import {
   GetMessageHistoryOfChannelSuccessResponseDto,
 } from '../dto/getMessageHistoryOfChannel.dto';
 import { TelegramChannelParser } from '../channel.parser';
+import { ChannelTelegramChannelService } from './channel.service';
+import { PostTelegramChannelService } from './post.service';
 
 @Injectable()
 export class MessageTelegramChannelService {
   private readonly parser = new TelegramChannelParser();
-  constructor(readonly baseService: BaseTelegramChannelService) {}
+  constructor(
+    readonly baseService: BaseTelegramChannelService,
+    readonly postService: PostTelegramChannelService,
+    readonly channelService: ChannelTelegramChannelService,
+  ) {}
   async sendMessageToChannelsByAppId(
     request: SendMessageInChannelByChannelIdRequestDto,
   ): Promise<SendMessageInChannelByChannelIdResponseDto> {
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: request.channelId,
     });
     if (!channel) return { error };
@@ -53,7 +59,7 @@ export class MessageTelegramChannelService {
         let resp: number;
         if (!request.files[0].url || request.files[0].url == '') {
           resp =
-            await this.baseService.channelClient.sendMessageInChannelByChannelId(
+            await this.channelService.channelClient.sendMessageInChannelByChannelId(
               {
                 client,
                 message,
@@ -63,7 +69,7 @@ export class MessageTelegramChannelService {
             );
         } else {
           const fileMetadata = await FileMetadata.fromUrl(request.files[0].url);
-          resp = await this.baseService.channelClient.sendFile({
+          resp = await this.channelService.channelClient.sendFile({
             sendMessageInput: {
               client,
               channelId,
@@ -86,7 +92,7 @@ export class MessageTelegramChannelService {
         const files: FileDto[] = await this.baseService.helper.groupMessages(
           request.files,
         );
-        const resp = await this.baseService.channelClient.sendFiles({
+        const resp = await this.channelService.channelClient.sendFiles({
           client,
           channelId,
           accessHash,
@@ -101,7 +107,7 @@ export class MessageTelegramChannelService {
       }
 
       const { groupedId, fileIds } = response;
-      const { id } = await this.baseService.createTelegramPost({
+      const { id } = await this.postService.createTelegramPost({
         channel: request.channelId,
         url: response.url,
         raw: JSON.stringify({ groupedId, fileIds }),
@@ -123,7 +129,7 @@ export class MessageTelegramChannelService {
   ): Promise<EditMessageInChannelByAppIdResponseDto> {
     const { newMessage, newFileMetadata } = request;
     const { channel, error }: ChannelCredentialsDto =
-      await this.baseService.getChannelCredentials({
+      await this.channelService.getChannelCredentials({
         channelId: request.channelId,
       });
     if (!channel) return { error };
@@ -131,25 +137,25 @@ export class MessageTelegramChannelService {
     const id = Number(request.messageId);
     try {
       await this.baseService.client.connect(client);
-      const msg = await this.baseService.channelClient.getMessage({
+      const msg = await this.channelService.channelClient.getMessage({
         client,
         channelId,
         accessHash,
         id,
       });
-      if (!msg.media && input.newFileMetadata !== undefined) {
+      if (!msg.media && request.newFileMetadata !== undefined) {
         throw new RPCError(
           'CAN_NOT_ADD_FILE_WHILE_EDITING',
           new Api.messages.SendMultiMedia({}),
         );
       }
-      if (msg.media && input.newFileMetadata == undefined) {
+      if (msg.media && request.newFileMetadata == undefined) {
         throw new RPCError(
           'CAN_NOT_DELETE_FILE_WHILE_EDITING',
           new Api.messages.SendMultiMedia({}),
         );
       }
-      await this.baseService.channelClient.editMessageInChannelByChannelId({
+      await this.channelService.channelClient.editMessageInChannelByChannelId({
         client,
         messageId: id,
         newMessage,
@@ -172,7 +178,7 @@ export class MessageTelegramChannelService {
   async readMessages(
     readMessagesInput: ReadMessagesRequestDto,
   ): Promise<ReadMessagesResponseDto> {
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: readMessagesInput.channelId,
     });
 
@@ -183,7 +189,7 @@ export class MessageTelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      read = await this.baseService.channelClient.readMessageContents({
+      read = await this.channelService.channelClient.readMessageContents({
         client,
         channelId,
         accessHash,
@@ -210,25 +216,25 @@ export class MessageTelegramChannelService {
     toChannelUsername,
     messageIds,
   }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
-    const { client, error } = await this.baseService.getTelegramClientByAppId(
-      appId,
-    );
+    const { client, error } =
+      await this.baseService.getTelegramClientByAppId(appId);
     if (!client) return { error };
 
     try {
       await this.baseService.client.connect(client);
 
-      const fromNotExist = await this.baseService.channelClient.checkUsername({
-        client,
-        username: fromChannelUsername,
-      });
+      const fromNotExist =
+        await this.channelService.channelClient.checkUsername({
+          client,
+          username: fromChannelUsername,
+        });
       if (fromNotExist) {
         throw new Error(
           'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + fromChannelUsername,
         );
       }
 
-      const toNotExist = await this.baseService.channelClient.checkUsername({
+      const toNotExist = await this.channelService.channelClient.checkUsername({
         client,
         username: toChannelUsername,
       });
@@ -238,14 +244,13 @@ export class MessageTelegramChannelService {
         );
       }
 
-      const newMessageId = await this.baseService.channelClient.forwardMessages(
-        {
+      const newMessageId =
+        await this.channelService.channelClient.forwardMessages({
           client,
           usernameFrom: fromChannelUsername,
           usernameTo: toChannelUsername,
           ids: messageIds.map((id) => Number(id)),
-        },
-      );
+        });
       return { success: { newMessageId: newMessageId.toString() } };
     } catch (e) {
       return {
@@ -288,7 +293,7 @@ export class MessageTelegramChannelService {
     input: GetMessageHistoryOfChannelByChannelIdRequest,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     const { channelId, offset, limit } = input;
-    const { success } = await this.baseService.getTelegramChannelById({
+    const { success } = await this.channelService.getTelegramChannelById({
       id: channelId,
     });
     let username = '';
@@ -296,9 +301,8 @@ export class MessageTelegramChannelService {
       username = success.username;
     }
 
-    const { client } = await this.baseService.getTelegramClientByChannelId(
-      channelId,
-    );
+    const { client } =
+      await this.channelService.getTelegramClientByChannelId(channelId);
     if (!client) {
       throw new Error();
     }
@@ -317,7 +321,7 @@ export class MessageTelegramChannelService {
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
     try {
       await this.baseService.client.connect(input.client);
-      const ifExists = await this.baseService.channelClient.checkUsername({
+      const ifExists = await this.channelService.channelClient.checkUsername({
         client: input.client,
         username: input.channelUsername,
       });
@@ -336,7 +340,7 @@ export class MessageTelegramChannelService {
 
     try {
       const resultOutput =
-        await this.baseService.channelClient.getMessagesHistoryOfChannelByChannelId(
+        await this.channelService.channelClient.getMessagesHistoryOfChannelByChannelId(
           {
             client: input.client,
             username: input.channelUsername,
@@ -354,12 +358,11 @@ export class MessageTelegramChannelService {
         if (messageOutput.forwardedFrom) {
           let channelUsername = 'dont have access';
           try {
-            const channel = await this.baseService.channelClient.getChannelInfo(
-              {
+            const channel =
+              await this.channelService.channelClient.getChannelInfo({
                 client: input.client,
                 channelId: messageOutput.forwardedFrom.channelId,
-              },
-            );
+              });
             channelUsername = channel.username;
           } catch (e) {
             channelUsername = this.baseService.helper.providerErrorsHandler({
@@ -371,21 +374,6 @@ export class MessageTelegramChannelService {
             channelUsername: channelUsername,
           };
         }
-        // if (messageOutput.media) {
-        //   const file = await this.channelClient.getFile({
-        //     client: input.client,
-        //     media: messageOutput.media,
-        //     channelUsername: input.channelUsername,
-        //     messageId: messageOutput.id,
-        //   });
-        //   await saveFileData(
-        //     file.buffer,
-        //     join(
-        //       process.cwd(),
-        //       'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType),
-        //     ),
-        //   );
-        // }
         result.push(message);
       }
     } catch (e) {
@@ -408,7 +396,7 @@ export class MessageTelegramChannelService {
   async deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequestDto,
   ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: request.channelId,
     });
     if (!channel) return { error };
@@ -420,7 +408,7 @@ export class MessageTelegramChannelService {
       await this.baseService.client.connect(client);
       // result = 2;
       result =
-        await this.baseService.channelClient.deleteMessagesFromChannelByChannelId(
+        await this.channelService.channelClient.deleteMessagesFromChannelByChannelId(
           {
             client,
             channelId,
