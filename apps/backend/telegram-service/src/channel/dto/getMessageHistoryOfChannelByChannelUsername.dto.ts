@@ -3,8 +3,8 @@ import { GetMessageHistoryOfChannelByChannelUsernameRequest } from '@kvads/proto
 export class GetMessageHistoryOfChannelByChannelUsernameRequestDto
   implements GetMessageHistoryOfChannelByChannelUsernameRequest
 {
+  appId: string;
   limit: number;
   offset: number;
-  appId: string;
   channelUsername: string;
 }

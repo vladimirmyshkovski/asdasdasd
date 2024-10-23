@@ -1,5 +1,5 @@
-import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Injectable } from '@nestjs/common';
+import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { TelegramClient } from 'telegram';
 
 import {
@@ -10,7 +10,6 @@ import {
   SendReactionRequestDto,
   SendReactionResponseDto,
 } from '../dto';
-
 import { BaseTelegramChannelService } from './base.service';
 import { ChannelTelegramChannelService } from './channel.service';
 import { PostTelegramChannelService } from './post.service';
@@ -34,6 +33,7 @@ export class ReactionTelegramChannelService {
     });
 
     if (!channel) return { error };
+
     client = channel.client;
     const ids = post.messages.map((message) => Number(message.tgId)) || [];
     const msgId = ids[0];
@@ -88,6 +88,7 @@ export class ReactionTelegramChannelService {
     });
 
     if (!channel) return { error };
+
     const msgId = parseInt(post.messages[0].tgId);
     const { channelId, accessHash } = channel;
     client = channel.client;
@@ -131,6 +132,7 @@ export class ReactionTelegramChannelService {
     });
 
     if (!channel) return { error };
+
     client = channel.client;
     const msgId = Number(post.messages[0].tgId);
     const type = ReactionEmoji_ReactionTypes.STANDART;

@@ -22,7 +22,7 @@ export class GetMessageHistoryOfChannelRequestDto {
   limit: number;
   offset: number;
   client: TelegramClient;
-  channelUsername: string;
+  username: string;
 }
 
 export class GetMessageHistoryOfChannelErrorResponseDto {

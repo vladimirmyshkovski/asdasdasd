@@ -44,6 +44,10 @@ import {
 } from './../provider';
 import { telegramChannelServiceErrorHandler } from '../channel.helper';
 import { BaseTelegramChannelService } from './base.service';
+import {
+  GetTelegramChannelByUsernameArgs,
+  GetTelegramChannelByUsernameReturns,
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -58,7 +62,7 @@ export class ChannelTelegramChannelService {
     private readonly database: TelegramChannelDatabaseProvider,
   ) {}
 
-  async createTelegramChannel(
+  async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
   ): Promise<CreateTelegramChannelsResponseDto> {
     try {
@@ -101,12 +105,18 @@ export class ChannelTelegramChannelService {
     }
   }
 
-  async getTelegramChannelById(
-    input: GetTelegramChannelByIdRequestDto,
-  ): Promise<GetTelegramChannelByIdResponseDto> {
+  async getTelegramChannelByUsername(
+    input: GetTelegramChannelByUsernameArgs,
+  ): Promise<GetTelegramChannelByUsernameReturns> {
+    return this.database.getTelegramChannelByUsername(input);
+  }
+
+  async getTelegramChannelById({
+    id,
+  }: GetTelegramChannelByIdRequestDto): Promise<GetTelegramChannelByIdResponseDto> {
     try {
       const channel = await this.database.getTelegramChannelById({
-        id: input.id,
+        id,
       });
 
       if (channel) {
@@ -512,5 +522,17 @@ export class ChannelTelegramChannelService {
       throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
     }
     return await this.baseService.getTelegramClientByAppId(success.app.id);
+  }
+
+  async getTelegramClientByUsername(
+    username: string,
+  ): Promise<TelegramClientResponseDto> {
+    const channel = await this.getTelegramChannelByUsername({
+      username,
+    });
+    if (!channel) {
+      throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
+    }
+    return await this.baseService.getTelegramClientByAppId(channel.app.id);
   }
 }
