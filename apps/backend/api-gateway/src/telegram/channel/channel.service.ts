@@ -19,13 +19,12 @@ import {
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
-  MessagesHistoryOfChannelByChannelIdSuccessResponse,
+  MessagesHistoryOfChannelSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { Observable, firstValueFrom } from 'rxjs';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import {
@@ -173,7 +172,7 @@ export class TelegramChannelService implements OnModuleInit {
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<MessagesHistoryOfChannelByChannelIdSuccessResponse> {
+  ): Promise<MessagesHistoryOfChannelSuccessResponse> {
     const { success, error } = await parseGRPCResponse(
       this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
         request,
