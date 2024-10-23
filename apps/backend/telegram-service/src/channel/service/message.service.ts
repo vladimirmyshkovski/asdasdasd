@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import {
   ChannelCredentialsDto,
   DeleteMessagesFromChannelByAppIdRequestDto,
@@ -35,11 +35,15 @@ import { PostTelegramChannelService } from './post.service';
 @Injectable()
 export class MessageTelegramChannelService {
   private readonly parser = new TelegramChannelParser();
+
+  @Inject(forwardRef(() => PostTelegramChannelService))
+  readonly postService: PostTelegramChannelService;
+
   constructor(
     readonly baseService: BaseTelegramChannelService,
-    readonly postService: PostTelegramChannelService,
     readonly channelService: ChannelTelegramChannelService,
   ) {}
+
   async sendMessageToChannelsByAppId(
     request: SendMessageInChannelByChannelIdRequestDto,
   ): Promise<SendMessageInChannelByChannelIdResponseDto> {
@@ -216,8 +220,9 @@ export class MessageTelegramChannelService {
     toChannelUsername,
     messageIds,
   }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
-    const { client, error } =
-      await this.baseService.getTelegramClientByAppId(appId);
+    const { client, error } = await this.baseService.getTelegramClientByAppId(
+      appId,
+    );
     if (!client) return { error };
 
     try {
@@ -301,8 +306,9 @@ export class MessageTelegramChannelService {
       username = success.username;
     }
 
-    const { client } =
-      await this.channelService.getTelegramClientByChannelId(channelId);
+    const { client } = await this.channelService.getTelegramClientByChannelId(
+      channelId,
+    );
     if (!client) {
       throw new Error();
     }

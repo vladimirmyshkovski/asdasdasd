@@ -6,10 +6,7 @@ import {
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
 import * as bigInt from 'big-integer';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
-
 import { TelegramAppService } from '../../app';
-import { TelegramPostService } from '../../post';
-
 import { getLogger } from './../channel.logger';
 import {
   ChannelCredentialsDto,
@@ -41,24 +38,23 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './../dto';
-import { TelegramChannelClientProvider } from './../provider/client.provider';
-import { TelegramChannelDatabaseProvider } from './../provider/db.provider';
-import { BaseTelegramChannelService } from './base.service';
-import { MessageTelegramChannelService } from './message.service';
+import {
+  TelegramChannelDatabaseProvider,
+  TelegramChannelClientProvider,
+} from './../provider';
 import { telegramChannelServiceErrorHandler } from '../channel.helper';
+import { BaseTelegramChannelService } from './base.service';
 
 @Injectable()
 export class ChannelTelegramChannelService {
   private readonly logger: LoggerService = getLogger('TelegramChannelService');
-  @Inject(forwardRef(() => TelegramPostService))
-  private readonly postService: TelegramPostService;
+
   @Inject(forwardRef(() => TelegramAppService))
   private readonly appService: TelegramAppService;
 
   constructor(
     readonly channelClient: TelegramChannelClientProvider,
     private readonly baseService: BaseTelegramChannelService,
-    private readonly messageService: MessageTelegramChannelService,
     private readonly database: TelegramChannelDatabaseProvider,
   ) {}
 
