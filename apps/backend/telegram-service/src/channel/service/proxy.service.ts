@@ -80,7 +80,6 @@ export class ProxyTelegramChannelService {
   /**
    * Channel methods
    */
-
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
   ): Promise<CreateTelegramChannelsResponseDto> {
