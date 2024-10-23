@@ -1,15 +1,14 @@
 import {
   ForwardedFrom,
-  GetMessageHistoryOfChannelByChannelIdResponse,
-  GetMessageHistoryOfChannelByChannelIdSuccessResponse,
-  GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType,
-  MessagesHistoryOfChannelByChannelIdSuccessResponse,
+  GetMessageHistoryOfChannelResponse,
+  GetMessageHistoryOfChannelSuccessResponse,
+  GetMessageHistoryOfChannelSuccessResponse_MessageType,
+  MessagesHistoryOfChannelSuccessResponse,
   ReactionFromMessage,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
-import { GetMessageHistoryOfChannelByChannelIdErrorResponseDto } from './getMessageHistoryOfChannelByChannelId.dto';
 
 export class GetMessageHistoryOfChannelInputDto {
   client: TelegramClient;
@@ -32,7 +31,7 @@ export class GetMessageHistoryOfChannelErrorResponseDto {
 
 export class GetMessageHistoryOfChannelOutputDto {
   id: number;
-  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
   text: string;
   media: Api.TypeMessageMedia | undefined;
   reactions: ReactionFromMessageDto[];
@@ -42,7 +41,7 @@ export class GetMessageHistoryOfChannelOutputDto {
     this.id = message.id;
     if (message.className == 'Message') {
       this.setType(
-        GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType.REGULAR,
+        GetMessageHistoryOfChannelSuccessResponse_MessageType.REGULAR,
       );
       this.setText(message.message);
       this.setMedia(message.media);
@@ -52,7 +51,7 @@ export class GetMessageHistoryOfChannelOutputDto {
       }
     } else if (message.className == 'MessageService') {
       this.setType(
-        GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType.SERVICE,
+        GetMessageHistoryOfChannelSuccessResponse_MessageType.REGULAR,
       );
       this.setText(message.action.className.replace('MessageAction', ''));
     }
@@ -63,9 +62,7 @@ export class GetMessageHistoryOfChannelOutputDto {
     this.text = text;
   }
 
-  setType(
-    type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType,
-  ) {
+  setType(type: GetMessageHistoryOfChannelSuccessResponse_MessageType) {
     if (type == null) throw new Error('type can not be null');
     this.type = type;
   }
@@ -111,20 +108,20 @@ export class GetMessageHistoryOfChannelOutputDto {
 }
 
 export class GetMessageHistoryOfChannelSuccessResponseDto
-  implements GetMessageHistoryOfChannelByChannelIdSuccessResponse
+  implements GetMessageHistoryOfChannelSuccessResponse
 {
   id: number;
-  type: GetMessageHistoryOfChannelByChannelIdSuccessResponse_MessageType;
+  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
   text: string;
   reactions: ReactionFromMessage[];
   forwardedFrom?: ForwardedFromDto;
 }
 
 export class GetMessageHistoryOfChannelResponseDto
-  implements GetMessageHistoryOfChannelByChannelIdResponse
+  implements GetMessageHistoryOfChannelResponse
 {
-  error?: GetMessageHistoryOfChannelByChannelIdErrorResponseDto;
-  success?: MessagesHistoryOfChannelByChannelIdSuccessResponse;
+  error?: GetMessageHistoryOfChannelErrorResponseDto;
+  success?: MessagesHistoryOfChannelSuccessResponse;
 }
 
 export class ForwardedFromOutputDto {

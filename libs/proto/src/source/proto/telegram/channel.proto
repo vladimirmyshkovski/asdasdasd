@@ -441,7 +441,6 @@ message GetMessageHistoryOfChannelByChannelIdRequest {
 
 message GetMessageHistoryOfChannelByChannelUsernameRequest {
   string channelUsername = 1;
-  string appId = 2;
   int32 limit = 3;
   int32 offset = 4;
 }
