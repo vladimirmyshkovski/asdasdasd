@@ -8,6 +8,8 @@ import {
   ChannelDto,
   CheckReactionRequestDto,
   CheckReactionResponseDto,
+  CreateTelegramChannelsRequestDto,
+  CreateTelegramChannelsResponseDto,
   DeleteMessagesFromChannelByAppIdRequestDto,
   DeleteMessagesFromChannelByAppIdResponseDto,
   EditMessageInChannelByAppIdRequestDto,
@@ -21,6 +23,14 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
   GetMessageHistoryOfChannelByChannelIdRequestDto,
+  GetTelegramChannelByIdRequestDto,
+  GetTelegramChannelByIdResponseDto,
+  GetTelegramChannelsByAccountRequestDto,
+  GetTelegramChannelsByAccountResponseDto,
+  GetTelegramChannelsByAppIdRequestDto,
+  GetTelegramChannelsByAppIdResponseDto,
+  GetTelegramChannelsCountByAccountRequestDto,
+  GetTelegramChannelsCountByAccountResponseDto,
   InviteToTelegramChannelByUsernamesRequestDto,
   InviteToTelegramChannelByUsernamesResponseDto,
   JoinLeaveChannelRequestDto,
@@ -43,10 +53,16 @@ import { PostTelegramChannelService } from './post.service';
 import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
+  DeleteTelegramChannelByIdRequest,
+  DeleteTelegramChannelByIdResponse,
   GetMessageHistoryOfChannelByChannelIdResponse,
 } from 'libs/proto/dist/target/telegram/channel.pb';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelRequestDto } from '../dto/getMessageHistoryOfChannel.dto';
+import {
+  UpdateTelegramChannelByIdRequest,
+  UpdateTelegramChannelByIdResponse,
+} from '../channel.pb';
 
 @Injectable()
 export class ProxyTelegramChannelService {
@@ -66,6 +82,51 @@ export class ProxyTelegramChannelService {
   /**
    * Channel methods
    */
+
+  async createTelegramChannels(
+    request: CreateTelegramChannelsRequestDto,
+  ): Promise<CreateTelegramChannelsResponseDto> {
+    return this.channelService.createTelegramChannels(request);
+  }
+
+  async getTelegramChannelById(
+    request: GetTelegramChannelByIdRequestDto,
+  ): Promise<GetTelegramChannelByIdResponseDto> {
+    return this.channelService.getTelegramChannelById(request);
+  }
+
+  async getTelegramChannelsByAccount(
+    request: GetTelegramChannelsByAccountRequestDto,
+  ): Promise<GetTelegramChannelsByAccountResponseDto> {
+    return this.channelService.getTelegramChannelsByAccount(request);
+  }
+
+  async getTelegramChannelsCountByAccount(
+    request: GetTelegramChannelsCountByAccountRequestDto,
+  ): Promise<GetTelegramChannelsCountByAccountResponseDto> {
+    return this.channelService.getTelegramChannelsCountByAccount(request);
+  }
+
+  async getTelegramChannelsByAppId(
+    request: GetTelegramChannelsByAppIdRequestDto,
+  ): Promise<GetTelegramChannelsByAppIdResponseDto> {
+    return this.channelService.getTelegramChannelsByAppId(request);
+  }
+
+  /*
+  async updateTelegramChannelById(
+    request: UpdateTelegramChannelByIdRequest,
+  ): Promise<UpdateTelegramChannelByIdResponse> {
+    return this.channelService.updateTelegramChannelsById(request);
+  }
+  */
+
+  async deleteTelegramChannelById(
+    request: DeleteTelegramChannelByIdRequest,
+  ): Promise<DeleteTelegramChannelByIdResponse> {
+    return this.channelService.deleteTelegramChannelsById(request);
+  }
+
   async getChannelCredentials(request: {
     channelId: string;
   }): Promise<ChannelCredentialsDto> {

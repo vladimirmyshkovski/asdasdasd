@@ -555,7 +555,8 @@ export class TelegramChannelService {
   async getMessageHistoryOfChannelByChannelUsername(
     input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
-    const { appId, channelUsername, offset, limit } = input;
+    const username = input.channelUsername;
+    const { appId, offset, limit } = input;
     let client: TelegramClient | undefined;
     try {
       client = this.ParseClientResponse(
@@ -563,7 +564,7 @@ export class TelegramChannelService {
       );
       return await this.getMessageHistoryOfChannel({
         client,
-        channelUsername,
+        username,
         offset,
         limit,
       });
@@ -597,7 +598,7 @@ export class TelegramChannelService {
 
     const result = await this.getMessageHistoryOfChannel({
       client,
-      channelUsername: username,
+      username,
       limit,
       offset,
     });
@@ -611,7 +612,7 @@ export class TelegramChannelService {
       await this.client.connect(input.client);
       const ifExists = await this.channelClient.checkUsername({
         client: input.client,
-        username: input.channelUsername,
+        username: input.username,
       });
       if (!ifExists) {
         throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
@@ -630,7 +631,7 @@ export class TelegramChannelService {
       const resultOutput =
         await this.channelClient.getMessagesHistoryOfChannelByChannelId({
           client: input.client,
-          username: input.channelUsername,
+          username: input.username,
           limit: input.limit,
           offset: input.offset,
         });

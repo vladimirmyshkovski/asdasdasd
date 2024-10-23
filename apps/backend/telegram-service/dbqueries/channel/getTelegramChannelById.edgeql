@@ -10,4 +10,3 @@ select TelegramChannel {
   channelId,
   accessHash
 } filter .id = <uuid>$id
-limit 1;
