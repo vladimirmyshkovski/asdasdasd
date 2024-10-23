@@ -8,6 +8,7 @@ import { TelegramClientProvider } from '../../common/provider/client.provider';
 import {
   CreateTelegramPostRequestDto,
   CreateTelegramPostResponseDto,
+  CreateTelegramPostSuccessResponseDto,
   GetTelegramPostByIdSuccessResponseDto,
   TelegramPostService,
 } from '../../post';
@@ -198,11 +199,11 @@ export class BaseTelegramChannelService {
     };
   }
 
-  private async createTelegramPost({
+  async createTelegramPost({
     channel,
     url,
     raw,
-  }: CreateTelegramPostRequestDto): Promise<CreateTelegramPostResponseDto> {
+  }: CreateTelegramPostRequestDto): Promise<CreateTelegramPostSuccessResponseDto> {
     const { success, error } = await this.postService.createTelegramPost({
       channel,
       url,
@@ -212,7 +213,7 @@ export class BaseTelegramChannelService {
       if (error) throw new Error(error.message);
       else throw new Error('UNRECOGNIZED');
     }
-    return { success };
+    return success;
   }
 
   async getTelegramPostById(request: {
