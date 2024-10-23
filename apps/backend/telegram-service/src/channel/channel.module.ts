@@ -11,14 +11,18 @@ import { TelegramChannelHelper } from './channel.helper';
 import { TelegramChannelService } from './channel.service';
 import { edgedbClient } from './clients';
 import { TelegramChannelClientParser } from './parser';
-import { TelegramChannelClientProvider } from './provider/client.provider';
-import { TelegramChannelDatabaseProvider } from './provider/db.provider';
-import { BaseTelegramChannelService } from './service';
-import { ChannelTelegramChannelService } from './service/channel.service';
-import { MessageTelegramChannelService } from './service/message.service';
-import { PostTelegramChannelService } from './service/post.service';
-import { ReactionTelegramChannelService } from './service/reaction.service';
-import { ProxyTelegramChannelService } from './service/proxy.service';
+import {
+  TelegramChannelClientProvider,
+  TelegramChannelDatabaseProvider,
+} from './provider';
+import {
+  BaseTelegramChannelService,
+  ChannelTelegramChannelService,
+  MessageTelegramChannelService,
+  PostTelegramChannelService,
+  ReactionTelegramChannelService,
+  ProxyTelegramChannelService,
+} from './service';
 
 @Module({
   imports: [
