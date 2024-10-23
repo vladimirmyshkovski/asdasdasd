@@ -33,18 +33,18 @@ import { TelegramChannelDatabaseProvider } from '../provider/db.provider';
 export class BaseTelegramChannelService {
   private readonly logger: LoggerService = getLogger('TelegramChannelService');
 
-  @Inject(forwardRef(() => TelegramPostService))
-  private readonly postService: TelegramPostService;
+  // @Inject(forwardRef(() => TelegramPostService))
+  // private readonly postService: TelegramPostService;
   @Inject(forwardRef(() => TelegramAppService))
   private readonly appService: TelegramAppService;
 
   constructor(
-    readonly client: TelegramClientProvider,
-    readonly channelClient: TelegramChannelClientProvider,
     readonly helper: TelegramChannelHelper,
-    readonly database: TelegramChannelDatabaseProvider,
-  ) {}
-
+    readonly client: TelegramClientProvider,
+  ) // readonly channelClient: TelegramChannelClientProvider,
+  // readonly database: TelegramChannelDatabaseProvider,
+  {}
+  /*
   async getTelegramChannelById(
     input: GetTelegramChannelByIdRequestDto,
   ): Promise<GetTelegramChannelByIdResponseDto> {
@@ -88,7 +88,8 @@ export class BaseTelegramChannelService {
       }
     }
   }
-
+  */
+  /*
   async checkExistingChannels(request: ChannelDto[]) {
     const { client, error } = await this.getTelegramClientByAppId(
       request[0].appId,
@@ -136,6 +137,7 @@ export class BaseTelegramChannelService {
     }
     return await this.getTelegramClientByAppId(success.app.id);
   }
+  */
 
   async getTelegramClientByAppId(
     appId: string,
@@ -157,7 +159,7 @@ export class BaseTelegramChannelService {
     if (!client) throw new Error(`Invalid client: ${client}`);
     return { client };
   }
-
+  /*
   async getChannelCredentials(request: {
     channelId: string;
   }): Promise<ChannelCredentialsDto> {
@@ -198,7 +200,9 @@ export class BaseTelegramChannelService {
       },
     };
   }
+  */
 
+  /*
   async createTelegramPost({
     channel,
     url,
@@ -263,4 +267,5 @@ export class BaseTelegramChannelService {
       success,
     };
   }
+  */
 }

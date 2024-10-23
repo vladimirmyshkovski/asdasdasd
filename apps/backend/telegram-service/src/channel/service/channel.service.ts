@@ -8,15 +8,12 @@ import * as bigInt from 'big-integer';
 import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 import { TelegramAppService } from '../../app';
-import { TelegramClientProvider } from '../../common/provider/client.provider';
 import { TelegramPostService } from '../../post';
 
-import { TelegramChannelHelper } from './../channel.helper';
 import { getLogger } from './../channel.logger';
 import {
   ChannelCredentialsDto,
   ChannelDto,
-  ChannelErrors,
   CreateTelegramChannelsErrorResponseDto,
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
@@ -38,6 +35,7 @@ import {
   InviteToTelegramChannelByUsernamesResponseDto,
   JoinLeaveChannelRequestDto,
   JoinLeaveChannelResponseDto,
+  TelegramClientResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
 } from './../dto';
@@ -45,9 +43,10 @@ import { TelegramChannelClientProvider } from './../provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './../provider/db.provider';
 import { BaseTelegramChannelService } from './base.service';
 import { MessageTelegramChannelService } from './message.service';
+import { telegramChannelServiceErrorHandler } from '../channel.helper';
 
 @Injectable()
-export class TelegramChannelService {
+export class ChannelTelegramChannelService {
   private readonly logger: LoggerService = getLogger('TelegramChannelService');
   @Inject(forwardRef(() => TelegramPostService))
   private readonly postService: TelegramPostService;
@@ -55,11 +54,9 @@ export class TelegramChannelService {
   private readonly appService: TelegramAppService;
 
   constructor(
+    readonly channelClient: TelegramChannelClientProvider,
     private readonly baseService: BaseTelegramChannelService,
     private readonly messageService: MessageTelegramChannelService,
-    private readonly client: TelegramClientProvider,
-    private readonly channelClient: TelegramChannelClientProvider,
-    private readonly helper: TelegramChannelHelper,
     private readonly database: TelegramChannelDatabaseProvider,
   ) {}
 
@@ -76,7 +73,7 @@ export class TelegramChannelService {
 
       return {
         success: {
-          channels: this.helper.paresChannelOutputDto(
+          channels: this.baseService.helper.paresChannelOutputDto(
             request.channels,
             await this.database.createTelegramChannel({
               account: request.account,
@@ -95,19 +92,13 @@ export class TelegramChannelService {
           error: e,
         };
       } else if (e instanceof ConstraintViolationError) {
-        return {
-          error: {
-            message: e.message,
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          },
-        };
+        return telegramChannelServiceErrorHandler({
+          message: e.message,
+        });
       } else {
-        return {
-          error: {
-            message: e,
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          },
-        };
+        return telegramChannelServiceErrorHandler({
+          message: e,
+        });
       }
     }
   }
@@ -131,27 +122,18 @@ export class TelegramChannelService {
           },
         };
       }
-      return {
-        error: {
-          message: 'CHANNEL_DOES_NOT_EXIST',
-          code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST,
-        },
-      };
+      return telegramChannelServiceErrorHandler({
+        code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST,
+      });
     } catch (e) {
       if (e instanceof ConstraintViolationError) {
-        return {
-          error: {
-            message: e.message,
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          },
-        };
+        return telegramChannelServiceErrorHandler({
+          message: e.message,
+        });
       } else {
-        return {
-          error: {
-            message: e,
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-          },
-        };
+        return telegramChannelServiceErrorHandler({
+          message: e,
+        });
       }
     }
   }
@@ -204,12 +186,7 @@ export class TelegramChannelService {
         success,
       };
     }
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-      },
-    };
+    return telegramChannelServiceErrorHandler();
   }
 
   async getTelegramChannelsByAccount(
@@ -224,12 +201,7 @@ export class TelegramChannelService {
         success: { channels },
       };
     }
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-      },
-    };
+    return telegramChannelServiceErrorHandler();
   }
 
   async getTelegramChannelsByAppId(
@@ -242,12 +214,9 @@ export class TelegramChannelService {
         success: { channels },
       };
     } else {
-      return {
-        error: {
-          message: 'TELEGRAM_APP_DOES_NOT_EXIST',
-          code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
-        },
-      };
+      return telegramChannelServiceErrorHandler({
+        code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+      });
     }
   }
 
@@ -260,12 +229,7 @@ export class TelegramChannelService {
         success,
       };
     }
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-      },
-    };
+    return telegramChannelServiceErrorHandler();
   }
 
   async deleteTelegramChannelsById(
@@ -277,36 +241,33 @@ export class TelegramChannelService {
         success,
       };
     }
-    return {
-      error: {
-        message: 'UNRECOGNIZED',
-        code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-      },
-    };
+    return telegramChannelServiceErrorHandler();
   }
 
-  async getChannelCredentials({
-    channelIdStr,
-  }: {
-    channelIdStr: string;
+  async getChannelCredentials(request: {
+    channelId: string;
   }): Promise<ChannelCredentialsDto> {
+    const id = request.channelId;
     const { success } = await this.getTelegramChannelById({
-      id: channelIdStr,
+      id,
     });
     if (!success) {
-      return {
-        error: {
-          code: ChannelErrors.getErrorValue('TELEGRAM_CHANNEL_IS_NOT_EXISTS'),
-          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
-        },
-      };
+      return telegramChannelServiceErrorHandler({
+        code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXISTS,
+      });
     }
 
     const { channelId, accessHash, username, appId } = success;
     const { client, error } = await this.baseService.getTelegramClientByAppId(
       appId,
     );
-    if (!client) return { error };
+    if (!client) {
+      if (error) {
+        return { error };
+      } else {
+        return telegramChannelServiceErrorHandler();
+      }
+    }
 
     return {
       channel: {
@@ -323,7 +284,7 @@ export class TelegramChannelService {
     input: InviteToTelegramChannelByUsernamesRequestDto,
   ): Promise<InviteToTelegramChannelByUsernamesResponseDto> {
     const { id, usernames } = input;
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.getChannelCredentials({
       channelId: id,
     });
 
@@ -331,7 +292,7 @@ export class TelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.client.connect(client);
+      await this.baseService.client.connect(client);
       await this.channelClient.inviteToChannelByUsernames({
         client,
         usernames,
@@ -340,12 +301,12 @@ export class TelegramChannelService {
       });
     } catch (e) {
       return {
-        error: this.helper.providerErrorsHandler({
+        error: this.baseService.helper.providerErrorsHandler({
           error: e,
         }),
       };
     } finally {
-      await this.client.disconnect(client);
+      await this.baseService.client.disconnect(client);
     }
     return {
       success: {
@@ -358,14 +319,14 @@ export class TelegramChannelService {
     request: GetChannelInfoRequestDto,
   ): Promise<GetChannelInfoResponseDto> {
     const { channel, error }: ChannelCredentialsDto =
-      await this.baseService.getChannelCredentials({
+      await this.getChannelCredentials({
         channelId: request.channelId,
       });
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     let success: GetFullChannelInfoOutputDto;
     try {
-      await this.client.connect(client);
+      await this.baseService.client.connect(client);
       success = await this.channelClient.getFullChannelInfo({
         client,
         channelId,
@@ -373,12 +334,12 @@ export class TelegramChannelService {
       });
     } catch (e) {
       return {
-        error: this.helper.providerErrorsHandler({
+        error: this.baseService.helper.providerErrorsHandler({
           error: e,
         }),
       };
     } finally {
-      await this.client.disconnect(client);
+      await this.baseService.client.disconnect(client);
     }
 
     return {
@@ -390,7 +351,7 @@ export class TelegramChannelService {
     request: GetChannelParticipantRequestDto,
   ): Promise<GetChannelParticipantResponseDto> {
     const { username } = request;
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
     });
 
@@ -399,7 +360,7 @@ export class TelegramChannelService {
     let success: GetChannelParticipantOutputDto;
     const { client, channelId, accessHash } = channel;
     try {
-      await this.client.connect(client);
+      await this.baseService.client.connect(client);
       success = await this.channelClient.getChannelParticipant({
         client,
         channelId,
@@ -408,12 +369,12 @@ export class TelegramChannelService {
       });
     } catch (e) {
       return {
-        error: this.helper.providerErrorsHandler({
+        error: this.baseService.helper.providerErrorsHandler({
           error: e,
         }),
       };
     } finally {
-      await this.client.disconnect(client);
+      await this.baseService.client.disconnect(client);
     }
 
     return {
@@ -424,7 +385,7 @@ export class TelegramChannelService {
   async joinChannel(
     request: JoinLeaveChannelRequestDto,
   ): Promise<JoinLeaveChannelResponseDto> {
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
     });
     if (!channel) return { error };
@@ -433,12 +394,12 @@ export class TelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      const channelInfo = await this.baseService.channelClient.getChannelInfo({
+      const channelInfo = await this.channelClient.getChannelInfo({
         client,
         channelId,
       });
       if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
-      await this.baseService.channelClient.joinChannel({
+      await this.channelClient.joinChannel({
         client,
         channelId,
         accessHash,
@@ -462,7 +423,7 @@ export class TelegramChannelService {
   async leaveChannel(
     request: JoinLeaveChannelRequestDto,
   ): Promise<JoinLeaveChannelResponseDto> {
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
     });
 
@@ -470,7 +431,7 @@ export class TelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.client.connect(channel.client);
+      await this.baseService.client.connect(channel.client);
       const { creator, left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
@@ -485,12 +446,12 @@ export class TelegramChannelService {
       });
     } catch (e) {
       return {
-        error: this.helper.providerErrorsHandler({
+        error: this.baseService.helper.providerErrorsHandler({
           error: e,
         }),
       };
     } finally {
-      await this.client.disconnect(channel.client);
+      await this.baseService.client.disconnect(channel.client);
     }
 
     return {
@@ -498,5 +459,17 @@ export class TelegramChannelService {
         succeed: true,
       },
     };
+  }
+
+  async getTelegramClientByChannelId(
+    channelId: string,
+  ): Promise<TelegramClientResponseDto> {
+    const { success, error } = await this.getTelegramChannelById({
+      id: channelId,
+    });
+    if (!success || error) {
+      throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
+    }
+    return await this.baseService.getTelegramClientByAppId(success.app.id);
   }
 }

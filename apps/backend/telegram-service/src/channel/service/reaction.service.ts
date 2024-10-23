@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
 import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Injectable } from '@nestjs/common';
 import { TelegramClient } from 'telegram';
+
 import {
   CancelReactionRequestDto,
   CancelReactionResponseDto,
@@ -9,19 +10,26 @@ import {
   SendReactionRequestDto,
   SendReactionResponseDto,
 } from '../dto';
+
 import { BaseTelegramChannelService } from './base.service';
+import { ChannelTelegramChannelService } from './channel.service';
+import { PostTelegramChannelService } from './post.service';
 
 @Injectable()
 export class ReactionTelegramChannelService {
-  constructor(readonly baseService: BaseTelegramChannelService) {}
+  constructor(
+    private readonly baseService: BaseTelegramChannelService,
+    private readonly channelService: ChannelTelegramChannelService,
+    private readonly postService: PostTelegramChannelService,
+  ) {}
 
   async sendReaction(
     input: SendReactionRequestDto,
   ): Promise<SendReactionResponseDto> {
     let client: TelegramClient | undefined = undefined;
     const { postId, emoji } = input;
-    const post = await this.baseService.getTelegramPostById({ id: postId });
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const post = await this.postService.getTelegramPostById({ id: postId });
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: String(post.channel),
     });
 
@@ -35,13 +43,13 @@ export class ReactionTelegramChannelService {
     try {
       if (msgId) {
         await this.baseService.client.connect(client);
-        await this.baseService.channelClient.readMessageContents({
+        await this.channelService.channelClient.readMessageContents({
           client,
           channelId,
           accessHash,
           ids,
         });
-        await this.baseService.channelClient.sendReaction({
+        await this.channelService.channelClient.sendReaction({
           client,
           channelId,
           accessHash,
@@ -72,10 +80,10 @@ export class ReactionTelegramChannelService {
     input: CancelReactionRequestDto,
   ): Promise<CancelReactionResponseDto> {
     let client: TelegramClient | undefined = undefined;
-    const post = await this.baseService.getTelegramPostById({
+    const post = await this.postService.getTelegramPostById({
       id: input.postId,
     });
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: String(post.channel),
     });
 
@@ -86,7 +94,7 @@ export class ReactionTelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      const response = await this.baseService.channelClient.cancelReaction({
+      const response = await this.channelService.channelClient.cancelReaction({
         client,
         channelId,
         accessHash,
@@ -112,8 +120,8 @@ export class ReactionTelegramChannelService {
   ): Promise<CheckReactionResponseDto> {
     const { postId, emoji } = input;
     let client: TelegramClient | undefined = undefined;
-    const post = await this.baseService.getTelegramPostById({ id: postId });
-    const { channel, error } = await this.baseService.getChannelCredentials({
+    const post = await this.postService.getTelegramPostById({ id: postId });
+    const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: String(post.channel),
     });
 
@@ -125,7 +133,7 @@ export class ReactionTelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      const result = await this.baseService.channelClient.checkReacted({
+      const result = await this.channelService.channelClient.checkReacted({
         client,
         channelId,
         accessHash,
