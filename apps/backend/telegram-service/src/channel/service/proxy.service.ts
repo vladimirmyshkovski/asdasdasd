@@ -1,48 +1,171 @@
-import { Injectable } from '@nestjs/common';
-import { TelegramClientProvider } from '../../common/provider/client.provider';
+import { Injectable, LoggerService } from '@nestjs/common';
+import { getLogger } from '@kvads/common-module';
 import { TelegramPostService } from '../../post';
-import { TelegramChannelHelper } from '../channel.helper';
-import {
-  TelegramChannelClientProvider,
-  TelegramChannelDatabaseProvider,
-} from '../provider';
 import {
   CancelReactionRequestDto,
   CancelReactionResponseDto,
+  ChannelCredentialsDto,
   ChannelDto,
   CheckReactionRequestDto,
   CheckReactionResponseDto,
+  DeleteMessagesFromChannelByAppIdRequestDto,
+  DeleteMessagesFromChannelByAppIdResponseDto,
+  EditMessageInChannelByAppIdRequestDto,
+  EditMessageInChannelByAppIdResponseDto,
   ForwardMessagesRequestDto,
   ForwardMessagesResponseDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
+  GetChannelInfoRequestDto,
+  GetChannelInfoResponseDto,
+  GetChannelParticipantRequestDto,
+  GetChannelParticipantResponseDto,
+  GetMessageHistoryOfChannelByChannelIdRequestDto,
+  InviteToTelegramChannelByUsernamesRequestDto,
+  InviteToTelegramChannelByUsernamesResponseDto,
+  JoinLeaveChannelRequestDto,
+  JoinLeaveChannelResponseDto,
   ReadMessagesRequestDto,
   ReadMessagesResponseDto,
+  SendMessageInChannelByChannelIdRequestDto,
+  SendMessageInChannelByChannelIdResponseDto,
   SendReactionRequestDto,
   SendReactionResponseDto,
+  UpdatePostByIdRequestDto,
+  UpdatePostByIdResponseDto,
 } from './../dto';
 import { TelegramAppService } from '../../app';
 import { BaseTelegramChannelService } from './base.service';
 import { MessageTelegramChannelService } from './message.service';
 import { ReactionTelegramChannelService } from './reaction.service';
 import { ChannelTelegramChannelService } from './channel.service';
+import { PostTelegramChannelService } from './post.service';
+import {
+  DeletePostByIdRequest,
+  DeletePostByIdResponse,
+  GetMessageHistoryOfChannelByChannelIdResponse,
+} from 'libs/proto/dist/target/telegram/channel.pb';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
+import { GetMessageHistoryOfChannelRequestDto } from '../dto/getMessageHistoryOfChannel.dto';
 
 @Injectable()
 export class ProxyTelegramChannelService {
-  readonly client: TelegramClientProvider;
-  readonly helper: TelegramChannelHelper;
-  readonly channelClient: TelegramChannelClientProvider;
-  readonly database: TelegramChannelDatabaseProvider;
+  private readonly logger: LoggerService = getLogger('TelegramChannelService');
 
   constructor(
     readonly baseService: BaseTelegramChannelService,
     readonly messageService: MessageTelegramChannelService,
     readonly reactionService: ReactionTelegramChannelService,
     readonly channelService: ChannelTelegramChannelService,
-    readonly postService: TelegramPostService,
-    readonly appService: TelegramAppService,
+    readonly postService: PostTelegramChannelService,
+
+    readonly telegramPostService: TelegramPostService,
+    readonly telegramAppService: TelegramAppService,
   ) {}
+
+  /**
+   * Channel methods
+   */
+  async getChannelCredentials(request: {
+    channelId: string;
+  }): Promise<ChannelCredentialsDto> {
+    return this.channelService.getChannelCredentials(request);
+  }
+
+  async getAdminedPublicChannelsById(
+    request: GetAdminedPublicChannelsByIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
+    return this.channelService.getAdminedPublicChannelsById(request);
+  }
+
+  async inviteToChannelByUsernames(
+    request: InviteToTelegramChannelByUsernamesRequestDto,
+  ): Promise<InviteToTelegramChannelByUsernamesResponseDto> {
+    return this.channelService.inviteToChannelByUsernames(request);
+  }
+
+  async getChannelInfo(
+    request: GetChannelInfoRequestDto,
+  ): Promise<GetChannelInfoResponseDto> {
+    return this.channelService.getChannelInfo(request);
+  }
+
+  async joinChannel(
+    request: JoinLeaveChannelRequestDto,
+  ): Promise<JoinLeaveChannelResponseDto> {
+    return this.channelService.joinChannel(request);
+  }
+
+  async leaveChannel(
+    request: JoinLeaveChannelRequestDto,
+  ): Promise<JoinLeaveChannelResponseDto> {
+    return this.channelService.leaveChannel(request);
+  }
+
+  async getChannelParticipant(
+    request: GetChannelParticipantRequestDto,
+  ): Promise<GetChannelParticipantResponseDto> {
+    return this.channelService.getChannelParticipant(request);
+  }
 
   async checkExistingChannels(request: ChannelDto[]) {
     return this.channelService.checkExistingChannels(request);
+  }
+
+  /**
+   * Post methods
+   */
+  async updatePostById(
+    request: UpdatePostByIdRequestDto,
+  ): Promise<UpdatePostByIdResponseDto> {
+    return this.postService.updatePostById(request);
+  }
+
+  async deletePostById(
+    request: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdResponse> {
+    return this.postService.deletePostById(request);
+  }
+
+  /**
+   * Message methods
+   */
+  async sendMessageToChannelsByAppId(
+    request: SendMessageInChannelByChannelIdRequestDto,
+  ): Promise<SendMessageInChannelByChannelIdResponseDto> {
+    return this.messageService.sendMessageToChannelsByAppId(request);
+  }
+
+  async getMessageHistoryOfChannelByChannelId(
+    request: GetMessageHistoryOfChannelByChannelIdRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+    return this.messageService.getMessageHistoryOfChannelByChannelId(request);
+  }
+
+  async getMessageHistoryOfChannelByChannelUsername(
+    request: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+    return this.messageService.getMessageHistoryOfChannelByChannelUsername(
+      request,
+    );
+  }
+
+  async getMessageHistoryOfChannel(
+    request: GetMessageHistoryOfChannelRequestDto,
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+    return this.messageService.getMessageHistoryOfChannel(request);
+  }
+
+  async editMessageInChannelsByAppId(
+    request: EditMessageInChannelByAppIdRequestDto,
+  ): Promise<EditMessageInChannelByAppIdResponseDto> {
+    return this.messageService.editMessageInChannelsByAppId(request);
+  }
+
+  async deleteMessagesFromChannelByAppId(
+    request: DeleteMessagesFromChannelByAppIdRequestDto,
+  ): Promise<DeleteMessagesFromChannelByAppIdResponseDto> {
+    return this.messageService.deleteMessagesFromChannelByAppId(request);
   }
 
   async readMessages(
@@ -57,6 +180,9 @@ export class ProxyTelegramChannelService {
     return this.messageService.forwardMessages(request);
   }
 
+  /**
+   * Reaction methods
+   */
   async sendReaction(
     request: SendReactionRequestDto,
   ): Promise<SendReactionResponseDto> {
@@ -67,6 +193,12 @@ export class ProxyTelegramChannelService {
     request: CancelReactionRequestDto,
   ): Promise<CancelReactionResponseDto> {
     return this.reactionService.cancelReaction(request);
+  }
+
+  async checkReaction(
+    request: CheckReactionRequestDto,
+  ): Promise<CheckReactionResponseDto> {
+    return await this.reactionService.checkReaction(request);
   }
 
   async isUserReactedOnMessage(

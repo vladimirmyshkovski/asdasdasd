@@ -1,49 +1,41 @@
-import { TelegramChannelServiceErrorCode } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
-import * as bigInt from 'big-integer';
-import { ConstraintViolationError } from 'edgedb/dist/errors';
 
 import { TelegramAppService } from '../../app';
 import { TelegramClientProvider } from '../../common/provider/client.provider';
-import {
-  CreateTelegramPostRequestDto,
-  CreateTelegramPostResponseDto,
-  CreateTelegramPostSuccessResponseDto,
-  GetTelegramPostByIdSuccessResponseDto,
-  TelegramPostService,
-} from '../../post';
 import { TelegramChannelHelper } from '../channel.helper';
 import { getLogger } from '../channel.logger';
-import {
-  ChannelCredentialsDto,
-  ChannelDto,
-  ChannelErrors,
-  CreateTelegramChannelsErrorResponseDto,
-  GetChannelInfoRequestDto,
-  GetChannelInfoResponseDto,
-  GetFullChannelInfoOutputDto,
-  GetTelegramChannelByIdRequestDto,
-  GetTelegramChannelByIdResponseDto,
-  TelegramClientResponseDto,
-} from '../dto';
-import { TelegramChannelClientProvider } from '../provider/client.provider';
-import { TelegramChannelDatabaseProvider } from '../provider/db.provider';
+import { TelegramClientResponseDto } from '../dto';
 
 @Injectable()
 export class BaseTelegramChannelService {
-  private readonly logger: LoggerService = getLogger('TelegramChannelService');
-
-  // @Inject(forwardRef(() => TelegramPostService))
-  // private readonly postService: TelegramPostService;
   @Inject(forwardRef(() => TelegramAppService))
   private readonly appService: TelegramAppService;
 
   constructor(
     readonly helper: TelegramChannelHelper,
     readonly client: TelegramClientProvider,
-  ) // readonly channelClient: TelegramChannelClientProvider,
-  // readonly database: TelegramChannelDatabaseProvider,
-  {}
+  ) {}
+
+  async getTelegramClientByAppId(
+    appId: string,
+  ): Promise<TelegramClientResponseDto> {
+    const app = await this.appService.getTelegramAppById({ id: appId });
+    if (!app) {
+      throw new Error('TELEGRAM_APP_IS_NOT_EXISTS');
+    }
+    const { sessionString, apiHash } = app;
+    const apiId = parseInt(app.apiId);
+    const client = this.client.getClient({
+      stringSession: sessionString,
+      apiId,
+      apiHash,
+      options: {
+        connectionRetries: 5,
+      },
+    });
+    if (!client) throw new Error(`Invalid client: ${client}`);
+    return { client };
+  }
   /*
   async getTelegramChannelById(
     input: GetTelegramChannelByIdRequestDto,
@@ -138,27 +130,6 @@ export class BaseTelegramChannelService {
     return await this.getTelegramClientByAppId(success.app.id);
   }
   */
-
-  async getTelegramClientByAppId(
-    appId: string,
-  ): Promise<TelegramClientResponseDto> {
-    const app = await this.appService.getTelegramAppById({ id: appId });
-    if (!app) {
-      throw new Error('TELEGRAM_APP_IS_NOT_EXISTS');
-    }
-    const { sessionString, apiHash } = app;
-    const apiId = parseInt(app.apiId);
-    const client = this.client.getClient({
-      stringSession: sessionString,
-      apiId,
-      apiHash,
-      options: {
-        connectionRetries: 5,
-      },
-    });
-    if (!client) throw new Error(`Invalid client: ${client}`);
-    return { client };
-  }
   /*
   async getChannelCredentials(request: {
     channelId: string;
