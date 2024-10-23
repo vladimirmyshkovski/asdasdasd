@@ -58,6 +58,7 @@ import {
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
 import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
+import { ProxyTelegramChannelService } from './service/proxy.service';
 
 @Logger()
 @Controller()
@@ -67,14 +68,14 @@ export class TelegramChannelController
 {
   private readonly logger = getLogger('TelegramChannelController');
   constructor(
-    private readonly service: TelegramChannelService,
+    private readonly service: ProxyTelegramChannelService,
     private readonly helper: TelegramChannelHelper,
   ) {}
 
   async createTelegramChannels(
     request: CreateTelegramChannelsRequestDto,
   ): Promise<CreateTelegramChannelsResponseDto> {
-    return await this.service.createTelegramChannel(request);
+    return await this.service.createTelegramChannels(request);
   }
 
   async getTelegramChannelById(
@@ -104,13 +105,13 @@ export class TelegramChannelController
   async updateTelegramChannelById(
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
-    return await this.service.updateTelegramChannelsById(request);
+    return await this.service.updateTelegramChannelById(request);
   }
 
   async deleteTelegramChannelById(
     request: DeleteTelegramChannelByIdRequest,
   ): Promise<DeleteTelegramChannelByIdResponse> {
-    return await this.service.deleteTelegramChannelsById(request);
+    return await this.service.deleteTelegramChannelById(request);
   }
 
   async getAdminedPublicChannelsById(

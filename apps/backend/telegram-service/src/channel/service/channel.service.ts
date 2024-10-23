@@ -228,7 +228,7 @@ export class ChannelTelegramChannelService {
     }
   }
 
-  async updateTelegramChannelsById(
+  async updateTelegramChannelById(
     input: UpdateTelegramChannelByIdRequestDto,
   ): Promise<UpdateTelegramChannelByIdResponseDto> {
     const success = await this.database.updateTelegramChannelById(input);
@@ -240,7 +240,7 @@ export class ChannelTelegramChannelService {
     return telegramChannelServiceErrorHandler();
   }
 
-  async deleteTelegramChannelsById(
+  async deleteTelegramChannelById(
     input: DeleteTelegramChannelByIdRequest,
   ): Promise<DeleteTelegramChannelByIdResponse> {
     const success = await this.database.deleteTelegramChannelById(input);
