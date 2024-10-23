@@ -106,13 +106,9 @@ export class TelegramChannelClientProvider {
     channelUsername,
     id,
   }: GetMessageByChannelUsernameInputDto): Promise<GetMessageHistoryOfChannelOutputDto> {
-    // const channel: Api.InputPeerChannel = this.getInputChannel({
-    //   channelId,
-    //   accessHash,
-    // });
-    const msg: Api.TypeInputMessage = new Api.InputMessageID({ id });
+    const message: Api.TypeInputMessage = new Api.InputMessageID({ id });
     const resp = await client.invoke(
-      new Api.channels.GetMessages({ channel: channelUsername, id: [msg] }),
+      new Api.channels.GetMessages({ channel: channelUsername, id: [message] }),
     );
 
     return new GetMessageHistoryOfChannelOutputDto(
@@ -446,20 +442,12 @@ export class TelegramChannelClientProvider {
       compressionCoefficient: 0,
     });
 
-    // console.log(media);
-
     const response = await client.invoke(
       new Api.messages.UploadMedia({
         peer: this.getInputChannel({ channelId, accessHash }),
         media,
       }),
     );
-
-    // console.log(
-    //   'response',
-    //   ((response as Api.MessageMediaDocument).document as Api.Document)
-    //     .attributes,
-    // );
     return response;
   }
 
@@ -483,7 +471,6 @@ export class TelegramChannelClientProvider {
       multiMedia.push(
         new Api.InputSingleMedia({
           media: inputUploadedMedia,
-          // randomId: randomBigInteger(),
           message: file.text,
         }),
       );
@@ -550,11 +537,6 @@ export class TelegramChannelClientProvider {
   }: GetMessageHistoryOfChannelInputDto): Promise<
     GetMessageHistoryOfChannelOutputDto[]
   > {
-    // const channel: Api.InputPeerChannel = this.getInputChannel({
-    //   channelId,
-    //   accessHash,
-    // });
-
     let response: Api.messages.TypeMessages;
 
     try {
@@ -573,28 +555,6 @@ export class TelegramChannelClientProvider {
 
     for (const message of (response! as Api.messages.Messages).messages) {
       if (message.className == 'Message') {
-        // console.log('canSeeList', message.reactions?.canSeeList);
-        // const resp = await client.invoke(
-        //   new Api.messages.GetMessagesReactions({
-        //     peer: channel,
-        //     id: [message.id],
-        //   }),
-        //);
-        // console.log(
-        //   ((resp as Api.Updates).updates[0] as Api.UpdateMessageReactions)
-        //     .reactions,
-        //);
-        //
-        //    if (
-        //      message.media !== undefined &&
-        //      message.media.className == 'MessageMediaDocument'
-        //    ) {
-        //      const thumbs = (message.media.document as Api.Document).thumbs;
-        //      if (thumbs !== undefined) {
-        //        const thumb = thumbs[0] as Api.PhotoStrippedSize;
-        //        saveFileData(thumb.bytes, 'src/app/files/photos/thumb_map');
-        //      }
-        //    }
       }
       try {
         const adaptedMessage = new GetMessageHistoryOfChannelOutputDto(message);
@@ -749,11 +709,6 @@ export class TelegramChannelClientProvider {
     client,
     channelId,
   }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
-    // const channel: Api.InputPeerChannel = this.getInputChannel({
-    //   channelId,
-    //   accessHash,
-    // });
-
     const response = await client.invoke(
       new Api.channels.GetChannels({
         id: [new Api.PeerChannel({ channelId })],
@@ -792,18 +747,6 @@ export class TelegramChannelClientProvider {
       channelId,
       accessHash,
     });
-
-    // try {
-    //   const response = await client.invoke(
-    //     new Api.messages.GetSearchCounters({
-    //       peer: channel,
-    //       filters: [new Api.InputMessagesFilterDocument()],
-    //     }),
-    //   );
-    //   console.log(response);
-    // } catch (e) {
-    //   console.log('CreateFileMetadata', e);
-    // }
 
     const userId: bigInt.BigInteger = await this.getUserIdByUsername({
       client,
@@ -980,13 +923,6 @@ export class TelegramChannelClientProvider {
       }),
     );
     if (response.className == 'Updates') {
-      // const channelTo = response.chats[0];
-      // if (channelTo.className == 'Channel') {
-      //   console.log('channelTo username: ', channelTo.username);
-      // }
-      // if (channelTo.className == 'Chat') {
-      //   console.log('chatTo username: ', channelTo.id);
-      // }
       const messageId = response.updates[0];
       if (messageId.className == 'UpdateMessageID') {
         return messageId.id;

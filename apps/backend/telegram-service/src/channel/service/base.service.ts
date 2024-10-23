@@ -7,10 +7,10 @@ import { TelegramAppService } from '../../app';
 import { TelegramClientProvider } from '../../common/provider/client.provider';
 import {
   CreateTelegramPostRequestDto,
+  CreateTelegramPostResponseDto,
   GetTelegramPostByIdSuccessResponseDto,
   TelegramPostService,
 } from '../../post';
-
 import { TelegramChannelHelper } from '../channel.helper';
 import { getLogger } from '../channel.logger';
 import {
@@ -31,16 +31,17 @@ import { TelegramChannelDatabaseProvider } from '../provider/db.provider';
 @Injectable()
 export class BaseTelegramChannelService {
   private readonly logger: LoggerService = getLogger('TelegramChannelService');
+
   @Inject(forwardRef(() => TelegramPostService))
   private readonly postService: TelegramPostService;
   @Inject(forwardRef(() => TelegramAppService))
   private readonly appService: TelegramAppService;
 
   constructor(
-    private readonly client: TelegramClientProvider,
-    private readonly channelClient: TelegramChannelClientProvider,
-    private readonly helper: TelegramChannelHelper,
-    private readonly database: TelegramChannelDatabaseProvider,
+    readonly client: TelegramClientProvider,
+    readonly channelClient: TelegramChannelClientProvider,
+    readonly helper: TelegramChannelHelper,
+    readonly database: TelegramChannelDatabaseProvider,
   ) {}
 
   async getTelegramChannelById(
@@ -123,7 +124,7 @@ export class BaseTelegramChannelService {
     }
   }
 
-  private async getTelegramClientByChannelId(
+  async getTelegramClientByChannelId(
     channelId: string,
   ): Promise<TelegramClientResponseDto> {
     const { success, error } = await this.getTelegramChannelById({
@@ -135,7 +136,7 @@ export class BaseTelegramChannelService {
     return await this.getTelegramClientByAppId(success.app.id);
   }
 
-  private async getTelegramClientByAppId(
+  async getTelegramClientByAppId(
     appId: string,
   ): Promise<TelegramClientResponseDto> {
     const app = await this.appService.getTelegramAppById({ id: appId });
@@ -156,13 +157,12 @@ export class BaseTelegramChannelService {
     return { client };
   }
 
-  async getChannelCredentials({
-    channelIdStr,
-  }: {
-    channelIdStr: string;
+  async getChannelCredentials(request: {
+    channelId: string;
   }): Promise<ChannelCredentialsDto> {
+    const id = request.channelId;
     const { success } = await this.getTelegramChannelById({
-      id: channelIdStr,
+      id,
     });
     if (!success) {
       return {
@@ -198,70 +198,68 @@ export class BaseTelegramChannelService {
     };
   }
 
-  private async savePostInfoAndGetId({
+  private async createTelegramPost({
     channel,
     url,
     raw,
-  }: CreateTelegramPostRequestDto): Promise<string> {
-    const postId = await this.postService.createTelegramPost({
+  }: CreateTelegramPostRequestDto): Promise<CreateTelegramPostResponseDto> {
+    const { success, error } = await this.postService.createTelegramPost({
       channel,
       url,
       raw,
     });
-    if (!postId.success) {
-      if (postId.error) throw new Error(postId.error.message);
+    if (!success) {
+      if (error) throw new Error(error.message);
       else throw new Error('UNRECOGNIZED');
     }
-    return postId.success.id;
+    return { success };
   }
 
-  private async getPostAndHandleRequest(
-    postId: string,
-  ): Promise<GetTelegramPostByIdSuccessResponseDto> {
-    const post = await this.postService.getTelegramPostById({
-      id: postId,
+  async getTelegramPostById(request: {
+    id: string;
+  }): Promise<GetTelegramPostByIdSuccessResponseDto> {
+    const { id } = request;
+    const { success, error } = await this.postService.getTelegramPostById({
+      id,
     });
 
-    if (!post.success) {
-      if (!post.error) throw new Error('UNRECOGNIZED');
-      throw new Error(post.error.message);
+    if (!success) {
+      if (!error) throw new Error('UNRECOGNIZED');
+      throw new Error(error.message);
     }
 
-    return post.success;
+    return success;
   }
 
   async getChannelInfo(
     input: GetChannelInfoRequestDto,
   ): Promise<GetChannelInfoResponseDto> {
-    const { channelId } = input;
-    const { channel, error }: ChannelCredentialsDto =
-      await this.getChannelCredentials({
-        channelIdStr: channelId,
-      });
-    if (channel) {
-      const { client, channelId, accessHash } = channel;
-      let success: GetFullChannelInfoOutputDto;
-      try {
-        await this.client.connect(client);
-        success = await this.channelClient.getFullChannelInfo({
-          client,
-          channelId,
-          accessHash,
-        });
-      } catch (e) {
-        return {
-          error: this.helper.providerErrorsHandler({
-            error: e,
-          }),
-        };
-      } finally {
-        await this.client.disconnect(client);
-      }
+    const { channel, error } = await this.getChannelCredentials({
+      channelId: input.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    let success: GetFullChannelInfoOutputDto;
 
+    try {
+      await this.client.connect(client);
+      success = await this.channelClient.getFullChannelInfo({
+        client,
+        channelId,
+        accessHash,
+      });
+    } catch (e) {
       return {
-        success,
+        error: this.helper.providerErrorsHandler({
+          error: e,
+        }),
       };
+    } finally {
+      await this.client.disconnect(client);
     }
-    return { error };
+
+    return {
+      success,
+    };
   }
 }
