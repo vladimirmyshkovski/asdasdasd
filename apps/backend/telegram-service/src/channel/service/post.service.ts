@@ -1,26 +1,30 @@
-import { Injectable } from '@nestjs/common';
-import { BaseTelegramChannelService } from './base.service';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   TelegramChannelServiceErrorCode,
 } from 'libs/proto/dist/target/telegram/channel.pb';
+
 import {
   CreateTelegramPostRequestDto,
   CreateTelegramPostSuccessResponseDto,
   GetTelegramPostByIdSuccessResponseDto,
   TelegramPostService,
 } from '../../post';
-import { MessageTelegramChannelService } from './message.service';
 import { UpdatePostByIdRequestDto, UpdatePostByIdResponseDto } from '../dto';
+
+import { BaseTelegramChannelService } from './base.service';
 import { ChannelTelegramChannelService } from './channel.service';
+import { MessageTelegramChannelService } from './message.service';
 
 @Injectable()
 export class PostTelegramChannelService {
+  @Inject(forwardRef(() => MessageTelegramChannelService))
+  readonly messageService: MessageTelegramChannelService;
+
   constructor(
     readonly baseService: BaseTelegramChannelService,
     readonly channelService: ChannelTelegramChannelService,
-    readonly messageService: MessageTelegramChannelService,
     readonly postService: TelegramPostService,
   ) {}
 
@@ -61,27 +65,29 @@ export class PostTelegramChannelService {
     request: DeletePostByIdRequest,
   ): Promise<DeletePostByIdResponse> {
     try {
+      const { postId } = request;
       const post = await this.getTelegramPostById({
-        id: request.postId,
+        id: postId,
       });
 
       const messageIds: number[] = post.messages.map((msg) => Number(msg.tgId));
 
-      const resp = await this.messageService.deleteMessagesFromChannelByAppId({
-        channelId: post.channel,
-        messageIds,
-      });
-      const deletedPostId = await this.deletePostInfo(request.postId);
+      const { success, error } =
+        await this.messageService.deleteMessagesFromChannelByAppId({
+          channelId: post.channel,
+          messageIds,
+        });
+      const deletedPostId = await this.deletePostInfo(postId);
       console.log('Post deleted: ', deletedPostId);
 
-      if (resp.success) {
+      if (success) {
         return {
           success: {
-            deletedMessagesAmount: resp.success?.deletedAmount,
+            deletedMessagesAmount: success.deletedAmount,
           },
         };
       } else {
-        if (resp.error) return { error: resp.error };
+        if (error) return { error };
         else
           return {
             error: {
