@@ -17,6 +17,8 @@ import {
   CreateTelegramChannelsErrorResponseDto,
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
+  GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
   GetChannelParticipantOutputDto,
@@ -322,9 +324,11 @@ export class ChannelTelegramChannelService {
       await this.getChannelCredentials({
         channelId: request.channelId,
       });
+
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     let success: GetFullChannelInfoOutputDto;
+
     try {
       await this.baseService.client.connect(client);
       success = await this.channelClient.getFullChannelInfo({
@@ -356,9 +360,9 @@ export class ChannelTelegramChannelService {
     });
 
     if (!channel) return { error };
-
     let success: GetChannelParticipantOutputDto;
     const { client, channelId, accessHash } = channel;
+
     try {
       await this.baseService.client.connect(client);
       success = await this.channelClient.getChannelParticipant({
@@ -388,17 +392,17 @@ export class ChannelTelegramChannelService {
     const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
     });
-    if (!channel) return { error };
 
+    if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
 
     try {
       await this.baseService.client.connect(client);
-      const channelInfo = await this.channelClient.getChannelInfo({
+      const { left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
       });
-      if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
+      if (!left) throw new Error('USER_ALREADY_PARTICIPANT');
       await this.channelClient.joinChannel({
         client,
         channelId,
@@ -459,6 +463,47 @@ export class ChannelTelegramChannelService {
         succeed: true,
       },
     };
+  }
+
+  async getAdminedPublicChannelsById(
+    input: GetAdminedPublicChannelsByIdInputDto,
+  ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
+    try {
+      const { id } = input;
+      const app = await this.appService.getTelegramAppById({ id });
+      if (!app) {
+        throw new Error('Telegram App does not exist');
+      }
+      const { sessionString, apiHash } = app;
+      const apiId = parseInt(app.apiId);
+      const client = this.baseService.client.getClient({
+        stringSession: sessionString,
+        apiId,
+        apiHash,
+        options: {
+          connectionRetries: 5,
+        },
+      });
+
+      try {
+        await this.baseService.client.connect(client);
+        const channels = await this.channelClient.getAdminedPublicChannels({
+          ...input,
+          client,
+        });
+        return {
+          success: {
+            channels,
+          },
+        };
+      } finally {
+        await this.baseService.client.disconnect(client);
+      }
+    } catch (error) {
+      return telegramChannelServiceErrorHandler({
+        code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+      });
+    }
   }
 
   async getTelegramClientByChannelId(

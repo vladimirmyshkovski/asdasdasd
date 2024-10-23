@@ -24,10 +24,10 @@ export class ReactionTelegramChannelService {
   ) {}
 
   async sendReaction(
-    input: SendReactionRequestDto,
+    request: SendReactionRequestDto,
   ): Promise<SendReactionResponseDto> {
     let client: TelegramClient | undefined = undefined;
-    const { postId, emoji } = input;
+    const { postId, emoji } = request;
     const post = await this.postService.getTelegramPostById({ id: postId });
     const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: String(post.channel),
@@ -77,11 +77,11 @@ export class ReactionTelegramChannelService {
   }
 
   async cancelReaction(
-    input: CancelReactionRequestDto,
+    request: CancelReactionRequestDto,
   ): Promise<CancelReactionResponseDto> {
     let client: TelegramClient | undefined = undefined;
     const post = await this.postService.getTelegramPostById({
-      id: input.postId,
+      id: request.postId,
     });
     const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: String(post.channel),
@@ -114,11 +114,16 @@ export class ReactionTelegramChannelService {
       if (client) await this.baseService.client.disconnect(client);
     }
   }
+  async checkReaction(
+    request: CheckReactionRequestDto,
+  ): Promise<CheckReactionResponseDto> {
+    return this.isUserReactedOnMessage(request);
+  }
 
   async isUserReactedOnMessage(
-    input: CheckReactionRequestDto,
+    request: CheckReactionRequestDto,
   ): Promise<CheckReactionResponseDto> {
-    const { postId, emoji } = input;
+    const { postId, emoji } = request;
     let client: TelegramClient | undefined = undefined;
     const post = await this.postService.getTelegramPostById({ id: postId });
     const { channel, error } = await this.channelService.getChannelCredentials({

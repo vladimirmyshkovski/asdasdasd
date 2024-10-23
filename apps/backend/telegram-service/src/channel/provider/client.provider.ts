@@ -925,7 +925,7 @@ export class TelegramChannelClientProvider {
     if (response.className == 'Updates') {
       const messageId = response.updates[0];
       if (messageId.className == 'UpdateMessageID') {
-        return messageId.id.toString();
+        return messageId.id;
       } else {
         throw new Error(
           'can not resolve forward messageId with className ' +
