@@ -56,6 +56,8 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  UpdateTelegramChannelByIdRequest,
+  UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelRequestDto } from '../dto/getMessageHistoryOfChannel.dto';
@@ -109,18 +111,16 @@ export class ProxyTelegramChannelService {
     return this.channelService.getTelegramChannelsByAppId(request);
   }
 
-  /*
   async updateTelegramChannelById(
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
-    return this.channelService.updateTelegramChannelsById(request);
+    return this.channelService.updateTelegramChannelById(request);
   }
-  */
 
   async deleteTelegramChannelById(
     request: DeleteTelegramChannelByIdRequest,
   ): Promise<DeleteTelegramChannelByIdResponse> {
-    return this.channelService.deleteTelegramChannelsById(request);
+    return this.channelService.deleteTelegramChannelById(request);
   }
 
   async getChannelCredentials(request: {
