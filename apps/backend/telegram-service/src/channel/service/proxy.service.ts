@@ -23,6 +23,7 @@ import {
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
   GetMessageHistoryOfChannelByChannelIdRequestDto,
+  GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -55,14 +56,9 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
-  GetMessageHistoryOfChannelByChannelIdResponse,
-} from 'libs/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelRequestDto } from '../dto/getMessageHistoryOfChannel.dto';
-import {
-  UpdateTelegramChannelByIdRequest,
-  UpdateTelegramChannelByIdResponse,
-} from '../channel.pb';
 
 @Injectable()
 export class ProxyTelegramChannelService {
@@ -199,13 +195,13 @@ export class ProxyTelegramChannelService {
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     return this.messageService.getMessageHistoryOfChannelByChannelId(request);
   }
 
   async getMessageHistoryOfChannelByChannelUsername(
     request: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     return this.messageService.getMessageHistoryOfChannelByChannelUsername(
       request,
     );
@@ -213,7 +209,7 @@ export class ProxyTelegramChannelService {
 
   async getMessageHistoryOfChannel(
     request: GetMessageHistoryOfChannelRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     return this.messageService.getMessageHistoryOfChannel(request);
   }
 

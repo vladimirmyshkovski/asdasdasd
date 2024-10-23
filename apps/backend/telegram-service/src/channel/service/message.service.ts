@@ -20,10 +20,7 @@ import { BaseTelegramChannelService } from './base.service';
 import { RPCError } from 'telegram/errors';
 import { Api, TelegramClient } from 'telegram';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
-import {
-  GetMessageHistoryOfChannelByChannelIdRequest,
-  GetMessageHistoryOfChannelByChannelIdResponse,
-} from 'libs/proto/dist/target/telegram/channel.pb';
+import { GetMessageHistoryOfChannelByChannelIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
@@ -31,7 +28,6 @@ import {
 import { TelegramChannelParser } from '../channel.parser';
 import { ChannelTelegramChannelService } from './channel.service';
 import { PostTelegramChannelService } from './post.service';
-import * as bigInt from 'big-integer';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -298,7 +294,7 @@ export class MessageTelegramChannelService {
 
   async getMessageHistoryOfChannelByChannelId(
     input: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     const { channelId, offset, limit } = input;
     const { success } = await this.channelService.getTelegramChannelById({
       id: channelId,
@@ -326,7 +322,7 @@ export class MessageTelegramChannelService {
 
   async getMessageHistoryOfChannel(
     request: GetMessageHistoryOfChannelRequestDto,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     const { client, username, offset, limit } = request;
     try {
       await this.baseService.client.connect(client);

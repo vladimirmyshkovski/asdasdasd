@@ -19,7 +19,8 @@ import {
   GetChannelParticipantResponse,
   GetEmojisListResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
-  GetMessageHistoryOfChannelByChannelIdResponse,
+  GetMessageHistoryOfChannelByChannelUsernameRequest,
+  GetMessageHistoryOfChannelResponse,
   InviteToTelegramChannelByUsernamesRequest,
   InviteToTelegramChannelByUsernamesResponse,
   JoinLeaveChannelRequest,
@@ -42,6 +43,7 @@ import { TelegramChannelService } from './channel.service';
 import {
   CreateTelegramChannelsRequestDto,
   CreateTelegramChannelsResponseDto,
+  GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -127,11 +129,10 @@ export class TelegramChannelController
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<GetMessageHistoryOfChannelByChannelIdResponse> {
+  ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     return await this.service.getMessageHistoryOfChannelByChannelId(request);
   }
 
-  /*
   async getMessageHistoryOfChannelByChannelUsername(
     request: GetMessageHistoryOfChannelByChannelUsernameRequest,
   ): Promise<GetMessageHistoryOfChannelResponse> {
@@ -139,7 +140,6 @@ export class TelegramChannelController
       request,
     );
   }
-  */
 
   async deleteMessagesFromChannelByAppId(
     request: DeleteMessagesFromChannelByAppIdRequest,

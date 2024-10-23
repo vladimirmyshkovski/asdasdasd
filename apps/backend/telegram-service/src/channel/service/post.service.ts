@@ -3,7 +3,7 @@ import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   TelegramChannelServiceErrorCode,
-} from 'libs/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 
 import {
   CreateTelegramPostRequestDto,
