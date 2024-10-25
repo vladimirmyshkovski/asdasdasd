@@ -70,6 +70,19 @@ export class TelegramPostService {
     }
   }
 
+  async deleteTelegramMessagesById(ids: string[]): Promise<string[]> {
+    const resp: string[] = [];
+    for (const id of ids) {
+      const success = await this.postDatabaseProvider.deleteTelegramMessageById(
+        { id },
+      );
+      if (success) {
+        resp.push(success.id);
+      }
+    }
+    return resp;
+  }
+
   async updateTelegramPostById(
     request: UpdateTelegramPostByIdRequestDto,
   ): Promise<UpdateTelegramPostByIdResponseDto> {

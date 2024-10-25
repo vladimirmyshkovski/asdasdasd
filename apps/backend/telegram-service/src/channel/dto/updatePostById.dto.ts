@@ -34,13 +34,21 @@ export class ContentDto implements Content {
     const diff: ContentDiff = { deletedFiles: [], mutatedFiles: [] };
     for (let i = 0; i < this.files.length; i++) {
       let file: FileRequestDto | undefined;
-      this.files.forEach((_file) => {
-        if (_file.id.localeCompare(content.files[i].prev!) == 0) {
-          file = _file;
-        }
-      });
+      // for (const _file of this.files) {
+      if (
+        content.files[i] &&
+        this.files[i].id.localeCompare(content.files[i].prev!) == 0
+      ) {
+        file = this.files[i];
+      }
+      //}
+      // this.files.forEach((_file) => {
+      //   if (_file.id.localeCompare(content.files[i].prev!) == 0) {
+      //     file = _file;
+      //   }
+      // });
       if (!file) {
-        diff.deletedFiles.push(content.files[i]);
+        diff.deletedFiles.push(this.files[i]);
       } else {
         if (!file.equals(content.files[i])) {
           const oldFile: FileRequestDto = this.files.filter(
