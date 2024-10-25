@@ -22,13 +22,10 @@ import { PaymentModule } from './payment';
       sortSchema: true,
       installSubscriptionHandlers: true,
       formatError: (formattedError: GraphQLFormattedError, error) => {
-        console.log('formattedError in formatError', formattedError.message);
-        console.log('error in formatError', error);
         const exception = formattedError?.extensions?.exception as {
           response?: { message?: string };
         };
         const message = exception?.response?.message || formattedError?.message;
-        console.log('message', message);
         const graphQLFormattedError: GraphQLFormattedError = {
           message,
         };

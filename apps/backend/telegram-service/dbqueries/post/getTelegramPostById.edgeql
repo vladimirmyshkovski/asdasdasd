@@ -1,5 +1,13 @@
 select TelegramPost {
-  channel,
+  channel: { 
+    id 
+  },
+  channelId := .channel.id,
+  messages: {
+    id,
+    messageContentId,
+    tgId
+  },
   url,
   raw,
   groupedId,

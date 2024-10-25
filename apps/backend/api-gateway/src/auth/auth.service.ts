@@ -173,7 +173,6 @@ same user agent/browser that started the authorization flow?`,
     const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
       method: 'GET',
     });
-    console.log('codeExchangeResponse', codeExchangeResponse);
     if (!codeExchangeResponse.ok) {
       const text = await codeExchangeResponse.text();
       throw new BadRequestException(`Error from the auth server: ${text}`);

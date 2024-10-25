@@ -11,8 +11,6 @@ export class PaymentInvoiceConsumer {
       id: string;
     }>,
   ) {
-    const { id } = job.data;
-    console.log('id', id);
     return job;
   }
 }

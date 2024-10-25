@@ -193,11 +193,6 @@ export class TelegramChannelClientProvider {
         new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
       );
 
-      console.error(
-        'response in `TelegramClientProvider.getAdminedPublicChannels`',
-        response,
-      );
-
       for (const chat of response.chats) {
         const channel = this.parser.parseChat(chat);
         if (channel) {
@@ -207,10 +202,6 @@ export class TelegramChannelClientProvider {
 
       return channels;
     } catch (error) {
-      console.error(
-        'error in `TelegramClientProvider.getAdminedPublicChannels`',
-        error,
-      );
       return [];
     }
   }
@@ -295,10 +286,8 @@ export class TelegramChannelClientProvider {
     const fileBigId = randomBigInteger();
 
     const parts = chunks(buffer, FILE_PART_SIZE);
-    console.log(parts.length);
     for (let i = 0; i < parts.length; i++) {
       this.setLoadingState(((i + 1) * 100) / parts.length);
-      console.log(this.getLoadingState(), '%');
       await client.invoke(
         new Api.upload.SaveBigFilePart({
           bytes: parts[i],
@@ -310,7 +299,6 @@ export class TelegramChannelClientProvider {
     }
 
     this.resetLoadingState();
-    console.log(this.getLoadingState(), '%');
 
     const inputFileBig = new Api.InputFileBig({
       id: fileBigId,
@@ -547,9 +535,7 @@ export class TelegramChannelClientProvider {
           limit: Number(limit),
         }),
       );
-    } catch (e) {
-      console.log(e.message);
-    }
+    } catch (e) {}
 
     const result: GetMessageHistoryOfChannelOutputDto[] = [];
 
@@ -560,7 +546,6 @@ export class TelegramChannelClientProvider {
         const adaptedMessage = new GetMessageHistoryOfChannelOutputDto(message);
         result.push(adaptedMessage);
       } catch (e) {
-        console.log((message as Api.Message).id, e.message);
         break;
       }
     }

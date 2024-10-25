@@ -48,7 +48,6 @@ export class PaymentAmountService implements OnModuleInit {
     const response =
       this.paymentAmountGRPCService.getPaymentAmountById(request);
     const { success } = await firstValueFrom(response);
-    console.log('success  in getPaymentAmountById', success);
     return { success };
   }
 }

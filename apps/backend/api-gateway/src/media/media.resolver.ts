@@ -33,13 +33,11 @@ export class PresignedUrlResolver {
     @Args('presignedPutObject') input: PresignedPutObjectInput,
     @GqlUser() user: { token: string; account: string },
   ) {
-    console.log('input', input);
     const { account } = user;
     const url = await this.minioClientService.presignedPutObject({
       ...input,
       account,
     });
-    console.log('url', url);
     return { url };
   }
 }

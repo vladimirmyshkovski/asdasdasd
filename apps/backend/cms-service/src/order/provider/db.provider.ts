@@ -169,14 +169,12 @@ export class PublicationActionOrderDatabaseProvider {
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
-    console.log('request in createPublicationEmojisOrder', request);
     const response = await createPublicationEmojisOrder(
       this.$edgedb.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
     );
-    console.log('response in createPublicationEmojisOrder', response);
     return response;
   }
 

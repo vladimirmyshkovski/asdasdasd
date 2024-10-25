@@ -36,14 +36,12 @@ export class TelegramAppController implements TelegramAppServiceController {
   async createTelegramApp(
     request: CreateTelegramAppRequestDto,
   ): Promise<CreateTelegramAppResponseDto> {
-    console.log('request in createTelegramApp', request);
     try {
       const success = await this.telegramAppService.createTelegramApp({
         ...request,
         sessionString: '',
         phoneCodeHash: '',
       });
-      console.log('success in createTelegramApp', success);
       if (success) {
         return { success };
       }
@@ -55,9 +53,6 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     } catch (error) {
-      console.error('error', error);
-      console.error('error.stack', error.stack);
-      console.error('error.message', error.message);
       if (error instanceof ConstraintViolationError) {
         if (error.stack?.includes(`apiId violates exclusivity constraint`)) {
           return {
@@ -189,7 +184,6 @@ export class TelegramAppController implements TelegramAppServiceController {
       const apps = await this.telegramAppService.getTelegramAppsByAccount(
         request,
       );
-      console.log('apps', apps);
       if (apps) {
         return { success: { apps } };
       }
@@ -201,7 +195,6 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     } catch {
-      console.log('error');
       return {
         error: {
           code: TelegramAppServiceErrorCode.UNRECOGNIZED,
@@ -228,7 +221,6 @@ export class TelegramAppController implements TelegramAppServiceController {
         },
       };
     } catch {
-      console.log('error');
       return {
         error: {
           code: TelegramAppServiceErrorCode.UNRECOGNIZED,
@@ -258,7 +250,6 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: VerifyCodeByIdRequestDto,
   ): Promise<VerifyCodeByIdResponseDto> {
     try {
-      console.log('request in verifyCodeByAppId in TelegramService', request);
       const { verified } = await this.telegramAppService.verifyCodeByAppId(
         request,
       );

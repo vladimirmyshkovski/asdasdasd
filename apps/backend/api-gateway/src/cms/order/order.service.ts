@@ -69,7 +69,7 @@ export class PublicationActionOrderService implements OnModuleInit {
     request: CreatePaymentAmountRequest,
   ): Promise<CreatePaymentAmountSuccessResponse> {
     const response = this.paymentAmountGRPCService.createPaymentAmount(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     if (success) {
       return success;
     }
@@ -86,12 +86,11 @@ export class PublicationActionOrderService implements OnModuleInit {
       value: request.paymentAmountValue,
       currencyId: request.paymentCurrencyId,
     });
-    console.log('amount', amount);
     const response = this.orderGRPCService.createPublicationJoinsOrder({
       ...request,
       amountId: amount.id,
     });
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -100,7 +99,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<CreatePublicationJoinsOrderExecutionResponse> {
     const response =
       this.orderGRPCService.createPublicationJoinsOrderExecution(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -109,7 +108,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<GetPublicationJoinsOrderByIdResponse> {
     const response =
       this.orderGRPCService.getPublicationJoinsOrderById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -118,7 +117,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<GetPublicationJoinsOrderExecutionByIdResponse> {
     const response =
       this.orderGRPCService.getPublicationJoinsOrderExecutionById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -126,7 +125,7 @@ export class PublicationActionOrderService implements OnModuleInit {
     request: CreatePublicationViewsOrderRequest,
   ): Promise<CreatePublicationViewsOrderResponse> {
     const response = this.orderGRPCService.createPublicationViewsOrder(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -135,7 +134,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<CreatePublicationViewsOrderExecutionResponse> {
     const response =
       this.orderGRPCService.createPublicationViewsOrderExecution(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -144,7 +143,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<GetPublicationViewsOrderByIdResponse> {
     const response =
       this.orderGRPCService.getPublicationViewsOrderById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -153,7 +152,7 @@ export class PublicationActionOrderService implements OnModuleInit {
   ): Promise<GetPublicationViewsOrderExecutionByIdResponse> {
     const response =
       this.orderGRPCService.getPublicationViewsOrderExecutionById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
@@ -167,73 +166,49 @@ export class PublicationActionOrderService implements OnModuleInit {
       value: request.paymentAmountValue,
       currencyId: request.paymentCurrencyId,
     });
-    console.log('amount', amount);
-    console.log('request in createPublicationEmojisOrder', {
-      ...request,
-      amountId: amount.id,
-    });
     const response = this.orderGRPCService.createPublicationEmojisOrder({
       ...request,
       amountId: amount.id,
     });
-    console.log('response', response);
-    const { success, error } = await firstValueFrom(response);
-    console.log('success in createPublicationEmojisOrder', success);
-    console.log('error in createPublicationEmojisOrder', error);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
   async getPublicationEmojisOrderById(
     request: GetPublicationEmojisOrderByIdRequest,
   ): Promise<GetPublicationEmojisOrderByIdResponse> {
-    console.log('request in getPublicationEmojisOrderById', request);
     const response =
       this.orderGRPCService.getPublicationEmojisOrderById(request);
-    console.log('response', response);
-    const { success, error } = await firstValueFrom(response);
-    console.log('success in getPublicationEmojisOrderById', success);
-    console.log('error in getPublicationEmojisOrderById', error);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
   async getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdRequest,
   ): Promise<GetPublicationEmojisOrderExecutionByIdResponse> {
-    console.log('request in getPublicationEmojisOrderExecutionById', request);
     const response =
       this.orderGRPCService.getPublicationEmojisOrderExecutionById(request);
-    console.log('response', response);
-    const { success, error } = await firstValueFrom(response);
-    console.log('success in getPublicationEmojisOrderExecutionById', success);
-    console.log('error in getPublicationEmojisOrderExecutionById', error);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
   async getPublicationEmojisOrderExecutionsByTelegramAppId(
     request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
   ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
-    console.log('request in getPublicationEmojisOrderExecutionById', request);
     const response =
       this.orderGRPCService.getPublicationEmojisOrderExecutionsByTelegramAppId(
         request,
       );
-    console.log('response', response);
-    const { success, error } = await firstValueFrom(response);
-    console.log('success in getPublicationEmojisOrderExecutionById', success);
-    console.log('error in getPublicationEmojisOrderExecutionById', error);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionRequest,
   ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
-    console.log('request in createPublicationEmojisOrderExecution', request);
     const response =
       this.orderGRPCService.createPublicationEmojisOrderExecution(request);
-    console.log('response', response);
-    const { success, error } = await firstValueFrom(response);
-    console.log('success in createPublicationEmojisOrderExecution', success);
-    console.log('error in createPublicationEmojisOrderExecution', error);
+    const { success } = await firstValueFrom(response);
     return { success };
   }
 }

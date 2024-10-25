@@ -147,6 +147,7 @@ export namespace $default {
     "url": string;
     "channel": TelegramChannel;
     "groupedId"?: string | null;
+    "messages": TelegramMessage[];
   }
 }
 export type Platform = $default.Platform;

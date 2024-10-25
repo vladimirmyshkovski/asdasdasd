@@ -23,7 +23,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: ValidatePayload): Promise<boolean> {
-    console.log('userid', payload);
     const user = await this.authService.validateUser('', '');
 
     if (!user) {

@@ -36,7 +36,6 @@ export class ReactionFromMessageDto implements ReactionFromMessage {
           reactionCount.reaction.emoticon,
         ); //reactionCount.reaction.emoticon as Emoticon;
       } catch (err) {
-        console.log(err.message);
         this.reactionEmoji.emoji = Emoji.getEmoji(-1);
       }
     } else if (reactionCount.reaction.className === 'ReactionCustomEmoji') {

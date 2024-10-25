@@ -153,8 +153,6 @@ export class TelegramChannelResolver {
     @Args('limit', { type: () => Int, nullable: true })
     limit?: number | undefined,
   ): Promise<MessagesHistoryModel[]> {
-    console.log('offset in history', offset);
-    console.log('limit in history', limit);
     const { id } = channel;
     const { messages } =
       await this.telegramChannelService.getMessageHistoryOfChannelByChannelId({

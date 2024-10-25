@@ -26,7 +26,6 @@ export class PaymentEvmInvoiceController
   async createPaymentEvmInvoice(
     request: CreatePaymentEvmInvoiceRequest,
   ): Promise<CreatePaymentEvmInvoiceResponse> {
-    console.log('request', request);
     const success = await this.evmInvoiceService.createPaymentEvmInvoice({
       ...request,
     });

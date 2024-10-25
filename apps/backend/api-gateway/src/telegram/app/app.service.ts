@@ -35,7 +35,6 @@ import {
   VerifyCodeByIdOutputDto,
 } from './dtos';
 import { logger } from './app.logger';
-import { parseGRPCResponse } from '../../common/helpers';
 import {
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
@@ -68,15 +67,11 @@ export class TelegramAppService implements OnModuleInit {
   async createTelegramApp(
     request: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    this.logger.log(`request ${JSON.stringify(request)}`);
     const response = await this.telegramAppGRPCService.createTelegramApp(
       request,
     );
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
-
-      this.logger.log(`success ${JSON.stringify(success)}`);
-      this.logger.log(`error ${JSON.stringify(error)}`);
 
       if (error) {
         if (
@@ -147,24 +142,14 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppsByAccount(
     request: GetTelegramAppsByAccountInputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto> {
-    this.logger.log(`request ${JSON.stringify(request)}`);
-    console.log('request', request);
     try {
       const response =
         await this.telegramAppGRPCService.getTelegramAppsByAccount(request);
-      this.logger.log('response', response);
-      console.log('response', response);
       if (response instanceof Observable) {
-        const { success, error } = await firstValueFrom(response);
-        this.logger.log('success', success);
-        this.logger.log('error', error);
+        const { success } = await firstValueFrom(response);
         const apps = success && success.apps ? success.apps : [];
         return { apps };
       } else {
-        this.logger.log('response', response);
-        // const apps =
-        //   response.success && response.success.apps ? response.success.apps : [];
-        // return { apps };
         throw new GraphQLError('ERRRRRROR');
       }
     } catch (error) {
@@ -175,25 +160,15 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppsCountByAccount(
     request: GetTelegramAppsCountByAccountInputDto,
   ): Promise<GetTelegramAppsCountByAccountOutputDto> {
-    this.logger.log(`request ${JSON.stringify(request)}`);
-    console.log('request', request);
     try {
       const response =
         await this.telegramAppGRPCService.getTelegramAppsCountByAccount(
           request,
         );
-      this.logger.log('response', response);
-      console.log('response', response);
       if (response instanceof Observable) {
         const { success, error } = await firstValueFrom(response);
-        this.logger.log('success', success);
-        this.logger.log('error', error);
         return { count: success?.count || 0 };
       } else {
-        this.logger.log('response', response);
-        // const apps =
-        //   response.success && response.success.apps ? response.success.apps : [];
-        // return { apps };
         throw new GraphQLError('ERRRRRROR');
       }
     } catch (error) {
@@ -204,22 +179,12 @@ export class TelegramAppService implements OnModuleInit {
   async getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdInputDto,
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
-    // throw new BadRequestException();
-
-    //     const response = await parseGRPCResponse(
-    //       this.telegramAppGRPCService.getAdminedPublicChannelsById(request),
-    //     );
-    //     if (response.success) {
-    //       return response.success;
-    //     }
-    //     throw new BadRequestException();
-
     const response =
       await this.telegramChannelGRPCService.getAdminedPublicChannelsById(
         request,
       );
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success };
       }
@@ -281,16 +246,12 @@ export class TelegramAppService implements OnModuleInit {
   ): Promise<SendCodeByIdOutputDto> {
     const response = await this.telegramAppGRPCService.sendCodeById(request);
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, isCodeViaApp: false, phoneCodeHash: '' };
       }
       throw new Error();
     } else {
-      // const { success, error } = response;
-      // if (success) {
-      //   return { ...success };
-      // }
       throw new Error();
     }
   }
@@ -298,16 +259,9 @@ export class TelegramAppService implements OnModuleInit {
   async verifyCodeById(
     request: VerifyCodeByIdInputDto,
   ): Promise<VerifyCodeByIdOutputDto> {
-    console.log('request in verifyCodeById', request);
     const response = await this.telegramAppGRPCService.verifyCodeById(request);
     if (response instanceof Observable) {
-      const res = firstValueFrom(response);
-      console.log('res', res);
-      const xxxx = await res;
-      console.log('xxxx', xxxx);
-      const { success, error } = await firstValueFrom(response);
-      console.log('success in verifyCodeById', success);
-      console.log('error in verifyCodeById', error);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, verified: false };
       }
@@ -319,9 +273,6 @@ export class TelegramAppService implements OnModuleInit {
       if ('success' in response) {
         return { ...response.success, verified: false };
       }
-      // if (success) {
-      //   return { ...success };
-      // }
       throw new Error();
     }
   }
@@ -334,9 +285,7 @@ export class TelegramAppService implements OnModuleInit {
       active: false,
     });
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      console.log('success in deactivateById', success);
-      console.log('error in deactivateById', error);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, active: false };
       }
@@ -348,9 +297,6 @@ export class TelegramAppService implements OnModuleInit {
       if ('success' in response) {
         return { ...response.success, active: false };
       }
-      // if (success) {
-      //   return { ...success };
-      // }
       throw new Error();
     }
   }

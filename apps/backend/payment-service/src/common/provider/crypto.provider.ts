@@ -15,8 +15,6 @@ export class PaymentCryptoProvider {
 
   async privateKeyToAccount(privateKey: `0x${string}`) {
     const account = privateKeyToAccount(privateKey);
-    console.log('account', account);
-    console.log('privateKey', privateKey);
     return account;
   }
 

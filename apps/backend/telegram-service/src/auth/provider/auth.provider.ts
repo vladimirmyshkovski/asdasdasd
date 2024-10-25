@@ -94,7 +94,6 @@ export class TelegramAuthenticationProvider {
       },
     );
     const user = this.parser.parseUser(response);
-    console.log('user', user);
   }
 
   /**
@@ -129,7 +128,6 @@ export class TelegramAuthenticationProvider {
       throw new Error('Sign up');
     } else if (response.className === 'auth.Authorization') {
       const user = this.parser.parseUser(response.user);
-      console.log('user', user);
       if (response.setupPasswordRequired) {
         return { passwordRequired: true };
         // TODO: HERE WE NEED ASK PASSWORD FROM USER
@@ -200,7 +198,6 @@ export class TelegramAuthenticationLegacyProvider {
       },
     );
     const user = this.parser.parseUser(response);
-    console.log('user', user);
   }
 
   /**
@@ -235,7 +232,6 @@ export class TelegramAuthenticationLegacyProvider {
       throw new Error('Sign up');
     } else if (response.className === 'auth.Authorization') {
       const user = this.parser.parseUser(response.user);
-      console.log('user', user);
       if (response.setupPasswordRequired) {
         return { passwordRequired: true };
         // TODO: HERE WE NEED ASK PASSWORD FROM USER

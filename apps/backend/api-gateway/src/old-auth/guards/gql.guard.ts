@@ -25,7 +25,6 @@ export class GqlAuthGuard extends AuthGuard('jwt') {
     const ctx = GqlExecutionContext.create(context);
     const { req } = ctx.getContext();
     const token = this.extractTokenFromHeader(req);
-    console.log('token', token);
     if (!token) {
       throw new UnauthorizedException();
     }

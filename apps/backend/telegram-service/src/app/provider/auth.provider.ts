@@ -35,7 +35,6 @@ export class TelegramLegacyAppAuthenticationProvider {
   }): Promise<{ session: string }> {
     const { id, apiHash, phone, password } = params;
     const apiId = Number(params.apiId);
-    console.log('params', params);
     /*
     const client = this.getClient({
       apiId: apiId,
@@ -60,9 +59,7 @@ export class TelegramLegacyAppAuthenticationProvider {
         }
         throw new Error('key does not exist in this.globalPhoneCodePromises');
       },
-      onError: (err: any) => {
-        console.error('error', err);
-      },
+      onError: (err: any) => {},
     });
 
     const credentials = {
