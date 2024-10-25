@@ -43,7 +43,6 @@ export class JwtAuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(token, {
         secret,
       });
-      console.log('payload', payload);
       // 💡 We're assigning the payload to the request object here
       // so that we can access it in our route handlers
       request['user'] = { ...payload, token };
@@ -65,7 +64,6 @@ export class GqlAuthGuard extends AuthGuard('jwt') {
     const ctx = GqlExecutionContext.create(context);
     const { req } = ctx.getContext();
     const token = this.extractTokenFromHeader(req);
-    console.log('token', token);
     if (!token) {
       throw new UnauthorizedException();
     }

@@ -40,7 +40,10 @@ export class ContentService {
         raw,
         versionId: '1',
       });
-      const messageContent = raw as any;
+      const messageContent = JSON.parse(raw) as {
+        prevId: null;
+        files: { text: string; url: string }[];
+      };
       for (let i = 0; i < messageContent.files.length; i++) {
         await this.database.createMessageContent({
           contentId: success.id,

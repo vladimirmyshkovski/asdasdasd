@@ -49,16 +49,19 @@ export class TelegramPostService {
       ...request,
     });
 
-    const msgs = await this.postDatabaseProvider.getTelegramMessageByPostId({
-      postId: request.id,
-    });
+    /*
+    const messages =
+      await this.postDatabaseProvider.getTelegramMessagesByPostId({
+        postId: request.id,
+      });
+    */
     if (success) {
       return {
         success: {
           ...success,
           channel: success.channel.id,
-          messages: msgs,
-          raw: JSON.stringify(msgs),
+          // messages,
+          raw: JSON.stringify(success.messages),
           groupedId: String(success.groupedId),
         },
       };
@@ -92,7 +95,7 @@ export class TelegramPostService {
       return {
         error: {
           code: TelegramPostServiceErrorCode.UNRECOGNIZED,
-          message: 'unknown error',
+          message: 'Unknown error',
         },
       };
     }
@@ -101,7 +104,6 @@ export class TelegramPostService {
   async deleteTelegramPostById(
     request: DeleteTelegramPostByIdRequestDto,
   ): Promise<DeleteTelegramPostByIdResponseDto> {
-    console.log('deleteTelegramPostById request', request);
     const result = await this.postDatabaseProvider.getTelegramPostById({
       id: request.id,
     });
@@ -109,7 +111,7 @@ export class TelegramPostService {
       return {
         error: {
           code: TelegramPostServiceErrorCode.POST_DOES_NOT_EXIST,
-          message: 'post does not exist',
+          message: 'Post does not exist',
         },
       };
 
@@ -130,7 +132,7 @@ export class TelegramPostService {
       return {
         error: {
           code: TelegramPostServiceErrorCode.POST_DOES_NOT_EXIST,
-          message: 'post does not exist',
+          message: 'Post does not exist',
         },
       };
     }

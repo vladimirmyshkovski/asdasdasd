@@ -58,6 +58,7 @@ module default {
       required platform: Platform;
       required url: str;
 
+      multi link messages := .<post[is TelegramMessage];
       groupedId: str;
       raw: json;
 

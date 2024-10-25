@@ -43,12 +43,10 @@ export class PublicationActionOrderController
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderRequest,
   ): Promise<CreatePublicationJoinsOrderResponse> {
-    console.log('request in createPublicationJoinsOrder', request);
     const success =
       await this.publicationOrderService.createPublicationJoinsOrder({
         ...request,
       });
-    console.log('success in createPublicationJoinsOrder', success);
     return { success };
   }
 
@@ -190,7 +188,6 @@ export class PublicationActionOrderController
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderRequest,
   ): Promise<CreatePublicationEmojisOrderResponse> {
-    console.log('123');
     const success =
       await this.publicationOrderService.createPublicationEmojisOrder({
         ...request,

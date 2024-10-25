@@ -24,7 +24,6 @@ export class AuthService {
         success = await this.authDatabaseProvider.getCurrentAccount({
           auth_token: request.authToken,
         });
-        console.log('success', success);
         if (user) {
           return {
             success: {

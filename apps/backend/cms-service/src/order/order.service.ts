@@ -190,8 +190,6 @@ export class PublicationActionOrderService {
     });
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
-      console.log('success', success);
-      console.log('error', error);
       if (success) {
         return success;
       }
@@ -211,8 +209,6 @@ export class PublicationActionOrderService {
 
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
-      console.log('success', success);
-      console.log('error', error);
       if (!error && success) {
         return success;
       }
@@ -371,32 +367,25 @@ export class PublicationActionOrderService {
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     // Get Amount
-    console.log('request', request);
     const { value, currencyId } = await this.getPaymentAmountById({
       id: request.amountId,
     });
-    console.log('value', value);
-    console.log('currencyId', currencyId);
     const amount = Number(value) * request.count;
-    console.log('amount', amount);
     // Get Publication .
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
     });
-    console.log('channelId', channelId);
 
     // accountData.
     const { account } = await this.getTelegramChannelById({
       id: channelId || '',
     });
-    console.log('account', account);
 
     // Get Balance
     const { balance } = await this.getBalanceByAccount({
       account,
     });
     // const balance = paymentBalanceData.balance;
-    console.log('balance', balance);
 
     if (balance >= amount) {
       if (currencyId) {
@@ -539,10 +528,6 @@ export class PublicationActionOrderService {
     });
     if (resp instanceof Observable) {
       const respValue = await firstValueFrom(resp);
-      console.log(
-        'createPublicationEmojisOrderExecution -> sendReaction: ',
-        respValue,
-      );
       this.addResender(request.telegramAppId);
       return this.database.createPublicationEmojisOrderExecution(request);
     }
@@ -636,10 +621,10 @@ export class PublicationActionOrderService {
       throw new Error('resendReaction::order not exist');
     }
     const emoji = order.emoji.emoji;
-    const publbication = await this.publicationService.getPublicationById({
+    const publication = await this.publicationService.getPublicationById({
       id: order.publicationId,
     });
-    const postId = publbication.postId;
+    const postId = publication.postId;
     if (!postId) {
       throw new Error('resendReaction::publication of order has no posts');
     }
@@ -651,7 +636,6 @@ export class PublicationActionOrderService {
       });
       if (resp instanceof Observable) {
         const respValue = await firstValueFrom(resp);
-        console.log('resendReaction -> sendReaction: ', respValue);
       }
     } else {
       console.log(

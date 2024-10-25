@@ -41,24 +41,7 @@ export class PublicationController implements PublicationServiceController {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
     const publicationDirector: PublicationDirector = new PublicationDirector();
-    /*
-    const createPublicationRequestDto: CreatePublicationRequestDto =
-      publicationDirector.makeStandartPublication(
-        new StandartPublicationBuilder(),
-        {
-          ...request,
-          channelId: request.channelId,
-          postId: request.postId,
-          startDate: request.startDate,
-          endDate: request.endDate,
-        },
-      );
-    */
-    console.log('request in PublicationController.createPublication', request);
     const success = await this.publicationService.createPublication(request);
-    // const success = await this.publicationService.getPublicationById({
-    //   id,
-    // });
     if (success) {
       return {
         success,
@@ -164,7 +147,6 @@ export class PublicationController implements PublicationServiceController {
       startDate: String(request.startDate),
       endDate: String(request.endDate),
     });
-    console.log('success in updatePublicationById', success);
     if (success) {
       return success;
     } else {
@@ -198,7 +180,6 @@ export class PublicationController implements PublicationServiceController {
   async publishPublicationById(
     request: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
-    console.log('Controller.publishPublicationById');
     const { success, error } =
       await this.publicationService.publishPublicationById(request);
     return { success, error };

@@ -8,7 +8,6 @@ if (Astro.request.method === "PUT") {
   const id = params.id;
   const formData = await Astro.request.formData();
   const color = formData.get('color') as string;
-  console.log('put')
   updated = true;
   /*
   const notification = {

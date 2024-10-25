@@ -51,7 +51,6 @@ console.log('currencies in PlanForm', currencies);
           <span class="label-text">Currency</span>
         </label>
         <select name="paymentCurrencyId" class="select select-bordered">
-          <option disabled selected>Pick Currency</option>
           { currencies.map((currency) => <option value={currency.id}>{currency.name} ({currency.symbol})</option>) }
         </select>
       </div>
@@ -73,7 +72,6 @@ console.log('currencies in PlanForm', currencies);
           <span class="label-text">Publication</span>
         </label>
         <select name="publicatiionId" class="select select-bordered">
-          <option disabled selected>Pick Telegram Channel</option>
           { publications.map((publication) => <option value={publication.id}>{publication.id}</option>) }
         </select>
       </div>

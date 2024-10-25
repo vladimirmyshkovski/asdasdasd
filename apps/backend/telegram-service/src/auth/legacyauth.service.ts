@@ -30,25 +30,12 @@ export class TelegramLegacyAuthService {
         return { sent: false };
       }
 
-      const job = await this.authQueue.add('sendCode', {
+      await this.authQueue.add('sendCode', {
         id: input.id,
         ...app,
       });
-
-      /*
-      this.authQueue.on('completed', function (result: { id: string }) {
-        console.log('result', result);
-        if (result.id === job.id) {
-          return result;
-        }
-      });
-      const finished = await job.finished();
-      console.log('finished', finished);
-      */
-      console.log('sendCode job', job);
       return { sent: true };
     } catch (error) {
-      console.error('error', error);
       return { sent: false };
     }
   }
@@ -62,14 +49,12 @@ export class TelegramLegacyAuthService {
       if (!app) {
         return { verified: false };
       }
-      const job = await this.authQueue.add('verifyCode', {
+      await this.authQueue.add('verifyCode', {
         id,
         code,
       });
-      console.log('verify job', job);
       return { verified: true };
     } catch (error) {
-      console.error('error', error);
       return { verified: false };
     }
   }

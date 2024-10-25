@@ -53,7 +53,6 @@ export class PaymentEvmInvoiceService {
       value,
     });
     const amountId = amount.id;
-    console.log('ARGS', args);
     if (invoices && invoices.length > 0) {
       const invoice = invoices[0];
       const { address, privateKey } = invoice;
@@ -78,9 +77,7 @@ export class PaymentEvmInvoiceService {
         startDate: '2024-12-27T23:59:59-07:00',
         endDate: '2025-12-27T23:59:59-07:00',
       });
-    } catch (error) {
-      console.error('error', error);
-    }
+    } catch (error) {}
     throw new Error();
   }
 

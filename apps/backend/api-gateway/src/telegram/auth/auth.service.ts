@@ -45,10 +45,6 @@ export class TelegramAuthService implements OnModuleInit {
       }
       throw new Error();
     } else {
-      // const { success, error } = response;
-      // if (success) {
-      //   return { ...success };
-      // }
       throw new Error();
     }
   }
@@ -56,28 +52,21 @@ export class TelegramAuthService implements OnModuleInit {
   async verifyCodeByAppId(
     request: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
-    console.log('request in verifyCodeByAppId', request);
     const response = await this.telegramAuthGRPCService.sendCodeByAppId(
       request,
     );
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      console.log('success in verifyCodeByAppId', success);
-      console.log('error in verifyCodeByAppId', error);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, verified: success.sent };
       }
       throw new Error();
     } else {
-      console.log('request in verifyCodeByAppId after else', request);
       if ('error' in response) {
       }
       if ('success' in response) {
         return { ...response.success, verified: false };
       }
-      // if (success) {
-      //   return { ...success };
-      // }
       throw new Error();
     }
   }

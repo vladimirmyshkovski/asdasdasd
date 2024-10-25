@@ -17,8 +17,6 @@ export class PublicationConsumer {
   @OnQueueCompleted()
   onCompleted(job: Job) {
     console.log(`Completed job ${job.id} of type ${job.name} with data `);
-    console.log(job.data, '...');
-    console.log('returnvalue', job.returnvalue);
   }
 
   @OnQueueActive()
@@ -37,7 +35,6 @@ export class PublicationConsumer {
 
   @OnQueueFailed()
   onFailed(job: Job, error: Error) {
-    console.log(2);
     console.error(
       `Error job ${job.id} of type ${job.name} with error ${error}...`,
     );
@@ -45,15 +42,12 @@ export class PublicationConsumer {
 
   @OnQueueError()
   onError(error: Error) {
-    console.log(2);
     console.error(`Error in job ${error}...`);
   }
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
-    console.log('job.data', job.data);
     const data = await this.publicationService.publishPublicationById(job.data);
-    console.log('data in PublicationConsumer.publish', data);
     return { ...data };
     // if (data.success) {
     //   return { ...data.success };

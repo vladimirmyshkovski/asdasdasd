@@ -51,7 +51,6 @@ export class PaymentCurrencyService implements OnModuleInit {
     const response =
       this.paymentCurrencyGRPCService.getPaymentCurrencies(request);
     const { success, error } = await firstValueFrom(response);
-    console.log('success in getPaymentCurrencies Service', success);
     if (success) {
       return { success };
     } else if (error) {
@@ -66,7 +65,6 @@ export class PaymentCurrencyService implements OnModuleInit {
     const response =
       this.paymentCurrencyGRPCService.getPaymentCurrencyById(request);
     const { success, error } = await firstValueFrom(response);
-    console.log('success in getPaymentCurrencyById', success);
     if (success) {
       return { success };
     } else if (error) {

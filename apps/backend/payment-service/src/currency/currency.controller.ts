@@ -47,7 +47,6 @@ export class PaymentCurrencyController
     request: GetPaymentCurrenciesRequest,
   ): Promise<GetPaymentCurrenciesResponse> {
     const currencies = await this.currencyService.getPaymentCurrencies(request);
-    console.log('currencies in getPaymentCurrencies', currencies);
     if (currencies) {
       return { success: { currencies } };
     }

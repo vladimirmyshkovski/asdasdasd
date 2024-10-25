@@ -5,10 +5,9 @@ import {
   GetTelegramPostByIdRequest,
   GetTelegramPostByIdResponse,
   GetTelegramPostByIdSuccessResponse,
-  TelegramMessage,
 } from '@kvads/proto/dist/target/telegram/post.pb';
 import {
-  GetTelegramMessageByPostIdReturns,
+  GetTelegramMessagesByPostIdReturns,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
 } from '../../../edgeql/queries';
@@ -18,28 +17,41 @@ export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
   id: string;
 }
 
-export class TelegramMessageByPostOutputDto implements ArrayElement<GetTelegramMessageByPostIdReturns>{
+export class TelegramMessageByPostOutputDto
+  implements ArrayElement<GetTelegramMessagesByPostIdReturns>
+{
   id: string;
   messageContentId: string;
   tgId: string;
 }
 
 export class GetTelegramPostByIdOutputDto
-  implements NonNullable<GetTelegramPostByIdReturns> {
+  implements NonNullable<GetTelegramPostByIdReturns>
+{
   raw: unknown;
   id: string;
-  channel: { id: string };
+  channel: {
+    id: string;
+  };
+  channelId: string;
+  messages: {
+    id: string;
+    messageContentId: string;
+    tgId: string;
+  }[];
   url: string;
   groupedId: string;
 }
 
 export class GetTelegramPostByIdRequestDto
-  implements GetTelegramPostByIdRequest {
+  implements GetTelegramPostByIdRequest
+{
   id: string;
 }
 
 export class GetTelegramPostByIdSuccessResponseDto
-  implements GetTelegramPostByIdSuccessResponse {
+  implements GetTelegramPostByIdSuccessResponse
+{
   raw: string;
   messages: TelegramMessageByPostOutputDto[];
   channel: string;
@@ -48,13 +60,15 @@ export class GetTelegramPostByIdSuccessResponseDto
 }
 
 export class GetTelegramPostByIdErrorResponseDto
-  implements GetTelegramPostByIdErrorResponse {
+  implements GetTelegramPostByIdErrorResponse
+{
   code: TelegramPostServiceErrorCode;
   message: string;
 }
 
 export class GetTelegramPostByIdResponseDto
-  implements GetTelegramPostByIdResponse {
+  implements GetTelegramPostByIdResponse
+{
   success?: GetTelegramPostByIdSuccessResponseDto;
   error?: GetTelegramPostByIdErrorResponseDto;
 }

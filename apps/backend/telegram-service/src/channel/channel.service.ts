@@ -764,7 +764,6 @@ export class TelegramChannelService {
         messageIds,
       });
       const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
-      console.log('Post deleted: ', deletedPostId);
 
       if (resp.success) {
         return {

@@ -33,11 +33,9 @@ export class PaymentGatewayScheduler implements OnModuleInit {
       onLogs: (events) => {
         events.forEach(async (event) => {
           if (event.eventName === 'Transfer') {
-            // console.log('event', event);
             const value = parseInt(
               event.args.value ? event.args.value.toString() : '0',
             );
-            // console.log('value', Number(value));
             const address = event.args.to as `0x${string}`;
             const invoices =
               await this.invoiceService.getPaymentEvmInvoicesByAddress({
@@ -80,7 +78,6 @@ export class PaymentGatewayScheduler implements OnModuleInit {
 
   @Interval(1000000)
   async checkInvoicesTransactionConfirmationsCount() {
-    console.log('check');
     const invoices = await this.invoiceService.getPaymentEvmInvoicesByUnpaid({
       offset: 0,
       limit: 100,

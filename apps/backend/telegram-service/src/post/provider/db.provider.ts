@@ -22,9 +22,9 @@ import {
   getTelegramMessageByMessageContentId,
   GetTelegramMessageByMessageContentIdArgs,
   GetTelegramMessageByMessageContentIdReturns,
-  getTelegramMessageByPostId,
-  GetTelegramMessageByPostIdArgs,
-  GetTelegramMessageByPostIdReturns,
+  getTelegramMessagesByPostId,
+  GetTelegramMessagesByPostIdArgs,
+  GetTelegramMessagesByPostIdReturns,
   getTelegramMessageByTgId,
   GetTelegramMessageByTgIdArgs,
   GetTelegramMessageByTgIdReturns,
@@ -94,10 +94,10 @@ export class TelegramPostDatabaseProvider {
     return getTelegramMessageByMessageContentId(this.$edgedb.client, args);
   }
 
-  async getTelegramMessageByPostId(
-    args: GetTelegramMessageByPostIdArgs,
-  ): Promise<GetTelegramMessageByPostIdReturns> {
-    return getTelegramMessageByPostId(this.$edgedb.client, args);
+  async getTelegramMessagesByPostId(
+    args: GetTelegramMessagesByPostIdArgs,
+  ): Promise<GetTelegramMessagesByPostIdReturns> {
+    return getTelegramMessagesByPostId(this.$edgedb.client, args);
   }
 
   async getTelegramMessageByTgId(

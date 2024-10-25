@@ -118,10 +118,6 @@ export class TelegramAuthenticationClientProvider {
     password: string;
   }) {
     this.globalPhoneCodePromises[id] = generatePromise();
-    console.log(
-      'this.globalPhoneCodePromises[id]',
-      this.globalPhoneCodePromises[id],
-    );
     await client.start({
       phoneNumber: async () => await Promise.resolve(phone),
       password: async () => await Promise.resolve(password),
@@ -134,14 +130,9 @@ export class TelegramAuthenticationClientProvider {
         throw new Error('key does not exist in this.globalPhoneCodePromises');
       },
       onError: (err: any) => {
-        console.error(
-          'error in TelegramAuthenticationClientProvider.startClient',
-          err,
-        );
         if (err instanceof FloodWaitError) {
           throw Error('Flood');
         }
-        console.error(err);
         throw Error('InvalidPhoneCIde');
       },
     });
@@ -154,23 +145,11 @@ export class TelegramAuthenticationClientProvider {
     phone: string;
     password: string;
   }): Promise<{ session: string }> {
-    console.log('params', params);
     const { id, apiHash, phone, password } = params;
     const apiId = Number(params.apiId);
-    console.log('apiId', apiId);
-    /*
-    const client = this.getClient({
-      apiId: apiId,
-      apiHash,
-      stringSession: '',
-      options: { connectionRetries: 5 },
-    });
-    */
     const client = new TelegramClient(new StringSession(''), apiId, apiHash, {
       connectionRetries: 1,
     });
-
-    console.log('client', client);
 
     try {
       await this.start({ client, id, phone, password });
@@ -189,7 +168,6 @@ export class TelegramAuthenticationClientProvider {
       sessionString: client.session.save(),
     };
 
-    console.log('credentials', credentials);
     const session = `${credentials.sessionString}`;
     return { session };
   }
@@ -199,8 +177,6 @@ export class TelegramAuthenticationClientProvider {
     code: string;
   }): Promise<{ verified: boolean }> {
     const { id, code } = params;
-    console.log('id', id);
-    console.log('code', code);
     try {
       if (id in this.globalPhoneCodePromises) {
         this.globalPhoneCodePromises[id].resolve(code);
