@@ -110,7 +110,7 @@ export class ContentService {
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
     try {
-      request.raw = JSON.parse(request.raw);
+      //request.raw = JSON.parse(request.raw);
       const prevContent = await this.getContentById({ id: request.id });
       if (!prevContent.success) {
         if (prevContent.error) {
@@ -132,6 +132,17 @@ export class ContentService {
       });
 
       if (nextContent) {
+        const messageContent = JSON.parse(request.raw) as {
+          files: { text: string; url: string; prevId: string }[];
+        };
+        for (let i = 0; i < messageContent.files.length; i++) {
+          await this.database.createMessageContent({
+            contentId: nextContent.id,
+            prevId: messageContent.files[i].prevId,
+            text: messageContent.files[i].text,
+            url: messageContent.files[i].url,
+          });
+        }
         await this.database.updateContentById({
           id: prevContent.success.id,
           raw: {},

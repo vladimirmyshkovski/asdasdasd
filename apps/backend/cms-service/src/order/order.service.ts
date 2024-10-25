@@ -101,7 +101,7 @@ export class PublicationActionOrderService {
       this.telegramPostClient.getService<TelegramPostServiceController>(
         TELEGRAM_POST_SERVICE_NAME,
       );
-    await this.initResendersOnExistingtelegramAppIds();
+    //await this.initResendersOnExistingtelegramAppIds();
   }
 
   constructor(

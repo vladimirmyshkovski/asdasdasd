@@ -341,15 +341,18 @@ export class PublicationService {
         publication.content &&
         publication.content.id !== contentId
       ) {
-        const oldContent = this.contentService.handleGetContentErrors(
-          await this.contentService.getContentById({
-            id: publication.content.id,
-          }),
+        const oldContentResp = await this.contentService.getContentById({
+          id: publication.content.id,
+        });
+        const newContentResp = await this.contentService.getContentById({
+          id: contentId,
+        });
+
+        const oldContent = await this.contentService.handleGetContentErrors(
+          oldContentResp,
         );
-        const newContent = this.contentService.handleGetContentErrors(
-          await this.contentService.getContentById({
-            id: contentId,
-          }),
+        const newContent = await this.contentService.handleGetContentErrors(
+          newContentResp,
         );
 
         await this.telegramChannelGrcpServiseProvider.updatePost({
