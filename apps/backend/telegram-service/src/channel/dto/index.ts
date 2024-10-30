@@ -69,3 +69,4 @@ export * from './getChannelInfo.dto';
 export * from './inviteToChannelByUsernames.dto';
 export * from './telegramClient.dto';
 export * from './ifUserReactedOnMessage.dto';
+export * from './getMessageHistoryOfChannel.dto';
