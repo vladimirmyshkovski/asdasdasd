@@ -1,5 +1,4 @@
 import {
-  ForwardedFrom,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelResponse,
   GetMessageHistoryOfChannelSuccessResponse,
@@ -10,7 +9,11 @@ import {
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
 import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
-import { GetMessageHistoryOfChannelErrorResponseDto } from './getMessageHistoryOfChannel.dto';
+import {
+  ForwardedFromDto,
+  ForwardedFromOutputDto,
+  GetMessageHistoryOfChannelErrorResponseDto,
+} from './getMessageHistoryOfChannel.dto';
 
 export class GetMessageHistoryOfChannelByChannelIdRequestDto
   implements GetMessageHistoryOfChannelByChannelIdRequest
@@ -128,12 +131,12 @@ export class GetMessageHistoryOfChannelByChannelIdResponseDto
   success?: MessagesHistoryOfChannelSuccessResponse;
 }
 
-export class ForwardedFromOutputDto {
-  channelId: bigInt.BigInteger;
-  originalMessageId: string;
-}
+// export class ForwardedFromOutputDto {
+//   channelId: bigInt.BigInteger;
+//   originalMessageId: string;
+// }
 
-export class ForwardedFromDto implements ForwardedFrom {
-  channelUsername: string;
-  originalMessageId: string;
-}
+// export class ForwardedFromDto implements ForwardedFrom {
+//   channelUsername: string;
+//   originalMessageId: string;
+// }

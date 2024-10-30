@@ -58,6 +58,7 @@ import {
 } from '../dto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
+import { MessageHistoryAdapter } from '../adapters';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -96,7 +97,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: [msg] }),
     );
 
-    return new GetMessageHistoryOfChannelOutputDto(
+    return MessageHistoryAdapter.fromTgMessage(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -111,7 +112,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel: channelUsername, id: [message] }),
     );
 
-    return new GetMessageHistoryOfChannelOutputDto(
+    return MessageHistoryAdapter.fromTgMessage(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -137,7 +138,7 @@ export class TelegramChannelClientProvider {
     const res: GetMessageHistoryOfChannelOutputDto[] = [];
 
     for (const element of (resp as Api.messages.Messages).messages) {
-      res.push(new GetMessageHistoryOfChannelOutputDto(element));
+      res.push(MessageHistoryAdapter.fromTgMessage(element));
     }
 
     return res;
@@ -543,9 +544,10 @@ export class TelegramChannelClientProvider {
       if (message.className == 'Message') {
       }
       try {
-        const adaptedMessage = new GetMessageHistoryOfChannelOutputDto(message);
+        const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
         result.push(adaptedMessage);
       } catch (e) {
+        console.log(e);
         break;
       }
     }
