@@ -65,4 +65,8 @@ export class TelegramChannelClientParser {
   //   }
   //   return user;
   // }
+
+  public static parseTgDatetoString(date: number): string {
+    return new Date(date * 1000).toString();
+  }
 }

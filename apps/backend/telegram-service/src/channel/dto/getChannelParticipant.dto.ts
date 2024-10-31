@@ -7,6 +7,7 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api } from 'telegram/tl/api';
+import { TelegramChannelClientParser } from '../parser';
 
 export class GetChannelParticipantRequestDto
   implements GetChannelParticipantRequest
@@ -51,9 +52,9 @@ export class GetChannelParticipantOutputDto
   dateJoined: string;
 
   setDateJoined(participant: Api.ChannelParticipant) {
-    //this.dateJoined = new Date(Date.now() - participant.date).toString();
-    this.dateJoined = participant.date.toString(); //"1716396041"
-    //this.dateJoined = Date.now().toString();     //"1716396989561"
+    this.dateJoined = TelegramChannelClientParser.parseTgDatetoString(
+      participant.date,
+    );
   }
 
   getDateJoined(): string {

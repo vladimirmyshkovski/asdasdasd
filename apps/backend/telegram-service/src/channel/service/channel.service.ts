@@ -377,6 +377,12 @@ export class ChannelTelegramChannelService {
         accessHash,
         username,
       });
+      // console.log(Date.now());
+      // console.log(Number(success.dateJoined));
+      // console.log(
+      //   'getChannelParticipant',
+      //   new Date(Number(success.dateJoined)),
+      // );
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
