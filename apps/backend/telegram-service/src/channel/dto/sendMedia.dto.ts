@@ -4,7 +4,7 @@ import { getFullNameFromPath, getAllFileData } from '../../common/utils';
 import {
   FileResponseDto,
   SendMessageInChannelByChannelIdInputDto,
-} from './sendMessageToChannelsByChannelId.dto';
+} from './messageDto/sendMessageToChannelsByChannelId.dto';
 import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
 import { TelegramChannelClientProvider } from '../provider';
 import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';

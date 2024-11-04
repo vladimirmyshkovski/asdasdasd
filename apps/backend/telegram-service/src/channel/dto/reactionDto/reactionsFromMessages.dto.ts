@@ -4,7 +4,7 @@ import {
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { Emoticon, Emoji } from './emoticons.dto';
+import { Emoji } from './emoticons.dto';
 
 // export enum ReactionTypes {
 //   EMPTY,

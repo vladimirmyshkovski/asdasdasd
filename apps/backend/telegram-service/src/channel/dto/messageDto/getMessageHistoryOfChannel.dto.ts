@@ -8,7 +8,7 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api, TelegramClient } from 'telegram';
-import { ReactionFromMessageDto } from './reactionsFromMessages.dto';
+import { ReactionFromMessageDto } from '../reactionDto/reactionsFromMessages.dto';
 import { IsNotEmptyObject, IsNumber, IsString } from 'class-validator';
 
 export class GetMessageHistoryOfChannelInputDto {

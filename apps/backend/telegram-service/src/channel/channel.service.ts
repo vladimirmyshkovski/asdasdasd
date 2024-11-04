@@ -79,8 +79,8 @@ import {
 import {
   GetMessageHistoryOfChannelRequestDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
-} from './dto/getMessageHistoryOfChannel.dto';
-import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
+} from './dto/messageDto/getMessageHistoryOfChannel.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {

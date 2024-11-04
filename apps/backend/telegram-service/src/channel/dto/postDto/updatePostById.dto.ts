@@ -6,7 +6,7 @@ import {
   Content,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { FileRequestDto } from './sendMessageToChannelsByChannelId.dto';
+import { FileRequestDto } from '../messageDto/sendMessageToChannelsByChannelId.dto';
 
 class ContentDiff {
   deletedFiles: FileRequestDto[];
