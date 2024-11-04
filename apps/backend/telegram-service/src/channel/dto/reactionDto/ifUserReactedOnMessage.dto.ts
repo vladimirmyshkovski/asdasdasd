@@ -6,7 +6,6 @@ import {
   CheckReactionErrorResponse,
   CheckReactionSuccessResponse,
   TelegramChannelServiceErrorCode,
-  EmoticonEnum,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 
 export class IfUserReactedOnMessageInputDto {

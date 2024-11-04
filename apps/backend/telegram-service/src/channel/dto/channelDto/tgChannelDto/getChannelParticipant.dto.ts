@@ -7,7 +7,7 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Api } from 'telegram/tl/api';
-import { TelegramChannelClientParser } from '../parser';
+import { TelegramChannelClientParser } from '../../../parser';
 
 export class GetChannelParticipantRequestDto
   implements GetChannelParticipantRequest

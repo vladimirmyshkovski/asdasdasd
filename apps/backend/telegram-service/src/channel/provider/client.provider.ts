@@ -34,28 +34,28 @@ import {
   SendMessageInChannelByChannelIdInputDto,
   SendMultiMediaDto,
 } from '../dto';
-import { CancelReactionInputDto } from '../dto/cancelReaction.dto';
+import { CancelReactionInputDto } from '../dto/reactionDto/cancelReaction.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
-import { ForwardMessagesInputDto } from '../dto/forwardMessages.dto';
+import { ForwardMessagesInputDto } from '../dto/messageDto/forwardMessages.dto';
 import {
   GetChannelInfoInputDto,
   GetChannelInfoOutputDto,
   GetFullChannelInfoInputDto,
   GetFullChannelInfoOutputDto,
-} from '../dto/getChannelInfo.dto';
+} from '../dto/channelDto/tgChannelDto/getChannelInfo.dto';
 import {
   GetChannelParticipantInputDto,
   GetChannelParticipantOutputDto,
-} from '../dto/getChannelParticipant.dto';
-import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/inviteToChannelByUsernames.dto';
-import { JoinLeaveChannelInputDto } from '../dto/joinLeaveChannel.dto';
-import { ReadMessagesInputDto } from '../dto/readMessages.dto';
-import { SendReactionInputDto } from '../dto/sendReaction.dto';
+} from '../dto/channelDto/tgChannelDto/getChannelParticipant.dto';
+import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/channelDto/tgChannelDto/inviteToChannelByUsernames.dto';
+import { JoinLeaveChannelInputDto } from '../dto/channelDto/tgChannelDto/joinLeaveChannel.dto';
+import { ReadMessagesInputDto } from '../dto/messageDto/readMessages.dto';
+import { SendReactionInputDto } from '../dto/reactionDto/sendReaction.dto';
 import { TelegramChannelClientParser } from '../parser';
 import {
   GetMessageHistoryOfChannelInputDto,
   GetMessageHistoryOfChannelOutputDto,
-} from '../dto/getMessageHistoryOfChannel.dto';
+} from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
