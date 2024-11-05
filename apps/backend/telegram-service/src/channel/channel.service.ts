@@ -49,7 +49,6 @@ import {
   GetChannelParticipantOutputDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
-  GetFullChannelInfoOutputDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
@@ -87,6 +86,7 @@ import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '../../edgeql/queries';
+import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
 
 @Injectable()
 export class TelegramChannelService {
@@ -999,7 +999,7 @@ export class TelegramChannelService {
       });
     if (channel) {
       const { client, channelId, accessHash } = channel;
-      let success: GetFullChannelInfoOutputDto;
+      let success: GetFullChannelInfoAdapter;
       try {
         await this.client.connect(client);
         success = await this.channelClient.getFullChannelInfo({
@@ -1254,7 +1254,7 @@ export class TelegramChannelService {
           client,
           channelId,
         });
-        if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
+        if (!channelInfo.member) throw new Error('USER_ALREADY_PARTICIPANT');
         await this.channelClient.joinChannel({
           client,
           channelId,
@@ -1296,7 +1296,7 @@ export class TelegramChannelService {
         });
         // TODO: Need to return errors bellow throw gRPC
         if (channelInfo.creator) throw new Error('USER_CREATOR');
-        if (channelInfo.left) throw new Error('USER_NOT_PARTICIPANT');
+        if (channelInfo.member) throw new Error('USER_NOT_PARTICIPANT');
         await this.channelClient.leaveChannel({
           client,
           channelId,

@@ -410,7 +410,7 @@ export class ChannelTelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      const { left } = await this.channelClient.getChannelInfo({
+      const { member: left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
       });
@@ -448,7 +448,7 @@ export class ChannelTelegramChannelService {
 
     try {
       await this.baseService.client.connect(channel.client);
-      const { creator, left } = await this.channelClient.getChannelInfo({
+      const { creator, member: left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
       });

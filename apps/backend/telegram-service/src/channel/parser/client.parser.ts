@@ -1,12 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import type { Api } from 'telegram';
+import { ChatPhoto } from '../dto';
+import { GetChannelInfoOutputDto } from '../adapters/channelAdapter';
 
 @Injectable()
 export class TelegramChannelClientParser {
-  parseChatPhoto(photo: Api.TypeChatPhoto) {
+  parseChatPhoto(photo: Api.TypeChatPhoto): ChatPhoto | undefined {
     if (photo.className === 'ChatPhoto') {
-      return photo.toJSON();
+      return {
+        hasVideo: photo.hasVideo,
+        id: photo.photoId,
+        strippedThumb: photo.strippedThumb,
+        dcId: photo.dcId,
+      };
     }
+    return undefined;
+  }
+
+  public static parseChannel(
+    chat: Api.TypeChat,
+  ): GetChannelInfoOutputDto | undefined {
+    if (chat.className != 'Channel') return;
+    return new GetChannelInfoOutputDto(chat);
   }
 
   parseChat(chat: Api.TypeChat) {
