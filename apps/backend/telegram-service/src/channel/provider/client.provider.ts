@@ -39,9 +39,7 @@ import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSende
 import { ForwardMessagesInputDto } from '../dto/messageDto/forwardMessages.dto';
 import {
   GetChannelInfoInputDto,
-  GetChannelInfoOutputDto,
   GetFullChannelInfoInputDto,
-  GetFullChannelInfoOutputDto,
 } from '../dto/channelDto/tgChannelDto/getChannelInfo.dto';
 import {
   GetChannelParticipantInputDto,
@@ -59,6 +57,8 @@ import {
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
+import { GetChannelInfoOutputDto } from '../adapters/channelAdapter';
+import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -701,15 +701,16 @@ export class TelegramChannelClientProvider {
         id: [new Api.PeerChannel({ channelId })],
       }),
     );
-
-    return new GetChannelInfoOutputDto(response.chats[0]);
+    const channel = TelegramChannelClientParser.parseChannel(response.chats[0]);
+    if (!channel) throw new Error('getChannelInfo::channel can not be null');
+    return channel;
   }
 
   async getFullChannelInfo({
     client,
     channelId,
     accessHash,
-  }: GetFullChannelInfoInputDto): Promise<GetFullChannelInfoOutputDto> {
+  }: GetFullChannelInfoInputDto): Promise<GetFullChannelInfoAdapter> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -719,9 +720,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetFullChannel({ channel }),
     );
 
-    return new GetFullChannelInfoOutputDto(
-      response.fullChat as Api.ChannelFull,
-    );
+    return new GetFullChannelInfoAdapter(response.fullChat as Api.ChannelFull);
   }
 
   async getChannelParticipant({
