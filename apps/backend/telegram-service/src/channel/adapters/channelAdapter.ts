@@ -1,7 +1,7 @@
 import { Api } from 'telegram';
 import { ChatPhoto } from '../dto';
 
-export class GetChannelInfoOutputDto {
+export class GetChannelInfoOutputAdapter {
   constructor(channel: Api.Channel) {
     channel.photo;
     this.setCreator(channel.creator);
