@@ -3,7 +3,6 @@ import { FileMetadata } from '../sendMedia.dto';
 
 export class EditMessageInChannelByAppIdRequestDto {
   channelId: string;
-  //message: FileDto;
   messageId: number;
   newMessage?: string;
   newFileMetadata?: FileMetadata;

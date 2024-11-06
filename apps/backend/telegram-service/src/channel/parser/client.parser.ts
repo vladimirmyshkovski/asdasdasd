@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Api } from 'telegram';
-import { ChatPhoto } from '../dto';
-import { GetChannelInfoOutputDto } from '../adapters/channelAdapter';
+import { ChatPhoto, GetChannelParticipantSuccessResponseDto } from '../dto';
+import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 
 @Injectable()
 export class TelegramChannelClientParser {
@@ -19,9 +19,28 @@ export class TelegramChannelClientParser {
 
   public static parseChannel(
     chat: Api.TypeChat,
-  ): GetChannelInfoOutputDto | undefined {
+  ): GetChannelInfoOutputAdapter | undefined {
     if (chat.className != 'Channel') return;
-    return new GetChannelInfoOutputDto(chat);
+    return new GetChannelInfoOutputAdapter(chat);
+  }
+
+  public static parseChannelParticipant(
+    channelParticipant: Api.channels.ChannelParticipant,
+  ): GetChannelParticipantSuccessResponseDto {
+    const participant = channelParticipant.participant;
+    if (
+      participant.className == 'ChannelParticipant' ||
+      participant.className == 'ChannelParticipantAdmin' ||
+      participant.className == 'ChannelParticipantSelf'
+    ) {
+      return {
+        dateJoined: TelegramChannelClientParser.parseTgDatetoString(
+          participant.date,
+        ),
+      };
+    } else if (participant.className == 'ChannelParticipantCreator')
+      throw new Error('USER_CREATOR');
+    else throw new Error('USER_NOT_PARTICIPANT');
   }
 
   parseChat(chat: Api.TypeChat) {

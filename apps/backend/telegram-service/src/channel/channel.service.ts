@@ -46,7 +46,7 @@ import {
   GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
-  GetChannelParticipantOutputDto,
+  GetChannelParticipantSuccessResponseDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
@@ -87,6 +87,7 @@ import {
   GetTelegramChannelByUsernameReturns,
 } from '../../edgeql/queries';
 import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
+import { ContentComparor } from './comparors/ContentComparor';
 
 @Injectable()
 export class TelegramChannelService {
@@ -897,7 +898,7 @@ export class TelegramChannelService {
       const { client } = channel;
       try {
         const newFiles = await this.helper.groupMessages(newContent.files);
-        const diff = oldContent.calcDiff(newContent);
+        const diff = ContentComparor.calcDiff(oldContent, newContent);
         await this.client.connect(client);
         await this.deleteMessagesFromChannelByAppId({
           channelId: post.channel,
@@ -1033,7 +1034,7 @@ export class TelegramChannelService {
         channelIdStr: channelId,
       });
 
-    let success: GetChannelParticipantOutputDto;
+    let success: GetChannelParticipantSuccessResponseDto;
     if (channel) {
       const { client, channelId, accessHash } = channel;
       try {

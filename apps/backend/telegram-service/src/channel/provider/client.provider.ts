@@ -43,7 +43,7 @@ import {
 } from '../dto/channelDto/tgChannelDto/getChannelInfo.dto';
 import {
   GetChannelParticipantInputDto,
-  GetChannelParticipantOutputDto,
+  GetChannelParticipantSuccessResponseDto,
 } from '../dto/channelDto/tgChannelDto/getChannelParticipant.dto';
 import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/channelDto/tgChannelDto/inviteToChannelByUsernames.dto';
 import { JoinLeaveChannelInputDto } from '../dto/channelDto/tgChannelDto/joinLeaveChannel.dto';
@@ -57,7 +57,7 @@ import {
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
-import { GetChannelInfoOutputDto } from '../adapters/channelAdapter';
+import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
@@ -695,7 +695,7 @@ export class TelegramChannelClientProvider {
   async getChannelInfo({
     client,
     channelId,
-  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
+  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputAdapter> {
     const response = await client.invoke(
       new Api.channels.GetChannels({
         id: [new Api.PeerChannel({ channelId })],
@@ -728,7 +728,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     username,
-  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantOutputDto> {
+  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantSuccessResponseDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -743,9 +743,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetParticipant({ channel, participant: userId }),
     );
 
-    return new GetChannelParticipantOutputDto(
-      response.participant as Api.ChannelParticipant,
-    );
+    return TelegramChannelClientParser.parseChannelParticipant(response);
   }
 
   async readMessageContents({

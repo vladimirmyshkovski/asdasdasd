@@ -6,6 +6,7 @@ import {
 } from '../dto';
 
 import { GetMessageHistoryOfChannelSuccessResponse_MessageType } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { ReactionAdapter } from './reactionAdapter';
 
 export class MessageHistoryAdapter {
   public static toForwardedFrom(
@@ -34,7 +35,7 @@ export class MessageHistoryAdapter {
 
     if (reactionsCount)
       for (const reactionCount of reactionsCount) {
-        reactions.push(new ReactionFromMessageDto(reactionCount));
+        reactions.push(ReactionAdapter.toReactionFromMessageDto(reactionCount));
       }
 
     return reactions;

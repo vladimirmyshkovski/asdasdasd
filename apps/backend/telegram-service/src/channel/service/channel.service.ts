@@ -18,10 +18,9 @@ import {
   GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
-  GetChannelParticipantOutputDto,
+  GetChannelParticipantSuccessResponseDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
-  GetFullChannelInfoOutputDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -48,6 +47,7 @@ import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
+import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -333,7 +333,7 @@ export class ChannelTelegramChannelService {
 
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
-    let success: GetFullChannelInfoOutputDto;
+    let success: GetFullChannelInfoAdapter;
 
     try {
       await this.baseService.client.connect(client);
@@ -366,7 +366,7 @@ export class ChannelTelegramChannelService {
     });
 
     if (!channel) return { error };
-    let success: GetChannelParticipantOutputDto;
+    let success: GetChannelParticipantSuccessResponseDto;
     const { client, channelId, accessHash } = channel;
 
     try {
@@ -448,10 +448,12 @@ export class ChannelTelegramChannelService {
 
     try {
       await this.baseService.client.connect(channel.client);
-      const { creator, member: left } = await this.channelClient.getChannelInfo({
-        client,
-        channelId,
-      });
+      const { creator, member: left } = await this.channelClient.getChannelInfo(
+        {
+          client,
+          channelId,
+        },
+      );
       // TODO: Need to return errors bellow throw gRPC
       if (creator) throw new Error('USER_CREATOR');
       if (left) throw new Error('USER_NOT_PARTICIPANT');
