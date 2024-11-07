@@ -1,60 +1,28 @@
 import { Api } from 'telegram';
-import { ChatPhoto } from '../dto';
+import { GetChannelInfoDto } from '../dto';
+import { TelegramChannelClientParser } from '../parser';
 
 export class GetChannelInfoOutputAdapter {
-  constructor(channel: Api.Channel) {
-    channel.photo;
-    this.setCreator(channel.creator);
-    this.setMember(channel.left);
-    this.setTitle(channel.title);
-    this.setDate(channel.date);
-    this.setUsername(channel.username);
-    if (channel.photo.className == 'ChatPhoto') this.setPhoto(channel.photo);
-  }
-
-  setCreator(creator: boolean | undefined) {
-    if (creator === undefined)
-      throw new Error('GetChannelInfoOutputDto::creator can not be null');
-    this.creator = creator;
-  }
-
-  setMember(left: boolean | undefined) {
-    if (left == undefined || left == true) this.member = false;
-    else this.member = true;
-  }
-
-  setTitle(title: string) {
-    this.title = title;
-  }
-
-  setUsername(username: string | undefined) {
-    if (username === undefined)
-      throw new Error(
-        'GetChannelInfoOutputDto::username can not be null for public channel',
+  public static toChannelInfoDto(channel: Api.Channel): GetChannelInfoDto {
+    const resChannel = new GetChannelInfoDto();
+    resChannel.creator = channel.creator ? channel.creator : false;
+    resChannel.member = channel.left ? channel.left : false;
+    resChannel.title = channel.title;
+    resChannel.date = TelegramChannelClientParser.parseTgDatetoString(
+      channel.date,
+    );
+    resChannel.username = channel.username ? channel.username : '';
+    resChannel.member = channel.left ? channel.left : false;
+    if (channel.photo.className == 'ChatPhoto')
+      resChannel.photo = TelegramChannelClientParser.parseChatPhoto(
+        channel.photo,
       );
-    this.username = username;
-  }
+    if (channel.accessHash)
+      resChannel.accessHash = channel.accessHash.toString();
+    else throw new Error('toChannelInfoDto::accessHash was null');
+    resChannel.channelId = channel.id.toString();
+    resChannel.participantsCount = channel.participantsCount;
 
-  setDate(date: number) {
-    if (date <= 0)
-      throw new Error('GetChannelInfoOutputDto::date must be positive');
-    this.date = date;
+    return resChannel;
   }
-
-  setPhoto(photo: Api.ChatPhoto) {
-    if (photo)
-      this.photo = {
-        hasVideo: photo.hasVideo,
-        id: photo.photoId,
-        strippedThumb: photo.strippedThumb,
-        dcId: photo.dcId,
-      };
-  }
-
-  creator: boolean;
-  member: boolean;
-  title: string;
-  username: string;
-  photo?: ChatPhoto;
-  date: number;
 }

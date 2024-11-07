@@ -74,6 +74,7 @@ import {
   UpdatePostByIdResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
+  GetChannelInfoSuccessResponseDto,
 } from './dto';
 import {
   GetMessageHistoryOfChannelRequestDto,
@@ -353,9 +354,7 @@ export class TelegramChannelService {
           client,
         });
         return {
-          success: {
-            channels,
-          },
+          success: channels,
         };
       } finally {
         await this.client.disconnect(client);
@@ -1000,7 +999,7 @@ export class TelegramChannelService {
       });
     if (channel) {
       const { client, channelId, accessHash } = channel;
-      let success: GetFullChannelInfoAdapter;
+      let success: GetChannelInfoSuccessResponseDto;
       try {
         await this.client.connect(client);
         success = await this.channelClient.getFullChannelInfo({

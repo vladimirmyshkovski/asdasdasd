@@ -36,6 +36,7 @@ import {
   TelegramClientResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
+  GetChannelInfoSuccessResponseDto,
 } from './../dto';
 import {
   TelegramChannelDatabaseProvider,
@@ -333,7 +334,7 @@ export class ChannelTelegramChannelService {
 
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
-    let success: GetFullChannelInfoAdapter;
+    let success: GetChannelInfoSuccessResponseDto;
 
     try {
       await this.baseService.client.connect(client);
@@ -506,9 +507,7 @@ export class ChannelTelegramChannelService {
           client,
         });
         return {
-          success: {
-            channels,
-          },
+          success: channels,
         };
       } finally {
         await this.baseService.client.disconnect(client);
