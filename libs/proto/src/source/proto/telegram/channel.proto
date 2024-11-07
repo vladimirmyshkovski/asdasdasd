@@ -371,20 +371,20 @@ message GetAdminedPublicChannelsByIdRequest {
   optional bool checkLimit = 3;
 }
 
-message GetAdminedPublicChannelsByIdPhoto {
-  string id = 1;
-  string buffer = 2;
-}
+// message GetAdminedPublicChannelsByIdPhoto {
+//   string id = 1;
+//   string buffer = 2;
+// }
 
 message GetAdminedPublicChannelByIdSuccessResponse {
   string title = 1;
-  int32 participantsCount = 2;
+  optional int32 participantsCount = 2;
   bool creator = 3;
   string date = 4;
   string username = 5;
   string channelId = 6;
   string accessHash = 7;
-  GetAdminedPublicChannelsByIdPhoto photo = 8;
+  optional string photo = 8;
 }
 
 message GetAdminedPublicChannelsByIdSuccessResponse {
@@ -585,7 +585,7 @@ message GetChannelInfoSuccessResponse{
   bool antispam = 3;
   bool participantsHidden = 4;
   string about = 5;
-  int32 participantsCount = 6;
+  optional int32 participantsCount = 6;
   int32 adminsCount = 7;
   int32 kickedCount = 8;
   int32 bannedCount = 9;

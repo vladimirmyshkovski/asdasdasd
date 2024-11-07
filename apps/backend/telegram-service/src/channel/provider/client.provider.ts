@@ -15,7 +15,9 @@ import {
 import {
   FileDto,
   FileMetadata,
+  GetAdminedPublicChannelByIdSuccessResponseDto,
   GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdSuccessResponseDto,
   GetInputFileBigDto,
   GetInputFileDto,
   GetInputMediaUploadedDocumentDto,
@@ -38,7 +40,9 @@ import { CancelReactionInputDto } from '../dto/reactionDto/cancelReaction.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
 import { ForwardMessagesInputDto } from '../dto/messageDto/forwardMessages.dto';
 import {
+  GetChannelInfoDto,
   GetChannelInfoInputDto,
+  GetChannelInfoSuccessResponseDto,
   GetFullChannelInfoInputDto,
 } from '../dto/channelDto/tgChannelDto/getChannelInfo.dto';
 import {
@@ -171,40 +175,24 @@ export class TelegramChannelClientProvider {
 
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByIdInputDto & { client: TelegramClient },
-  ) {
-    try {
-      const { client, byLocation, checkLimit } = payload;
-      if (!client) {
-        throw Error('Client does not exist!');
-      }
-      const channels: {
-        accessHash: string;
-        participantsCount: number;
-        creator: boolean;
-        date: string;
-        title: string;
-        username: string;
-        channelId: string;
-        photo: {
-          id: string;
-          buffer: string;
-        };
-      }[] = [];
-      const response = await client.invoke(
-        new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
-      );
-
-      for (const chat of response.chats) {
-        const channel = this.parser.parseChat(chat);
-        if (channel) {
-          channels.push({ ...channel, accessHash: String(channel.accessHash) });
-        }
-      }
-
-      return channels;
-    } catch (error) {
-      return [];
+  ): Promise<GetAdminedPublicChannelsByIdSuccessResponseDto> {
+    const { client, byLocation, checkLimit } = payload;
+    if (!client) {
+      throw Error('Client does not exist!');
     }
+    const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+    const response = await client.invoke(
+      new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
+    );
+
+    for (const chat of response.chats) {
+      const channel = TelegramChannelClientParser.parseChannel(chat);
+      if (channel) {
+        channels.push({ ...channel, photo: `${channel.username}_photo_url` });
+      }
+    }
+
+    return { channels };
   }
 
   async checkUsername({
@@ -695,7 +683,7 @@ export class TelegramChannelClientProvider {
   async getChannelInfo({
     client,
     channelId,
-  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputAdapter> {
+  }: GetChannelInfoInputDto): Promise<GetChannelInfoDto> {
     const response = await client.invoke(
       new Api.channels.GetChannels({
         id: [new Api.PeerChannel({ channelId })],
@@ -710,7 +698,7 @@ export class TelegramChannelClientProvider {
     client,
     channelId,
     accessHash,
-  }: GetFullChannelInfoInputDto): Promise<GetFullChannelInfoAdapter> {
+  }: GetFullChannelInfoInputDto): Promise<GetChannelInfoSuccessResponseDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -720,7 +708,9 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetFullChannel({ channel }),
     );
 
-    return new GetFullChannelInfoAdapter(response.fullChat as Api.ChannelFull);
+    return GetFullChannelInfoAdapter.toFullChannelInfoDto(
+      response.fullChat as Api.ChannelFull,
+    );
   }
 
   async getChannelParticipant({

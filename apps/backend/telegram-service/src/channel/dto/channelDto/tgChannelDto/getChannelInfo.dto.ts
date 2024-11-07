@@ -60,20 +60,14 @@ export class ChatPhoto {
   dcId: number;
 }
 
-export class GetFullChannelSuccessResponseDto
-  implements GetChannelInfoSuccessResponse
-{
-  blocked: boolean;
-  hiddenPrehistory: boolean;
-  antispam: boolean;
-  participantsHidden: boolean;
-  about: string;
-  participantsCount: number;
-  adminsCount: number;
-  kickedCount: number;
-  bannedCount: number;
-  onlineCount?: number;
-  unreadCount: number;
-  pinnedMsgId?: number;
-  linkedChatId?: number;
+export class GetChannelInfoDto {
+  creator: boolean;
+  member: boolean;
+  title: string;
+  username: string;
+  photo?: ChatPhoto;
+  date: string;
+  channelId: string;
+  accessHash: string;
+  participantsCount?: number;
 }

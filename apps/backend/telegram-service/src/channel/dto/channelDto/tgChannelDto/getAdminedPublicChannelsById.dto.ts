@@ -21,18 +21,13 @@ export class GetAdminedPublicChannelByIdSuccessResponseDto
   implements GetAdminedPublicChannelByIdSuccessResponse
 {
   title: string;
-  participantsCount: number;
+  participantsCount?: number;
   creator: boolean;
   date: string;
   username: string;
   channelId: string;
   accessHash: string;
-  photo:
-    | {
-        id: string;
-        buffer: string;
-      }
-    | undefined;
+  photo: string;
 }
 
 export class GetAdminedPublicChannelsByIdSuccessResponseDto
