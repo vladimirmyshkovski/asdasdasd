@@ -46,10 +46,9 @@ import {
   GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
-  GetChannelParticipantOutputDto,
+  GetChannelParticipantSuccessResponseDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
-  GetFullChannelInfoOutputDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
@@ -75,18 +74,21 @@ import {
   UpdatePostByIdResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
+  GetChannelInfoSuccessResponseDto,
 } from './dto';
 import {
   GetMessageHistoryOfChannelRequestDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
-} from './dto/getMessageHistoryOfChannel.dto';
-import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/getMessageHistoryOfChannelByChannelUsername.dto';
+} from './dto/messageDto/getMessageHistoryOfChannel.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '../../edgeql/queries';
+import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
+import { ContentComparor } from './comparors/ContentComparor';
 
 @Injectable()
 export class TelegramChannelService {
@@ -352,9 +354,7 @@ export class TelegramChannelService {
           client,
         });
         return {
-          success: {
-            channels,
-          },
+          success: channels,
         };
       } finally {
         await this.client.disconnect(client);
@@ -897,7 +897,7 @@ export class TelegramChannelService {
       const { client } = channel;
       try {
         const newFiles = await this.helper.groupMessages(newContent.files);
-        const diff = oldContent.calcDiff(newContent);
+        const diff = ContentComparor.calcDiff(oldContent, newContent);
         await this.client.connect(client);
         await this.deleteMessagesFromChannelByAppId({
           channelId: post.channel,
@@ -999,7 +999,7 @@ export class TelegramChannelService {
       });
     if (channel) {
       const { client, channelId, accessHash } = channel;
-      let success: GetFullChannelInfoOutputDto;
+      let success: GetChannelInfoSuccessResponseDto;
       try {
         await this.client.connect(client);
         success = await this.channelClient.getFullChannelInfo({
@@ -1033,7 +1033,7 @@ export class TelegramChannelService {
         channelIdStr: channelId,
       });
 
-    let success: GetChannelParticipantOutputDto;
+    let success: GetChannelParticipantSuccessResponseDto;
     if (channel) {
       const { client, channelId, accessHash } = channel;
       try {
@@ -1254,7 +1254,7 @@ export class TelegramChannelService {
           client,
           channelId,
         });
-        if (!channelInfo.left) throw new Error('USER_ALREADY_PARTICIPANT');
+        if (!channelInfo.member) throw new Error('USER_ALREADY_PARTICIPANT');
         await this.channelClient.joinChannel({
           client,
           channelId,
@@ -1296,7 +1296,7 @@ export class TelegramChannelService {
         });
         // TODO: Need to return errors bellow throw gRPC
         if (channelInfo.creator) throw new Error('USER_CREATOR');
-        if (channelInfo.left) throw new Error('USER_NOT_PARTICIPANT');
+        if (channelInfo.member) throw new Error('USER_NOT_PARTICIPANT');
         await this.channelClient.leaveChannel({
           client,
           channelId,

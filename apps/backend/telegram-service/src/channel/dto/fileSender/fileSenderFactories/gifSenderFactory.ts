@@ -2,7 +2,7 @@ import { Api } from 'telegram';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSenderFactory from './fileSenderFactory';
-import { GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 
 class GifSenderFactory implements FileSenderFactory {
   getInputFileLocation(

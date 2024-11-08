@@ -59,8 +59,8 @@ import {
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
-import { GetMessageHistoryOfChannelRequestDto } from '../dto/getMessageHistoryOfChannel.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
+import { GetMessageHistoryOfChannelRequestDto } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 
 @Injectable()
 export class ProxyTelegramChannelService {

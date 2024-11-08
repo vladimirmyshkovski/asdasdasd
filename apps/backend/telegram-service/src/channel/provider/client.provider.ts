@@ -15,7 +15,9 @@ import {
 import {
   FileDto,
   FileMetadata,
+  GetAdminedPublicChannelByIdSuccessResponseDto,
   GetAdminedPublicChannelsByIdInputDto,
+  GetAdminedPublicChannelsByIdSuccessResponseDto,
   GetInputFileBigDto,
   GetInputFileDto,
   GetInputMediaUploadedDocumentDto,
@@ -34,30 +36,33 @@ import {
   SendMessageInChannelByChannelIdInputDto,
   SendMultiMediaDto,
 } from '../dto';
-import { CancelReactionInputDto } from '../dto/cancelReaction.dto';
+import { CancelReactionInputDto } from '../dto/reactionDto/cancelReaction.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
-import { ForwardMessagesInputDto } from '../dto/forwardMessages.dto';
+import { ForwardMessagesInputDto } from '../dto/messageDto/forwardMessages.dto';
 import {
+  GetChannelInfoDto,
   GetChannelInfoInputDto,
-  GetChannelInfoOutputDto,
+  GetChannelInfoSuccessResponseDto,
   GetFullChannelInfoInputDto,
-  GetFullChannelInfoOutputDto,
-} from '../dto/getChannelInfo.dto';
+} from '../dto/channelDto/tgChannelDto/getChannelInfo.dto';
 import {
   GetChannelParticipantInputDto,
-  GetChannelParticipantOutputDto,
-} from '../dto/getChannelParticipant.dto';
-import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/inviteToChannelByUsernames.dto';
-import { JoinLeaveChannelInputDto } from '../dto/joinLeaveChannel.dto';
-import { ReadMessagesInputDto } from '../dto/readMessages.dto';
-import { SendReactionInputDto } from '../dto/sendReaction.dto';
+  GetChannelParticipantSuccessResponseDto,
+} from '../dto/channelDto/tgChannelDto/getChannelParticipant.dto';
+import { InviteToTelegramChannelByUsernamesInputDto } from '../dto/channelDto/tgChannelDto/inviteToChannelByUsernames.dto';
+import { JoinLeaveChannelInputDto } from '../dto/channelDto/tgChannelDto/joinLeaveChannel.dto';
+import { ReadMessagesInputDto } from '../dto/messageDto/readMessages.dto';
+import { SendReactionInputDto } from '../dto/reactionDto/sendReaction.dto';
 import { TelegramChannelClientParser } from '../parser';
 import {
   GetMessageHistoryOfChannelInputDto,
   GetMessageHistoryOfChannelOutputDto,
-} from '../dto/getMessageHistoryOfChannel.dto';
+} from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
-import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
+import { GetFileInputDto, GetFileOutputDto } from '../dto/filesDto/getFile.dto';
+import { MessageHistoryAdapter } from '../adapters';
+import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
+import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
 export class TelegramChannelClientProvider {
@@ -96,7 +101,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: [msg] }),
     );
 
-    return new GetMessageHistoryOfChannelOutputDto(
+    return MessageHistoryAdapter.fromTgMessage(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -111,7 +116,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel: channelUsername, id: [message] }),
     );
 
-    return new GetMessageHistoryOfChannelOutputDto(
+    return MessageHistoryAdapter.fromTgMessage(
       (resp as Api.messages.Messages).messages[0],
     );
   }
@@ -137,7 +142,7 @@ export class TelegramChannelClientProvider {
     const res: GetMessageHistoryOfChannelOutputDto[] = [];
 
     for (const element of (resp as Api.messages.Messages).messages) {
-      res.push(new GetMessageHistoryOfChannelOutputDto(element));
+      res.push(MessageHistoryAdapter.fromTgMessage(element));
     }
 
     return res;
@@ -170,40 +175,24 @@ export class TelegramChannelClientProvider {
 
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByIdInputDto & { client: TelegramClient },
-  ) {
-    try {
-      const { client, byLocation, checkLimit } = payload;
-      if (!client) {
-        throw Error('Client does not exist!');
-      }
-      const channels: {
-        accessHash: string;
-        participantsCount: number;
-        creator: boolean;
-        date: string;
-        title: string;
-        username: string;
-        channelId: string;
-        photo: {
-          id: string;
-          buffer: string;
-        };
-      }[] = [];
-      const response = await client.invoke(
-        new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
-      );
-
-      for (const chat of response.chats) {
-        const channel = this.parser.parseChat(chat);
-        if (channel) {
-          channels.push({ ...channel, accessHash: String(channel.accessHash) });
-        }
-      }
-
-      return channels;
-    } catch (error) {
-      return [];
+  ): Promise<GetAdminedPublicChannelsByIdSuccessResponseDto> {
+    const { client, byLocation, checkLimit } = payload;
+    if (!client) {
+      throw Error('Client does not exist!');
     }
+    const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+    const response = await client.invoke(
+      new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
+    );
+
+    for (const chat of response.chats) {
+      const channel = TelegramChannelClientParser.parseChannel(chat);
+      if (channel) {
+        channels.push({ ...channel, photo: `${channel.username}_photo_url` });
+      }
+    }
+
+    return { channels };
   }
 
   async checkUsername({
@@ -543,9 +532,10 @@ export class TelegramChannelClientProvider {
       if (message.className == 'Message') {
       }
       try {
-        const adaptedMessage = new GetMessageHistoryOfChannelOutputDto(message);
+        const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
         result.push(adaptedMessage);
       } catch (e) {
+        console.log(e);
         break;
       }
     }
@@ -693,21 +683,22 @@ export class TelegramChannelClientProvider {
   async getChannelInfo({
     client,
     channelId,
-  }: GetChannelInfoInputDto): Promise<GetChannelInfoOutputDto> {
+  }: GetChannelInfoInputDto): Promise<GetChannelInfoDto> {
     const response = await client.invoke(
       new Api.channels.GetChannels({
         id: [new Api.PeerChannel({ channelId })],
       }),
     );
-
-    return new GetChannelInfoOutputDto(response.chats[0]);
+    const channel = TelegramChannelClientParser.parseChannel(response.chats[0]);
+    if (!channel) throw new Error('getChannelInfo::channel can not be null');
+    return channel;
   }
 
   async getFullChannelInfo({
     client,
     channelId,
     accessHash,
-  }: GetFullChannelInfoInputDto): Promise<GetFullChannelInfoOutputDto> {
+  }: GetFullChannelInfoInputDto): Promise<GetChannelInfoSuccessResponseDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -717,7 +708,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetFullChannel({ channel }),
     );
 
-    return new GetFullChannelInfoOutputDto(
+    return GetFullChannelInfoAdapter.toFullChannelInfoDto(
       response.fullChat as Api.ChannelFull,
     );
   }
@@ -727,7 +718,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     username,
-  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantOutputDto> {
+  }: GetChannelParticipantInputDto): Promise<GetChannelParticipantSuccessResponseDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -742,9 +733,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetParticipant({ channel, participant: userId }),
     );
 
-    return new GetChannelParticipantOutputDto(
-      response.participant as Api.ChannelParticipant,
-    );
+    return TelegramChannelClientParser.parseChannelParticipant(response);
   }
 
   async readMessageContents({

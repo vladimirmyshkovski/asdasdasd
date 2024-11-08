@@ -6,7 +6,6 @@ import {
   GetChannelParticipantSuccessResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import { Api } from 'telegram/tl/api';
 
 export class GetChannelParticipantRequestDto
   implements GetChannelParticipantRequest
@@ -40,23 +39,4 @@ export class GetChannelParticipantInputDto {
   channelId: bigInt.BigInteger;
   accessHash: bigInt.BigInteger;
   username: string;
-}
-
-export class GetChannelParticipantOutputDto
-  implements GetChannelParticipantSuccessResponse
-{
-  constructor(participant: Api.ChannelParticipant) {
-    this.setDateJoined(participant);
-  }
-  dateJoined: string;
-
-  setDateJoined(participant: Api.ChannelParticipant) {
-    //this.dateJoined = new Date(Date.now() - participant.date).toString();
-    this.dateJoined = participant.date.toString(); //"1716396041"
-    //this.dateJoined = Date.now().toString();     //"1716396989561"
-  }
-
-  getDateJoined(): string {
-    return this.dateJoined;
-  }
 }

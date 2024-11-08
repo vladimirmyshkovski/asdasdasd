@@ -1,5 +1,5 @@
 import { Api } from 'telegram';
-import { FileMetadata, ImageDementions } from '../../sendMedia.dto';
+import { FileMetadata, ImageDementions } from '../../filesDto/sendMedia.dto';
 import { DocumentAttributes } from './documentAttributes';
 
 export class PhotoDocumentAttributes implements DocumentAttributes {

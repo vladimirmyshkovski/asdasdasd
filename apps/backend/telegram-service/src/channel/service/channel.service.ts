@@ -18,10 +18,9 @@ import {
   GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
   GetChannelInfoResponseDto,
-  GetChannelParticipantOutputDto,
+  GetChannelParticipantSuccessResponseDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
-  GetFullChannelInfoOutputDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
   GetTelegramChannelsByAccountRequestDto,
@@ -37,6 +36,7 @@ import {
   TelegramClientResponseDto,
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
+  GetChannelInfoSuccessResponseDto,
 } from './../dto';
 import {
   TelegramChannelDatabaseProvider,
@@ -48,6 +48,7 @@ import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
+import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -333,7 +334,7 @@ export class ChannelTelegramChannelService {
 
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
-    let success: GetFullChannelInfoOutputDto;
+    let success: GetChannelInfoSuccessResponseDto;
 
     try {
       await this.baseService.client.connect(client);
@@ -366,7 +367,7 @@ export class ChannelTelegramChannelService {
     });
 
     if (!channel) return { error };
-    let success: GetChannelParticipantOutputDto;
+    let success: GetChannelParticipantSuccessResponseDto;
     const { client, channelId, accessHash } = channel;
 
     try {
@@ -377,6 +378,12 @@ export class ChannelTelegramChannelService {
         accessHash,
         username,
       });
+      // console.log(Date.now());
+      // console.log(Number(success.dateJoined));
+      // console.log(
+      //   'getChannelParticipant',
+      //   new Date(Number(success.dateJoined)),
+      // );
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
@@ -404,7 +411,7 @@ export class ChannelTelegramChannelService {
 
     try {
       await this.baseService.client.connect(client);
-      const { left } = await this.channelClient.getChannelInfo({
+      const { member: left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
       });
@@ -442,10 +449,12 @@ export class ChannelTelegramChannelService {
 
     try {
       await this.baseService.client.connect(channel.client);
-      const { creator, left } = await this.channelClient.getChannelInfo({
-        client,
-        channelId,
-      });
+      const { creator, member: left } = await this.channelClient.getChannelInfo(
+        {
+          client,
+          channelId,
+        },
+      );
       // TODO: Need to return errors bellow throw gRPC
       if (creator) throw new Error('USER_CREATOR');
       if (left) throw new Error('USER_NOT_PARTICIPANT');
@@ -498,9 +507,7 @@ export class ChannelTelegramChannelService {
           client,
         });
         return {
-          success: {
-            channels,
-          },
+          success: channels,
         };
       } finally {
         await this.baseService.client.disconnect(client);

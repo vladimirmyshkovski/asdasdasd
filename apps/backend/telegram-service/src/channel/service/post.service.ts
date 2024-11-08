@@ -17,6 +17,7 @@ import { UpdatePostByIdRequestDto, UpdatePostByIdResponseDto } from '../dto';
 import { BaseTelegramChannelService } from './base.service';
 import { ChannelTelegramChannelService } from './channel.service';
 import { MessageTelegramChannelService } from './message.service';
+import { ContentComparor } from '../comparors/ContentComparor';
 
 @Injectable()
 export class PostTelegramChannelService {
@@ -142,7 +143,7 @@ export class PostTelegramChannelService {
       const newFiles = await this.baseService.helper.groupMessages(
         newContent.files,
       );
-      const diff = oldContent.calcDiff(newContent);
+      const diff = ContentComparor.calcDiff(oldContent, newContent);
       await this.baseService.client.connect(client);
       // await this.messageService.deleteMessagesFromChannelByAppId({
       //   channelId: post.channel,
