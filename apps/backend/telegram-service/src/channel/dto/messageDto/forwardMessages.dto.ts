@@ -6,7 +6,6 @@ import {
   ForwardMessagesSuccessResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
-import * as bigInt from 'big-integer';
 
 export class ForwardMessagesInputDto {
   usernameFrom: string;

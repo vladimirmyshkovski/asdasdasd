@@ -4,7 +4,10 @@ import * as crypto from 'crypto';
 import * as fsPromise from 'fs/promises';
 import * as path from 'path';
 import SimpleThumbnail from 'simple-thumbnail-ts';
-import { FileMetadata, ImageDementions } from '../channel/dto/sendMedia.dto';
+import {
+  FileMetadata,
+  ImageDementions,
+} from '../channel/dto/filesDto/sendMedia.dto';
 import * as Sharp from 'sharp';
 import * as https from 'https';
 import * as http from 'http';

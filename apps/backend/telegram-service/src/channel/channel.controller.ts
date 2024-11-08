@@ -58,6 +58,7 @@ import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
 import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';
+import { MessageAdapter } from './adapters/messageAdapter';
 
 @Logger()
 @Controller()
@@ -123,7 +124,7 @@ export class TelegramChannelController
     request: SendMessageInChannelByChannelIdRequest,
   ): Promise<SendMessageInChannelByChannelIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByChannelIdRequestDto(request),
+      MessageAdapter.toSendMessageRequestDto(request),
     );
   }
 
@@ -229,7 +230,7 @@ export class TelegramChannelController
     request: SendMessageInChannelByChannelIdRequest,
   ): Promise<SendMessageInChannelByChannelIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
-      new SendMessageInChannelByChannelIdRequestDto(request),
+      MessageAdapter.toSendMessageRequestDto(request),
     );
   }
 }

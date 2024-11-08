@@ -1,5 +1,5 @@
 import { Api } from 'telegram/tl/api';
-import { FileMetadata } from '../../sendMedia.dto';
+import { FileMetadata } from '../../filesDto/sendMedia.dto';
 
 export interface DocumentAttributes {
   getFileAttributes(

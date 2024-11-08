@@ -19,12 +19,12 @@ import {
 import { BaseTelegramChannelService } from './base.service';
 import { RPCError } from 'telegram/errors';
 import { Api, TelegramClient } from 'telegram';
-import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/getMessageHistoryOfChannelByChannelUsername.dto';
+import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelByChannelIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
-} from '../dto/getMessageHistoryOfChannel.dto';
+} from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import { TelegramChannelParser } from '../channel.parser';
 import { ChannelTelegramChannelService } from './channel.service';
 import { PostTelegramChannelService } from './post.service';
