@@ -1,7 +1,7 @@
 import FileSenderFactory from './fileSenderFactory';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { AudioDocumentAttributes } from '../fileAttributes/audioAttributes';
-import { GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 
 class AudioSenderFactory implements FileSenderFactory {

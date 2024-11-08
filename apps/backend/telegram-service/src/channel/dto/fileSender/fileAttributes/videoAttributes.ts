@@ -1,5 +1,5 @@
 import { Api } from 'telegram/tl/api';
-import { FileMetadata, VideoDementions } from '../../sendMedia.dto';
+import { FileMetadata, VideoDementions } from '../../filesDto/sendMedia.dto';
 import { DocumentAttributes } from './documentAttributes';
 
 export class VideoDocumentAttributes implements DocumentAttributes {

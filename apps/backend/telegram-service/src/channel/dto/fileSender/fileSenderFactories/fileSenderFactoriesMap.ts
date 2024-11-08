@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
-import { FileMetadata } from '../../sendMedia.dto';
+import { FileMetadata } from '../../filesDto/sendMedia.dto';
 import AudioSenderFactory from './audioSenderFactory';
 import BigImageSenderFactory from './bigImageSenderFactory';
 import FileSenderFactory from './fileSenderFactory';

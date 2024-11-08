@@ -1,6 +1,6 @@
 import { Api } from 'telegram/tl/api';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
-import { GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 
 interface FileSenderFactory {
   createDocumentAttributes(): DocumentAttributes;
