@@ -1,7 +1,7 @@
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSenderFactory from './fileSenderFactory';
-import { GetInputMediaDto } from '../../sendMedia.dto';
+import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 
 class BigImageSenderFactory implements FileSenderFactory {

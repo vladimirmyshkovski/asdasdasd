@@ -52,7 +52,7 @@ export * from './channelDto/getExistingChannels.dto';
 export * from './channelDto/dbChannelDto/updateTelegramChannelById.dto';
 export * from './messageDto/getMessageHistoryOfChannelByChannelId.dto';
 export * from './messageDto/sendMessageToChannelsByChannelId.dto';
-export * from './sendMedia.dto';
+export * from './filesDto/sendMedia.dto';
 export * from './channelDto/tgChannelDto/getAdminedPublicChannelsById.dto';
 export * from './messageDto/deleteMessagesFromChannelByAppId.dto';
 export * from './messageDto/editMessageInChannelByAppId.dto';

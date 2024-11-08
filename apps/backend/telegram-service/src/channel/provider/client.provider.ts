@@ -59,7 +59,7 @@ import {
   GetMessageHistoryOfChannelOutputDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
-import { GetFileInputDto, GetFileOutputDto } from '../dto/getFile.dto';
+import { GetFileInputDto, GetFileOutputDto } from '../dto/filesDto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
 import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';

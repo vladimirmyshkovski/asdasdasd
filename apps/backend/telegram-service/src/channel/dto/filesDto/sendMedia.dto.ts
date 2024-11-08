@@ -1,13 +1,13 @@
 import { TelegramClient } from 'telegram/client/TelegramClient';
 import { Api } from 'telegram/tl/api';
-import { getFullNameFromPath, getAllFileData } from '../../common/utils';
+import { getFullNameFromPath, getAllFileData } from '../../../common/utils';
 import {
   FileResponseDto,
   SendMessageInChannelByChannelIdInputDto,
-} from './messageDto/sendMessageToChannelsByChannelId.dto';
-import { DocumentAttributes } from './fileSender/fileAttributes/documentAttributes';
-import { TelegramChannelClientProvider } from '../provider';
-import FileSenderFactory from './fileSender/fileSenderFactories/fileSenderFactory';
+} from '../messageDto/sendMessageToChannelsByChannelId.dto';
+import { DocumentAttributes } from '../fileSender/fileAttributes/documentAttributes';
+import { TelegramChannelClientProvider } from '../../provider';
+import FileSenderFactory from '../fileSender/fileSenderFactories/fileSenderFactory';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
