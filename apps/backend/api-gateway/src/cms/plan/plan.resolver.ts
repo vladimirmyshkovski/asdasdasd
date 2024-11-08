@@ -19,7 +19,7 @@ import {
   getLogger,
 } from '@kvads/common-module';
 
-@Logger()
+// @Logger()
 @Resolver(() => PlanModel)
 export class PlanResolver {
   private readonly logger = getLogger('PlanResolver');

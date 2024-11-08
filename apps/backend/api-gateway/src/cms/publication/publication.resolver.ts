@@ -26,7 +26,7 @@ import {
   getLogger,
 } from '@kvads/common-module';
 
-@Logger()
+// @Logger()
 @Resolver(() => PublicationModel)
 export class PublicationResolver {
   private readonly logger = getLogger('PublicationResolver');

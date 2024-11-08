@@ -24,7 +24,7 @@ import {
   getLogger,
 } from '@kvads/common-module';
 
-@Logger()
+// @Logger()
 @Injectable()
 export class PlanService implements OnModuleInit {
   private readonly logger = getLogger('PlanService');

@@ -29,7 +29,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { getPublicationServiceError } from './publication.helper';
 
-@Logger()
+// @Logger()
 @Injectable()
 export class PublicationService implements OnModuleInit {
   private publicationGRPCService: PublicationServiceClient;
