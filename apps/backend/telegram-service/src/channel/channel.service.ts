@@ -17,6 +17,7 @@ import { TelegramAppService } from '../app';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
   CreateTelegramPostRequestDto,
+  GetTelegramPostByIdResponseDto,
   GetTelegramPostByIdSuccessResponseDto,
   TelegramPostService,
 } from '../post';
@@ -75,6 +76,8 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
   GetChannelInfoSuccessResponseDto,
+  ChannelCredentials,
+  ContentDiff,
 } from './dto';
 import {
   GetMessageHistoryOfChannelRequestDto,
@@ -453,6 +456,87 @@ export class TelegramChannelService {
     };
   }
 
+  async sendSinlgeMessage(
+    request: SendMessageInChannelByChannelIdRequestDto,
+    channel: ChannelCredentials,
+  ): Promise<SendMessageInChannelByChannelIdOutputDto> {
+    const { channelId, username, accessHash, client } = channel;
+    const message = request.files[0].text ? request.files[0].text : '';
+    let resp: number;
+    if (!request.files[0].url || request.files[0].url == '') {
+      resp = await this.channelClient.sendMessageInChannelByChannelId({
+        client,
+        message,
+        channelId,
+        accessHash,
+      });
+    } else {
+      const fileMetadata = await FileMetadata.fromUrl(request.files[0].url);
+      resp = await this.channelClient.sendFile({
+        sendMessageInput: {
+          client,
+          channelId,
+          accessHash,
+          message,
+        },
+        fileMetadata,
+      });
+    }
+
+    return {
+      url: `https://t.me/${username}/${resp}`,
+      fileIds: [
+        {
+          messageContentId: request.files[0].id,
+          tgId: resp.toString(),
+        },
+      ],
+    };
+  }
+
+  async sendGroupOfMessages(
+    request: SendMessageInChannelByChannelIdRequestDto,
+    channel: ChannelCredentials,
+  ): Promise<SendMessageInChannelByChannelIdOutputDto> {
+    const { channelId, username, accessHash, client } = channel;
+    const files: FileDto[] = await this.helper.groupMessages(request.files);
+    const resp = await this.channelClient.sendFiles({
+      client,
+      channelId,
+      accessHash,
+      files,
+    });
+    const tgId = resp.fileIds.length > 0 ? resp.fileIds[0].tgId : '';
+    const url = `https://t.me/${username}/${tgId}`;
+    return {
+      ...resp,
+      url,
+    };
+  }
+
+  async sendMessages(
+    request: SendMessageInChannelByChannelIdRequestDto,
+    channel: ChannelCredentials,
+  ): Promise<SendMessageInChannelByChannelIdResponseDto> {
+    let response: SendMessageInChannelByChannelIdOutputDto = {
+      url: ``,
+      fileIds: [],
+    };
+    if (request.files.length == 1) {
+      response = await this.sendSinlgeMessage(request, channel);
+    } else {
+      response = await this.sendGroupOfMessages(request, channel);
+    }
+
+    const { groupedId, fileIds } = response;
+    const postId = await this.savePostInfoAndGetId({
+      channel: request.channelId,
+      url: response.url,
+      raw: JSON.stringify({ groupedId, fileIds }),
+    });
+    return { success: { postId } };
+  }
+
   async sendMessageToChannelsByAppId(
     request: SendMessageInChannelByChannelIdRequestDto,
   ): Promise<SendMessageInChannelByChannelIdResponseDto> {
@@ -461,71 +545,10 @@ export class TelegramChannelService {
         channelIdStr: request.channelId,
       });
     if (channel) {
-      const { channelId, username, accessHash, client } = channel;
+      const { client } = channel;
       try {
         await this.client.connect(client);
-        let response: SendMessageInChannelByChannelIdOutputDto = {
-          url: ``,
-          fileIds: [],
-        };
-        if (request.files.length == 1) {
-          const message = request.files[0].text ? request.files[0].text : '';
-          let resp: number;
-          if (!request.files[0].url || request.files[0].url == '') {
-            resp = await this.channelClient.sendMessageInChannelByChannelId({
-              client,
-              message,
-              channelId,
-              accessHash,
-            });
-          } else {
-            const fileMetadata = await FileMetadata.fromUrl(
-              request.files[0].url,
-            );
-            resp = await this.channelClient.sendFile({
-              sendMessageInput: {
-                client,
-                channelId,
-                accessHash,
-                message,
-              },
-              fileMetadata,
-            });
-          }
-          response = {
-            url: `https://t.me/${channel.username}/${resp}`,
-            fileIds: [
-              {
-                messageContentId: request.files[0].id,
-                tgId: resp.toString(),
-              },
-            ],
-          };
-        } else {
-          const files: FileDto[] = await this.helper.groupMessages(
-            request.files,
-          );
-          const resp = await this.channelClient.sendFiles({
-            client,
-            channelId,
-            accessHash,
-            files,
-          });
-          const tgId = resp.fileIds.length > 0 ? resp.fileIds[0].tgId : '';
-          const url = `https://t.me/${username}/${tgId}`;
-          response = {
-            ...resp,
-            url,
-          };
-        }
-
-        const { groupedId, fileIds } = response;
-        const postId = await this.savePostInfoAndGetId({
-          channel: request.channelId,
-          url: response.url,
-          raw: JSON.stringify({ groupedId, fileIds }),
-        });
-        return { success: { postId } };
+        return await this.sendMessages(request, channel);
       } catch (e) {
         return {
           error: this.helper.providerErrorsHandler({
@@ -710,7 +733,6 @@ export class TelegramChannelService {
     if (channelCredentials.channel) {
       try {
         await this.client.connect(channelCredentials.channel.client);
-        // result = 2;
         result = await this.channelClient.deleteMessagesFromChannelByChannelId({
           client: channelCredentials.channel.client,
           channelId: channelCredentials.channel.channelId,
@@ -763,7 +785,7 @@ export class TelegramChannelService {
         channelId: post.channel,
         messageIds,
       });
-      const deletedPostId = await this.deletePostInfo(deletePostInput.postId);
+      await this.deletePostInfo(deletePostInput.postId);
 
       if (resp.success) {
         return {
@@ -854,6 +876,54 @@ export class TelegramChannelService {
     return { error };
   }
 
+  async GetPostAndHandleError(
+    id: string,
+  ): Promise<GetTelegramPostByIdSuccessResponseDto> {
+    const postResp = await this.postService.getTelegramPostById({
+      id,
+    });
+    if (!postResp.success) {
+      if (!postResp.error) throw new Error('UNRECOGNIZED');
+      throw new Error('POST_IS_NOT_EXISTS, ' + postResp.error.message);
+    }
+    return postResp.success;
+  }
+
+  async editMessagesInPost(
+    diff: ContentDiff,
+    post: GetTelegramPostByIdSuccessResponseDto,
+    newFiles: FileDto[],
+  ) {
+    for (const file of diff.mutatedFiles) {
+      const newFile = newFiles.find((newFile) => newFile.id == file.id);
+      await this.editMessageInChannelsByAppId({
+        channelId: post.channel,
+        messageId: Number(
+          post.messages.filter((x) => {
+            if (x.messageContentId == file.prev) {
+              return x;
+            }
+          })[0].tgId,
+        ),
+        newMessage: file.text,
+        newFileMetadata: newFile ? newFile.fileMetadata : undefined,
+      });
+    }
+  }
+
+  updateMessageContentIdInPost(
+    diff: ContentDiff,
+    post: GetTelegramPostByIdSuccessResponseDto,
+  ) {
+    for (const file of diff.mutatedFiles) {
+      post.messages.map((x) => {
+        if (x.messageContentId == file.prev) {
+          x.messageContentId = file.id;
+        }
+      });
+    }
+  }
+
   async updatePostById(
     input: UpdatePostByIdRequestDto,
   ): Promise<UpdatePostByIdResponseDto> {
@@ -866,28 +936,7 @@ export class TelegramChannelService {
         },
       };
 
-    const postResp = await this.postService.getTelegramPostById({
-      id: postId,
-    });
-
-    if (!postResp.success) {
-      if (!postResp.error)
-        return {
-          error: {
-            code: TelegramChannelServiceErrorCode.UNRECOGNIZED,
-            message: 'UNRECOGNIZED',
-          },
-        };
-      return {
-        error: {
-          code: TelegramChannelServiceErrorCode.POST_IS_NOT_EXISTS,
-          message: postResp.error.message,
-        },
-      };
-    }
-
-    const post = postResp.success;
-
+    const post = await this.GetPostAndHandleError(postId);
     const { channel, error }: ChannelCredentialsDto =
       await this.getChannelCredentials({
         channelIdStr: post.channel,
@@ -904,32 +953,10 @@ export class TelegramChannelService {
           messageIds: diff.deletedFiles.map((file) => Number(file.id)),
         });
 
-        for (const file of diff.mutatedFiles) {
-          const newFile = newFiles.find((newFile) => newFile.id == file.id);
-          await this.editMessageInChannelsByAppId({
-            channelId: post.channel,
-            messageId: Number(
-              post.messages.filter((x) => {
-                if (x.messageContentId == file.prev) {
-                  return x;
-                }
-              })[0].tgId,
-            ),
-            newMessage: file.text,
-            newFileMetadata: newFile ? newFile.fileMetadata : undefined,
-          });
-        }
-
-        for (const file of diff.mutatedFiles) {
-          post.messages.map((x) => {
-            if (x.messageContentId == file.prev) {
-              x.messageContentId = file.id;
-            }
-          });
-        }
-
+        await this.editMessagesInPost(diff, post, newFiles);
+        this.updateMessageContentIdInPost(diff, post);
         await this.postService.updateTelegramPostById({
-          id: input.postId,
+          id: postId,
           url: post.url,
           channel: post.channel,
           raw: '{}',
@@ -937,7 +964,7 @@ export class TelegramChannelService {
         });
 
         return {
-          success: { postId: input.postId },
+          success: { postId: postId },
         };
       } catch (e) {
         return {
