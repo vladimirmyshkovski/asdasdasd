@@ -17,7 +17,7 @@ import {
 } from '@kvads/proto/dist/target/cms/content/dto';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
-@Logger()
+// @Logger()
 @Injectable()
 export class ContentService {
   private contentGRPCService: ContentServiceController;

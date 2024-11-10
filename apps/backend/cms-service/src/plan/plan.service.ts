@@ -21,7 +21,7 @@ import { handlePlanServiceError } from './plan.helper';
 import { getLogger } from './plan.logger';
 import { PlanDatabaseProvider } from './providers';
 
-@Logger()
+// @Logger()
 @Injectable()
 export class PlanService {
   private readonly logger = getLogger('CmsPlanService');

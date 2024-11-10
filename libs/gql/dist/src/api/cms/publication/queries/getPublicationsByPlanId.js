@@ -5,8 +5,8 @@ const graphql_1 = require("graphql");
 const __generated__1 = require("../../../../__generated__");
 const client_1 = require("../../../client");
 const GET_PUBLICATIONS_BY_PLAN_ID = (0, __generated__1.gql)(`
-  query getPublicationsByPlanId($planId: String!) {
-    getPublicationsByPlanId(planId: $planId) {
+  query getPublicationsByPlanId($planId: String!, $offset: Float, $limit: Float) {
+    getPublicationsByPlanId(planId: $planId, offset: $offset, limit: $limit) {
       id,
       content {
         id
@@ -36,13 +36,13 @@ const getPublicationsByPlanId = async (variables, options) => {
             variables,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         if (error) {
-            console.error('Error in getPublicationsByPlan', error);
+            console.error("Error in getPublicationsByPlan", error);
             throw new graphql_1.GraphQLError(error.message);
         }
         if (!loading && data) {
@@ -50,8 +50,8 @@ const getPublicationsByPlanId = async (variables, options) => {
         }
     }
     catch (error) {
-        console.error('Error in getPublicationsByPlan', error);
-        let message = 'error';
+        console.error("Error in getPublicationsByPlan", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }

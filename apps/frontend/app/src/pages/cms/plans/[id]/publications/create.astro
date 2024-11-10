@@ -29,8 +29,7 @@ let plan: {
 } = { id, name: '' };
 
 try {
-  const planFromServer = await getPlanById({ id }, { token, fetchPolicy });
-  if (planFromServer) plan = planFromServer;
+  const plan = await getPlanById({ id }, { token, fetchPolicy });
 } catch (error) {
   console.error('Error in plans/create', error);
 }
@@ -39,6 +38,7 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     console.log('data', data)
+    let planId = data.get("planId") || id;
     const message = data.get("text") as string;
     const startDate = data.get("startDate") as string;
     const endDate = data.get("endDate") as string;
@@ -47,7 +47,7 @@ if (Astro.request.method === "POST") {
     const appId = plan.channel?.app?.id || '';
     const raw = JSON.stringify({
       appId,
-      message ,
+      message,
       files: [],
       channelId,
     })
@@ -59,7 +59,7 @@ if (Astro.request.method === "POST") {
       token
     });
     console.log('response after createContent', response);
-    const planId = id
+    // const planId = id
     const contentId = response?.id as string;
     // const contentId = data.get("contentId") as string;
     // const startDate = data.get("startDate") as string;
