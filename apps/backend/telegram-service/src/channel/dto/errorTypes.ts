@@ -38,8 +38,11 @@ export abstract class ChannelErrors {
     MSG_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
   };
 
+  public static keys: string[] = Object.keys(ChannelErrors.getErrors);
+
   static getErrorValue(key: string): TelegramChannelServiceErrorCode {
-    return ChannelErrors.getErrors[key];
+    if (ChannelErrors.keys.includes(key)) return ChannelErrors.getErrors[key];
+    else return ChannelErrors.getErrors['UNRECOGNIZED'];
   }
 
   static handleError(errorMessage: string): TelegramChannelServiceErrorCode {

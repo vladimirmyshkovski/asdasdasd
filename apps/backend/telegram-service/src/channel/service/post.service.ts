@@ -12,7 +12,12 @@ import {
   TelegramMessageByPostOutputDto,
   TelegramPostService,
 } from '../../post';
-import { UpdatePostByIdRequestDto, UpdatePostByIdResponseDto } from '../dto';
+import {
+  ContentDiff,
+  FileDto,
+  UpdatePostByIdRequestDto,
+  UpdatePostByIdResponseDto,
+} from '../dto';
 
 import { BaseTelegramChannelService } from './base.service';
 import { ChannelTelegramChannelService } from './channel.service';
@@ -79,7 +84,7 @@ export class PostTelegramChannelService {
           channelId: post.channel,
           messageIds,
         });
-      const deletedPostId = await this.deletePostInfo(postId);
+      await this.deletePostInfo(postId);
 
       if (success) {
         return {
@@ -117,6 +122,82 @@ export class PostTelegramChannelService {
     return postId.success.id;
   }
 
+  async deleteMessagesFromPost(
+    post: GetTelegramPostByIdSuccessResponseDto,
+    diff: ContentDiff,
+  ): Promise<string[]> {
+    const deletedFileTgMsgs: TelegramMessageByPostOutputDto[] = [];
+    for (const file of diff.deletedFiles) {
+      const deletedFileTgId = post.messages.find(
+        (x) => x.messageContentId == file.id,
+      );
+      if (deletedFileTgId) deletedFileTgMsgs.push(deletedFileTgId);
+    }
+
+    await this.messageService.deleteMessagesFromChannelByAppId({
+      channelId: post.channel,
+      messageIds: deletedFileTgMsgs.map((x) => Number(x.tgId)),
+    });
+
+    const deleteMessagesIds: string[] = [];
+
+    for (const file of deletedFileTgMsgs) {
+      deleteMessagesIds.push(file.id);
+      const index = post.messages.indexOf(file);
+      if (index > -1) {
+        post.messages.splice(index, 1);
+      }
+    }
+
+    return deleteMessagesIds;
+  }
+
+  async editMessagesInTgPost(
+    diff: ContentDiff,
+    post: GetTelegramPostByIdSuccessResponseDto,
+    newFiles: FileDto[],
+  ) {
+    for (const file of diff.mutatedFiles) {
+      const newFile = newFiles.find((newFile) => newFile.id == file.id);
+      await this.messageService.editMessageInChannelsByAppId({
+        channelId: post.channel,
+        messageId: Number(
+          post.messages.filter((x) => {
+            if (x.messageContentId == file.prev) {
+              return x;
+            }
+          })[0].tgId,
+        ),
+        newMessage: file.text,
+        newFileMetadata: newFile ? newFile.fileMetadata : undefined,
+      });
+    }
+  }
+
+  async updateMessagesInDbPost(
+    postId: string,
+    diff: ContentDiff,
+    post: GetTelegramPostByIdSuccessResponseDto,
+  ) {
+    if (diff.mutatedFiles.length > 0) {
+      for (const file of diff.mutatedFiles) {
+        post.messages.map((x) => {
+          if (x.messageContentId == file.prev) {
+            x.messageContentId = file.id;
+          }
+        });
+      }
+
+      await this.postService.updateTelegramPostById({
+        id: postId,
+        url: post.url,
+        channel: post.channel,
+        raw: '{}',
+        messages: post.messages,
+      });
+    }
+  }
+
   async updatePostById(
     input: UpdatePostByIdRequestDto,
   ): Promise<UpdatePostByIdResponseDto> {
@@ -145,49 +226,9 @@ export class PostTelegramChannelService {
       );
       const diff = ContentComparor.calcDiff(oldContent, newContent);
       await this.baseService.client.connect(client);
-      // await this.messageService.deleteMessagesFromChannelByAppId({
-      //   channelId: post.channel,
-      //   messageIds: diff.deletedFiles.map((file) => Number(file.id)),
-      // });
 
-      const deletedFileTgMsgs: TelegramMessageByPostOutputDto[] = [];
-      for (const file of diff.deletedFiles) {
-        const deletedFileTgId = post.messages.find(
-          (x) => x.messageContentId == file.id,
-        );
-        if (deletedFileTgId) deletedFileTgMsgs.push(deletedFileTgId);
-      }
-
-      await this.messageService.deleteMessagesFromChannelByAppId({
-        channelId: post.channel,
-        messageIds: deletedFileTgMsgs.map((x) => Number(x.tgId)),
-      });
-
-      for (const file of diff.mutatedFiles) {
-        const newFile = newFiles.find((newFile) => newFile.id == file.id);
-        await this.messageService.editMessageInChannelsByAppId({
-          channelId: post.channel,
-          messageId: Number(
-            post.messages.filter((x) => {
-              if (x.messageContentId == file.prev) {
-                return x;
-              }
-            })[0].tgId,
-          ),
-          newMessage: file.text,
-          newFileMetadata: newFile ? newFile.fileMetadata : undefined,
-        });
-      }
-
-      const deleteMessagesIds: string[] = [];
-
-      for (const file of deletedFileTgMsgs) {
-        deleteMessagesIds.push(file.id);
-        const index = post.messages.indexOf(file);
-        if (index > -1) {
-          post.messages.splice(index, 1);
-        }
-      }
+      const deleteMessagesIds = await this.deleteMessagesFromPost(post, diff);
+      await this.editMessagesInTgPost(diff, post, newFiles);
 
       if (post.messages.length > 0) {
         await this.postService.deleteTelegramMessagesById(deleteMessagesIds);
@@ -195,24 +236,7 @@ export class PostTelegramChannelService {
         await this.postService.deleteTelegramPostById({ id: postId });
       }
 
-      if (diff.mutatedFiles.length > 0) {
-        for (const file of diff.mutatedFiles) {
-          post.messages.map((x) => {
-            if (x.messageContentId == file.prev) {
-              x.messageContentId = file.id;
-            }
-          });
-        }
-
-        await this.postService.updateTelegramPostById({
-          id: input.postId,
-          url: post.url,
-          channel: post.channel,
-          raw: '{}',
-          messages: post.messages,
-        });
-      }
-
+      await this.updateMessagesInDbPost(input.postId, diff, post);
       return {
         success: { postId },
       };
