@@ -21,16 +21,16 @@ const getPaymentCurrencies = async (variables, options) => {
             variables,
             context: {
                 headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                    Authorization: `Bearer ${token}`,
+                },
             },
-            fetchPolicy
+            fetchPolicy,
         });
         return data.getPaymentCurrencies;
     }
     catch (error) {
-        console.error('Error in getPaymentCurrencies', error);
-        let message = 'error';
+        console.error("Error in getPaymentCurrencies", error);
+        let message = "error";
         if (error instanceof Error) {
             message = error.message || error.stack;
         }

@@ -1,12 +1,12 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { QueryGetPublicationsByPlanIdArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { QueryGetPublicationsByPlanIdArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
-  query getPublicationsByPlanId($planId: String!) {
-    getPublicationsByPlanId(planId: $planId) {
+  query getPublicationsByPlanId($planId: String!, $offset: Float, $limit: Float) {
+    getPublicationsByPlanId(planId: $planId, offset: $offset, limit: $limit) {
       id,
       content {
         id
@@ -40,21 +40,21 @@ export const getPublicationsByPlanId = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (error) {
-      console.error('Error in getPublicationsByPlan', error);
+      console.error("Error in getPublicationsByPlan", error);
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
       return data.getPublicationsByPlanId;
     }
   } catch (error) {
-    console.error('Error in getPublicationsByPlan', error);
-    let message = 'error';
+    console.error("Error in getPublicationsByPlan", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

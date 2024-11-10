@@ -3,12 +3,23 @@ import { getPublicationsByPlanId } from '@kvads/gql/src';
 type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationsByPlanId>>>[number];
 
 interface Props {
+  path: string;
+  offset: number;
+  limit: number;
   planId: string;
   publications: Publication[] 
 }
 
 const id = Astro.props.planId;
 const publications = Astro.props.publications || [];
+const path = Astro.props .path || `/cms/publications/`;
+const offset = Astro.props.offset || 0;
+const limit = Astro.props.limit || 10;
+const page = offset > 0 ? offset / limit : 1;
+const previous = page > 1 ? page - 1 : 0;
+console.log('page', page);
+const next = publications.length === limit ? page + 1 : page;
+console.log('next', next);
 ---
 <script>
 var generalCheckbox = document.getElementById('general-checkbox');
@@ -23,7 +34,7 @@ if (generalCheckbox) {
   })
 }
 </script>
-  <table class="table w-full">
+  <table class="table">
     <thead>
       { publications.length > 0 ? () =>
         <tr>
@@ -109,3 +120,24 @@ if (generalCheckbox) {
     )}
     </tbody>
   </table>
+  <div class="join grid grid-cols-6 m-5">
+    <a 
+       class={`join-item btn btn-sm btn-outline col-start-4 ${previous === 0 ? 'btn-disabled' : ''}`} 
+       href={`${path}?page=${previous}`}
+    >
+      «
+    </a>
+    <a 
+       class={`join-item btn btn-sm btn-outline`}
+       href={`${path}?page=${page}`}
+    >
+      { page }
+    </a>
+    <a 
+       class={`join-item btn btn-sm btn-outline ${next === page ? 'btn-disabled' : ''}`} 
+       href={`${path}?page=${next}`}
+       class={next === page ? 'btn-disabled' : ''}
+    >
+      »
+    </a>
+  </div>

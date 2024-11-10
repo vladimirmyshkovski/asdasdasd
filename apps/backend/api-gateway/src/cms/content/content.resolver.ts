@@ -6,7 +6,7 @@ import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
-@Logger()
+// @Logger()
 @Resolver(() => ContentModel)
 export class ContentResolver {
   constructor(private readonly contentService: ContentService) {}

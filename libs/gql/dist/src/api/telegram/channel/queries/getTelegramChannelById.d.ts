@@ -39,7 +39,7 @@ export declare const getTelegramChannelById: (variables: {
             reactionEmoji?: {
                 __typename?: "ReactionEmojiModel" | undefined;
                 type: string;
-                emoji?: string | null | undefined;
+                emoji: string;
             } | null | undefined;
         }[] | null | undefined;
     }[] | null | undefined;

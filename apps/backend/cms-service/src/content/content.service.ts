@@ -23,7 +23,7 @@ import {
 } from '@kvads/common-module/dist';
 import { handleContentServiceError } from './content.helper';
 
-@Logger()
+// @Logger()
 @Injectable()
 export class ContentService {
   // eslint-disable-next-line prettier/prettier

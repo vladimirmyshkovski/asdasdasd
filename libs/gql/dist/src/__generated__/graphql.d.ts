@@ -53,7 +53,7 @@ export type AdminedPublicChannelModel = {
     creator: Scalars['Boolean']['output'];
     date: Scalars['String']['output'];
     participantsCount: Scalars['Int']['output'];
-    photo?: Maybe<AdminedPublicChannelPhotoModel>;
+    photo: AdminedPublicChannelPhotoModel;
     title: Scalars['String']['output'];
     username: Scalars['String']['output'];
 };
@@ -590,7 +590,7 @@ export type QueryPresignedPutObjectArgs = {
 };
 export type ReactionEmojiModel = {
     __typename?: 'ReactionEmojiModel';
-    emoji?: Maybe<Scalars['String']['output']>;
+    emoji: Scalars['String']['output'];
     type: Scalars['String']['output'];
 };
 export type ReactionFromMessageModel = {
@@ -1054,6 +1054,8 @@ export type GetPublicationByIdQuery = {
 };
 export type GetPublicationsByPlanIdQueryVariables = Exact<{
     planId: Scalars['String']['input'];
+    offset?: InputMaybe<Scalars['Float']['input']>;
+    limit?: InputMaybe<Scalars['Float']['input']>;
 }>;
 export type GetPublicationsByPlanIdQuery = {
     __typename?: 'Query';
@@ -1369,7 +1371,7 @@ export type GetTelegramChannelByIdQuery = {
                 reactionEmoji?: {
                     __typename?: 'ReactionEmojiModel';
                     type: string;
-                    emoji?: string | null;
+                    emoji: string;
                 } | null;
             }> | null;
         }> | null;
@@ -1479,6 +1481,8 @@ export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationById
 }>>;
 export declare const GetPublicationsByPlanIdDocument: DocumentNode<GetPublicationsByPlanIdQuery, Exact<{
     planId: Scalars['String']['input'];
+    offset?: InputMaybe<number> | undefined;
+    limit?: InputMaybe<number> | undefined;
 }>>;
 export declare const PresignedGetObjectDocument: DocumentNode<PresignedGetObjectQuery, Exact<{
     presignedGetObject: PresignedGetObjectInput;
