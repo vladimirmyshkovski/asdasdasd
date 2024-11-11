@@ -29,6 +29,7 @@ service TelegramChannelService {
   rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
   rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
   rpc ForwardMessages(ForwardMessagesRequest) returns (ForwardMessagesResponse) {}
+  rpc DownloadFileFromMessage(DownloadFileFromMessageRequest) returns (DownloadFileFromMessageResponse) {}
 }
 
 
@@ -54,6 +55,7 @@ enum TelegramChannelServiceErrorCode {
  USER_CHANNELS_TOO_MUCH = 18;
  USER_CREATOR = 19;
  USER_NOT_PARTICIPANT = 20;
+ MESSAGE_NOT_HAS_FILE = 21;
 }
 
 enum EmoticonEnum {
@@ -763,4 +765,27 @@ message ForwardMessagesErrorResponse{
 
 message ForwardMessagesSuccessResponse{
   string newMessageId = 1;
+}
+
+////////////////////////////////////////
+
+message DownloadFileFromMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+}
+
+message DownloadFileFromMessageResponse{
+  oneof response {
+    DownloadFileFromMessageSuccessResponse success = 1;
+    DownloadFileFromMessageErrorResponse error = 2;
+  }
+}
+
+message DownloadFileFromMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DownloadFileFromMessageSuccessResponse{
+  string downloadedFileUrl = 1;
 }

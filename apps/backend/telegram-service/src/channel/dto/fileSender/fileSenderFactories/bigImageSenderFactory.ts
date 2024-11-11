@@ -4,7 +4,7 @@ import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
 
-class BigImageSenderFactory implements FileSenderFactory {
+class DocumentImageSenderFactory implements FileSenderFactory {
   getInputFileLocation(
     messageMedia: Api.TypeMessageMedia,
   ): Api.InputFileLocation {
@@ -58,4 +58,4 @@ class BigImageSenderFactory implements FileSenderFactory {
   }
 }
 
-export default BigImageSenderFactory;
+export default DocumentImageSenderFactory;

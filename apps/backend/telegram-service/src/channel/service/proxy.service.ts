@@ -61,6 +61,10 @@ import {
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelRequestDto } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
+import {
+  DownloadFileFromMessageRequestDto,
+  DownloadFileFromMessageResponseDto,
+} from '../dto/filesDto/getFile.dto';
 
 @Injectable()
 export class ProxyTelegramChannelService {
@@ -261,5 +265,11 @@ export class ProxyTelegramChannelService {
     request: CheckReactionRequestDto,
   ): Promise<CheckReactionResponseDto> {
     return this.reactionService.isUserReactedOnMessage(request);
+  }
+
+  async downloadFileFromMessage(
+    request: DownloadFileFromMessageRequestDto,
+  ): Promise<DownloadFileFromMessageResponseDto> {
+    return this.messageService.downloadFileFromMessage(request);
   }
 }

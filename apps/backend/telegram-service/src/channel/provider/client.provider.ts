@@ -61,7 +61,6 @@ import {
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/filesDto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
-import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 
 @Injectable()
@@ -544,7 +543,7 @@ export class TelegramChannelClientProvider {
   }
 
   async getFile({ client, media }: GetFileInputDto): Promise<GetFileOutputDto> {
-    const factory = new PhotoSenderFactory();
+    const factory = FileSenderFactories.getFactory(media);
     const location = factory.getInputFileLocation(media);
     const response = await client.invoke(
       new Api.upload.GetFile({
