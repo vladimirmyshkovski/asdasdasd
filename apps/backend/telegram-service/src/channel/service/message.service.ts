@@ -29,6 +29,12 @@ import {
 import { TelegramChannelParser } from '../channel.parser';
 import { ChannelTelegramChannelService } from './channel.service';
 import { PostTelegramChannelService } from './post.service';
+import {
+  DownloadFileFromMessageRequestDto,
+  DownloadFileFromMessageResponseDto,
+} from '../dto/filesDto/getFile.dto';
+import { saveFileData } from '../../common/utils';
+import { join } from 'path';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -442,6 +448,7 @@ export class MessageTelegramChannelService {
             channelUsername: channelUsername,
           };
         }
+
         messages.push(message);
       }
     } catch (e) {
@@ -484,6 +491,46 @@ export class MessageTelegramChannelService {
         );
 
       return { success: { deletedAmount } };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
+
+  async downloadFileFromMessage(
+    request: DownloadFileFromMessageRequestDto,
+  ): Promise<DownloadFileFromMessageResponseDto> {
+    const { messageId } = request;
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      const message = await this.channelService.channelClient.getMessage({
+        client,
+        channelId,
+        accessHash,
+        id: Number(messageId),
+      });
+      if (message.media) {
+        const file = await this.channelService.channelClient.getFile({
+          client,
+          media: message.media,
+        });
+        const url = join(
+          process.cwd(),
+          'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType),
+        );
+        await saveFileData(file.buffer, url);
+        return { success: { downloadedFileUrl: url } };
+      } else throw new Error('MESSAGE_NOT_HAS_FILE');
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({

@@ -1,19 +1,21 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
+import { Api } from 'telegram';
 import { FileMetadata } from '../../filesDto/sendMedia.dto';
 import AudioSenderFactory from './audioSenderFactory';
-import BigImageSenderFactory from './bigImageSenderFactory';
+import DocumentImageSenderFactory from './bigImageSenderFactory';
 import FileSenderFactory from './fileSenderFactory';
 import GifSenderFactory from './gifSenderFactory';
 import OtherSenderFactory from './otherSenderFactory';
 import PhotoSenderFactory from './photoSenderFactory';
 import VideoSenderFactory from './videoSenderFactory';
+import * as bigInt from 'big-integer';
 
 enum SenderFactoryType {
   PhotoSenderFactory = 'PhotoSenderFactory',
   VideoSenderFactory = 'VideoSenderFactory',
   AudioSenderFactory = 'AudioSenderFactory',
   GifSenderFactory = 'GifSenderFactory',
-  BigImageSenderFactory = 'BigImageSenderFactory',
+  DocumentImageSenderFactory = 'DocumentImageSenderFactory',
   OtherSenderFactory = 'OtherSenderFactory',
 }
 
@@ -28,25 +30,78 @@ class FileSenderFactories {
     VideoSenderFactory: new VideoSenderFactory(),
     AudioSenderFactory: new AudioSenderFactory(),
     GifSenderFactory: new GifSenderFactory(),
-    BigImageSenderFactory: new BigImageSenderFactory(),
+    DocumentImageSenderFactory: new DocumentImageSenderFactory(),
     OtherSenderFactory: new OtherSenderFactory(),
   };
-  static getFactory(fileMetadata: FileMetadata): FileSenderFactory {
+  static getFactory(
+    fileTypeContainer: FileMetadata | Api.TypeMessageMedia,
+  ): FileSenderFactory {
+    let type: string;
+    if (fileTypeContainer instanceof FileMetadata) {
+      type = FileSenderFactories.getTypeFromFileMetadata(fileTypeContainer);
+    } else {
+      type = FileSenderFactories.getTypeFromTypeMessageMedia(fileTypeContainer);
+    }
     return FileSenderFactories.fileSenderFactoriesMap[
-      FileSenderFactories.getFactoryType(fileMetadata)
+      FileSenderFactories.getFactoryType(type)
     ];
   }
 
-  private static getFactoryType(fileMetadata: FileMetadata): SenderFactoryType {
+  private static getTypeFromFileMetadata(fileMetadata: FileMetadata): string {
     const type = fileMetadata.GetFileType();
-    switch (type) {
-      case 'image': {
-        if (FileMetadata.GetFileExt(fileMetadata.GetMimeType()) == 'gif')
-          return SenderFactoryType.GifSenderFactory;
-        else if (fileMetadata.MoreOneMB())
-          return SenderFactoryType.BigImageSenderFactory;
-        else return SenderFactoryType.PhotoSenderFactory;
+    if (type == 'image') {
+      if (FileMetadata.GetFileExt(fileMetadata.GetMimeType()) == 'gif')
+        return 'gif';
+      else if (fileMetadata.MoreOneMB()) return 'bigImage';
+      else return 'photo';
+    } else return type;
+  }
+
+  private static getTypeFromTypeMessageMedia(
+    typeMessageMedia: Api.TypeMessageMedia,
+  ): string {
+    switch (typeMessageMedia.className) {
+      case 'MessageMediaPhoto':
+        return 'photo';
+      case 'MessageMediaDocument': {
+        if (!typeMessageMedia.document)
+          throw new Error('getTypeFromTypeMessageMedia::MEDIA_DOCUMENT_NULL');
+        if (typeMessageMedia.document.className == 'DocumentEmpty')
+          throw new Error(
+            'WRONG_DOCUMENT_FORMAT: ' + typeMessageMedia.document.className,
+          );
+        else {
+          const type = FileMetadata.GetFileType(
+            typeMessageMedia.document.mimeType,
+          );
+
+          if (type == 'image') {
+            if (
+              FileMetadata.GetFileExt(typeMessageMedia.document.mimeType) ==
+              'gif'
+            )
+              return 'gif';
+            else return 'bigImage';
+          } else return type;
+        }
       }
+      case 'MessageMediaEmpty':
+        throw new Error('WRONG_MEDIA_FORMAT: ' + typeMessageMedia.className);
+      case 'MessageMediaUnsupported':
+        throw new Error('WRONG_MEDIA_FORMAT: ' + typeMessageMedia.className);
+      default:
+        throw new Error('WRONG_MEDIA_FORMAT: ' + typeMessageMedia.className);
+    }
+  }
+
+  private static getFactoryType(fileType: string): SenderFactoryType {
+    switch (fileType) {
+      case 'gif':
+        return SenderFactoryType.GifSenderFactory;
+      case 'photo':
+        return SenderFactoryType.PhotoSenderFactory;
+      case 'bigImage':
+        return SenderFactoryType.DocumentImageSenderFactory;
       case 'video':
         return SenderFactoryType.VideoSenderFactory;
       case 'audio':

@@ -9,6 +9,8 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  DownloadFileFromMessageRequest,
+  DownloadFileFromMessageResponse,
   ForwardMessagesRequest,
   ForwardMessagesResponse,
   GetAdminedPublicChannelsByIdRequest,
@@ -51,7 +53,6 @@ import {
   GetTelegramChannelsByAppIdResponseDto,
   GetTelegramChannelsCountByAccountRequestDto,
   GetTelegramChannelsCountByAccountResponseDto,
-  SendMessageInChannelByChannelIdRequestDto,
   UpdatePostByIdRequestDto,
 } from './dto';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
@@ -232,5 +233,11 @@ export class TelegramChannelController
     return await this.service.sendMessageToChannelsByAppId(
       MessageAdapter.toSendMessageRequestDto(request),
     );
+  }
+
+  async downloadFileFromMessage(
+    request: DownloadFileFromMessageRequest,
+  ): Promise<DownloadFileFromMessageResponse> {
+    return await this.service.downloadFileFromMessage(request);
   }
 }

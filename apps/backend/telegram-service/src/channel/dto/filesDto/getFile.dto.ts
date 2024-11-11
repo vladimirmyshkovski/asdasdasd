@@ -1,10 +1,42 @@
 import { Api, TelegramClient } from 'telegram';
+import {
+  DownloadFileFromMessageErrorResponse,
+  DownloadFileFromMessageRequest,
+  DownloadFileFromMessageResponse,
+  DownloadFileFromMessageSuccessResponse,
+  TelegramChannelServiceErrorCode,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+
+export class DownloadFileFromMessageRequestDto
+  implements DownloadFileFromMessageRequest
+{
+  messageId: string;
+  channelId: string;
+}
+
+export class DownloadFileFromMessageSuccessResponseDto
+  implements DownloadFileFromMessageSuccessResponse
+{
+  downloadedFileUrl: string;
+}
+
+export class DownloadFileFromMessageErrorResponseDto
+  implements DownloadFileFromMessageErrorResponse
+{
+  message: string;
+  code: TelegramChannelServiceErrorCode;
+}
+
+export class DownloadFileFromMessageResponseDto
+  implements DownloadFileFromMessageResponse
+{
+  error?: DownloadFileFromMessageErrorResponseDto;
+  success?: DownloadFileFromMessageSuccessResponseDto;
+}
 
 export class GetFileInputDto {
   client: TelegramClient;
   media: Api.TypeMessageMedia;
-  channelUsername: string;
-  messageId: number;
 }
 
 export class GetFileOutputDto {
