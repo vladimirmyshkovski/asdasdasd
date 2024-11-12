@@ -3,25 +3,27 @@ import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
+import * as bigInt from 'big-integer';
 
 class PhotoSenderFactory implements FileSenderFactory {
   getInputFileLocation(
-    messageMedia: Api.TypeMessageMedia,
-  ): Api.TypeInputFileLocation {
-    if (messageMedia.className !== 'MessageMediaPhoto')
-      throw new Error('WRONG_MEDIA_FORMAT: ' + messageMedia.className);
-
+    messageMedia: Api.MessageMediaPhoto,
+  ): GetFileLocationOutputDto {
     if (!messageMedia.photo || messageMedia.photo.className != 'Photo')
       throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
     const { id, accessHash, fileReference } = messageMedia.photo;
     for (const size of messageMedia.photo.sizes) {
       if (size.className == 'PhotoSize')
-        return new Api.InputPhotoFileLocation({
-          id,
-          accessHash,
-          fileReference,
-          thumbSize: size.type,
-        });
+        return {
+          location: new Api.InputPhotoFileLocation({
+            id,
+            accessHash,
+            fileReference,
+            thumbSize: size.type,
+          }),
+          size: bigInt(size.size),
+        };
     }
     throw new Error('HAS_NOT_STRIPED_FORMAT');
   }

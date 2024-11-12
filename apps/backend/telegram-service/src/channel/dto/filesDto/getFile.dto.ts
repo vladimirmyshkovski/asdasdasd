@@ -6,6 +6,7 @@ import {
   DownloadFileFromMessageSuccessResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import * as bigInt from 'big-integer';
 
 export class DownloadFileFromMessageRequestDto
   implements DownloadFileFromMessageRequest
@@ -39,9 +40,14 @@ export class GetFileInputDto {
   media: Api.TypeMessageMedia;
 }
 
+export class GetFileLocationOutputDto {
+  size: bigInt.BigInteger;
+  location: Api.TypeInputFileLocation;
+}
+
 export class GetFileOutputDto {
-  constructor(type: Api.storage.TypeFileType, mtime: number, bytes: Buffer) {
-    this.setMimeType(type);
+  constructor(mimeType: string, mtime: number, bytes: Buffer) {
+    this.setMimeType(mimeType);
     this.setModificationTime(mtime);
     this.setBuffer(bytes);
   }
@@ -50,13 +56,8 @@ export class GetFileOutputDto {
   modificationTime: number;
   buffer: Buffer;
 
-  setMimeType(type: Api.storage.TypeFileType) {
-    if (type.className == 'storage.FileJpeg') this.mimeType = 'image/jpg';
-    else if (type.className == 'storage.FilePng') this.mimeType = 'image/png';
-    else if (type.className == 'storage.FileGif') this.mimeType = 'image/gif';
-    else if (type.className == 'storage.FileWebp')
-      this.mimeType == 'image/webp';
-    else throw new Error('UNKNOWN_FILE_TYPE');
+  setMimeType(mimeType: string) {
+    this.mimeType = mimeType;
   }
 
   setModificationTime(mtime: number) {
@@ -65,5 +66,37 @@ export class GetFileOutputDto {
 
   setBuffer(bytes: Buffer) {
     this.buffer = bytes;
+  }
+
+  static getMimeTypeFromTypeContainer(fileTypeContainer: {
+    typeFileType: Api.storage.TypeFileType;
+    typeMessageMedia: Api.TypeMessageMedia;
+  }) {
+    if (fileTypeContainer.typeFileType.className == 'storage.FilePartial') {
+      if (fileTypeContainer.typeMessageMedia.className == 'MessageMediaPhoto')
+        throw new Error('can not take mime type from MessageMediaPhoto');
+      else if (
+        fileTypeContainer.typeMessageMedia.className ==
+          'MessageMediaDocument' &&
+        fileTypeContainer.typeMessageMedia.document &&
+        fileTypeContainer.typeMessageMedia.document.className == 'Document'
+      )
+        return fileTypeContainer.typeMessageMedia.document.mimeType;
+      else
+        throw new Error(
+          fileTypeContainer.typeMessageMedia.className + ' not realized',
+        );
+    } else if (fileTypeContainer.typeFileType.className == 'storage.FileJpeg')
+      return 'image/jpg';
+    else if (fileTypeContainer.typeFileType.className == 'storage.FilePng')
+      return 'image/png';
+    else if (fileTypeContainer.typeFileType.className == 'storage.FileGif')
+      return 'image/gif';
+    else if (fileTypeContainer.typeFileType.className == 'storage.FileWebp')
+      return 'image/webp';
+    else
+      throw new Error(
+        fileTypeContainer.typeFileType.className + ' not realized',
+      );
   }
 }

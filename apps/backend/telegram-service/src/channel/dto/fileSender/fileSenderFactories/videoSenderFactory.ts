@@ -4,11 +4,12 @@ import { VideoDocumentAttributes } from '../fileAttributes/videoAttributes';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { getVideoPreview } from '@apps/backend/telegram-service/src/common/utils';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 class VideoSenderFactory implements FileSenderFactory {
   getInputFileLocation(
     messageMedia: Api.TypeMessageMedia,
-  ): Api.InputFileLocation {
+  ): GetFileLocationOutputDto {
     throw new Error('Method not implemented.');
   }
   getInputUploadedMedia(
