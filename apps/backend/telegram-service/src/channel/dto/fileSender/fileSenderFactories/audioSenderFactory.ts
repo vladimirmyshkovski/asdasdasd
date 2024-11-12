@@ -3,11 +3,12 @@ import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { AudioDocumentAttributes } from '../fileAttributes/audioAttributes';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 class AudioSenderFactory implements FileSenderFactory {
   getInputFileLocation(
     messageMedia: Api.TypeMessageMedia,
-  ): Api.InputFileLocation {
+  ): GetFileLocationOutputDto {
     throw new Error('Method not implemented.');
   }
   getInputUploadedMedia(

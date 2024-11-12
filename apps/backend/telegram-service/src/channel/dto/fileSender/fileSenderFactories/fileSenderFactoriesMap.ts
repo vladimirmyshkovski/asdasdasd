@@ -2,13 +2,12 @@
 import { Api } from 'telegram';
 import { FileMetadata } from '../../filesDto/sendMedia.dto';
 import AudioSenderFactory from './audioSenderFactory';
-import DocumentImageSenderFactory from './bigImageSenderFactory';
+import DocumentImageSenderFactory from './documentImageSenderFactory';
 import FileSenderFactory from './fileSenderFactory';
 import GifSenderFactory from './gifSenderFactory';
 import OtherSenderFactory from './otherSenderFactory';
 import PhotoSenderFactory from './photoSenderFactory';
 import VideoSenderFactory from './videoSenderFactory';
-import * as bigInt from 'big-integer';
 
 enum SenderFactoryType {
   PhotoSenderFactory = 'PhotoSenderFactory',
@@ -36,15 +35,21 @@ class FileSenderFactories {
   static getFactory(
     fileTypeContainer: FileMetadata | Api.TypeMessageMedia,
   ): FileSenderFactory {
-    let type: string;
-    if (fileTypeContainer instanceof FileMetadata) {
-      type = FileSenderFactories.getTypeFromFileMetadata(fileTypeContainer);
-    } else {
-      type = FileSenderFactories.getTypeFromTypeMessageMedia(fileTypeContainer);
-    }
+    const type: string =
+      FileSenderFactories.getTypeFromTypeContainer(fileTypeContainer);
     return FileSenderFactories.fileSenderFactoriesMap[
       FileSenderFactories.getFactoryType(type)
     ];
+  }
+
+  static getTypeFromTypeContainer(
+    fileTypeContainer: FileMetadata | Api.TypeMessageMedia,
+  ) {
+    if (fileTypeContainer instanceof FileMetadata) {
+      return FileSenderFactories.getTypeFromFileMetadata(fileTypeContainer);
+    } else {
+      return FileSenderFactories.getTypeFromTypeMessageMedia(fileTypeContainer);
+    }
   }
 
   private static getTypeFromFileMetadata(fileMetadata: FileMetadata): string {

@@ -544,22 +544,39 @@ export class TelegramChannelClientProvider {
 
   async getFile({ client, media }: GetFileInputDto): Promise<GetFileOutputDto> {
     const factory = FileSenderFactories.getFactory(media);
-    const location = factory.getInputFileLocation(media);
-    const response = await client.invoke(
-      new Api.upload.GetFile({
-        location,
-        offset: bigInt[0],
-        limit: 1024 * 1024,
-      }),
-    );
-    if (response.className == 'upload.File') {
-      return new GetFileOutputDto(
-        response.type,
-        response.mtime,
-        response.bytes,
+    const fileLocation = factory.getInputFileLocation(media);
+    const fileSize = fileLocation.size;
+    let mtime = 0;
+    let type: Api.storage.TypeFileType = new Api.storage.FileUnknown();
+    let buffer: Buffer = Buffer.from([]);
+
+    for (
+      let offset = bigInt[0];
+      offset.lesser(fileSize);
+      offset = offset.plus(bigInt(1024 * 1024))
+    ) {
+      const response = await client.invoke(
+        new Api.upload.GetFile({
+          location: fileLocation.location,
+          offset: offset,
+          limit: 1024 * 1024,
+        }),
       );
+      if (response.className == 'upload.File') {
+        mtime = response.mtime;
+        type = response.type;
+        buffer = Buffer.concat([buffer, response.bytes]);
+      } else throw new Error('CDN_REDIRECT_NOT_IMPLEMENTED_YET');
     }
-    throw new Error('CDN_REDIRECT_NOT_IMPLEMENTED_YET');
+
+    return new GetFileOutputDto(
+      GetFileOutputDto.getMimeTypeFromTypeContainer({
+        typeFileType: type,
+        typeMessageMedia: media,
+      }),
+      mtime,
+      buffer,
+    );
   }
 
   async deleteMessagesFromChannelByChannelId({

@@ -3,12 +3,27 @@ import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
 import { Api } from 'telegram/tl/api';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 class DocumentImageSenderFactory implements FileSenderFactory {
   getInputFileLocation(
-    messageMedia: Api.TypeMessageMedia,
-  ): Api.InputFileLocation {
-    throw new Error('Method not implemented.');
+    messageMedia: Api.MessageMediaDocument,
+  ): GetFileLocationOutputDto {
+    if (!messageMedia.document || messageMedia.document.className != 'Document')
+      throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
+    const { id, accessHash, fileReference, mimeType } = messageMedia.document;
+    if (!messageMedia.document.thumbs)
+      throw new Error('DOCUMENT_DONT_HAS_THUMBS: ' + mimeType);
+    return {
+      location: new Api.InputDocumentFileLocation({
+        id,
+        accessHash,
+        fileReference,
+        thumbSize: '',
+      }),
+      size: messageMedia.document.size,
+    };
+    throw new Error('HAS_NOT_PHOTO_STRIPED_FORMAT');
   }
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,

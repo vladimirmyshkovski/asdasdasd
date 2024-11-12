@@ -3,11 +3,12 @@ import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { PhotoDocumentAttributes } from '../fileAttributes/photoAttributes';
 import FileSenderFactory from './fileSenderFactory';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 class GifSenderFactory implements FileSenderFactory {
   getInputFileLocation(
     messageMedia: Api.TypeMessageMedia,
-  ): Api.InputFileLocation {
+  ): GetFileLocationOutputDto {
     throw new Error('Method not implemented.');
   }
   getInputUploadedMedia(

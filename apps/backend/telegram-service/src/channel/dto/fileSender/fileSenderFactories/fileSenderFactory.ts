@@ -1,6 +1,7 @@
 import { Api } from 'telegram/tl/api';
 import { DocumentAttributes } from '../fileAttributes/documentAttributes';
 import { GetInputMediaDto } from '../../filesDto/sendMedia.dto';
+import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 interface FileSenderFactory {
   createDocumentAttributes(): DocumentAttributes;
@@ -13,7 +14,8 @@ interface FileSenderFactory {
   getInputUploadedMedia(messageMedia: Api.TypeMessageMedia): Api.TypeInputMedia;
   getInputFileLocation(
     messageMedia: Api.TypeMessageMedia,
-  ): Api.TypeInputFileLocation;
+  ): GetFileLocationOutputDto;
+  //getMimeType(typeContainer: Api.TypeMessageMedia): Api.TypeInputFileLocation;
 }
 
 export default FileSenderFactory;
