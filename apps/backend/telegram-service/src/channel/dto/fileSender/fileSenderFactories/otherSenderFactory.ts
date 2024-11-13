@@ -7,9 +7,20 @@ import { GetFileLocationOutputDto } from '../../filesDto/getFile.dto';
 
 class OtherSenderFactory implements FileSenderFactory {
   getInputFileLocation(
-    messageMedia: Api.TypeMessageMedia,
+    messageMedia: Api.MessageMediaDocument,
   ): GetFileLocationOutputDto {
-    throw new Error('Method not implemented.');
+    if (!messageMedia.document || messageMedia.document.className != 'Document')
+      throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
+    const { id, accessHash, fileReference } = messageMedia.document;
+    return {
+      location: new Api.InputDocumentFileLocation({
+        id,
+        accessHash,
+        fileReference,
+        thumbSize: '',
+      }),
+      size: messageMedia.document.size,
+    };
   }
   getInputUploadedMedia(
     messageMedia: Api.TypeMessageMedia,
