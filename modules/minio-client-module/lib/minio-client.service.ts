@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { MinioService } from 'nestjs-minio-client';
+import { UploadedObjectInfo } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
+import { ItemBucketMetadata } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
 
 @Injectable()
 export class MinioClientService {
@@ -25,6 +27,38 @@ export class MinioClientService {
         bucketName,
         objectName,
         expiry,
+        callback,
+      );
+    });
+  }
+
+  async putObject(request: {
+    account: string;
+    bucketName: string;
+    objectName: string;
+    buffer: Buffer;
+    size: number;
+    contentType: string;
+  }): Promise<UploadedObjectInfo> {
+    return new Promise(async (resolve, reject) => {
+      const { account, bucketName, objectName, buffer, size, contentType } =
+        request;
+      const callback = (error: Error | null, objInfo: UploadedObjectInfo) => {
+        if (!error) {
+          return resolve(objInfo);
+        }
+        console.error('error', error);
+        reject(error);
+      };
+
+      const metadata: ItemBucketMetadata = { 'Content-Type': contentType };
+
+      return this.minioService.client.putObject(
+        bucketName,
+        objectName,
+        buffer,
+        size,
+        metadata,
         callback,
       );
     });

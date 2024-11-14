@@ -149,6 +149,7 @@ export class FileMetadata {
 
   public static GetFileExt(mime: string): string {
     if (mime == 'audio/mpeg') return 'mp3';
+    if (mime == 'image/jpeg') return 'jpg';
     const indexOfSlach = mime.indexOf('/');
     if (indexOfSlach == -1 || indexOfSlach + 1 >= mime.length)
       throw new Error('FileMetadata.GetFileExt::wrong fromat of mime type');
