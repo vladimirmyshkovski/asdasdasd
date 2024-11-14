@@ -194,6 +194,30 @@ export class TelegramChannelClientProvider {
     return { channels };
   }
 
+  // async getChannelPhoto({
+  //   client,
+  //   channelId,
+  //   accessHash,
+  // }: {
+  //   client: TelegramClient;
+  //   channelId: bigInt.BigInteger;
+  //   accessHash: bigInt.BigInteger;
+  // }): Promise<Api.Photo> {
+  //   const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
+  //     channelId,
+  //     accessHash,
+  //   });
+  //   const response = await client.invoke(
+  //     new Api.photos.GetUserPhotos({
+  //       userId: channel,
+  //       offset: 0,
+  //       maxId: undefined,
+  //       limit: 1,
+  //     }),
+  //   );
+  //   return (response as Api.photos.Photos).photos[0] as Api.Photo;
+  // }
+
   async checkUsername({
     client,
     username,
@@ -232,6 +256,7 @@ export class TelegramChannelClientProvider {
       channelId,
       accessHash,
     });
+
     const response = await client.invoke(
       new Api.messages.SendMessage({
         message,

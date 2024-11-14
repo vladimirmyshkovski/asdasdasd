@@ -7,6 +7,7 @@ import {
   GetChannelInfoSuccessResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Api } from 'telegram';
 
 export class GetChannelInfoRequestDto implements GetChannelInfoRequest {
   channelId: string;
@@ -28,6 +29,7 @@ export class GetChannelInfoSuccessResponseDto
   unreadCount: number;
   pinnedMsgId?: number | undefined;
   linkedChatId?: number | undefined;
+  channelPhoto?: Api.Photo | undefined;
 }
 
 export class GetChannelInfoErrorResponseDto

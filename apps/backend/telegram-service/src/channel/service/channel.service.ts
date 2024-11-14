@@ -49,6 +49,7 @@ import {
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
+import { Api } from 'telegram';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -343,6 +344,12 @@ export class ChannelTelegramChannelService {
         channelId,
         accessHash,
       });
+      // if (success.channelPhoto) {
+      //   const res = this.channelClient.getFile({
+      //     client,
+      //     media: new Api.MessageMediaPhoto({ photo: success.channelPhoto }),
+      //   });
+      // }
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
@@ -378,12 +385,11 @@ export class ChannelTelegramChannelService {
         accessHash,
         username,
       });
-      // console.log(Date.now());
-      // console.log(Number(success.dateJoined));
-      // console.log(
-      //   'getChannelParticipant',
-      //   new Date(Number(success.dateJoined)),
-      // );
+      // try {
+
+      // } catch (e) {
+      //   console.log(e.message);
+      // }
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
