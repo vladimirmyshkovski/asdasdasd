@@ -87,7 +87,7 @@ export class GetFileOutputDto {
           fileTypeContainer.typeMessageMedia.className + ' not realized',
         );
     } else if (fileTypeContainer.typeFileType.className == 'storage.FileJpeg')
-      return 'image/jpg';
+      return 'image/jpeg';
     else if (fileTypeContainer.typeFileType.className == 'storage.FilePng')
       return 'image/png';
     else if (fileTypeContainer.typeFileType.className == 'storage.FileGif')

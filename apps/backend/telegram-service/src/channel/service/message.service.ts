@@ -35,10 +35,13 @@ import {
 } from '../dto/filesDto/getFile.dto';
 import { saveFileData } from '../../common/utils';
 import { join } from 'path';
+import { MinioClientService } from '@kvads/minio-client-module';
 
 @Injectable()
 export class MessageTelegramChannelService {
   private readonly parser = new TelegramChannelParser();
+  @Inject()
+  private readonly minio: MinioClientService;
 
   @Inject(forwardRef(() => PostTelegramChannelService))
   readonly postService: PostTelegramChannelService;
@@ -524,12 +527,28 @@ export class MessageTelegramChannelService {
           client,
           media: message.media,
         });
-        const url = join(
-          process.cwd(),
-          'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType),
-        );
-        await saveFileData(file.buffer, url);
-        return { success: { downloadedFileUrl: url } };
+
+        const name =
+          'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType);
+
+        const fileInfo = await this.minio.putObject({
+          account: '',
+          bucketName: 'bucket',
+          objectName: name,
+          size: file.buffer.length,
+          contentType: file.mimeType,
+          buffer: file.buffer,
+        });
+
+        const url = await this.minio.presignedPutObject({
+          account: '',
+          bucketName: 'bucket',
+          objectName: name,
+        });
+        console.log(url);
+        return {
+          success: { downloadedFileUrl: url.substring(0, url.indexOf('?')) },
+        };
       } else throw new Error('MESSAGE_NOT_HAS_FILE');
     } catch (e) {
       return {
