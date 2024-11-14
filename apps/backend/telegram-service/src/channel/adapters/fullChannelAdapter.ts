@@ -27,6 +27,10 @@ export class GetFullChannelInfoAdapter {
     channel.linkedChatId = channelFull.linkedChatId
       ? channelFull.linkedChatId?.toJSNumber()
       : undefined;
+    channel.channelPhoto =
+      channelFull.chatPhoto.className == 'Photo'
+        ? channelFull.chatPhoto
+        : undefined;
     return channel;
   }
 }
