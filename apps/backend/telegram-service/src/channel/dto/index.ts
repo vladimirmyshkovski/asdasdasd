@@ -70,3 +70,5 @@ export * from './channelDto/tgChannelDto/inviteToChannelByUsernames.dto';
 export * from './telegramClient.dto';
 export * from './reactionDto/ifUserReactedOnMessage.dto';
 export * from './messageDto/getMessageHistoryOfChannel.dto';
+export * from './filesDto/getFile.dto';
+export * from './filesDto/saveTgFileToMinio.dto';

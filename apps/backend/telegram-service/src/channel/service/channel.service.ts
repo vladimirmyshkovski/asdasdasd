@@ -37,6 +37,10 @@ import {
   UpdateTelegramChannelByIdRequestDto,
   UpdateTelegramChannelByIdResponseDto,
   GetChannelInfoSuccessResponseDto,
+  GetAdminedPublicChannelByIdSuccessResponseDto,
+  ChatPhoto,
+  SaveTgFileToMinioOutputDto,
+  FileMetadata,
 } from './../dto';
 import {
   TelegramChannelDatabaseProvider,
@@ -49,7 +53,17 @@ import {
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
-import { Api } from 'telegram';
+import { Api, TelegramClient } from 'telegram';
+import { FileTelegramChannelService } from '.';
+import {
+  DownloadChannelPhotoByIdErrorResponseDto,
+  DownloadChannelPhotoByIdRequestDto,
+  DownloadChannelPhotoByIdResponseDto,
+} from '../dto/channelDto/tgChannelDto/downloadChannelPhotoById.dto';
+import {
+  EditChannelPhotoByIdRequestDto,
+  EditChannelPhotoByIdResponseDto,
+} from '../dto/channelDto/tgChannelDto/editChannelPhotoById.dto';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -62,6 +76,8 @@ export class ChannelTelegramChannelService {
     readonly channelClient: TelegramChannelClientProvider,
     private readonly baseService: BaseTelegramChannelService,
     private readonly database: TelegramChannelDatabaseProvider,
+    @Inject(forwardRef(() => FileTelegramChannelService))
+    private readonly fileService: FileTelegramChannelService,
   ) {}
 
   async createTelegramChannels(
@@ -290,6 +306,37 @@ export class ChannelTelegramChannelService {
     };
   }
 
+  async editChannelPhotoById(
+    request: EditChannelPhotoByIdRequestDto,
+  ): Promise<EditChannelPhotoByIdResponseDto> {
+    const { channel, error } = await this.getChannelCredentials({
+      channelId: request.channelId,
+    });
+
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      const fileMetadata = await FileMetadata.fromUrl(request.newPhotoUrl);
+      await this.baseService.client.connect(client);
+      await this.channelClient.editChannelPhoto({
+        client,
+        channelId,
+        accessHash,
+        fileMetadata,
+      });
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+
+    return { success: { succeed: true } };
+  }
+
   async inviteToChannelByUsernames(
     input: InviteToTelegramChannelByUsernamesRequestDto,
   ): Promise<InviteToTelegramChannelByUsernamesResponseDto> {
@@ -508,12 +555,26 @@ export class ChannelTelegramChannelService {
 
       try {
         await this.baseService.client.connect(client);
-        const channels = await this.channelClient.getAdminedPublicChannels({
+        const channelsInfo = await this.channelClient.getAdminedPublicChannels({
           ...input,
           client,
         });
+        const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+        for (const channel of channelsInfo) {
+          let url = 'no_photo';
+          if (channel.photo) {
+            const savedFile = await this.getChannelPhoto({
+              client,
+              channelId: bigInt(channel.channelId),
+              accessHash: bigInt(channel.accessHash),
+              photo: channel.photo,
+            });
+            url = savedFile.url;
+          }
+          channels.push({ ...channel, photo: url });
+        }
         return {
-          success: channels,
+          success: { channels },
         };
       } finally {
         await this.baseService.client.disconnect(client);
@@ -523,6 +584,69 @@ export class ChannelTelegramChannelService {
         code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
       });
     }
+  }
+
+  async downloadChannelPhotoById(
+    request: DownloadChannelPhotoByIdRequestDto,
+  ): Promise<DownloadChannelPhotoByIdResponseDto> {
+    const { channel, error } = await this.getChannelCredentials({
+      channelId: request.channelId,
+    });
+
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+
+    try {
+      await this.baseService.client.connect(client);
+      const channel = await this.channelClient.getChannelInfo({
+        client,
+        channelId,
+      });
+      if (!channel.photo) throw new Error('CHANNEL_NOT_HAS_PHOTO');
+      const photo = await this.getChannelPhoto({
+        client,
+        channelId,
+        accessHash,
+        photo: channel.photo,
+      });
+      return { success: { downloadedPhotoUrl: photo.url } };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(channel.client);
+    }
+  }
+
+  async getChannelPhoto({
+    client,
+    channelId,
+    accessHash,
+    photo,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    photo: ChatPhoto;
+  }): Promise<SaveTgFileToMinioOutputDto> {
+    const peer = this.channelClient.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const savedFile = await this.fileService.saveTgFileToMinio({
+      client,
+      media: new Api.MessageMediaPhoto({}),
+      location: new Api.InputPeerPhotoFileLocation({
+        big: true,
+        peer,
+        photoId: photo.id,
+      }),
+      objectName: photo.id.toString(),
+    });
+    return savedFile;
   }
 
   async getTelegramClientByChannelId(

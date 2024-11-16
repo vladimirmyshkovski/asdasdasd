@@ -22,6 +22,7 @@ import {
   PostTelegramChannelService,
   ReactionTelegramChannelService,
   ProxyTelegramChannelService,
+  FileTelegramChannelService,
 } from './service';
 
 @Module({
@@ -34,6 +35,7 @@ import {
   controllers: [TelegramChannelController],
   providers: [
     BaseTelegramChannelService,
+    FileTelegramChannelService,
     MessageTelegramChannelService,
     PostTelegramChannelService,
     ChannelTelegramChannelService,

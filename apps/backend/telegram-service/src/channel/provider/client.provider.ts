@@ -174,24 +174,29 @@ export class TelegramChannelClientProvider {
 
   async getAdminedPublicChannels(
     payload: GetAdminedPublicChannelsByIdInputDto & { client: TelegramClient },
-  ): Promise<GetAdminedPublicChannelsByIdSuccessResponseDto> {
+  ): Promise<GetChannelInfoDto[]> {
     const { client, byLocation, checkLimit } = payload;
     if (!client) {
       throw Error('Client does not exist!');
     }
-    const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+    const channels: GetChannelInfoDto[] = [];
     const response = await client.invoke(
       new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
     );
 
     for (const chat of response.chats) {
       const channel = TelegramChannelClientParser.parseChannel(chat);
+
       if (channel) {
-        channels.push({ ...channel, photo: `${channel.username}_photo_url` });
+        // const photoUrl = channel.photo
+        //   ? `${channel.photo.id}_photo_url`
+        //   : 'no_photo_url';
+        //channels.push({ ...channel, photo: photoUrl });
+        channels.push(channel);
       }
     }
 
-    return { channels };
+    return channels;
   }
 
   // async getChannelPhoto({
@@ -232,7 +237,7 @@ export class TelegramChannelClientProvider {
     else return false;
   }
 
-  private getInputChannel({
+  public getInputChannel({
     channelId,
     accessHash,
   }: {
@@ -567,9 +572,51 @@ export class TelegramChannelClientProvider {
     return result;
   }
 
-  async getFile({ client, media }: GetFileInputDto): Promise<GetFileOutputDto> {
-    const factory = FileSenderFactories.getFactory(media);
-    const fileLocation = factory.getInputFileLocation(media);
+  async editChannelPhoto({
+    client,
+    channelId,
+    accessHash,
+    fileMetadata,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    fileMetadata: FileMetadata;
+  }): Promise<Api.TypeUpdates> {
+    let uploadedFile: Api.InputFile;
+    if (fileMetadata.MoreOneMB())
+      uploadedFile = await this.getPreviewInputFile({
+        client,
+        fileMetadata,
+        compressionCoefficient: 2.5,
+        prefixName: '',
+      });
+    else
+      uploadedFile = await this.GetInputFile({
+        client,
+        buffer: fileMetadata.GetFileBuffer(),
+        name: fileMetadata.GetFileName(),
+      });
+    const channel: Api.InputPeerChannel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+    const response = await client.invoke(
+      new Api.channels.EditPhoto({
+        channel: channel,
+        photo: new Api.InputChatUploadedPhoto({ file: uploadedFile }),
+      }),
+    );
+    return response;
+  }
+
+  async getFile({
+    client,
+    fileLocation,
+    media,
+  }: GetFileInputDto): Promise<GetFileOutputDto> {
+    //const factory = FileSenderFactories.getFactory(media);
+    //const fileLocation = factory.getInputFileLocation(media);
     const fileSize = fileLocation.size;
     let mtime = 0;
     let type: Api.storage.TypeFileType = new Api.storage.FileUnknown();

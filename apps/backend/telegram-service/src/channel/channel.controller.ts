@@ -9,8 +9,12 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  DownloadChannelPhotoByIdRequest,
+  DownloadChannelPhotoByIdResponse,
   DownloadFileFromMessageRequest,
   DownloadFileFromMessageResponse,
+  EditChannelPhotoByIdRequest,
+  EditChannelPhotoByIdResponse,
   ForwardMessagesRequest,
   ForwardMessagesResponse,
   GetAdminedPublicChannelsByIdRequest,
@@ -60,6 +64,7 @@ import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';
 import { MessageAdapter } from './adapters/messageAdapter';
+import { Observable } from 'rxjs';
 
 @Logger()
 @Controller()
@@ -239,5 +244,17 @@ export class TelegramChannelController
     request: DownloadFileFromMessageRequest,
   ): Promise<DownloadFileFromMessageResponse> {
     return await this.service.downloadFileFromMessage(request);
+  }
+
+  async downloadChannelPhotoById(
+    request: DownloadChannelPhotoByIdRequest,
+  ): Promise<DownloadChannelPhotoByIdResponse> {
+    return await this.service.downloadChannelPhotoById(request);
+  }
+
+  async editChannelPhotoById(
+    request: EditChannelPhotoByIdRequest,
+  ): Promise<EditChannelPhotoByIdResponse> {
+    return await this.service.editChannelPhotoById(request);
   }
 }
