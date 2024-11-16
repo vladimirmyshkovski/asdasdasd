@@ -17,7 +17,6 @@ import {
   SendMessageInChannelByChannelIdRequestDto,
   SendMessageInChannelByChannelIdResponseDto,
 } from '../dto';
-import { BaseTelegramChannelService } from './base.service';
 import { RPCError } from 'telegram/errors';
 import { Api, TelegramClient } from 'telegram';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
@@ -27,21 +26,20 @@ import {
   GetMessageHistoryOfChannelSuccessResponseDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import { TelegramChannelParser } from '../channel.parser';
-import { ChannelTelegramChannelService } from './channel.service';
-import { PostTelegramChannelService } from './post.service';
 import {
   DownloadFileFromMessageRequestDto,
   DownloadFileFromMessageResponseDto,
 } from '../dto/filesDto/getFile.dto';
-import { saveFileData } from '../../common/utils';
-import { join } from 'path';
-import { MinioClientService } from '@kvads/minio-client-module';
+import {
+  BaseTelegramChannelService,
+  ChannelTelegramChannelService,
+  FileTelegramChannelService,
+  PostTelegramChannelService,
+} from '.';
 
 @Injectable()
 export class MessageTelegramChannelService {
   private readonly parser = new TelegramChannelParser();
-  @Inject()
-  private readonly minio: MinioClientService;
 
   @Inject(forwardRef(() => PostTelegramChannelService))
   readonly postService: PostTelegramChannelService;
@@ -49,6 +47,7 @@ export class MessageTelegramChannelService {
   constructor(
     readonly baseService: BaseTelegramChannelService,
     readonly channelService: ChannelTelegramChannelService,
+    readonly fileService: FileTelegramChannelService,
   ) {}
 
   async sendSinlgeMessage(
@@ -523,31 +522,36 @@ export class MessageTelegramChannelService {
         id: Number(messageId),
       });
       if (message.media) {
-        const file = await this.channelService.channelClient.getFile({
+        // const file = await this.channelService.channelClient.getFile({
+        //   client,
+        //   media: message.media,
+        // });
+        // const name =
+        //   'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType);
+        // const fileInfo = await this.minio.putObject({
+        //   account: '',
+        //   bucketName: 'bucket',
+        //   objectName: name,
+        //   size: file.buffer.length,
+        //   contentType: file.mimeType,
+        //   buffer: file.buffer,
+        // });
+        // const url = await this.minio.presignedPutObject({
+        //   account: '',
+        //   bucketName: 'bucket',
+        //   objectName: name,
+        // });
+        // console.log(url);
+        // return {
+        //   success: { downloadedFileUrl: url.substring(0, url.indexOf('?')) },
+        // };
+        const savedFile = await this.fileService.saveTgFileToMinio({
           client,
           media: message.media,
+          objectName: 'testPhotoDownload',
         });
-
-        const name =
-          'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType);
-
-        const fileInfo = await this.minio.putObject({
-          account: '',
-          bucketName: 'bucket',
-          objectName: name,
-          size: file.buffer.length,
-          contentType: file.mimeType,
-          buffer: file.buffer,
-        });
-
-        const url = await this.minio.presignedPutObject({
-          account: '',
-          bucketName: 'bucket',
-          objectName: name,
-        });
-        console.log(url);
         return {
-          success: { downloadedFileUrl: url.substring(0, url.indexOf('?')) },
+          success: { downloadedFileUrl: savedFile.url },
         };
       } else throw new Error('MESSAGE_NOT_HAS_FILE');
     } catch (e) {

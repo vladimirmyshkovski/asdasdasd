@@ -78,6 +78,7 @@ import {
   GetChannelInfoSuccessResponseDto,
   ChannelCredentials,
   ContentDiff,
+  GetAdminedPublicChannelByIdSuccessResponseDto,
 } from './dto';
 import {
   GetMessageHistoryOfChannelRequestDto,
@@ -92,6 +93,7 @@ import {
 } from '../../edgeql/queries';
 import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
 import { ContentComparor } from './comparors/ContentComparor';
+import { FileTelegramChannelService } from './service';
 
 @Injectable()
 export class TelegramChannelService {
@@ -106,6 +108,7 @@ export class TelegramChannelService {
     private readonly channelClient: TelegramChannelClientProvider,
     private readonly helper: TelegramChannelHelper,
     private readonly database: TelegramChannelDatabaseProvider,
+    readonly fileService: FileTelegramChannelService,
   ) {}
 
   async checkExistingChannels(request: ChannelDto[]) {
@@ -352,12 +355,33 @@ export class TelegramChannelService {
 
       try {
         await this.client.connect(client);
-        const channels = await this.channelClient.getAdminedPublicChannels({
+        const channelsInfo = await this.channelClient.getAdminedPublicChannels({
           ...input,
           client,
         });
+        const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+        for (const channel of channelsInfo) {
+          let url = 'no_photo';
+          if (channel.photo) {
+            const peer = this.channelClient.getInputChannel({
+              channelId: bigInt(channel.channelId),
+              accessHash: bigInt(channel.accessHash),
+            });
+            const savedFile = await this.fileService.saveTgFileToMinio({
+              client,
+              media: new Api.MessageMediaPhoto({}),
+              location: new Api.InputPeerPhotoFileLocation({
+                peer,
+                photoId: channel.photo.id,
+              }),
+              objectName: channel.photo.id.toString(),
+            });
+            url = savedFile.url;
+          }
+          channels.push({ ...channel, photo: url });
+        }
         return {
-          success: channels,
+          success: { channels },
         };
       } finally {
         await this.client.disconnect(client);

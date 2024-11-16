@@ -65,6 +65,14 @@ import {
   DownloadFileFromMessageRequestDto,
   DownloadFileFromMessageResponseDto,
 } from '../dto/filesDto/getFile.dto';
+import {
+  DownloadChannelPhotoByIdRequestDto,
+  DownloadChannelPhotoByIdResponseDto,
+} from '../dto/channelDto/tgChannelDto/downloadChannelPhotoById.dto';
+import {
+  EditChannelPhotoByIdRequestDto,
+  EditChannelPhotoByIdResponseDto,
+} from '../dto/channelDto/tgChannelDto/editChannelPhotoById.dto';
 
 @Injectable()
 export class ProxyTelegramChannelService {
@@ -271,5 +279,17 @@ export class ProxyTelegramChannelService {
     request: DownloadFileFromMessageRequestDto,
   ): Promise<DownloadFileFromMessageResponseDto> {
     return this.messageService.downloadFileFromMessage(request);
+  }
+
+  async downloadChannelPhotoById(
+    request: DownloadChannelPhotoByIdRequestDto,
+  ): Promise<DownloadChannelPhotoByIdResponseDto> {
+    return this.messageService.channelService.downloadChannelPhotoById(request);
+  }
+
+  async editChannelPhotoById(
+    request: EditChannelPhotoByIdRequestDto,
+  ): Promise<EditChannelPhotoByIdResponseDto> {
+    return this.messageService.channelService.editChannelPhotoById(request);
   }
 }

@@ -30,6 +30,8 @@ service TelegramChannelService {
   rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
   rpc ForwardMessages(ForwardMessagesRequest) returns (ForwardMessagesResponse) {}
   rpc DownloadFileFromMessage(DownloadFileFromMessageRequest) returns (DownloadFileFromMessageResponse) {}
+  rpc DownloadChannelPhotoById(DownloadChannelPhotoByIdRequest) returns (DownloadChannelPhotoByIdResponse) {}
+  rpc EditChannelPhotoById(EditChannelPhotoByIdRequest) returns (EditChannelPhotoByIdResponse) {}
 }
 
 
@@ -56,6 +58,7 @@ enum TelegramChannelServiceErrorCode {
  USER_CREATOR = 19;
  USER_NOT_PARTICIPANT = 20;
  MESSAGE_NOT_HAS_FILE = 21;
+ CHANNEL_NOT_HAS_PHOTO = 22;
 }
 
 enum EmoticonEnum {
@@ -788,4 +791,49 @@ message DownloadFileFromMessageErrorResponse{
 
 message DownloadFileFromMessageSuccessResponse{
   string downloadedFileUrl = 1;
+}
+
+////////////////////////////////////////
+
+message DownloadChannelPhotoByIdRequest {
+  string channelId = 1;
+}
+
+message DownloadChannelPhotoByIdResponse{
+  oneof response {
+    DownloadChannelPhotoByIdSuccessResponse success = 1;
+    DownloadChannelPhotoByIdErrorResponse error = 2;
+  }
+}
+
+message DownloadChannelPhotoByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DownloadChannelPhotoByIdSuccessResponse{
+  string downloadedPhotoUrl = 1;
+}
+
+////////////////////////////////////////
+
+message EditChannelPhotoByIdRequest {
+  string channelId = 1;
+  string newPhotoUrl = 2;
+}
+
+message EditChannelPhotoByIdResponse{
+  oneof response {
+    EditChannelPhotoByIdSuccessResponse success = 1;
+    EditChannelPhotoByIdErrorResponse error = 2;
+  }
+}
+
+message EditChannelPhotoByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message EditChannelPhotoByIdSuccessResponse{
+  bool succeed = 1;
 }

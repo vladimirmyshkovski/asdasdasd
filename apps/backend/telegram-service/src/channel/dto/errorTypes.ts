@@ -37,6 +37,8 @@ export abstract class ChannelErrors {
     MESSAGE_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
     MSG_ID_INVALID: TelegramChannelServiceErrorCode.MESSAGE_DOES_NOT_EXIST,
     MESSAGE_NOT_HAS_FILE: TelegramChannelServiceErrorCode.MESSAGE_NOT_HAS_FILE,
+    CHANNEL_NOT_HAS_PHOTO:
+      TelegramChannelServiceErrorCode.CHANNEL_NOT_HAS_PHOTO,
   };
 
   public static keys: string[] = Object.keys(ChannelErrors.getErrors);

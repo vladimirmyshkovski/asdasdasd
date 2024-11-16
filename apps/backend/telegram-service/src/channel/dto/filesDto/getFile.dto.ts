@@ -38,6 +38,7 @@ export class DownloadFileFromMessageResponseDto
 export class GetFileInputDto {
   client: TelegramClient;
   media: Api.TypeMessageMedia;
+  fileLocation: GetFileLocationOutputDto;
 }
 
 export class GetFileLocationOutputDto {
