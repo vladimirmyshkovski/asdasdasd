@@ -364,7 +364,12 @@ export class MessageTelegramChannelService {
   async getMessageHistoryOfChannel(
     request: GetMessageHistoryOfChannelRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
-    const { client, username, offset, limit } = request;
+    const {
+      client,
+      username,
+      offset = request.offset ? request.offset : 0,
+      limit,
+    } = request;
     try {
       await this.baseService.client.connect(client);
       const ifExists = await this.channelService.channelClient.checkUsername({
@@ -383,7 +388,7 @@ export class MessageTelegramChannelService {
     }
 
     const messages: GetMessageHistoryOfChannelSuccessResponseDto[] = [];
-
+    let newOffset = -1;
     try {
       const resultOutput =
         await this.channelService.channelClient.getMessagesHistoryOfChannelByChannelId(
@@ -424,34 +429,36 @@ export class MessageTelegramChannelService {
           return message;
         });
       */
-      for (const messageOutput of resultOutput) {
+      for (const messageOutput of resultOutput.messages) {
         const message: GetMessageHistoryOfChannelSuccessResponseDto = {
           id: messageOutput.id,
           type: messageOutput.type,
           text: messageOutput.text,
           reactions: messageOutput.reactions,
+          groupedId: messageOutput.groupedId,
         };
         if (messageOutput.forwardedFrom) {
-          let channelUsername = 'dont have access';
-          try {
-            const channel =
-              await this.channelService.channelClient.getChannelInfo({
-                client,
-                channelId: messageOutput.forwardedFrom.channelId,
-              });
-            channelUsername = channel.username;
-          } catch (e) {
-            channelUsername = this.baseService.helper.providerErrorsHandler({
-              error: e,
-            }).message;
-          }
+          // let channelUsername = 'dont have access';
+          // try {
+          //   const channel =
+          //     await this.channelService.channelClient.getChannelInfo({
+          //       client,
+          //       channelId: messageOutput.forwardedFrom.channelId,
+          //     });
+          //   channelUsername = channel.username;
+          // } catch (e) {
+          //   channelUsername = this.baseService.helper.providerErrorsHandler({
+          //     error: e,
+          //   }).message;
+          // }
           message.forwardedFrom = {
             originalMessageId: messageOutput.forwardedFrom.originalMessageId,
-            channelUsername: channelUsername,
+            channelUsername: messageOutput.forwardedFrom.channelId.toString(),
           };
         }
 
         messages.push(message);
+        newOffset = resultOutput.newOffest;
       }
     } catch (e) {
       return {
@@ -466,6 +473,7 @@ export class MessageTelegramChannelService {
     return {
       success: {
         messages,
+        newOffset,
       },
     };
   }
@@ -522,29 +530,6 @@ export class MessageTelegramChannelService {
         id: Number(messageId),
       });
       if (message.media) {
-        // const file = await this.channelService.channelClient.getFile({
-        //   client,
-        //   media: message.media,
-        // });
-        // const name =
-        //   'testPhotoDownload.' + FileMetadata.GetFileExt(file.mimeType);
-        // const fileInfo = await this.minio.putObject({
-        //   account: '',
-        //   bucketName: 'bucket',
-        //   objectName: name,
-        //   size: file.buffer.length,
-        //   contentType: file.mimeType,
-        //   buffer: file.buffer,
-        // });
-        // const url = await this.minio.presignedPutObject({
-        //   account: '',
-        //   bucketName: 'bucket',
-        //   objectName: name,
-        // });
-        // console.log(url);
-        // return {
-        //   success: { downloadedFileUrl: url.substring(0, url.indexOf('?')) },
-        // };
         const savedFile = await this.fileService.saveTgFileToMinio({
           client,
           media: message.media,
@@ -564,4 +549,8 @@ export class MessageTelegramChannelService {
       await this.baseService.client.disconnect(client);
     }
   }
+
+  // toPublication(messageIds: number[]) {
+
+  // }
 }

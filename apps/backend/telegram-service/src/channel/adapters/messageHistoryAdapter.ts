@@ -52,6 +52,7 @@ export class MessageHistoryAdapter {
         reactions: MessageHistoryAdapter.getReactionsFromMessage(message),
         media: message.media,
         forwardedFrom: MessageHistoryAdapter.toForwardedFrom(message.fwdFrom),
+        groupedId: message.groupedId ? message.groupedId.toString() : undefined,
       };
     } else if (message.className == 'MessageService') {
       return {
