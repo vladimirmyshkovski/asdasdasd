@@ -18,6 +18,11 @@ export class GetMessageHistoryOfChannelInputDto {
   offset: number;
 }
 
+export class GetMessagesHistoryOfChannelOutputDto {
+  messages: GetMessageHistoryOfChannelOutputDto[];
+  newOffest: number;
+}
+
 export class GetMessageHistoryOfChannelRequestDto {
   limit: number;
   offset: number;
@@ -41,6 +46,7 @@ export class GetMessageHistoryOfChannelOutputDto {
   @IsNotEmptyObject({}, { message: 'reactions can not be null' })
   reactions: ReactionFromMessageDto[];
   forwardedFrom?: ForwardedFromOutputDto;
+  groupedId?: string;
 }
 
 export class GetMessageHistoryOfChannelSuccessResponseDto
@@ -51,6 +57,7 @@ export class GetMessageHistoryOfChannelSuccessResponseDto
   text: string;
   reactions: ReactionFromMessage[];
   forwardedFrom?: ForwardedFromDto;
+  groupedId?: string;
 }
 
 export class GetMessageHistoryOfChannelResponseDto

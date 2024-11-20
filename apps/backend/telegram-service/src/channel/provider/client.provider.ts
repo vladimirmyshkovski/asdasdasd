@@ -57,6 +57,7 @@ import { TelegramChannelClientParser } from '../parser';
 import {
   GetMessageHistoryOfChannelInputDto,
   GetMessageHistoryOfChannelOutputDto,
+  GetMessagesHistoryOfChannelOutputDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/filesDto/getFile.dto';
@@ -188,40 +189,12 @@ export class TelegramChannelClientProvider {
       const channel = TelegramChannelClientParser.parseChannel(chat);
 
       if (channel) {
-        // const photoUrl = channel.photo
-        //   ? `${channel.photo.id}_photo_url`
-        //   : 'no_photo_url';
-        //channels.push({ ...channel, photo: photoUrl });
         channels.push(channel);
       }
     }
 
     return channels;
   }
-
-  // async getChannelPhoto({
-  //   client,
-  //   channelId,
-  //   accessHash,
-  // }: {
-  //   client: TelegramClient;
-  //   channelId: bigInt.BigInteger;
-  //   accessHash: bigInt.BigInteger;
-  // }): Promise<Api.Photo> {
-  //   const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
-  //     channelId,
-  //     accessHash,
-  //   });
-  //   const response = await client.invoke(
-  //     new Api.photos.GetUserPhotos({
-  //       userId: channel,
-  //       offset: 0,
-  //       maxId: undefined,
-  //       limit: 1,
-  //     }),
-  //   );
-  //   return (response as Api.photos.Photos).photos[0] as Api.Photo;
-  // }
 
   async checkUsername({
     client,
@@ -540,9 +513,7 @@ export class TelegramChannelClientProvider {
     username,
     limit,
     offset,
-  }: GetMessageHistoryOfChannelInputDto): Promise<
-    GetMessageHistoryOfChannelOutputDto[]
-  > {
+  }: GetMessageHistoryOfChannelInputDto): Promise<GetMessagesHistoryOfChannelOutputDto> {
     let response: Api.messages.TypeMessages;
 
     try {
@@ -555,10 +526,28 @@ export class TelegramChannelClientProvider {
       );
     } catch (e) {}
 
-    const result: GetMessageHistoryOfChannelOutputDto[] = [];
+    let result: GetMessageHistoryOfChannelOutputDto[] = [];
 
-    for (const message of (response! as Api.messages.Messages).messages) {
+    const messages = (response! as Api.messages.Messages).messages;
+    for (let i = 0; i < messages.length; i++) {
+      const message = messages[i];
       if (message.className == 'Message') {
+        if (message.groupedId) {
+          const lastGroupMessageOffset = offset + i + 1;
+          const messageGroup = await this.getMessageGroup({
+            client,
+            channelUsername: username,
+            lastGroupMessageOffset,
+            groupedId: message.groupedId,
+          });
+          const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
+          result = result.concat(adaptedMessage, messageGroup);
+          if (result.length >= limit) break;
+          else {
+            i += messageGroup.length;
+            continue;
+          }
+        }
       }
       try {
         const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
@@ -569,7 +558,83 @@ export class TelegramChannelClientProvider {
       }
     }
 
+    return { messages: result, newOffest: offset + result.length };
+  }
+
+  async getMessageGroup({
+    client,
+    channelUsername,
+    lastGroupMessageOffset,
+    groupedId,
+  }: {
+    client: TelegramClient;
+    channelUsername: string;
+    lastGroupMessageOffset: number;
+    groupedId: bigInt.BigInteger;
+  }) {
+    let response: Api.messages.TypeMessages;
+    const result: GetMessageHistoryOfChannelOutputDto[] = [];
+    const MAX_MESSAGES_IN_GROUP = 10;
+    const chunk = Math.round(Math.sqrt(MAX_MESSAGES_IN_GROUP - 1));
+    const steps = Math.ceil((MAX_MESSAGES_IN_GROUP - 1) / chunk);
+    try {
+      for (let i = 0; i < steps; i++) {
+        response = await client.invoke(
+          new Api.messages.GetHistory({
+            peer: channelUsername,
+            addOffset: lastGroupMessageOffset + chunk * i,
+            limit: chunk,
+          }),
+        );
+
+        for (const message of (response! as Api.messages.Messages).messages) {
+          if (
+            message.className == 'Message' &&
+            message.groupedId &&
+            message.groupedId.equals(groupedId)
+          ) {
+            try {
+              const adaptedMessage =
+                MessageHistoryAdapter.fromTgMessage(message);
+              result.push(adaptedMessage);
+            } catch (e) {
+              console.log(e);
+            }
+          } else return result;
+        }
+      }
+    } catch (e) {}
+
     return result;
+  }
+
+  async isMessageGroup({
+    client,
+    channelId,
+    accessHash,
+    messageIds,
+  }: {
+    client: TelegramClient;
+    channelId: bigInt.BigInteger;
+    accessHash: bigInt.BigInteger;
+    messageIds: number[];
+  }): Promise<boolean> {
+    if (messageIds.length <= 1) return false;
+    const messages = await this.getMessages({
+      client,
+      channelId,
+      accessHash,
+      ids: messageIds,
+    });
+
+    const groupedId = messages[0].groupedId;
+    if (!groupedId) return false;
+    for (let i = 1; i < messages.length; i++) {
+      const message = messages[i];
+      if (!message.groupedId || message.groupedId.localeCompare(groupedId) != 0)
+        return false;
+    }
+    return true;
   }
 
   async editChannelPhoto({

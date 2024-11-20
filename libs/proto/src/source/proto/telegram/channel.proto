@@ -464,6 +464,7 @@ message GetMessageHistoryOfChannelErrorResponse{
 
 message MessagesHistoryOfChannelSuccessResponse{
   repeated GetMessageHistoryOfChannelSuccessResponse messages = 1;
+  int32 newOffset = 2;
 }
 
 message GetMessageHistoryOfChannelSuccessResponse{
@@ -476,6 +477,7 @@ message GetMessageHistoryOfChannelSuccessResponse{
   string text = 3;
   repeated ReactionFromMessage reactions = 4;
   optional ForwardedFrom forwardedFrom = 5;
+  optional string groupedId = 6;
 }
 
 message ForwardedFrom{
