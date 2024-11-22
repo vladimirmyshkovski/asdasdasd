@@ -8,6 +8,10 @@ import {
   UpdatePostByIdResponse,
   DeletePostByIdRequest,
   DeletePostByIdResponse,
+  GetContentFromTgMessagesByIdRequest,
+  GetContentFromTgMessagesByIdResponse,
+  GetTelegramChannelByIdRequest,
+  GetTelegramChannelByIdResponse,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
@@ -48,6 +52,22 @@ export class TelegramChannelGrpcServiseProvider implements OnModuleInit {
   ): Promise<UpdatePostByIdResponse> {
     return await parseGRPCResponse(
       this.telegramChannelGRPCService.updatePostById(post),
+    );
+  }
+
+  public async getContentFromTgMessagesById(
+    request: GetContentFromTgMessagesByIdRequest,
+  ): Promise<GetContentFromTgMessagesByIdResponse> {
+    return await parseGRPCResponse(
+      this.telegramChannelGRPCService.getContentFromTgMessagesById(request),
+    );
+  }
+
+  public async getTelegramChannelById(
+    request: GetTelegramChannelByIdRequest,
+  ): Promise<GetTelegramChannelByIdResponse> {
+    return await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelById(request),
     );
   }
 }

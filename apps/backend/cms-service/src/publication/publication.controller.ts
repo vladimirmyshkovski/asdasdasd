@@ -14,6 +14,8 @@ import {
   UnpublishPublicationByIdResponse,
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
+  FromTgMessagesToPublicationRequest,
+  FromTgMessagesToPublicationResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
@@ -31,6 +33,7 @@ import {
   PublicationServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { PublicationDirector } from './builder';
+import { Observable } from 'rxjs';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -189,5 +192,11 @@ export class PublicationController implements PublicationServiceController {
     request: UnpublishPublicationByIdRequest,
   ): Promise<UnpublishPublicationByIdResponse> {
     return await this.publicationService.unpublishPublicationById(request);
+  }
+
+  async fromTgMessagesToPublication(
+    request: FromTgMessagesToPublicationRequest,
+  ): Promise<FromTgMessagesToPublicationResponse> {
+    return await this.publicationService.fromTgMessagesToPublication(request);
   }
 }

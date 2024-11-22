@@ -13,6 +13,7 @@ import {
   GetMessageHistoryOfChannelByChannelIdResponseDto,
   ReadMessagesRequestDto,
   ReadMessagesResponseDto,
+  SaveTgFileToMinioOutputDto,
   SendMessageInChannelByChannelIdOutputDto,
   SendMessageInChannelByChannelIdRequestDto,
   SendMessageInChannelByChannelIdResponseDto,
@@ -20,7 +21,10 @@ import {
 import { RPCError } from 'telegram/errors';
 import { Api, TelegramClient } from 'telegram';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
-import { GetMessageHistoryOfChannelByChannelIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
+import {
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessageHistoryOfChannelSuccessResponse_MessageType,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
   GetMessageHistoryOfChannelSuccessResponseDto,
@@ -36,6 +40,14 @@ import {
   FileTelegramChannelService,
   PostTelegramChannelService,
 } from '.';
+import {
+  GetContentFromTgMessageOutputDto,
+  GetContentFromTgMessagesByIdRequestDto,
+  GetContentFromTgMessagesByIdResponseDto,
+  GetContentFromTgMessagesOutputDto,
+  MessageContentDto,
+} from '../dto/messageDto/getContentFromTgMessages.dto';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -550,7 +562,89 @@ export class MessageTelegramChannelService {
     }
   }
 
-  // toPublication(messageIds: number[]) {
+  async getContentFromTgMessageById(request: {
+    channel: ChannelCredentials;
+    messageId: number;
+  }): Promise<MessageContentDto> {
+    const { messageId, channel } = request;
+    const { client, channelId, accessHash } = channel;
+    const message = await this.channelService.channelClient.getMessage({
+      client,
+      channelId,
+      accessHash,
+      id: messageId,
+    });
+    if (
+      message.type ==
+      GetMessageHistoryOfChannelSuccessResponse_MessageType.SERVICE
+    )
+      throw new Error('IS_SERVICE_MESSAGE');
+    const text = message.text;
+    let savedFile: SaveTgFileToMinioOutputDto | undefined;
+    if (message.media) {
+      const nowStr = `photo_${uuidv4()}`;
+      savedFile = await this.fileService.saveTgFileToMinio({
+        client,
+        media: message.media,
+        objectName: nowStr,
+      });
+    }
 
-  // }
+    return {
+      text,
+      url: savedFile ? savedFile.url : undefined,
+      tgId: message.id.toString(),
+    };
+  }
+
+  async getContentFromTgMessagesById(
+    request: GetContentFromTgMessagesByIdRequestDto,
+  ): Promise<GetContentFromTgMessagesByIdResponseDto> {
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      if (!request.messageIds || request.messageIds.length == 0)
+        throw new Error('NEED_MESSAGE_ID');
+      const messageIds = request.messageIds.map((messageId) =>
+        Number(messageId),
+      );
+
+      if (messageIds.length == 1) {
+        const messageContent = await this.getContentFromTgMessageById({
+          channel,
+          messageId: messageIds[0],
+        });
+        return { success: { messageContents: [messageContent] } };
+      } else {
+        const isGroup = await this.channelService.channelClient.isMessageGroup({
+          client,
+          channelId,
+          accessHash,
+          messageIds,
+        });
+        if (!isGroup) throw new Error('IS_NOT_GROUP');
+        const messageContents: MessageContentDto[] = [];
+        for (const messageId of messageIds) {
+          const messageContent = await this.getContentFromTgMessageById({
+            channel,
+            messageId: messageId,
+          });
+          messageContents.push(messageContent);
+        }
+        return { success: { messageContents } };
+      }
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
 }
