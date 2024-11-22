@@ -39,6 +39,11 @@ export abstract class ChannelErrors {
     MESSAGE_NOT_HAS_FILE: TelegramChannelServiceErrorCode.MESSAGE_NOT_HAS_FILE,
     CHANNEL_NOT_HAS_PHOTO:
       TelegramChannelServiceErrorCode.CHANNEL_NOT_HAS_PHOTO,
+    IS_NOT_GROUP: TelegramChannelServiceErrorCode.IS_NOT_GROUP,
+    NEED_MESSAGE_ID: TelegramChannelServiceErrorCode.NEED_MESSAGE_ID,
+    IS_SERVICE_MESSAGE: TelegramChannelServiceErrorCode.IS_SERVICE_MESSAGE,
+    PHOTO_NOT_HAS_PROGRESSIVE_FORMAT:
+      TelegramChannelServiceErrorCode.PHOTO_NOT_HAS_PROGRESSIVE_FORMAT,
   };
 
   public static keys: string[] = Object.keys(ChannelErrors.getErrors);

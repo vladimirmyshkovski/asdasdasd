@@ -72,3 +72,4 @@ export * from './reactionDto/ifUserReactedOnMessage.dto';
 export * from './messageDto/getMessageHistoryOfChannel.dto';
 export * from './filesDto/getFile.dto';
 export * from './filesDto/saveTgFileToMinio.dto';
+export * from './messageDto/getContentFromTgMessages.dto';

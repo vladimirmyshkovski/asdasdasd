@@ -32,6 +32,7 @@ service TelegramChannelService {
   rpc DownloadFileFromMessage(DownloadFileFromMessageRequest) returns (DownloadFileFromMessageResponse) {}
   rpc DownloadChannelPhotoById(DownloadChannelPhotoByIdRequest) returns (DownloadChannelPhotoByIdResponse) {}
   rpc EditChannelPhotoById(EditChannelPhotoByIdRequest) returns (EditChannelPhotoByIdResponse) {}
+  rpc GetContentFromTgMessagesById(GetContentFromTgMessagesByIdRequest) returns (GetContentFromTgMessagesByIdResponse) {}
 }
 
 
@@ -59,6 +60,10 @@ enum TelegramChannelServiceErrorCode {
  USER_NOT_PARTICIPANT = 20;
  MESSAGE_NOT_HAS_FILE = 21;
  CHANNEL_NOT_HAS_PHOTO = 22;
+ IS_NOT_GROUP = 23;
+ NEED_MESSAGE_ID = 24;
+ IS_SERVICE_MESSAGE = 25;
+ PHOTO_NOT_HAS_PROGRESSIVE_FORMAT = 26;
 }
 
 enum EmoticonEnum {
@@ -838,4 +843,33 @@ message EditChannelPhotoByIdErrorResponse{
 
 message EditChannelPhotoByIdSuccessResponse{
   bool succeed = 1;
+}
+
+///////////////////////////////////////
+
+message MessageContent{
+  string text = 1;
+  optional string url = 2;
+  string tgId = 3;
+}
+
+message GetContentFromTgMessagesByIdRequest {
+  string channelId = 1;
+  repeated string messageIds = 2;
+}
+
+message GetContentFromTgMessagesByIdResponse{
+  oneof response {
+    GetContentFromTgMessagesByIdSuccessResponse success = 1;
+    GetContentFromTgMessagesByIdErrorResponse error = 2;
+  }
+}
+
+message GetContentFromTgMessagesByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetContentFromTgMessagesByIdSuccessResponse{
+  repeated MessageContent messageContents = 1;
 }

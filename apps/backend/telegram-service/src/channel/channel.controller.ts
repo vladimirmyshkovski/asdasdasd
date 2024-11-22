@@ -23,6 +23,8 @@ import {
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
   GetChannelParticipantResponse,
+  GetContentFromTgMessagesByIdRequest,
+  GetContentFromTgMessagesByIdResponse,
   GetEmojisListResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelByChannelUsernameRequest,
@@ -256,5 +258,11 @@ export class TelegramChannelController
     request: EditChannelPhotoByIdRequest,
   ): Promise<EditChannelPhotoByIdResponse> {
     return await this.service.editChannelPhotoById(request);
+  }
+
+  async getContentFromTgMessagesById(
+    request: GetContentFromTgMessagesByIdRequest,
+  ): Promise<GetContentFromTgMessagesByIdResponse> {
+    return this.service.getContentFromTgMessagesById(request);
   }
 }

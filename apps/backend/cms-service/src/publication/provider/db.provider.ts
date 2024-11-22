@@ -51,6 +51,7 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
+import { toEdgedbDate } from '../../common/helpers';
 
 @Injectable()
 export class PublicationDatabaseProvider {
@@ -59,14 +60,17 @@ export class PublicationDatabaseProvider {
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, channelId, startDate, endDate } = request;
+    const { contentId, planId, channelId, startDate, endDate, postId, status } =
+      request;
 
     const { id } = await createPublication(this.$edgedb.client, {
       contentId,
       channelId,
       planId,
-      startDate,
-      endDate,
+      postId,
+      startDate: startDate ? startDate : toEdgedbDate(new Date(Date.now())),
+      endDate: endDate ? endDate : toEdgedbDate(new Date(Date.now())),
+      status: status == undefined ? 'Created' : (status as PublicationStatus),
     });
     return { id };
   }

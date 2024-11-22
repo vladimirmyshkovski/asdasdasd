@@ -575,15 +575,19 @@ export class TelegramChannelClientProvider {
     let response: Api.messages.TypeMessages;
     const result: GetMessageHistoryOfChannelOutputDto[] = [];
     const MAX_MESSAGES_IN_GROUP = 10;
-    const chunk = Math.round(Math.sqrt(MAX_MESSAGES_IN_GROUP - 1));
-    const steps = Math.ceil((MAX_MESSAGES_IN_GROUP - 1) / chunk);
+    const groupLength = MAX_MESSAGES_IN_GROUP - 1;
+    const chunk = Math.round(Math.sqrt(groupLength));
+    const steps = Math.ceil(groupLength / chunk);
+    const lastChunk = groupLength - (steps - 1) * chunk;
     try {
       for (let i = 0; i < steps; i++) {
+        const currentChunk =
+          i == steps - 1 && steps * chunk > groupLength ? lastChunk : chunk;
         response = await client.invoke(
           new Api.messages.GetHistory({
             peer: channelUsername,
             addOffset: lastGroupMessageOffset + chunk * i,
-            limit: chunk,
+            limit: currentChunk,
           }),
         );
 

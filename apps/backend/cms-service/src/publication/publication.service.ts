@@ -14,6 +14,8 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import type {
   DeletePublicationByIdResponse,
+  FromTgMessagesToPublicationRequest,
+  FromTgMessagesToPublicationResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
@@ -43,11 +45,14 @@ import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequ
 import {
   PublicationDatabaseProvider,
   PublicationJobDatabaseProvider,
+  TelegramPostGrpcServiseProvider,
 } from './provider';
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { handlePublicationServiceError } from './publication.handler';
 import { logger } from './publication.logger';
 import { PublishPostInputDto } from './dto/publishPost.dto';
+import { PlanService } from '../plan';
+import { toEdgedbDate } from '../common/helpers';
 
 @Injectable()
 export class PublicationService {
@@ -58,7 +63,9 @@ export class PublicationService {
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
+    private readonly telegramPostGrcpServiseProvider: TelegramPostGrpcServiseProvider,
     private readonly contentService: ContentService,
+    private readonly planService: PlanService,
   ) {}
 
   async createPublication(
@@ -283,6 +290,13 @@ export class PublicationService {
     const publication =
       await this.publicationDatabaseProvider.getPublicationById(request);
 
+    // await this.tgMessagesToPublication(
+    //   '19ed036e-541a-11ef-becf-dfe592cd67a0',
+    //   ['475', '474', '473'],
+    //   '13858235130042938',
+    //   'from_tg_messages_plan',
+    // );
+
     if (!publication) throw new Error('getPublicationById::response was null');
     return {
       ...publication,
@@ -455,5 +469,156 @@ export class PublicationService {
         code: PublicationServiceErrorCode.UNRECOGNIZED,
       });
     }
+  }
+
+  async fromTgMessagesToPublication(
+    request: FromTgMessagesToPublicationRequest,
+  ): Promise<FromTgMessagesToPublicationResponse> {
+    const { channelId, messageIds, groupedId, planName } = request;
+    const messageContents =
+      await this.telegramChannelGrcpServiseProvider.getContentFromTgMessagesById(
+        { channelId, messageIds },
+      );
+    if (!messageContents.success) {
+      if (messageContents.error)
+        return {
+          error: {
+            message: messageContents.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const createContentResp = await this.contentService.createContent({
+      raw: JSON.stringify({ files: messageContents.success.messageContents }),
+    });
+    if (!createContentResp.success) {
+      if (createContentResp.error)
+        return {
+          error: {
+            message: createContentResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+    const getContentResp = await this.contentService.getContentById({
+      id: createContentResp.success.id,
+    });
+    const content = await this.contentService.handleGetContentErrors(
+      getContentResp,
+    );
+    const firstId = Math.min(...messageIds.map((id) => Number(id)));
+    const channelResp =
+      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
+        id: channelId,
+      });
+    if (!channelResp.success) {
+      if (channelResp.error)
+        return {
+          error: {
+            message: channelResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const raw: { fileIds: { messageContentId: string; tgId: string }[] } = {
+      fileIds: [],
+    };
+    const contentRaw = JSON.parse(content.raw);
+    for (let i = 0; i < contentRaw.length; i++) {
+      const element = contentRaw[i];
+      raw.fileIds.push({
+        messageContentId: element.id,
+        tgId: messageContents.success.messageContents[i].tgId,
+      });
+    }
+
+    const postResp = await this.telegramPostGrcpServiseProvider.createPost({
+      url: `https://t.me/${channelResp.success.username}/${firstId}`,
+      groupedId,
+      channel: channelId,
+      raw: JSON.stringify(raw),
+    });
+
+    if (!postResp.success) {
+      if (postResp.error)
+        return {
+          error: {
+            message: postResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const start = Date.now();
+    const startAtStr = toEdgedbDate(new Date());
+    const end = start + 86400000;
+    const endAtStr = toEdgedbDate(new Date(end));
+
+    const planResp = await this.planService.createPlan({
+      channelId,
+      name: planName,
+      startDate: startAtStr,
+      endDate: endAtStr,
+    });
+
+    if (!planResp.success) {
+      if (planResp.error)
+        return {
+          error: {
+            message: planResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const publicationResp = await this.createPublication({
+      planId: planResp.success.id,
+      channelId,
+      postId: postResp.success.id,
+      contentId: content.id,
+      startDate: undefined,
+      endDate: endAtStr,
+      status: 'Published',
+    });
+
+    console.log(publicationResp.id);
+    return { success: { publicationId: publicationResp.id } };
   }
 }

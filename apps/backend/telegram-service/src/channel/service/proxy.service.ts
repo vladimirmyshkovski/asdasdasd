@@ -22,6 +22,8 @@ import {
   GetChannelInfoResponseDto,
   GetChannelParticipantRequestDto,
   GetChannelParticipantResponseDto,
+  GetContentFromTgMessagesByIdRequestDto,
+  GetContentFromTgMessagesByIdResponseDto,
   GetMessageHistoryOfChannelByChannelIdRequestDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
@@ -291,5 +293,11 @@ export class ProxyTelegramChannelService {
     request: EditChannelPhotoByIdRequestDto,
   ): Promise<EditChannelPhotoByIdResponseDto> {
     return this.messageService.channelService.editChannelPhotoById(request);
+  }
+
+  async getContentFromTgMessagesById(
+    request: GetContentFromTgMessagesByIdRequestDto,
+  ): Promise<GetContentFromTgMessagesByIdResponseDto> {
+    return this.messageService.getContentFromTgMessagesById(request);
   }
 }

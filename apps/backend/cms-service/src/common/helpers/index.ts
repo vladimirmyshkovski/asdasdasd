@@ -13,3 +13,12 @@ export async function parseGRPCResponse<T>(
   }
   return res;
 }
+
+export function toEdgedbDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const day = date.getDay();
+  return `${year}-${day < 10 ? '0' + day : day}-${
+    month < 10 ? '0' + month : month
+  }T00:00:00-00:00`;
+}

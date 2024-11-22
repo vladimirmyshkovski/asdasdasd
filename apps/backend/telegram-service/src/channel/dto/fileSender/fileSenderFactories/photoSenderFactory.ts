@@ -14,7 +14,7 @@ class PhotoSenderFactory implements FileSenderFactory {
       throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
     const { id, accessHash, fileReference } = messageMedia.photo;
     for (const size of messageMedia.photo.sizes) {
-      if (size.className == 'PhotoSize')
+      if (size.className == 'PhotoSizeProgressive')
         return {
           location: new Api.InputPhotoFileLocation({
             id,
@@ -22,23 +22,23 @@ class PhotoSenderFactory implements FileSenderFactory {
             fileReference,
             thumbSize: size.type,
           }),
-          size: bigInt(size.size),
+          size: bigInt(Math.max(...size.sizes)),
         };
     }
-    throw new Error('HAS_NOT_STRIPED_FORMAT');
+    throw new Error('PHOTO_NOT_HAS_PROGRESSIVE_FORMAT');
   }
 
-  getInputFileSize(messageMedia: Api.TypeMessageMedia): number {
-    if (messageMedia.className !== 'MessageMediaPhoto')
-      throw new Error('WRONG_MEDIA_FORMAT: ' + messageMedia.className);
+  // getInputFileSize(messageMedia: Api.TypeMessageMedia): number {
+  //   if (messageMedia.className !== 'MessageMediaPhoto')
+  //     throw new Error('WRONG_MEDIA_FORMAT: ' + messageMedia.className);
 
-    if (!messageMedia.photo || messageMedia.photo.className != 'Photo')
-      throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
-    for (const size of messageMedia.photo.sizes) {
-      if (size.className == 'PhotoSize') return size.size;
-    }
-    throw new Error('HAS_NOT_SIZES');
-  }
+  //   if (!messageMedia.photo || messageMedia.photo.className != 'Photo')
+  //     throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
+  //   for (const size of messageMedia.photo.sizes) {
+  //     if (size.className == 'PhotoSizeProgressive') return size.size;
+  //   }
+  //   throw new Error('HAS_NOT_SIZES');
+  // }
 
   createDocumentAttributes(): DocumentAttributes {
     return new PhotoDocumentAttributes();
