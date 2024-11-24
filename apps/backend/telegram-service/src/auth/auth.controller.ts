@@ -1,9 +1,13 @@
 import { Controller } from '@nestjs/common';
 import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
+  SendCodeByAppIdRequest,
+  SendCodeByAppIdResponse,
   TelegramAuthServiceController,
   TelegramAuthServiceControllerMethods,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
+  VerifyCodeByAppIdRequest,
+  VerifyCodeByAppIdResponse,
 } from '@kvads/proto/dist/target/telegram/auth.pb';
 import { TelegramAuthService } from './auth.service';
 import {
@@ -19,36 +23,14 @@ export class TelegramAuthController implements TelegramAuthServiceController {
   constructor(private readonly telegramAuthService: TelegramAuthService) {}
 
   async sendCodeByAppId(
-    request: SendCodeByAppIdRequestDto,
-  ): Promise<SendCodeByAppIdResponseDto> {
-    try {
-      const { sent } = await this.telegramAuthService.sendCodeByAppId(request);
-      return { success: { sent } };
-    } catch {
-      return {
-        error: {
-          message: '',
-          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    request: SendCodeByAppIdRequest,
+  ): Promise<SendCodeByAppIdResponse> {
+    return await this.telegramAuthService.sendCodeByAppId(request);
   }
 
   async verifyCodeByAppId(
-    request: VerifyCodeByAppIdRequestDto,
-  ): Promise<VerifyCodeByAppIdResponseDto> {
-    try {
-      const { verified } = await this.telegramAuthService.verifyCodeByAppId(
-        request,
-      );
-      return { success: { verified } };
-    } catch {
-      return {
-        error: {
-          message: '',
-          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+    request: VerifyCodeByAppIdRequest,
+  ): Promise<VerifyCodeByAppIdResponse> {
+    return await this.telegramAuthService.verifyCodeByAppId(request);
   }
 }

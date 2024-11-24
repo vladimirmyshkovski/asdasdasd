@@ -5,11 +5,19 @@ import { logger } from './auth.logger';
 import {
   SendCodeByAppIdInputDto,
   SendCodeByAppIdOutputDto,
+  SendCodeByAppIdRequestDto,
+  SendCodeByAppIdResponseDto,
   VerifyCodeByAppIdInputDto,
   VerifyCodeByAppIdOutputDto,
+  VerifyCodeByAppIdRequestDto,
+  VerifyCodeByAppIdResponseDto,
 } from './dto';
 import { TelegramAppDatabaseProvider } from '../app';
 import { InjectQueue } from '@nestjs/bull';
+import {
+  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
+  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
+} from '@kvads/proto/dist/target/telegram/auth.pb';
 
 @Injectable()
 export class TelegramAuthService {
@@ -21,41 +29,63 @@ export class TelegramAuthService {
   ) {}
 
   async sendCodeByAppId(
-    input: SendCodeByAppIdInputDto,
-  ): Promise<SendCodeByAppIdOutputDto> {
+    input: SendCodeByAppIdRequestDto,
+  ): Promise<SendCodeByAppIdResponseDto> {
     try {
       const { id } = input;
       const app = await this.appDatabase.getTelegramAppById({ id });
       if (!app) {
-        return { sent: false };
+        return {
+          error: {
+            message: '',
+            code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.APP_DOES_NOT_EXIST,
+          },
+        };
       }
 
       await this.authQueue.add('sendCode', {
         id: input.id,
         ...app,
       });
-      return { sent: true };
+      return { success: { sent: true } };
     } catch (error) {
-      return { sent: false };
+      return {
+        error: {
+          message: '',
+          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
+      //return { sent: false };
     }
   }
 
   async verifyCodeByAppId(
-    input: VerifyCodeByAppIdInputDto,
-  ): Promise<VerifyCodeByAppIdOutputDto> {
+    input: VerifyCodeByAppIdRequestDto,
+  ): Promise<VerifyCodeByAppIdResponseDto> {
     try {
       const { id, code } = input;
       const app = await this.appDatabase.getTelegramAppById({ id });
       if (!app) {
-        return { verified: false };
+        //return { success: { verified: false } };
+        return {
+          error: {
+            message: '',
+            code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.APP_DOES_NOT_EXIST,
+          },
+        };
       }
       await this.authQueue.add('verifyCode', {
         id,
         code,
       });
-      return { verified: true };
+      return { success: { verified: true } };
     } catch (error) {
-      return { verified: false };
+      return {
+        error: {
+          message: error.message,
+          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
     }
   }
 }
