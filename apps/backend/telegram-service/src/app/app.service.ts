@@ -33,6 +33,7 @@ import {
   VerifyCodeByIdResponseDto,
   SendCodeByIdRequestDto,
   VerifyCodeByIdRequestDto,
+  GetTelegramAppByIdSuccessResponseDto,
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
@@ -149,6 +150,17 @@ export class TelegramAppService {
         },
       };
     }
+  }
+
+  async getTelegramAppSuccessById(
+    request: GetTelegramAppByIdRequestDto,
+  ): Promise<GetTelegramAppByIdSuccessResponseDto> {
+    const app = await this.getTelegramAppById(request);
+    if (!app.success) {
+      if (app.error) throw new Error(app.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return app.success;
   }
 
   async updateTelegramAppById(

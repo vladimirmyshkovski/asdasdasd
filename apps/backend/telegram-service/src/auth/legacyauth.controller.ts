@@ -24,8 +24,8 @@ export class TelegramLegacyAuthController
     request: SendCodeByAppIdRequestDto,
   ): Promise<SendCodeByAppIdResponseDto> {
     try {
-      const { sent } = await this.telegramAuthService.sendCodeByAppId(request);
-      return { success: { sent } };
+      const sent = await this.telegramAuthService.sendCodeByAppId(request);
+      return sent;
     } catch {
       return {
         error: {
@@ -40,10 +40,10 @@ export class TelegramLegacyAuthController
     request: VerifyCodeByAppIdRequestDto,
   ): Promise<VerifyCodeByAppIdResponseDto> {
     try {
-      const { verified } = await this.telegramAuthService.verifyCodeByAppId(
+      const verified = await this.telegramAuthService.verifyCodeByAppId(
         request,
       );
-      return { success: { verified } };
+      return verified;
     } catch {
       return {
         error: {
