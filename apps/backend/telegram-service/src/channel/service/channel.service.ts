@@ -538,7 +538,7 @@ export class ChannelTelegramChannelService {
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
     try {
       const { id } = input;
-      const app = await this.appService.getTelegramAppById({ id });
+      const app = await this.appService.getTelegramAppSuccessById({ id });
       if (!app) {
         throw new Error('Telegram App does not exist');
       }
