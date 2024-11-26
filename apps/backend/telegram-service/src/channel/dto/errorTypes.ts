@@ -44,6 +44,10 @@ export abstract class ChannelErrors {
     IS_SERVICE_MESSAGE: TelegramChannelServiceErrorCode.IS_SERVICE_MESSAGE,
     PHOTO_NOT_HAS_PROGRESSIVE_FORMAT:
       TelegramChannelServiceErrorCode.PHOTO_NOT_HAS_PROGRESSIVE_FORMAT,
+    USERNAME_OCCUPIED: TelegramChannelServiceErrorCode.USERNAME_OCCUPIED,
+    USERNAME_INVALID: TelegramChannelServiceErrorCode.USERNAME_INVALID,
+    USERNAME_PURCHASE_AVAILABLE:
+      TelegramChannelServiceErrorCode.USERNAME_PURCHASE_AVAILABLE,
   };
 
   public static keys: string[] = Object.keys(ChannelErrors.getErrors);

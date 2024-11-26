@@ -8,8 +8,8 @@ import {
   ChannelDto,
   CheckReactionRequestDto,
   CheckReactionResponseDto,
-  CreateTelegramChannelsRequestDto,
-  CreateTelegramChannelsResponseDto,
+  SetAdminedPublicChannelsRequestDto,
+  SetAdminedPublicChannelsResponseDto,
   DeleteMessagesFromChannelByAppIdRequestDto,
   DeleteMessagesFromChannelByAppIdResponseDto,
   EditMessageInChannelByAppIdRequestDto,
@@ -46,6 +46,8 @@ import {
   SendReactionResponseDto,
   UpdatePostByIdRequestDto,
   UpdatePostByIdResponseDto,
+  CreateTelegramChannelRequestDto,
+  CreateTelegramChannelResponseDto,
 } from './../dto';
 import { TelegramAppService } from '../../app';
 import { BaseTelegramChannelService } from './base.service';
@@ -95,9 +97,9 @@ export class ProxyTelegramChannelService {
    * Channel methods
    */
   async createTelegramChannels(
-    request: CreateTelegramChannelsRequestDto,
-  ): Promise<CreateTelegramChannelsResponseDto> {
-    return this.channelService.createTelegramChannels(request);
+    request: SetAdminedPublicChannelsRequestDto,
+  ): Promise<SetAdminedPublicChannelsResponseDto> {
+    return this.channelService.setAdminedPublicChannels(request);
   }
 
   async getTelegramChannelById(
@@ -299,5 +301,11 @@ export class ProxyTelegramChannelService {
     request: GetContentFromTgMessagesByIdRequestDto,
   ): Promise<GetContentFromTgMessagesByIdResponseDto> {
     return this.messageService.getContentFromTgMessagesById(request);
+  }
+
+  async createTelegramChannel(
+    request: CreateTelegramChannelRequestDto,
+  ): Promise<CreateTelegramChannelResponseDto> {
+    return this.channelService.createTelegramChannel(request);
   }
 }
