@@ -3,17 +3,17 @@ import {
   CreateTelegramChannelsReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import {
-  CreateTelegramChannelsErrorResponse,
-  CreateTelegramChannelsSuccessResponse,
-  CreateTelegramChannelsRequest,
-  CreateTelegramChannelsResponse,
+  SetAdminedPublicChannelsErrorResponse,
+  SetAdminedPublicChannelsSuccessResponse,
+  SetAdminedPublicChannelsRequest,
+  SetAdminedPublicChannelsResponse,
   TelegramChannelServiceErrorCode,
   Channel,
   TelegramChannelResponse,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
-export class CreateTelegramChannelsRequestDto
-  implements CreateTelegramChannelsRequest
+export class SetAdminedPublicChannelsRequestDto
+  implements SetAdminedPublicChannelsRequest
 {
   account: string;
   channels: ChannelDto[];
@@ -43,8 +43,8 @@ export class CreateTelegramChannelsOutputDto
   id: string;
 }
 
-export class CreateTelegramChannelsSuccessResponseDto
-  implements CreateTelegramChannelsSuccessResponse
+export class SetAdminedPublicChannelsSuccessResponseDto
+  implements SetAdminedPublicChannelsSuccessResponse
 {
   channels: TelegramChannelResponse[];
 }
@@ -54,16 +54,16 @@ export class TelegramChannelResponseDto implements TelegramChannelResponse {
   id: string;
 }
 
-export class CreateTelegramChannelsErrorResponseDto
-  implements CreateTelegramChannelsErrorResponse
+export class SetAdminedPublicChannelsErrorResponseDto
+  implements SetAdminedPublicChannelsErrorResponse
 {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class CreateTelegramChannelsResponseDto
-  implements CreateTelegramChannelsResponse
+export class SetAdminedPublicChannelsResponseDto
+  implements SetAdminedPublicChannelsResponse
 {
-  success?: CreateTelegramChannelsSuccessResponseDto | undefined;
-  error?: CreateTelegramChannelsErrorResponseDto | undefined;
+  success?: SetAdminedPublicChannelsSuccessResponseDto | undefined;
+  error?: SetAdminedPublicChannelsErrorResponseDto | undefined;
 }

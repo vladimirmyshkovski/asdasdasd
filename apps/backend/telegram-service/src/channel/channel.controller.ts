@@ -3,6 +3,8 @@ import {
   CancelReactionResponse,
   CheckReactionRequest,
   CheckReactionResponse,
+  CreateTelegramChannelRequest,
+  CreateTelegramChannelResponse,
   DeleteMessagesFromChannelByAppIdRequest,
   DeleteMessagesFromChannelByAppIdResponse,
   DeletePostByIdRequest,
@@ -48,8 +50,6 @@ import {
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { Controller } from '@nestjs/common';
 import {
-  CreateTelegramChannelsRequestDto,
-  CreateTelegramChannelsResponseDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
   GetTelegramChannelByIdRequestDto,
   GetTelegramChannelByIdResponseDto,
@@ -59,6 +59,8 @@ import {
   GetTelegramChannelsByAppIdResponseDto,
   GetTelegramChannelsCountByAccountRequestDto,
   GetTelegramChannelsCountByAccountResponseDto,
+  SetAdminedPublicChannelsRequestDto,
+  SetAdminedPublicChannelsResponseDto,
   UpdatePostByIdRequestDto,
 } from './dto';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
@@ -80,9 +82,9 @@ export class TelegramChannelController
     private readonly helper: TelegramChannelHelper,
   ) {}
 
-  async createTelegramChannels(
-    request: CreateTelegramChannelsRequestDto,
-  ): Promise<CreateTelegramChannelsResponseDto> {
+  async setAdminedPublicChannels(
+    request: SetAdminedPublicChannelsRequestDto,
+  ): Promise<SetAdminedPublicChannelsResponseDto> {
     return await this.service.createTelegramChannels(request);
   }
 
@@ -264,5 +266,11 @@ export class TelegramChannelController
     request: GetContentFromTgMessagesByIdRequest,
   ): Promise<GetContentFromTgMessagesByIdResponse> {
     return this.service.getContentFromTgMessagesById(request);
+  }
+
+  async createTelegramChannel(
+    request: CreateTelegramChannelRequest,
+  ): Promise<CreateTelegramChannelResponse> {
+    return this.service.createTelegramChannel(request);
   }
 }

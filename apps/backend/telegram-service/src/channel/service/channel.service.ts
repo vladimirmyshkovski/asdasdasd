@@ -11,9 +11,6 @@ import { getLogger } from './../channel.logger';
 import {
   ChannelCredentialsDto,
   ChannelDto,
-  CreateTelegramChannelsErrorResponseDto,
-  CreateTelegramChannelsRequestDto,
-  CreateTelegramChannelsResponseDto,
   GetAdminedPublicChannelsByIdInputDto,
   GetAdminedPublicChannelsByIdOutputDto,
   GetChannelInfoRequestDto,
@@ -41,12 +38,20 @@ import {
   ChatPhoto,
   SaveTgFileToMinioOutputDto,
   FileMetadata,
+  SetAdminedPublicChannelsRequestDto,
+  SetAdminedPublicChannelsResponseDto,
+  SetAdminedPublicChannelsErrorResponseDto,
+  CreateTelegramChannelRequestDto,
+  CreateTelegramChannelResponseDto,
 } from './../dto';
 import {
   TelegramChannelDatabaseProvider,
   TelegramChannelClientProvider,
 } from './../provider';
-import { telegramChannelServiceErrorHandler } from '../channel.helper';
+import {
+  telegramChannelServiceErrorHandler,
+  TelegramChannelHelper,
+} from '../channel.helper';
 import { BaseTelegramChannelService } from './base.service';
 import {
   GetTelegramChannelByUsernameArgs,
@@ -80,9 +85,9 @@ export class ChannelTelegramChannelService {
     private readonly fileService: FileTelegramChannelService,
   ) {}
 
-  async createTelegramChannels(
-    request: CreateTelegramChannelsRequestDto,
-  ): Promise<CreateTelegramChannelsResponseDto> {
+  async setAdminedPublicChannels(
+    request: SetAdminedPublicChannelsRequestDto,
+  ): Promise<SetAdminedPublicChannelsResponseDto> {
     try {
       await this.checkExistingChannels(request.channels);
 
@@ -95,7 +100,7 @@ export class ChannelTelegramChannelService {
         success: {
           channels: this.baseService.helper.paresChannelOutputDto(
             request.channels,
-            await this.database.createTelegramChannel({
+            await this.database.createTelegramChannels({
               account: request.account,
               data: request.channels,
             }),
@@ -192,7 +197,7 @@ export class ChannelTelegramChannelService {
 
     if (existingUsernames.length > 0) {
       const existingUsernamesStr = existingUsernames.join(', ');
-      const error: CreateTelegramChannelsErrorResponseDto = {
+      const error: SetAdminedPublicChannelsErrorResponseDto = {
         code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_ALREADY_EXISTS,
         message: `channels with usernames: ${existingUsernamesStr} already exists`,
       };
@@ -432,11 +437,16 @@ export class ChannelTelegramChannelService {
         accessHash,
         username,
       });
-      // try {
-
-      // } catch (e) {
-      //   console.log(e.message);
-      // }
+      try {
+        await this.channelClient.createChannel({
+          client,
+          username: 'test_channel_nm13',
+          title: 'testTitle3',
+          about: 'lorem ispum dolar',
+        });
+      } catch (e) {
+        console.log(e.message);
+      }
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
@@ -671,5 +681,48 @@ export class ChannelTelegramChannelService {
       throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
     }
     return await this.baseService.getTelegramClientByAppId(channel.app.id);
+  }
+
+  async createTelegramChannel(
+    request: CreateTelegramChannelRequestDto,
+  ): Promise<CreateTelegramChannelResponseDto> {
+    const { appId, username, title, about } = request;
+    const clientResp = await this.baseService.getTelegramClientByAppId(appId);
+    if (!clientResp.client) {
+      return {
+        error: TelegramChannelHelper.getTelegramClientHandlingError(clientResp),
+      };
+    }
+    const client = clientResp.client;
+    try {
+      await this.baseService.client.connect(client);
+      const channelTgId = await this.channelClient.createChannel({
+        client,
+        username,
+        title,
+        about,
+      });
+      const channel = await this.channelClient.getChannelInfo({
+        client,
+        channelId: channelTgId,
+      });
+      const channelId = await this.database.createTelegramChannel({
+        appId,
+        username,
+        raw: {},
+        selected: false,
+        channelId: channelTgId.toString(),
+        accessHash: channel.accessHash,
+      });
+      return { success: { id: channelId.id } };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
   }
 }

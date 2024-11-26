@@ -42,7 +42,7 @@ export class GetMessagesViewsInputDto {
   increment: boolean;
 }
 
-export * from './channelDto/dbChannelDto/createTelegramChannel.dto';
+export * from './channelDto/dbChannelDto/setAdminedPublicChannels.dto';
 export * from './reactionDto/cancelReaction.dto';
 export * from './channelDto/dbChannelDto/getTelegramChannelById.dto';
 export * from './channelDto/dbChannelDto/getTelegramChannelsByAccount.dto';
@@ -73,3 +73,4 @@ export * from './messageDto/getMessageHistoryOfChannel.dto';
 export * from './filesDto/getFile.dto';
 export * from './filesDto/saveTgFileToMinio.dto';
 export * from './messageDto/getContentFromTgMessages.dto';
+export * from './channelDto/tgChannelDto/createTelegramChannel.dto';

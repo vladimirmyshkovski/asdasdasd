@@ -210,6 +210,50 @@ export class TelegramChannelClientProvider {
     else return false;
   }
 
+  async createChannel({
+    client,
+    username,
+    title,
+    about,
+  }: {
+    client: TelegramClient;
+    username: string;
+    title: string;
+    about: string;
+  }): Promise<bigInt.BigInteger> {
+    const response: Api.TypeUpdates = await client.invoke(
+      new Api.channels.CreateChannel({
+        broadcast: true,
+        title,
+        about,
+      }),
+    );
+
+    let channelId: bigInt.BigInteger | undefined = undefined;
+
+    for (const update of (response as Api.Updates).updates) {
+      if (update.className == 'UpdateChannel') {
+        channelId = update.channelId;
+        break;
+      } //2286294177n
+    }
+
+    if (!channelId) {
+      throw new Error(
+        'Channel not created, UpdateChannel className was not found in updates of response',
+      );
+    }
+
+    await client.invoke(
+      new Api.channels.UpdateUsername({
+        channel: new Api.PeerChannel({ channelId }),
+        username,
+      }),
+    );
+
+    return channelId;
+  }
+
   public getInputChannel({
     channelId,
     accessHash,

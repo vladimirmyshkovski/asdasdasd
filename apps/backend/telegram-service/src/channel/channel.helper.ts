@@ -53,7 +53,7 @@ export class TelegramChannelHelper {
     }
   }
 
-  getTelegramClientHandlingError({
+  public static getTelegramClientHandlingError({
     error,
   }: TelegramClientResponseDto): ChannelError {
     if (error) return error;

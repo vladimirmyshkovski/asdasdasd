@@ -3,7 +3,7 @@ syntax = "proto3";
 package telegram;
 
 service TelegramChannelService {
-  rpc CreateTelegramChannels (CreateTelegramChannelsRequest) returns (CreateTelegramChannelsResponse) {}
+  rpc SetAdminedPublicChannels (SetAdminedPublicChannelsRequest) returns (SetAdminedPublicChannelsResponse) {}
   rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
   rpc GetTelegramChannelsCountByAccount (GetTelegramChannelsCountByAccountRequest) returns (GetTelegramChannelsCountByAccountResponse) {}
   rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
@@ -33,6 +33,7 @@ service TelegramChannelService {
   rpc DownloadChannelPhotoById(DownloadChannelPhotoByIdRequest) returns (DownloadChannelPhotoByIdResponse) {}
   rpc EditChannelPhotoById(EditChannelPhotoByIdRequest) returns (EditChannelPhotoByIdResponse) {}
   rpc GetContentFromTgMessagesById(GetContentFromTgMessagesByIdRequest) returns (GetContentFromTgMessagesByIdResponse) {}
+  rpc CreateTelegramChannel(CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
 }
 
 
@@ -64,6 +65,9 @@ enum TelegramChannelServiceErrorCode {
  NEED_MESSAGE_ID = 24;
  IS_SERVICE_MESSAGE = 25;
  PHOTO_NOT_HAS_PROGRESSIVE_FORMAT = 26;
+ USERNAME_OCCUPIED = 27;
+ USERNAME_INVALID = 28;
+ USERNAME_PURCHASE_AVAILABLE = 29;
 }
 
 enum EmoticonEnum {
@@ -81,7 +85,7 @@ enum EmoticonEnum {
   CHAMPAGNE = 11;
 }
 
-message CreateTelegramChannelsRequest {
+message SetAdminedPublicChannelsRequest {
   string account = 1;
   repeated Channel channels = 2;
 }
@@ -102,7 +106,7 @@ message TelegramChannelMessage {
   // repeated ReactionFromMessage reactions = 4;
 }
 
-message CreateTelegramChannelsSuccessResponse {
+message SetAdminedPublicChannelsSuccessResponse {
   repeated TelegramChannelResponse channels = 1;
 }
 
@@ -112,15 +116,15 @@ message TelegramChannelResponse {
 }
 
 
-message CreateTelegramChannelsErrorResponse {
+message SetAdminedPublicChannelsErrorResponse {
   TelegramChannelServiceErrorCode code = 1;
   string message = 2;
 }
 
-message CreateTelegramChannelsResponse {
+message SetAdminedPublicChannelsResponse {
   oneof response {
-    CreateTelegramChannelsSuccessResponse success = 1;
-    CreateTelegramChannelsErrorResponse error = 2;
+    SetAdminedPublicChannelsSuccessResponse success = 1;
+    SetAdminedPublicChannelsErrorResponse error = 2;
   }
 }
 
@@ -872,4 +876,29 @@ message GetContentFromTgMessagesByIdErrorResponse{
 
 message GetContentFromTgMessagesByIdSuccessResponse{
   repeated MessageContent messageContents = 1;
+}
+
+///////////////////////////////////////
+
+message CreateTelegramChannelRequest {
+  string appId = 1;
+  string username = 2;
+  string title = 3;
+  string about = 4;
+}
+
+message CreateTelegramChannelResponse{
+  oneof response {
+    CreateTelegramChannelSuccessResponse success = 1;
+    CreateTelegramChannelErrorResponse error = 2;
+  }
+}
+
+message CreateTelegramChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramChannelSuccessResponse{
+  string id = 1;
 }

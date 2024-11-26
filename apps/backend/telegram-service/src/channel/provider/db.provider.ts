@@ -15,6 +15,7 @@ import {
   DeleteTelegramChannelByIdArgs,
   GetTelegramChannelByUsernameReturns,
   GetTelegramChannelByUsernameArgs,
+  createTelegramChannel,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramChannelsInputDto,
@@ -31,6 +32,8 @@ import {
   UpdateTelegramChannelByIdOutputDto,
   GetTelegramChannelsCountByAccountInputDto,
   GetTelegramChannelsCountByAccountOutputDto,
+  CreateTelegramChannelInputDto,
+  CreateTelegramChannelOutputDto,
 } from '../dto';
 import { logger } from '../channel.logger';
 
@@ -40,10 +43,16 @@ export class TelegramChannelDatabaseProvider {
 
   constructor(private readonly $edgedb: EdgeDBService) {}
 
-  async createTelegramChannel(
+  async createTelegramChannels(
     input: CreateTelegramChannelsInputDto,
   ): Promise<CreateTelegramChannelsOutputDto[]> {
     return await createTelegramChannels(this.$edgedb.client, input);
+  }
+
+  async createTelegramChannel(
+    input: CreateTelegramChannelInputDto,
+  ): Promise<CreateTelegramChannelOutputDto> {
+    return await createTelegramChannel(this.$edgedb.client, input);
   }
 
   async getTelegramChannelById(
