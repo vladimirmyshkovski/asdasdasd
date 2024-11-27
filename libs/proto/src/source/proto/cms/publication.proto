@@ -14,6 +14,8 @@ service PublicationService {
   rpc UnpublishPublicationById(UnpublishPublicationByIdRequest) returns (UnpublishPublicationByIdResponse) {}
   rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
   rpc FromTgMessagesToPublication (FromTgMessagesToPublicationRequest) returns (FromTgMessagesToPublicationResponse) {}
+  rpc UpdatePublicatedPostByPublicationId (UpdatePublicatedPostByPublicationIdRequest) returns (UpdatePublicatedPostByPublicationIdResponse) {}
+  
 }
 
 enum PublicationStatus {
@@ -35,6 +37,9 @@ enum PublicationServiceErrorCode {
   INVALID_ID = 7;
   IS_NOT_DELETED = 8;
   PUBLICATION_IS_ALREADY_PUBLISHED = 9;
+  PUBLICATION_NOT_HAS_CONTENT = 10;
+  PUBLICATION_NOT_POSTED = 11;
+  PASSED_OLD_CONTENT = 12;
 }
 
 message Plan {
@@ -341,5 +346,27 @@ message FromTgMessagesToPublicationResponse {
   oneof response {
     FromTgMessagesToPublicationSuccessResponse success = 1;
     FromTgMessagesToPublicationErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message UpdatePublicatedPostByPublicationIdRequest {
+  string publicationId = 1;
+  string newContentId = 2;
+}
+
+message UpdatePublicatedPostByPublicationIdSuccessResponse {
+  string postId = 1;
+}
+
+message UpdatePublicatedPostByPublicationIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePublicatedPostByPublicationIdResponse {
+  oneof response {
+    UpdatePublicatedPostByPublicationIdSuccessResponse success = 1;
+    UpdatePublicatedPostByPublicationIdErrorResponse error = 2;
   }
 }
