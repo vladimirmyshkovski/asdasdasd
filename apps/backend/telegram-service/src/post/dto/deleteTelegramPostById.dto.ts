@@ -7,23 +7,27 @@ import {
 } from '@kvads/proto/dist/target/telegram/post.pb';
 
 export class DeleteTelegramPostByIdRequestDto
-  implements DeleteTelegramPostByIdRequest {
+  implements DeleteTelegramPostByIdRequest
+{
   id: string;
 }
 
 export class DeleteTelegramPostByIdSuccessResponseDto
-  implements DeleteTelegramPostByIdSuccessResponse {
+  implements DeleteTelegramPostByIdSuccessResponse
+{
   id: string;
 }
 
 export class DeleteTelegramPostByIdErrorResponseDto
-  implements DeleteTelegramPostByIdErrorResponse {
+  implements DeleteTelegramPostByIdErrorResponse
+{
   code: TelegramPostServiceErrorCode;
   message: string;
 }
 
 export class DeleteTelegramPostByIdResponseDto
-  implements DeleteTelegramPostByIdResponse {
+  implements DeleteTelegramPostByIdResponse
+{
   success?: DeleteTelegramPostByIdSuccessResponseDto;
   error?: DeleteTelegramPostByIdErrorResponseDto;
 }

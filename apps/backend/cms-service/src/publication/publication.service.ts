@@ -53,6 +53,10 @@ import { logger } from './publication.logger';
 import { PublishPostInputDto } from './dto/publishPost.dto';
 import { PlanService } from '../plan';
 import { toEdgedbDate } from '../common/helpers';
+import {
+  UpdatePublicatedPostByPublicationIdRequestDto,
+  UpdatePublicatedPostByPublicationIdResponseDto,
+} from './dto/updatePublicatedPostByPublicationId.dto';
 
 @Injectable()
 export class PublicationService {
@@ -342,39 +346,104 @@ export class PublicationService {
     );
   }
 
+  async updatePublicatedPostByPublicationId(
+    request: UpdatePublicatedPostByPublicationIdRequestDto,
+  ): Promise<UpdatePublicatedPostByPublicationIdResponseDto> {
+    try {
+      const { publicationId, newContentId } = request;
+      const publication = await this.getPublicationById({ id: publicationId });
+      if (!publication.content) {
+        //throw new Error('PUBLICATION_NOT_HAS_CONTENT');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_NOT_HAS_CONTENT,
+        });
+      }
+      if (!publication.postId) {
+        //throw new Error('PUBLICATION_NOT_POSTED');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_NOT_POSTED,
+        });
+      }
+      if (publication.content.id == newContentId) {
+        //throw new Error('PASSED_OLD_CONTENT');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PASSED_OLD_CONTENT,
+        });
+      }
+
+      const oldContentResp = await this.contentService.getContentById({
+        id: publication.content.id,
+      });
+      const newContentResp = await this.contentService.getContentById({
+        id: newContentId,
+      });
+
+      const oldContent = await this.contentService.handleGetContentErrors(
+        oldContentResp,
+      );
+      const newContent = await this.contentService.handleGetContentErrors(
+        newContentResp,
+      );
+
+      const updatedPost =
+        await this.telegramChannelGrcpServiseProvider.updatePost({
+          postId: publication.postId,
+          oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
+          newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+        });
+      if (!updatedPost.success) {
+        if (updatedPost.error)
+          return handlePublicationServiceError({
+            message: updatedPost.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          });
+        else
+          return handlePublicationServiceError({
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          });
+      }
+      return { success: { postId: updatedPost.success.postId } };
+    } catch (err) {
+      return handlePublicationServiceError({
+        message: err.message,
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
+    }
+  }
+
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdResponseDto> {
     try {
       const { id, contentId, channelId, planId, postId, startDate, endDate } =
         request;
-      const publication = await this.getPublicationById({ id });
-      if (
-        publication.postId &&
-        postId &&
-        publication.content &&
-        publication.content.id !== contentId
-      ) {
-        const oldContentResp = await this.contentService.getContentById({
-          id: publication.content.id,
-        });
-        const newContentResp = await this.contentService.getContentById({
-          id: contentId,
-        });
+      //const publication = await this.getPublicationById({ id });
+      // if (
+      //   publication.postId &&
+      //   postId &&
+      //   publication.content &&
+      //   publication.content.id !== contentId
+      // ) {
+      //   const oldContentResp = await this.contentService.getContentById({
+      //     id: publication.content.id,
+      //   });
+      //   const newContentResp = await this.contentService.getContentById({
+      //     id: contentId,
+      //   });
 
-        const oldContent = await this.contentService.handleGetContentErrors(
-          oldContentResp,
-        );
-        const newContent = await this.contentService.handleGetContentErrors(
-          newContentResp,
-        );
+      //   const oldContent = await this.contentService.handleGetContentErrors(
+      //     oldContentResp,
+      //   );
+      //   const newContent = await this.contentService.handleGetContentErrors(
+      //     newContentResp,
+      //   );
 
-        await this.telegramChannelGrcpServiseProvider.updatePost({
-          postId: postId,
-          oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
-          newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
-        });
-      }
+      //   await this.telegramChannelGrcpServiseProvider.updatePost({
+      //     postId: postId,
+      //     oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
+      //     newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+      //   });
+      // }
       const status = request.status as unknown as PublicationStatus;
       const response =
         await this.publicationDatabaseProvider.updatePublicationById({

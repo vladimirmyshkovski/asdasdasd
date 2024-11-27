@@ -44,6 +44,9 @@ import {
   updateTelegramPostById,
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
+  deleteTelegramMessagesByIds,
+  DeleteTelegramMessagesByIdsArgs,
+  DeleteTelegramMessagesByIdsReturns,
 } from '../../../edgeql/queries';
 import {
   GetTelegramPostCountByChannelIdOutputDto,
@@ -140,6 +143,12 @@ export class TelegramPostDatabaseProvider {
     input: DeleteTelegramMessageByIdArgs,
   ): Promise<DeleteTelegramMessageByIdReturns> {
     return await deleteTelegramMessageById(this.$edgedb.client, input);
+  }
+
+  async deleteTelegramMessagesByIds(
+    input: DeleteTelegramMessagesByIdsArgs,
+  ): Promise<DeleteTelegramMessagesByIdsReturns> {
+    return await deleteTelegramMessagesByIds(this.$edgedb.client, input);
   }
 
   async deleteTelegramMessageByTelegramPostId(
