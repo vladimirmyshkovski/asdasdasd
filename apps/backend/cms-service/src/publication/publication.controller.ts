@@ -16,6 +16,8 @@ import {
   UpdatePublicationByIdResponse,
   FromTgMessagesToPublicationRequest,
   FromTgMessagesToPublicationResponse,
+  UpdatePublicatedPostByPublicationIdRequest,
+  UpdatePublicatedPostByPublicationIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
   CreatePublicationRequestDto,
@@ -198,5 +200,13 @@ export class PublicationController implements PublicationServiceController {
     request: FromTgMessagesToPublicationRequest,
   ): Promise<FromTgMessagesToPublicationResponse> {
     return await this.publicationService.fromTgMessagesToPublication(request);
+  }
+
+  async updatePublicatedPostByPublicationId(
+    request: UpdatePublicatedPostByPublicationIdRequest,
+  ): Promise<UpdatePublicatedPostByPublicationIdResponse> {
+    return await this.publicationService.updatePublicatedPostByPublicationId(
+      request,
+    );
   }
 }

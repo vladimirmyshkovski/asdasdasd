@@ -4,6 +4,7 @@ import {
   CreateTelegramAppResponse,
   DeleteTelegramAppByIdRequest,
   DeleteTelegramAppByIdResponse,
+  GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdResponse,
@@ -80,7 +81,9 @@ export class TelegramAppController implements TelegramAppServiceController {
     return await this.telegramAppService.verifyCodeByAppId(request);
   }
 
-  async getAllTelegramAppIds(): Promise<GetAllTelegramAppIdsResponse> {
-    return await this.telegramAppService.getAllTelegramAppIds();
+  async getAllTelegramAppIds(
+    request: GetAllTelegramAppIdsRequest,
+  ): Promise<GetAllTelegramAppIdsResponse> {
+    return await this.telegramAppService.getAllTelegramAppIds(request);
   }
 }
