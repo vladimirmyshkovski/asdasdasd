@@ -46,6 +46,7 @@ import {
 } from '../../edgeql/queries';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
+  GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/app.pb';
@@ -339,9 +340,11 @@ export class TelegramAppService {
     }
   }
 
-  async getAllTelegramAppIds(): Promise<GetAllTelegramAppIdsResponse> {
+  async getAllTelegramAppIds(
+    request: GetAllTelegramAppIdsRequest,
+  ): Promise<GetAllTelegramAppIdsResponse> {
     try {
-      const appIds = await this.database.getAllTelegramAppIds();
+      const appIds = await this.database.getAllTelegramAppIds(request);
       return {
         success: {
           appIds: appIds.map((appId: { id: string }) => appId.id),

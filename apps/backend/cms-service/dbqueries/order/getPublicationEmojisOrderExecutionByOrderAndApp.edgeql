@@ -9,3 +9,4 @@ select PublicationActionOrderExecution {
   endDate := to_str(.endAt),
 }
 filter .telegramAppId = <uuid>$telegramAppId and .orderId = <uuid>$orderId
+limit 1

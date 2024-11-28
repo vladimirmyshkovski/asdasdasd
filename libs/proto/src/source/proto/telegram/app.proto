@@ -240,6 +240,8 @@ message VerifyCodeByIdResponse {
 }
 
 message GetAllTelegramAppIdsRequest {
+  optional int32 offset = 1;
+  optional int32 limit = 2;
 }
 
 message GetAllTelegramAppIdsSuccessResponse {
