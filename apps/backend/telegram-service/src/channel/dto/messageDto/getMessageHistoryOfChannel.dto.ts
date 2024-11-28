@@ -1,9 +1,9 @@
 import {
   ForwardedFrom,
   GetMessageHistoryOfChannelResponse,
-  GetMessageHistoryOfChannelSuccessResponse,
-  GetMessageHistoryOfChannelSuccessResponse_MessageType,
-  MessagesHistoryOfChannelSuccessResponse,
+  MessageOfChannel,
+  MessageOfChannel_MessageType,
+  GetMessagesHistoryOfChannelSuccessResponse,
   ReactionFromMessage,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
@@ -19,7 +19,7 @@ export class GetMessageHistoryOfChannelInputDto {
 }
 
 export class GetMessagesHistoryOfChannelOutputDto {
-  messages: GetMessageHistoryOfChannelOutputDto[];
+  messages: MessageOfChannelOutputDto[];
   newOffest: number;
 }
 
@@ -35,11 +35,11 @@ export class GetMessageHistoryOfChannelErrorResponseDto {
   message: string;
 }
 
-export class GetMessageHistoryOfChannelOutputDto {
+export class MessageOfChannelOutputDto {
   @IsNumber()
   id: number;
   @IsNotEmptyObject({}, { message: 'type can not be null' })
-  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
+  type: MessageOfChannel_MessageType;
   @IsString()
   text: string;
   media: Api.TypeMessageMedia | undefined;
@@ -49,22 +49,28 @@ export class GetMessageHistoryOfChannelOutputDto {
   groupedId?: string;
 }
 
-export class GetMessageHistoryOfChannelSuccessResponseDto
-  implements GetMessageHistoryOfChannelSuccessResponse
-{
+export class MessageOfChannelDto implements MessageOfChannel {
   id: number;
-  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
+  type: MessageOfChannel_MessageType;
   text: string;
+  hasMedia: boolean;
   reactions: ReactionFromMessage[];
   forwardedFrom?: ForwardedFromDto;
   groupedId?: string;
+}
+
+export class GetMessagesHistoryOfChannelSuccessResponseDto
+  implements GetMessagesHistoryOfChannelSuccessResponse
+{
+  messages: MessageOfChannelDto[];
+  newOffset: number;
 }
 
 export class GetMessageHistoryOfChannelResponseDto
   implements GetMessageHistoryOfChannelResponse
 {
   error?: GetMessageHistoryOfChannelErrorResponseDto;
-  success?: MessagesHistoryOfChannelSuccessResponse;
+  success?: GetMessagesHistoryOfChannelSuccessResponseDto;
 }
 
 export class ForwardedFromOutputDto {

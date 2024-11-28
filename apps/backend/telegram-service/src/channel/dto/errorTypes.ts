@@ -48,6 +48,7 @@ export abstract class ChannelErrors {
     USERNAME_INVALID: TelegramChannelServiceErrorCode.USERNAME_INVALID,
     USERNAME_PURCHASE_AVAILABLE:
       TelegramChannelServiceErrorCode.USERNAME_PURCHASE_AVAILABLE,
+    NO_PINNED_MESSAGE: TelegramChannelServiceErrorCode.NO_PINNED_MESSAGE,
   };
 
   public static keys: string[] = Object.keys(ChannelErrors.getErrors);

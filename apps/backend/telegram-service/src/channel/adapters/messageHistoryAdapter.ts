@@ -1,11 +1,12 @@
 import { Api } from 'telegram';
 import {
   ForwardedFromOutputDto,
-  GetMessageHistoryOfChannelOutputDto,
+  MessageOfChannelDto,
+  MessageOfChannelOutputDto,
   ReactionFromMessageDto,
 } from '../dto';
 
-import { GetMessageHistoryOfChannelSuccessResponse_MessageType } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { MessageOfChannel_MessageType } from '@kvads/proto/dist/target/telegram/channel.pb';
 import { ReactionAdapter } from './reactionAdapter';
 
 export class MessageHistoryAdapter {
@@ -43,12 +44,12 @@ export class MessageHistoryAdapter {
 
   public static fromTgMessage(
     message: Api.TypeMessage,
-  ): GetMessageHistoryOfChannelOutputDto {
+  ): MessageOfChannelOutputDto {
     if (message.className == 'Message') {
       return {
         id: message.id,
         text: message.message,
-        type: GetMessageHistoryOfChannelSuccessResponse_MessageType.REGULAR,
+        type: MessageOfChannel_MessageType.REGULAR,
         reactions: MessageHistoryAdapter.getReactionsFromMessage(message),
         media: message.media,
         forwardedFrom: MessageHistoryAdapter.toForwardedFrom(message.fwdFrom),
@@ -58,11 +59,44 @@ export class MessageHistoryAdapter {
       return {
         id: message.id,
         text: message.action.className,
-        type: GetMessageHistoryOfChannelSuccessResponse_MessageType.SERVICE,
+        type: MessageOfChannel_MessageType.SERVICE,
         reactions: [],
         media: undefined,
         forwardedFrom: undefined,
       };
     } else throw new Error();
+  }
+
+  public static fromMessageOutputDto(
+    messageOutput: MessageOfChannelOutputDto,
+  ): MessageOfChannelDto {
+    const message: MessageOfChannelDto = {
+      id: messageOutput.id,
+      type: messageOutput.type,
+      text: messageOutput.text,
+      hasMedia: messageOutput.media != undefined ? true : false,
+      reactions: messageOutput.reactions,
+      groupedId: messageOutput.groupedId,
+    };
+    if (messageOutput.forwardedFrom) {
+      // let channelUsername = 'dont have access';
+      // try {
+      //   const channel =
+      //     await this.channelService.channelClient.getChannelInfo({
+      //       client,
+      //       channelId: messageOutput.forwardedFrom.channelId,
+      //     });
+      //   channelUsername = channel.username;
+      // } catch (e) {
+      //   channelUsername = this.baseService.helper.providerErrorsHandler({
+      //     error: e,
+      //   }).message;
+      // }
+      message.forwardedFrom = {
+        originalMessageId: messageOutput.forwardedFrom.originalMessageId,
+        channelUsername: messageOutput.forwardedFrom.channelId.toString(),
+      };
+    }
+    return message;
   }
 }

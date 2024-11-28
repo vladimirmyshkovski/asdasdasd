@@ -74,3 +74,7 @@ export * from './filesDto/getFile.dto';
 export * from './filesDto/saveTgFileToMinio.dto';
 export * from './messageDto/getContentFromTgMessages.dto';
 export * from './channelDto/tgChannelDto/createTelegramChannel.dto';
+export * from './messageDto/pinMessage.dto';
+export * from './messageDto/unpinMessage.dto';
+export * from './messageDto/getPinnedMessage.dto';
+export * from './messageDto/getAllPinnedMessages.dto';
