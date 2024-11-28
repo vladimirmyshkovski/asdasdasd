@@ -10,24 +10,32 @@ import {
   FileMetadata,
   ForwardMessagesRequestDto,
   ForwardMessagesResponseDto,
+  GetAllPinnedMessagesRequestDto,
+  GetAllPinnedMessagesResponseDto,
   GetMessageHistoryOfChannelByChannelIdResponseDto,
+  GetPinnedMessageRequestDto,
+  GetPinnedMessageResponseDto,
+  PinMessageRequestDto,
+  PinMessageResponseDto,
   ReadMessagesRequestDto,
   ReadMessagesResponseDto,
   SaveTgFileToMinioOutputDto,
   SendMessageInChannelByChannelIdOutputDto,
   SendMessageInChannelByChannelIdRequestDto,
   SendMessageInChannelByChannelIdResponseDto,
+  UnpinMessageRequestDto,
+  UnpinMessageResponseDto,
 } from '../dto';
 import { RPCError } from 'telegram/errors';
 import { Api, TelegramClient } from 'telegram';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import {
   GetMessageHistoryOfChannelByChannelIdRequest,
-  GetMessageHistoryOfChannelSuccessResponse_MessageType,
+  MessageOfChannel_MessageType,
 } from '@kvads/proto/dist/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
-  GetMessageHistoryOfChannelSuccessResponseDto,
+  MessageOfChannelDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import { TelegramChannelParser } from '../channel.parser';
 import {
@@ -41,13 +49,13 @@ import {
   PostTelegramChannelService,
 } from '.';
 import {
-  GetContentFromTgMessageOutputDto,
   GetContentFromTgMessagesByIdRequestDto,
   GetContentFromTgMessagesByIdResponseDto,
-  GetContentFromTgMessagesOutputDto,
   MessageContentDto,
 } from '../dto/messageDto/getContentFromTgMessages.dto';
 import { v4 as uuidv4 } from 'uuid';
+import { MessageAdapter } from '../adapters/messageAdapter';
+import { MessageHistoryAdapter } from '../adapters';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -399,7 +407,7 @@ export class MessageTelegramChannelService {
       };
     }
 
-    const messages: GetMessageHistoryOfChannelSuccessResponseDto[] = [];
+    const messages: MessageOfChannelDto[] = [];
     let newOffset = -1;
     try {
       const resultOutput =
@@ -442,33 +450,8 @@ export class MessageTelegramChannelService {
         });
       */
       for (const messageOutput of resultOutput.messages) {
-        const message: GetMessageHistoryOfChannelSuccessResponseDto = {
-          id: messageOutput.id,
-          type: messageOutput.type,
-          text: messageOutput.text,
-          reactions: messageOutput.reactions,
-          groupedId: messageOutput.groupedId,
-        };
-        if (messageOutput.forwardedFrom) {
-          // let channelUsername = 'dont have access';
-          // try {
-          //   const channel =
-          //     await this.channelService.channelClient.getChannelInfo({
-          //       client,
-          //       channelId: messageOutput.forwardedFrom.channelId,
-          //     });
-          //   channelUsername = channel.username;
-          // } catch (e) {
-          //   channelUsername = this.baseService.helper.providerErrorsHandler({
-          //     error: e,
-          //   }).message;
-          // }
-          message.forwardedFrom = {
-            originalMessageId: messageOutput.forwardedFrom.originalMessageId,
-            channelUsername: messageOutput.forwardedFrom.channelId.toString(),
-          };
-        }
-
+        const message =
+          MessageHistoryAdapter.fromMessageOutputDto(messageOutput);
         messages.push(message);
         newOffset = resultOutput.newOffest;
       }
@@ -574,10 +557,7 @@ export class MessageTelegramChannelService {
       accessHash,
       id: messageId,
     });
-    if (
-      message.type ==
-      GetMessageHistoryOfChannelSuccessResponse_MessageType.SERVICE
-    )
+    if (message.type == MessageOfChannel_MessageType.SERVICE)
       throw new Error('IS_SERVICE_MESSAGE');
     const text = message.text;
     let savedFile: SaveTgFileToMinioOutputDto | undefined;
@@ -637,6 +617,136 @@ export class MessageTelegramChannelService {
         }
         return { success: { messageContents } };
       }
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
+
+  async pinMessage(
+    request: PinMessageRequestDto,
+  ): Promise<PinMessageResponseDto> {
+    const { messageId, silent } = request;
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      await this.channelService.channelClient.pinMessage({
+        client,
+        channelId,
+        accessHash,
+        id: Number(messageId),
+        silent,
+      });
+      return { success: { succeed: true } };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
+
+  async unpinMessage(
+    request: UnpinMessageRequestDto,
+  ): Promise<UnpinMessageResponseDto> {
+    const { messageId, silent } = request;
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      await this.channelService.channelClient.unpinMessage({
+        client,
+        channelId,
+        accessHash,
+        id: Number(messageId),
+        silent,
+      });
+      return { success: { succeed: true } };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
+
+  async getPinnedMessage(
+    request: GetPinnedMessageRequestDto,
+  ): Promise<GetPinnedMessageResponseDto> {
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      const messageOutput =
+        await this.channelService.channelClient.getPinnedMessage({
+          client,
+          channelId,
+          accessHash,
+        });
+      return {
+        success: {
+          pinnedMessage:
+            MessageHistoryAdapter.fromMessageOutputDto(messageOutput),
+        },
+      };
+    } catch (e) {
+      return {
+        error: this.baseService.helper.providerErrorsHandler({
+          error: e,
+        }),
+      };
+    } finally {
+      await this.baseService.client.disconnect(client);
+    }
+  }
+
+  async getAllPinnedMessages(
+    request: GetAllPinnedMessagesRequestDto,
+  ): Promise<GetAllPinnedMessagesResponseDto> {
+    const { offset, limit } = request;
+    const { channel, error } = await this.channelService.getChannelCredentials({
+      channelId: request.channelId,
+    });
+    if (!channel) return { error };
+    const { client, channelId, accessHash } = channel;
+    try {
+      await this.baseService.client.connect(client);
+      const messagesOutput =
+        await this.channelService.channelClient.getAllPinnedMessages({
+          client,
+          channelId,
+          accessHash,
+          offset,
+          limit,
+        });
+      return {
+        success: {
+          pinnedMessages: messagesOutput.map((messageOutput) =>
+            MessageHistoryAdapter.fromMessageOutputDto(messageOutput),
+          ),
+        },
+      };
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({

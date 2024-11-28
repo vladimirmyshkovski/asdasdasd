@@ -18,6 +18,7 @@ import {
   GetAdminedPublicChannelByIdSuccessResponseDto,
   GetAdminedPublicChannelsByIdInputDto,
   GetAdminedPublicChannelsByIdSuccessResponseDto,
+  GetAllPinnedMessagesInputDto,
   GetInputFileBigDto,
   GetInputFileDto,
   GetInputMediaUploadedDocumentDto,
@@ -29,12 +30,15 @@ import {
   GetMessageMediaDto,
   GetMessagesInputDto,
   GetMessagesViewsInputDto,
+  GetPinnedMessageInputDto,
+  PinMessageInputDto,
   SendFileDto,
   SendFilesInputDto,
   SendFilesOutputDto,
   SendMediaDto,
   SendMessageInChannelByChannelIdInputDto,
   SendMultiMediaDto,
+  UnpinMessageInputDto,
 } from '../dto';
 import { CancelReactionInputDto } from '../dto/reactionDto/cancelReaction.dto';
 import FileSenderFactories from '../dto/fileSender/fileSenderFactories/fileSenderFactoriesMap';
@@ -56,7 +60,7 @@ import { SendReactionInputDto } from '../dto/reactionDto/sendReaction.dto';
 import { TelegramChannelClientParser } from '../parser';
 import {
   GetMessageHistoryOfChannelInputDto,
-  GetMessageHistoryOfChannelOutputDto,
+  MessageOfChannelOutputDto,
   GetMessagesHistoryOfChannelOutputDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
@@ -91,7 +95,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     id,
-  }: GetMessageInputDto): Promise<GetMessageHistoryOfChannelOutputDto> {
+  }: GetMessageInputDto): Promise<MessageOfChannelOutputDto> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -110,7 +114,7 @@ export class TelegramChannelClientProvider {
     client,
     channelUsername,
     id,
-  }: GetMessageByChannelUsernameInputDto): Promise<GetMessageHistoryOfChannelOutputDto> {
+  }: GetMessageByChannelUsernameInputDto): Promise<MessageOfChannelOutputDto> {
     const message: Api.TypeInputMessage = new Api.InputMessageID({ id });
     const resp = await client.invoke(
       new Api.channels.GetMessages({ channel: channelUsername, id: [message] }),
@@ -126,7 +130,7 @@ export class TelegramChannelClientProvider {
     channelId,
     accessHash,
     ids,
-  }: GetMessagesInputDto): Promise<GetMessageHistoryOfChannelOutputDto[]> {
+  }: GetMessagesInputDto): Promise<MessageOfChannelOutputDto[]> {
     const channel: Api.InputPeerChannel = this.getInputChannel({
       channelId,
       accessHash,
@@ -139,7 +143,7 @@ export class TelegramChannelClientProvider {
       new Api.channels.GetMessages({ channel, id: msgs }),
     );
 
-    const res: GetMessageHistoryOfChannelOutputDto[] = [];
+    const res: MessageOfChannelOutputDto[] = [];
 
     for (const element of (resp as Api.messages.Messages).messages) {
       res.push(MessageHistoryAdapter.fromTgMessage(element));
@@ -570,7 +574,7 @@ export class TelegramChannelClientProvider {
       );
     } catch (e) {}
 
-    let result: GetMessageHistoryOfChannelOutputDto[] = [];
+    let result: MessageOfChannelOutputDto[] = [];
 
     const messages = (response! as Api.messages.Messages).messages;
     for (let i = 0; i < messages.length; i++) {
@@ -617,7 +621,7 @@ export class TelegramChannelClientProvider {
     groupedId: bigInt.BigInteger;
   }) {
     let response: Api.messages.TypeMessages;
-    const result: GetMessageHistoryOfChannelOutputDto[] = [];
+    const result: MessageOfChannelOutputDto[] = [];
     const MAX_MESSAGES_IN_GROUP = 10;
     const groupLength = MAX_MESSAGES_IN_GROUP - 1;
     const chunk = Math.round(Math.sqrt(groupLength));
@@ -1112,5 +1116,96 @@ export class TelegramChannelClientProvider {
         'can not resolve forward updates with className ' + response.className,
       );
     }
+  }
+
+  async pinMessage({
+    client,
+    channelId,
+    accessHash,
+    id,
+    silent,
+  }: PinMessageInputDto) {
+    const channel = this.getInputChannel({ channelId, accessHash });
+    await client.invoke(
+      new Api.messages.UpdatePinnedMessage({
+        silent,
+        unpin: false,
+        pmOneside: false,
+        peer: channel,
+        id,
+      }),
+    );
+  }
+
+  async unpinMessage({
+    client,
+    channelId,
+    accessHash,
+    id,
+    silent,
+  }: UnpinMessageInputDto) {
+    const channel = this.getInputChannel({ channelId, accessHash });
+    await client.invoke(
+      new Api.messages.UpdatePinnedMessage({
+        silent,
+        unpin: true,
+        pmOneside: false,
+        peer: channel,
+        id,
+      }),
+    );
+  }
+
+  async getPinnedMessage({
+    client,
+    channelId,
+    accessHash,
+  }: GetPinnedMessageInputDto): Promise<MessageOfChannelOutputDto> {
+    const fullChannel = await this.getFullChannelInfo({
+      client,
+      channelId,
+      accessHash,
+    });
+
+    if (fullChannel.pinnedMsgId) {
+      const message = await this.getMessage({
+        client,
+        channelId,
+        accessHash,
+        id: fullChannel.pinnedMsgId,
+      });
+      return message;
+    } else throw new Error('NO_PINNED_MESSAGE');
+  }
+
+  async getAllPinnedMessages({
+    client,
+    channelId,
+    accessHash,
+    offset,
+    limit,
+  }: GetAllPinnedMessagesInputDto): Promise<MessageOfChannelOutputDto[]> {
+    const channel = this.getInputChannel({
+      channelId,
+      accessHash,
+    });
+
+    const response = await client.invoke(
+      new Api.messages.Search({
+        peer: channel,
+        q: '',
+        addOffset: offset,
+        limit,
+        filter: new Api.InputMessagesFilterPinned(),
+      }),
+    );
+
+    const result: MessageOfChannelOutputDto[] = [];
+    const messages = (response! as Api.messages.Messages).messages;
+    for (const message of messages) {
+      const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
+      result.push(adaptedMessage);
+    }
+    return result;
   }
 }

@@ -48,6 +48,14 @@ import {
   UpdatePostByIdResponseDto,
   CreateTelegramChannelRequestDto,
   CreateTelegramChannelResponseDto,
+  PinMessageRequestDto,
+  PinMessageResponseDto,
+  UnpinMessageRequestDto,
+  UnpinMessageResponseDto,
+  GetPinnedMessageRequestDto,
+  GetPinnedMessageResponseDto,
+  GetAllPinnedMessagesRequestDto,
+  GetAllPinnedMessagesResponseDto,
 } from './../dto';
 import { TelegramAppService } from '../../app';
 import { BaseTelegramChannelService } from './base.service';
@@ -307,5 +315,29 @@ export class ProxyTelegramChannelService {
     request: CreateTelegramChannelRequestDto,
   ): Promise<CreateTelegramChannelResponseDto> {
     return this.channelService.createTelegramChannel(request);
+  }
+
+  async pinMessage(
+    request: PinMessageRequestDto,
+  ): Promise<PinMessageResponseDto> {
+    return this.messageService.pinMessage(request);
+  }
+
+  async unpinMessage(
+    request: UnpinMessageRequestDto,
+  ): Promise<UnpinMessageResponseDto> {
+    return this.messageService.unpinMessage(request);
+  }
+
+  async getPinnedMessage(
+    request: GetPinnedMessageRequestDto,
+  ): Promise<GetPinnedMessageResponseDto> {
+    return this.messageService.getPinnedMessage(request);
+  }
+
+  async getAllPinnedMessages(
+    request: GetAllPinnedMessagesRequestDto,
+  ): Promise<GetAllPinnedMessagesResponseDto> {
+    return this.messageService.getAllPinnedMessages(request);
   }
 }

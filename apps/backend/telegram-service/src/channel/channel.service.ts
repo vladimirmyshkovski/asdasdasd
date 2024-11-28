@@ -82,7 +82,7 @@ import {
 } from './dto';
 import {
   GetMessageHistoryOfChannelRequestDto,
-  GetMessageHistoryOfChannelSuccessResponseDto,
+  MessageOfChannelDto,
 } from './dto/messageDto/getMessageHistoryOfChannel.dto';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';

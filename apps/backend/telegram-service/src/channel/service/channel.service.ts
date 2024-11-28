@@ -437,16 +437,11 @@ export class ChannelTelegramChannelService {
         accessHash,
         username,
       });
-      try {
-        await this.channelClient.createChannel({
-          client,
-          username: 'test_channel_nm13',
-          title: 'testTitle3',
-          about: 'lorem ispum dolar',
-        });
-      } catch (e) {
-        console.log(e.message);
-      }
+      // try {
+
+      // } catch (e) {
+      //   console.log(e.message);
+      // }
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({

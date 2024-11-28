@@ -21,6 +21,8 @@ import {
   ForwardMessagesResponse,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdResponse,
+  GetAllPinnedMessagesRequest,
+  GetAllPinnedMessagesResponse,
   GetChannelInfoRequest,
   GetChannelInfoResponse,
   GetChannelParticipantRequest,
@@ -31,10 +33,14 @@ import {
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetMessageHistoryOfChannelByChannelUsernameRequest,
   GetMessageHistoryOfChannelResponse,
+  GetPinnedMessageRequest,
+  GetPinnedMessageResponse,
   InviteToTelegramChannelByUsernamesRequest,
   InviteToTelegramChannelByUsernamesResponse,
   JoinLeaveChannelRequest,
   JoinLeaveChannelResponse,
+  PinMessageRequest,
+  PinMessageResponse,
   ReadMessagesRequest,
   ReadMessagesResponse,
   SendMessageInChannelByChannelIdRequest,
@@ -43,6 +49,8 @@ import {
   SendReactionResponse,
   TelegramChannelServiceController,
   TelegramChannelServiceControllerMethods,
+  UnpinMessageRequest,
+  UnpinMessageResponse,
   UpdatePostByIdRequest,
   UpdatePostByIdResponse,
   UpdateTelegramChannelByIdRequest,
@@ -272,5 +280,27 @@ export class TelegramChannelController
     request: CreateTelegramChannelRequest,
   ): Promise<CreateTelegramChannelResponse> {
     return this.service.createTelegramChannel(request);
+  }
+
+  async pinMessage(request: PinMessageRequest): Promise<PinMessageResponse> {
+    return this.service.pinMessage(request);
+  }
+
+  async unpinMessage(
+    request: UnpinMessageRequest,
+  ): Promise<UnpinMessageResponse> {
+    return this.service.unpinMessage(request);
+  }
+
+  async getPinnedMessage(
+    request: GetPinnedMessageRequest,
+  ): Promise<GetPinnedMessageResponse> {
+    return this.service.getPinnedMessage(request);
+  }
+
+  async getAllPinnedMessages(
+    request: GetAllPinnedMessagesRequest,
+  ): Promise<GetAllPinnedMessagesResponse> {
+    return this.service.getAllPinnedMessages(request);
   }
 }

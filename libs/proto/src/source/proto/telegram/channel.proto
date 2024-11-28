@@ -34,6 +34,11 @@ service TelegramChannelService {
   rpc EditChannelPhotoById(EditChannelPhotoByIdRequest) returns (EditChannelPhotoByIdResponse) {}
   rpc GetContentFromTgMessagesById(GetContentFromTgMessagesByIdRequest) returns (GetContentFromTgMessagesByIdResponse) {}
   rpc CreateTelegramChannel(CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
+  rpc PinMessage(PinMessageRequest) returns (PinMessageResponse) {}
+  rpc UnpinMessage(UnpinMessageRequest) returns (UnpinMessageResponse) {}
+  rpc GetPinnedMessage(GetPinnedMessageRequest) returns (GetPinnedMessageResponse) {}
+  rpc GetAllPinnedMessages(GetAllPinnedMessagesRequest) returns (GetAllPinnedMessagesResponse) {}
+
 }
 
 
@@ -68,6 +73,7 @@ enum TelegramChannelServiceErrorCode {
  USERNAME_OCCUPIED = 27;
  USERNAME_INVALID = 28;
  USERNAME_PURCHASE_AVAILABLE = 29;
+ NO_PINNED_MESSAGE = 30;
 }
 
 enum EmoticonEnum {
@@ -461,7 +467,7 @@ message GetMessageHistoryOfChannelByChannelUsernameRequest {
 
 message GetMessageHistoryOfChannelResponse{
   oneof response {
-    MessagesHistoryOfChannelSuccessResponse success = 1;
+    GetMessagesHistoryOfChannelSuccessResponse success = 1;
     GetMessageHistoryOfChannelErrorResponse error = 2;
   }
 }
@@ -471,12 +477,12 @@ message GetMessageHistoryOfChannelErrorResponse{
   string message = 2;
 }
 
-message MessagesHistoryOfChannelSuccessResponse{
-  repeated GetMessageHistoryOfChannelSuccessResponse messages = 1;
+message GetMessagesHistoryOfChannelSuccessResponse{
+  repeated MessageOfChannel messages = 1;
   int32 newOffset = 2;
 }
 
-message GetMessageHistoryOfChannelSuccessResponse{
+message MessageOfChannel{
   enum MessageType {
     REGULAR = 0;
     SERVICE = 1;
@@ -484,9 +490,10 @@ message GetMessageHistoryOfChannelSuccessResponse{
   int32 id = 1;
   MessageType type = 2;
   string text = 3;
-  repeated ReactionFromMessage reactions = 4;
-  optional ForwardedFrom forwardedFrom = 5;
-  optional string groupedId = 6;
+  bool hasMedia = 4;
+  repeated ReactionFromMessage reactions = 5;
+  optional ForwardedFrom forwardedFrom = 6;
+  optional string groupedId = 7;
 }
 
 message ForwardedFrom{
@@ -902,3 +909,96 @@ message CreateTelegramChannelErrorResponse{
 message CreateTelegramChannelSuccessResponse{
   string id = 1;
 }
+
+///////////////////////////////////////
+
+message PinMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+  bool silent = 3;
+}
+
+message PinMessageResponse{
+  oneof response {
+    PinMessageSuccessResponse success = 1;
+    PinMessageErrorResponse error = 2;
+  }
+}
+
+message PinMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message PinMessageSuccessResponse{
+  bool succeed = 1;
+}
+
+///////////////////////////////////////
+
+message UnpinMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+  bool silent = 3;
+}
+
+message UnpinMessageResponse{
+  oneof response {
+    UnpinMessageSuccessResponse success = 1;
+    UnpinMessageErrorResponse error = 2;
+  }
+}
+
+message UnpinMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UnpinMessageSuccessResponse{
+  bool succeed = 1;
+}
+///////////////////////////////////////
+
+message GetPinnedMessageRequest{
+  string channelId = 1;
+}
+
+message GetPinnedMessageResponse{
+  oneof response {
+    GetPinnedMessageSuccessResponse success = 1;
+    GetPinnedMessageErrorResponse error = 2;
+  }
+}
+
+message GetPinnedMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPinnedMessageSuccessResponse{
+  MessageOfChannel pinnedMessage = 1;
+}
+///////////////////////////////////////
+
+message GetAllPinnedMessagesRequest {
+  string channelId = 1;
+  int32 offset = 2;
+  int32 limit = 3;
+}
+
+message GetAllPinnedMessagesResponse{
+  oneof response {
+    GetAllPinnedMessagesSuccessResponse success = 1;
+    GetAllPinnedMessagesErrorResponse error = 2;
+  }
+}
+
+message GetAllPinnedMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAllPinnedMessagesSuccessResponse{
+  repeated MessageOfChannel pinnedMessages = 1;
+}
+
