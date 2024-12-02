@@ -8,5 +8,6 @@ select PublicationJoinsOrder {
   count,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
+  expireDate := to_str(.expireAt),
 }
 filter .id = <uuid>$id

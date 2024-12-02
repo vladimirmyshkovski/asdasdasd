@@ -34,6 +34,7 @@ module default {
       default := 0;
     };
     required amountId: uuid;
+    expireAt: datetime;
 
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
     createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));

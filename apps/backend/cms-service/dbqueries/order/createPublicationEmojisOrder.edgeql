@@ -1,6 +1,7 @@
 with
   startDate := <optional str>$startDate,
   endDate := <optional str>$endDate,
+  expireDate := <optional str>$expireDate,
 insert PublicationEmojisOrder {
   publication := (( select Publication filter .id = <uuid>$publicationId )),
   emoji := ((
@@ -17,4 +18,5 @@ insert PublicationEmojisOrder {
     else datetime_of_statement(),
   endAt := to_datetime(endDate) if len(endDate) > 5
     else datetime_of_statement(),
+  expireAt := to_datetime(expireDate)
 }

@@ -69,7 +69,9 @@ export class PublicationActionOrderController
         ...request,
       });
     if (success) {
-      return { success };
+      return {
+        success: { ...success, expireDate: String(success.expireDate) },
+      };
     }
     throw new Error();
   }
@@ -118,7 +120,9 @@ export class PublicationActionOrderController
         ...request,
       });
     if (success) {
-      return { success };
+      return {
+        success: { ...success, expireDate: String(success.expireDate) },
+      };
     }
     throw new Error();
   }
@@ -148,7 +152,7 @@ export class PublicationActionOrderController
       });
     if (success) {
       return {
-        success,
+        success: { ...success, expireDate: String(success.expireDate) },
       };
     }
     throw new Error();
