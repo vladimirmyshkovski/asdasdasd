@@ -31,6 +31,7 @@ message CreatePublicationJoinsOrderRequest {
   string amountId = 3;
   string startDate = 4;
   string endDate = 5;
+  optional string expireDate = 6;
 }
 
 message CreatePublicationJoinsOrderSuccessResponse {
@@ -86,6 +87,7 @@ message GetPublicationJoinsOrderByIdSuccessResponse {
   string publicationId  = 4;
   string startDate = 5;
   string endDate = 6;
+  optional string expireDate = 7;
 }
 
 message GetPublicationJoinsOrderByIdErrorResponse {
@@ -133,6 +135,7 @@ message CreatePublicationViewsOrderRequest {
   string amountId = 3;
   string startDate = 4;
   string endDate = 5;
+  optional string expireDate = 6;
 }
 
 message CreatePublicationViewsOrderSuccessResponse {
@@ -187,6 +190,7 @@ message GetPublicationViewsOrderByIdSuccessResponse {
   string publicationId  = 4;
   string startDate = 5;
   string endDate = 6;
+  optional string expireDate = 7;
 }
 
 message GetPublicationViewsOrderByIdErrorResponse {
@@ -238,6 +242,7 @@ message CreatePublicationEmojisOrderRequest {
   PublicationEmoji emoji = 4;
   string startDate = 5;
   string endDate = 6;
+  optional string expireDate = 7;
 }
 
 message CreatePublicationEmojisOrderSuccessResponse {
@@ -293,6 +298,7 @@ message GetPublicationEmojisOrderByIdSuccessResponse {
   string publicationId  = 4;
   string startDate = 5;
   string endDate = 6;
+  optional string expireDate = 7;
 }
 
 message GetPublicationEmojisOrderByIdErrorResponse {

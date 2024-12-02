@@ -22,3 +22,13 @@ export function toEdgedbDate(date: Date): string {
     month < 10 ? '0' + month : month
   }T00:00:00-00:00`;
 }
+
+export function fromEdgedbDatetoUTC(datetimeStr: string): number {
+  const dateStr = datetimeStr.substring(0, datetimeStr.indexOf('T'));
+  const year = Number(dateStr.substring(0, dateStr.indexOf('-')));
+  const month = Number(
+    dateStr.substring(dateStr.indexOf('-') + 1, dateStr.lastIndexOf('-')),
+  );
+  const day = Number(dateStr.substring(dateStr.lastIndexOf('-') + 1));
+  return Date.UTC(year, month - 1, day);
+}

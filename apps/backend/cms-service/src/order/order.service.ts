@@ -68,6 +68,7 @@ import { PublicationService } from '../publication';
 
 import { logger } from './order.logger';
 import { PublicationActionOrderDatabaseProvider } from './provider';
+import { fromEdgedbDatetoUTC } from '../common/helpers';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -417,7 +418,6 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
-    /*
     // Get Order By `orderId`
     const order = await this.getPublicationEmojisOrderById({
       id: request.orderId,
@@ -431,11 +431,22 @@ export class PublicationActionOrderService {
       console.log('currencyId', currencyId);
 
       // Get Publication
-      const { channelId } = await this.publicationService.getPublicationById({
-        id: order.publicationId,
-      });
-      // TODO: Need to handle if channelId does not exist.
-      console.log('channelId', channelId);
+      const { channelId, postId } =
+        await this.publicationService.getPublicationById({
+          id: order.publicationId,
+        });
+
+      if (!channelId) {
+        throw new Error(
+          'createPublicationEmojisOrderExecution::channels not added',
+        );
+      }
+
+      if (!postId) {
+        throw new Error(
+          'createPublicationEmojisOrderExecution::publication has no posts',
+        );
+      }
 
       // Get Telegram Channel By `channelId`
       const { account } = await this.getTelegramChannelById({
@@ -465,6 +476,14 @@ export class PublicationActionOrderService {
           if (amountResponse instanceof Observable) {
             const amountData = await firstValueFrom(amountResponse);
             if (amountData.success) {
+              const resp = await this.telegramChannelGRPCService.sendReaction({
+                postId,
+                emoji: order.emoji.emoji,
+              });
+              if (resp instanceof Observable) {
+                await firstValueFrom(resp);
+                this.addResender(request.telegramAppId);
+              } else throw new Error('UNRECOGNIZED');
               const amountId = amountData.success.id;
               const outcomeOperation = await this.createPaymentOperation({
                 amountId,
@@ -488,7 +507,6 @@ export class PublicationActionOrderService {
       }
     }
     throw new Error('Not enought balance');
-*/
     // if (
     //   await this.hasUserExecutedOrder({
     //     telegramAppId: request.telegramAppId,
@@ -498,6 +516,8 @@ export class PublicationActionOrderService {
     //   throw new Error(
     //     'createPublicationEmojisOrderExecution::execution for this user exist',
     //   );
+    /////////////////////////////////////////////////////////////////////////////////////
+    /*
     const order = await this.getPublicationEmojisOrderById({
       id: request.orderId,
     });
@@ -530,8 +550,8 @@ export class PublicationActionOrderService {
       const respValue = await firstValueFrom(resp);
       this.addResender(request.telegramAppId);
       return this.database.createPublicationEmojisOrderExecution(request);
-    }
-    throw new Error('UNRECOGNIZED');
+    } else throw new Error('UNRECOGNIZED');
+    */
   }
 
   async getPublicationEmojisOrderById(
@@ -562,7 +582,7 @@ export class PublicationActionOrderService {
       await this.database.getPublicationEmojisOrderExecutionByOrderAndApp(
         request,
       );
-    if (resp.length == 0) return false;
+    if (!resp) return false;
     else return true;
   }
 
@@ -620,6 +640,8 @@ export class PublicationActionOrderService {
     if (!order) {
       throw new Error('resendReaction::order not exist');
     }
+    if (order.expireDate && Date.now() >= fromEdgedbDatetoUTC(order.expireDate))
+      return;
     const emoji = order.emoji.emoji;
     const publication = await this.publicationService.getPublicationById({
       id: order.publicationId,
