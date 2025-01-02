@@ -35,7 +35,6 @@ export class TelegramAppController implements TelegramAppServiceController {
   ): Promise<CreateTelegramAppResponse> {
     return await this.telegramAppService.createTelegramApp({
       ...request,
-      name: '',
     });
   }
 

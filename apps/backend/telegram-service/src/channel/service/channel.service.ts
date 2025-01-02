@@ -101,7 +101,7 @@ export class ChannelTelegramChannelService {
           channels: this.baseService.helper.paresChannelOutputDto(
             request.channels,
             await this.database.createTelegramChannels({
-              account: request.account,
+              //account: request.account,
               data: request.channels,
             }),
           ),

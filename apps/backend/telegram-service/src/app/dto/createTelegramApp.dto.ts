@@ -18,8 +18,8 @@ export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
   @IsString()
   phone: string;
 
-  @IsString()
-  name: string;
+  // @IsString()
+  // name: string;
 
   @IsString()
   apiId: string;
@@ -49,8 +49,8 @@ export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
   @IsString()
   phone: string;
 
-  @IsString()
-  name: string;
+  // @IsString()
+  // name: string;
 
   @IsString()
   apiId: string;
