@@ -53,6 +53,25 @@ module default {
     index on (.channelId);
   }
 
+  type TelegramChannelInfo{
+    required channel: TelegramChannel {
+      constraint exclusive;
+    }
+    required blocked: bool;
+    required hiddenPrehistory: bool;
+    required antispam: bool;
+    required participantsHidden: bool;
+    required about: str;
+    required adminsCount: int32;
+    required kickedCount: int32;
+    required bannedCount: int32;
+    required onlineCount: int32;
+    unreadCount: int32;
+    required pinnedMsgId: int32;
+    linkedChatId: int32;
+    channelPhoto: str;
+  }
+
   type TelegramPost extending base::Timestamp, base::SoftDeleteble {
       required channel: TelegramChannel;
       required platform: Platform;
@@ -73,7 +92,9 @@ module default {
       required tgId: str;
       required post: TelegramPost;
       required messageContentId: uuid;
-
+      required pinned: bool{
+        default := False;
+      }
       index on (.post);
       index on (.messageContentId);
       index on (.tgId);

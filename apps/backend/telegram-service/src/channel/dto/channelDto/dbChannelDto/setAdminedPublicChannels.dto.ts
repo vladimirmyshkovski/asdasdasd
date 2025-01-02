@@ -31,7 +31,7 @@ export class ChannelDto implements Channel {
 export class CreateTelegramChannelsInputDto
   implements CreateTelegramChannelsArgs
 {
-  account: string;
+  //account: string;
   data: unknown;
 }
 

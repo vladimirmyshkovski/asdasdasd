@@ -121,7 +121,7 @@ export class TelegramAppService {
       return {
         error: {
           code: TelegramAppServiceErrorCode.UNRECOGNIZED,
-          message: '',
+          message: error.message,
         },
       };
     }
