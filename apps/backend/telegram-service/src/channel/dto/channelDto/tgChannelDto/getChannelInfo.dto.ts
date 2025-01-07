@@ -29,7 +29,7 @@ export class GetChannelInfoSuccessResponseDto
   unreadCount: number;
   pinnedMsgId?: number | undefined;
   linkedChatId?: number | undefined;
-  channelPhoto?: Api.Photo | undefined;
+  photo?: string | undefined;
 }
 
 export class GetChannelInfoErrorResponseDto

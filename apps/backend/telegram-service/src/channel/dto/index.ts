@@ -78,3 +78,5 @@ export * from './messageDto/pinMessage.dto';
 export * from './messageDto/unpinMessage.dto';
 export * from './messageDto/getPinnedMessage.dto';
 export * from './messageDto/getAllPinnedMessages.dto';
+export * from './channelDto/dbChannelDto/getTelegramChannelInfoByChannelId.dto';
+export * from './channelDto/dbChannelDto/createTelegramChannelInfo.dto';
