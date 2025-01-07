@@ -69,6 +69,7 @@ import {
   EditChannelPhotoByIdRequestDto,
   EditChannelPhotoByIdResponseDto,
 } from '../dto/channelDto/tgChannelDto/editChannelPhotoById.dto';
+import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -380,6 +381,19 @@ export class ChannelTelegramChannelService {
   async getChannelInfo(
     request: GetChannelInfoRequestDto,
   ): Promise<GetChannelInfoResponseDto> {
+    const channelInfo = await this.database.getTelegramChannelInfoByChannelId({
+      channelId: request.channelId,
+    });
+
+    if (channelInfo) {
+      return {
+        success:
+          GetChannelInfoOutputAdapter.toChannelInfoSuccessResponseDto(
+            channelInfo,
+          ),
+      };
+    }
+
     const { channel, error }: ChannelCredentialsDto =
       await this.getChannelCredentials({
         channelId: request.channelId,
@@ -396,12 +410,25 @@ export class ChannelTelegramChannelService {
         channelId,
         accessHash,
       });
-      // if (success.channelPhoto) {
-      //   const res = this.channelClient.getFile({
-      //     client,
-      //     media: new Api.MessageMediaPhoto({ photo: success.channelPhoto }),
-      //   });
-      // }
+
+      let photoUrl: string | undefined;
+      if (success.photo) {
+        const photo = await this.getChannelPhoto({
+          client,
+          channelId,
+          accessHash,
+          photoId: bigInt(success.photo),
+        });
+        photoUrl = photo.url;
+      }
+
+      await this.database.createTelegramChannelInfo(
+        GetFullChannelInfoAdapter.fromResponseToInputDto(
+          request.channelId,
+          success,
+          photoUrl,
+        ),
+      );
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
@@ -572,7 +599,7 @@ export class ChannelTelegramChannelService {
               client,
               channelId: bigInt(channel.channelId),
               accessHash: bigInt(channel.accessHash),
-              photo: channel.photo,
+              photoId: channel.photo.id,
             });
             url = savedFile.url;
           }
@@ -612,7 +639,7 @@ export class ChannelTelegramChannelService {
         client,
         channelId,
         accessHash,
-        photo: channel.photo,
+        photoId: channel.photo.id,
       });
       return { success: { downloadedPhotoUrl: photo.url } };
     } catch (e) {
@@ -630,12 +657,12 @@ export class ChannelTelegramChannelService {
     client,
     channelId,
     accessHash,
-    photo,
+    photoId,
   }: {
     client: TelegramClient;
     channelId: bigInt.BigInteger;
     accessHash: bigInt.BigInteger;
-    photo: ChatPhoto;
+    photoId: bigInt.BigInteger;
   }): Promise<SaveTgFileToMinioOutputDto> {
     const peer = this.channelClient.getInputChannel({
       channelId,
@@ -647,9 +674,9 @@ export class ChannelTelegramChannelService {
       location: new Api.InputPeerPhotoFileLocation({
         big: true,
         peer,
-        photoId: photo.id,
+        photoId,
       }),
-      objectName: photo.id.toString(),
+      objectName: photoId.toString(),
     });
     return savedFile;
   }

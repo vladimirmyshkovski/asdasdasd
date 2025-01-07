@@ -62,14 +62,15 @@ module default {
     required antispam: bool;
     required participantsHidden: bool;
     required about: str;
-    required adminsCount: int32;
-    required kickedCount: int32;
-    required bannedCount: int32;
-    required onlineCount: int32;
-    unreadCount: int32;
-    required pinnedMsgId: int32;
-    linkedChatId: int32;
-    channelPhoto: str;
+    required participantsCount: str;
+    required adminsCount: str;
+    required kickedCount: str;
+    required bannedCount: str;
+    required onlineCount: str;
+    required unreadCount: str;
+    pinnedMsgId: str;
+    linkedChatId: str;
+    photo: str;
   }
 
   type TelegramPost extending base::Timestamp, base::SoftDeleteble {

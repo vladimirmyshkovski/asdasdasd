@@ -16,6 +16,8 @@ import {
   GetTelegramChannelByUsernameReturns,
   GetTelegramChannelByUsernameArgs,
   createTelegramChannel,
+  getTelegramChannelInfoByChannelId,
+  createTelegramChannelInfo,
 } from '../../../edgeql/queries';
 import {
   CreateTelegramChannelsInputDto,
@@ -34,6 +36,10 @@ import {
   GetTelegramChannelsCountByAccountOutputDto,
   CreateTelegramChannelInputDto,
   CreateTelegramChannelOutputDto,
+  GetTelegramChannelInfoByChannelIdInputDto,
+  GetTelegramChannelInfoByChannelIdOutputDto,
+  CreateTelegramChannelInfoInputDto,
+  CreateTelegramChannelInfoOutputDto,
 } from '../dto';
 import { logger } from '../channel.logger';
 
@@ -53,6 +59,12 @@ export class TelegramChannelDatabaseProvider {
     input: CreateTelegramChannelInputDto,
   ): Promise<CreateTelegramChannelOutputDto> {
     return await createTelegramChannel(this.$edgedb.client, input);
+  }
+
+  async createTelegramChannelInfo(
+    input: CreateTelegramChannelInfoInputDto,
+  ): Promise<CreateTelegramChannelInfoOutputDto> {
+    return await createTelegramChannelInfo(this.$edgedb.client, input);
   }
 
   async getTelegramChannelById(
@@ -112,5 +124,11 @@ export class TelegramChannelDatabaseProvider {
     input: GetExistingChannelsInputDto,
   ): Promise<GetExistingChannelsOutputDto[]> {
     return await getExistingChannels(this.$edgedb.client, input);
+  }
+
+  async getTelegramChannelInfoByChannelId(
+    input: GetTelegramChannelInfoByChannelIdInputDto,
+  ): Promise<GetTelegramChannelInfoByChannelIdOutputDto | null> {
+    return await getTelegramChannelInfoByChannelId(this.$edgedb.client, input);
   }
 }

@@ -1,5 +1,9 @@
 import { Api } from 'telegram';
-import { GetChannelInfoDto } from '../dto';
+import {
+  GetChannelInfoDto,
+  GetChannelInfoSuccessResponseDto,
+  GetTelegramChannelInfoByChannelIdOutputDto,
+} from '../dto';
 import { TelegramChannelClientParser } from '../parser';
 
 export class GetChannelInfoOutputAdapter {
@@ -24,5 +28,22 @@ export class GetChannelInfoOutputAdapter {
     resChannel.participantsCount = channel.participantsCount;
 
     return resChannel;
+  }
+
+  public static toChannelInfoSuccessResponseDto(
+    channel: GetTelegramChannelInfoByChannelIdOutputDto,
+  ): GetChannelInfoSuccessResponseDto {
+    return {
+      ...channel,
+      participantsCount: Number(channel.participantsCount),
+      adminsCount: Number(channel.adminsCount),
+      kickedCount: Number(channel.kickedCount),
+      bannedCount: Number(channel.bannedCount),
+      onlineCount: Number(channel.onlineCount),
+      unreadCount: Number(channel.unreadCount),
+      pinnedMsgId: Number(channel.pinnedMsgId),
+      linkedChatId: Number(channel.linkedChatId),
+      photo: String(channel.photo),
+    };
   }
 }
