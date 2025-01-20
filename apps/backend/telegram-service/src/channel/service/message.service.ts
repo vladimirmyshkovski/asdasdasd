@@ -56,6 +56,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { MessageAdapter } from '../adapters/messageAdapter';
 import { MessageHistoryAdapter } from '../adapters';
+import { Bot, InlineKeyboard } from 'grammy';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -164,9 +165,8 @@ export class MessageTelegramChannelService {
         channelId: request.channelId,
       });
     if (channel) {
-      const { client } = channel;
       try {
-        await this.baseService.client.connect(client);
+        await this.baseService.clientProvider.connect(channel.client.apiId);
         return await this.sendMessages(request, channel);
       } catch (e) {
         return {
@@ -174,8 +174,6 @@ export class MessageTelegramChannelService {
             error: e,
           }),
         };
-      } finally {
-        await this.baseService.client.disconnect(client);
       }
     }
     return { error };
@@ -219,7 +217,7 @@ export class MessageTelegramChannelService {
     const { client, channelId, accessHash } = channel;
     const id = Number(request.messageId);
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.checkIfCanAddFile(channel, id, request.newFileMetadata);
       await await this.channelService.channelClient.editMessageInChannelByChannelId(
         {
@@ -237,8 +235,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
     return { error };
   }
@@ -256,7 +252,7 @@ export class MessageTelegramChannelService {
     const ids = readMessagesInput.messageIds.map((id) => Number(id));
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       read = await this.channelService.channelClient.readMessageContents({
         client,
         channelId,
@@ -269,8 +265,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
 
     return {
@@ -303,7 +297,7 @@ export class MessageTelegramChannelService {
     if (!client) return { error };
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.checkIfChannelExistByUsername(client, fromChannelUsername);
       await this.checkIfChannelExistByUsername(client, toChannelUsername);
 
@@ -321,36 +315,33 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
   async getMessageHistoryOfChannelByChannelUsername(
     input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
-    const username = input.channelUsername;
-    const { offset, limit } = input;
-    let client: TelegramClient | undefined;
-    try {
-      client = this.parser.parseClientResponse(
-        await this.channelService.getTelegramClientByUsername(username),
-      );
-      return await this.getMessageHistoryOfChannel({
-        client,
-        username,
-        offset,
-        limit,
-      });
-    } catch (e) {
-      return {
-        error: this.baseService.helper.providerErrorsHandler({
-          error: e,
-        }),
-      };
-    } finally {
-      if (client) await this.baseService.client.disconnect(client);
-    }
+    throw new Error('method is not working currently');
+    // const username = input.channelUsername;
+    // const { offset, limit } = input;
+    // let client: TelegramClient | undefined;
+    // try {
+    //   client = this.parser.parseClientResponse(
+    //     await this.channelService.getTelegramClientByUsername(username),
+    //   );
+    //   return await this.getMessageHistoryOfChannel({
+    //     client,
+    //     username,
+    //     offset,
+    //     limit,
+    //   });
+    // } catch (e) {
+    //   return {
+    //     error: this.baseService.helper.providerErrorsHandler({
+    //       error: e,
+    //     }),
+    //   };
+    // }
   }
 
   async getMessageHistoryOfChannelByChannelId(
@@ -391,7 +382,7 @@ export class MessageTelegramChannelService {
       limit,
     } = request;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const ifExists = await this.channelService.channelClient.checkUsername({
         client,
         username,
@@ -461,8 +452,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
 
     return {
@@ -484,7 +473,7 @@ export class MessageTelegramChannelService {
     const { messageIds } = request;
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const deletedAmount =
         await this.channelService.channelClient.deleteMessagesFromChannelByChannelId(
           {
@@ -502,8 +491,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -517,7 +504,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const message = await this.channelService.channelClient.getMessage({
         client,
         channelId,
@@ -540,8 +527,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -586,7 +571,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       if (!request.messageIds || request.messageIds.length == 0)
         throw new Error('NEED_MESSAGE_ID');
       const messageIds = request.messageIds.map((messageId) =>
@@ -623,8 +608,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -638,7 +621,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.channelService.channelClient.pinMessage({
         client,
         channelId,
@@ -653,8 +636,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -668,7 +649,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.channelService.channelClient.unpinMessage({
         client,
         channelId,
@@ -683,8 +664,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -697,7 +676,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const messageOutput =
         await this.channelService.channelClient.getPinnedMessage({
           client,
@@ -716,8 +695,6 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 
@@ -731,7 +708,7 @@ export class MessageTelegramChannelService {
     if (!channel) return { error };
     const { client, channelId, accessHash } = channel;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const messagesOutput =
         await this.channelService.channelClient.getAllPinnedMessages({
           client,
@@ -753,8 +730,11 @@ export class MessageTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
+
+  // async testTgBot() {
+  //   let screaming = false;
+  //   const bot = new Bot('5746307110:AAEyrN2pBRNGtqW4QM3BRF8gNyOicTu5las');
+  // }
 }

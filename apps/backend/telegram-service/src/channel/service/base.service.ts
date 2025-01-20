@@ -5,15 +5,15 @@ import { TelegramClientProvider } from '../../common/provider/client.provider';
 import { TelegramChannelHelper } from '../channel.helper';
 import { getLogger } from '../channel.logger';
 import { TelegramClientResponseDto } from '../dto';
+import { TelegramClient } from 'telegram';
 
 @Injectable()
 export class BaseTelegramChannelService {
   @Inject(forwardRef(() => TelegramAppService))
   private readonly appService: TelegramAppService;
-
   constructor(
     readonly helper: TelegramChannelHelper,
-    readonly client: TelegramClientProvider,
+    readonly clientProvider: TelegramClientProvider,
   ) {}
 
   async getTelegramClientByAppId(
@@ -25,13 +25,14 @@ export class BaseTelegramChannelService {
     }
     const { sessionString, apiHash } = app;
     const apiId = parseInt(app.apiId);
-    const client = this.client.getClient({
+    const client = this.clientProvider.getClient({
       stringSession: sessionString,
       apiId,
       apiHash,
       options: {
         connectionRetries: 5,
       },
+      appId,
     });
     if (!client) throw new Error(`Invalid client: ${client}`);
     return { client };
