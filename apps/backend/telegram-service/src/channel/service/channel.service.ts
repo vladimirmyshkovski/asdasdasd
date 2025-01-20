@@ -192,8 +192,6 @@ export class ChannelTelegramChannelService {
       }
     } catch (e) {
       throw new Error(e.message);
-    } finally {
-      await client.disconnect();
     }
 
     if (existingUsernames.length > 0) {
@@ -323,7 +321,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
     try {
       const fileMetadata = await FileMetadata.fromUrl(request.newPhotoUrl);
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.channelClient.editChannelPhoto({
         client,
         channelId,
@@ -336,8 +334,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
 
     return { success: { succeed: true } };
@@ -355,7 +351,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       await this.channelClient.inviteToChannelByUsernames({
         client,
         usernames,
@@ -368,8 +364,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
     return {
       success: {
@@ -381,18 +375,18 @@ export class ChannelTelegramChannelService {
   async getChannelInfo(
     request: GetChannelInfoRequestDto,
   ): Promise<GetChannelInfoResponseDto> {
-    const channelInfo = await this.database.getTelegramChannelInfoByChannelId({
-      channelId: request.channelId,
-    });
+    // const channelInfo = await this.database.getTelegramChannelInfoByChannelId({
+    //   channelId: request.channelId,
+    // });
 
-    if (channelInfo) {
-      return {
-        success:
-          GetChannelInfoOutputAdapter.toChannelInfoSuccessResponseDto(
-            channelInfo,
-          ),
-      };
-    }
+    // if (channelInfo) {
+    //   return {
+    //     success:
+    //       GetChannelInfoOutputAdapter.toChannelInfoSuccessResponseDto(
+    //         channelInfo,
+    //       ),
+    //   };
+    // }
 
     const { channel, error }: ChannelCredentialsDto =
       await this.getChannelCredentials({
@@ -404,7 +398,7 @@ export class ChannelTelegramChannelService {
     let success: GetChannelInfoSuccessResponseDto;
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       success = await this.channelClient.getFullChannelInfo({
         client,
         channelId,
@@ -412,32 +406,33 @@ export class ChannelTelegramChannelService {
       });
 
       let photoUrl: string | undefined;
-      if (success.photo) {
-        const photo = await this.getChannelPhoto({
-          client,
-          channelId,
-          accessHash,
-          photoId: bigInt(success.photo),
-        });
-        photoUrl = photo.url;
-      }
+      // if (success.photo) {
+      //   const photo = await this.getChannelPhoto({
+      //     client,
+      //     channelId,
+      //     accessHash,
+      //     photoId: bigInt(success.photo),
+      //   });
+      //   photoUrl = photo.url;
+      // }
 
-      await this.database.createTelegramChannelInfo(
-        GetFullChannelInfoAdapter.fromResponseToInputDto(
-          request.channelId,
-          success,
-          photoUrl,
-        ),
-      );
+      // await this.database.createTelegramChannelInfo(
+      //   GetFullChannelInfoAdapter.fromResponseToInputDto(
+      //     request.channelId,
+      //     success,
+      //     photoUrl,
+      //   ),
+      // );
     } catch (e) {
       return {
         error: this.baseService.helper.providerErrorsHandler({
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
+    // finally {
+    //   await this.baseService.client.();
+    // }
 
     return {
       success,
@@ -457,7 +452,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       success = await this.channelClient.getChannelParticipant({
         client,
         channelId,
@@ -475,8 +470,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
 
     return {
@@ -495,7 +488,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const { member: left } = await this.channelClient.getChannelInfo({
         client,
         channelId,
@@ -512,8 +505,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
     return {
       success: {
@@ -533,7 +524,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.baseService.client.connect(channel.client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const { creator, member: left } = await this.channelClient.getChannelInfo(
         {
           client,
@@ -554,8 +545,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(channel.client);
     }
 
     return {
@@ -576,41 +565,38 @@ export class ChannelTelegramChannelService {
       }
       const { sessionString, apiHash } = app;
       const apiId = parseInt(app.apiId);
-      const client = this.baseService.client.getClient({
+      const client = this.baseService.clientProvider.getClient({
         stringSession: sessionString,
         apiId,
         apiHash,
         options: {
           connectionRetries: 5,
         },
+        appId: id,
       });
 
-      try {
-        await this.baseService.client.connect(client);
-        const channelsInfo = await this.channelClient.getAdminedPublicChannels({
-          ...input,
-          client,
-        });
-        const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
-        for (const channel of channelsInfo) {
-          let url = 'no_photo';
-          if (channel.photo) {
-            const savedFile = await this.getChannelPhoto({
-              client,
-              channelId: bigInt(channel.channelId),
-              accessHash: bigInt(channel.accessHash),
-              photoId: channel.photo.id,
-            });
-            url = savedFile.url;
-          }
-          channels.push({ ...channel, photo: url });
+      await this.baseService.clientProvider.connect(apiId);
+      const channelsInfo = await this.channelClient.getAdminedPublicChannels({
+        ...input,
+        client,
+      });
+      const channels: GetAdminedPublicChannelByIdSuccessResponseDto[] = [];
+      for (const channel of channelsInfo) {
+        let url = 'no_photo';
+        if (channel.photo) {
+          const savedFile = await this.getChannelPhoto({
+            client,
+            channelId: bigInt(channel.channelId),
+            accessHash: bigInt(channel.accessHash),
+            photoId: channel.photo.id,
+          });
+          url = savedFile.url;
         }
-        return {
-          success: { channels },
-        };
-      } finally {
-        await this.baseService.client.disconnect(client);
+        channels.push({ ...channel, photo: url });
       }
+      return {
+        success: { channels },
+      };
     } catch (error) {
       return telegramChannelServiceErrorHandler({
         code: TelegramChannelServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
@@ -629,7 +615,7 @@ export class ChannelTelegramChannelService {
     const { client, channelId, accessHash } = channel;
 
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const channel = await this.channelClient.getChannelInfo({
         client,
         channelId,
@@ -648,8 +634,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(channel.client);
     }
   }
 
@@ -717,7 +701,7 @@ export class ChannelTelegramChannelService {
     }
     const client = clientResp.client;
     try {
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
       const channelTgId = await this.channelClient.createChannel({
         client,
         username,
@@ -743,8 +727,6 @@ export class ChannelTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 }

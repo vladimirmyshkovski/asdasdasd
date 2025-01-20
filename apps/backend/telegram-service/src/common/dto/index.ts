@@ -7,6 +7,7 @@ export class GetClientInputDto {
   apiId: number;
   apiHash: string;
   options: GetClientInputOptionsDto;
+  appId: string;
 }
 
 export class SetClientInputDto extends GetClientInputDto {}

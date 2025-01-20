@@ -7,10 +7,12 @@ import { TelegramBotModule } from './bot';
 import { TelegramChannelModule } from './channel';
 import { TelegramPostModule } from './post';
 import { BullModule } from '@nestjs/bull';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   providers: [],
   imports: [
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
     BullModule.forRoot({
       redis: {

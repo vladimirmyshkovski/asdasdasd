@@ -225,7 +225,7 @@ export class PostTelegramChannelService {
         newContent.files,
       );
       const diff = ContentComparor.calcDiff(oldContent, newContent);
-      await this.baseService.client.connect(client);
+      await this.baseService.clientProvider.connect(client.apiId);
 
       const deleteMessagesIds = await this.deleteMessagesFromPost(post, diff);
       await this.editMessagesInTgPost(diff, post, newFiles);
@@ -246,8 +246,6 @@ export class PostTelegramChannelService {
           error: e,
         }),
       };
-    } finally {
-      await this.baseService.client.disconnect(client);
     }
   }
 }
