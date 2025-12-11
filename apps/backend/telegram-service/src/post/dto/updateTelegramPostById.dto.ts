@@ -8,7 +8,7 @@ import {
 import {
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { TelegramMessageByPostOutputDto } from './getTelegramPostById.dto';
 
 export class UpdateTelegramPostByIdInputDto

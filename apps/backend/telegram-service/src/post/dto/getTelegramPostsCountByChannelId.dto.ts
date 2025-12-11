@@ -9,7 +9,7 @@ import {
 import {
     GetTelegramPostCountByChannelIdArgs,
     GetTelegramPostCountByChannelIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 export class GetTelegramPostCountByChannelInputDto implements GetTelegramPostCountByChannelIdArgs {
     channelId: string;

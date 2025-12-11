@@ -140,7 +140,7 @@ services:
       - backend
 
   minio:
-    image: docker.io/bitnami/minio:latest
+    image: docker.io/minio/minio:latest
     ports:
       - '9000:9000'
       - '9001:9001'
@@ -154,6 +154,7 @@ services:
       - MINIO_ROOT_USER=username
       - MINIO_ROOT_PASSWORD=password
       - MINIO_DEFAULT_BUCKETS=bucket
+    command: server /data --console-address ":9001"
 
 volumes:
   deploy:

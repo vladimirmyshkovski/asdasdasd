@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { EdgeDBService } from './edgedb.service';
-import type { Client } from 'edgedb';
+import type { Client } from 'gel';
 
 @Module({})
 export class EdgeDBModule {
@@ -9,7 +9,7 @@ export class EdgeDBModule {
       module: EdgeDBModule,
       providers: [
         {
-          provide: 'EDGEDB_CLIENT',
+          provide: 'GEL_CLIENT',
           useValue: client,
         },
         EdgeDBService,

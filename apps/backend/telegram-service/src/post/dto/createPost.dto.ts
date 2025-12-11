@@ -3,7 +3,7 @@ import { IsUUID, IsUrl, IsJSON, IsString, IsNumberString } from 'class-validator
 import {
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   CreateTelegramPostErrorResponse,
   CreateTelegramPostRequest,

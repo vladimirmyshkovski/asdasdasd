@@ -25,6 +25,7 @@
   "dependencies": {
     "@nestjs/common": "^8.4.7",
     "edgedb": "^1.5.9",
+    "gel": "^2.2.0",
     "reflect-metadata": "^0.1.14",
     "tslib": "^2.6.2"
   },
@@ -50,13 +51,19 @@
     "typescript": "^4.9.5"
   },
   "jest": {
-    "moduleFileExtensions": ["js", "json", "ts"],
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
     "rootDir": "lib",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": ["**/*.(t|j)s"],
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
   }

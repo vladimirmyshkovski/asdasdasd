@@ -1,7 +1,7 @@
 import type {
   CreateTelegramBotArgs,
   CreateTelegramBotReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   CreateTelegramBotErrorCode,
   CreateTelegramBotRequest,

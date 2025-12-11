@@ -18,7 +18,7 @@ import {
   createTelegramChannel,
   getTelegramChannelInfoByChannelId,
   createTelegramChannelInfo,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   CreateTelegramChannelsInputDto,
   CreateTelegramChannelsOutputDto,
