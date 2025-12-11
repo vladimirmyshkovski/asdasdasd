@@ -2,7 +2,7 @@ import { IsString, IsUUID } from 'class-validator';
 import type {
   CreateTelegramAppArgs,
   CreateTelegramAppReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   CreateTelegramAppRequest,
   CreateTelegramAppResponse,

@@ -1,7 +1,7 @@
 import type {
   UpdateTelegramAppActiveByIdArgs,
   UpdateTelegramAppActiveByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 export class UpdateTelegramAppActiveByIdInputDto
   implements UpdateTelegramAppActiveByIdArgs
