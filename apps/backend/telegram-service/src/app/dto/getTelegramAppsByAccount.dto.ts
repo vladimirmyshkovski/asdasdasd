@@ -2,7 +2,7 @@ import { IsUUID } from 'class-validator';
 import type {
   GetTelegramAppsByAccountArgs,
   GetTelegramAppsByAccountReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountResponse,

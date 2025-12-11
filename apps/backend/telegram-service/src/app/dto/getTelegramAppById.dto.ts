@@ -1,7 +1,7 @@
 import type {
   GetTelegramAppByIdArgs,
   GetTelegramAppByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   GetTelegramAppByIdErrorResponse,
   GetTelegramAppByIdRequest,

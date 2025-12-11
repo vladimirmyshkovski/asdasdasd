@@ -1,7 +1,7 @@
 import type {
   UpdateTelegramAppSessionByIdArgs,
   UpdateTelegramAppSessionByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 export class UpdateTelegramAppSessionByIdInputDto
   implements UpdateTelegramAppSessionByIdArgs

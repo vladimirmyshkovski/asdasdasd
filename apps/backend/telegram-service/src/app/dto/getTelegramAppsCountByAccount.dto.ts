@@ -1,5 +1,5 @@
 import { IsNumber, IsUUID } from 'class-validator';
-import type { GetTelegramAppsCountByAccountArgs } from '../../../edgeql/queries';
+import type { GetTelegramAppsCountByAccountArgs } from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   GetTelegramAppsCountByAccountRequest,
   GetTelegramAppsCountByAccountResponse,

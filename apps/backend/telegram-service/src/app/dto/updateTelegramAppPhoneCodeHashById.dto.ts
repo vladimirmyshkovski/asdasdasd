@@ -1,7 +1,7 @@
 import type {
   UpdateTelegramAppPhoneCodeHashByIdArgs,
   UpdateTelegramAppPhoneCodeHashByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 export class UpdateTelegramAppPhoneCodeHashByIdInputDto
   implements UpdateTelegramAppPhoneCodeHashByIdArgs

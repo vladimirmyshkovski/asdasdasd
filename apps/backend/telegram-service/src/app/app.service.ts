@@ -43,7 +43,7 @@ import { logger } from './app.logger';
 import {
   DeleteTelegramAppByIdArgs,
   DeleteTelegramAppByIdReturns,
-} from '../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
   GetAllTelegramAppIdsRequest,
