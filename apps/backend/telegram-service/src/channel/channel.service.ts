@@ -90,7 +90,7 @@ import { TelegramChannelDatabaseProvider } from './provider/db.provider';
 import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
-} from '../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
 import { ContentComparor } from './comparors/ContentComparor';
 import { FileTelegramChannelService } from './service';

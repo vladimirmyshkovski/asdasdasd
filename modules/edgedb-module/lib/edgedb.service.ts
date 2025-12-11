@@ -1,11 +1,12 @@
 import { Inject, OnModuleInit } from '@nestjs/common';
-import type { Client } from 'edgedb';
+import type { Client } from "gel";
 
 export class EdgeDBService implements OnModuleInit {
-  @Inject('EDGEDB_CLIENT')
-  public readonly client: Client;
+  @Inject('GEL_CLIENT')
+  public client: Client;
 
   async onModuleInit() {
+    //this.client = createClient();
     await this.client.ensureConnected();
   }
 }

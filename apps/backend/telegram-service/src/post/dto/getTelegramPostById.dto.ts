@@ -10,7 +10,7 @@ import {
   GetTelegramMessagesByPostIdReturns,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { ArrayElement } from '../../common/utils';
 
 export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {

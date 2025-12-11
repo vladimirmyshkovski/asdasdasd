@@ -16,7 +16,7 @@ import {
   getAllTelegramAppIds,
   GetAllTelegramAppIdsReturns,
   GetAllTelegramAppIdsArgs,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,

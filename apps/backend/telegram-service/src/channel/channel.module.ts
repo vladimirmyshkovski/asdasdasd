@@ -1,6 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { EdgeDBModule } from 'modules/edgedb-module/dist';
-import { MinioClientModule } from 'modules/minio-client-module/dist';
+import { EdgeDBModule } from '@kvads/edgedb-module';
+import { MinioClientModule } from '@kvads/minio-client-module';
 
 import { TelegramAppModule } from '../app';
 import { TelegramClientProvider } from '../common/provider/client.provider';
