@@ -39,9 +39,8 @@ import {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderReturns,
   CreatePublicationEmojisOrderExecutionArgs,
-} from '../../../edgeql/queries';
+} from '@apps/backend/cms-service/edgeql/queries';
 import {
-  CreatePublicationInputDto,
   CreatePublicationOutputDto,
   GetPublicationsByPlanChannelIdInputDto,
   CreateJobInputDto,
@@ -52,6 +51,7 @@ import {
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
 import { toEdgedbDate } from '../../common/helpers';
+import { CreatePublicationInputDto } from '../dto/createPublicationInputDto';
 
 @Injectable()
 export class PublicationDatabaseProvider {

@@ -63,7 +63,7 @@ import type {
   GetPublicationViewsOrderExecutionByIdReturns,
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
-} from '../../edgeql/queries';
+} from '@apps/backend/cms-service/edgeql/queries';
 import { PublicationService } from '../publication';
 
 import { logger } from './order.logger';

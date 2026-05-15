@@ -1,7 +1,6 @@
 import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import {
   CreatePublicationOutputDto,
-  CreatePublicationRequestDto,
   DeletePublicationByIdRequestDto,
   FileRequestDto,
   GetPublicationByIdInputDto,
@@ -39,7 +38,7 @@ import type {
   GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-} from '../../edgeql/queries';
+} from '@apps/backend/cms-service/edgeql/queries';
 import { ContentService } from '../content';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
@@ -57,6 +56,7 @@ import {
   UpdatePublicatedPostByPublicationIdRequestDto,
   UpdatePublicatedPostByPublicationIdResponseDto,
 } from './dto/updatePublicatedPostByPublicationId.dto';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Injectable()
 export class PublicationService {
