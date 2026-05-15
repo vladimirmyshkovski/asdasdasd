@@ -547,7 +547,7 @@ export class MessageTelegramChannelService {
     const text = message.text;
     let savedFile: SaveTgFileToMinioOutputDto | undefined;
     if (message.media) {
-      const nowStr = `photo_${uuidv4()}`;
+      const nowStr = `photo_${Date.now()}`;
       savedFile = await this.fileService.saveTgFileToMinio({
         client,
         media: message.media,

@@ -69,7 +69,7 @@
     "sharp": "^0.33.4",
     "simple-thumbnail-ts": "^1.0.2",
     "telegram": "^2.18.26",
-    "uuid": "^13.0.0"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@grpc/proto-loader": "^0.7.9",
