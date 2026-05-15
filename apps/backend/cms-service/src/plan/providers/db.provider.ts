@@ -24,7 +24,7 @@ import {
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/cms-service/edgeql/queries';
 import { getLogger } from '../plan.logger';
 
 @Injectable()

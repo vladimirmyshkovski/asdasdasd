@@ -20,7 +20,6 @@ import {
   UpdatePublicatedPostByPublicationIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
-  CreatePublicationRequestDto,
   CreatePublicationResponseDto,
   DeletePublicationByIdRequestDto,
   GetPublicationByIdRequestDto,
@@ -36,6 +35,7 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import { PublicationDirector } from './builder';
 import { Observable } from 'rxjs';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Controller()
 @PublicationServiceControllerMethods()

@@ -1,4 +1,3 @@
-import type { Client } from 'edgedb';
-import { createClient } from '../../../edgeql';
+import { createClient, type Client } from 'gel';
 
 export const edgedbClient = createClient() as Client;
