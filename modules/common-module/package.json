@@ -27,7 +27,7 @@
     "@nestjs/common": "^11",
     "@nestjs/microservices": "^11",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1",
+    "rxjs": "^7.8.2",
     "typescript": "^5.4.5"
   },
   "devDependencies": {
