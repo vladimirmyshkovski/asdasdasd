@@ -22,7 +22,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@nestjs/common": "^10.3.9",
+    "@nestjs/common": "^11",
     "@nestjs/config": "^3.2.2",
     "nestjs-minio-client": "^2.2.0",
     "reflect-metadata": "^0.1.14",

@@ -22,7 +22,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@nestjs/common": "^10.0.0",
+    "@nestjs/common": "^11",
     "reflect-metadata": "^0.1.13",
     "winston": "^3.8.2",
     "winston-elasticsearch": "^0.17.1",
