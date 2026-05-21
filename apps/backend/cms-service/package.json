@@ -32,11 +32,11 @@
     "postinstall": "pnpm generate"
   },
   "dependencies": {
-    "@grpc/grpc-js": "^1.9.12",
+    "@grpc/grpc-js": "^1.14.4",
     "@grpc/proto-loader": "^0.7.10",
+    "@kvads/common-module": "workspace:^",
     "@kvads/edgedb-module": "workspace:^",
     "@kvads/logger-module": "workspace:^",
-    "@kvads/common-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@kvads/tgstat-module": "workspace:^",
     "@nestjs/bull": "^10.0.1",
@@ -46,14 +46,14 @@
     "@nestjs/core": "^11",
     "@nestjs/microservices": "^11",
     "@nestjs/schedule": "^3.0.4",
-    "bull": "^4.11.3",
+    "bull": "^4.16.5",
     "cache-manager": "^5.3.1",
     "class-validator": "^0.14.0",
     "edgedb": "^1.5.9",
+    "gel": "^2.2.0",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
-    "rxjs": "^7.8.1",
-    "gel": "^2.2.0"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^9.5.0",
@@ -74,7 +74,7 @@
     "supertest": "^6.3.3",
     "ts-jest": "^27.1.5",
     "ts-loader": "^9.5.1",
-    "ts-node": "^10.9.1",
+    "ts-node": "^10.9.2",
     "ts-proto": "^1.165.0",
     "tsconfig-paths": "^3.14.2",
     "typescript": "^4.9.5"
