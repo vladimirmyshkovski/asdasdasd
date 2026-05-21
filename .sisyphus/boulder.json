@@ -1,0 +1,41 @@
+{
+  "active_plan": "/home/vladimirmyshkovski/Programs/TypeScript/asdasdasd/.sisyphus/plans/nestjs-update.md",
+  "started_at": "2026-05-21T19:37:04.353Z",
+  "session_ids": [
+    "ses_1b5680e44ffeXySpx9r1BslxYT"
+  ],
+  "session_origins": {
+    "ses_1b5680e44ffeXySpx9r1BslxYT": "direct"
+  },
+  "plan_name": "nestjs-update",
+  "agent": "atlas",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "**Audit current NestJS versions**",
+      "session_id": "ses_1b3f529f2ffe5ptdUF63x2cOyG",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-05-21T19:37:48.415Z"
+    },
+    "todo:2": {
+      "task_key": "todo:2",
+      "task_label": "2",
+      "task_title": "**Update Phase 1: NestJS 9.x → 10.x**",
+      "session_id": "ses_1b3f48323ffe5g4QcUOZp858Dh",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-05-21T19:45:08.957Z"
+    },
+    "final-wave:f2": {
+      "task_key": "final-wave:f2",
+      "task_label": "F2",
+      "task_title": "**Build Verification** — Run `pnpm build` for all services",
+      "session_id": "ses_1b3eb1b8bffeS51AcbWKr0C50q",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-05-21T19:52:23.884Z"
+    }
+  }
+}
