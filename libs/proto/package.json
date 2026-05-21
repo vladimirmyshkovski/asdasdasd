@@ -51,7 +51,7 @@
     "@nestjs/graphql": "^12.1.1",
     "@nestjs/microservices": "^10.3.10",
     "@nestjs/swagger": "^7.3.1",
-    "class-validator": "^0.14.1",
+    "class-validator": "^0.15.1",
     "edgedb": "^1.5.9",
     "gel": "^2.2.0",
     "rimraf": "^3.0.2",
@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "@grpc/proto-loader": "^0.7.13",
-    "prettier": "^3.0.0",
+    "prettier": "^3.8.3",
     "ts-proto": "^1.176.1",
     "typescript": "^5.3.3"
   },
