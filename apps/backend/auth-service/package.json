@@ -34,7 +34,7 @@
     "pre-commit": "pnpm lint:fix"
   },
   "dependencies": {
-    "@grpc/grpc-js": "^1.10.8",
+    "@grpc/grpc-js": "^1.14.4",
     "@kvads/edgedb-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@nestjs/cache-manager": "^2.1.0",
@@ -50,7 +50,7 @@
     "ioredis": "^5.4.1",
     "reflect-metadata": "^0.1.14",
     "rimraf": "^3.0.2",
-    "rxjs": "^7.8.1",
+    "rxjs": "^7.8.2",
     "socket-module": "link:@nestjs/websockets/socket-module"
   },
   "devDependencies": {
