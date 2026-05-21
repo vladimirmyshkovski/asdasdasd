@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@kvads/proto": "workspace:^",
-    "@nestjs/common": "^10.4.5",
-    "@nestjs/microservices": "^10.3.8",
+    "@nestjs/common": "^11",
+    "@nestjs/microservices": "^11",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "typescript": "^5.4.5"
