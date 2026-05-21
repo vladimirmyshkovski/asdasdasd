@@ -23,7 +23,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@nestjs/common": "^8.4.7",
+    "@nestjs/common": "^10.4.7",
     "edgedb": "^1.5.9",
     "gel": "^2.2.0",
     "reflect-metadata": "^0.1.14",
