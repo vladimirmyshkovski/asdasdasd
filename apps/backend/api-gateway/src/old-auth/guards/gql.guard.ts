@@ -6,7 +6,6 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
-import { AuthenticationError } from 'apollo-server-core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
@@ -52,7 +51,7 @@ export class GqlAuthGuard extends AuthGuard('jwt') {
     console.log('err', err);
     console.log('user', user);
     if (err || !user) {
-      throw err || new AuthenticationError('GqlAuthGuard');
+      throw err || new UnauthorizedException('GqlAuthGuard');
     }
     return user;
   }
