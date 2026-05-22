@@ -25,7 +25,7 @@
   "dependencies": {
     "@apollo/client": "^3.10.4",
     "@apollo/server": "^4.10.4",
-    "@graphql-tools/utils": "^10.2.2",
+    "@graphql-tools/utils": "^11.1.0",
     "@grpc/grpc-js": "^1.14.4",
     "@kvads/common-module": "workspace:^",
     "@kvads/minio-client-module": "workspace:^",
@@ -53,7 +53,7 @@
     "class-validator": "^0.15.1",
     "edgedb": "^1.5.9",
     "graphql": "^16.8.1",
-    "helmet": "^8.1.0",
+    "helmet": "^8.2.0",
     "nestjs-minio-client": "^2.2.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
