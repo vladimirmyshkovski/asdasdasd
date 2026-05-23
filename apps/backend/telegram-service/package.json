@@ -41,7 +41,7 @@
     "@kvads/minio-client-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@myrotvorets/buffer-stream": "^1.4.1",
-    "@nestjs/bull": "^10.0.1",
+    "@nestjs/bull": "^11.0.4",
     "@nestjs/common": "^11.1.23",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.23",
