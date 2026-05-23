@@ -1,7 +1,31 @@
 # Dependencies
 
-> Last updated: 2026-05-22
+> Last updated: 2026-05-23
 > Branch: `11_12_25_ivan`
+
+---
+
+## Changes (2026-05-23)
+
+### Batch 1: Cleanup
+- **Removed:** `mongoose`, `@nestjs/mongoose`, `@trpc/client`, `@trpc/server`, `apollo-server-core` (not used)
+
+### Batch 2: NestJS Core Updates
+- **Updated:** `@nestjs/platform-express` → v11, `@nestjs/microservices` → v11, `@nestjs/config` → v4.0.4
+
+### Batch 3: NestJS GraphQL
+- **Updated:** `@nestjs/graphql` → v13.4.2, `@nestjs/apollo` → v13.4.2
+
+### Batch 4: NestJS Auth & Utils
+- **Updated:** `@nestjs/jwt`, `@nestjs/passport`, `@nestjs/terminus`, `@nestjs/cache-manager`, `@nestjs/bull` → v11
+
+### Batch 5: Apollo
+- **Updated:** `@apollo/client` → v4.2.0, `@apollo/server` → v5.5.1
+
+### Batch 6: Testing
+- **Updated:** `supertest` → v7.2.2, `@types/supertest` → v7.2.0
+
+---
 
 ## Core Technologies
 
