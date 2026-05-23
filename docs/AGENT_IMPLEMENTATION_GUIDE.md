@@ -1,0 +1,974 @@
+# Agent Implementation Guide
+
+## Обзор
+
+Данный документ — пошаговое руководство для AI-агентов по добавлению фич во всех слоях архитектуры (EdgeDB → Astro).
+
+**Как использовать:**
+1. Определите тип изменения (добавление поля, метода, переключателя, вычисляемого свойства)
+2. Следуйте инструкциям для каждого слоя последовательно
+3. Используйте реальные сниппеты кода как референс
+4. Запускайте команды генерации после каждого слоя
+
+---
+
+## Data Flow Diagram (7 слоёв)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                                    USER (Browser)                                       │
+└────────────────────────────────────────────────────────────────────────────────────────┬┘
+                                                                                          │
+                                                                                          ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                              ASTRO FRONTEND (Astro)                                      │
+│  pages/cms/publications/index.astro                                                     │
+│  getPublicationsByPlanId() → GraphQL API → HATEOAS navigation                           │
+└────────────────────────────────────────────────────────────────────────────────────────┬┘
+                                                                                          │
+                                                                                          ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                           API GATEWAY (GraphQL + REST)                                   │
+│  src/cms/publication/publication.resolver.ts                                             │
+│  Resolver → Service → gRPC                                                              │
+│  @UseGuards(GqlAuthGuard)                                                               │
+└────────────────────────────────────────────────────────────────────────────────────────┬┘
+                                                                                          │
+                                                                                          ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                              CMS SERVICE (NestJS + EdgeDB)                              │
+│  src/publication/publication.service.ts                                                  │
+│  Controller → Service → DBProvider                                                      │
+└────────────────────────────────────────────────────────────────────────────────────────┬┘
+                                                                                          │
+                                                                                          ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                              EdgeDB (PostgreSQL-backed)                                  │
+│  dbschema/default.esdl                                                                  │
+│  type Publication, type Content, type Plan, computed properties                            │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Слой 1: EdgeDB Schema
+
+### Где добавлять
+`apps/backend/cms-service/dbschema/default.esdl`
+
+### Синтаксис
+
+**Тип с полем:**
+```sql
+type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
+  channelId: uuid;
+  postId: uuid;
+  content: Content;
+  required plan: Plan;
+  required status: PublicationStatus {
+    default := PublicationStatus.Created;
+  }
+
+  # Добавляем новое поле priority
+  required priority: int32 {
+    default := 0;
+  }
+}
+```
+
+**Enum:
+```sql
+scalar type PublicationStatus extending enum<
+  Archived,
+  Created,
+  Planned,
+  Published
+>;
+```
+
+**Вычисляемые свойства:
+```sql
+# Из Publication в default.esdl
+totalOrdersCount := count(.orders);
+completedOrdersCount := count(.completedOrders);
+archivedOrdersCount := count(.archivedOrders);
+```
+
+**Пример фильтра в вычисляемом свойстве:
+```sql
+archivedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Archived ));
+completedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Completed ));
+```
+
+---
+
+## Слой 2: EdgeQL Query
+
+### Где создавать
+`apps/backend/cms-service/dbqueries/{entity}/`
+
+### Синтаксис из реального файла
+
+**Файл:** `apps/backend/cms-service/dbqueries/publication/createPublication.edgeql`
+
+```edgeql
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+
+insert Publication {
+  channelId := <optional uuid>$channelId,
+  content := (select Content filter Content.id = <uuid>$contentId),
+  plan := (select Plan filter Plan.id = <uuid>$planId),
+  postId := <optional uuid>$postId,
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+  status := <PublicationStatus>$status
+}
+```
+
+### Паттерн: Пагинация
+```edgeql
+# Параметры offset и limit
+with
+  offset := <optional int64>$offset ?? 0,
+  limit := <optional int64>$limit ?? 10,
+
+select Publication
+limit limit
+offset offset
+```
+
+### Генерация
+```bash
+cd apps/backend/cms-service/
+pnpm generate:edgeql
+```
+
+---
+
+## Слой 3: Proto
+
+### Где добавлять
+`libs/proto/src/source/proto/cms/publication.proto`
+
+### Синтаксис из реального файла
+
+**Service definition:
+```protobuf
+service PublicationService {
+  rpc CreatePublication (CreatePublicationRequest) returns (CreatePublicationResponse) {}
+  rpc GetPublicationById (GetPublicationByIdRequest) returns (GetPublicationByIdResponse) {}
+  rpc GetPublicationsByPlanId (GetPublicationsByPlanIdRequest) returns (GetPublicationsByPlanIdResponse) {}
+  rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
+  rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
+  rpc PublishPublicationById(PublishPublicationByIdRequest) returns (PublishPublicationByIdResponse) {}
+}
+```
+
+**Enum ошибок:
+```protobuf
+enum PublicationServiceErrorCode {
+  PUBLICATION_DOES_NOT_EXIST = 0;
+  PLAN_DOES_NOT_EXIST = 1;
+  CONTENT_DOES_NOT_EXIST = 2;
+  CHANNEL_DOES_NOT_EXIST = 3;
+  POST_DOES_NOT_EXIST = 4;
+  INVALID_START_DATE = 5;
+  INVALID_END_DATE = 6;
+  INVALID_ID = 7;
+  IS_NOT_DELETED = 8;
+  PUBLICATION_IS_ALREADY_PUBLISHED = 9;
+  PUBLICATION_NOT_HAS_CONTENT = 10;
+  PASSED_OLD_CONTENT = 12;
+}
+```
+
+**Request/Response message:
+```protobuf
+message UpdatePublicationByIdRequest {
+  string id = 1;
+  string planId = 2;
+  optional string channelId = 3;
+  optional string postId = 4;
+  string contentId = 5;
+  optional string startDate = 6;
+  optional string endDate = 7;
+  optional string status = 8;
+}
+
+message UpdatePublicationByIdResponse {
+  oneof response {
+    UpdatePublicationByIdSuccessResponse success = 1;
+    UpdatePublicationByIdErrorResponse error = 2;
+  }
+}
+```
+
+### Генерация
+```bash
+cd libs/proto/
+pnpm generate:proto:cms
+```
+
+---
+
+## Слой 4: Service Layer (cms-service)
+
+### Controller
+**Файл:** `apps/backend/cms-service/src/publication/publication.controller.ts`
+
+```typescript
+@Controller()
+@PublicationServiceControllerMethods()
+export class PublicationController implements PublicationServiceController {
+  constructor(private readonly publicationService: PublicationService) {}
+
+  async createPublication(
+    request: CreatePublicationRequestDto,
+  ): Promise<CreatePublicationResponseDto> {
+    const publicationDirector: PublicationDirector = new PublicationDirector();
+    const success = await this.publicationService.createPublication(request);
+    if (success) {
+      return { success };
+    }
+    return {
+      error: {
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+        message: '',
+      },
+    };
+  }
+}
+```
+
+### Service
+**Файл:** `apps/backend/cms-service/src/publication/publication.service.ts`
+
+```typescript
+@Injectable()
+export class PublicationService {
+  private logger = logger;
+  constructor(
+    private schedulerRegistry: SchedulerRegistry,
+    @InjectQueue('cms:publication') private publicationQueue: Queue,
+    private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
+    private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
+    private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
+    private readonly contentService: ContentService,
+    private readonly planService: PlanService,
+  ) {}
+
+  async createPublication(
+    request: CreatePublicationRequestDto,
+  ): Promise<CreatePublicationOutputDto> {
+    const { contentId, planId, channelId, postId, startDate, endDate } = request;
+    const { id } = await this.publicationDatabaseProvider.createPublication(request);
+    // ... business logic
+    return { id };
+  }
+}
+```
+
+### DBProvider
+**Файл:** `apps/backend/cms-service/src/publication/provider/db.provider.ts`
+
+```typescript
+@Injectable()
+export class PublicationDatabaseProvider {
+  constructor(private readonly $edgedb: EdgeDBService) {}
+
+  async createPublication(
+    request: CreatePublicationInputDto,
+  ): Promise<CreatePublicationOutputDto> {
+    const { contentId, planId, channelId, startDate, endDate, postId, status } = request;
+    const { id } = await createPublication(this.$edgedb.client, {
+      contentId,
+      channelId,
+      planId,
+      postId,
+      startDate: startDate ? startDate : toEdgedbDate(new Date(Date.now())),
+      endDate: endDate ? endDate : toEdgedbDate(new Date(Date.now())),
+      status: status == undefined ? 'Created' : (status as PublicationStatus),
+    });
+    return { id };
+  }
+
+  async getPublicationById(
+    request: GetPublicationByIdArgs,
+    auth?: { token: string },
+  ): Promise<GetPublicationByIdReturns | null> {
+    return await getPublicationById(
+      this.$edgedb.client.withGlobals({
+        'ext::auth::client_token': auth?.token,
+      }),
+      request,
+    );
+  }
+}
+```
+
+---
+
+## Слой 5: API Gateway
+
+### Resolver
+**Файл:** `apps/backend/api-gateway/src/cms/publication/publication.resolver.ts`
+
+```typescript
+@Resolver(() => PublicationModel)
+export class PublicationResolver {
+  private readonly logger = getLogger('PublicationResolver');
+
+  constructor(
+    private readonly planService: PlanService,
+    private readonly publicationService: PublicationService,
+    private readonly contentService: ContentService,
+    private readonly telegramChannelService: TelegramChannelService,
+  ) {}
+
+  @Mutation(() => PublicationModel)
+  @UseGuards(GqlAuthGuard)
+  async createPublication(
+    @Args('createPublicationData') input: CreatePublicationInput,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account } = user;
+    this.logger.log('createPublicationData', { ...input, account });
+    try {
+      const { success } = await this.publicationService.createPublication(input);
+      if (success) {
+        const { id } = success;
+        const publication = await this.publicationService.getPublicationById({ id });
+        return { ...publication.success };
+      }
+    } catch (error) {
+      this.logger.error('error in createPublication', error);
+      throw new GraphQLError('error in createPublication');
+    }
+  }
+
+  @Query(() => PublicationModel)
+  @UseGuards(GqlAuthGuard)
+  async getPublicationById(@Args('id', { type: () => ID }) id: string) {
+    const { success } = await this.publicationService.getPublicationById({ id });
+    return success;
+  }
+
+  @ResolveField(() => PlanModel)
+  async plan(@Parent() publication: PublicationModel) {
+    const { id } = publication.plan;
+    if (id) {
+      const { success } = await this.planService.getPlanById({ id });
+      if (success) return { ...success };
+    }
+  }
+}
+```
+
+### API Service (gRPC client)
+**Файл:** `apps/backend/api-gateway/src/cms/publication/publication.service.ts`
+
+```typescript
+@Injectable()
+export class PublicationService implements OnModuleInit {
+  private publicationGRPCService: PublicationServiceClient;
+  private readonly logger = getLogger('PublicationService');
+  constructor(
+    @Inject(PUBLICATION_SERVICE_NAME) private publicationClient: ClientGrpc,
+  ) {}
+
+  onModuleInit() {
+    this.publicationGRPCService = this.publicationClient.getService<PublicationServiceClient>(
+      PUBLICATION_SERVICE_NAME,
+    );
+  }
+
+  async createPublication(
+    request: CreatePublicationRequestDto,
+  ): Promise<CreatePublicationResponseDto> {
+    try {
+      const response = this.publicationGRPCService.createPublication(request);
+      const { success, error } = await firstValueFrom(response);
+      if (success) {
+        return { success };
+      } else if (error) {
+        throw getPublicationServiceError(error);
+      }
+    } catch (error) {
+      throw getPublicationServiceError({ code: PublicationServiceErrorCode.UNRECOGNIZED });
+    }
+  }
+}
+```
+
+### GraphQL Model
+**Файл:** `apps/backend/api-gateway/src/cms/publication/models/publication.model.ts`
+
+```typescript
+@ObjectType()
+export class PublicationModel implements Publication {
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => PlanModel)
+  plan: PlanModel;
+
+  @Field(() => String)
+  status: PublicationStatus;
+
+  @Field(() => String, { nullable: true })
+  channelId: string;
+
+  @Field(() => String, { nullable: true })
+  postId: string;
+
+  @Field(() => Date, { nullable: true })
+  startDate?: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  endDate?: Date | null;
+
+  @Field(() => Number, { nullable: true })
+  totalOrdersCount: number;
+
+  @Field(() => [PublicationActionOrderModel], { nullable: true })
+  orders: PublicationActionOrderModel[];
+}
+
+@InputType()
+export class CreatePublicationInput implements CreatePublicationRequest {
+  @Field(() => String)
+  planId: string;
+
+  @Field(() => String)
+  contentId: string;
+
+  @Field(() => String)
+  channelId: string;
+
+  @Field(() => String, { nullable: true })
+  startDate?: string;
+
+  @Field(() => String, { nullable: true })
+  endDate?: string;
+}
+```
+
+---
+
+## Слой 6: GraphQL Client (libs/gql)
+
+### Query
+**Файл:** `libs/gql/src/api/cms/publication/queries/getPublicationById.ts`
+
+```typescript
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
+import { client } from '../../../client';
+import { FetchPolicy } from '@apollo/client/core';
+
+const GET_PUBLICATION_BY_ID = gql(`
+  query getPublicationById($id: ID!) {
+    getPublicationById(id: $id) {
+      id,
+      content {
+        id,
+        versionId,
+        raw
+      },
+      postId,
+      plan {
+        id,
+        name,
+        startDate,
+        endDate
+      },
+      channel {
+        id,
+        username
+      },
+      status,
+      startDate,
+      endDate
+      orders {
+        id,
+        count,
+        completed,
+        totalExecutionsCount
+      }
+    }
+  }
+`);
+
+export const getPublicationById = async (
+  variables: QueryGetPublicationByIdArgs,
+  options: { token: string; fetchPolicy?: FetchPolicy }
+) => {
+  const { token, fetchPolicy } = options;
+  try {
+    const { loading, error, data } = await client.query({
+      query: GET_PUBLICATION_BY_ID,
+      variables,
+      context: {
+        headers: { Authorization: `Bearer ${token}` }
+      },
+      fetchPolicy
+    });
+    if (error) {
+      console.error('Error in getPublicationById', error);
+      throw new GraphQLError(error.message);
+    }
+    if (!loading && data) {
+      return data.getPublicationById;
+    }
+  } catch (error) {
+    console.error('Error in getPublicationById', error);
+    throw new GraphQLError(error.message);
+  }
+};
+```
+
+### Mutation
+**Файл:** `libs/gql/src/api/cms/publication/mutations/createPublication.ts`
+
+```typescript
+import { GraphQLError } from 'graphql';
+import { gql } from '../../../../__generated__';
+import { MutationCreatePublicationArgs } from '../../../../__generated__/graphql';
+import { client } from '../../../client';
+
+const CREATE_PUBLICATION = gql(`
+  mutation createPublication($createPublicationData: CreatePublicationInput!) {
+    createPublication(createPublicationData: $createPublicationData) {
+      id
+    }
+  }
+`);
+
+export const createPublication = async (
+  variables: MutationCreatePublicationArgs,
+  options: { token: string }
+) => {
+  const { token } = options;
+  try {
+    const { data } = await client.mutate({
+      mutation: CREATE_PUBLICATION,
+      variables,
+      context: {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    });
+    if (data) {
+      return data.createPublication;
+    }
+  } catch (error) {
+    console.error('Error in createPublication', error);
+    throw new GraphQLError(error.message);
+  }
+};
+```
+
+### Генерация
+```bash
+cd libs/gql/
+pnpm generate
+```
+
+---
+
+## Слой 7: Astro Frontend
+
+### Page: Index
+**Файл:** `apps/frontend/app/src/pages/cms/publications/index.astro`
+
+```astro
+---
+import {
+  getPublicationsByPlanId,
+  getPlanById,
+  getPlansByChannelId,
+  getTelegramChannelsByAccount,
+} from '@kvads/gql/src';
+import Layout from '../../../layouts/Dashboard.astro';
+import PublicationTable from '../../../components/cms/publications/PublicationTable.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.url.searchParams.get('planId') || '';
+let publications, plan, plans = [], channels = [];
+
+try {
+  channels = await getTelegramChannelsByAccount({ token, fetchPolicy }) || [];
+  channelId = channels.length > 0 ? channels[0].id : '';
+
+  if (channelId) {
+    plans = await getPlansByChannelId({ channelId }, { token, fetchPolicy });
+  }
+
+  if (id) {
+    publications = await getPublicationsByPlanId(
+      { planId: id },
+      { token, fetchPolicy }
+    ) || [];
+  }
+} catch (error) {
+  console.error('error', error);
+}
+---
+
+<Layout title="CMS plans">
+  <form method="GET">
+    <select name="planId" required class="select select-bordered">
+      { plans?.map((plan) => (
+        <option value={plan.id}>{ plan.name }</option>
+      ))}
+    </select>
+    <button type="submit" class="btn btn-primary btn-outline">
+      Select
+    </button>
+  </form>
+  <PublicationTable planId={id} {publications} />
+</Layout>
+```
+
+### Page: Create
+**Файл:** `apps/frontend/app/src/pages/cms/publications/create.astro`
+
+```astro
+---
+import { createContent, createPublication, getPlanById } from '@kvads/gql/src';
+import Dashboard from '../../../layouts/Dashboard.astro';
+import PublicationForm from '../../../components/cms/publications/PublicationForm.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.url.searchParams.get('planId') || '';
+let plan: Awaited<ReturnType<typeof getPlanById>>;
+
+if (Astro.request.method === "POST") {
+  const data = await Astro.request.formData();
+  const message = data.get("text") as string;
+  const startDate = data.get("startDate") as string;
+  const endDate = data.get("endDate") as string;
+
+  const raw = JSON.stringify({
+    message,
+    files: [],
+  });
+
+  const contentResponse = await createContent({ createContentData: { raw, versionId: '1' } }, { token });
+  const response = await createPublication({
+    createPublicationData: { planId: id, contentId: contentResponse?.id, channelId: plan?.channel?.id, startDate, endDate }
+  }, { token });
+
+  if (response?.id) {
+    return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`);
+  }
+}
+---
+
+<Dashboard title="Create Publication">
+  <PublicationForm errors={{ raw: '', versionId: '' }} />
+</Dashboard>
+```
+
+### Page: Update
+**Файл:** `apps/frontend/app/src/pages/cms/publications/[id]/update.astro`
+
+```astro
+---
+import {
+  createContent,
+  createPublication,
+  updatePublicationById,
+  getPublicationById,
+  getPlanById
+} from '@kvads/gql/src';
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import PublicationForm from '../../../../components/cms/publications/PublicationForm.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const publicationId = Astro.params.id as string;
+let publication = await getPublicationById({ id: publicationId }, { token, fetchPolicy: 'network-only' });
+
+if (Astro.request.method === "POST") {
+  const data = await Astro.request.formData();
+  const message = data.get("text") as string;
+  const startDate = data.get("startDate") as string;
+  const endDate = data.get("endDate") as string;
+
+  const raw = JSON.stringify({ message, files: [] });
+  const contentResponse = await createContent({ createContentData: { raw, versionId: '1' } }, { token });
+
+  await updatePublicationById({
+    updatePublicationData: { id: publicationId, planId: publication?.plan?.id, contentId: contentResponse?.id, startDate, endDate }
+  }, { token });
+}
+---
+
+<Dashboard title="Update Publication">
+  <PublicationForm {...publication!} errors={{ raw: '', versionId: '' }} />
+</Dashboard>
+```
+
+### Shared Component
+**Файл:** `apps/frontend/app/src/components/cms/publications/PublicationForm.astro`
+
+```astro
+---
+import { getPublicationById } from '@kvads/gql/src';
+
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
+interface Props extends Publication {
+  errors: { raw: string, versionId: string }
+}
+
+const { id, content, startDate, endDate } = Astro.props;
+---
+
+<form method="POST">
+  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+    <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Start date</span>
+        </label>
+        <input class="input input-bordered" type="text" name="startDate" value={startDate}>
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">End date</span>
+        </label>
+        <input class="input input-bordered" type="text" name="endDate" value={endDate}>
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Text</span>
+        </label>
+        <div id="editor"></div>
+        <input class="input input-bordered" type="text" name="text" id="text-input" value={content?.raw}>
+      </div>
+      <button type="submit" class="btn btn-outline btn-primary mt-5">
+        { id ? 'Update' : 'Create' }
+      </button>
+    </div>
+  </div>
+</form>
+```
+
+---
+
+## Сценарии
+
+### Сценарий 1: Добавить поле (например, `priority`)
+
+**Шаг 1 — EdgeDB Schema:**
+```sql
+# В dbschema/default.esdl, добавить в type Publication:
+required priority: int32 {
+  default := 0;
+};
+```
+
+**Шаг 2 — EdgeQL:**
+```edgeql
+# В dbqueries/publication/updatePublicationById.edgeql добавить:
+priority := <int32>$priority,
+```
+
+**Шаг 3 — Proto:**
+```protobuf
+# В libs/proto/src/source/proto/cms/publication.proto
+message UpdatePublicationByIdRequest {
+  // ... существующие поля
+  optional int32 priority = 9;
+}
+```
+
+**Шаг 4 — Service:**
+```typescript
+# В publication.service.ts добавить в метод обработку priority
+```
+
+**Шаг 5 — API Gateway:**
+```typescript
+# В publication.resolver.ts и models добавить поле priority
+```
+
+**Шаг 6 — GraphQL Client:**
+```typescript
+# В queries добавить priority в запрос
+```
+
+**Шаг 7 — Astro:**
+```astro
+# В PublicationForm.astro добавить input для priority
+```
+
+---
+
+### Сценарий 2: Добавить метод (например, `archivePublication`)
+
+**Шаг 1 — EdgeDB Schema:**
+```sql
+# Добавить функцию или изменить статус
+```
+
+**Шаг 2 — EdgeQL:**
+```edgeql
+# dbqueries/publication/archivePublication.edgeql
+with id := <uuid>$id
+select Publication filter .id = id
+set { status := PublicationStatus.Archived }
+```
+
+**Шаг 3 — Proto:**
+```protobuf
+rpc ArchivePublication (ArchivePublicationRequest) returns (ArchivePublicationResponse) {}
+```
+
+**Шаг 4 — Service:**
+```typescript
+# publication.service.ts
+async archivePublication(request: ArchivePublicationRequest) { ... }
+```
+
+**Шаг 5 — API Gateway:**
+```typescript
+@Mutation(() => PublicationModel)
+async archivePublication(@Args('id') id: string) { ... }
+```
+
+**Шаг 6 — GraphQL Client:**
+```typescript
+export const archivePublication = async (variables, options) => { ... }
+```
+
+**Шаг 7 — Astro:**
+```astro
+<button onclick="archivePublication()">Archive</button>
+```
+
+---
+
+### Сценарий 3: Добавить переключатель/boolean (например, `isPinned`)
+
+**Шаг 1 — EdgeDB Schema:**
+```sql
+# В type Publication:
+required isPinned: bool {
+  default := false;
+};
+```
+
+**Шаг 2 — EdgeQL:**
+```edgeql
+# В createPublication.edgeql и updatePublicationById.edgeql:
+isPinned := <bool>$isPinned,
+```
+
+**Шаг 3 — Proto:**
+```protobuf
+message CreatePublicationRequest {
+  // ...
+  optional bool isPinned = 8;
+}
+```
+
+**Шаг 4-7 — Аналогично Сценарию 1**
+
+---
+
+### Сценарий 4: Добавить вычисляемое свойство (например, `activeOrdersCount`)
+
+**Шаг 1 — EdgeDB Schema:**
+```sql
+# В type Publication:
+activeOrders := (( select .orders filter .status = PublicationActionOrderStatus.Active ));
+activeOrdersCount := count(.activeOrders);
+```
+
+**Шаг 2 — EdgeQL:**
+```edgeql
+# Вычисляемые свойства доступны автоматически через select
+select Publication { activeOrdersCount }
+```
+
+**Шаг 3 — Proto:**
+```protobuf
+# В GetPublicationByIdSuccessResponse:
+optional int32 activeOrdersCount = 16;
+```
+
+**Шаг 4 — Service:**
+```typescript
+# publication.service.ts возвращает computed свойства
+```
+
+**Шаг 5 — API Gateway:**
+```typescript
+# В PublicationModel:
+@Field(() => Number, { nullable: true })
+activeOrdersCount: number;
+```
+
+**Шаг 6 — GraphQL Client:**
+```typescript
+# В query добавить activeOrdersCount
+```
+
+**Шаг 7 — Astro:**
+```astro
+<p>Active Orders: {publication.activeOrdersCount}</p>
+```
+
+---
+
+## Команды генерации
+
+| Слой | Команда | Расположение |
+|------|---------|--------------|
+| EdgeQL | `pnpm generate:edgeql` | `apps/backend/cms-service/` |
+| Proto | `pnpm generate:proto:cms` | `libs/proto/` |
+| GraphQL Codegen | `pnpm generate` | `libs/gql/` |
+
+---
+
+## File Location Quick Reference Table
+
+| Layer | Path Pattern |
+|-------|--------------|
+| EdgeDB Schema | `apps/backend/{service}/dbschema/default.esdl` |
+| EdgeQL Queries | `apps/backend/{service}/dbqueries/{entity}/*.edgeql` |
+| Proto Files | `libs/proto/src/source/proto/{package}/*.proto` |
+| Proto Generated | `@kvads/proto/dist/target/{package}/*/dto` |
+| Service | `apps/backend/{service}/src/{entity}/{entity}.service.ts` |
+| DBProvider | `apps/backend/{service}/src/{entity}/provider/db.provider.ts` |
+| Controller | `apps/backend/{service}/src/{entity}/{entity}.controller.ts` |
+| API Resolver | `apps/backend/api-gateway/src/{module}/{entity}/{entity}.resolver.ts` |
+| API Service | `apps/backend/api-gateway/src/{module}/{entity}/{entity}.service.ts` |
+| GraphQL Model | `apps/backend/api-gateway/src/{module}/{entity}/models/*.model.ts` |
+| schema.gql | `apps/backend/api-gateway/src/schema.gql` |
+| GraphQL Client | `libs/gql/src/api/{domain}/{entity}/queries|mutations/*.ts` |
+| Generated GQL | `libs/gql/src/__generated__/gql.ts, graphql.ts` |
+| Astro Pages | `apps/frontend/app/src/pages/cms/{entity}/index.astro` |
+| Shared Components | `apps/frontend/app/src/components/cms/{entity}/*.astro` |
