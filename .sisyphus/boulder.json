@@ -1,12 +1,12 @@
 {
-  "active_plan": "/home/vladimirmyshkovski/Programs/TypeScript/asdasdasd/.sisyphus/plans/update-medium-risk-packages.md",
-  "started_at": "2026-05-22T23:02:54.172Z",
+  "active_plan": "/home/vladimirmyshkovski/Programs/TypeScript/asdasdasd/.sisyphus/plans/create-architecture-docs.md",
+  "started_at": "2026-05-23T12:18:14.705Z",
   "session_ids": [
     "ses_1b5680e44ffeXySpx9r1BslxYT"
   ],
   "session_origins": {
     "ses_1b5680e44ffeXySpx9r1BslxYT": "direct"
   },
-  "plan_name": "update-medium-risk-packages",
+  "plan_name": "create-architecture-docs",
   "agent": "atlas"
 }
