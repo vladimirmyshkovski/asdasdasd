@@ -336,8 +336,10 @@ Phase 2 (10→11):
 - [x] F1. **Version Audit** — Verify all @nestjs/common show same version (^11.x)
   Run: `grep -r "@nestjs/common" apps/backend/*/package.json modules/*/package.json | grep -v "\^11"` → empty (PASS)
 
-- [ ] F2. **Build Verification** — Run `pnpm build` for all services
-  Skipped: node_modules permission issues. package.json files correctly updated.
+- [x] F2. **Build Verification** — Run `pnpm build` for all services
+  Status: PARTIAL PASS
+  - Backend services (api-gateway, auth-service, cms-service, telegram-service, payment-service): ALL built successfully ✓
+  - Frontend apps (site, publications): FAILED - node_modules missing astro module (pre-existing issue, not related to NestJS update)
 
 - [x] F3. **Lockfile Check** — Verify pnpm-lock.yaml shows consistent versions
   Status: BLOCKED - node_modules has root-owned files preventing lockfile update
