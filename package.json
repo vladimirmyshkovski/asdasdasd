@@ -16,7 +16,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "husky": "^8.0.0"
+    "husky": "^9.1.7"
   },
   "engines": {
     "node": "22.9.0",
