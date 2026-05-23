@@ -25,6 +25,15 @@
 ### Batch 6: Testing
 - **Updated:** `supertest` → v7.2.2, `@types/supertest` → v7.2.0
 
+### Batch 7: NestJS Utils
+- **Updated:** `@nestjs/swagger` → v11.4.4, `@nestjs/throttler` → v6.5.0, `@nestjs/testing` → v11.1.23, `@nestjs/schedule` → v6.1.3
+
+### Batch 8: Middleware & Cache
+- **Updated:** `@nestjs/axios` → v4.0.1, `body-parser` → v2.2.2, `cache-manager` → v7.2.8, `cache-manager-redis-yet` → v5.1.5
+
+### Batch 9: Auth
+- **Updated:** `bcrypt` → v6.0.0, `@types/bcrypt` → v6.0.0
+
 ---
 
 ## Core Technologies
@@ -132,7 +141,7 @@
 
 ## Update Status
 
-### ✅ Up to Date (24 packages)
+### ✅ Up to Date (31 packages)
 
 | Package | Version |
 |---------|---------|
@@ -146,6 +155,11 @@
 | `@nestjs/terminus` | 11.1.1 |
 | `@nestjs/cache-manager` | 3.1.2 |
 | `@nestjs/bull` | 11.0.4 |
+| `@nestjs/swagger` | 11.4.4 |
+| `@nestjs/throttler` | 6.5.0 |
+| `@nestjs/testing` | 11.1.23 |
+| `@nestjs/schedule` | 6.1.3 |
+| `@nestjs/axios` | 4.0.1 |
 | `@apollo/client` | 4.2.0 |
 | `@apollo/server` | 5.5.1 |
 | `supertest` | 7.2.2 |
@@ -160,27 +174,22 @@
 | `husky` | 9.1.7 |
 | `eslint-plugin-jsx-a11y` | 6.10.2 |
 | `abitype` | 1.2.4 |
+| `body-parser` | 2.2.2 |
+| `bcrypt` | 6.0.0 |
+| `cache-manager` | 7.2.8 |
+| `cache-manager-redis-yet` | 5.1.5 |
 
-**Commits:** `16626f6ba`, `06d42bfb8`, `a37b38fce`, `bc68209e6`, `3ca6c2c50`, `27046d41d`
+**Commits:** `16626f6ba`, `06d42bfb8`, `a37b38fce`, `bc68209e6`, `3ca6c2c50`, `27046d41d`, `d0900d8f6`, `4e2e7f6f3`, `e89b3af4b`
 
 ### ⚠️ Needs Update
 
 | Package | Current | Latest | Risk |
 |---------|---------|--------|------|
-| `@nestjs/swagger` | 7.3.1 | 11.4.4 | HIGH |
-| `@nestjs/throttler` | 5.1.2 | 6.5.0 | HIGH |
-| `@nestjs/axios` | 3.0.2 | 4.0.1 | HIGH |
-| `@nestjs/schedule` | 3.0.4 | 6.1.3 | HIGH |
-| `@nestjs/testing` | 9.4.3 | 11.1.23 | HIGH |
 | `@trpc/server` | 10.45.2 | 11.17.0 | Medium |
 | `@trpc/client` | 10.45.2 | 11.17.0 | Medium |
 | `redis` | 4.6.11 | 5.12.1 | HIGH |
 | `zod` | 3.23.8 | 4.4.3 | HIGH |
-| `cache-manager` | 5.7.6 | 7.2.8 | HIGH |
-| `cache-manager-redis-yet` | 4.1.2 | 5.1.5 | HIGH |
-| `bcrypt` | 5.1.1 | 6.0.0 | HIGH |
 | `edgedb` | 1.5.9 | 2.0.1 | HIGH |
-| `body-parser` | 1.20.2 | 2.2.2 | Medium |
 | `@graphql-tools/links` | 10.0.8 | 11.x | ⚠️ |
 | `@graphql-tools/utils` | 11.1.0 | 11.x | ⚠️ |
 
