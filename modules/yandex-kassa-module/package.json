@@ -22,7 +22,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@nestjs/axios": "^1.0.1",
+    "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.1.23",
     "@nestjs/config": "^4.0.4",
     "class-validator": "^0.15.1",
