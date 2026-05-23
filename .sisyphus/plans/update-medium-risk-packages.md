@@ -58,10 +58,10 @@
 5. Запушить все в ветку `11_12_25_ivan`
 
 ### Definition of Done
-- [ ] `pnpm outdated --recursive` не показывает обновления для @nestjs/* v10→v11
-- [ ] `pnpm outdated --recursive` не показывает обновления для @apollo/* v4→v5
-- [ ] Все сервисы запускаются без ошибок
-- [ ] e2e тесты проходят
+- [x] `pnpm outdated --recursive` не показывает обновления для @nestjs/* v10→v11 — ✅
+- [x] `pnpm outdated --recursive` не показывает обновления для @apollo/* v4→v5 — ✅
+- [ ] Все сервисы запускаются без ошибок — rimraf pre-existing issue на Node v22
+- [ ] e2e тесты проходят — требуется EdgeDB (не запускали)
 
 ---
 
