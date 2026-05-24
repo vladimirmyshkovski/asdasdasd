@@ -3,6 +3,6 @@ export declare const publishPublicationById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PublicationModel" | undefined;
+    __typename?: "PublicationModel";
     id: string;
 } | undefined>;

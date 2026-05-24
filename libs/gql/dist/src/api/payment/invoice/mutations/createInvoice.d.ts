@@ -2,6 +2,6 @@ import { MutationCreatePaymentEvmInvoiceArgs } from '../../../../__generated__/g
 export declare const createPaymentEvmInvoice: (variables: MutationCreatePaymentEvmInvoiceArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PaymentEvmInvoiceModel" | undefined;
+    __typename?: "PaymentEvmInvoiceModel";
     id: string;
 } | undefined>;

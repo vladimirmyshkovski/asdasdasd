@@ -3,7 +3,7 @@ import {
   ContentServiceErrorCode,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@kvads/proto/src/target/cms/content/content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
 export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {

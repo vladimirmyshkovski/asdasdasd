@@ -6,8 +6,8 @@ import {
   GetPlansByChannelIdResponse,
   GetPlansByChannelIdSuccessResponse,
   PlanServiceErrorCode,
-} from '@kvads/proto/dist/target/cms/plan.pb';
-import {} from '@kvads/proto/dist/target/cms/cms.interfaces';
+} from '@kvads/proto/src/target/cms/plan.pb';
+import {} from '@kvads/proto/src/target/cms/cms.interfaces';
 
 export class GetPlansByChannelIdRequestDto
   implements GetPlansByChannelIdRequest

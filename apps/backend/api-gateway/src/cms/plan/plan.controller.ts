@@ -7,7 +7,7 @@ import {
   GetPlanByIdResponse,
   GetPlansByChannelIdRequest,
   GetPlansByChannelIdResponse,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+} from '@kvads/proto/src/target/cms/plan.pb';
 import { PlanService } from './plan.service';
 
 @Controller('plans')

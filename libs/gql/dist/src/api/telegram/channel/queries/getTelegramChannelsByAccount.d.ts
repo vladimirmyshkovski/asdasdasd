@@ -3,7 +3,7 @@ export declare const getTelegramChannelsByAccount: (options: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "TelegramChannelModel" | undefined;
+    __typename?: "TelegramChannelModel";
     id: string;
     accessHash: string;
     account: string;
@@ -11,7 +11,7 @@ export declare const getTelegramChannelsByAccount: (options: {
     selected: boolean;
     username: string;
     app: {
-        __typename?: "TelegramAppModel" | undefined;
+        __typename?: "TelegramAppModel";
         id: string;
         phone: string;
     };

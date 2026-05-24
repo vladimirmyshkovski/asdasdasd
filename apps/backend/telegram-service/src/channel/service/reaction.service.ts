@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ReactionEmoji_ReactionTypes } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { ReactionEmoji_ReactionTypes } from '@kvads/proto/src/target/telegram/channel.pb';
 import { TelegramClient } from 'telegram';
 
 import {

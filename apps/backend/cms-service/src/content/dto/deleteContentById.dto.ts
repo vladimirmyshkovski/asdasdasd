@@ -3,7 +3,7 @@ import {
   ContentServiceErrorCode,
   DeleteContentByIdRequest,
   DeleteContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@kvads/proto/src/target/cms/content/content.pb';
 import { IsUUID } from 'class-validator';
 
 export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {

@@ -6,7 +6,7 @@ import {
   Int,
   ObjectType,
 } from '@nestjs/graphql';
-import { PublicationEmoji } from '@kvads/proto/dist/target/cms/cms.interfaces';
+import { PublicationEmoji } from '@kvads/proto/src/target/cms/cms.interfaces';
 import {
   CreatePublicationEmojisOrderExecutionRequest,
   CreatePublicationEmojisOrderRequest,
@@ -14,7 +14,7 @@ import {
   CreatePublicationJoinsOrderRequest,
   CreatePublicationViewsOrderExecutionRequest,
   CreatePublicationViewsOrderRequest,
-} from '@kvads/proto/dist/target/cms/order/order.pb';
+} from '@kvads/proto/src/target/cms/order/order.pb';
 
 @ObjectType()
 export class PublicationEmojiModel implements PublicationEmoji {

@@ -70,7 +70,7 @@ import {
   DeleteTelegramChannelByIdResponse,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { GetMessageHistoryOfChannelRequestDto } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
 import {

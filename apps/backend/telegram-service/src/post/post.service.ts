@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TelegramPostDatabaseProvider } from './provider';
-import { TelegramPostServiceErrorCode } from '@kvads/proto/dist/target/telegram/post.pb';
+import { TelegramPostServiceErrorCode } from '@kvads/proto/src/target/telegram/post.pb';
 import {
   CreateTelegramPostRequestDto,
   CreateTelegramPostResponseDto,

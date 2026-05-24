@@ -1,5 +1,5 @@
 import { Pair } from '../../../common/utils';
-import { EmoticonEnum } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { EmoticonEnum } from '@kvads/proto/src/target/telegram/channel.pb';
 
 export type Emoticon =
   | 'UNKNOWN'

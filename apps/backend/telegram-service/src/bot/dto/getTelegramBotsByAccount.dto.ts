@@ -9,7 +9,7 @@ import type {
   GetTelegramBotsByAccountErrorResponse,
   GetTelegramBotsByAccountErrorCode,
   GetTelegramBotsByAccountBot,
-} from '@kvads/proto/dist/target/telegram/bot.pb';
+} from '@kvads/proto/src/target/telegram/bot.pb';
 
 type GetTelegramBotsByAccountReturnsItem =
   GetTelegramBotsByAccountReturns[number];

@@ -10,11 +10,13 @@
     "noLib": false,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "target": "es6",
+    "target": "es2020",
     "sourceMap": false,
     "outDir": "./dist",
     "rootDir": "./lib",
-    "lib": ["es7", "DOM"]
+    "lib": ["es2020", "DOM"],
+    "skipLibCheck": true,
+    "types": ["node"]
   },
   "include": ["lib/**/*"],
   "exclude": ["node_modules", "**/*.spec.ts"]

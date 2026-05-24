@@ -1,12 +1,12 @@
 import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
 import { TelegramChannelModel } from '../../channel/models';
-import { TelegramApp } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
+import { TelegramApp } from '@kvads/proto/src/target/telegram/telegram.interfaces';
 import {
   Content,
   FileRequest,
   UpdatePostByIdRequest,
   UpdatePostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {

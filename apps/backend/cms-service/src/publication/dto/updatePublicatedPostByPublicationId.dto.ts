@@ -4,7 +4,7 @@ import {
   UpdatePublicatedPostByPublicationIdResponse,
   UpdatePublicatedPostByPublicationIdSuccessResponse,
   PublicationServiceErrorCode,
-} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@kvads/proto/src/target/cms/publication/publication.pb';
 
 export class UpdatePublicatedPostByPublicationIdRequestDto
   implements UpdatePublicatedPostByPublicationIdRequest

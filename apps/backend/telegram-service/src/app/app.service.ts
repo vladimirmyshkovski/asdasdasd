@@ -49,7 +49,7 @@ import {
   GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 import { ConstraintViolationError } from 'edgedb';
 
 @Injectable()

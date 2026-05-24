@@ -10,7 +10,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   TELEGRAM_AUTH_SERVICE_NAME,
   TelegramAuthServiceController,
-} from '@kvads/proto/dist/target/telegram/auth.pb';
+} from '@kvads/proto/src/target/telegram/auth.pb';
 import { VerifyCodeByAppIdInputDto, VerifyCodeByAppIdOutputDto } from './dtos';
 import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
 import { logger } from './auth.logger';

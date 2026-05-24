@@ -3,7 +3,7 @@ import {
   GetPaymentOperationsByAccountRequest,
   PAYMENT_OPERATION_SERVICE_NAME,
   PaymentOperationServiceController,
-} from '@kvads/proto/dist/target/payment/operation/operation.pb';
+} from '@kvads/proto/src/target/payment/operation/operation.pb';
 import {
   Inject,
   Injectable,

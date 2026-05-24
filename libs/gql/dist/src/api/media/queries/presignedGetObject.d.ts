@@ -4,6 +4,6 @@ export declare const presignedGetObject: (variables: QueryPresignedGetObjectArgs
     token: string;
     fetchPolicy: FetchPolicy;
 }) => Promise<{
-    __typename?: "PresignedUrl" | undefined;
+    __typename?: "PresignedUrl";
     url: string;
 }>;

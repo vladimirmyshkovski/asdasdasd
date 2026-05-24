@@ -4,6 +4,6 @@ export declare const deleteTelegramAppById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "DeleteTelegramAppByIdOutput" | undefined;
+    __typename?: "DeleteTelegramAppByIdOutput";
     id: string;
 } | undefined>;

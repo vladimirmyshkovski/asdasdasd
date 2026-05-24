@@ -3,6 +3,6 @@ export declare const deletePlanById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PlanModel" | undefined;
+    __typename?: "PlanModel";
     id: string;
 } | undefined>;

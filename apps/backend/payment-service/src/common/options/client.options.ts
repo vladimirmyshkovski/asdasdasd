@@ -2,15 +2,15 @@ import { join } from 'path';
 import {
   TELEGRAM_PACKAGE_NAME,
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
-} from '@kvads/proto/dist/target/telegram/legacyauth.pb';
+} from '@kvads/proto/src/target/telegram/legacyauth.pb';
 import { Transport } from '@nestjs/microservices';
 import {
   PAYMENT_PACKAGE_NAME,
   PAYMENT_EVM_INVOICE_SERVICE_NAME,
-} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
-import { PAYMENT_PLAN_SERVICE_NAME } from '@kvads/proto/dist/target/payment/plan/plan.pb';
-import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/auth.pb';
-import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/payment/invoice/invoice.pb';
+import { PAYMENT_PLAN_SERVICE_NAME } from '@kvads/proto/src/target/payment/plan/plan.pb';
+import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/src/target/telegram/auth.pb';
+import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/src/target/telegram/app.pb';
 
 export const options = {
   [TELEGRAM_AUTH_SERVICE_NAME]: {

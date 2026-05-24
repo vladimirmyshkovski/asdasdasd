@@ -2,10 +2,10 @@ import { MutationCreateTelegramChannelsArgs } from '../../../../__generated__/gr
 export declare const createTelegramChannels: (variables: MutationCreateTelegramChannelsArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "CreateTelegramChannelsOutput" | undefined;
-    channels: {
-        __typename?: "CreateTelegramChannelByIdOutput" | undefined;
+    __typename?: "CreateTelegramChannelsOutput";
+    channels: Array<{
+        __typename?: "CreateTelegramChannelByIdOutput";
         id: string;
         username: string;
-    }[];
+    }>;
 } | undefined>;

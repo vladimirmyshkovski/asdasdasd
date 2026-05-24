@@ -4,6 +4,6 @@ export declare const verifyCodeByAppId: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "VerifyCodeByIdOutput" | undefined;
+    __typename?: "VerifyCodeByIdOutput";
     verified: boolean;
 } | undefined>;

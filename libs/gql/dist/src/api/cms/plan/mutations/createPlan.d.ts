@@ -2,13 +2,13 @@ import { MutationCreatePlanArgs } from '../../../../__generated__/graphql';
 export declare const createPlan: (variables: MutationCreatePlanArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PlanModel" | undefined;
+    __typename?: "PlanModel";
     id: string;
     name: string;
-    startDate?: any;
-    endDate?: any;
+    startDate?: any | null;
+    endDate?: any | null;
     channel?: {
-        __typename?: "TelegramChannelModel" | undefined;
+        __typename?: "TelegramChannelModel";
         id: string;
-    } | null | undefined;
+    } | null;
 } | undefined>;

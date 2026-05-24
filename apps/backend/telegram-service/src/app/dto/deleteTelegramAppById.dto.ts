@@ -4,7 +4,7 @@ import type {
   DeleteTelegramAppByIdResponse,
   DeleteTelegramAppByIdSuccessResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class DeleteTelegramAppByIdRequestDto
   implements DeleteTelegramAppByIdRequest

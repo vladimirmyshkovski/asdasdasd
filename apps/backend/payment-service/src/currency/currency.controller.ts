@@ -8,7 +8,7 @@ import {
   GetPaymentCurrencyByIdResponse,
   PaymentCurrencyServiceController,
   PaymentCurrencyServiceControllerMethods,
-} from '@kvads/proto/dist/target/payment/currency/currency.pb';
+} from '@kvads/proto/src/target/payment/currency/currency.pb';
 import { PaymentCurrencyService } from './currency.service';
 
 @Controller()

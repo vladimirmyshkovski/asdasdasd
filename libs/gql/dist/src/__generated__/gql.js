@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.gql = void 0;
+exports.gql = gql;
 const types = require("./graphql");
 const documents = {
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
@@ -55,5 +55,4 @@ function gql(source) {
     var _a;
     return (_a = documents[source]) !== null && _a !== void 0 ? _a : {};
 }
-exports.gql = gql;
 //# sourceMappingURL=gql.js.map

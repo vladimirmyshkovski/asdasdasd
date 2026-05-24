@@ -5,7 +5,7 @@ import {
   DownloadFileFromMessageResponse,
   DownloadFileFromMessageSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import * as bigInt from 'big-integer';
 
 export class DownloadFileFromMessageRequestDto

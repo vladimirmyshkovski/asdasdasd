@@ -17,7 +17,7 @@ import {
   GetPublicationJoinsOrderExecutionByIdSuccessResponse,
   GetPublicationViewsOrderByIdSuccessResponse,
   GetPublicationViewsOrderExecutionByIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/order/order.pb';
+} from '@kvads/proto/src/target/cms/order/order.pb';
 import {
   CreatePublicationEmojisOrderExecutionInput,
   CreatePublicationEmojisOrderInput,

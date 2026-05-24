@@ -1,7 +1,7 @@
 import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
-import { Plan } from '@kvads/proto/dist/target/cms/cms.interfaces';
+import { Plan } from '@kvads/proto/src/target/cms/cms.interfaces';
 import { PublicationModel } from '../../publication/models';
-import { CreatePlanRequest } from '@kvads/proto/dist/target/cms/plan.pb';
+import { CreatePlanRequest } from '@kvads/proto/src/target/cms/plan.pb';
 import { TelegramChannelModel } from '../../../telegram/channel/models';
 
 @ObjectType()

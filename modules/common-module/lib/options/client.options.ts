@@ -3,30 +3,30 @@ import { Transport } from "@nestjs/microservices";
 import {
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
   TELEGRAM_PACKAGE_NAME,
-} from "@kvads/proto/dist/target/telegram/legacyauth.pb";
-import { TELEGRAM_AUTH_SERVICE_NAME } from "@kvads/proto/dist/target/telegram/auth.pb";
-import { TELEGRAM_APP_SERVICE_NAME } from "@kvads/proto/dist/target/telegram/app.pb";
-import { TELEGRAM_CHANNEL_SERVICE_NAME } from "@kvads/proto/dist/target/telegram/channel.pb";
+} from "@kvads/proto/src/target/telegram/legacyauth.pb";
+import { TELEGRAM_AUTH_SERVICE_NAME } from "@kvads/proto/src/target/telegram/auth.pb";
+import { TELEGRAM_APP_SERVICE_NAME } from "@kvads/proto/src/target/telegram/app.pb";
+import { TELEGRAM_CHANNEL_SERVICE_NAME } from "@kvads/proto/src/target/telegram/channel.pb";
 import {
   PAYMENT_EVM_INVOICE_SERVICE_NAME,
   PAYMENT_PACKAGE_NAME,
-} from "@kvads/proto/dist/target/payment/invoice/invoice.pb";
-import { PAYMENT_PLAN_SERVICE_NAME } from "@kvads/proto/dist/target/payment/plan/plan.pb";
-import { PLAN_SERVICE_NAME } from "@kvads/proto/dist/target/cms/plan.pb";
+} from "@kvads/proto/src/target/payment/invoice/invoice.pb";
+import { PAYMENT_PLAN_SERVICE_NAME } from "@kvads/proto/src/target/payment/plan/plan.pb";
+import { PLAN_SERVICE_NAME } from "@kvads/proto/src/target/cms/plan.pb";
 import {
   CMS_PACKAGE_NAME,
   PUBLICATION_SERVICE_NAME,
-} from "@kvads/proto/dist/target/cms/publication/publication.pb";
-import { CONTENT_SERVICE_NAME } from "@kvads/proto/dist/target/cms/content/content.pb";
+} from "@kvads/proto/src/target/cms/publication/publication.pb";
+import { CONTENT_SERVICE_NAME } from "@kvads/proto/src/target/cms/content/content.pb";
 import {
   AUTH_PACKAGE_NAME,
   AUTH_SERVICE_NAME,
-} from "@kvads/proto/dist/target/auth/auth.pb";
-import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/dist/target/cms/order/order.pb";
-import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/dist/target/payment/currency/currency.pb";
-import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/dist/target/payment/amount/amount.pb";
-import { PAYMENT_OPERATION_SERVICE_NAME } from "@kvads/proto/dist/target/payment/operation/operation.pb";
-import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/dist/target/telegram/bot.pb";
+} from "@kvads/proto/src/target/auth/auth.pb";
+import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/src/target/cms/order/order.pb";
+import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/src/target/payment/currency/currency.pb";
+import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/src/target/payment/amount/amount.pb";
+import { PAYMENT_OPERATION_SERVICE_NAME } from "@kvads/proto/src/target/payment/operation/operation.pb";
+import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/src/target/telegram/bot.pb";
 
 const baseProtoPath = join(
   __dirname,

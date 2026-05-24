@@ -5,16 +5,16 @@ export declare const getPublicationEmojisOrderById: (variables: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "PublicationActionOrderModel" | undefined;
+    __typename?: "PublicationActionOrderModel";
     id: string;
     count: number;
     publication?: {
-        __typename?: "PublicationModel" | undefined;
+        __typename?: "PublicationModel";
         id: string;
-    } | null | undefined;
+    } | null;
     executions?: {
-        __typename?: "PublicationActionOrderExecutionModel" | undefined;
+        __typename?: "PublicationActionOrderExecutionModel";
         id: string;
-        status?: string | null | undefined;
-    } | null | undefined;
+        status?: string | null;
+    } | null;
 } | undefined>;

@@ -6,7 +6,7 @@ import {
   GetPaymentAmountByIdResponse,
   PaymentAmountServiceController,
   PaymentAmountServiceControllerMethods,
-} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+} from '@kvads/proto/src/target/payment/amount/amount.pb';
 import { PaymentAmountService } from './amount.service';
 
 @Controller()

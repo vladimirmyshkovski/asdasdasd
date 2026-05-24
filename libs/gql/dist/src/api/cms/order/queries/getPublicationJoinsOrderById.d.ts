@@ -5,11 +5,11 @@ export declare const getPublicationJoinsOrderById: (variables: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "PublicationActionOrderModel" | undefined;
+    __typename?: "PublicationActionOrderModel";
     id: string;
     count: number;
     publication?: {
-        __typename?: "PublicationModel" | undefined;
+        __typename?: "PublicationModel";
         id: string;
-    } | null | undefined;
+    } | null;
 } | undefined>;

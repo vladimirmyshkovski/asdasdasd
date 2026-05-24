@@ -10,7 +10,7 @@ export declare class GraphApiClient {
         token: string;
     });
     createContent(variables: CreateContentMutationVariables): Promise<{
-        __typename?: "ContentModel" | undefined;
+        __typename?: "ContentModel";
         id: string;
         versionId: string;
         raw: string;

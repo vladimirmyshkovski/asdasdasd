@@ -1,4 +1,4 @@
-import { Content } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { Content } from '@kvads/proto/src/target/telegram/channel.pb';
 import { ContentDto } from '../dto';
 import { FileRequestAdapter } from './fileRequestAdapter';
 

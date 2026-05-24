@@ -8,7 +8,7 @@ import type {
   CreateTelegramBotResponse,
   CreateTelegramBotErrorResponse,
   CreateTelegramBotSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/bot.pb';
+} from '@kvads/proto/src/target/telegram/bot.pb';
 
 export class CreateTelegramBotInputDto implements CreateTelegramBotArgs {
   account: string;

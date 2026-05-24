@@ -5,7 +5,7 @@ export declare const getTelegramChannelById: (variables: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "TelegramChannelModel" | undefined;
+    __typename?: "TelegramChannelModel";
     id: string;
     accessHash: string;
     account: string;
@@ -13,7 +13,7 @@ export declare const getTelegramChannelById: (variables: {
     selected: boolean;
     username: string;
     info?: {
-        __typename?: "TelegramChannelInfoModel" | undefined;
+        __typename?: "TelegramChannelInfoModel";
         blocked: boolean;
         hiddenPrehistory: boolean;
         antispam: boolean;
@@ -23,24 +23,24 @@ export declare const getTelegramChannelById: (variables: {
         adminsCount: number;
         kickedCount: number;
         bannedCount: number;
-        onlineCount?: number | null | undefined;
+        onlineCount?: number | null;
         unreadCount: number;
-        pinnedMsgId?: number | null | undefined;
-        linkedChatId?: number | null | undefined;
-    } | null | undefined;
-    history?: {
-        __typename?: "MessagesHistoryModel" | undefined;
+        pinnedMsgId?: number | null;
+        linkedChatId?: number | null;
+    } | null;
+    history?: Array<{
+        __typename?: "MessagesHistoryModel";
         id: number;
         type: string;
         text: string;
-        reactions?: {
-            __typename?: "ReactionFromMessageModel" | undefined;
+        reactions?: Array<{
+            __typename?: "ReactionFromMessageModel";
             count: number;
             reactionEmoji?: {
-                __typename?: "ReactionEmojiModel" | undefined;
+                __typename?: "ReactionEmojiModel";
                 type: string;
                 emoji: string;
-            } | null | undefined;
-        }[] | null | undefined;
-    }[] | null | undefined;
+            } | null;
+        }> | null;
+    }> | null;
 } | undefined>;

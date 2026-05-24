@@ -4,41 +4,41 @@ export declare const getPublicationById: (variables: QueryGetPublicationByIdArgs
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "PublicationModel" | undefined;
+    __typename?: "PublicationModel";
     id: string;
-    postId?: string | null | undefined;
+    postId?: string | null;
     status: string;
-    startDate?: any;
-    endDate?: any;
+    startDate?: any | null;
+    endDate?: any | null;
     content?: {
-        __typename?: "ContentModel" | undefined;
+        __typename?: "ContentModel";
         id: string;
         versionId: string;
         raw: string;
-    } | null | undefined;
+    } | null;
     plan: {
-        __typename?: "PlanModel" | undefined;
+        __typename?: "PlanModel";
         id: string;
         name: string;
-        startDate?: any;
-        endDate?: any;
+        startDate?: any | null;
+        endDate?: any | null;
     };
     channel?: {
-        __typename?: "TelegramChannelModel" | undefined;
+        __typename?: "TelegramChannelModel";
         id: string;
         username: string;
-    } | null | undefined;
-    orders?: {
-        __typename?: "PublicationActionOrderModel" | undefined;
+    } | null;
+    orders?: Array<{
+        __typename?: "PublicationActionOrderModel";
         id: string;
         count: number;
-        completed?: boolean | null | undefined;
-        totalExecutionsCount?: number | null | undefined;
-        archivedExecutionsCount?: number | null | undefined;
-        createdExecutionsCount?: number | null | undefined;
-        processedExecutionsCount?: number | null | undefined;
-        completedExecutionsCount?: number | null | undefined;
-        canceledExecutionsCount?: number | null | undefined;
-        status?: string | null | undefined;
-    }[] | null | undefined;
+        completed?: boolean | null;
+        totalExecutionsCount?: number | null;
+        archivedExecutionsCount?: number | null;
+        createdExecutionsCount?: number | null;
+        processedExecutionsCount?: number | null;
+        completedExecutionsCount?: number | null;
+        canceledExecutionsCount?: number | null;
+        status?: string | null;
+    }> | null;
 } | undefined>;

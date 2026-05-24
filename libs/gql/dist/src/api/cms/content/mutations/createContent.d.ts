@@ -2,7 +2,7 @@ import { MutationCreateContentArgs } from '../../../../__generated__/graphql';
 export declare const createContent: (variables: MutationCreateContentArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "ContentModel" | undefined;
+    __typename?: "ContentModel";
     id: string;
     versionId: string;
     raw: string;

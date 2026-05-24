@@ -23,60 +23,60 @@ declare const documents: {
         createPublicationViewsOrderExecutionData: types.CreatePublicationViewsOrderExecutionInput;
     }>>;
     "\n  query getPublicationEmojisOrderById($id: ID!) {\n      getPublicationEmojisOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count,\n        executions {\n          id,\n          status\n        }\n      }\n    }\n": DocumentNode<types.GetPublicationEmojisOrderByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationEmojisOrderExecutionById($id: ID!) {\n      getPublicationEmojisOrderExecutionById(id: $id) {\n        id,\n        telegramAppId, \n        order { \n          id \n        }\n      }\n    }\n": DocumentNode<types.GetPublicationEmojisOrderExecutionByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationEmojisOrderExecutionsByTelegramAppId($telegramAppId: String!) {\n      getPublicationEmojisOrderExecutionsByTelegramAppId(telegramAppId: $telegramAppId) {\n        id,\n        telegramAppId, \n        order { \n          id \n        }\n      }\n    }\n": DocumentNode<types.GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery, types.Exact<{
-        telegramAppId: string;
+        telegramAppId: types.Scalars["String"]["input"];
     }>>;
     "\n  query getPublicationJoinsOrderById($id: ID!) {\n      getPublicationJoinsOrderById(id: $id) {\n        id,\n        publication {\n          id\n        },\n        count\n      }\n    }\n": DocumentNode<types.GetPublicationJoinsOrderByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationJoinsOrderExecutionById($id: ID!) {\n      getPublicationJoinsOrderExecutionById(id: $id) {\n        id,\n        telegramAppId, \n        order { \n          id \n        }\n      }\n    }\n": DocumentNode<types.GetPublicationJoinsOrderExecutionByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationViewsOrderById($id: ID!) {\n      getPublicationViewsOrderById(id: $id) {\n        id,\n        publication { \n          id \n        },\n        count\n      }\n    }\n": DocumentNode<types.GetPublicationViewsOrderByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationViewsOrderExecutionById($id: ID!) {\n      getPublicationViewsOrderExecutionById(id: $id) {\n        id,\n        telegramAppId,\n        order { \n          id \n        }\n      }\n    }\n": DocumentNode<types.GetPublicationViewsOrderExecutionByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation createPlan($createPlanData: CreatePlanInput!) {\n    createPlan(createPlanData: $createPlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": DocumentNode<types.CreatePlanMutation, types.Exact<{
         createPlanData: types.CreatePlanInput;
     }>>;
     "\n  mutation deletePlanById($id: ID!) {\n    deletePlanById(id: $id) {\n      id\n    }\n  }\n": DocumentNode<types.DeletePlanByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation updatePlanById($updatePlanData: UpdatePlanInput!) {\n    updatePlanById(updatePlanData: $updatePlanData) {\n      id,\n      name,\n      channel { id },\n      startDate,\n      endDate\n    }\n  }\n": DocumentNode<types.UpdatePlanByIdMutation, types.Exact<{
         updatePlanData: types.UpdatePlanInput;
     }>>;
     "\n  query getPlanById($id: ID!) {\n    getPlanById(id: $id) {\n      id,\n      name,\n      startDate,\n      endDate,\n      totalPublicationsCount,\n      archivedPublicationsCount,\n      createdPublicationsCount,\n      plannedPublicationsCount,\n      publishedPublicationsCount,\n      channel {\n        id\n        app {\n          id\n        }\n      }\n    }\n  }\n": DocumentNode<types.GetPlanByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPlansByChannelId($channelId: String!) {\n    getPlansByChannelId(channelId: $channelId) {\n      id,\n      name,\n      startDate,\n      endDate,\n      totalPublicationsCount,\n      archivedPublicationsCount,\n      createdPublicationsCount,\n      plannedPublicationsCount,\n      publishedPublicationsCount,\n      channel {\n        app {\n          id\n        }\n      }\n    }\n  }\n": DocumentNode<types.GetPlansByChannelIdQuery, types.Exact<{
-        channelId: string;
+        channelId: types.Scalars["String"]["input"];
     }>>;
     "\n  mutation createPublication($createPublicationData: CreatePublicationInput!) {\n    createPublication(createPublicationData: $createPublicationData) {\n      id\n    }\n  }\n": DocumentNode<types.CreatePublicationMutation, types.Exact<{
         createPublicationData: types.CreatePublicationInput;
     }>>;
     "\n  mutation deletePublicationById($id: ID!) {\n    deletePublicationById(id: $id) {\n      id\n    }\n  }\n": DocumentNode<types.DeletePublicationByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation publishPublicationById($id: ID!) {\n    publishPublicationById(id: $id) {\n      id\n    }\n  }\n": DocumentNode<types.PublishPublicationByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation updatePublicationById($updatePublicationData: UpdatePublicationInput!) {\n    updatePublicationById(updatePublicationData: $updatePublicationData) {\n      id\n    }\n  }\n": DocumentNode<types.UpdatePublicationByIdMutation, types.Exact<{
         updatePublicationData: types.UpdatePublicationInput;
     }>>;
     "\n  query getPublicationById($id: ID!) {\n    getPublicationById(id: $id) {\n      id,\n      content {\n        id,\n        versionId,\n        raw\n      },\n      postId,\n      plan {\n        id,\n        name,\n        startDate,\n        endDate\n      },\n      channel {\n        id,\n        username\n      },\n      status,\n      startDate,\n      endDate\n      orders {\n        id,\n        count,\n        completed,\n        totalExecutionsCount,\n        archivedExecutionsCount,\n        createdExecutionsCount,\n        processedExecutionsCount,\n        completedExecutionsCount,\n        canceledExecutionsCount,\n        status\n      }\n    }\n  }\n": DocumentNode<types.GetPublicationByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPublicationsByPlanId($planId: String!, $offset: Float, $limit: Float) {\n    getPublicationsByPlanId(planId: $planId, offset: $offset, limit: $limit) {\n      id,\n      content {\n        id\n      },\n      postId,\n      plan {\n        id,\n        name,\n        startDate,\n        endDate\n      },\n      channel {\n        id,\n        username\n      },\n      status,\n      startDate,\n      endDate\n    }\n  }\n": DocumentNode<types.GetPublicationsByPlanIdQuery, types.Exact<{
-        planId: string;
-        offset?: types.InputMaybe<number> | undefined;
-        limit?: types.InputMaybe<number> | undefined;
+        planId: types.Scalars["String"]["input"];
+        offset?: types.InputMaybe<types.Scalars["Float"]["input"]>;
+        limit?: types.InputMaybe<types.Scalars["Float"]["input"]>;
     }>>;
     "\n  query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {\n    presignedGetObject(presignedGetObject: $presignedGetObject) {\n      url\n    }\n  }\n": DocumentNode<types.PresignedGetObjectQuery, types.Exact<{
         presignedGetObject: types.PresignedGetObjectInput;
@@ -91,7 +91,7 @@ declare const documents: {
         createPaymentEvmInvoiceData: types.CreatePaymentEvmInvoiceInput;
     }>>;
     "\n  query getPaymentEvmInvoiceById($id: ID!) {\n    getPaymentEvmInvoiceById(id: $id) {\n      id,\n      account,\n      chainId,\n      createdDate,\n      updatedDate,\n      startDate,\n      endDate,\n      amount {\n        id,\n        value,\n        currency {\n          id,\n          name,\n          symbol\n        }\n      }\n    }\n  }\n": DocumentNode<types.GetPaymentEvmInvoiceByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getPaymentEvmInvoicesByAccount {\n    getPaymentEvmInvoicesByAccount {\n      id,\n      account,\n      chainId,\n      createdDate,\n      updatedDate,\n      startDate,\n      endDate,\n      amount {\n        id,\n        value,\n        currency {\n          id,\n          name,\n          symbol\n        }\n      }\n    }\n  }\n": DocumentNode<types.GetPaymentEvmInvoicesByAccountQuery, types.Exact<{
         [key: string]: never;
@@ -103,23 +103,23 @@ declare const documents: {
         createTelegramAppData: types.CreateTelegramAppInput;
     }>>;
     "\n  mutation deactivateById($id: ID!) {\n    deactivateById(id: $id) {\n      active \n    }\n  }\n": DocumentNode<types.DeactivateByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation deleteTelegramAppById($id: ID!) {\n    deleteTelegramAppById(id: $id) {\n      id \n    }\n  }\n": DocumentNode<types.DeleteTelegramAppByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation sendCodeById($id: ID!) {\n    sendCodeById(id: $id) {\n      sent\n    }\n  }\n": DocumentNode<types.SendCodeByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation verifyCodeById($id: ID!, $code: String!) {\n    verifyCodeById(id: $id, code: $code) {\n      verified\n    }\n  }\n": DocumentNode<types.VerifyCodeByIdMutation, types.Exact<{
-        id: string;
-        code: string;
+        id: types.Scalars["ID"]["input"];
+        code: types.Scalars["String"]["input"];
     }>>;
     "\n  query getAdminedPublicChannelsById($id: ID!) {\n    getAdminedPublicChannelsById (id: $id) {\n      title,\n      participantsCount,\n      username,\n      accessHash,\n      creator,\n      channelId,\n      date\n    }\n  }\n": DocumentNode<types.GetAdminedPublicChannelsByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getTelegramAppById($id: ID!) {\n    getTelegramAppById (id: $id) {\n      id,\n      apiId,\n      apiHash,\n      account,    \n      active,\n      phone \n    }\n  }\n": DocumentNode<types.GetTelegramAppByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getTelegramAppsByAccount {\n    getTelegramAppsByAccount {\n      id,\n      apiId,\n      apiHash,\n      phone,\n      active\n    }\n  }\n": DocumentNode<types.GetTelegramAppsByAccountQuery, types.Exact<{
         [key: string]: never;
@@ -131,13 +131,13 @@ declare const documents: {
         createTelegramChannelsData: types.CreateTelegramChannelsInput;
     }>>;
     "\n  mutation deleteTelegramChannelById($id: ID!) {\n    deleteTelegramChannelById(id: $id) {\n      id \n    }\n  }\n": DocumentNode<types.DeleteTelegramChannelByIdMutation, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  mutation updateTelegramChannelById($updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!) {\n    updateTelegramChannelById(updateTelegramChannelByIdData: $updateTelegramChannelByIdData) {\n      id,\n      username\n    }\n  }\n": DocumentNode<types.UpdateTelegramChannelByIdMutation, types.Exact<{
         updateTelegramChannelByIdData: types.UpdateTelegramChannelByIdInput;
     }>>;
     "\n  query getTelegramChannelById($id: ID!) {\n    getTelegramChannelById(id: $id) {\n      id,\n      accessHash,\n      account,\n      channelId,\n      selected,\n      username,\n      info {\n        blocked,\n        hiddenPrehistory,\n        antispam,\n        participantsHidden,\n        about,\n        participantsCount,\n        adminsCount,\n        kickedCount,\n        bannedCount,\n        onlineCount,\n        unreadCount,\n        pinnedMsgId,\n        linkedChatId\n      },\n      history {\n        id,\n        type,\n        text,\n        reactions {\n          count,\n          reactionEmoji {\n            type,\n            emoji\n          }\n        }\n      }\n    }\n  }\n": DocumentNode<types.GetTelegramChannelByIdQuery, types.Exact<{
-        id: string;
+        id: types.Scalars["ID"]["input"];
     }>>;
     "\n  query getTelegramChannelsByAccount {\n    getTelegramChannelsByAccount {\n      id,\n      accessHash,\n      account,\n      app {\n        id,\n        phone \n      },\n      channelId,\n      selected,\n      username\n    }\n  }\n": DocumentNode<types.GetTelegramChannelsByAccountQuery, types.Exact<{
         [key: string]: never;

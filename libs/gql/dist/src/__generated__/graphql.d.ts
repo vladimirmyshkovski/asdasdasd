@@ -1407,147 +1407,50 @@ export type GetTelegramChannelsCountByAccountQuery = {
         count: number;
     };
 };
-export declare const CreateContentDocument: DocumentNode<CreateContentMutation, Exact<{
-    createContentData: CreateContentInput;
-}>>;
-export declare const CreatePublicationEmojisOrderDocument: DocumentNode<CreatePublicationEmojisOrderMutation, Exact<{
-    createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput;
-}>>;
-export declare const CreatePublicationEmojisOrderExecutionDocument: DocumentNode<CreatePublicationEmojisOrderExecutionMutation, Exact<{
-    createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput;
-}>>;
-export declare const CreatePublicationJoinsOrderDocument: DocumentNode<CreatePublicationJoinsOrderMutation, Exact<{
-    createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput;
-}>>;
-export declare const CreatePublicationJoinsOrderExecutionDocument: DocumentNode<CreatePublicationJoinsOrderExecutionMutation, Exact<{
-    createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput;
-}>>;
-export declare const CreatePublicationViewsOrderDocument: DocumentNode<CreatePublicationViewsOrderMutation, Exact<{
-    createPublicationViewsOrderData: CreatePublicationViewsOrderInput;
-}>>;
-export declare const CreatePublicationViewsOrderExecutionDocument: DocumentNode<CreatePublicationViewsOrderExecutionMutation, Exact<{
-    createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput;
-}>>;
-export declare const GetPublicationEmojisOrderByIdDocument: DocumentNode<GetPublicationEmojisOrderByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationEmojisOrderExecutionByIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationEmojisOrderExecutionsByTelegramAppIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery, Exact<{
-    telegramAppId: Scalars['String']['input'];
-}>>;
-export declare const GetPublicationJoinsOrderByIdDocument: DocumentNode<GetPublicationJoinsOrderByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationJoinsOrderExecutionByIdDocument: DocumentNode<GetPublicationJoinsOrderExecutionByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationViewsOrderByIdDocument: DocumentNode<GetPublicationViewsOrderByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationViewsOrderExecutionByIdDocument: DocumentNode<GetPublicationViewsOrderExecutionByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, Exact<{
-    createPlanData: CreatePlanInput;
-}>>;
-export declare const DeletePlanByIdDocument: DocumentNode<DeletePlanByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const UpdatePlanByIdDocument: DocumentNode<UpdatePlanByIdMutation, Exact<{
-    updatePlanData: UpdatePlanInput;
-}>>;
-export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPlansByChannelIdDocument: DocumentNode<GetPlansByChannelIdQuery, Exact<{
-    channelId: Scalars['String']['input'];
-}>>;
-export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMutation, Exact<{
-    createPublicationData: CreatePublicationInput;
-}>>;
-export declare const DeletePublicationByIdDocument: DocumentNode<DeletePublicationByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const PublishPublicationByIdDocument: DocumentNode<PublishPublicationByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const UpdatePublicationByIdDocument: DocumentNode<UpdatePublicationByIdMutation, Exact<{
-    updatePublicationData: UpdatePublicationInput;
-}>>;
-export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPublicationsByPlanIdDocument: DocumentNode<GetPublicationsByPlanIdQuery, Exact<{
-    planId: Scalars['String']['input'];
-    offset?: InputMaybe<number> | undefined;
-    limit?: InputMaybe<number> | undefined;
-}>>;
-export declare const PresignedGetObjectDocument: DocumentNode<PresignedGetObjectQuery, Exact<{
-    presignedGetObject: PresignedGetObjectInput;
-}>>;
-export declare const PresignedPutObjectDocument: DocumentNode<PresignedPutObjectQuery, Exact<{
-    presignedPutObject: PresignedPutObjectInput;
-}>>;
-export declare const GetPaymentCurrenciesDocument: DocumentNode<GetPaymentCurrenciesQuery, Exact<{
-    getPaymentCurrenciesData: GetPaymentCurrenciesInput;
-}>>;
-export declare const CreatePaymentEvmInvoiceDocument: DocumentNode<CreatePaymentEvmInvoiceMutation, Exact<{
-    createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput;
-}>>;
-export declare const GetPaymentEvmInvoiceByIdDocument: DocumentNode<GetPaymentEvmInvoiceByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetPaymentEvmInvoicesByAccountDocument: DocumentNode<GetPaymentEvmInvoicesByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
-export declare const GetBalanceByAccountDocument: DocumentNode<GetBalanceByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
-export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, Exact<{
-    createTelegramAppData: CreateTelegramAppInput;
-}>>;
-export declare const DeactivateByIdDocument: DocumentNode<DeactivateByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const DeleteTelegramAppByIdDocument: DocumentNode<DeleteTelegramAppByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const VerifyCodeByIdDocument: DocumentNode<VerifyCodeByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-    code: Scalars['String']['input'];
-}>>;
-export declare const GetAdminedPublicChannelsByIdDocument: DocumentNode<GetAdminedPublicChannelsByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetTelegramAppsByAccountDocument: DocumentNode<GetTelegramAppsByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
-export declare const GetTelegramAppsCountByAccountDocument: DocumentNode<GetTelegramAppsCountByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
-export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegramChannelsMutation, Exact<{
-    createTelegramChannelsData: CreateTelegramChannelsInput;
-}>>;
-export declare const DeleteTelegramChannelByIdDocument: DocumentNode<DeleteTelegramChannelByIdMutation, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const UpdateTelegramChannelByIdDocument: DocumentNode<UpdateTelegramChannelByIdMutation, Exact<{
-    updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput;
-}>>;
-export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, Exact<{
-    id: Scalars['ID']['input'];
-}>>;
-export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
-export declare const GetTelegramChannelsCountByAccountDocument: DocumentNode<GetTelegramChannelsCountByAccountQuery, Exact<{
-    [key: string]: never;
-}>>;
+export declare const CreateContentDocument: DocumentNode<CreateContentMutation, CreateContentMutationVariables>;
+export declare const CreatePublicationEmojisOrderDocument: DocumentNode<CreatePublicationEmojisOrderMutation, CreatePublicationEmojisOrderMutationVariables>;
+export declare const CreatePublicationEmojisOrderExecutionDocument: DocumentNode<CreatePublicationEmojisOrderExecutionMutation, CreatePublicationEmojisOrderExecutionMutationVariables>;
+export declare const CreatePublicationJoinsOrderDocument: DocumentNode<CreatePublicationJoinsOrderMutation, CreatePublicationJoinsOrderMutationVariables>;
+export declare const CreatePublicationJoinsOrderExecutionDocument: DocumentNode<CreatePublicationJoinsOrderExecutionMutation, CreatePublicationJoinsOrderExecutionMutationVariables>;
+export declare const CreatePublicationViewsOrderDocument: DocumentNode<CreatePublicationViewsOrderMutation, CreatePublicationViewsOrderMutationVariables>;
+export declare const CreatePublicationViewsOrderExecutionDocument: DocumentNode<CreatePublicationViewsOrderExecutionMutation, CreatePublicationViewsOrderExecutionMutationVariables>;
+export declare const GetPublicationEmojisOrderByIdDocument: DocumentNode<GetPublicationEmojisOrderByIdQuery, GetPublicationEmojisOrderByIdQueryVariables>;
+export declare const GetPublicationEmojisOrderExecutionByIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionByIdQuery, GetPublicationEmojisOrderExecutionByIdQueryVariables>;
+export declare const GetPublicationEmojisOrderExecutionsByTelegramAppIdDocument: DocumentNode<GetPublicationEmojisOrderExecutionsByTelegramAppIdQuery, GetPublicationEmojisOrderExecutionsByTelegramAppIdQueryVariables>;
+export declare const GetPublicationJoinsOrderByIdDocument: DocumentNode<GetPublicationJoinsOrderByIdQuery, GetPublicationJoinsOrderByIdQueryVariables>;
+export declare const GetPublicationJoinsOrderExecutionByIdDocument: DocumentNode<GetPublicationJoinsOrderExecutionByIdQuery, GetPublicationJoinsOrderExecutionByIdQueryVariables>;
+export declare const GetPublicationViewsOrderByIdDocument: DocumentNode<GetPublicationViewsOrderByIdQuery, GetPublicationViewsOrderByIdQueryVariables>;
+export declare const GetPublicationViewsOrderExecutionByIdDocument: DocumentNode<GetPublicationViewsOrderExecutionByIdQuery, GetPublicationViewsOrderExecutionByIdQueryVariables>;
+export declare const CreatePlanDocument: DocumentNode<CreatePlanMutation, CreatePlanMutationVariables>;
+export declare const DeletePlanByIdDocument: DocumentNode<DeletePlanByIdMutation, DeletePlanByIdMutationVariables>;
+export declare const UpdatePlanByIdDocument: DocumentNode<UpdatePlanByIdMutation, UpdatePlanByIdMutationVariables>;
+export declare const GetPlanByIdDocument: DocumentNode<GetPlanByIdQuery, GetPlanByIdQueryVariables>;
+export declare const GetPlansByChannelIdDocument: DocumentNode<GetPlansByChannelIdQuery, GetPlansByChannelIdQueryVariables>;
+export declare const CreatePublicationDocument: DocumentNode<CreatePublicationMutation, CreatePublicationMutationVariables>;
+export declare const DeletePublicationByIdDocument: DocumentNode<DeletePublicationByIdMutation, DeletePublicationByIdMutationVariables>;
+export declare const PublishPublicationByIdDocument: DocumentNode<PublishPublicationByIdMutation, PublishPublicationByIdMutationVariables>;
+export declare const UpdatePublicationByIdDocument: DocumentNode<UpdatePublicationByIdMutation, UpdatePublicationByIdMutationVariables>;
+export declare const GetPublicationByIdDocument: DocumentNode<GetPublicationByIdQuery, GetPublicationByIdQueryVariables>;
+export declare const GetPublicationsByPlanIdDocument: DocumentNode<GetPublicationsByPlanIdQuery, GetPublicationsByPlanIdQueryVariables>;
+export declare const PresignedGetObjectDocument: DocumentNode<PresignedGetObjectQuery, PresignedGetObjectQueryVariables>;
+export declare const PresignedPutObjectDocument: DocumentNode<PresignedPutObjectQuery, PresignedPutObjectQueryVariables>;
+export declare const GetPaymentCurrenciesDocument: DocumentNode<GetPaymentCurrenciesQuery, GetPaymentCurrenciesQueryVariables>;
+export declare const CreatePaymentEvmInvoiceDocument: DocumentNode<CreatePaymentEvmInvoiceMutation, CreatePaymentEvmInvoiceMutationVariables>;
+export declare const GetPaymentEvmInvoiceByIdDocument: DocumentNode<GetPaymentEvmInvoiceByIdQuery, GetPaymentEvmInvoiceByIdQueryVariables>;
+export declare const GetPaymentEvmInvoicesByAccountDocument: DocumentNode<GetPaymentEvmInvoicesByAccountQuery, GetPaymentEvmInvoicesByAccountQueryVariables>;
+export declare const GetBalanceByAccountDocument: DocumentNode<GetBalanceByAccountQuery, GetBalanceByAccountQueryVariables>;
+export declare const CreateTelegramAppDocument: DocumentNode<CreateTelegramAppMutation, CreateTelegramAppMutationVariables>;
+export declare const DeactivateByIdDocument: DocumentNode<DeactivateByIdMutation, DeactivateByIdMutationVariables>;
+export declare const DeleteTelegramAppByIdDocument: DocumentNode<DeleteTelegramAppByIdMutation, DeleteTelegramAppByIdMutationVariables>;
+export declare const SendCodeByIdDocument: DocumentNode<SendCodeByIdMutation, SendCodeByIdMutationVariables>;
+export declare const VerifyCodeByIdDocument: DocumentNode<VerifyCodeByIdMutation, VerifyCodeByIdMutationVariables>;
+export declare const GetAdminedPublicChannelsByIdDocument: DocumentNode<GetAdminedPublicChannelsByIdQuery, GetAdminedPublicChannelsByIdQueryVariables>;
+export declare const GetTelegramAppByIdDocument: DocumentNode<GetTelegramAppByIdQuery, GetTelegramAppByIdQueryVariables>;
+export declare const GetTelegramAppsByAccountDocument: DocumentNode<GetTelegramAppsByAccountQuery, GetTelegramAppsByAccountQueryVariables>;
+export declare const GetTelegramAppsCountByAccountDocument: DocumentNode<GetTelegramAppsCountByAccountQuery, GetTelegramAppsCountByAccountQueryVariables>;
+export declare const CreateTelegramChannelsDocument: DocumentNode<CreateTelegramChannelsMutation, CreateTelegramChannelsMutationVariables>;
+export declare const DeleteTelegramChannelByIdDocument: DocumentNode<DeleteTelegramChannelByIdMutation, DeleteTelegramChannelByIdMutationVariables>;
+export declare const UpdateTelegramChannelByIdDocument: DocumentNode<UpdateTelegramChannelByIdMutation, UpdateTelegramChannelByIdMutationVariables>;
+export declare const GetTelegramChannelByIdDocument: DocumentNode<GetTelegramChannelByIdQuery, GetTelegramChannelByIdQueryVariables>;
+export declare const GetTelegramChannelsByAccountDocument: DocumentNode<GetTelegramChannelsByAccountQuery, GetTelegramChannelsByAccountQueryVariables>;
+export declare const GetTelegramChannelsCountByAccountDocument: DocumentNode<GetTelegramChannelsCountByAccountQuery, GetTelegramChannelsCountByAccountQueryVariables>;

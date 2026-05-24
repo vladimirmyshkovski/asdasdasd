@@ -1,4 +1,4 @@
-import { DeletePlanByIdRequest } from '@kvads/proto/dist/target/cms/plan.pb';
+import { DeletePlanByIdRequest } from '@kvads/proto/src/target/cms/plan.pb';
 
 export class DeletePlanByIdRequestDto implements DeletePlanByIdRequest {
   id: string;

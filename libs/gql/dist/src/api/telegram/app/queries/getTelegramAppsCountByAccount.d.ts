@@ -3,6 +3,6 @@ export declare const getTelegramAppsCountByAccount: (options: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "GetTelegramAppsCountByAccountOutput" | undefined;
+    __typename?: "GetTelegramAppsCountByAccountOutput";
     count: number;
 } | undefined>;

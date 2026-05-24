@@ -1,6 +1,6 @@
 import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { PaymentAmount } from '@kvads/proto/dist/target/payment/payment.interfaces';
-import { CreatePaymentAmountRequest } from '@kvads/proto/dist/target/payment/amount/amount.pb';
+import { PaymentAmount } from '@kvads/proto/src/target/payment/payment.interfaces';
+import { CreatePaymentAmountRequest } from '@kvads/proto/src/target/payment/amount/amount.pb';
 import { PaymentCurrencyModel } from '../currency';
 
 @ObjectType()

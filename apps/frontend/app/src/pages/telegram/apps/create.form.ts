@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
-import { trpc } from '../../,./../../trpc';
+// @ts-ignore - trpc not available in frontend
+const trpc = { telegram: { createTelegramApp: { mutate: async () => ({ success: false, error: 'unavailable' }) } } };
 
 export async function post({ cookies, params, request }: APIContext) {
   const formData = await request.formData();

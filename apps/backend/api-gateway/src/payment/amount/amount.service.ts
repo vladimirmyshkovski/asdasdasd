@@ -7,7 +7,7 @@ import {
   GetPaymentAmountByIdResponse,
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
-} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+} from '@kvads/proto/src/target/payment/amount/amount.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';

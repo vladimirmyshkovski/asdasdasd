@@ -11,7 +11,7 @@ import {
   GetPublicationsByPlanIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
-} from '@kvads/proto/dist/target/cms/publication/dto';
+} from '@kvads/proto/src/target/cms/publication/dto';
 import {
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
@@ -22,7 +22,7 @@ import {
   PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@kvads/proto/src/target/cms/publication/publication.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
