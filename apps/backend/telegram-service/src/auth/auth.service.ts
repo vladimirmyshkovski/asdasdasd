@@ -17,7 +17,7 @@ import { InjectQueue } from '@nestjs/bull';
 import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '@kvads/proto/dist/target/telegram/auth.pb';
+} from '@kvads/proto/src/target/telegram/auth.pb';
 
 @Injectable()
 export class TelegramAuthService {

@@ -1,9 +1,9 @@
 import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { PaymentCurrency } from '@kvads/proto/dist/target/payment/payment.interfaces';
+import { PaymentCurrency } from '@kvads/proto/src/target/payment/payment.interfaces';
 import {
   CreatePaymentCurrencyRequest,
   GetPaymentCurrenciesRequest,
-} from '@kvads/proto/dist/target/payment/currency/currency.pb';
+} from '@kvads/proto/src/target/payment/currency/currency.pb';
 
 @ObjectType()
 export class PaymentCurrencyModel implements PaymentCurrency {

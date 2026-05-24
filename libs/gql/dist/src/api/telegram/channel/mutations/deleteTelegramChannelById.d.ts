@@ -4,6 +4,6 @@ export declare const deleteTelegramChannelById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "TelegramChannelModel" | undefined;
+    __typename?: "TelegramChannelModel";
     id: string;
 } | undefined>;

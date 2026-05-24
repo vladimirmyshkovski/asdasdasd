@@ -2,6 +2,6 @@ import { MutationCreatePublicationViewsOrderExecutionArgs } from '../../../../__
 export declare const createPublicationViewsOrderExecution: (variables: MutationCreatePublicationViewsOrderExecutionArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PublicationActionOrderExecutionModel" | undefined;
+    __typename?: "PublicationActionOrderExecutionModel";
     id: string;
 } | undefined>;

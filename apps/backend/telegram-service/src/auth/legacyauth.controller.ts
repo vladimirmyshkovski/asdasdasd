@@ -4,7 +4,7 @@ import {
   TelegramLegacyAuthServiceController,
   TelegramLegacyAuthServiceControllerMethods,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '@kvads/proto/dist/target/telegram/legacyauth.pb';
+} from '@kvads/proto/src/target/telegram/legacyauth.pb';
 import { TelegramAuthService } from './auth.service';
 import {
   SendCodeByAppIdRequestDto,

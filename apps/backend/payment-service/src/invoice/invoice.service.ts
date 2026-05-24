@@ -2,7 +2,7 @@ import { Injectable, LoggerService } from '@nestjs/common';
 import {
   CreatePaymentEvmInvoiceRequest,
   CreatePaymentEvmInvoiceSuccessResponse,
-} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+} from '@kvads/proto/src/target/payment/invoice/invoice.pb';
 import { PaymentAmountService } from '../amount';
 import { PaymentCryptoProvider } from '../common';
 import { getLogger } from './invoice.logger';

@@ -9,7 +9,7 @@ import {
   PaymentPlanServiceErrorCode,
   GetPaymentPlansRequest,
   GetPaymentPlansResponse,
-} from '@kvads/proto/dist/target/payment/plan/plan.pb';
+} from '@kvads/proto/src/target/payment/plan/plan.pb';
 import { logger } from './plan.logger';
 import { PaymentPlanService } from './plan.service';
 import { Duration } from 'edgedb';

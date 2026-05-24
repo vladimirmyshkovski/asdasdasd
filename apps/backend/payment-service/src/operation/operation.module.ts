@@ -10,8 +10,8 @@ import { PaymentOperationDatabaseProvider } from './provider';
 import { PaymentOperationService } from './operation.service';
 import { PaymentOperationController } from './operation.controller';
 import { ConfigService } from '@nestjs/config';
-import * as redisStore from 'cache-manager-redis-yet';
-import { memoryStore } from 'cache-manager/dist/stores/memory';
+import { redisStore } from 'cache-manager-redis-yet';
+import { createCache } from 'cache-manager';
 
 @Module({
   controllers: [PaymentOperationController],
@@ -32,10 +32,10 @@ import { memoryStore } from 'cache-manager/dist/stores/memory';
         console.debug('max', max);
 
         const store = url
-          ? await redisStore.redisStore({
+          ? await redisStore({
               url,
             })
-          : memoryStore();
+          : createCache();
         return {
           store,
           ttl, // seconds

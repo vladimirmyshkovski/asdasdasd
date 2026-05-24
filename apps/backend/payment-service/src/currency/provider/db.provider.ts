@@ -10,7 +10,7 @@ import {
   getPaymentCurrencies,
   getPaymentCurrencyById,
 } from '../../../edgeql/queries';
-import { EdgeDBService } from 'modules/edgedb-module/dist';
+import { EdgeDBService } from '@kvads/edgedb-module';
 
 @Injectable()
 export class PaymentCurrencyDatabaseProvider {

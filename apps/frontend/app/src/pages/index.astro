@@ -1,5 +1,5 @@
 ---
-import Layout from "@layouts/Dashboard.astro";
+import Layout from "@layouts/Layout.astro";
 import PresigedGetObjectButton from "../components/media/PresignedGetObjectButton.astro"
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 console.log('token', token);

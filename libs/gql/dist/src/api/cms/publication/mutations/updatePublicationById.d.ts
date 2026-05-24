@@ -2,6 +2,6 @@ import { MutationUpdatePublicationByIdArgs } from '../../../../__generated__/gra
 export declare const updatePublicationById: (variables: MutationUpdatePublicationByIdArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PublicationModel" | undefined;
+    __typename?: "PublicationModel";
     id: string;
 } | undefined>;

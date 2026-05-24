@@ -5,7 +5,7 @@ import {
   PlanServiceController,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+} from '@kvads/proto/src/target/cms/plan.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 

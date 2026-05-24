@@ -3,6 +3,6 @@ export declare const deactivateById: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "DeactivateByIdOutput" | undefined;
+    __typename?: "DeactivateByIdOutput";
     active: boolean;
 } | undefined>;

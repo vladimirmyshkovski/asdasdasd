@@ -1,4 +1,4 @@
-import { PlanServiceErrorCode } from '@kvads/proto/dist/target/cms/plan.pb';
+import { PlanServiceErrorCode } from '@kvads/proto/src/target/cms/plan.pb';
 
 export const handlePlanServiceError = (error: {
   message?: string;

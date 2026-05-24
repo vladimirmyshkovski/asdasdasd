@@ -6,7 +6,7 @@ import type {
   GetTelegramAppsCountByAccountSuccessResponse,
   GetTelegramAppsCountByAccountErrorResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 import { TelegramAppService } from '../app.service';
 
 export class GetTelegramAppsCountByAccountOutputDto {

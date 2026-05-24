@@ -5,7 +5,7 @@ import {
   GetAdminedPublicChannelsByIdPhoto,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 class PhotoDto implements GetAdminedPublicChannelsByIdPhoto {
   @ApiProperty({ example: '' })

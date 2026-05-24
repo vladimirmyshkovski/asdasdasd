@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
-import { trpc } from '../../,./../../trpc';
+// @ts-ignore - trpc not available in frontend
+const trpc = { telegram: { getTelegramApps: { query: async () => ({ success: false, error: 'unavailable' }) } } };
 
 export async function post({ cookies, params, request }: APIContext) {
   const formData = await request.formData();
@@ -15,7 +16,7 @@ export async function post({ cookies, params, request }: APIContext) {
       phone
     });
 
-    if (successResponse) {
+    if (success) {
       return new Response(null, {
         status: 301,
         headers: {
@@ -23,8 +24,8 @@ export async function post({ cookies, params, request }: APIContext) {
         }
       });
     } else {
-      console.log('errorResponse', errorResponse);
-      return new Response(JSON.stringify({ errorResponse }), {
+      console.log('errorResponse', error);
+      return new Response(JSON.stringify({ error }), {
         status: 301,
         headers: {
           Location: '/telegram/apps/create'

@@ -6,8 +6,7 @@
   "license": "UNLICENSED",
   "main": "./dist",
   "scripts": {
-    "prebuild": "rimraf dist",
-    "build": "tsc",
+    "build": "npm run generate && tsc",
     "deploy": "sh ./publish.sh",
     "lint": "eslint \"{lib,test}/**/*.ts\"",
     "lint:fix": "eslint \"{lib,test}/**/*.ts\" --fix",

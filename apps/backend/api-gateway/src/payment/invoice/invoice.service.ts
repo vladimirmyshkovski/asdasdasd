@@ -7,7 +7,7 @@ import {
   GetPaymentEvmInvoicesByAccountResponse,
   PAYMENT_EVM_INVOICE_SERVICE_NAME,
   PaymentEvmInvoiceServiceController,
-} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+} from '@kvads/proto/src/target/payment/invoice/invoice.pb';
 import {
   Inject,
   Injectable,

@@ -4,7 +4,7 @@ export declare const getPaymentCurrencies: (variables: QueryGetPaymentCurrencies
     token: string;
     fetchPolicy: FetchPolicy;
 }) => Promise<{
-    __typename?: "PaymentCurrencyModel" | undefined;
+    __typename?: "PaymentCurrencyModel";
     id: string;
     name: string;
     symbol: string;

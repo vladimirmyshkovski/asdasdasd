@@ -2,7 +2,7 @@ import { MutationCreatePublicationEmojisOrderArgs } from '../../../../__generate
 export declare const createPublicationEmojisOrder: (variables: MutationCreatePublicationEmojisOrderArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "PublicationActionOrderModel" | undefined;
+    __typename?: "PublicationActionOrderModel";
     id: string;
     count: number;
 } | undefined>;

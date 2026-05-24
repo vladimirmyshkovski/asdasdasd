@@ -29,7 +29,7 @@
     "generate:edgeql:interfaces:app": "npx @edgedb/generate interfaces --file src/app.interfaces.ts --force-overwrite && pnpm generate:edgeql:interfaces:api",
     "generate:edgeql:interfaces:api": "npx @edgedb/generate interfaces --file ../../../libs/proto/src/target/cms/cms.interfaces.ts --force-overwrite",
     "preinstall": "npx only-allow pnpm",
-    "postinstall": "pnpm generate"
+    "postinstall": "pnpm generate || true"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.4",

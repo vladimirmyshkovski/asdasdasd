@@ -6,7 +6,7 @@ export declare class ContentGraphApiClient {
         token: string;
     });
     create(variables: CreateContentMutationVariables): Promise<{
-        __typename?: "ContentModel" | undefined;
+        __typename?: "ContentModel";
         id: string;
         versionId: string;
         raw: string;

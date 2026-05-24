@@ -3,7 +3,7 @@ export declare const getTelegramAppsByAccount: (options: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "TelegramAppModel" | undefined;
+    __typename?: "TelegramAppModel";
     id: string;
     apiId: string;
     apiHash: string;

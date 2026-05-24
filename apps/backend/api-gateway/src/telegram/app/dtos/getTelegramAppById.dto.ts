@@ -3,7 +3,7 @@ import { IsBoolean, IsPhoneNumber, IsString, IsUUID } from 'class-validator';
 import {
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })

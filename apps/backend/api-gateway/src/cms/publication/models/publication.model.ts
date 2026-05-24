@@ -6,8 +6,8 @@ import {
   PublicationActionOrderStatus,
   PublicationJob,
   PublicationStatus,
-} from '@kvads/proto/dist/target/cms/cms.interfaces';
-import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@kvads/proto/src/target/cms/cms.interfaces';
+import { CreatePublicationRequest } from '@kvads/proto/src/target/cms/publication/publication.pb';
 import { PlanModel } from '../../plan/models';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram/channel/models';

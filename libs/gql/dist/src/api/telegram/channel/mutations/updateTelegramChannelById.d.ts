@@ -2,7 +2,7 @@ import { MutationUpdateTelegramChannelByIdArgs } from '../../../../__generated__
 export declare const updateTelegramChannelById: (variables: MutationUpdateTelegramChannelByIdArgs, options: {
     token: string;
 }) => Promise<{
-    __typename?: "TelegramChannelModel" | undefined;
+    __typename?: "TelegramChannelModel";
     id: string;
     username: string;
 } | undefined>;

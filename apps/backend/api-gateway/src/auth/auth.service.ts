@@ -12,7 +12,7 @@ import {
   AuthServiceClient,
   AuthServiceErrorCode,
   GetCurrentAccountResponse,
-} from '@kvads/proto/dist/target/auth/auth.pb';
+} from '@kvads/proto/src/target/auth/auth.pb';
 import { parseGRPCResponse } from '../common/helpers';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { logger } from './auth.logger';

@@ -4,7 +4,7 @@ import {
   AuthServiceErrorCode,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
-} from '@kvads/proto/dist/target/auth/auth.pb';
+} from '@kvads/proto/src/target/auth/auth.pb';
 
 @Injectable()
 export class AuthService {

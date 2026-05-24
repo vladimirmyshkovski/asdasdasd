@@ -5,7 +5,7 @@ export declare const getTelegramAppAdminedPublicChannelsById: (variables: {
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "AdminedPublicChannelModel" | undefined;
+    __typename?: "AdminedPublicChannelModel";
     title: string;
     participantsCount: number;
     username: string;

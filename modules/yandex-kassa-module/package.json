@@ -25,11 +25,14 @@
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.1.23",
     "@nestjs/config": "^4.0.4",
+    "axios": "^1.10.0",
     "class-validator": "^0.15.1",
     "reflect-metadata": "^0.1.13",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "tslib": "^2.6.0"
   },
   "devDependencies": {
+    "@nestjs/cli": "^10.0.0",
     "@compodoc/compodoc": "^1.2.1",
     "@types/jest": "27.4.1",
     "@types/node": "^16.0.0",

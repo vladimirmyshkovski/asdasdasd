@@ -4,21 +4,21 @@ export declare const getPlansByChannelId: (variables: QueryGetPlansByChannelIdAr
     token: string;
     fetchPolicy?: FetchPolicy;
 }) => Promise<{
-    __typename?: "PlanModel" | undefined;
+    __typename?: "PlanModel";
     id: string;
     name: string;
-    startDate?: any;
-    endDate?: any;
+    startDate?: any | null;
+    endDate?: any | null;
     totalPublicationsCount: number;
     archivedPublicationsCount: number;
     createdPublicationsCount: number;
     plannedPublicationsCount: number;
     publishedPublicationsCount: number;
     channel?: {
-        __typename?: "TelegramChannelModel" | undefined;
+        __typename?: "TelegramChannelModel";
         app: {
-            __typename?: "TelegramAppModel" | undefined;
+            __typename?: "TelegramAppModel";
             id: string;
         };
-    } | null | undefined;
+    } | null;
 }[] | undefined>;

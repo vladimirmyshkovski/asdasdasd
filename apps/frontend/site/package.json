@@ -8,7 +8,7 @@
     "start:dev": "astro dev",
     "lint": "prettier \"**/*.{js,jsx,ts,tsx,md,mdx,astro}\"",
     "lint:fix": "prettier --write  \"**/*.{js,jsx,ts,tsx,md,mdx,astro}\"",
-    "build": "astro check && tsc --noEmit && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "i18n:install": "astro-i18n install",

@@ -3,6 +3,6 @@ export declare const sendCodeByAppId: (variables: {
 }, options: {
     token: string;
 }) => Promise<{
-    __typename?: "SendCodeByIdOutput" | undefined;
+    __typename?: "SendCodeByIdOutput";
     sent: boolean;
 } | undefined>;
