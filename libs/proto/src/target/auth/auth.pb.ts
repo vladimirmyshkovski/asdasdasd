@@ -34,21 +34,179 @@ export interface GetCurrentAccountResponse {
   error?: GetCurrentAccountErrorResponse | undefined;
 }
 
+export interface CheckPermissionRequest {
+  accountId: string;
+  orgId: string;
+  permission: string;
+}
+
+export interface CheckPermissionResponse {
+  hasPermission: boolean;
+}
+
+export interface CreateOrganizationRequest {
+  name: string;
+  accountId: string;
+}
+
+export interface CreateOrganizationResponse {
+  organizationId: string;
+}
+
+export interface InviteToOrganizationRequest {
+  email: string;
+  orgId: string;
+  /** OrgRole enum value as string */
+  role: string;
+}
+
+export interface InviteToOrganizationResponse {
+  token: string;
+}
+
+export interface AcceptInvitationRequest {
+  token: string;
+  accountId: string;
+}
+
+export interface AcceptInvitationResponse {
+  success: boolean;
+}
+
+export interface CreateCustomRoleRequest {
+  orgId: string;
+  name: string;
+  permissions: string[];
+}
+
+export interface CreateCustomRoleResponse {
+  roleId: string;
+}
+
+export interface UpdateCustomRoleRequest {
+  roleId: string;
+  permissions: string[];
+}
+
+export interface UpdateCustomRoleResponse {
+  success: boolean;
+}
+
+export interface AddMemberRequest {
+  orgId: string;
+  accountId: string;
+  roleId: string;
+}
+
+export interface AddMemberResponse {
+  success: boolean;
+}
+
+export interface RemoveMemberRequest {
+  orgId: string;
+  accountId: string;
+}
+
+export interface RemoveMemberResponse {
+  success: boolean;
+}
+
+export interface GetOrganizationMembersRequest {
+  orgId: string;
+}
+
+export interface MemberInfo {
+  accountId: string;
+  email: string;
+  roleName: string;
+  joinedAt: string;
+}
+
+export interface GetOrganizationMembersResponse {
+  members: MemberInfo[];
+}
+
 export const AUTH_PACKAGE_NAME = "auth";
 
 export interface AuthServiceClient {
   getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
+
+  checkPermission(request: CheckPermissionRequest): Observable<CheckPermissionResponse>;
+
+  createOrganization(request: CreateOrganizationRequest): Observable<CreateOrganizationResponse>;
+
+  inviteToOrganization(request: InviteToOrganizationRequest): Observable<InviteToOrganizationResponse>;
+
+  acceptInvitation(request: AcceptInvitationRequest): Observable<AcceptInvitationResponse>;
+
+  createCustomRole(request: CreateCustomRoleRequest): Observable<CreateCustomRoleResponse>;
+
+  updateCustomRole(request: UpdateCustomRoleRequest): Observable<UpdateCustomRoleResponse>;
+
+  addMember(request: AddMemberRequest): Observable<AddMemberResponse>;
+
+  removeMember(request: RemoveMemberRequest): Observable<RemoveMemberResponse>;
+
+  getOrganizationMembers(request: GetOrganizationMembersRequest): Observable<GetOrganizationMembersResponse>;
 }
 
 export interface AuthServiceController {
   getCurrentAccount(
     request: GetCurrentAccountRequest,
   ): Promise<GetCurrentAccountResponse> | Observable<GetCurrentAccountResponse> | GetCurrentAccountResponse;
+
+  checkPermission(
+    request: CheckPermissionRequest,
+  ): Promise<CheckPermissionResponse> | Observable<CheckPermissionResponse> | CheckPermissionResponse;
+
+  createOrganization(
+    request: CreateOrganizationRequest,
+  ): Promise<CreateOrganizationResponse> | Observable<CreateOrganizationResponse> | CreateOrganizationResponse;
+
+  inviteToOrganization(
+    request: InviteToOrganizationRequest,
+  ): Promise<InviteToOrganizationResponse> | Observable<InviteToOrganizationResponse> | InviteToOrganizationResponse;
+
+  acceptInvitation(
+    request: AcceptInvitationRequest,
+  ): Promise<AcceptInvitationResponse> | Observable<AcceptInvitationResponse> | AcceptInvitationResponse;
+
+  createCustomRole(
+    request: CreateCustomRoleRequest,
+  ): Promise<CreateCustomRoleResponse> | Observable<CreateCustomRoleResponse> | CreateCustomRoleResponse;
+
+  updateCustomRole(
+    request: UpdateCustomRoleRequest,
+  ): Promise<UpdateCustomRoleResponse> | Observable<UpdateCustomRoleResponse> | UpdateCustomRoleResponse;
+
+  addMember(request: AddMemberRequest): Promise<AddMemberResponse> | Observable<AddMemberResponse> | AddMemberResponse;
+
+  removeMember(
+    request: RemoveMemberRequest,
+  ): Promise<RemoveMemberResponse> | Observable<RemoveMemberResponse> | RemoveMemberResponse;
+
+  getOrganizationMembers(
+    request: GetOrganizationMembersRequest,
+  ):
+    | Promise<GetOrganizationMembersResponse>
+    | Observable<GetOrganizationMembersResponse>
+    | GetOrganizationMembersResponse;
 }
 
 export function AuthServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["getCurrentAccount"];
+    const grpcMethods: string[] = [
+      "getCurrentAccount",
+      "checkPermission",
+      "createOrganization",
+      "inviteToOrganization",
+      "acceptInvitation",
+      "createCustomRole",
+      "updateCustomRole",
+      "addMember",
+      "removeMember",
+      "getOrganizationMembers",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);

@@ -4,6 +4,15 @@ package auth;
 
 service AuthService {
   rpc GetCurrentAccount(GetCurrentAccountRequest) returns (GetCurrentAccountResponse) {}
+  rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse) {}
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {}
+  rpc InviteToOrganization(InviteToOrganizationRequest) returns (InviteToOrganizationResponse) {}
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {}
+  rpc CreateCustomRole(CreateCustomRoleRequest) returns (CreateCustomRoleResponse) {}
+  rpc UpdateCustomRole(UpdateCustomRoleRequest) returns (UpdateCustomRoleResponse) {}
+  rpc AddMember(AddMemberRequest) returns (AddMemberResponse) {}
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse) {}
+  rpc GetOrganizationMembers(GetOrganizationMembersRequest) returns (GetOrganizationMembersResponse) {}
 }
 
 
@@ -31,4 +40,113 @@ message GetCurrentAccountResponse {
     GetCurrentAccountSuccessResponse success = 1;
     GetCurrentAccountErrorResponse error = 2;
   }
+}
+
+// --- CheckPermission ---
+
+message CheckPermissionRequest {
+  string account_id = 1;
+  string org_id = 2;
+  string permission = 3;
+}
+
+message CheckPermissionResponse {
+  bool has_permission = 1;
+}
+
+// --- CreateOrganization ---
+
+message CreateOrganizationRequest {
+  string name = 1;
+  string account_id = 2;
+}
+
+message CreateOrganizationResponse {
+  string organization_id = 1;
+}
+
+// --- InviteToOrganization ---
+
+message InviteToOrganizationRequest {
+  string email = 1;
+  string org_id = 2;
+  string role = 3;  // OrgRole enum value as string
+}
+
+message InviteToOrganizationResponse {
+  string token = 1;
+}
+
+// --- AcceptInvitation ---
+
+message AcceptInvitationRequest {
+  string token = 1;
+  string account_id = 2;
+}
+
+message AcceptInvitationResponse {
+  bool success = 1;
+}
+
+// --- CreateCustomRole ---
+
+message CreateCustomRoleRequest {
+  string org_id = 1;
+  string name = 2;
+  repeated string permissions = 3;
+}
+
+message CreateCustomRoleResponse {
+  string role_id = 1;
+}
+
+// --- UpdateCustomRole ---
+
+message UpdateCustomRoleRequest {
+  string role_id = 1;
+  repeated string permissions = 2;
+}
+
+message UpdateCustomRoleResponse {
+  bool success = 1;
+}
+
+// --- AddMember ---
+
+message AddMemberRequest {
+  string org_id = 1;
+  string account_id = 2;
+  string role_id = 3;
+}
+
+message AddMemberResponse {
+  bool success = 1;
+}
+
+// --- RemoveMember ---
+
+message RemoveMemberRequest {
+  string org_id = 1;
+  string account_id = 2;
+}
+
+message RemoveMemberResponse {
+  bool success = 1;
+}
+
+// --- GetOrganizationMembers ---
+
+message GetOrganizationMembersRequest {
+  string org_id = 1;
+}
+
+message MemberInfo {
+  string account_id = 1;
+  string email = 2;
+  string role_name = 3;
+  string joined_at = 4;
+}
+
+message GetOrganizationMembersResponse {
+  repeated MemberInfo members = 1;
 }

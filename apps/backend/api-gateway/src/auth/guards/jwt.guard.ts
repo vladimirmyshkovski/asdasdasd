@@ -1,17 +1,26 @@
 import {
   CanActivate,
   ExecutionContext,
+  Inject,
   Injectable,
   SetMetadata,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { ClientGrpc } from '@nestjs/microservices';
+import { AUTH_SERVICE_NAME, AuthServiceClient } from '@kvads/proto/src/target/auth/auth.pb';
+import { parseGRPCResponse } from '../../common/helpers';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
+
+export const REQUIRED_PERMISSION_KEY = 'required_permission';
+export const RequirePermission = (permission: string) =>
+  SetMetadata(REQUIRED_PERMISSION_KEY, permission);
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -27,7 +36,6 @@ export class JwtAuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (isPublic) {
-      // 💡 See this condition
       return true;
     }
 
@@ -37,7 +45,6 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
-      //  TODO: Remove default value.
       const secret = this.configService.get(
         'JWT_ACCESS_SECRET',
         'F2KHaJfHi9Dzd8+6DI7FB9IFIoJXnhz2rzG/UzCRE7jTtYxqgTHHydc8xnN6emDB3tlR99FvPsyJfcVLVcQ5odSQpceDXplBOP+N14+EBy2mV6rA/7W7azIEKebtr9TVKrpBTMTOLAXo08ZnA6lvjn0VMs95za6Pta7VW62hjcb8jy6yxulvvU5SWnwa0x2z401K0pLK7byDD5eNqgTl40YaeOGoQ0iCkSmGxvLxyQgCIz2IU0zUbBwC9bQsTDORvflunruJznHuMxwbfYo/czQIIGuawU0H+G3GJZ3hecZLQlvwYCyLF37PFQVrcNMtUuGyDy2OyYtYHru2GW5B7Q',
@@ -45,8 +52,6 @@ export class JwtAuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(token, {
         secret,
       });
-      // 💡 We're assigning the payload to the request object here
-      // so that we can access it in our route handlers
       request['user'] = { ...payload, token };
     } catch {
       throw new UnauthorizedException();
@@ -57,5 +62,48 @@ export class JwtAuthGuard implements CanActivate {
   private extractTokenFromHeader(request: Request): string | undefined {
     const [type, token] = request.headers.authorization?.split(' ') ?? [];
     return type === 'Bearer' ? token : undefined;
+  }
+}
+
+@Injectable()
+export class PermissionGuard implements CanActivate {
+  private authGrpcService: AuthServiceClient;
+
+  constructor(
+    private reflector: Reflector,
+    @Inject(AUTH_SERVICE_NAME) private authClient: ClientGrpc,
+  ) {}
+
+  onModuleInit() {
+    this.authGrpcService = this.authClient.getService<AuthServiceClient>(AUTH_SERVICE_NAME);
+  }
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const permission = this.reflector.get<string>(REQUIRED_PERMISSION_KEY, context.getHandler());
+    if (!permission) {
+      return true;
+    }
+
+    const request = context.switchToHttp().getRequest();
+    const user = request['user'] as { id?: string };
+    const orgId = request.headers['x-org-id'] as string;
+
+    if (!user?.id || !orgId) {
+      throw new ForbiddenException('Missing user or organization context');
+    }
+
+    const { hasPermission } = await parseGRPCResponse(
+      this.authGrpcService.checkPermission({
+        accountId: user.id,
+        orgId,
+        permission,
+      }),
+    );
+
+    if (!hasPermission) {
+      throw new ForbiddenException('Insufficient permissions');
+    }
+
+    return true;
   }
 }
