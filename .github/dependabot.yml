@@ -7,6 +7,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tbilisi"
+    target-branch: "11_12_25_ivan"
     open-pull-requests-limit: 10
     groups:
       production-dependencies:
