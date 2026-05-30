@@ -55,6 +55,13 @@ NestJS gRPC микросервис для управления контенто�
 - Telegram (localhost:4003) - публикация в каналы
 - Payment (localhost:4004) - balance checks
 
+## Build & Run
+
+- **Build**: `nest build --config tsconfig.build.json`
+- **Output**: `dist/main.js` (flat)
+- **Start**: `node dist/main`
+- **gRPC Port**: 4002
+
 ## Architecture Patterns
 1. Builder Pattern (publication.builder/)
 2. Provider Pattern (Database abstraction)

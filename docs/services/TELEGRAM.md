@@ -56,6 +56,13 @@ createTelegramChannels, updateTelegramChannelById, deleteTelegramChannelById, ge
 ### PostService
 getTelegramPostById, updateTelegramPostById, deleteTelegramMessagesByIds
 
+## Build & Run
+
+- **Build**: `nest build --config tsconfig.build.json`
+- **Output**: `dist/main.js` (flat)
+- **Start**: `node dist/main`
+- **gRPC Port**: 4003
+
 ## Architecture Patterns
 1. Facade/Proxy Pattern (ProxyTelegramChannelService)
 2. Factory Pattern (File sender factories: photo, video, audio, gif, document)
