@@ -3,7 +3,7 @@ import { IsNumber, IsUUID } from 'class-validator';
 import {
   GetTelegramAppsCountByAccountRequest,
   GetTelegramAppsCountByAccountSuccessResponse,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 
 export class GetTelegramAppsCountByAccountInputDto
   implements GetTelegramAppsCountByAccountRequest

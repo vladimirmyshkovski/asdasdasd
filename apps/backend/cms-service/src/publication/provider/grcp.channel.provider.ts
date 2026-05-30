@@ -12,7 +12,7 @@ import {
   GetContentFromTgMessagesByIdResponse,
   GetTelegramChannelByIdRequest,
   GetTelegramChannelByIdResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { parseGRPCResponse } from '../../common/helpers';
 

@@ -5,7 +5,7 @@ import type {
   GetContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
+} from '@edgeql/queries';
 
 export interface ContentProvider {
   createContent(payload: CreateContentArgs): Promise<CreateContentReturns>;

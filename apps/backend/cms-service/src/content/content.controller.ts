@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common';
 import {
   ContentServiceController,
   ContentServiceControllerMethods,
-} from '@kvads/proto/src/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 import { ContentService } from './content.service';
 import {
   CreateContentRequestDto,
@@ -14,7 +14,7 @@ import {
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
-} from '@kvads/proto/src/target/cms/content/dto';
+} from '@proto/cms/content/dto';
 import { GetContentByIdResponseDto } from './dto/getContentById.dto';
 import {
   ClassLoggerDecorator as Logger,

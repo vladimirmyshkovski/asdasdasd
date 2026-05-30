@@ -6,7 +6,7 @@ import {
   GetPaymentAmountByIdReturns,
   createPaymentAmount,
   getPaymentAmountById,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 
 @Injectable()

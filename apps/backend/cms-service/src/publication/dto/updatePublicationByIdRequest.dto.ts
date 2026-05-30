@@ -1,5 +1,5 @@
-import { UpdatePublicationByIdRequest } from '@kvads/proto/src/target/cms/publication/publication.pb';
-import { PublicationStatus } from '@kvads/proto/src/target/cms/cms.interfaces';
+import { UpdatePublicationByIdRequest } from '@proto/cms/publication/publication.pb';
+import { PublicationStatus } from '@proto/cms/cms.interfaces';
 
 export declare class UpdatePublicationByIdRequestDto
   implements UpdatePublicationByIdRequest

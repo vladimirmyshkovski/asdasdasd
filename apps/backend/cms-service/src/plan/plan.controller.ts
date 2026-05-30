@@ -16,7 +16,7 @@ import {
   GetPlansByChannelIdResponse,
   GetPlansByChannelIdsRequest,
   GetPlansByChannelIdsResponse,
-} from '@kvads/proto/src/target/cms/plan.pb';
+} from '@proto/cms/plan.pb';
 import { PlanService } from './plan.service';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { getLogger } from './plan.logger';

@@ -3,23 +3,23 @@ import { Transport } from '@nestjs/microservices';
 import {
   CONTENT_SERVICE_NAME,
   CMS_PACKAGE_NAME,
-} from '@kvads/proto/src/target/cms/content/content.pb';
-import { PUBLICATION_SERVICE_NAME } from '@kvads/proto/src/target/cms/publication/publication.pb';
-import { PLAN_SERVICE_NAME } from '@kvads/proto/src/target/cms/plan.pb';
+} from '@proto/cms/content/content.pb';
+import { PUBLICATION_SERVICE_NAME } from '@proto/cms/publication/publication.pb';
+import { PLAN_SERVICE_NAME } from '@proto/cms/plan.pb';
 import {
   TELEGRAM_PACKAGE_NAME,
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
-} from '@kvads/proto/src/target/telegram/legacyauth.pb';
-import { TELEGRAM_AUTH_SERVICE_NAME } from '@kvads/proto/src/target/telegram/auth.pb';
-import { TELEGRAM_APP_SERVICE_NAME } from '@kvads/proto/src/target/telegram/app.pb';
-import { TELEGRAM_POST_SERVICE_NAME } from '@kvads/proto/src/target/telegram/post.pb';
-import { TELEGRAM_CHANNEL_SERVICE_NAME } from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/legacyauth.pb';
+import { TELEGRAM_AUTH_SERVICE_NAME } from '@proto/telegram/auth.pb';
+import { TELEGRAM_APP_SERVICE_NAME } from '@proto/telegram/app.pb';
+import { TELEGRAM_POST_SERVICE_NAME } from '@proto/telegram/post.pb';
+import { TELEGRAM_CHANNEL_SERVICE_NAME } from '@proto/telegram/channel.pb';
 import {
   PAYMENT_AMOUNT_SERVICE_NAME,
   PAYMENT_PACKAGE_NAME,
-} from '@kvads/proto/src/target/payment/amount/amount.pb';
-import { PAYMENT_CURRENCY_SERVICE_NAME } from '@kvads/proto/src/target/payment/currency/currency.pb';
-import { PAYMENT_OPERATION_SERVICE_NAME } from '@kvads/proto/src/target/payment/operation/operation.pb';
+} from '@proto/payment/amount/amount.pb';
+import { PAYMENT_CURRENCY_SERVICE_NAME } from '@proto/payment/currency/currency.pb';
+import { PAYMENT_OPERATION_SERVICE_NAME } from '@proto/payment/operation/operation.pb';
 
 export const options = {
   [TELEGRAM_AUTH_SERVICE_NAME]: {

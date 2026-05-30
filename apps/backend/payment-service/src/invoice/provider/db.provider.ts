@@ -9,7 +9,7 @@ import {
   updatePaymentEvmInvoiceTransactionHashById,
   updatePaymentEvmInvoiceConfirmedAtById,
   updatePaymentEvmInvoicePayedAtById,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import type {
   CreatePaymentEvmInvoiceArgs,
   CreatePaymentEvmInvoiceReturns,
@@ -27,7 +27,7 @@ import type {
   UpdatePaymentEvmInvoicePayedAtByIdReturns,
   UpdatePaymentEvmInvoiceTransactionHashByIdArgs,
   UpdatePaymentEvmInvoiceTransactionHashByIdReturns,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentEvmInvoiceDatabaseProvider {

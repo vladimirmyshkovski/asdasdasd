@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AuthDatabaseProvider } from '../../providers';
+import { AuthDatabaseProvider } from '../providers';
 import {
   AuthServiceErrorCode,
   GetCurrentAccountRequest,

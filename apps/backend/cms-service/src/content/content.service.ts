@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ContentServiceErrorCode } from '@kvads/proto/src/target/cms/content/content.pb';
+import { ContentServiceErrorCode } from '@proto/cms/content/content.pb';
 import { ContentDatabaseProvider } from './providers';
 import {
   CreateContentRequestDto,
@@ -11,7 +11,7 @@ import {
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
-} from '@kvads/proto/src/target/cms/content/dto';
+} from '@proto/cms/content/dto';
 import {
   GetContentByIdResponseDto,
   GetContentByIdSuccessResponseDto,

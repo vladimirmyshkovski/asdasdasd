@@ -9,7 +9,7 @@ import {
   GetPaymentPlanByIdResponse,
   PAYMENT_PLAN_SERVICE_NAME,
   PaymentPlanServiceController,
-} from '@kvads/proto/src/target/payment/plan/plan.pb';
+} from '@proto/payment/plan/plan.pb';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 

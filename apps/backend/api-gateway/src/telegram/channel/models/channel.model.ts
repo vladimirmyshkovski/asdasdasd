@@ -6,19 +6,19 @@ import {
   Int,
   ObjectType,
 } from '@nestjs/graphql';
-import { TelegramChannel } from '@kvads/proto/src/target/telegram/telegram.interfaces';
+import { TelegramChannel } from '@proto/telegram/telegram.interfaces';
 import { TelegramAppModel } from '../../app/models';
 import {
   GetMessagesHistoryOfChannelSuccessResponse,
   MessageOfChannel_MessageType,
   UpdateTelegramChannelByIdRequest,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import {
   GetChannelInfoSuccessResponse,
   ReactionEmoji,
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 
 @ObjectType()
 export class TelegramChannelInfoModel implements GetChannelInfoSuccessResponse {

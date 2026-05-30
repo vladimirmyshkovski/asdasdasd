@@ -39,7 +39,7 @@ import {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderReturns,
   CreatePublicationEmojisOrderExecutionArgs,
-} from '@apps/backend/cms-service/edgeql/queries';
+} from '@edgeql/queries';
 import {
   CreatePublicationOutputDto,
   GetPublicationsByPlanChannelIdInputDto,
@@ -47,7 +47,7 @@ import {
   CreateJobOutputDto,
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
-} from '@kvads/proto/src/target/cms/publication/dto';
+} from '@proto/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
 import { toEdgedbDate } from '../../common/helpers';

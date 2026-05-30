@@ -18,7 +18,7 @@ import {
   FromTgMessagesToPublicationResponse,
   UpdatePublicatedPostByPublicationIdRequest,
   UpdatePublicatedPostByPublicationIdResponse,
-} from '@kvads/proto/src/target/cms/publication/publication.pb';
+} from '@proto/cms/publication/publication.pb';
 import {
   CreatePublicationResponseDto,
   DeletePublicationByIdRequestDto,
@@ -27,12 +27,12 @@ import {
   RestorePublicationByIdRequestDto,
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
-} from '@kvads/proto/src/target/cms/publication/dto';
+} from '@proto/cms/publication/dto';
 import { PublicationService } from './publication.service';
 import {
   PublicationServiceControllerMethods,
   PublicationServiceErrorCode,
-} from '@kvads/proto/src/target/cms/publication/publication.pb';
+} from '@proto/cms/publication/publication.pb';
 import { PublicationDirector } from './builder';
 import { Observable } from 'rxjs';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';

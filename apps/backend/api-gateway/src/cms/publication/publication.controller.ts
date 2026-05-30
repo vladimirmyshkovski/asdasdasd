@@ -12,7 +12,7 @@ import {
   CreatePublicationResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
-} from '@kvads/proto/src/target/cms/publication/dto';
+} from '@proto/cms/publication/dto';
 import { PublicationService } from './publication.service';
 
 @Controller('cms/publications')

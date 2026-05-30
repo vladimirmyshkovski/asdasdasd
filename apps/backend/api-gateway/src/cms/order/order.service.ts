@@ -28,7 +28,7 @@ import {
   GetPublicationViewsOrderByIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/src/target/cms/order/order.pb';
+} from '@proto/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
@@ -37,7 +37,7 @@ import {
   CreatePaymentAmountSuccessResponse,
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
-} from '@kvads/proto/src/target/payment/amount/amount.pb';
+} from '@proto/payment/amount/amount.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()

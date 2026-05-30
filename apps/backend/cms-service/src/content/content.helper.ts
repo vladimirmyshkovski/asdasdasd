@@ -1,4 +1,4 @@
-import { ContentServiceErrorCode } from '@kvads/proto/src/target/cms/content/content.pb';
+import { ContentServiceErrorCode } from '@proto/cms/content/content.pb';
 
 export const handleContentServiceError = (error: {
   message?: string;

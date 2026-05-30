@@ -11,7 +11,7 @@ import { PaymentAmountService } from './amount.service';
 import {
   CreatePaymentAmountRequest,
   CreatePaymentAmountResponse,
-} from '@kvads/proto/src/target/payment/amount/amount.pb';
+} from '@proto/payment/amount/amount.pb';
 
 @Controller('cms/currencies')
 @ApiTags('cms/currencies')

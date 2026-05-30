@@ -8,14 +8,9 @@ type AdminedPublicChannelModel {
   creator: Boolean!
   date: String!
   participantsCount: Int!
-  photo: AdminedPublicChannelPhotoModel!
+  photo: String
   title: String!
   username: String!
-}
-
-type AdminedPublicChannelPhotoModel {
-  buffer: String!
-  id: ID!
 }
 
 type BalanceModel {
@@ -420,7 +415,7 @@ type Query {
 }
 
 type ReactionEmojiModel {
-  emoji: String!
+  emoji: String
   type: String!
 }
 

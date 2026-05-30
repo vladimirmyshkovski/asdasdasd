@@ -7,8 +7,8 @@ import type {
   GetContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
-import { getContentById, updateContentById } from '@apps/backend/cms-service/edgeql/queries';
+} from '@edgeql/queries';
+import { getContentById, updateContentById } from '@edgeql/queries';
 import type { ContentProvider } from '../types';
 import { ContentDatabaseProvider } from './db.provider';
 import { Cache } from 'cache-manager';

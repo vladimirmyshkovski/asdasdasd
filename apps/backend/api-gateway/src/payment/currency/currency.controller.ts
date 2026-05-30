@@ -4,7 +4,7 @@ import { PaymentCurrencyService } from './currency.service';
 import {
   CreatePaymentCurrencyRequest,
   CreatePaymentCurrencyResponse,
-} from '@kvads/proto/src/target/payment/currency/currency.pb';
+} from '@proto/payment/currency/currency.pb';
 
 @Controller('cms/currencies')
 @ApiTags('cms/currencies')

@@ -11,7 +11,7 @@ import {
   SendCodeByIdOutput,
   TelegramAppModel,
   VerifyCodeByIdOutput,
-} from '@kvads/proto/src/target/telegram/model';
+} from '@proto/telegram/model';
 import { logger } from './auth.logger';
 
 @Logger()

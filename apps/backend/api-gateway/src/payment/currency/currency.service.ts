@@ -9,7 +9,7 @@ import {
   GetPaymentCurrencyByIdResponse,
   PAYMENT_CURRENCY_SERVICE_NAME,
   PaymentCurrencyServiceClient,
-} from '@kvads/proto/src/target/payment/currency/currency.pb';
+} from '@proto/payment/currency/currency.pb';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
