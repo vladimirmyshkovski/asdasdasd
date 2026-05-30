@@ -23,7 +23,7 @@ OAuth provider responded with error: ${error}`
 
   const cookies = req.headers.cookie?.split("; ");
   const verifier = cookies
-    ?.find((cookie) => cookie.startsWith("edgedb-pkce-verifier="))
+    ?.find((cookie) => cookie.startsWith("gel-pkce-verifier="))
     ?.split("=")[1];
   if (!verifier) {
     res.status = 400;
@@ -56,7 +56,7 @@ same user agent/browser that started the authorization flow?`
   console.log("auth_token", auth_token);
 
   res.writeHead(301, {
-    "Set-Cookie": `edgedb-auth-token=${auth_token};  HttpOnly; Path=/; Secure; SameSite=Strict`,
+    "Set-Cookie": `gel-auth-token=${auth_token};  HttpOnly; Path=/; Secure; SameSite=Strict`,
     Location: redirectUrl.href,
   });
   res.end();

@@ -2,7 +2,7 @@ import { SERVER_PORT, GEL_AUTH_BASE_URL } from './config';
 import { generatePKCE } from './base';
 
 /**
- * Redirects browser requests to EdgeDB Auth UI sign up page with the
+ * Redirects browser requests to Gel Auth UI sign up page with the
  * PKCE challenge, and saves PKCE verifier in an HttpOnly cookie.
  *
  * @param {Request} req
@@ -15,7 +15,7 @@ export const handleUiSignUp = async (req, res) => {
   redirectUrl.searchParams.set('challenge', challenge);
 
   res.writeHead(302, {
-    'Set-Cookie': `edgedb-pkce-verifier=${verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`,
+    'Set-Cookie': `gel-pkce-verifier=${verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`,
     Location: redirectUrl.href
   });
   res.end();
@@ -65,7 +65,7 @@ export const handleSignUp = async (req, res) => {
     }
 
     res.writeHead(204, {
-      'Set-Cookie': `edgedb-pkce-verifier=${pkce.verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`
+      'Set-Cookie': `gel-pkce-verifier=${pkce.verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`
     });
     res.end();
   });
