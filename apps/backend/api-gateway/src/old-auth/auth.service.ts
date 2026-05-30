@@ -229,7 +229,7 @@ export class AuthService implements OnModuleInit {
     ) as SecurityConfig;
     return this.jwtService.sign(payload, {
       secret: this.configService.get('JWT_REFRESH_SECRET'),
-      expiresIn: securityConfig.refreshIn,
+      expiresIn: securityConfig.refreshIn as any,
     });
   }
 }

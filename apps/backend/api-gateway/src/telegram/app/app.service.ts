@@ -186,7 +186,7 @@ export class TelegramAppService implements OnModuleInit {
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
       if (success) {
-        return { ...success };
+        return success as unknown as GetAdminedPublicChannelsByIdOutputDto;
       }
     }
     throw new BadRequestException();

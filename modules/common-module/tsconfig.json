@@ -13,7 +13,6 @@
     "target": "es2020",
     "sourceMap": false,
     "outDir": "./dist",
-    "rootDir": "./lib",
     "lib": ["es2020", "DOM"],
     "skipLibCheck": true,
     "types": ["node"]

@@ -171,6 +171,7 @@ export namespace $default {
     "completedExecutionsCount": number;
     "totalExecutionsCount": number;
     "createdExecutionsCount": number;
+    "expireAt"?: Date | null;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];
     "processedExecutions": PublicationActionOrderExecution[];

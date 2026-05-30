@@ -12,7 +12,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch ",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node ../../dist/apps/publicattion-service/main",
+    "start:prod": "node ./dist/apps/backend/cms-service/src/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
@@ -98,7 +98,7 @@
   },
   "engines": {
     "node": "22.9.0",
-    "pnpm": "9.12.0",
+    "pnpm": ">=8.0.0",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"
   }

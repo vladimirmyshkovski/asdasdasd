@@ -15,3 +15,19 @@ packages:
   - 'tests/**/*'
   # exclude packages that are inside test directories
   - '!**/test/**'
+allowBuilds:
+  '@apollo/protobufjs': true
+  '@compodoc/compodoc': true
+  '@ffprobe-installer/linux-x64': true
+  '@nestjs/core': true
+  '@scarf/scarf': true
+  '@swc/core': true
+  bcrypt: true
+  bufferutil: true
+  es5-ext: true
+  esbuild: true
+  keccak: true
+  msgpackr-extract: true
+  protobufjs: true
+  sharp: true
+  utf-8-validate: true

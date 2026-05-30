@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MinioService } from 'nestjs-minio-client';
-import { UploadedObjectInfo } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
-import { ItemBucketMetadata } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
+import { UploadedObjectInfo, ItemBucketMetadata } from 'minio';
 
 @Injectable()
 export class MinioClientService {

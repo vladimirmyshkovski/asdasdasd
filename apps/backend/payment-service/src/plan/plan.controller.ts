@@ -12,7 +12,7 @@ import {
 } from '@kvads/proto/src/target/payment/plan/plan.pb';
 import { logger } from './plan.logger';
 import { PaymentPlanService } from './plan.service';
-import { Duration } from 'edgedb';
+import { Duration } from 'gel';
 
 @Controller()
 @PaymentPlanServiceControllerMethods()

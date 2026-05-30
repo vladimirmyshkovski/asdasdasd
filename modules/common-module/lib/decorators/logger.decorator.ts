@@ -89,6 +89,7 @@ export const MethodLoggerDecorator = (
       logger.error(
         `'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`
       );
+      throw e;
     }
   };
 };

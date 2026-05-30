@@ -14,7 +14,15 @@
       "@api/*": ["./apps/backend/api-gateway/src/*"],
       "@auth/*": ["./apps/backend/auth-service/src/*"],
       "@edgedb-module/*": ["./modules/edgedb-module/lib/*"],
-      "@apps/*": ["./apps/*"]
+      "@apps/*": ["./apps/*"],
+      "@kvads/proto/src/target/*": ["./libs/proto/src/target/*"],
+      "@kvads/edgedb-module": ["./modules/edgedb-module/lib/index.ts"],
+      "@kvads/common-module": ["./modules/common-module/lib/index.ts"],
+      "@kvads/logger-module": ["./modules/logger-module/lib/index.ts"],
+      "@kvads/minio-client-module": ["./modules/minio-client-module/lib/index.ts"],
+      "@kvads/tgstat-module": ["./modules/tgstat-module/lib/index.ts"],
+      "@kvads/yandex-kassa-module": ["./modules/yandex-kassa-module/lib/index.ts"],
+      "@kvads/pexels-module": ["./modules/pexels-module/lib/index.ts"]
     }
   }
 }
