@@ -26,6 +26,8 @@
     "@nestjs/common": "^11.1.23",
     "edgedb": "^1.5.9",
     "gel": "^2.2.0",
+    "glob": "^13.0.6",
+    "package-json-from-dist": "^1.0.1",
     "reflect-metadata": "^0.1.14",
     "tslib": "^2.8.1"
   },

@@ -9,6 +9,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import {
+  CreateTelegramChannelByIdOutput,
   CreateTelegramChannelsInput,
   CreateTelegramChannelsOutput,
   GetTelegramChannelsCountByAccountOutput,
@@ -43,31 +44,26 @@ export class TelegramChannelResolver {
     @GqlUser() user: { token: string; account: string },
   ): Promise<CreateTelegramChannelsOutput> {
     console.log('input in createTelegramChannels', input);
-    const { account } = user;
-    const { channels } = input;
-    // Prepare data from from
-    /*
-    const channels = input.channels.map((channel) => {
-      return {
-        ...channel,
-        selected: false,
-        accessHash: '',
-        raw: '',
-        channelId: '',
-      };
-    });
-    */
-    const { success, error } =
-      await this.telegramChannelService.createTelegramChannels({
-        channels,
-        account,
-      });
-    console.log('success', success);
-    console.log('error', error);
-    if (success) {
-      return { channels: success?.channels || [] };
+    const { channels: channelInputs } = input;
+    const resultChannels: CreateTelegramChannelByIdOutput[] = [];
+
+    for (const channelInput of channelInputs) {
+      const { success, error } =
+        await this.telegramChannelService.createTelegramChannel({
+          appId: channelInput.appId,
+          username: channelInput.username,
+          title: '',
+          about: '',
+        });
+      if (success) {
+        resultChannels.push({ id: success.id, username: channelInput.username });
+      } else {
+        console.log('error', error);
+        throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);
+      }
     }
-    throw new GraphQLError(`ERROR: ${error}`);
+
+    return { channels: resultChannels };
   }
 
   @Mutation(() => TelegramChannelModel)

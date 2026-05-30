@@ -145,8 +145,8 @@ export class AdminedPublicChannelModel {
   @Field(() => String)
   accessHash: string;
 
-  @Field(() => AdminedPublicChannelPhotoModel)
-  photo?: AdminedPublicChannelPhotoModel;
+  @Field(() => String, { nullable: true })
+  photo?: string | undefined;
 }
 
 @InputType()

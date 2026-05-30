@@ -1,5 +1,5 @@
 import { APIRoute } from 'astro';
-import { presignedPutObject } from '@kvads/gql/src/index';
+import { presignedPutObject } from '@kvads/gql/src';
 import { getCookie } from '@utils/cookies';
 
 export const GET: APIRoute = async ({ params, props, request, redirect, cookies }) => {

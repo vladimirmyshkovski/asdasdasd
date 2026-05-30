@@ -13,7 +13,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node ./dist/main.js",
+    "start:prod": "node ./dist/apps/backend/api-gateway/src/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
     "test": "jest",
@@ -63,7 +63,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@nestjs/cli": "^8.2.8",
+    "@nestjs/cli": "^9.5.0",
     "@nestjs/schematics": "^10.1.1",
     "@nestjs/testing": "^11.1.23",
     "@swc/cli": "^0.8.1",
@@ -119,7 +119,7 @@
   },
   "engines": {
     "node": "22.9.0",
-    "pnpm": "9.12.0",
+    "pnpm": ">=8.0.0",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"
   }

@@ -9,8 +9,8 @@ import {
 import { TelegramChannel } from '@kvads/proto/src/target/telegram/telegram.interfaces';
 import { TelegramAppModel } from '../../app/models';
 import {
-  GetMessageHistoryOfChannelSuccessResponse,
-  GetMessageHistoryOfChannelSuccessResponse_MessageType,
+  GetMessagesHistoryOfChannelSuccessResponse,
+  MessageOfChannel_MessageType,
   UpdateTelegramChannelByIdRequest,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 import {
@@ -193,14 +193,12 @@ export class UpdateTelegramChannelByIdInput
 }
 
 @ObjectType()
-export class MessagesHistoryModel
-  implements GetMessageHistoryOfChannelSuccessResponse
-{
+export class MessagesHistoryModel {
   @Field(() => Int)
   id: number;
 
   @Field(() => String)
-  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
+  type: MessageOfChannel_MessageType;
 
   @Field(() => String)
   text: string;

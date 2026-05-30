@@ -24,7 +24,9 @@
   "dependencies": {
     "@nestjs/common": "^11.1.23",
     "@sentry/node": "^7.0.0",
+    "glob": "^13.0.6",
     "logform": "^2.6.0",
+    "package-json-from-dist": "^1.0.1",
     "reflect-metadata": "^0.1.13",
     "tslib": "^2.6.0",
     "winston": "^3.19.0",

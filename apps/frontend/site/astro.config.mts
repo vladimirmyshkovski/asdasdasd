@@ -14,7 +14,7 @@ const adapter =
 // https://astro.build/config
 export default defineConfig({
   adapter,
-  output: 'static',
+  output: 'server',
   integrations: [tailwind()],
   i18n: {
     defaultLocale: "en",

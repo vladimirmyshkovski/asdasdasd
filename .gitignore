@@ -36,3 +36,6 @@ lerna-debug.log*
 
 # Sisyphus - local workflow history
 .sisyphus/
+
+# OpenCode - local agent workflow state
+.omo/

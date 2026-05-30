@@ -882,7 +882,7 @@ export class TelegramChannelClientProvider {
         users: userIds,
       }),
     );
-    return response;
+    return response as unknown as Api.TypeUpdates;
   }
 
   async getChannelInfo({

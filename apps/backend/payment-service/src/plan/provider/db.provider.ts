@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module/dist';
+import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   createPaymentPlan,
   getPaymentPlanById,

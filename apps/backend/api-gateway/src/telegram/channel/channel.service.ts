@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
-  CreateTelegramChannelsRequest,
-  CreateTelegramChannelsResponse,
+  CreateTelegramChannelRequest,
+  CreateTelegramChannelResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
@@ -19,7 +19,7 @@ import {
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
-  MessagesHistoryOfChannelSuccessResponse,
+  GetMessagesHistoryOfChannelSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
@@ -54,11 +54,11 @@ export class TelegramChannelService implements OnModuleInit {
       this.planClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
   }
 
-  async createTelegramChannels(
-    request: CreateTelegramChannelsRequest,
-  ): Promise<CreateTelegramChannelsResponse> {
+  async createTelegramChannel(
+    request: CreateTelegramChannelRequest,
+  ): Promise<CreateTelegramChannelResponse> {
     const { success, error } = await parseGRPCResponse(
-      this.telegramChannelGRPCService.createTelegramChannels(request),
+      this.telegramChannelGRPCService.createTelegramChannel(request),
     );
     if (success) {
       return { success };
@@ -172,7 +172,7 @@ export class TelegramChannelService implements OnModuleInit {
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<MessagesHistoryOfChannelSuccessResponse> {
+  ): Promise<GetMessagesHistoryOfChannelSuccessResponse> {
     const { success, error } = await parseGRPCResponse(
       this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
         request,
