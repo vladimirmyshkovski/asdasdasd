@@ -34,7 +34,7 @@
                                     │ gRPC (localhost:4002)
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                              CMS SERVICE (NestJS + EdgeDB)                               │
+│                              CMS SERVICE (NestJS + Gel)                               │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐   │
 │  │  src/publication/publication.service.ts                                          │   │
 │  │  Controller → Service → DBProvider                                               │   │
@@ -55,7 +55,7 @@
                                                                                           │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                              EdgeDB (PostgreSQL-backed)                                 │
+│                              Gel (PostgreSQL-backed)                                 │
 │  ┌─────────────────────────────────────────────────────────────────────────────────┐   │
 │  │  dbschema/default.esdl                                                          │   │
 │  │  type Publication, type Content, type Plan, computed properties                 │   │
@@ -83,7 +83,7 @@ packages:
 /
 ├── apps/
 │   ├── backend/
-│   │   ├── cms-service/           # NestJS + EdgeDB (port 4002)
+│   │   ├── cms-service/           # NestJS + Gel (port 4002)
 │   │   ├── telegram-service/     # NestJS + Kafka/MQTT
 │   │   ├── payment-service/      # NestJS + Stripe
 │   │   ├── api-gateway/           # GraphQL gateway (port 4000)
@@ -95,7 +95,7 @@ packages:
 │   ├── gql/                      # Apollo Client + codegen
 │   └── common-module/            # Shared utilities
 └── modules/
-    ├── edgedb-module/            # EdgeDB client singleton
+    ├── edgedb-module/            # Gel client singleton
     └── logger-module/            # Logging utilities
 ```
 
@@ -105,7 +105,7 @@ packages:
 |---------|---------|----------|
 | `@kvads/proto` | gRPC client/server code | `libs/proto/src/target/` |
 | `@kvads/gql` | GraphQL client | `libs/gql/src/` |
-| `@kvads/edgedb-module` | EdgeDB connection | `modules/edgedb-module/` |
+| `@kvads/gel-module` | Gel connection | `modules/gel-module/` |
 
 ---
 
@@ -122,7 +122,7 @@ packages:
        │ gRPC (4003)                         │ EdgeQL
        ▼                                     ▼
 ┌─────────────┐                      ┌─────────────┐
-│  Telegram   │                      │  EdgeDB     │
+│  Telegram   │                      │  Gel     │
 │  Service    │                      │             │
 └─────────────┘                      └─────────────┘
 ```
@@ -149,7 +149,7 @@ import { PublicationServiceErrorCode } from '@kvads/proto/dist/target/cms/public
 
 ---
 
-## 3. Data Layer (EdgeDB)
+## 3. Data Layer (Gel)
 
 ### Schema Definition
 
@@ -256,14 +256,14 @@ import {
 
 @Injectable()
 export class PublicationDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
     const { contentId, planId, channelId, startDate, endDate, postId, status } =
       request;
-    const { id } = await createPublication(this.$edgedb.client, {
+    const { id } = await createPublication(this.$gel.client, {
       contentId,
       channelId,
       planId,
@@ -280,7 +280,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ) {
     return await getPublicationById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -437,7 +437,7 @@ enum PublicationServiceErrorCode {
 libs/proto/src/target/
 ├── cms/
 │   ├── publication.pb.ts      # ts-proto generated
-│   └── cms.interfaces.ts      # @edgedb/generate interfaces
+│   └── cms.interfaces.ts      # @gel/generate interfaces
 └── telegram/
     └── channel.pb.ts
 ```
@@ -697,7 +697,7 @@ import {
 import Layout from '../../../layouts/Dashboard.astro';
 import PublicationTable from '../../../components/cms/publications/PublicationTable.astro';
 
-const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const token = Astro.cookies.get('gel-auth-token')?.value || '';
 const fetchPolicy = 'network-only';
 
 if (!token) {
@@ -764,7 +764,7 @@ The architecture supports progressive enhancement with HTMX for:
 
 | Category | File | Purpose |
 |----------|------|---------|
-| **EdgeDB Schema** | `apps/backend/cms-service/dbschema/default.esdl` | Type definitions, computed properties |
+| **Gel Schema** | `apps/backend/cms-service/dbschema/default.esdl` | Type definitions, computed properties |
 | **EdgeQL Queries** | `apps/backend/cms-service/dbqueries/publication/*.edgeql` | Atomic database operations |
 | **DB Provider** | `apps/backend/cms-service/src/publication/provider/db.provider.ts` | EdgeQL function bindings |
 | **Service** | `apps/backend/cms-service/src/publication/publication.service.ts` | Business logic, gRPC calls |
@@ -781,8 +781,8 @@ The architecture supports progressive enhancement with HTMX for:
 ## Type Safety Flow
 
 ```
-EdgeDB Schema (esdl)
-       ↓ @edgedb/generate
+Gel Schema (esdl)
+       ↓ @gel/generate
    Interfaces (.interfaces.ts)
        ↓
 Proto Definition (.proto)
@@ -812,9 +812,9 @@ async createPublication(
   @GqlUser() user: { token: string; account: string },
 ) {
   const { account } = user;
-  // Token passed to EdgeDB with globals
+  // Token passed to Gel with globals
   return await getPublicationById(
-    this.$edgedb.client.withGlobals({
+    this.$gel.client.withGlobals({
       'ext::auth::client_token': auth?.token,
     }),
     request,

@@ -60,7 +60,7 @@
 - `@nestjs/testing` - Testing utilities (v9.4.3 → v11.1.23 ⚠️)
 
 ### Databases & Cache
-- `edgeql-js` / `edgedb` - EdgeDB client (v1.5.9 → v2.0.1 ⚠️)
+- `edgeql-js` / `edgedb` - Gel client (v1.5.9 → v2.0.1 ⚠️)
 - `ioredis` - Redis client
 - `cache-manager`, `cache-manager-redis-yet` - Caching (v5.7.6 → v7.2.8 ⚠️)
 - `redis` - Redis client (v4.6.11 → v5.12.1 ⚠️)

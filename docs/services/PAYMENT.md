@@ -2,11 +2,11 @@
 
 ## Description
 
-NestJS gRPC микросервис для платежей, инвойсов, планов и балансов. Использует **EdgeDB**, **Redis**, **Wagmi/Viem** для EVM blockchain.
+NestJS gRPC микросервис для платежей, инвойсов, планов и балансов. Использует **Gel**, **Redis**, **Wagmi/Viem** для EVM blockchain.
 
 ## Technology Stack
 - **Framework**: NestJS
-- **Database**: EdgeDB
+- **Database**: Gel
 - **Transport**: gRPC (localhost:4004)
 - **Queue**: Bull (Redis)
 - **Blockchain**: Wagmi + Viem (Ethereum)

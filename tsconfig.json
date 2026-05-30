@@ -13,10 +13,10 @@
     "paths": {
       "@api/*": ["./apps/backend/api-gateway/src/*"],
       "@auth/*": ["./apps/backend/auth-service/src/*"],
-      "@edgedb-module/*": ["./modules/edgedb-module/lib/*"],
+      "@gel-module/*": ["./modules/gel-module/lib/*"],
       "@apps/*": ["./apps/*"],
       "@kvads/proto/src/target/*": ["./libs/proto/src/target/*"],
-      "@kvads/edgedb-module": ["./modules/edgedb-module/lib/index.ts"],
+      "@kvads/gel-module": ["./modules/gel-module/lib/index.ts"],
       "@kvads/common-module": ["./modules/common-module/lib/index.ts"],
       "@kvads/logger-module": ["./modules/logger-module/lib/index.ts"],
       "@kvads/minio-client-module": ["./modules/minio-client-module/lib/index.ts"],

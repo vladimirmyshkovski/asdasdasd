@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bull';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { MinioClientModule } from '@kvads/minio-client-module';
-import { edgedbClient } from './client';
+import { gelClient } from './client';
 import { PaymentPlanController } from './plan.controller';
 import { PaymentPlanService } from './plan.service';
 import { PaymentPlanDatabaseProvider } from './provider';
@@ -14,7 +14,7 @@ import { PaymentPlanDatabaseProvider } from './provider';
     BullModule.registerQueue({
       name: 'payment:bill',
     }),
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
   ],
   providers: [ConfigService, PaymentPlanService, PaymentPlanDatabaseProvider],
   exports: [PaymentPlanService],

@@ -1,18 +1,18 @@
 # Database
 
-## EdgeDB
+## Gel
 
-Primary database for all services using EdgeDB's built-in authentication (`ext::auth`).
+Primary database for all services using Gel's built-in authentication (`ext::auth`).
 
 ### Schema Location
-`apps/backend/database/` - EdgeDB schema and migrations
+`apps/backend/database/` - Gel schema and migrations
 
-### Services Using EdgeDB
+### Services Using Gel
 - **auth-service**: User authentication, sessions
 - **cms-service**: Content, Plans, Publications, Orders
 
 ### Authentication
-- Uses EdgeDB `ext::auth` for built-in authentication
+- Uses Gel `ext::auth` for built-in authentication
 - JWT tokens for service-to-service communication
 
 ---

@@ -6,7 +6,7 @@ NestJS gRPC микросервис для управления Telegram прил
 
 ## Technology Stack
 - **Framework**: NestJS
-- **Database**: EdgeDB
+- **Database**: Gel
 - **Transport**: gRPC (localhost:4003)
 - **Queue**: Bull (Redis)
 - **Proto**: `@kvads/proto` (telegram packages)

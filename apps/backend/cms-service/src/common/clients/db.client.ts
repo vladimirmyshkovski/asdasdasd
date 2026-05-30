@@ -1,3 +1,3 @@
 import { createClient, type Client } from 'gel';
 
-export const edgedbClient = createClient() as Client;
+export const gelClient = createClient() as Client;

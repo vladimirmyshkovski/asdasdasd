@@ -48,4 +48,4 @@ Protocol Buffer definitions and generated gRPC code.
 
 **Generated Code:**
 - ts-proto for TypeScript
-- @edgedb/generate for EdgeDB
+- @gel/generate for Gel

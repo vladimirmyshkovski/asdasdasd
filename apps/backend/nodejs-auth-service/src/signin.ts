@@ -1,4 +1,4 @@
-import { EDGEDB_AUTH_BASE_URL } from './config';
+import { GEL_AUTH_BASE_URL } from './config';
 import { generatePKCE } from './base';
 
 /**
@@ -15,7 +15,7 @@ export const handleUiSignIn = async (req, res) => {
   console.log('verifier', verifier);
   console.log('challenge', challenge);
 
-  const redirectUrl = new URL('ui/signin', EDGEDB_AUTH_BASE_URL);
+  const redirectUrl = new URL('ui/signin', GEL_AUTH_BASE_URL);
   redirectUrl.searchParams.set('challenge', challenge);
 
   res.writeHead(302, {
@@ -46,7 +46,7 @@ export const handleSignIn = async (req, res) => {
       return;
     }
 
-    const authenticateUrl = new URL('authenticate', EDGEDB_AUTH_BASE_URL);
+    const authenticateUrl = new URL('authenticate', GEL_AUTH_BASE_URL);
     const authenticateResponse = await fetch(authenticateUrl.href, {
       method: 'post',
       headers: {
@@ -69,7 +69,7 @@ export const handleSignIn = async (req, res) => {
 
     const { code } = await authenticateResponse.json();
 
-    const tokenUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const tokenUrl = new URL('token', GEL_AUTH_BASE_URL);
     tokenUrl.searchParams.set('code', code);
     tokenUrl.searchParams.set('verifier', pkce.verifier);
     const tokenResponse = await fetch(tokenUrl.href, {

@@ -2,11 +2,11 @@
 
 ## Description
 
-**Protobuf code generation library** для NestJS microservices backend. Генерирует TypeScript gRPC клиенты/сервисы из `.proto` файлов через `ts-proto`, и EdgeDB интерфейсы через `@edgedb/generate`.
+**Protobuf code generation library** для NestJS microservices backend. Генерирует TypeScript gRPC клиенты/сервисы из `.proto` файлов через `ts-proto`, и Gel интерфейсы через `@gel/generate`.
 
 ## Technology Stack
 - **Code Generation**: ts-proto (proto → TypeScript)
-- **Database Interfaces**: @edgedb/generate (EdgeDB schema → TypeScript)
+- **Database Interfaces**: @gel/generate (Gel schema → TypeScript)
 - **Protocol**: gRPC
 
 ## Package Structure
@@ -52,8 +52,8 @@ Generated from proto files:
 - `target/cms/{content,publication,order}.pb.ts`
 - `target/payment/{invoice,plan,operation,currency,amount}.pb.ts`
 
-### @edgedb/generate outputs (.interfaces.ts)
-Generated from EdgeDB schemas:
+### @gel/generate outputs (.interfaces.ts)
+Generated from Gel schemas:
 - `target/cms/cms.interfaces.ts`
 - `target/payment/payment.interfaces.ts`
 - `target/telegram/telegram.interfaces.ts`

@@ -18,7 +18,7 @@
     "major": "npm run release -- --release-as major",
     "minor": "npm run release -- --release-as minor",
     "patch": "npm run release -- --release-as patch",
-    "generate:edgeql": "npx @edgedb/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
+    "generate:edgeql": "npx @gel/generate edgeql-js --output-dir ./edgeql --target cjs --force-overwrite",
     "release": "standard-version",
     "test": "jest"
   },

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { edgedbClient } from '../clients/db.client';
+import { gelClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
@@ -35,12 +35,12 @@ export class ContentCacheProvider implements ContentProvider {
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
-    return await updateContentById(edgedbClient, input);
+    return await updateContentById(gelClient, input);
   }
 
   async getContentById(
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
-    return await getContentById(edgedbClient, input);
+    return await getContentById(gelClient, input);
   }
 }

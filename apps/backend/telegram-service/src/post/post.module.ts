@@ -1,15 +1,15 @@
 //import { TGStatModule } from '@kvads/tgstat-module/lib';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { Module } from '@nestjs/common';
 import { TelegramPostController } from './post.controller';
 import { TelegramPostService } from './post.service';
-import { edgedbClient as client } from './client';
+import { gelClient as client } from './client';
 import { TelegramPostDatabaseProvider } from './provider';
 
 @Module({
   imports: [
     //TGStatModule,
-    EdgeDBModule.register(client),
+    GelModule.register(client),
     /*
     ClientsModule.register([
       {

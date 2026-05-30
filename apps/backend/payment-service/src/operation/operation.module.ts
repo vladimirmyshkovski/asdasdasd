@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { CacheModule } from '@nestjs/cache-manager';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { RedisClientOptions } from 'redis';
 import { config } from '../common';
-import { edgedbClient } from './client';
+import { gelClient } from './client';
 import { PaymentAmountModule } from '../amount';
 import { PaymentOperationDatabaseProvider } from './provider';
 import { PaymentOperationService } from './operation.service';
@@ -17,7 +17,7 @@ import { createCache } from 'cache-manager';
   controllers: [PaymentOperationController],
   providers: [PaymentOperationService, PaymentOperationDatabaseProvider],
   imports: [
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
     CacheModule.registerAsync<RedisClientOptions>({
       imports: [ConfigModule],

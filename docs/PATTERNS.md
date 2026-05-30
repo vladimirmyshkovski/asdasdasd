@@ -15,7 +15,7 @@
 
 ### Shared Modules
 - Common utilities in `modules/common-module/`
-- Database clients in `modules/edgedb-module/`
+- Database clients in `modules/gel-module/`
 - Logger in `modules/logger-module/`
 
 ## Frontend
@@ -40,6 +40,6 @@
 
 ## Authentication
 
-- EdgeDB `ext::auth` for user authentication
+- Gel `ext::auth` for user authentication
 - JWT for service-to-service communication
 - Redis for token caching

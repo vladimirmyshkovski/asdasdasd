@@ -34,5 +34,5 @@ declare module 'virtual:pwa-register' {
 }
 
 interface ImportMetaEnv {
-  readonly EDGEDB_AUTH_BASE_URL: string;
+  readonly GEL_AUTH_BASE_URL: string;
 }

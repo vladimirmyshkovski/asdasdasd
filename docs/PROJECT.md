@@ -22,12 +22,12 @@
 | Service | Port | Description |
 |---------|------|-------------|
 | `api-gateway` | 3001 | Main gateway with GraphQL (Apollo), gRPC, JWT auth, tRPC |
-| `auth-service` | 3002 | Authentication with EdgeDB, Redis cache |
+| `auth-service` | 3002 | Authentication with Gel, Redis cache |
 | `cms-service` | 3003 | CMS with Bull queues, scheduling |
 | `telegram-service` | 3004 | Telegram bot service |
 | `payment-service` | 3005 | Web3 payments (wagmi/viem) |
 | `nodejs-auth-service` | - | Legacy plain NodeJS auth |
-| `database` | - | EdgeDB schema/migrations |
+| `database` | - | Gel schema/migrations |
 
 ## Frontend Apps (Astro)
 
@@ -42,7 +42,7 @@
 | Module | Purpose |
 |--------|---------|
 | `common-module` | Common NestJS utilities, microservices support |
-| `edgedb-module` | EdgeDB client (gel ORM) |
+| `edgedb-module` | Gel client (gel ORM) |
 | `logger-module` | Winston + Elasticsearch/Logstash |
 | `minio-client-module` | MinIO/S3 client |
 | `pexels-module` | Pexels API + Redis cache |
@@ -62,7 +62,7 @@
 ### Backend
 - **Framework**: NestJS (microservices architecture)
 - **API**: gRPC, GraphQL (Apollo), REST (tRPC, Swagger)
-- **Database**: EdgeDB (gel ORM)
+- **Database**: Gel (gel ORM)
 - **Cache**: Redis (ioredis, cache-manager-redis-yet)
 - **Queues**: Bull (Redis), Kafka, MQTT, NATS
 - **Storage**: MinIO/S3
@@ -76,4 +76,4 @@
 
 ### Infrastructure
 - **Logging**: Winston + Elasticsearch + Logstash
-- **Docker**: EdgeDB, Redis, cms-gateway, nginx
+- **Docker**: Gel, Redis, cms-gateway, nginx

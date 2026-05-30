@@ -1,4 +1,4 @@
-import { SERVER_PORT, EDGEDB_AUTH_BASE_URL } from './config';
+import { SERVER_PORT, GEL_AUTH_BASE_URL } from './config';
 import { generatePKCE } from './base';
 
 /**
@@ -11,7 +11,7 @@ import { generatePKCE } from './base';
 export const handleUiSignUp = async (req, res) => {
   const { verifier, challenge } = generatePKCE();
 
-  const redirectUrl = new URL('ui/signup', EDGEDB_AUTH_BASE_URL);
+  const redirectUrl = new URL('ui/signup', GEL_AUTH_BASE_URL);
   redirectUrl.searchParams.set('challenge', challenge);
 
   res.writeHead(302, {
@@ -42,7 +42,7 @@ export const handleSignUp = async (req, res) => {
       return;
     }
 
-    const registerUrl = new URL('register', EDGEDB_AUTH_BASE_URL);
+    const registerUrl = new URL('register', GEL_AUTH_BASE_URL);
     const registerResponse = await fetch(registerUrl.href, {
       method: 'post',
       headers: {

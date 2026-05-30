@@ -1,5 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { MinioClientModule } from '@kvads/minio-client-module';
 
 import { TelegramAppModule } from '../app';
@@ -9,7 +9,7 @@ import { TelegramPostModule } from '../post';
 import { TelegramChannelController } from './channel.controller';
 import { TelegramChannelHelper } from './channel.helper';
 import { TelegramChannelService } from './channel.service';
-import { edgedbClient } from './clients';
+import { gelClient } from './clients';
 import { TelegramChannelClientParser } from './parser';
 import {
   TelegramChannelClientProvider,
@@ -28,7 +28,7 @@ import {
 @Module({
   imports: [
     MinioClientModule,
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
     forwardRef(() => TelegramAppModule),
     forwardRef(() => TelegramPostModule),
   ],

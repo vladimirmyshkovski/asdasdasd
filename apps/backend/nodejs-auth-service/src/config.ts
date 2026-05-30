@@ -4,5 +4,5 @@ export const SERVER_PORT = 3000;
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */
-export const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10712/branch/auth/ext/auth/';
+export const GEL_AUTH_BASE_URL =
+  process.env.GEL_AUTH_BASE_URL || 'http://localhost:10712/branch/auth/ext/auth/';

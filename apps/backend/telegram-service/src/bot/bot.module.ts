@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
-import { EdgeDBModule } from '@kvads/edgedb-module';
-import { edgedbClient } from './clients';
+import { GelModule } from '@kvads/gel-module';
+import { gelClient } from './clients';
 import { TelegramBotService } from './bot.service';
 import {
   TelegramBotClientProvider,
@@ -11,7 +11,7 @@ import { TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS } from '../common';
 
 @Module({
   imports: [
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
     ClientsModule.register([TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS]),
   ],
   providers: [

@@ -2,11 +2,11 @@
 
 ## Description
 
-Простейший NestJS gRPC микросервис для аутентификации. Единственный endpoint - `getCurrentAccount`. Использует **EdgeDB** с **ext::auth** extension.
+Простейший NestJS gRPC микросервис для аутентификации. Единственный endpoint - `getCurrentAccount`. Использует **Gel** с **ext::auth** extension.
 
 ## Technology Stack
 - **Framework**: NestJS
-- **Database**: EdgeDB (ext::auth extension)
+- **Database**: Gel (ext::auth extension)
 - **Transport**: gRPC (localhost:4001)
 - **Cache**: Redis
 
@@ -42,6 +42,6 @@ type Account {
 5. Returns { account, email }
 
 ## Key Patterns
-1. EdgeDB ext::auth extension для identity management
-2. Auto-generated EdgeQL queries через @edgedb/generate
+1. Gel ext::auth extension для identity management
+2. Auto-generated EdgeQL queries через @gel/generate
 3. Redis caching

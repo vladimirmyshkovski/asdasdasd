@@ -1,5 +1,5 @@
 import { client } from './db';
-import { EDGEDB_AUTH_BASE_URL } from './config';
+import { GEL_AUTH_BASE_URL } from './config';
 import { getRequestUrl } from './base';
 /**
  * Handles the link in the email verification flow.
@@ -32,7 +32,7 @@ export const handleVerify = async (req, res) => {
     return;
   }
 
-  const verifyUrl = new URL('verify', EDGEDB_AUTH_BASE_URL);
+  const verifyUrl = new URL('verify', GEL_AUTH_BASE_URL);
   const verifyResponse = await fetch(verifyUrl.href, {
     method: 'post',
     headers: {
@@ -54,7 +54,7 @@ export const handleVerify = async (req, res) => {
 
   const { code } = await verifyResponse.json();
 
-  const tokenUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+  const tokenUrl = new URL('token', GEL_AUTH_BASE_URL);
   tokenUrl.searchParams.set('code', code);
   tokenUrl.searchParams.set('verifier', verifier);
   const tokenResponse = await fetch(tokenUrl.href, {

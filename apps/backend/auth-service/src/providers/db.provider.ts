@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 import type {
   GetCurrentAccountReturns,
   CreateAccountReturns,
@@ -8,14 +8,14 @@ import { getCurrentAccount, createAccount } from '../../edgeql/queries';
 
 @Injectable()
 export class AuthDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async getCurrentAccount(request: {
     auth_token: string;
   }): Promise<GetCurrentAccountReturns> {
     const { auth_token } = request;
     return await getCurrentAccount(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth_token,
       }),
     );
@@ -26,7 +26,7 @@ export class AuthDatabaseProvider {
   }): Promise<CreateAccountReturns> {
     const { auth_token } = request;
     return createAccount(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth_token,
       }),
     );

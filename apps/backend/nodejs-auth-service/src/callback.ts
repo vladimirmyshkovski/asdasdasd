@@ -1,4 +1,4 @@
-import { EDGEDB_AUTH_BASE_URL } from "./config";
+import { GEL_AUTH_BASE_URL } from "./config";
 import { getRequestUrl } from "./base";
 /**
  * Handles the PKCE callback and exchanges the `code` and `verifier
@@ -35,7 +35,7 @@ same user agent/browser that started the authorization flow?`
   }
   console.log("verifier", verifier);
 
-  const codeExchangeUrl = new URL("token", EDGEDB_AUTH_BASE_URL);
+  const codeExchangeUrl = new URL("token", GEL_AUTH_BASE_URL);
   codeExchangeUrl.searchParams.set("code", code);
   codeExchangeUrl.searchParams.set("verifier", verifier);
   const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
