@@ -22,7 +22,7 @@ import { logger } from './auth.logger';
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */
-export const EDGEDB_AUTH_BASE_URL = process.env.EDGEDB_AUTH_BASE_URL;
+export const GEL_AUTH_BASE_URL = process.env.GEL_AUTH_BASE_URL;
 
 /**
  * Generate a random Base64 url-encoded string, and derive a "challenge"
@@ -62,7 +62,7 @@ export class AuthService implements OnModuleInit {
       );
     }
 
-    const authenticateUrl = new URL('authenticate', EDGEDB_AUTH_BASE_URL);
+    const authenticateUrl = new URL('authenticate', GEL_AUTH_BASE_URL);
     const authenticateResponse = await fetch(authenticateUrl.href, {
       method: 'post',
       headers: {
@@ -83,7 +83,7 @@ export class AuthService implements OnModuleInit {
 
     const { code } = await authenticateResponse.json();
 
-    const tokenUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const tokenUrl = new URL('token', GEL_AUTH_BASE_URL);
     tokenUrl.searchParams.set('code', code);
     tokenUrl.searchParams.set('verifier', pkce.verifier);
     const tokenResponse = await fetch(tokenUrl.href, {
@@ -117,7 +117,7 @@ export class AuthService implements OnModuleInit {
 
     const verify_url = `http://localhost:4000/auth/verify`;
 
-    const registerUrl = new URL('register', EDGEDB_AUTH_BASE_URL);
+    const registerUrl = new URL('register', GEL_AUTH_BASE_URL);
     const registerResponse = await fetch(registerUrl.href, {
       method: 'post',
       headers: {
@@ -167,7 +167,7 @@ same user agent/browser that started the authorization flow?`,
       );
     }
 
-    const codeExchangeUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const codeExchangeUrl = new URL('token', GEL_AUTH_BASE_URL);
     codeExchangeUrl.searchParams.set('code', code);
     codeExchangeUrl.searchParams.set('verifier', request.verifier);
     const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
@@ -191,7 +191,7 @@ same user agent/browser that started the authorization flow?`,
     const provider = 'builtin::local_emailpassword';
     const pkce = generatePKCE();
 
-    const sendResetUrl = new URL('send-reset-email', EDGEDB_AUTH_BASE_URL);
+    const sendResetUrl = new URL('send-reset-email', GEL_AUTH_BASE_URL);
     const sendResetResponse = await fetch(sendResetUrl.href, {
       method: 'post',
       headers: {
@@ -232,7 +232,7 @@ same user agent/browser that started the authorization flow?`,
         `Could not find 'verifier' in the cookie store. Is this the same user agent/browser that started the authorization flow?`,
       );
     }
-    const resetUrl = new URL('reset-password', EDGEDB_AUTH_BASE_URL);
+    const resetUrl = new URL('reset-password', GEL_AUTH_BASE_URL);
     const resetResponse = await fetch(resetUrl.href, {
       method: 'post',
       headers: {
@@ -249,7 +249,7 @@ same user agent/browser that started the authorization flow?`,
       throw new BadRequestException(`Error from the auth server: ${text}`);
     }
     const { code } = await resetResponse.json();
-    const tokenUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const tokenUrl = new URL('token', GEL_AUTH_BASE_URL);
     tokenUrl.searchParams.set('code', code);
     tokenUrl.searchParams.set('verifier', request.verifier);
     const tokenResponse = await fetch(tokenUrl.href, {

@@ -19,7 +19,7 @@
     "paths": {
       "@api/*": ["../../apps/backend/api-gateway/src/*"],
       "@auth/*": ["../../apps/backend/auth-service/src/*"],
-      "@edgedb-module/*": ["../../modules/edgedb-module/lib/*"],
+      "@gel-module/*": ["../../modules/gel-module/lib/*"],
       "@apps/*": ["../../apps/*"],
       "ox": ["./src/ox.d.ts"]
     }

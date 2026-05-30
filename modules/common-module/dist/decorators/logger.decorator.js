@@ -48,6 +48,7 @@ const MethodLoggerDecorator = (target, propertyKey, descriptor, options) => {
         catch (e) {
             executeTime = options?.timestamp ? `${Date.now() - currentTime}ms.` : "";
             logger.error(`'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`);
+            throw e;
         }
     };
 };

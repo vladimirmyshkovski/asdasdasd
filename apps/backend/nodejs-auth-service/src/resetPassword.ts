@@ -1,4 +1,4 @@
-import { SERVER_PORT, EDGEDB_AUTH_BASE_URL } from './config';
+import { SERVER_PORT, GEL_AUTH_BASE_URL } from './config';
 import { getRequestUrl } from './base';
 
 /**
@@ -60,7 +60,7 @@ export const handleResetPassword = async (req, res) => {
       );
       return;
     }
-    const resetUrl = new URL('reset-password', EDGEDB_AUTH_BASE_URL);
+    const resetUrl = new URL('reset-password', GEL_AUTH_BASE_URL);
     const resetResponse = await fetch(resetUrl.href, {
       method: 'post',
       headers: {
@@ -79,7 +79,7 @@ export const handleResetPassword = async (req, res) => {
       return;
     }
     const { code } = await resetResponse.json();
-    const tokenUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const tokenUrl = new URL('token', GEL_AUTH_BASE_URL);
     tokenUrl.searchParams.set('code', code);
     tokenUrl.searchParams.set('verifier', verifier);
     const tokenResponse = await fetch(tokenUrl.href, {

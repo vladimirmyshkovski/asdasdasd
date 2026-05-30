@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 import {
   GetPublicationByIdArgs,
   GetPublicationByIdReturns,
@@ -55,7 +55,7 @@ import { CreatePublicationInputDto } from '../dto/createPublicationInputDto';
 
 @Injectable()
 export class PublicationDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPublication(
     request: CreatePublicationInputDto,
@@ -63,7 +63,7 @@ export class PublicationDatabaseProvider {
     const { contentId, planId, channelId, startDate, endDate, postId, status } =
       request;
 
-    const { id } = await createPublication(this.$edgedb.client, {
+    const { id } = await createPublication(this.$gel.client, {
       contentId,
       channelId,
       planId,
@@ -80,7 +80,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationByIdReturns | null> {
     return await getPublicationById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -92,7 +92,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationsByPlanChannelIdReturns> {
     return await getPublicationsByPlanChannelId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -104,7 +104,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationsByChannelIdReturns> {
     return await getPublicationsByPlanChannelId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -116,7 +116,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationsByPlanIdReturns> {
     const response = await getPublicationsByPlanId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -127,7 +127,7 @@ export class PublicationDatabaseProvider {
   async updatePublicationById(
     request: UpdatePublicationByIdInputDto,
   ): Promise<UpdatePublicationByIdReturns> {
-    const publication = await updatePublicationById(this.$edgedb.client, {
+    const publication = await updatePublicationById(this.$gel.client, {
       ...request,
       planId: String(request.planId),
       contentId: String(request.contentId),
@@ -140,7 +140,7 @@ export class PublicationDatabaseProvider {
     request: SwitchIsDeletedPublicationByIdArgs,
   ): Promise<SwitchIsDeletedPublicationByIdReturns> {
     return await switchIsDeletedPublicationById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -151,7 +151,7 @@ export class PublicationDatabaseProvider {
     request: IsPublicationDeletedByIdArgs,
   ): Promise<IsPublicationDeletedByIdReturns> {
     return await isPublicationDeletedById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -162,7 +162,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
     return await createPublicationJoinsOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -173,7 +173,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
     return await createPublicationJoinsOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -184,7 +184,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderReturns> {
     return await createPublicationViewsOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -195,7 +195,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     return await createPublicationViewsOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -206,7 +206,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     return await createPublicationEmojisOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -217,7 +217,7 @@ export class PublicationDatabaseProvider {
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     return await createPublicationEmojisOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -227,15 +227,15 @@ export class PublicationDatabaseProvider {
 
 @Injectable()
 export class PublicationJobDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createJob(request: CreateJobInputDto): Promise<CreateJobOutputDto> {
-    return await createJob(this.$edgedb.client, request);
+    return await createJob(this.$gel.client, request);
   }
 
   async getJobById(
     request: GetJobByIdInputDto,
   ): Promise<GetJobByIdOutputDto | null> {
-    return await getJobById(this.$edgedb.client, request);
+    return await getJobById(this.$gel.client, request);
   }
 }

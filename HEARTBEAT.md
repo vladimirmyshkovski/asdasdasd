@@ -50,14 +50,14 @@
 | Document | Purpose |
 |----------|---------|
 | `AGENTS.md` | Agent rules (read docs before work, update docs after) |
-| `docs/ARCHITECTURE.md` | 7-layer data flow: EdgeDB → EdgeQL → Proto → Service → gRPC → GraphQL → Astro |
+| `docs/ARCHITECTURE.md` | 7-layer data flow: Gel → EdgeQL → Proto → Service → gRPC → GraphQL → Astro |
 | `docs/AGENT_IMPLEMENTATION_GUIDE.md` | AI agent snippets for adding fields/methods across all layers |
 | `docs/PROJECT.md` | Monorepo overview (services, modules, libs, tech stack) |
 
-### Layer Architecture (EdgeDB → User)
+### Layer Architecture (Gel → User)
 
 ```
-EdgeDB Schema (dbschema/default.esdl)
+Gel Schema (dbschema/default.esdl)
     ↓ @edgedb/generate
 EdgeQL Queries (dbqueries/*/*.edgeql)
     ↓ pnpm generate:edgeql

@@ -209,7 +209,7 @@ export class TelegramPostService {
         map(async (message) => {
           if (message.success) {
             payload.externalId = message.success.messageId.toString();
-            return await createTelegramPost(this.$edgedb.client, payload);
+            return await createTelegramPost(this.$gel.client, payload);
           } else if (message.error) {
           }
         }),
@@ -217,7 +217,7 @@ export class TelegramPostService {
     } else {
       if (message.success) {
         payload.externalId = message.success.messageId.toString();
-        return await createTelegramPost(this.$edgedb.client, payload);
+        return await createTelegramPost(this.$gel.client, payload);
       } else if (message.error) {
       }
     }

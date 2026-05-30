@@ -2,11 +2,11 @@
 
 ## Description
 
-NestJS gRPC микросервис для управления контентом и публикациями в Telegram-платформе. Использует **EdgeDB** как БД и **gRPC** для коммуникации с другими сервисами.
+NestJS gRPC микросервис для управления контентом и публикациями в Telegram-платформе. Использует **Gel** как БД и **gRPC** для коммуникации с другими сервисами.
 
 ## Technology Stack
 - **Framework**: NestJS
-- **Database**: EdgeDB
+- **Database**: Gel
 - **Transport**: gRPC (localhost:4002)
 - **Queue**: Bull (Redis)
 - **Scheduler**: NestJS ScheduleModule

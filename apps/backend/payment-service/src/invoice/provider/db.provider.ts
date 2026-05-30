@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 import {
   createPaymentEvmInvoice,
   getPaymentEvmInvoiceById,
@@ -31,43 +31,43 @@ import type {
 
 @Injectable()
 export class PaymentEvmInvoiceDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPaymentEvmInvoice(
     args: CreatePaymentEvmInvoiceArgs,
   ): Promise<CreatePaymentEvmInvoiceReturns> {
-    return await createPaymentEvmInvoice(this.$edgedb.client, args);
+    return await createPaymentEvmInvoice(this.$gel.client, args);
   }
 
   async getPaymentEvmInvoiceById(
     args: GetPaymentEvmInvoiceByIdArgs,
   ): Promise<GetPaymentEvmInvoiceByIdReturns> {
-    return await getPaymentEvmInvoiceById(this.$edgedb.client, args);
+    return await getPaymentEvmInvoiceById(this.$gel.client, args);
   }
 
   async getPaymentEvmInvoicesByAddress(
     args: GetPaymentEvmInvoicesByAddressArgs,
   ): Promise<GetPaymentEvmInvoicesByAddressReturns> {
-    return await getPaymentEvmInvoicesByAddress(this.$edgedb.client, args);
+    return await getPaymentEvmInvoicesByAddress(this.$gel.client, args);
   }
 
   async getPaymentEvmInvoicesByAccount(
     args: GetPaymentEvmInvoicesByAccountArgs,
   ): Promise<GetPaymentEvmInvoicesByAccountReturns> {
-    return await getPaymentEvmInvoicesByAccount(this.$edgedb.client, args);
+    return await getPaymentEvmInvoicesByAccount(this.$gel.client, args);
   }
 
   async getPaymentEvmInvoicesByUnpaid(
     args: GetPaymentEvmInvoicesByUnpaidArgs,
   ): Promise<GetPaymentEvmInvoicesByUnpaidReturns> {
-    return await getPaymentEvmInvoicesByUnpaid(this.$edgedb.client, args);
+    return await getPaymentEvmInvoicesByUnpaid(this.$gel.client, args);
   }
 
   async updatePaymentEvmInvoiceTransactionHashById(
     args: UpdatePaymentEvmInvoiceTransactionHashByIdArgs,
   ): Promise<UpdatePaymentEvmInvoiceTransactionHashByIdReturns> {
     return await updatePaymentEvmInvoiceTransactionHashById(
-      this.$edgedb.client,
+      this.$gel.client,
       args,
     );
   }
@@ -76,7 +76,7 @@ export class PaymentEvmInvoiceDatabaseProvider {
     args: UpdatePaymentEvmInvoiceConfirmedAtByIdArgs,
   ): Promise<UpdatePaymentEvmInvoiceConfirmedAtByIdReturns> {
     return await updatePaymentEvmInvoiceConfirmedAtById(
-      this.$edgedb.client,
+      this.$gel.client,
       args,
     );
   }
@@ -84,6 +84,6 @@ export class PaymentEvmInvoiceDatabaseProvider {
   async updatePaymentEvmInvoicePayedAtById(
     args: UpdatePaymentEvmInvoicePayedAtByIdArgs,
   ): Promise<UpdatePaymentEvmInvoicePayedAtByIdReturns> {
-    return await updatePaymentEvmInvoicePayedAtById(this.$edgedb.client, args);
+    return await updatePaymentEvmInvoicePayedAtById(this.$gel.client, args);
   }
 }

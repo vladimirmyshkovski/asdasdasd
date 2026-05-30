@@ -25,7 +25,7 @@
     "pre-commit": "yarn lint:fix && yarn format"
   },
   "dependencies": {
-    "edgedb": "^1.4.1"
+    "gel": "^1.4.1"
   },
   "devDependencies": {
     "@types/node": "^16.18.0",

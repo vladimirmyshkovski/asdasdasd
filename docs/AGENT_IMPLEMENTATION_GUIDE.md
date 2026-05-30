@@ -2,7 +2,7 @@
 
 ## Обзор
 
-Данный документ — пошаговое руководство для AI-агентов по добавлению фич во всех слоях архитектуры (EdgeDB → Astro).
+Данный документ — пошаговое руководство для AI-агентов по добавлению фич во всех слоях архитектуры (Gel → Astro).
 
 **Как использовать:**
 1. Определите тип изменения (добавление поля, метода, переключателя, вычисляемого свойства)
@@ -36,14 +36,14 @@
                                                                                           │
                                                                                           ▼
 ┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                              CMS SERVICE (NestJS + EdgeDB)                              │
+│                              CMS SERVICE (NestJS + Gel)                              │
 │  src/publication/publication.service.ts                                                  │
 │  Controller → Service → DBProvider                                                      │
 └────────────────────────────────────────────────────────────────────────────────────────┬┘
                                                                                           │
                                                                                           ▼
 ┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                              EdgeDB (PostgreSQL-backed)                                  │
+│                              Gel (PostgreSQL-backed)                                  │
 │  dbschema/default.esdl                                                                  │
 │  type Publication, type Content, type Plan, computed properties                            │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -51,7 +51,7 @@
 
 ---
 
-## Слой 1: EdgeDB Schema
+## Слой 1: Gel Schema
 
 ### Где добавлять
 `apps/backend/cms-service/dbschema/default.esdl`
@@ -278,13 +278,13 @@ export class PublicationService {
 ```typescript
 @Injectable()
 export class PublicationDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
     const { contentId, planId, channelId, startDate, endDate, postId, status } = request;
-    const { id } = await createPublication(this.$edgedb.client, {
+    const { id } = await createPublication(this.$gel.client, {
       contentId,
       channelId,
       planId,
@@ -301,7 +301,7 @@ export class PublicationDatabaseProvider {
     auth?: { token: string },
   ): Promise<GetPublicationByIdReturns | null> {
     return await getPublicationById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
       request,
@@ -596,7 +596,7 @@ import {
 import Layout from '../../../layouts/Dashboard.astro';
 import PublicationTable from '../../../components/cms/publications/PublicationTable.astro';
 
-const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const token = Astro.cookies.get('gel-auth-token')?.value || '';
 const fetchPolicy = 'network-only';
 
 if (!token) {
@@ -649,7 +649,7 @@ import { createContent, createPublication, getPlanById } from '@kvads/gql/src';
 import Dashboard from '../../../layouts/Dashboard.astro';
 import PublicationForm from '../../../components/cms/publications/PublicationForm.astro';
 
-const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const token = Astro.cookies.get('gel-auth-token')?.value || '';
 const fetchPolicy = 'network-only';
 
 if (!token) {
@@ -701,7 +701,7 @@ import {
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import PublicationForm from '../../../../components/cms/publications/PublicationForm.astro';
 
-const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const token = Astro.cookies.get('gel-auth-token')?.value || '';
 
 if (!token) {
   return Astro.redirect('/auth/signin');
@@ -781,7 +781,7 @@ const { id, content, startDate, endDate } = Astro.props;
 
 ### Сценарий 1: Добавить поле (например, `priority`)
 
-**Шаг 1 — EdgeDB Schema:**
+**Шаг 1 — Gel Schema:**
 ```sql
 # В dbschema/default.esdl, добавить в type Publication:
 required priority: int32 {
@@ -828,7 +828,7 @@ message UpdatePublicationByIdRequest {
 
 ### Сценарий 2: Добавить метод (например, `archivePublication`)
 
-**Шаг 1 — EdgeDB Schema:**
+**Шаг 1 — Gel Schema:**
 ```sql
 # Добавить функцию или изменить статус
 ```
@@ -872,7 +872,7 @@ export const archivePublication = async (variables, options) => { ... }
 
 ### Сценарий 3: Добавить переключатель/boolean (например, `isPinned`)
 
-**Шаг 1 — EdgeDB Schema:**
+**Шаг 1 — Gel Schema:**
 ```sql
 # В type Publication:
 required isPinned: bool {
@@ -900,7 +900,7 @@ message CreatePublicationRequest {
 
 ### Сценарий 4: Добавить вычисляемое свойство (например, `activeOrdersCount`)
 
-**Шаг 1 — EdgeDB Schema:**
+**Шаг 1 — Gel Schema:**
 ```sql
 # В type Publication:
 activeOrders := (( select .orders filter .status = PublicationActionOrderStatus.Active ));
@@ -957,7 +957,7 @@ activeOrdersCount: number;
 
 | Layer | Path Pattern |
 |-------|--------------|
-| EdgeDB Schema | `apps/backend/{service}/dbschema/default.esdl` |
+| Gel Schema | `apps/backend/{service}/dbschema/default.esdl` |
 | EdgeQL Queries | `apps/backend/{service}/dbqueries/{entity}/*.edgeql` |
 | Proto Files | `libs/proto/src/source/proto/{package}/*.proto` |
 | Proto Generated | `@kvads/proto/dist/target/{package}/*/dto` |

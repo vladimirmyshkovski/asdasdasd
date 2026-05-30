@@ -8,11 +8,11 @@ Main GraphQL/gRPC gateway with Apollo Server, JWT authentication, tRPC, Swagger.
 
 ### auth-service
 **Path:** `apps/backend/auth-service/`
-Authentication service with EdgeDB ext::auth, Redis cache for tokens.
+Authentication service with Gel ext::auth, Redis cache for tokens.
 
 ### cms-service
 **Path:** `apps/backend/cms-service/`
-CMS service with Bull queues for async processing, scheduling capabilities, EdgeDB.
+CMS service with Bull queues for async processing, scheduling capabilities, Gel.
 
 ### telegram-service
 **Path:** `apps/backend/telegram-service/`
@@ -28,7 +28,7 @@ Legacy authentication service (plain NodeJS, not NestJS).
 
 ### database
 **Path:** `apps/backend/database/`
-EdgeDB schema and migrations.
+Gel schema and migrations.
 
 ---
 

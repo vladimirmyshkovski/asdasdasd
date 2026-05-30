@@ -11,8 +11,8 @@ not require additional JS because ... HTMX.
 const HTMX_FRAGMENT_ROUTES: string[] = ['/partials'];
 const AUTH_ROUTES: string[] = ['auth/signin', 'auth/signup'];
 const CALLBACK_ROUTES: string[] = ['/auth/callback'];
-const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL || 'http://localhost:10721/branch/main/ext/auth/';
+const GEL_AUTH_BASE_URL =
+  process.env.GEL_AUTH_BASE_URL || 'http://localhost:10721/branch/main/ext/auth/';
 
 const generatePKCE = () => {
   const verifier = randomBytes(32).toString('base64url');
@@ -36,7 +36,7 @@ export const onRequest = async (context, next) => {
       );
     }
 
-    let verifier = context.cookies.get('edgedb-pkce-verifier').value as string | undefined;
+    let verifier = context.cookies.get('gel-pkce-verifier').value as string | undefined;
     console.log('callback route verifier', verifier);
     if (!verifier) {
       return new Response(
@@ -46,7 +46,7 @@ same user agent/browser that started the authorization flow?`,
       );
     }
 
-    const codeExchangeUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
+    const codeExchangeUrl = new URL('token', GEL_AUTH_BASE_URL);
     codeExchangeUrl.searchParams.set('code', code);
     codeExchangeUrl.searchParams.set('verifier', verifier);
     const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
@@ -59,14 +59,14 @@ same user agent/browser that started the authorization flow?`,
 
     const { auth_token } = await codeExchangeResponse.json();
     console.log('auth_token', auth_token);
-    context.cookies.set(`edgedb-auth-token`, `${auth_token}`);
+    context.cookies.set(`gel-auth-token`, `${auth_token}`);
     // return context.redirect('/', 302);
 
     return new Response(null, {
       status: 302,
       headers: {
         Location: '/', // redirectUrl.href,
-        'Set-Cookie': `edgedb-auth-token=${auth_token}; Path=/;`
+        'Set-Cookie': `gel-auth-token=${auth_token}; Path=/;`
       }
     });
   }
@@ -82,7 +82,7 @@ same user agent/browser that started the authorization flow?`,
     !AUTH_ROUTES.find((route) => context.request.url.includes(route)) ||
     !CALLBACK_ROUTES.find((route) => context.request.url.includes(route))
   ) {
-    const isAuth = context.cookies.get(`edgedb-auth-token`, '');
+    const isAuth = context.cookies.get(`gel-auth-token`, '');
 
     console.log('isAuth', isAuth);
 
@@ -90,16 +90,16 @@ same user agent/browser that started the authorization flow?`,
       const { verifier, challenge } = generatePKCE();
       console.log('auth route verifier', verifier);
       console.log('auth route challenge', challenge);
-      const redirectUrl = new URL(`ui/signin`, EDGEDB_AUTH_BASE_URL);
+      const redirectUrl = new URL(`ui/signin`, GEL_AUTH_BASE_URL);
       redirectUrl.searchParams.set('challenge', challenge);
 
-      context.cookies.set(`edgedb-pkce-verifier`, verifier);
+      context.cookies.set(`gel-pkce-verifier`, verifier);
       // return Response.redirect(redirectUrl.href, 302);
       return new Response(null, {
         status: 302,
         headers: {
           Location: redirectUrl.href,
-          'Set-Cookie': `edgedb-pkce-verifier=${verifier}; Path=/;`
+          'Set-Cookie': `gel-pkce-verifier=${verifier}; Path=/;`
         }
       });
     }
@@ -109,10 +109,10 @@ same user agent/browser that started the authorization flow?`,
     const path = context.url.pathname.split('/').slice(-1)[0];
     const { verifier, challenge } = generatePKCE();
     console.log('signin / signup route verifier', verifier);
-    const redirectUrl = new URL(`ui/${path}`, EDGEDB_AUTH_BASE_URL);
+    const redirectUrl = new URL(`ui/${path}`, GEL_AUTH_BASE_URL);
     redirectUrl.searchParams.set('challenge', challenge);
 
-    context.cookies.set(`edgedb-pkce-verifier`, verifier);
+    context.cookies.set(`gel-pkce-verifier`, verifier);
     return Response.redirect(redirectUrl.href, 302);
   }
   console.log('before response in middleware');

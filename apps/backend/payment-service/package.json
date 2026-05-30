@@ -37,7 +37,7 @@
   "dependencies": {
     "@ffprobe-installer/ffprobe": "^2.1.2",
     "@grpc/grpc-js": "^1.14.4",
-    "@kvads/edgedb-module": "workspace:^",
+    "@kvads/gel-module": "workspace:^",
     "@kvads/minio-client-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@myrotvorets/buffer-stream": "^1.4.1",

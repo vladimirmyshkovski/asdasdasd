@@ -5,7 +5,7 @@
 | Package | Path | Purpose |
 |---------|------|---------|
 | `@kvads/common-module` | `modules/common-module/` | Common utilities, microservices support |
-| `@kvads/edgedb-module` | `modules/edgedb-module/` | EdgeDB client (gel ORM) |
+| `@kvads/gel-module` | `modules/gel-module/` | Gel client (gel ORM) |
 | `@kvads/logger-module` | `modules/logger-module/` | Winston + Elasticsearch/Logstash |
 | `@kvads/minio-client-module` | `modules/minio-client-module/` | MinIO/S3 client |
 | `@kvads/pexels-module` | `modules/pexels-module/` | Pexels API + Redis cache |

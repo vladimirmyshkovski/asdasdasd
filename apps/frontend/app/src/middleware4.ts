@@ -10,7 +10,7 @@ not require additional JS because ... HTMX.
 */
 const AUTH_ROUTES: string[] = ['auth/signin', 'auth/signup'];
 const CALLBACK_ROUTES: string[] = ['/auth/callback'];
-const EDGEDB_AUTH_BASE_URL = process.env.EDGEDB_AUTH_BASE_URL;
+const GEL_AUTH_BASE_URL = process.env.GEL_AUTH_BASE_URL;
 
 const generatePKCE = () => {
   const verifier = randomBytes(32).toString('base64url');
@@ -23,7 +23,7 @@ export const onRequest = async (context, next) => {
     !AUTH_ROUTES.find((route) => context.request.url.includes(route)) ||
     !CALLBACK_ROUTES.find((route) => context.request.url.includes(route))
   ) {
-    const isAuth = context.cookies.get(`edgedb-auth-token`);
+    const isAuth = context.cookies.get(`gel-auth-token`);
 
     console.log('isAuth', isAuth);
 
@@ -31,15 +31,15 @@ export const onRequest = async (context, next) => {
       const { verifier, challenge } = generatePKCE();
       console.log('auth route verifier', verifier);
       console.log('auth route challenge', challenge);
-      const redirectUrl = new URL(`ui/signin`, EDGEDB_AUTH_BASE_URL);
+      const redirectUrl = new URL(`ui/signin`, GEL_AUTH_BASE_URL);
       redirectUrl.searchParams.set('challenge', challenge);
 
-      context.cookies.set(`edgedb-pkce-verifier`, verifier);
+      context.cookies.set(`gel-pkce-verifier`, verifier);
       return new Response(null, {
         status: 302,
         headers: {
           Location: redirectUrl.href,
-          'Set-Cookie': `edgedb-pkce-verifier=${verifier}; Path=/;`
+          'Set-Cookie': `gel-pkce-verifier=${verifier}; Path=/;`
         }
       });
     }

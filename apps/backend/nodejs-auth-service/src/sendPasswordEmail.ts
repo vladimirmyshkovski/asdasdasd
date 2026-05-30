@@ -1,4 +1,4 @@
-import { SERVER_PORT, EDGEDB_AUTH_BASE_URL } from './config';
+import { SERVER_PORT, GEL_AUTH_BASE_URL } from './config';
 import { generatePKCE } from './base';
 /**
  * Request a password reset for an email.
@@ -17,7 +17,7 @@ export const handleSendPasswordResetEmail = async (req, res) => {
     const provider = 'builtin::local_emailpassword';
     const pkce = generatePKCE();
 
-    const sendResetUrl = new URL('send-reset-email', EDGEDB_AUTH_BASE_URL);
+    const sendResetUrl = new URL('send-reset-email', GEL_AUTH_BASE_URL);
     const sendResetResponse = await fetch(sendResetUrl.href, {
       method: 'post',
       headers: {

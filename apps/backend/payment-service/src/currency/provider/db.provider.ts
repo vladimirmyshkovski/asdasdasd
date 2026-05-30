@@ -10,28 +10,28 @@ import {
   getPaymentCurrencies,
   getPaymentCurrencyById,
 } from '../../../edgeql/queries';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 
 @Injectable()
 export class PaymentCurrencyDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPaymentCurrency(
     request: CreatePaymentCurrencyArgs,
   ): Promise<CreatePaymentCurrencyReturns> {
-    const { id } = await createPaymentCurrency(this.$edgedb.client, request);
+    const { id } = await createPaymentCurrency(this.$gel.client, request);
     return { id };
   }
 
   async getPaymentCurrencyById(
     request: GetPaymentCurrencyByIdArgs,
   ): Promise<GetPaymentCurrencyByIdReturns> {
-    return await getPaymentCurrencyById(this.$edgedb.client, request);
+    return await getPaymentCurrencyById(this.$gel.client, request);
   }
 
   async getPaymentCurrencies(
     request: GetPaymentCurrenciesArgs,
   ): Promise<GetPaymentCurrenciesReturns> {
-    return await getPaymentCurrencies(this.$edgedb.client, request);
+    return await getPaymentCurrencies(this.$gel.client, request);
   }
 }
