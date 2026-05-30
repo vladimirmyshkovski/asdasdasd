@@ -4,7 +4,7 @@ import {
   GetAdminedPublicChannelByIdSuccessResponse,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 
 class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   @ApiProperty({ example: '' })

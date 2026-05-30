@@ -24,13 +24,13 @@ import {
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import {
   PLAN_SERVICE_NAME,
   PlanServiceController,
-} from '@kvads/proto/src/target/cms/plan.pb';
+} from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
 
 @Logger()

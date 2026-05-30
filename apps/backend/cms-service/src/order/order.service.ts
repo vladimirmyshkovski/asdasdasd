@@ -1,35 +1,35 @@
 import {
   GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/src/target/cms/order/order.pb';
+} from '@proto/cms/order/order.pb';
 import {
   GetPaymentAmountByIdSuccessResponse,
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceController,
-} from '@kvads/proto/src/target/payment/amount/amount.pb';
+} from '@proto/payment/amount/amount.pb';
 import {
   CreatePaymentOperationRequest,
   CreatePaymentOperationSuccessResponse,
   GetBalanceByAccountSuccessResponse,
   PAYMENT_OPERATION_SERVICE_NAME,
   PaymentOperationServiceController,
-} from '@kvads/proto/src/target/payment/operation/operation.pb';
+} from '@proto/payment/operation/operation.pb';
 import {
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdSuccessResponse,
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 import {
   CheckReactionResponse,
   GetTelegramChannelByIdSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import {
   TELEGRAM_POST_SERVICE_NAME,
   TelegramPostServiceController,
-} from '@kvads/proto/src/target/telegram/post.pb';
+} from '@proto/telegram/post.pb';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { SchedulerRegistry } from '@nestjs/schedule';
@@ -63,7 +63,7 @@ import type {
   GetPublicationViewsOrderExecutionByIdReturns,
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
+} from '@edgeql/queries';
 import { PublicationService } from '../publication';
 
 import { logger } from './order.logger';

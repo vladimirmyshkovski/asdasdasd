@@ -50,7 +50,7 @@ import {
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/app.pb';
-import { ConstraintViolationError } from 'edgedb';
+import { ConstraintViolationError } from 'gel';
 
 @Injectable()
 export class TelegramAppService {
@@ -249,9 +249,8 @@ export class TelegramAppService {
     request: GetTelegramAppsCountByAccountRequestDto,
   ): Promise<GetTelegramAppsCountByAccountResponseDto> {
     try {
-      const { count } = await this.database.getTelegramAppsCountByAccount(
-        request,
-      );
+      const { count } =
+        await this.database.getTelegramAppsCountByAccount(request);
       if (count) {
         return { success: { count } };
       }

@@ -4,7 +4,7 @@ import { Transform } from 'class-transformer';
 import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountSuccessResponse,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 
 export class AppDto {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })

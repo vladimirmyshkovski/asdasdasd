@@ -13,7 +13,7 @@ import type {
   GetPaymentOperationsByAccountArgs,
   GetPaymentOperationsByAccountReturns,
   GetPaymentOperationsByAccountTotalIncomeArgs,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 import { PaymentAmountService } from '../amount';
 import { Cache } from 'cache-manager';
 

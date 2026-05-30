@@ -9,7 +9,7 @@ import {
   createPaymentCurrency,
   getPaymentCurrencies,
   getPaymentCurrencyById,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 
 @Injectable()

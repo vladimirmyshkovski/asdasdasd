@@ -13,7 +13,7 @@ import { parseGRPCResponse } from '../../common/helpers';
 import {
   SendCodeByIdRequest,
   SendCodeByIdResponse,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 import { JwtUser } from '../../auth';
 
 @Controller('telegram/apps')

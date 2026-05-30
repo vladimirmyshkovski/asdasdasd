@@ -7,7 +7,7 @@ import {
   getPaymentOperationsByAccountAndCurrencyId,
   getPaymentOperationsByAccountTotalIncome,
   getPaymentOperationsByAccountTotalOutcome,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import type {
   CreatePaymentOperationArgs,
   CreatePaymentOperationReturns,
@@ -21,7 +21,7 @@ import type {
   GetPaymentOperationsByAccountTotalIncomeReturns,
   GetPaymentOperationsByAccountTotalOutcomeReturns,
   GetPaymentOperationsByAccountTotalOutcomeArgs,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentOperationDatabaseProvider {

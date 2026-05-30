@@ -9,7 +9,7 @@ import {
 } from '@kvads/proto/src/target/telegram/channel.pb';
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
 import * as bigInt from 'big-integer';
-import { ConstraintViolationError } from 'edgedb/dist/errors';
+import { ConstraintViolationError } from 'gel/dist/errors';
 import { Api, TelegramClient } from 'telegram';
 import { RPCError } from 'telegram/errors';
 

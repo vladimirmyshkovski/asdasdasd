@@ -2,7 +2,7 @@ import { Injectable, LoggerService } from '@nestjs/common';
 import {
   CreatePaymentEvmInvoiceRequest,
   CreatePaymentEvmInvoiceSuccessResponse,
-} from '@kvads/proto/src/target/payment/invoice/invoice.pb';
+} from '@proto/payment/invoice/invoice.pb';
 import { PaymentAmountService } from '../amount';
 import { PaymentCryptoProvider } from '../common';
 import { getLogger } from './invoice.logger';
@@ -22,7 +22,7 @@ import type {
   UpdatePaymentEvmInvoicePayedAtByIdReturns,
   UpdatePaymentEvmInvoiceTransactionHashByIdArgs,
   UpdatePaymentEvmInvoiceTransactionHashByIdReturns,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 
 interface GetPaymentEvmInvoiceByIdWithAddressReturns
   extends NonNullable<GetPaymentEvmInvoiceByIdReturns> {

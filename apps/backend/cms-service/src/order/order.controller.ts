@@ -29,7 +29,7 @@ import {
   GetPublicationJoinsOrderExecutionByIdResponse,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/src/target/cms/order/order.pb';
+} from '@proto/cms/order/order.pb';
 
 @Controller()
 @PublicationActionOrderServiceControllerMethods()

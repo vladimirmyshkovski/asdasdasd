@@ -1,7 +1,7 @@
 import { Field, ObjectType, ID, InputType, HideField } from '@nestjs/graphql';
-import { PaymentPlan } from '@kvads/proto/src/target/payment/payment.interfaces';
+import { PaymentPlan } from '@proto/payment/payment.interfaces';
 import { PaymentInvoiceModel } from '../invoice';
-import { CreatePaymentPlanRequest } from '@kvads/proto/src/target/payment/plan/plan.pb';
+import { CreatePaymentPlanRequest } from '@proto/payment/plan/plan.pb';
 
 type Duration = PaymentPlan['duration'];
 

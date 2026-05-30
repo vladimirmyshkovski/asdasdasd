@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { GrpcOptions, Transport } from '@nestjs/microservices';
 import { join } from 'path';
 import { AppModule } from './app.module';
-import { AUTH_PACKAGE_NAME } from './apps';
+import { AUTH_PACKAGE_NAME } from './auth';
 
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {

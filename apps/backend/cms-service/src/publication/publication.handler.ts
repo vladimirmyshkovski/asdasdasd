@@ -1,4 +1,4 @@
-import { PublicationServiceErrorCode } from '@kvads/proto/src/target/cms/publication/publication.pb';
+import { PublicationServiceErrorCode } from '@proto/cms/publication/publication.pb';
 
 export const handlePublicationServiceError = (error: {
   message?: string;

@@ -5,7 +5,7 @@ import { parseGRPCResponse } from '../../common/helpers';
 import {
   SendCodeByAppIdRequest,
   SendCodeByAppIdResponse,
-} from '@kvads/proto/src/target/telegram/legacyauth.pb';
+} from '@proto/telegram/legacyauth.pb';
 import { logger } from './auth.logger';
 
 @Controller('telegram/auth')

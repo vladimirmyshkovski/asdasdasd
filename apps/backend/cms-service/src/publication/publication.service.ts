@@ -1,4 +1,4 @@
-import { PublicationStatus } from '@kvads/proto/src/target/cms/cms.interfaces';
+import { PublicationStatus } from '@proto/cms/cms.interfaces';
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,
@@ -10,7 +10,7 @@ import {
   GetPublicationsByPlanChannelIdSuccessResponseDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
-} from '@kvads/proto/src/target/cms/publication/dto';
+} from '@proto/cms/publication/dto';
 import type {
   DeletePublicationByIdResponse,
   FromTgMessagesToPublicationRequest,
@@ -20,25 +20,25 @@ import type {
   RestorePublicationByIdResponse,
   UnpublishPublicationByIdRequest,
   UnpublishPublicationByIdResponse,
-} from '@kvads/proto/src/target/cms/publication/publication.pb';
-import { PublicationServiceErrorCode } from '@kvads/proto/src/target/cms/publication/publication.pb';
+} from '@proto/cms/publication/publication.pb';
+import { PublicationServiceErrorCode } from '@proto/cms/publication/publication.pb';
 import type {
   DeletePostByIdRequest,
   DeletePostByIdSuccessResponse,
   FileRequest,
   SendMessageInChannelByChannelIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
-import { EdgeDBError } from 'edgedb';
+import { GelError } from 'gel';
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-} from '@apps/backend/cms-service/edgeql/queries';
+} from '@edgeql/queries';
 import { ContentService } from '../content';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
@@ -77,9 +77,8 @@ export class PublicationService {
   ): Promise<CreatePublicationOutputDto> {
     const { contentId, planId, channelId, postId, startDate, endDate } =
       request;
-    const { id } = await this.publicationDatabaseProvider.createPublication(
-      request,
-    );
+    const { id } =
+      await this.publicationDatabaseProvider.createPublication(request);
 
     if (startDate) {
       const callback = async () => {
@@ -378,12 +377,10 @@ export class PublicationService {
         id: newContentId,
       });
 
-      const oldContent = await this.contentService.handleGetContentErrors(
-        oldContentResp,
-      );
-      const newContent = await this.contentService.handleGetContentErrors(
-        newContentResp,
-      );
+      const oldContent =
+        await this.contentService.handleGetContentErrors(oldContentResp);
+      const newContent =
+        await this.contentService.handleGetContentErrors(newContentResp);
 
       const updatedPost =
         await this.telegramChannelGrcpServiseProvider.updatePost({
@@ -531,7 +528,7 @@ export class PublicationService {
         code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
       });
     } catch (err) {
-      if (err instanceof EdgeDBError) {
+      if (err instanceof GelError) {
         console.error('EdgedDB Error in RestorePublicationById:', err.name);
       }
       return handlePublicationServiceError({
@@ -587,9 +584,8 @@ export class PublicationService {
     const getContentResp = await this.contentService.getContentById({
       id: createContentResp.success.id,
     });
-    const content = await this.contentService.handleGetContentErrors(
-      getContentResp,
-    );
+    const content =
+      await this.contentService.handleGetContentErrors(getContentResp);
     const firstId = Math.min(...messageIds.map((id) => Number(id)));
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({

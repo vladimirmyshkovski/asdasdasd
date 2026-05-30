@@ -15,7 +15,7 @@ import {
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
@@ -38,7 +38,7 @@ import { logger } from './app.logger';
 import {
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Injectable()
