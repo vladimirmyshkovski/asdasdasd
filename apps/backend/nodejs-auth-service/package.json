@@ -25,7 +25,7 @@
     "pre-commit": "yarn lint:fix && yarn format"
   },
   "dependencies": {
-    "gel": "^1.4.1"
+    "gel": "^2.2.0"
   },
   "devDependencies": {
     "@types/node": "^16.18.0",

@@ -41,7 +41,7 @@ export const handleSendPasswordResetEmail = async (req, res) => {
     const { email_sent } = await sendResetResponse.json();
 
     res.writeHead(200, {
-      'Set-Cookie': `edgedb-pkce-verifier=${pkce.verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`
+      'Set-Cookie': `gel-pkce-verifier=${pkce.verifier}; HttpOnly; Path=/; Secure; SameSite=Strict`
     });
     res.end(`Reset email sent to '${email_sent}'`);
   });

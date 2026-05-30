@@ -1,6 +1,6 @@
 export const SERVER_PORT = 3000;
 /**
- * You can get this value by running `edgedb instance credentials`.
+ * You can get this value by running `gel instance credentials`.
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */

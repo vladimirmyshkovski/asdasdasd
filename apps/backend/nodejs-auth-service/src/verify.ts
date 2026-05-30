@@ -22,7 +22,7 @@ export const handleVerify = async (req, res) => {
 
   const cookies = req.headers.cookie?.split('; ');
   const verifier = cookies
-    ?.find((cookie) => cookie.startsWith('edgedb-pkce-verifier='))
+    ?.find((cookie) => cookie.startsWith('gel-pkce-verifier='))
     ?.split('=')[1];
   if (!verifier) {
     res.status = 400;
@@ -86,7 +86,7 @@ export const handleVerify = async (req, res) => {
   `);
 
   res.writeHead(204, {
-    'Set-Cookie': `edgedb-auth-token=${auth_token}; HttpOnly; Path=/; Secure; SameSite=Strict`
+    'Set-Cookie': `gel-auth-token=${auth_token}; HttpOnly; Path=/; Secure; SameSite=Strict`
   });
 
   console.log('123');

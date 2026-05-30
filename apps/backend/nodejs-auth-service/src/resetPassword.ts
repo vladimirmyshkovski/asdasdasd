@@ -28,7 +28,7 @@ export const handleUiResetPassword = async (req, res) => {
 };
 
 /**
- * Send new password with reset token to EdgeDB Auth.
+ * Send new password with reset token to Gel Auth.
  *
  * @param {Request} req
  * @param {Response} res
@@ -51,7 +51,7 @@ export const handleResetPassword = async (req, res) => {
     const provider = 'builtin::local_emailpassword';
     const cookies = req.headers.cookie.split('; ');
     const verifier = cookies
-      .find((cookie) => cookie.startsWith('edgedb-pkce-verifier='))
+      .find((cookie) => cookie.startsWith('gel-pkce-verifier='))
       .split('=')[1];
     if (!verifier) {
       res.status = 400;
@@ -93,7 +93,7 @@ export const handleResetPassword = async (req, res) => {
     }
     const { auth_token } = await tokenResponse.json();
     res.writeHead(204, {
-      'Set-Cookie': `edgedb-auth-token=${auth_token}; HttpOnly; Path=/; Secure; SameSite=Strict`
+      'Set-Cookie': `gel-auth-token=${auth_token}; HttpOnly; Path=/; Secure; SameSite=Strict`
     });
     res.end();
   });
