@@ -3,17 +3,7 @@
   "compilerOptions": {
     "skipLibCheck": true,
     "incremental": false,
-    "tsBuildInfoFile": null,
-    "paths": {
-      "ox": ["./src/ox.d.ts"],
-      "ox/*": ["./src/ox.d.ts"]
-    }
+    "tsBuildInfoFile": null
   },
-  "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "test",
-    "dist",
-    "**/*spec.ts"
-  ]
+  "exclude": ["node_modules", "test", "dist", "./edgeql//*", "edgeql", "edgeql//*", "**/*spec.ts"]
 }
