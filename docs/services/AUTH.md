@@ -41,6 +41,13 @@ type Account {
 4. If not found → createAccount()
 5. Returns { account, email }
 
+## Build & Run
+
+- **Build**: `nest build --config tsconfig.build.json`
+- **Output**: `dist/main.js` (flat)
+- **Start**: `node dist/main`
+- **gRPC Port**: 4001
+
 ## Key Patterns
 1. Gel ext::auth extension для identity management
 2. Auto-generated EdgeQL queries через @gel/generate

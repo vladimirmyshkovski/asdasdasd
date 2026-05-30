@@ -58,6 +58,13 @@ createPaymentEvmInvoice, getPaymentEvmInvoiceById, getPaymentEvmInvoicesByAccoun
 ### PaymentPlanService
 createPaymentPlan, getPaymentPlanById, getPaymentPlans
 
+## Build & Run
+
+- **Build**: `nest build --config tsconfig.build.json`
+- **Output**: `dist/main.js` (flat)
+- **Start**: `node dist/main`
+- **gRPC Port**: 4004
+
 ## Architecture Patterns
 1. Database Provider Pattern
 2. Bull Queues (payment:invoice, payment:bill)
