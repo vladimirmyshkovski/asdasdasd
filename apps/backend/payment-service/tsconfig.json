@@ -11,6 +11,7 @@
     "outDir": "./dist",
     "skipLibCheck": true,
     "noEmit": false,
+    "rootDir": "./src",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "useDefineForClassFields": false,
@@ -21,7 +22,11 @@
       "@auth/*": ["../../apps/backend/auth-service/src/*"],
       "@gel-module/*": ["../../modules/gel-module/lib/*"],
       "@apps/*": ["../../apps/*"],
-      "ox": ["./src/ox.d.ts"]
+      "@edgeql": ["./edgeql/index"],
+      "@edgeql/*": ["./edgeql/*"],
+      "@proto/*": ["../../../libs/proto/dist/target/*"],
+      "ox": ["./src/ox.d.ts"],
+      "ox/*": ["./src/ox.d.ts"]
     }
   },
   "include": ["src/**/*"],
