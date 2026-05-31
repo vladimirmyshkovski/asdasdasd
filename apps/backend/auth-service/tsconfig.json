@@ -9,26 +9,14 @@
     "lib": ["es2021", "dom"],
     "sourceMap": true,
     "outDir": "./dist",
-    "skipLibCheck": true,
-    "noEmit": false,
     "rootDir": "./src",
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "useDefineForClassFields": false,
-    "typeRoots": ["./node_modules/@types"],
     "baseUrl": ".",
+    "useDefineForClassFields": false,
     "paths": {
-      "@api/*": ["../../apps/backend/api-gateway/src/*"],
-      "@auth/*": ["../../apps/backend/auth-service/src/*"],
-      "@gel-module/*": ["../../modules/gel-module/lib/*"],
-      "@apps/*": ["../../apps/*"],
       "@edgeql": ["./edgeql/index"],
-      "@edgeql/*": ["./edgeql/*"],
-      "@proto/*": ["../../../libs/proto/dist/target/*"],
-      "ox": ["./src/ox.d.ts"],
-      "ox/*": ["./src/ox.d.ts"]
+      "@edgeql/*": ["./edgeql/*"]
     }
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "../../**/.pnpm"]
+  "exclude": ["node_modules", "dist"]
 }
