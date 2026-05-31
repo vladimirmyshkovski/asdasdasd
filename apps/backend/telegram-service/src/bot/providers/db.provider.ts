@@ -1,6 +1,9 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import { createTelegramBot, getTelegramBotById } from '@apps/backend/telegram-service/edgeql/queries';
+import {
+  createTelegramBot,
+  getTelegramBotById,
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 import {
   CreateTelegramBotInputDto,

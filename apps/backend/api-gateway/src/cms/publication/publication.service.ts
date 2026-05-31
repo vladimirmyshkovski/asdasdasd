@@ -1,7 +1,4 @@
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,

@@ -10,9 +10,7 @@ export class SendCodeByAppIdRequestDto implements SendCodeByAppIdRequest {
   id: string;
 }
 
-export class SendCodeByAppIdSuccessResponseDto
-  implements SendCodeByAppIdSuccessResponse
-{
+export class SendCodeByAppIdSuccessResponseDto implements SendCodeByAppIdSuccessResponse {
   sent: boolean;
 }
 
@@ -20,9 +18,7 @@ export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequestDto {
   id: string;
 }
 
-export class SendCodeByAppIdOutputDto
-  implements SendCodeByAppIdSuccessResponseDto
-{
+export class SendCodeByAppIdOutputDto implements SendCodeByAppIdSuccessResponseDto {
   sent: boolean;
 }
 

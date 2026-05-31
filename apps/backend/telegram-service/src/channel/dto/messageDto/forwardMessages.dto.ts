@@ -21,15 +21,11 @@ export class ForwardMessagesRequestDto implements ForwardMessagesRequest {
   messageIds: string[];
 }
 
-export class ForwardMessagesSuccessResponseDto
-  implements ForwardMessagesSuccessResponse
-{
+export class ForwardMessagesSuccessResponseDto implements ForwardMessagesSuccessResponse {
   newMessageId: string;
 }
 
-export class ForwardMessagesErrorResponseDto
-  implements ForwardMessagesErrorResponse
-{
+export class ForwardMessagesErrorResponseDto implements ForwardMessagesErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

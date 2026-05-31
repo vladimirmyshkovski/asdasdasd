@@ -1,8 +1,8 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { QueryGetPublicationByIdArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PUBLICATION_BY_ID = gql(`
   query getPublicationById($id: ID!) {
@@ -45,7 +45,7 @@ const GET_PUBLICATION_BY_ID = gql(`
 
 export const getPublicationById = async (
   variables: QueryGetPublicationByIdArgs,
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
@@ -54,22 +54,22 @@ export const getPublicationById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (error) {
-      console.error('Error in getPublicationById', error);
+      console.error("Error in getPublicationById", error);
       throw new GraphQLError(error.message);
     }
     if (!loading && data) {
-      console.log('getPublicationById', data.getPublicationById);
+      console.log("getPublicationById", data.getPublicationById);
       return data.getPublicationById;
     }
   } catch (error) {
-    console.error('Error in getPublicationById', error);
-    let message = 'error';
+    console.error("Error in getPublicationById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

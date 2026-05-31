@@ -9,7 +9,6 @@ import {
 import { TelegramChannel } from '@proto/telegram/telegram.interfaces';
 import { TelegramAppModel } from '../../app/models';
 import {
-  GetMessagesHistoryOfChannelSuccessResponse,
   MessageOfChannel_MessageType,
   UpdateTelegramChannelByIdRequest,
 } from '@proto/telegram/channel.pb';
@@ -161,9 +160,7 @@ export class CreateTelegramChannelByIdOutput {
 }
 
 @InputType()
-export class UpdateTelegramChannelByIdInput
-  implements UpdateTelegramChannelByIdRequest
-{
+export class UpdateTelegramChannelByIdInput implements UpdateTelegramChannelByIdRequest {
   @Field(() => ID)
   id: string;
 

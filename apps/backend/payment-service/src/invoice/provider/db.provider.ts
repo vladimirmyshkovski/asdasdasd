@@ -75,10 +75,7 @@ export class PaymentEvmInvoiceDatabaseProvider {
   async updatePaymentEvmInvoiceConfirmedAtById(
     args: UpdatePaymentEvmInvoiceConfirmedAtByIdArgs,
   ): Promise<UpdatePaymentEvmInvoiceConfirmedAtByIdReturns> {
-    return await updatePaymentEvmInvoiceConfirmedAtById(
-      this.$gel.client,
-      args,
-    );
+    return await updatePaymentEvmInvoiceConfirmedAtById(this.$gel.client, args);
   }
 
   async updatePaymentEvmInvoicePayedAtById(

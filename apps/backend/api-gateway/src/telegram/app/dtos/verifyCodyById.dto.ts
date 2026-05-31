@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsUUID, IsString } from 'class-validator';
+import { IsBoolean, IsString, IsUUID } from 'class-validator';
 import {
   VerifyCodeByIdRequest,
   VerifyCodeByIdSuccessResponse,

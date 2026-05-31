@@ -5,25 +5,19 @@ import {
   GetTelegramAppsCountByAccountSuccessResponse,
 } from '@proto/telegram/app.pb';
 
-export class GetTelegramAppsCountByAccountInputDto
-  implements GetTelegramAppsCountByAccountRequest
-{
+export class GetTelegramAppsCountByAccountInputDto implements GetTelegramAppsCountByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   account: string;
 }
 
-export class GetTelegramAppsCountByAccountRequestDto
-  implements GetTelegramAppsCountByAccountRequest
-{
+export class GetTelegramAppsCountByAccountRequestDto implements GetTelegramAppsCountByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   account: string;
 }
 
-export class GetTelegramAppsCountByAccountOutputDto
-  implements GetTelegramAppsCountByAccountSuccessResponse
-{
+export class GetTelegramAppsCountByAccountOutputDto implements GetTelegramAppsCountByAccountSuccessResponse {
   @ApiProperty({ example: 0 })
   @IsNumber()
   count: number;

@@ -1,6 +1,6 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
 
 const DELETE_PLAN_BY_ID = gql(`
   mutation deletePlanById($id: ID!) {
@@ -10,7 +10,10 @@ const DELETE_PLAN_BY_ID = gql(`
   }
 `);
 
-export const deletePlanById = async (variables: { id: string }, options: { token: string }) => {
+export const deletePlanById = async (
+  variables: { id: string },
+  options: { token: string },
+) => {
   const { token } = options;
   try {
     const { data } = await client.mutate({
@@ -18,16 +21,16 @@ export const deletePlanById = async (variables: { id: string }, options: { token
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.deletePlanById;
     }
   } catch (error) {
-    console.error('Error in deletePlanById', error);
-    let message = 'error';
+    console.error("Error in deletePlanById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

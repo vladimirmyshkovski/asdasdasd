@@ -1,8 +1,8 @@
 import {
   RestorePublicationByIdErrorResponse,
   RestorePublicationByIdRequest,
-  RestorePublicationByIdResponse
-} from '../publication.pb';
+  RestorePublicationByIdResponse,
+} from "../publication.pb";
 
 export class RestorePublicationByIdRequestDto implements RestorePublicationByIdRequest {
   id: string;

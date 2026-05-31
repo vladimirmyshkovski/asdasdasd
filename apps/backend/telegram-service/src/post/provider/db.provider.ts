@@ -78,10 +78,7 @@ export class TelegramPostDatabaseProvider {
   async getTelegramPostsCountByChannelId(
     args: GetTelegramPostCountByChannelInputDto,
   ): Promise<GetTelegramPostCountByChannelIdOutputDto> {
-    const res = await getTelegramPostCountByChannelId(
-      this.$gel.client,
-      args,
-    );
+    const res = await getTelegramPostCountByChannelId(this.$gel.client, args);
     return { count: res ? res : 0 };
   }
 
@@ -154,9 +151,6 @@ export class TelegramPostDatabaseProvider {
   async deleteTelegramMessageByTelegramPostId(
     input: DeleteTelegramMessageByTelegramPostIdArgs,
   ): Promise<DeleteTelegramMessageByTelegramPostIdReturns> {
-    return await deleteTelegramMessageByTelegramPostId(
-      this.$gel.client,
-      input,
-    );
+    return await deleteTelegramMessageByTelegramPostId(this.$gel.client, input);
   }
 }

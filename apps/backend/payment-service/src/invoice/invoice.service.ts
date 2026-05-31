@@ -24,8 +24,7 @@ import type {
   UpdatePaymentEvmInvoiceTransactionHashByIdReturns,
 } from '@edgeql/queries';
 
-interface GetPaymentEvmInvoiceByIdWithAddressReturns
-  extends NonNullable<GetPaymentEvmInvoiceByIdReturns> {
+interface GetPaymentEvmInvoiceByIdWithAddressReturns extends NonNullable<GetPaymentEvmInvoiceByIdReturns> {
   address: string;
 }
 

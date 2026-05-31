@@ -48,9 +48,8 @@ export class PublicationActionOrderResolver {
     input: CreatePublicationJoinsOrderInput,
     @GqlUser() user: { token: string; account: string },
   ): Promise<GetPublicationJoinsOrderByIdSuccessResponse> {
-    const { success } = await this.orderService.createPublicationJoinsOrder(
-      input,
-    );
+    const { success } =
+      await this.orderService.createPublicationJoinsOrder(input);
     if (success) {
       const { id } = success;
       const order = await this.orderService.getPublicationEmojisOrderById({
@@ -85,9 +84,8 @@ export class PublicationActionOrderResolver {
     input: CreatePublicationViewsOrderInput,
     @GqlUser() user: { token: string; account: string },
   ): Promise<GetPublicationViewsOrderByIdSuccessResponse> {
-    const { success } = await this.orderService.createPublicationViewsOrder(
-      input,
-    );
+    const { success } =
+      await this.orderService.createPublicationViewsOrder(input);
     if (success) {
       const { id } = success;
       const order = await this.orderService.getPublicationViewsOrderById({
@@ -127,9 +125,8 @@ export class PublicationActionOrderResolver {
       input,
     );
     try {
-      const { success } = await this.orderService.createPublicationEmojisOrder(
-        input,
-      );
+      const { success } =
+        await this.orderService.createPublicationEmojisOrder(input);
       if (success) {
         const { id } = success;
         const order = await this.orderService.getPublicationEmojisOrderById({

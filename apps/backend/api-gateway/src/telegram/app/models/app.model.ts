@@ -1,4 +1,4 @@
-import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
+import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { TelegramChannelModel } from '../../channel/models';
 import { TelegramApp } from '@proto/telegram/telegram.interfaces';
 import {

@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID = gql(`
   query getPublicationEmojisOrderExecutionById($id: ID!) {
@@ -17,7 +17,7 @@ const GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID = gql(`
 
 export const getPublicationEmojisOrderExecutionById = async (
   variables: { id: string },
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
@@ -26,17 +26,17 @@ export const getPublicationEmojisOrderExecutionById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (data) {
       return data.getPublicationEmojisOrderExecutionById;
     }
   } catch (error) {
-    console.error('Error in getPublicationEmojisOrderExecutionById', error);
-    let message = 'error';
+    console.error("Error in getPublicationEmojisOrderExecutionById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

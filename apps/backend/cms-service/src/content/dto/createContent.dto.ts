@@ -9,15 +9,11 @@ export class CreateContentRequestDto implements CreateContentRequest {
   raw: string;
 }
 
-export class CreateContentSuccessResponseDto
-  implements CreateContentSuccessResponseDto
-{
+export class CreateContentSuccessResponseDto implements CreateContentSuccessResponseDto {
   id: string;
 }
 
-export class CreateContentErrorResponseDto
-  implements CreateContentErrorResponse
-{
+export class CreateContentErrorResponseDto implements CreateContentErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

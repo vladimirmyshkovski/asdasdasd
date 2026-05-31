@@ -31,8 +31,6 @@ export class UnpinMessageErrorResponseDto implements UnpinMessageErrorResponse {
   message: string;
 }
 
-export class UnpinMessageSuccessResponseDto
-  implements UnpinMessageSuccessResponse
-{
+export class UnpinMessageSuccessResponseDto implements UnpinMessageSuccessResponse {
   succeed: boolean;
 }

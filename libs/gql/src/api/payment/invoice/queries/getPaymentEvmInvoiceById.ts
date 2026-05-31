@@ -31,7 +31,7 @@ export const getPaymentEvmInvoiceById = async (
   options: {
     token: string;
     fetchPolicy: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {

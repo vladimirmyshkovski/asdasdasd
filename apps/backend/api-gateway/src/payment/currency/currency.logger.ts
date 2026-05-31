@@ -1,4 +1,4 @@
-import { ConsoleLogger, Logger } from '@nestjs/common';
+import { ConsoleLogger } from '@nestjs/common';
 export const LOGGER_NAME = 'PaymentCurrencyService';
 export const logger = process.env.NODE_ENV?.startsWith('dev')
   ? new ConsoleLogger(LOGGER_NAME)

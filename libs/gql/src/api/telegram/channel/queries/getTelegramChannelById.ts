@@ -48,7 +48,7 @@ export const getTelegramChannelById = async (
   options: {
     token: string;
     fetchPolicy?: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {

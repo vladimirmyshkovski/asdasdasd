@@ -9,8 +9,8 @@
     "prebuild": "rimraf dist",
     "build": "tsc",
     "deploy": "sh ./publish.sh",
-    "lint": "eslint \"{lib,test}/**/*.ts\"",
-    "lint:fix": "eslint \"{lib,test}/**/*.ts\" --fix",
+    "lint": "eslint \"{src,test}/**/*.ts\"",
+    "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
     "format": "prettier **/**/*.ts --ignore-path ./.prettierignore --write",
     "generate": "",
     "audit:convert": "yarn-audit-fix --flow=convert",
@@ -30,6 +30,11 @@
   },
   "devDependencies": {
     "prettier": "^3.8.3",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^8.10.0",
+    "eslint-plugin-prettier": "^5.0.0",
     "typescript": "^5.3.3"
   },
   "engines": {

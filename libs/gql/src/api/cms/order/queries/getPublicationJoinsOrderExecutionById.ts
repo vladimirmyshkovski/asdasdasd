@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PUBLICATION_JOINS_ORDER_EXECUTION_BY_ID = gql(`
   query getPublicationJoinsOrderExecutionById($id: ID!) {
@@ -20,7 +20,7 @@ export const getPublicationJoinsOrderExecutionById = async (
   options: {
     token: string;
     fetchPolicy?: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {
@@ -29,17 +29,17 @@ export const getPublicationJoinsOrderExecutionById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     if (data) {
       return data.getPublicationJoinsOrderExecutionById;
     }
   } catch (error) {
-    console.error('Error in getPublicationJoinsOrderExecutionById', error);
-    let message = 'error';
+    console.error("Error in getPublicationJoinsOrderExecutionById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

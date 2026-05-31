@@ -92,9 +92,8 @@ export class PlanService {
       });
       if (!plan || plan.isDeleted) throw new Error('DOES_NOT_EXIST');
 
-      const success = await this.planDatabaseProvider.switchIsDeletedPlanById(
-        request,
-      );
+      const success =
+        await this.planDatabaseProvider.switchIsDeletedPlanById(request);
       if (success) return { success };
       return handlePlanServiceError({
         code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
@@ -114,9 +113,8 @@ export class PlanService {
       });
       if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
 
-      const success = await this.planDatabaseProvider.switchIsDeletedPlanById(
-        request,
-      );
+      const success =
+        await this.planDatabaseProvider.switchIsDeletedPlanById(request);
       if (success) return { success };
       return handlePlanServiceError({
         code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,

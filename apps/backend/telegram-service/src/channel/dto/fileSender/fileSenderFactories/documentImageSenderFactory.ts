@@ -62,9 +62,8 @@ class DocumentImageSenderFactory implements FileSenderFactory {
       file: inputFile,
       fileThumb: inputFileThumb,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await this.createDocumentAttributes().getFileAttributes(
-        fileMetadata,
-      ),
+      attributes:
+        await this.createDocumentAttributes().getFileAttributes(fileMetadata),
     });
     return inputMedia;
   }

@@ -7,9 +7,7 @@ import type {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
-export class GetAdminedPublicChannelsByIdRequestDto
-  implements GetAdminedPublicChannelsByIdRequest
-{
+export class GetAdminedPublicChannelsByIdRequestDto implements GetAdminedPublicChannelsByIdRequest {
   id: string;
   byLocation?: boolean;
   checkLimit?: boolean;
@@ -17,9 +15,7 @@ export class GetAdminedPublicChannelsByIdRequestDto
 
 export class GetAdminedPublicChannelsByIdInputDto extends GetAdminedPublicChannelsByIdRequestDto {}
 
-export class GetAdminedPublicChannelByIdSuccessResponseDto
-  implements GetAdminedPublicChannelByIdSuccessResponse
-{
+export class GetAdminedPublicChannelByIdSuccessResponseDto implements GetAdminedPublicChannelByIdSuccessResponse {
   title: string;
   participantsCount?: number;
   creator: boolean;
@@ -30,22 +26,16 @@ export class GetAdminedPublicChannelByIdSuccessResponseDto
   photo: string;
 }
 
-export class GetAdminedPublicChannelsByIdSuccessResponseDto
-  implements GetAdminedPublicChannelsByIdSuccessResponse
-{
+export class GetAdminedPublicChannelsByIdSuccessResponseDto implements GetAdminedPublicChannelsByIdSuccessResponse {
   channels: GetAdminedPublicChannelByIdSuccessResponseDto[];
 }
 
-export class GetAdminedPublicChannelsByIdErrorResponseDto
-  implements GetAdminedPublicChannelsByIdErrorResponse
-{
+export class GetAdminedPublicChannelsByIdErrorResponseDto implements GetAdminedPublicChannelsByIdErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class GetAdminedPublicChannelsByIdResponseDto
-  implements GetAdminedPublicChannelsByIdResponse
-{
+export class GetAdminedPublicChannelsByIdResponseDto implements GetAdminedPublicChannelsByIdResponse {
   error?: GetAdminedPublicChannelsByIdErrorResponseDto;
   success?: GetAdminedPublicChannelsByIdSuccessResponseDto;
 }

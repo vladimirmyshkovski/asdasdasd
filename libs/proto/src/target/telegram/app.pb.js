@@ -1,7 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TELEGRAM_APP_SERVICE_NAME = exports.TELEGRAM_PACKAGE_NAME = exports.TelegramAppServiceErrorCode = exports.protobufPackage = void 0;
-exports.TelegramAppServiceControllerMethods = TelegramAppServiceControllerMethods;
+exports.TELEGRAM_APP_SERVICE_NAME = exports.TelegramAppServiceControllerMethods = exports.TELEGRAM_PACKAGE_NAME = exports.TelegramAppServiceErrorCode = exports.protobufPackage = void 0;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "telegram";
 var TelegramAppServiceErrorCode;
@@ -33,7 +32,7 @@ var TelegramAppServiceErrorCode;
     TelegramAppServiceErrorCode[TelegramAppServiceErrorCode["CAN_NOT_GROUP_DIFFERENT_FILES"] = 24] = "CAN_NOT_GROUP_DIFFERENT_FILES";
     TelegramAppServiceErrorCode[TelegramAppServiceErrorCode["CAN_NOT_SEND_EMPTY_FILE"] = 25] = "CAN_NOT_SEND_EMPTY_FILE";
     TelegramAppServiceErrorCode[TelegramAppServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
-})(TelegramAppServiceErrorCode || (exports.TelegramAppServiceErrorCode = TelegramAppServiceErrorCode = {}));
+})(TelegramAppServiceErrorCode = exports.TelegramAppServiceErrorCode || (exports.TelegramAppServiceErrorCode = {}));
 exports.TELEGRAM_PACKAGE_NAME = "telegram";
 function TelegramAppServiceControllerMethods() {
     return function (constructor) {
@@ -59,4 +58,6 @@ function TelegramAppServiceControllerMethods() {
         }
     };
 }
+exports.TelegramAppServiceControllerMethods = TelegramAppServiceControllerMethods;
 exports.TELEGRAM_APP_SERVICE_NAME = "TelegramAppService";
+//# sourceMappingURL=app.pb.js.map

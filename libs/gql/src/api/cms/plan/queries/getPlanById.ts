@@ -31,7 +31,7 @@ export const getPlanById = async (
   options: {
     token: string;
     fetchPolicy?: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {

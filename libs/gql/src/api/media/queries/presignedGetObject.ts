@@ -1,8 +1,8 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../__generated__';
-import type { QueryPresignedGetObjectArgs } from '../../../__generated__/graphql';
-import { client } from '../../client';
-import { FetchPolicy } from '@apollo/client/core';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../__generated__";
+import type { QueryPresignedGetObjectArgs } from "../../../__generated__/graphql";
+import { client } from "../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const PRESIGNED_GET_OBJECT = gql(`
   query presignedGetObject($presignedGetObject: PresignedGetObjectInput!) {
@@ -17,7 +17,7 @@ export const presignedGetObject = async (
   options: {
     token: string;
     fetchPolicy: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {
@@ -26,15 +26,15 @@ export const presignedGetObject = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       },
-      fetchPolicy
+      fetchPolicy,
     });
     return data.presignedGetObject;
   } catch (error) {
-    console.error('Error in presignedGetObject', error);
-    let message = 'error';
+    console.error("Error in presignedGetObject", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

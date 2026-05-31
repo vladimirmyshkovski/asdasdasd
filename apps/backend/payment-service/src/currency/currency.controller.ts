@@ -13,9 +13,7 @@ import { PaymentCurrencyService } from './currency.service';
 
 @Controller()
 @PaymentCurrencyServiceControllerMethods()
-export class PaymentCurrencyController
-  implements PaymentCurrencyServiceController
-{
+export class PaymentCurrencyController implements PaymentCurrencyServiceController {
   constructor(private readonly currencyService: PaymentCurrencyService) {}
 
   async createPaymentCurrency(

@@ -15,7 +15,7 @@
       "@auth/*": ["./apps/backend/auth-service/src/*"],
       "@gel-module/*": ["./modules/gel-module/lib/*"],
       "@apps/*": ["./apps/*"],
-      "@kvads/proto/src/target/*": ["./libs/proto/src/target/*"],
+      "@kvads/proto/src/target/*": ["./libs/proto/dist/target/*"],
       "@kvads/gel-module": ["./modules/gel-module/lib/index.ts"],
       "@kvads/common-module": ["./modules/common-module/lib/index.ts"],
       "@kvads/logger-module": ["./modules/logger-module/lib/index.ts"],

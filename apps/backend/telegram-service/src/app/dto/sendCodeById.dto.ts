@@ -10,9 +10,7 @@ export class SendCodeByIdRequestDto implements SendCodeByIdRequest {
   id: string;
 }
 
-export class SendCodeByIdSuccessResponseDto
-  implements SendCodeByIdSuccessResponse
-{
+export class SendCodeByIdSuccessResponseDto implements SendCodeByIdSuccessResponse {
   sent: boolean;
 }
 

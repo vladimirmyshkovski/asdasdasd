@@ -1,1 +1,1 @@
-export * from './version1';
+export * from "./version1";

@@ -19,9 +19,7 @@ export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequest {
 
 export class SendCodeByAppIdRequestDto extends SendCodeByAppIdInputDto {}
 
-export class SendCodeByAppIdOutputDto
-  implements SendCodeByAppIdSuccessResponse
-{
+export class SendCodeByAppIdOutputDto implements SendCodeByAppIdSuccessResponse {
   @ApiProperty({ example: '' })
   @IsBoolean()
   phoneCodeHash: string;

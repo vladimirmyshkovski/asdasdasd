@@ -28,9 +28,10 @@ export class SignUpRequestDto implements SignUpRequest {
 
 export class SignUpInputDto extends SignInRequestDto {}
 
-export class SignUpSuccessResponseDto
-  implements Omit<SignUpSuccessResponse, 'password' | 'code'>
-{
+export class SignUpSuccessResponseDto implements Omit<
+  SignUpSuccessResponse,
+  'password' | 'code'
+> {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;

@@ -1,6 +1,6 @@
 import {
-  GetContentByIdErrorResponse,
   ContentServiceErrorCode,
+  GetContentByIdErrorResponse,
   GetContentByIdRequest,
   GetContentByIdResponse,
 } from '@proto/cms/content/content.pb';
@@ -10,9 +10,7 @@ export class GetContentByIdRequestDto implements GetContentByIdRequest {
   id: string;
 }
 
-export class GetContentByIdSuccessResponseDto
-  implements GetContentByIdSuccessResponseDto
-{
+export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 
@@ -23,9 +21,7 @@ export class GetContentByIdSuccessResponseDto
   versionId: string;
 }
 
-export class GetContentByIdErrorResponseDto
-  implements GetContentByIdErrorResponse
-{
+export class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

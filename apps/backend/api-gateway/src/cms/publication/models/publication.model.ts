@@ -206,9 +206,7 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
 }
 
 @ObjectType()
-export class PublicationActionOrderExecutionModel
-  implements PublicationActionOrderExecution
-{
+export class PublicationActionOrderExecutionModel implements PublicationActionOrderExecution {
   @Field(() => ID)
   id: string;
 

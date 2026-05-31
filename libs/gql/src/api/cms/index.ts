@@ -1,10 +1,10 @@
-import { CreateContentMutationVariables } from '../../__generated__/graphql';
-import { ContentGraphApiClient } from './content';
+import { CreateContentMutationVariables } from "../../__generated__/graphql";
+import { ContentGraphApiClient } from "./content";
 
-export * from './content';
-export * from './plan';
-export * from './publication';
-export * from './order';
+export * from "./content";
+export * from "./plan";
+export * from "./publication";
+export * from "./order";
 
 export class CmsGraphApiClient {
   token: string;

@@ -19,7 +19,7 @@ export const getPaymentCurrencies = async (
   options: {
     token: string;
     fetchPolicy: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {

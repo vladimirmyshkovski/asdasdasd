@@ -1,7 +1,7 @@
-import { Inject, OnModuleInit } from '@nestjs/common';
+import { Inject, OnModuleInit } from "@nestjs/common";
 
 export class GelService implements OnModuleInit {
-  @Inject('GEL_CLIENT')
+  @Inject("GEL_CLIENT")
   public client: any;
 
   async onModuleInit() {

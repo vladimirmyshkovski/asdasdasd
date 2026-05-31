@@ -33,9 +33,7 @@ export class GetPaymentCurrenciesInput implements GetPaymentCurrenciesRequest {
 }
 
 @InputType()
-export class CreatePaymentCurrencyInput
-  implements CreatePaymentCurrencyRequest
-{
+export class CreatePaymentCurrencyInput implements CreatePaymentCurrencyRequest {
   @Field(() => String)
   name: string;
 

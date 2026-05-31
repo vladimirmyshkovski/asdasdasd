@@ -103,9 +103,8 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationsByChannelId(
     request: GetPublicationsByChannelIdRequest,
   ): Promise<GetPublicationsByChannelIdResponse> {
-    const response = await this.publicationService.getPublicationsByChannelId(
-      request,
-    );
+    const response =
+      await this.publicationService.getPublicationsByChannelId(request);
     const publications = response.map((publication: any) => ({
       ...publication,
       channelId: publication.postId ? publication.postId : undefined,

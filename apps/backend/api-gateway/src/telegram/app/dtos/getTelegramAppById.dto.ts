@@ -17,9 +17,7 @@ export class GetTelegramAppByIdRequestDto implements GetTelegramAppByIdRequest {
   id: string;
 }
 
-export class GetTelegramAppByIdOutputDto
-  implements GetTelegramAppByIdSuccessResponse
-{
+export class GetTelegramAppByIdOutputDto implements GetTelegramAppByIdSuccessResponse {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;

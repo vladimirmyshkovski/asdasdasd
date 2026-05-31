@@ -35,9 +35,8 @@ export class PaymentCurrencyResolver {
     @Args('getPaymentCurrenciesData')
     input: GetPaymentCurrenciesInput,
   ) {
-    const { success, error } = await this.currencyService.getPaymentCurrencies(
-      input,
-    );
+    const { success, error } =
+      await this.currencyService.getPaymentCurrencies(input);
     console.log('error', error);
     console.log('success', success);
     if (success) {

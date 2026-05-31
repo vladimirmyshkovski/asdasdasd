@@ -3,8 +3,6 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
-  GetAdminedPublicChannelsByIdRequestDto,
-  GetAdminedPublicChannelsByIdResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
 } from './dtos';

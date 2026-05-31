@@ -23,15 +23,11 @@ export class CancelReactionResponseDto implements CancelReactionResponse {
   success?: CancelReactionSuccessResponseDto;
 }
 
-export class CancelReactionSuccessResponseDto
-  implements CancelReactionSuccessResponse
-{
+export class CancelReactionSuccessResponseDto implements CancelReactionSuccessResponse {
   succeed: boolean;
 }
 
-export class CancelReactionErrorResponseDto
-  implements CancelReactionErrorResponse
-{
+export class CancelReactionErrorResponseDto implements CancelReactionErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

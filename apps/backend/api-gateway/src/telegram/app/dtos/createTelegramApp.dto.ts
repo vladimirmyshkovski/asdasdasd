@@ -33,9 +33,7 @@ export class CreateTelegramAppInputDto implements CreateTelegramAppRequest {
 
 export class CreateTelegramAppRequestDto extends CreateTelegramAppInputDto {}
 
-export class CreateTelegramAppOutputDto
-  implements CreateTelegramAppSuccessResponse
-{
+export class CreateTelegramAppOutputDto implements CreateTelegramAppSuccessResponse {
   id: string;
 }
 

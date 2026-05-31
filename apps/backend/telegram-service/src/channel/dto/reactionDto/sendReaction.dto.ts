@@ -26,9 +26,7 @@ export class SendReactionResponseDto implements SendReactionResponse {
   success?: SendReactionSuccessResponseDto;
 }
 
-export class SendReactionSuccessResponseDto
-  implements SendReactionSuccessResponse
-{
+export class SendReactionSuccessResponseDto implements SendReactionSuccessResponse {
   emoji: string;
 }
 

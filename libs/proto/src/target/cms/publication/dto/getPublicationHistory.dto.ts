@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
 import {
   GetPublicationByIdSuccessResponse,
   GetPublicationsByPlanChannelIdErrorResponse,
@@ -6,12 +6,10 @@ import {
   GetPublicationsByPlanChannelIdRequest,
   GetPublicationsByPlanChannelIdResponse,
   GetPublicationsByPlanChannelIdSuccessResponse,
-  PublicationActionOrder
-} from '../publication.pb';
+  PublicationActionOrder,
+} from "../publication.pb";
 
-export class GetPublicationsByPlanChannelIdInputDto
-  implements GetPublicationsByPlanChannelIdRequest
-{
+export class GetPublicationsByPlanChannelIdInputDto implements GetPublicationsByPlanChannelIdRequest {
   @IsUUID()
   channelId: string;
 
@@ -24,9 +22,7 @@ export class GetPublicationsByPlanChannelIdInputDto
   limit?: number | undefined;
 }
 
-export class GetPublicationsByPlanChannelIdOutputDto
-  implements NonNullable<GetPublicationsByPlanChannelIdSuccessResponse>
-{
+export class GetPublicationsByPlanChannelIdOutputDto implements NonNullable<GetPublicationsByPlanChannelIdSuccessResponse> {
   publications: {
     id: string;
 
@@ -43,29 +39,23 @@ export class GetPublicationsByPlanChannelIdOutputDto
 
     endDate: string;
 
-    status: 'Archived' | 'Created' | 'Planed' | 'Published';
+    status: "Archived" | "Created" | "Planed" | "Published";
 
     orders: PublicationActionOrder[];
   }[];
 }
 
-export class GetPublicationsByPlanChannelIdRequestDto
-  implements GetPublicationsByPlanChannelIdRequest
-{
+export class GetPublicationsByPlanChannelIdRequestDto implements GetPublicationsByPlanChannelIdRequest {
   offset: number;
   limit: number;
   channelId: string;
 }
 
-export class GetPublicationsByPlanChannelIdSuccessResponseDto
-  implements GetPublicationsByPlanChannelIdSuccessResponse
-{
+export class GetPublicationsByPlanChannelIdSuccessResponseDto implements GetPublicationsByPlanChannelIdSuccessResponse {
   publications: GetPublicationByIdSuccessResponse[];
 }
 
-export class GetPublicationsByPlanChannelIdErrorResponseDto
-  implements GetPublicationsByPlanChannelIdErrorResponse
-{
+export class GetPublicationsByPlanChannelIdErrorResponseDto implements GetPublicationsByPlanChannelIdErrorResponse {
   @IsNumber()
   code: PublicationServiceErrorCode;
 
@@ -73,9 +63,7 @@ export class GetPublicationsByPlanChannelIdErrorResponseDto
   message: string;
 }
 
-export class GetPublicationsByPlanChannelIdResponseDto
-  implements GetPublicationsByPlanChannelIdResponse
-{
+export class GetPublicationsByPlanChannelIdResponseDto implements GetPublicationsByPlanChannelIdResponse {
   success?: GetPublicationsByPlanChannelIdSuccessResponseDto;
   error?: GetPublicationsByPlanChannelIdErrorResponseDto;
 }

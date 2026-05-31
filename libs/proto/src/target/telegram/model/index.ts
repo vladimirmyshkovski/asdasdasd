@@ -1,2 +1,2 @@
-export * from './app.model';
-export * from './channel.model';
+export * from "./app.model";
+export * from "./channel.model";
