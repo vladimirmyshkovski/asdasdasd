@@ -25,6 +25,7 @@
   "dependencies": {
     "@apollo/client": "^4.2.0",
     "@apollo/server": "^5.5.1",
+    "@as-integrations/express5": "^1.1.2",
     "@graphql-tools/utils": "^11.1.0",
     "@grpc/grpc-js": "^1.14.4",
     "@kvads/common-module": "workspace:^",
