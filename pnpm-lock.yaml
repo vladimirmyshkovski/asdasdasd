@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@kvads/edgedb-module':
+      '@kvads/gel-module':
         specifier: workspace:^
-        version: link:modules/edgedb-module
+        version: link:modules/gel-module
       glob:
         specifier: ^13.0.6
         version: 13.0.6
@@ -33,6 +33,9 @@ importers:
       '@apollo/server':
         specifier: ^5.5.1
         version: 5.5.1(graphql@16.14.0)
+      '@as-integrations/express5':
+        specifier: ^1.1.2
+        version: 1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)
       '@graphql-tools/utils':
         specifier: ^11.1.0
         version: 11.1.0(graphql@16.14.0)
@@ -50,7 +53,7 @@ importers:
         version: link:../../../libs/proto
       '@nestjs/apollo':
         specifier: ^13.4.2
-        version: 13.4.2(@apollo/server@5.5.1(graphql@16.14.0))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(@nestjs/graphql@13.4.2(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(bufferutil@4.1.0)(class-transformer@0.5.1)(class-validator@0.15.1)(crossws@0.3.5)(graphql@16.14.0)(reflect-metadata@0.1.14)(ts-morph@27.0.2)(utf-8-validate@5.0.10))(graphql@16.14.0)
+        version: 13.4.2(@apollo/server@5.5.1(graphql@16.14.0))(@as-integrations/express5@1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(@nestjs/graphql@13.4.2(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(bufferutil@4.1.0)(class-transformer@0.5.1)(class-validator@0.15.1)(crossws@0.3.5)(graphql@16.14.0)(reflect-metadata@0.1.14)(ts-morph@27.0.2)(utf-8-validate@5.0.10))(graphql@16.14.0)
       '@nestjs/axios':
         specifier: ^4.0.1
         version: 4.0.1(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.16.1)(rxjs@7.8.2)
@@ -102,9 +105,9 @@ importers:
       class-validator:
         specifier: ^0.15.1
         version: 0.15.1
-      edgedb:
-        specifier: ^1.5.9
-        version: 1.5.12
+      gel:
+        specifier: ^2.2.0
+        version: 2.2.0
       graphql:
         specifier: ^16.8.1
         version: 16.14.0
@@ -256,9 +259,9 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.4
         version: 1.14.4
-      '@kvads/edgedb-module':
+      '@kvads/gel-module':
         specifier: workspace:^
-        version: link:../../../modules/edgedb-module
+        version: link:../../../modules/gel-module
       '@kvads/proto':
         specifier: workspace:^
         version: link:../../../libs/proto
@@ -398,9 +401,9 @@ importers:
       '@kvads/common-module':
         specifier: workspace:^
         version: link:../../../modules/common-module
-      '@kvads/edgedb-module':
+      '@kvads/gel-module':
         specifier: workspace:^
-        version: link:../../../modules/edgedb-module
+        version: link:../../../modules/gel-module
       '@kvads/logger-module':
         specifier: workspace:^
         version: link:../../../modules/logger-module
@@ -440,9 +443,6 @@ importers:
       class-validator:
         specifier: ^0.15.1
         version: 0.15.1
-      edgedb:
-        specifier: ^1.5.9
-        version: 1.5.12
       gel:
         specifier: ^2.2.0
         version: 2.2.0
@@ -525,9 +525,9 @@ importers:
 
   apps/backend/nodejs-auth-service:
     dependencies:
-      edgedb:
-        specifier: ^1.4.1
-        version: 1.5.12
+      gel:
+        specifier: ^2.2.0
+        version: 2.2.0
     devDependencies:
       '@types/node':
         specifier: ^16.18.0
@@ -574,9 +574,9 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.4
         version: 1.14.4
-      '@kvads/edgedb-module':
+      '@kvads/gel-module':
         specifier: workspace:^
-        version: link:../../../modules/edgedb-module
+        version: link:../../../modules/gel-module
       '@kvads/minio-client-module':
         specifier: workspace:^
         version: link:../../../modules/minio-client-module
@@ -785,9 +785,9 @@ importers:
       '@kvads/common-module':
         specifier: workspace:^
         version: link:../../../modules/common-module
-      '@kvads/edgedb-module':
+      '@kvads/gel-module':
         specifier: workspace:^
-        version: link:../../../modules/edgedb-module
+        version: link:../../../modules/gel-module
       '@kvads/minio-client-module':
         specifier: workspace:^
         version: link:../../../modules/minio-client-module
@@ -827,9 +827,6 @@ importers:
       class-validator:
         specifier: ^0.15.1
         version: 0.15.1
-      edgedb:
-        specifier: ^1.5.9
-        version: 1.5.12
       file-type-mime:
         specifier: ^0.4.7
         version: 0.4.7
@@ -1241,9 +1238,6 @@ importers:
       class-validator:
         specifier: ^0.15.1
         version: 0.15.1
-      edgedb:
-        specifier: ^1.5.9
-        version: 1.5.12
       gel:
         specifier: ^2.2.0
         version: 2.2.0
@@ -1310,14 +1304,11 @@ importers:
         specifier: ^2.8.1
         version: 2.8.1
 
-  modules/edgedb-module:
+  modules/gel-module:
     dependencies:
       '@nestjs/common':
         specifier: ^11.1.23
         version: 11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2)
-      edgedb:
-        specifier: ^1.5.9
-        version: 1.5.12
       gel:
         specifier: ^2.2.0
         version: 2.2.0
@@ -2113,6 +2104,13 @@ packages:
   '@arr/every@1.0.1':
     resolution: {integrity: sha512-UQFQ6SgyJ6LX42W8rHCs8KVc0JS0tzVL9ct4XYedJukskYVWTo49tNiMEK9C2HTyarbNiT/RVIRSY82vH+6sTg==}
     engines: {node: '>=4'}
+
+  '@as-integrations/express5@1.1.2':
+    resolution: {integrity: sha512-BxfwtcWNf2CELDkuPQxi5Zl3WqY/dQVJYafeCBOGoFQjv5M0fjhxmAFZ9vKx/5YKKNeok4UY6PkFbHzmQrdxIA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@apollo/server': ^4.0.0 || ^5.0.0
+      express: ^5.0.0
 
   '@astrojs/check@0.9.9':
     resolution: {integrity: sha512-A5UW8uIuErLWEoRQvzgXpO1gTjUFtK8r7nU2Z7GewAMxUb7bPvpk11qaKKgxqXlHJWlAvaaxy+Xg28A6bmQ1Tg==}
@@ -8578,11 +8576,6 @@ packages:
   eciesjs@0.4.18:
     resolution: {integrity: sha512-wG99Zcfcys9fZux7Cft8BAX/YrOJLJSZ3jyYPfhZHqN2E+Ffx+QXBDsv3gubEgPtV6dTzJMSQUwk1H98/t/0wQ==}
     engines: {bun: '>=1', deno: '>=2', node: '>=16'}
-
-  edgedb@1.5.12:
-    resolution: {integrity: sha512-IZHCAyKmdSpLqGuM2oSrw0037Qr8Y0S5KoJYArsc5KYJCv10ScU7Uyr/b7pOd2UYWx8DBFSyTmMweIgFRVOdCQ==}
-    engines: {node: '>= 18.0.0'}
-    hasBin: true
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
@@ -15344,6 +15337,11 @@ snapshots:
 
   '@arr/every@1.0.1': {}
 
+  '@as-integrations/express5@1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)':
+    dependencies:
+      '@apollo/server': 5.5.1(graphql@16.14.0)
+      express: 5.2.1
+
   '@astrojs/check@0.9.9(prettier-plugin-astro@0.14.1)(prettier@3.8.3)(typescript@5.9.3)':
     dependencies:
       '@astrojs/language-server': 2.16.10(prettier-plugin-astro@0.14.1)(prettier@3.8.3)(typescript@5.9.3)
@@ -16566,6 +16564,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/plugin-transform-private-methods@7.29.7(@babel/core@7.28.6)':
+    dependencies:
+      '@babel/core': 7.28.6
+      '@babel/helper-create-class-features-plugin': 7.29.7(@babel/core@7.28.6)
+      '@babel/helper-plugin-utils': 7.29.7
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/plugin-transform-private-methods@7.29.7(@babel/core@7.29.7)':
     dependencies:
       '@babel/core': 7.29.7
@@ -16814,7 +16820,7 @@ snapshots:
       '@babel/plugin-transform-optional-catch-binding': 7.29.7(@babel/core@7.28.6)
       '@babel/plugin-transform-optional-chaining': 7.29.7(@babel/core@7.28.6)
       '@babel/plugin-transform-parameters': 7.29.7(@babel/core@7.28.6)
-      '@babel/plugin-transform-private-methods': 7.28.6(@babel/core@7.28.6)
+      '@babel/plugin-transform-private-methods': 7.29.7(@babel/core@7.28.6)
       '@babel/plugin-transform-private-property-in-object': 7.29.7(@babel/core@7.28.6)
       '@babel/plugin-transform-property-literals': 7.29.7(@babel/core@7.28.6)
       '@babel/plugin-transform-regenerator': 7.29.7(@babel/core@7.28.6)
@@ -19318,7 +19324,7 @@ snapshots:
       '@napi-rs/nice-win32-x64-msvc': 1.1.1
     optional: true
 
-  '@nestjs/apollo@13.4.2(@apollo/server@5.5.1(graphql@16.14.0))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(@nestjs/graphql@13.4.2(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(bufferutil@4.1.0)(class-transformer@0.5.1)(class-validator@0.15.1)(crossws@0.3.5)(graphql@16.14.0)(reflect-metadata@0.1.14)(ts-morph@27.0.2)(utf-8-validate@5.0.10))(graphql@16.14.0)':
+  '@nestjs/apollo@13.4.2(@apollo/server@5.5.1(graphql@16.14.0))(@as-integrations/express5@1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1))(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(@nestjs/graphql@13.4.2(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.24)(bufferutil@4.1.0)(class-transformer@0.5.1)(class-validator@0.15.1)(crossws@0.3.5)(graphql@16.14.0)(reflect-metadata@0.1.14)(ts-morph@27.0.2)(utf-8-validate@5.0.10))(graphql@16.14.0)':
     dependencies:
       '@apollo/server': 5.5.1(graphql@16.14.0)
       '@apollo/server-plugin-landing-page-graphql-playground': 4.0.1(@apollo/server@5.5.1(graphql@16.14.0))
@@ -19329,6 +19335,8 @@ snapshots:
       iterall: 1.3.0
       lodash.omit: 4.18.0
       tslib: 2.8.1
+    optionalDependencies:
+      '@as-integrations/express5': 1.1.2(@apollo/server@5.5.1(graphql@16.14.0))(express@5.2.1)
 
   '@nestjs/axios@4.0.1(@nestjs/common@11.1.24(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.16.1)(rxjs@7.8.2)':
     dependencies:
@@ -24618,16 +24626,6 @@ snapshots:
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
-
-  edgedb@1.5.12:
-    dependencies:
-      debug: 4.4.3
-      env-paths: 3.0.0
-      semver: 7.8.1
-      shell-quote: 1.8.4
-      which: 4.0.0
-    transitivePeerDependencies:
-      - supports-color
 
   ee-first@1.1.1: {}
 
