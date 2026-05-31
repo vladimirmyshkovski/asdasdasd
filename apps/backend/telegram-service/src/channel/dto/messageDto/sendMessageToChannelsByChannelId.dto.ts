@@ -15,9 +15,7 @@ export class SendMessageInChannelByChannelIdInputDto {
   accessHash: bigInt.BigInteger;
 }
 
-export class SendMessageInChannelByChannelIdRequestDto
-  implements SendMessageInChannelByChannelIdRequest
-{
+export class SendMessageInChannelByChannelIdRequestDto implements SendMessageInChannelByChannelIdRequest {
   files: FileRequestDto[];
   channelId: string;
 }
@@ -29,16 +27,12 @@ export class FileRequestDto implements FileRequest {
   prev?: string | undefined;
 }
 
-export class SendMessageInChannelByChannelIdErrorResponseDto
-  implements SendMessageInChannelByChannelIdErrorResponse
-{
+export class SendMessageInChannelByChannelIdErrorResponseDto implements SendMessageInChannelByChannelIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class SendMessageInChannelByChannelIdSuccessResponseDto
-  implements SendMessageInChannelByChannelIdSuccessResponse
-{
+export class SendMessageInChannelByChannelIdSuccessResponseDto implements SendMessageInChannelByChannelIdSuccessResponse {
   postId: string;
 }
 
@@ -53,9 +47,7 @@ export class FileResponseDto {
   tgId: string;
 }
 
-export class SendMessageInChannelByChannelIdResponseDto
-  implements SendMessageInChannelByChannelIdResponse
-{
+export class SendMessageInChannelByChannelIdResponseDto implements SendMessageInChannelByChannelIdResponse {
   error?: SendMessageInChannelByChannelIdErrorResponseDto;
   success?: SendMessageInChannelByChannelIdSuccessResponseDto;
 }

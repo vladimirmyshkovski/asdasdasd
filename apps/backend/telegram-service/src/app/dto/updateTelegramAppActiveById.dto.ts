@@ -3,15 +3,11 @@ import type {
   UpdateTelegramAppActiveByIdReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 
-export class UpdateTelegramAppActiveByIdInputDto
-  implements UpdateTelegramAppActiveByIdArgs
-{
+export class UpdateTelegramAppActiveByIdInputDto implements UpdateTelegramAppActiveByIdArgs {
   id: string;
   active: boolean;
 }
 
-export class UpdateTelegramAppActiveByIdOutputDto
-  implements NonNullable<UpdateTelegramAppActiveByIdReturns>
-{
+export class UpdateTelegramAppActiveByIdOutputDto implements NonNullable<UpdateTelegramAppActiveByIdReturns> {
   id: string;
 }

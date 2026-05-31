@@ -19,10 +19,7 @@ import {
   GetPlansByChannelIdRequestDto,
   GetPlansByChannelIdResponseDto,
 } from './dto';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 
 // @Logger()
 @Injectable()

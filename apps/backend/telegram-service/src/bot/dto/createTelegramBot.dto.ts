@@ -27,16 +27,12 @@ export class CreateTelegramBotRequestDto implements CreateTelegramBotRequest {
   token: string;
 }
 
-export class CreateTelegramBotErrorResponseDto
-  implements CreateTelegramBotErrorResponse
-{
+export class CreateTelegramBotErrorResponseDto implements CreateTelegramBotErrorResponse {
   code: CreateTelegramBotErrorCode;
   message: string;
 }
 
-export class CreateTelegramBotSuccessResponseDto
-  implements CreateTelegramBotSuccessResponse
-{
+export class CreateTelegramBotSuccessResponseDto implements CreateTelegramBotSuccessResponse {
   id: string;
 }
 

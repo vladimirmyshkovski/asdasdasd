@@ -1,9 +1,7 @@
 import { UpdatePublicationByIdRequest } from '@proto/cms/publication/publication.pb';
 import { PublicationStatus } from '@proto/cms/cms.interfaces';
 
-export declare class UpdatePublicationByIdRequestDto
-  implements UpdatePublicationByIdRequest
-{
+export declare class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
   id: string;
   channelId: string;
   contentId: string;

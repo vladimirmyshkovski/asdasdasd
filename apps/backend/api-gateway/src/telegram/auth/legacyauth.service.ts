@@ -36,9 +36,8 @@ export class TelegramLegacyAuthService implements OnModuleInit {
   async sendCodeByAppId(
     request: SendCodeByAppIdInputDto,
   ): Promise<SendCodeByAppIdOutputDto> {
-    const response = await this.telegramLegacyAuthGRPCService.sendCodeByAppId(
-      request,
-    );
+    const response =
+      await this.telegramLegacyAuthGRPCService.sendCodeByAppId(request);
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
       if (success) {
@@ -57,9 +56,8 @@ export class TelegramLegacyAuthService implements OnModuleInit {
   async verifyCodeByAppId(
     request: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
-    const response = await this.telegramLegacyAuthGRPCService.sendCodeByAppId(
-      request,
-    );
+    const response =
+      await this.telegramLegacyAuthGRPCService.sendCodeByAppId(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {

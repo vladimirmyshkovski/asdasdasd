@@ -13,21 +13,15 @@ import {
 type GetTelegramChannelsByAppIdChannel =
   GetTelegramChannelsByAppIdReturns[number];
 
-export class GetTelegramChannelsByAppIdRequestDto
-  implements GetTelegramChannelsByAppIdRequest
-{
+export class GetTelegramChannelsByAppIdRequestDto implements GetTelegramChannelsByAppIdRequest {
   appId: string;
 }
 
-export class GetTelegramChannelsByAppIdInputDto
-  implements GetTelegramChannelsByAppIdArgs
-{
+export class GetTelegramChannelsByAppIdInputDto implements GetTelegramChannelsByAppIdArgs {
   appId: string;
 }
 
-export class GetTelegramChannelsByAppIdOutputDto
-  implements GetTelegramChannelsByAppIdChannel
-{
+export class GetTelegramChannelsByAppIdOutputDto implements GetTelegramChannelsByAppIdChannel {
   id: string;
   app: { id: string };
   username: string;
@@ -37,9 +31,7 @@ export class GetTelegramChannelsByAppIdOutputDto
   accessHash: string;
 }
 
-export class GetTelegramChannelsByAppIdSuccessResponseDto
-  implements GetTelegramChannelsByAppIdSuccessResponse
-{
+export class GetTelegramChannelsByAppIdSuccessResponseDto implements GetTelegramChannelsByAppIdSuccessResponse {
   channels: {
     id: string;
     app: { id: string };
@@ -51,16 +43,12 @@ export class GetTelegramChannelsByAppIdSuccessResponseDto
   }[];
 }
 
-export class GetTelegramChannelsByAppIdErrorResponseDto
-  implements GetTelegramChannelsByAppIdErrorResponse
-{
+export class GetTelegramChannelsByAppIdErrorResponseDto implements GetTelegramChannelsByAppIdErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class GetTelegramChannelsByAppIdResponseDto
-  implements GetTelegramChannelsByAppIdResponse
-{
+export class GetTelegramChannelsByAppIdResponseDto implements GetTelegramChannelsByAppIdResponse {
   success?: GetTelegramChannelsByAppIdSuccessResponseDto | undefined;
   error?: GetTelegramChannelsByAppIdErrorResponseDto | undefined;
 }

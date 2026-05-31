@@ -14,9 +14,7 @@ export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
   id: string;
 }
 
-export class GetTelegramAppByIdOutputDto
-  implements NonNullable<GetTelegramAppByIdReturns>
-{
+export class GetTelegramAppByIdOutputDto implements NonNullable<GetTelegramAppByIdReturns> {
   account: string;
   apiHash: string;
   apiId: string;
@@ -30,9 +28,7 @@ export class GetTelegramAppByIdRequestDto implements GetTelegramAppByIdRequest {
   id: string;
 }
 
-export class GetTelegramAppByIdSuccessResponseDto
-  implements GetTelegramAppByIdSuccessResponse
-{
+export class GetTelegramAppByIdSuccessResponseDto implements GetTelegramAppByIdSuccessResponse {
   id: string;
   account: string;
   apiHash: string;
@@ -43,16 +39,12 @@ export class GetTelegramAppByIdSuccessResponseDto
   active: boolean;
 }
 
-export class GetTelegramAppByIdErrorResponseDto
-  implements GetTelegramAppByIdErrorResponse
-{
+export class GetTelegramAppByIdErrorResponseDto implements GetTelegramAppByIdErrorResponse {
   code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class GetTelegramAppByIdResponseDto
-  implements GetTelegramAppByIdResponse
-{
+export class GetTelegramAppByIdResponseDto implements GetTelegramAppByIdResponse {
   success?: GetTelegramAppByIdSuccessResponseDto;
   error?: GetTelegramAppByIdErrorResponseDto;
 }

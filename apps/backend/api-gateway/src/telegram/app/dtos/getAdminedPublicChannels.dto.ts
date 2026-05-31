@@ -32,9 +32,7 @@ class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   accessHash: string;
 }
 
-export class GetAdminedPublicChannelsByIdInputDto
-  implements GetAdminedPublicChannelsByIdRequest
-{
+export class GetAdminedPublicChannelsByIdInputDto implements GetAdminedPublicChannelsByIdRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
@@ -42,9 +40,7 @@ export class GetAdminedPublicChannelsByIdInputDto
 
 export class GetAdminedPublicChannelsByIdRequestDto extends GetAdminedPublicChannelsByIdInputDto {}
 
-export class GetAdminedPublicChannelsByIdOutputDto
-  implements GetAdminedPublicChannelsByIdSuccessResponse
-{
+export class GetAdminedPublicChannelsByIdOutputDto implements GetAdminedPublicChannelsByIdSuccessResponse {
   channels: ChannelDto[];
 }
 

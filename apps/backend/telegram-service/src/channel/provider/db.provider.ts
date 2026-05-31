@@ -99,18 +99,14 @@ export class TelegramChannelDatabaseProvider {
     input: GetTelegramChannelsCountByAccountInputDto,
   ): Promise<GetTelegramChannelsCountByAccountOutputDto> {
     const count =
-      (await getTelegramChannelsCountByAccount(this.$gel.client, input)) ||
-      0;
+      (await getTelegramChannelsCountByAccount(this.$gel.client, input)) || 0;
     return { count };
   }
 
   async getTelegramChannelsByAppId(
     input: GetTelegramChannelsByAppIdInputDto,
   ): Promise<GetTelegramChannelsByAppIdOutputDto[]> {
-    const channels = await getTelegramChannelsByAppId(
-      this.$gel.client,
-      input,
-    );
+    const channels = await getTelegramChannelsByAppId(this.$gel.client, input);
     return channels;
   }
 

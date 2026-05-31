@@ -3,9 +3,7 @@ import {
   CreateTelegramChannelInfoReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 
-export class CreateTelegramChannelInfoInputDto
-  implements CreateTelegramChannelInfoArgs
-{
+export class CreateTelegramChannelInfoInputDto implements CreateTelegramChannelInfoArgs {
   channelId: string;
   blocked: boolean;
   hiddenPrehistory: boolean;
@@ -23,8 +21,6 @@ export class CreateTelegramChannelInfoInputDto
   photo?: string;
 }
 
-export class CreateTelegramChannelInfoOutputDto
-  implements CreateTelegramChannelInfoReturns
-{
+export class CreateTelegramChannelInfoOutputDto implements CreateTelegramChannelInfoReturns {
   id: string;
 }

@@ -16,30 +16,22 @@ export class GetAllPinnedMessagesInputDto {
   limit: number;
 }
 
-export class GetAllPinnedMessagesRequestDto
-  implements GetAllPinnedMessagesRequest
-{
+export class GetAllPinnedMessagesRequestDto implements GetAllPinnedMessagesRequest {
   channelId: string;
   offset: number;
   limit: number;
 }
 
-export class GetAllPinnedMessagesResponseDto
-  implements GetAllPinnedMessagesResponse
-{
+export class GetAllPinnedMessagesResponseDto implements GetAllPinnedMessagesResponse {
   error?: GetAllPinnedMessagesErrorResponseDto;
   success?: GetAllPinnedMessagesSuccessResponseDto;
 }
 
-export class GetAllPinnedMessagesErrorResponseDto
-  implements GetAllPinnedMessagesErrorResponse
-{
+export class GetAllPinnedMessagesErrorResponseDto implements GetAllPinnedMessagesErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class GetAllPinnedMessagesSuccessResponseDto
-  implements GetAllPinnedMessagesSuccessResponse
-{
+export class GetAllPinnedMessagesSuccessResponseDto implements GetAllPinnedMessagesSuccessResponse {
   pinnedMessages: MessageOfChannelDto[];
 }

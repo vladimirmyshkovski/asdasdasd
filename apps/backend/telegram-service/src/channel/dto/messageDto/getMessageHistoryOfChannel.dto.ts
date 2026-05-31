@@ -59,16 +59,12 @@ export class MessageOfChannelDto implements MessageOfChannel {
   groupedId?: string;
 }
 
-export class GetMessagesHistoryOfChannelSuccessResponseDto
-  implements GetMessagesHistoryOfChannelSuccessResponse
-{
+export class GetMessagesHistoryOfChannelSuccessResponseDto implements GetMessagesHistoryOfChannelSuccessResponse {
   messages: MessageOfChannelDto[];
   newOffset: number;
 }
 
-export class GetMessageHistoryOfChannelResponseDto
-  implements GetMessageHistoryOfChannelResponse
-{
+export class GetMessageHistoryOfChannelResponseDto implements GetMessageHistoryOfChannelResponse {
   error?: GetMessageHistoryOfChannelErrorResponseDto;
   success?: GetMessagesHistoryOfChannelSuccessResponseDto;
 }

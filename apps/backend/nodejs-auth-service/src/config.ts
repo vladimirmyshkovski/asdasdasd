@@ -1,8 +1,0 @@
-export const SERVER_PORT = 3000;
-/**
- * You can get this value by running `gel instance credentials`.
- * Value should be:
- * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
- */
-export const GEL_AUTH_BASE_URL =
-  process.env.GEL_AUTH_BASE_URL || 'http://localhost:10712/branch/auth/ext/auth/';

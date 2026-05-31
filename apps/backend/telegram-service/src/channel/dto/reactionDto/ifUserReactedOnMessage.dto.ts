@@ -21,15 +21,11 @@ export class CheckReactionRequestDto implements CheckReactionRequest {
   emoji: string;
 }
 
-export class CheckReactionSuccessResponseDto
-  implements CheckReactionSuccessResponse
-{
+export class CheckReactionSuccessResponseDto implements CheckReactionSuccessResponse {
   isReacted: boolean;
 }
 
-export class CheckReactionErrorResponseDto
-  implements CheckReactionErrorResponse
-{
+export class CheckReactionErrorResponseDto implements CheckReactionErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

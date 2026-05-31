@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { PaymentCurrencyService } from './currency.service';
 import {
   CreatePaymentCurrencyRequest,
@@ -43,9 +43,8 @@ export class PaymentCurrencyController {
   async createPaymentCurrency(
     @Body() request: CreatePaymentCurrencyRequest,
   ): Promise<CreatePaymentCurrencyResponse> {
-    const { success, error } = await this.currencyService.createPaymentCurrency(
-      request,
-    );
+    const { success, error } =
+      await this.currencyService.createPaymentCurrency(request);
     if (success) {
       return { success };
     }

@@ -17,9 +17,7 @@ import { PaymentEvmInvoiceService } from './invoice.service';
 
 @Controller()
 @PaymentEvmInvoiceServiceControllerMethods()
-export class PaymentEvmInvoiceController
-  implements PaymentEvmInvoiceServiceController
-{
+export class PaymentEvmInvoiceController implements PaymentEvmInvoiceServiceController {
   private readonly logger: LoggerService = logger;
   constructor(private readonly evmInvoiceService: PaymentEvmInvoiceService) {}
 
@@ -35,9 +33,8 @@ export class PaymentEvmInvoiceController
   async getPaymentEvmInvoiceById(
     request: GetPaymentEvmInvoiceByIdRequest,
   ): Promise<GetPaymentEvmInvoiceByIdResponse> {
-    const success = await this.evmInvoiceService.getPaymentEvmInvoiceById(
-      request,
-    );
+    const success =
+      await this.evmInvoiceService.getPaymentEvmInvoiceById(request);
     if (success) {
       return { success: { ...success } };
     }

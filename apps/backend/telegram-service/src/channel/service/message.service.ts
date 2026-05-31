@@ -291,9 +291,8 @@ export class MessageTelegramChannelService {
     toChannelUsername,
     messageIds,
   }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
-    const { client, error } = await this.baseService.getTelegramClientByAppId(
-      appId,
-    );
+    const { client, error } =
+      await this.baseService.getTelegramClientByAppId(appId);
     if (!client) return { error };
 
     try {
@@ -356,9 +355,8 @@ export class MessageTelegramChannelService {
       username = success.username;
     }
 
-    const { client } = await this.channelService.getTelegramClientByChannelId(
-      channelId,
-    );
+    const { client } =
+      await this.channelService.getTelegramClientByChannelId(channelId);
     if (!client) {
       throw new Error();
     }

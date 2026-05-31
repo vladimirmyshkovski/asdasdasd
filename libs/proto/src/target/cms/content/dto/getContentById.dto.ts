@@ -11,9 +11,7 @@ export class GetContentByIdRequestDto implements GetContentByIdRequest {
   id: string;
 }
 
-export class GetContentByIdSuccessResponseDto
-  implements GetContentByIdSuccessResponse
-{
+export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponse {
   @IsUUID()
   id: string;
 
@@ -30,9 +28,7 @@ export class GetContentByIdSuccessResponseDto
   next: string;
 }
 
-export class GetContentByIdErrorResponseDto
-  implements GetContentByIdErrorResponse
-{
+export class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

@@ -23,15 +23,11 @@ export class GetPinnedMessageResponseDto implements GetPinnedMessageResponse {
   success?: GetPinnedMessageSuccessResponseDto;
 }
 
-export class GetPinnedMessageErrorResponseDto
-  implements GetPinnedMessageErrorResponse
-{
+export class GetPinnedMessageErrorResponseDto implements GetPinnedMessageErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class GetPinnedMessageSuccessResponseDto
-  implements GetPinnedMessageSuccessResponse
-{
+export class GetPinnedMessageSuccessResponseDto implements GetPinnedMessageSuccessResponse {
   pinnedMessage: MessageOfChannelDto;
 }

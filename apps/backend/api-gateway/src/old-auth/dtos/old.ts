@@ -27,9 +27,7 @@ export type CreateUserByEmailAndPasswordReturnType = Awaited<
   ReturnType<typeof createUserByEmailAndPassword>
 >;
 
-export class CreateUserByEmailAndPasswordInputDto
-  implements CreateUserByEmailAndPasswordParamsType
-{
+export class CreateUserByEmailAndPasswordInputDto implements CreateUserByEmailAndPasswordParamsType {
   @IsString()
   @IsNotEmpty()
   password: string;
@@ -39,9 +37,7 @@ export class CreateUserByEmailAndPasswordInputDto
   email: string;
 }
 
-export class CreateUserByEmailAndPasswordOutputDto
-  implements CreateUserByEmailAndPasswordReturnType
-{
+export class CreateUserByEmailAndPasswordOutputDto implements CreateUserByEmailAndPasswordReturnType {
   @IsUUID()
   @IsNotEmpty()
   id: string;

@@ -25,7 +25,6 @@ import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
 import { logger } from './channel.logger';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { PlanModel } from '@api/cms';
 
 @Logger()
 @Resolver(() => TelegramChannelModel)
@@ -56,7 +55,10 @@ export class TelegramChannelResolver {
           about: '',
         });
       if (success) {
-        resultChannels.push({ id: success.id, username: channelInput.username });
+        resultChannels.push({
+          id: success.id,
+          username: channelInput.username,
+        });
       } else {
         console.log('error', error);
         throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);

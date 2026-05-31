@@ -7,29 +7,21 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
-export class GetChannelParticipantRequestDto
-  implements GetChannelParticipantRequest
-{
+export class GetChannelParticipantRequestDto implements GetChannelParticipantRequest {
   channelId: string;
   username: string;
 }
 
-export class GetChannelParticipantSuccessResponseDto
-  implements GetChannelParticipantSuccessResponse
-{
+export class GetChannelParticipantSuccessResponseDto implements GetChannelParticipantSuccessResponse {
   dateJoined: string;
 }
 
-export class GetChannelParticipantErrorResponseDto
-  implements GetChannelParticipantErrorResponse
-{
+export class GetChannelParticipantErrorResponseDto implements GetChannelParticipantErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class GetChannelParticipantResponseDto
-  implements GetChannelParticipantResponse
-{
+export class GetChannelParticipantResponseDto implements GetChannelParticipantResponse {
   error?: GetChannelParticipantErrorResponseDto;
   success?: GetChannelParticipantSuccessResponseDto;
 }

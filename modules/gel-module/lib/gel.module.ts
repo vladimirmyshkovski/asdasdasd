@@ -1,5 +1,5 @@
-import { DynamicModule, Module } from '@nestjs/common';
-import { GelService } from './gel.service';
+import { DynamicModule, Module } from "@nestjs/common";
+import { GelService } from "./gel.service";
 
 @Module({})
 export class GelModule {
@@ -8,7 +8,7 @@ export class GelModule {
       module: GelModule,
       providers: [
         {
-          provide: 'GEL_CLIENT',
+          provide: "GEL_CLIENT",
           useValue: client,
         },
         GelService,

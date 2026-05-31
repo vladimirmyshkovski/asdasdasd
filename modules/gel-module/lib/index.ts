@@ -1,2 +1,2 @@
-export { GelService } from './gel.service';
-export { GelModule } from './gel.module';
+export { GelService } from "./gel.service";
+export { GelModule } from "./gel.module";

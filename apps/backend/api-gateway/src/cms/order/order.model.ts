@@ -50,9 +50,7 @@ export class PublicationEmojiInput {
 }
 
 @InputType()
-export class CreatePublicationJoinsOrderInput
-  implements CreatePublicationJoinsOrderRequest
-{
+export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsOrderRequest {
   @Field(() => ID!)
   publicationId: string;
 
@@ -76,9 +74,7 @@ export class CreatePublicationJoinsOrderInput
 }
 
 @InputType()
-export class CreatePublicationJoinsOrderExecutionInput
-  implements CreatePublicationJoinsOrderExecutionRequest
-{
+export class CreatePublicationJoinsOrderExecutionInput implements CreatePublicationJoinsOrderExecutionRequest {
   @Field(() => ID!)
   orderId: string;
 
@@ -93,9 +89,7 @@ export class CreatePublicationJoinsOrderExecutionInput
 }
 
 @InputType()
-export class CreatePublicationViewsOrderInput
-  implements CreatePublicationViewsOrderRequest
-{
+export class CreatePublicationViewsOrderInput implements CreatePublicationViewsOrderRequest {
   @Field(() => ID!)
   publicationId: string;
 
@@ -119,9 +113,7 @@ export class CreatePublicationViewsOrderInput
 }
 
 @InputType()
-export class CreatePublicationViewsOrderExecutionInput
-  implements CreatePublicationViewsOrderExecutionRequest
-{
+export class CreatePublicationViewsOrderExecutionInput implements CreatePublicationViewsOrderExecutionRequest {
   @Field(() => ID!)
   orderId: string;
 
@@ -136,9 +128,7 @@ export class CreatePublicationViewsOrderExecutionInput
 }
 
 @InputType()
-export class CreatePublicationEmojisOrderInput
-  implements CreatePublicationEmojisOrderRequest
-{
+export class CreatePublicationEmojisOrderInput implements CreatePublicationEmojisOrderRequest {
   @Field(() => ID!)
   publicationId: string;
 
@@ -165,9 +155,7 @@ export class CreatePublicationEmojisOrderInput
 }
 
 @InputType()
-export class CreatePublicationEmojisOrderExecutionInput
-  implements CreatePublicationEmojisOrderExecutionRequest
-{
+export class CreatePublicationEmojisOrderExecutionInput implements CreatePublicationEmojisOrderExecutionRequest {
   @Field(() => ID!)
   orderId: string;
 

@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationUpdatePlanByIdArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationUpdatePlanByIdArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const UPDATE_PLAN_BY_ID = gql(`
   mutation updatePlanById($updatePlanData: UpdatePlanInput!) {
@@ -17,7 +17,7 @@ const UPDATE_PLAN_BY_ID = gql(`
 
 export const updatePlanById = async (
   variables: MutationUpdatePlanByIdArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -26,16 +26,16 @@ export const updatePlanById = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.updatePlanById;
     }
   } catch (error) {
-    console.error('Error in updatePlanById', error);
-    let message = 'error';
+    console.error("Error in updatePlanById", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

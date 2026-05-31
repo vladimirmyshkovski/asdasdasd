@@ -30,7 +30,7 @@ import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/src/target/telegram/bot.
 
 const baseProtoPath = join(
   __dirname,
-  "../../node_modules/@kvads/proto/src/source/proto"
+  "../../node_modules/@kvads/proto/src/source/proto",
 );
 
 export const options = {

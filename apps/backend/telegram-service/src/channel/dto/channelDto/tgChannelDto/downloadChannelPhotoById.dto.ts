@@ -6,28 +6,20 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
-export class DownloadChannelPhotoByIdRequestDto
-  implements DownloadChannelPhotoByIdRequest
-{
+export class DownloadChannelPhotoByIdRequestDto implements DownloadChannelPhotoByIdRequest {
   channelId: string;
 }
 
-export class DownloadChannelPhotoByIdSuccessResponseDto
-  implements DownloadChannelPhotoByIdSuccessResponse
-{
+export class DownloadChannelPhotoByIdSuccessResponseDto implements DownloadChannelPhotoByIdSuccessResponse {
   downloadedPhotoUrl: string;
 }
 
-export class DownloadChannelPhotoByIdErrorResponseDto
-  implements DownloadChannelPhotoByIdErrorResponse
-{
+export class DownloadChannelPhotoByIdErrorResponseDto implements DownloadChannelPhotoByIdErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class DownloadChannelPhotoByIdResponseDto
-  implements DownloadChannelPhotoByIdResponse
-{
+export class DownloadChannelPhotoByIdResponseDto implements DownloadChannelPhotoByIdResponse {
   error?: DownloadChannelPhotoByIdErrorResponseDto;
   success?: DownloadChannelPhotoByIdSuccessResponseDto;
 }

@@ -1,2 +1,2 @@
-export { presignedGetObject } from './presignedGetObject';
-export { presignedPutObject } from './presignedPutObject';
+export { presignedGetObject } from "./presignedGetObject";
+export { presignedPutObject } from "./presignedPutObject";

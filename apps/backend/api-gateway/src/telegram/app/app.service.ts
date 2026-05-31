@@ -67,9 +67,8 @@ export class TelegramAppService implements OnModuleInit {
   async createTelegramApp(
     request: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    const response = await this.telegramAppGRPCService.createTelegramApp(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.createTelegramApp(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
 
@@ -98,9 +97,8 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppById(
     request: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto> {
-    const response = await this.telegramAppGRPCService.getTelegramAppById(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.getTelegramAppById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -120,9 +118,8 @@ export class TelegramAppService implements OnModuleInit {
   async deleteTelegramAppById(
     request: DeleteTelegramAppByIdRequest,
   ): Promise<DeleteTelegramAppByIdSuccessResponse> {
-    const response = await this.telegramAppGRPCService.deleteTelegramAppById(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.deleteTelegramAppById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {

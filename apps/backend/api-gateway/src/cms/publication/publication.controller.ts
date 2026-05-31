@@ -31,9 +31,8 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
-    const { success, error } = await this.publicationService.getPublicationById(
-      request,
-    );
+    const { success, error } =
+      await this.publicationService.getPublicationById(request);
     if (success) {
       return { success };
     }

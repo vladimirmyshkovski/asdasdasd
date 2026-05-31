@@ -24,7 +24,7 @@ export const getTelegramAppById = async (
     withAdminedPublicChannels?: boolean;
     withChannels?: boolean;
     fetchPolicy?: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
 

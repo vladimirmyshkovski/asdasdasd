@@ -11,16 +11,12 @@ export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {
   readonly isDeleted: boolean = true;
 }
 
-export class DeleteContentByIdSuccessResponseDto
-  implements DeleteContentByIdSuccessResponseDto
-{
+export class DeleteContentByIdSuccessResponseDto implements DeleteContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 }
 
-export class DeleteContentByIdErrorResponseDto
-  implements DeleteContentByIdErrorResponse
-{
+export class DeleteContentByIdErrorResponseDto implements DeleteContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

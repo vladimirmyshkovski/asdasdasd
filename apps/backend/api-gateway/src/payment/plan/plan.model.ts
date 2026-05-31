@@ -1,4 +1,4 @@
-import { Field, ObjectType, ID, InputType, HideField } from '@nestjs/graphql';
+import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
 import { PaymentPlan } from '@proto/payment/payment.interfaces';
 import { PaymentInvoiceModel } from '../invoice';
 import { CreatePaymentPlanRequest } from '@proto/payment/plan/plan.pb';

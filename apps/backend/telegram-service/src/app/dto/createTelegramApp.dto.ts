@@ -62,16 +62,12 @@ export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
   password: string;
 }
 
-export class CreateTelegramAppErrorResponseDto
-  implements CreateTelegramAppErrorResponse
-{
+export class CreateTelegramAppErrorResponseDto implements CreateTelegramAppErrorResponse {
   code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class CreateTelegramAppSuccessResponseDto
-  implements CreateTelegramAppSuccessResponse
-{
+export class CreateTelegramAppSuccessResponseDto implements CreateTelegramAppSuccessResponse {
   id: string;
 }
 

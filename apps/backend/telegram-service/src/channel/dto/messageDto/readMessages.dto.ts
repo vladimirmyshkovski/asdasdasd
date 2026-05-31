@@ -24,9 +24,7 @@ export class ReadMessagesResponseDto implements ReadMessagesResponse {
   success?: ReadMessagesSuccessResponseDto;
 }
 
-export class ReadMessagesSuccessResponseDto
-  implements ReadMessagesSuccessResponse
-{
+export class ReadMessagesSuccessResponseDto implements ReadMessagesSuccessResponse {
   read: boolean;
 }
 

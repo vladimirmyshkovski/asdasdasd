@@ -12,9 +12,7 @@ export class GetPlanByIdRequestDto implements GetPlanByIdRequest {
   id: string;
 }
 
-export class GetPlanByIdSuccessResponseDto
-  implements GetPlanByIdSuccessResponse
-{
+export class GetPlanByIdSuccessResponseDto implements GetPlanByIdSuccessResponse {
   @IsUUID()
   id: string;
 

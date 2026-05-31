@@ -11,6 +11,7 @@ import {
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessagesHistoryOfChannelSuccessResponse,
   GetTelegramChannelByIdRequest,
   GetTelegramChannelByIdResponse,
   GetTelegramChannelsByAccountRequest,
@@ -19,7 +20,6 @@ import {
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
-  GetMessagesHistoryOfChannelSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
@@ -27,10 +27,7 @@ import {
 } from '@proto/telegram/channel.pb';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import {
-  PLAN_SERVICE_NAME,
-  PlanServiceController,
-} from '@proto/cms/plan.pb';
+import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
 
 @Logger()

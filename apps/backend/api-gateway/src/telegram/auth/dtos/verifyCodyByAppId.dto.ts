@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsUUID, IsString } from 'class-validator';
+import { IsBoolean, IsString, IsUUID } from 'class-validator';
 import {
   VerifyCodeByAppIdRequest,
   VerifyCodeByAppIdSuccessResponse,
@@ -17,9 +17,7 @@ export class VerifyCodeByAppIdInputDto implements VerifyCodeByAppIdRequest {
 
 export class VerifyCodeByAppIdRequestDto extends VerifyCodeByAppIdInputDto {}
 
-export class VerifyCodeByAppIdOutputDto
-  implements VerifyCodeByAppIdSuccessResponse
-{
+export class VerifyCodeByAppIdOutputDto implements VerifyCodeByAppIdSuccessResponse {
   @ApiProperty({ example: false })
   @IsBoolean()
   verified: boolean;
