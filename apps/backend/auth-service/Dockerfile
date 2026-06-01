@@ -20,9 +20,6 @@ COPY modules/ ./modules/
 COPY libs/ ./libs/
 # Копируем edgeql (скомпилированные gel-запросы) — не попадают в dist при nest build
 COPY apps/backend/auth-service/edgeql/ ./apps/backend/auth-service/edgeql/
-COPY apps/backend/cms-service/edgeql/ ./apps/backend/cms-service/edgeql/
-COPY apps/backend/telegram-service/edgeql/ ./apps/backend/telegram-service/edgeql/
-COPY apps/backend/payment-service/edgeql/ ./apps/backend/payment-service/edgeql/
 
 # Устанавливаем ВСЕ зависимости (включая devDependencies для компиляции)
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
@@ -35,7 +32,7 @@ RUN pnpm --filter auth-service build
 # Изолируем скомпилированный сервис и ТОЛЬКО его prod-зависимости в отдельную папку /prod/
 RUN pnpm --filter auth-service --prod deploy /prod && \
     cp -r apps/backend/auth-service/dist/ /prod/dist/ && \
-    cp -r apps/backend/auth-service/edgeql /prod/dist/apps/backend/auth-service/
+    cp -r apps/backend/auth-service/edgeql/ /prod/edgeql/
 
 # ==========================================
 # ЭТАП 3: Финальный минимальный образ для рантайма
@@ -49,12 +46,11 @@ COPY --from=builder /prod/node_modules ./node_modules
 # Копируем только скомпилированный JavaScript код (папку dist)
 COPY --from=builder /prod/dist ./dist
 COPY --from=builder /prod/package.json ./package.json
-
-# Symlink для gRPC proto файлов: main.ts использует __dirname/../node_modules/@kvads/proto/...
-RUN ln -sf /usr/src/app/node_modules /usr/src/app/dist/apps/backend/auth-service/node_modules
+# Копируем edgeql (скомпилированные gel-запросы)
+COPY --from=builder /prod/edgeql ./edgeql
 
 # Открываем gRPC или HTTP порт микросервиса
 EXPOSE 4001
 
 # Запуск приложения на чистом Node.js без ts-node и лишнего мусора
-CMD ["node", "dist/apps/backend/auth-service/src/main.js"]
+CMD ["node", "dist/main.js"]
