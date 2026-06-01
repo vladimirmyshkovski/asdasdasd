@@ -3,21 +3,7 @@
   "compilerOptions": {
     "incremental": false,
     "tsBuildInfoFile": null,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "rootDir": "../../../",
-    "skipLibCheck": true,
-    "paths": {
-      "@edgeql": ["./edgeql/index"],
-      "@edgeql/*": ["./edgeql/*"],
-      "@kvads/gel-module": ["../../../modules/gel-module/lib/index"],
-      "@kvads/common-module": ["../../../modules/common-module/lib/index"],
-      "@kvads/logger-module": ["../../../modules/logger-module/lib/index"],
-      "@kvads/minio-client-module": ["../../../modules/minio-client-module/lib/index"],
-      "@kvads/tgstat-module": ["../../../modules/tgstat-module/lib/index"],
-      "@kvads/yandex-kassa-module": ["../../../modules/yandex-kassa-module/lib/index"],
-      "@kvads/pexels-module": ["../../../modules/pexels-module/lib/index"]
-    }
+    "skipLibCheck": true
   },
   "exclude": ["node_modules", "test", "dist", "edgeql", "**/*spec.ts"]
 }
