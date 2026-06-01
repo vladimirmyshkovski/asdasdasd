@@ -16,13 +16,13 @@
       "@gel-module/*": ["./modules/gel-module/lib/*"],
       "@apps/*": ["./apps/*"],
       "@kvads/proto/src/target/*": ["./libs/proto/dist/target/*"],
-      "@kvads/gel-module": ["./modules/gel-module/lib/index.ts"],
-      "@kvads/common-module": ["./modules/common-module/lib/index.ts"],
-      "@kvads/logger-module": ["./modules/logger-module/lib/index.ts"],
-      "@kvads/minio-client-module": ["./modules/minio-client-module/lib/index.ts"],
-      "@kvads/tgstat-module": ["./modules/tgstat-module/lib/index.ts"],
-      "@kvads/yandex-kassa-module": ["./modules/yandex-kassa-module/lib/index.ts"],
-      "@kvads/pexels-module": ["./modules/pexels-module/lib/index.ts"]
+      "@kvads/gel-module": ["./modules/gel-module/lib/index"],
+      "@kvads/common-module": ["./modules/common-module/lib/index"],
+      "@kvads/logger-module": ["./modules/logger-module/lib/index"],
+      "@kvads/minio-client-module": ["./modules/minio-client-module/lib/index"],
+      "@kvads/tgstat-module": ["./modules/tgstat-module/lib/index"],
+      "@kvads/yandex-kassa-module": ["./modules/yandex-kassa-module/lib/index"],
+      "@kvads/pexels-module": ["./modules/pexels-module/lib/index"]
     }
   }
 }
