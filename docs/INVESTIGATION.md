@@ -57,13 +57,14 @@
 - `getCurrentAccount` (валидация JWT для других gRPC-сервисов)
 - В будущем — Organizations, Members, CustomRoles, Permissions (для billing/cms Guards)
 
-**Что deprecated в коде (TODO удалить):**
+**Что deprecated в коде (DONE — удалено в коммите cleanup):**
 
-- `apps/backend/api-gateway/src/auth/auth.resolver.ts` — `signUp`, `signIn`, `callback` mutations (вызывают несуществующие gRPC-методы)
-- `apps/backend/api-gateway/src/auth/auth.service.ts` — `signIn`, `signUp`, `callback` методы
-- `apps/frontend/app/src/components/auth/login/login.form.ts` — отправляет на несуществующий `/auth/signin`
-- `apps/frontend/app/src/components/auth/login/LoginForm.astro` — HTML форма (EdgeDB UI рендерит свою)
-- `apps/backend/api-gateway/src/old-auth/` — вся директория, старая REST-based auth
+- `apps/backend/api-gateway/src/auth/auth.resolver.ts` — `signUp`, `signIn`, `callback` mutations (вызывают несуществующие gRPC-методы) — **УДАЛЁН**
+- `apps/backend/api-gateway/src/auth/auth.service.ts` — `signIn`, `signUp`, `callback`, `sendPasswordResetEmail`, `resetPassword` методы (PKCE теперь в Astro backend) — **УДАЛЕНЫ**, остался только `getCurrentAccount`
+- `apps/frontend/app/src/components/auth/login/login.form.ts` — отправляет на несуществующий `/auth/signin` — **УДАЛЁН**
+- `apps/frontend/app/src/components/auth/login/LoginForm.astro` — HTML форма (EdgeDB UI рендерит свою) — **УДАЛЁН**
+- `apps/backend/api-gateway/src/old-auth/` — вся директория, старая REST-based auth — **УДАЛЕНА**
+- **Дополнительно удалено:** все `*.svelte` (11), `*.tsx` (1), `*.form.*` (8) файлы в `apps/frontend/app/src/`, пакеты `@astrojs/{react,svelte,netlify,vercel,partytown}`, `react`, `react-dom`, `@heroicons/react`, `yup`, `flowbite`, `moment`
 
 **Блокер для billing:**
 billing-service зависит от:
@@ -74,6 +75,46 @@ billing-service зависит от:
 
 **Связанные файлы:**
 - `docs/services/AUTH.md` (подробный разбор auth flow + TODO)
+
+### Решение: app cleanup — удаление deprecated Svelte/React/forms
+
+**Дата:** 2026-06-03
+**Контекст:** `apps/frontend/app` накопила deprecated код:
+- 11 `.svelte` компонентов (AdForm, AdTable, ClientForm, ConfirmForm, LoginForm, LogoutModal, SignupForm, ConfirmEmailForm, CompanyForm, CreativeForm, LanguageSwitcher)
+- 1 `.tsx` компонент (CalendarView)
+- 8 `.form.ts` файлов (deprecated SPA-style forms с `svelte-forms-lib`)
+- Зависимости: `@astrojs/react`, `@astrojs/svelte`, `@astrojs/netlify`, `@astrojs/vercel`, `@astrojs/partytown`, `react`, `react-dom`, `@heroicons/react`, `yup`, `flowbite`, `moment`
+
+**Решение:** удалить всё deprecated. App = чистый Astro SSR + HTMX (planned). Формы = обычный HTML, обрабатывается Astro backend.
+
+**Что удалено (20 файлов):**
+- `apps/frontend/app/src/components/auth/` (вся директория: login/, logout/, signup/, types.ts, index.ts)
+- `apps/frontend/app/src/components/ads/AdForm.svelte`, `AdTable.svelte`, `ad.form.ts`
+- `apps/frontend/app/src/components/clients/ClientForm.svelte`, `ConfirmForm.svelte`, `client.form.ts`, `confirm.form.ts`
+- `apps/frontend/app/src/components/calendar/CalendarView.astro` (использовал `@heroicons/react` + `moment`)
+- `apps/frontend/app/src/components/companies/CompanyForm.svelte`
+- `apps/frontend/app/src/components/creatives/CreativeForm.svelte`
+- `apps/frontend/app/src/components/payment/form.properties.ts` (yup-based)
+- `apps/frontend/app/src/components/pages/index/Login.astro` (использовал LoginForm.svelte)
+- `apps/frontend/app/src/pages/calendar/index.astro` (использовал CalendarView.tsx)
+- `apps/frontend/app/src/pages/telegram/{bots,apps}/create.form.ts`
+
+**Что починено:**
+- `apps/frontend/app/src/layouts/Layout2.astro` — убран `import Alert from "../components/base/Alert.svelte";`
+- `apps/frontend/app/src/layouts/Layout.astro` — комментарий `// import Alert from ...` оставлен как есть (безопасно)
+
+**Что НЕ удалено:**
+- `nanostores` — всё ещё используется в `store/banner.ts` и `store/auth.ts` (state management для server-side)
+- `daisyui` — UI библиотека, активно используется
+- `@apollo/client` — GraphQL клиент
+
+**Verification:**
+- `pnpm install` прошёл успешно (удалил deprecated deps)
+- `grep -rln "from.*\.svelte\|from.*\.tsx\|@heroicons/react\|from 'moment'\|from 'yup'" apps/frontend/app/src` — 0 результатов (только комментарий в Layout.astro)
+
+**Связанные файлы:**
+- `docs/frontend/FRONTEND.md` → обновлён, отражает новый стек (Astro + HTMX, без фреймворков)
+- `docs/services/AUTH.md` → "Что deprecated" секция обновлена
 
 ### Решение: billing-service стратегия создания
 
