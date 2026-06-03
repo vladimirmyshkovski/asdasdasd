@@ -71,7 +71,7 @@ import {
   SetAdminedPublicChannelsResponseDto,
   UpdatePostByIdRequestDto,
 } from './dto';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';

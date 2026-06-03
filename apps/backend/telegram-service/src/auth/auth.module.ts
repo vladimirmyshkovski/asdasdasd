@@ -6,7 +6,7 @@ import { TelegramAuthenticationConsumer } from './consumer';
 import { TelegramAuthenticationClientProvider } from './provider';
 import { gelClient } from './clients';
 import { TelegramAppClientParser, TelegramAppDatabaseProvider } from '../app';
-import { GelModule } from '@kvads/gel-module/dist';
+import { GelModule } from '@kvads/gel-module';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { TelegramLegacyAuthController } from './legacyauth.controller';
 import { ClientsModule } from '@nestjs/microservices';

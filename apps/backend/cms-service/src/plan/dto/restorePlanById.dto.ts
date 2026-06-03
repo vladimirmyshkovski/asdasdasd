@@ -1,4 +1,4 @@
-import { RestorePlanByIdRequest } from '@proto/cms/plan.pb';
+import { RestorePlanByIdRequest } from '@kvads/proto/dist/target/cms/plan.pb';
 
 export class RestorePlanByIdRequestDto implements RestorePlanByIdRequest {
   id: string;

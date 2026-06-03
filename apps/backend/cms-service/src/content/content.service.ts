@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ContentServiceErrorCode } from '@proto/cms/content/content.pb';
+import { ContentServiceErrorCode } from '@kvads/proto/dist/target/cms/content/content.pb';
 import { ContentDatabaseProvider } from './providers';
 import {
   CreateContentRequestDto,
@@ -11,7 +11,7 @@ import {
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
-} from '@proto/cms/content/dto';
+} from '@kvads/proto/dist/target/cms/content/dto';
 import {
   GetContentByIdResponseDto,
   GetContentByIdSuccessResponseDto,
@@ -20,7 +20,7 @@ import { MessageContentDto } from './dto';
 import {
   ClassLoggerDecorator as Logger,
   getLogger,
-} from '@kvads/common-module/dist';
+} from '@kvads/common-module';
 import { handleContentServiceError } from './content.helper';
 
 // @Logger()

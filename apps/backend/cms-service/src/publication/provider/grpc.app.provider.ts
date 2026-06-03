@@ -3,13 +3,13 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
-} from '@proto/telegram/app.pb';
+} from '@kvads/proto/dist/target/telegram/app.pb';
 import {
   CreateTelegramPostRequest,
   CreateTelegramPostResponse,
   TELEGRAM_POST_SERVICE_NAME,
   TelegramPostServiceController,
-} from '@proto/telegram/post.pb';
+} from '@kvads/proto/dist/target/telegram/post.pb';
 import { parseGRPCResponse } from '../../common/helpers';
 
 @Injectable()

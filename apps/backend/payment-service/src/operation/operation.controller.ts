@@ -13,7 +13,7 @@ import {
   GetBalanceByAccountAndCurrencyIdResponse,
   GetPaymentOperationsByAccountAndCurrencyIdRequest,
   GetPaymentOperationsByAccountAndCurrencyIdResponse,
-} from '@proto/payment/operation/operation.pb';
+} from '@kvads/proto/dist/target/payment/operation/operation.pb';
 import { logger } from './operation.logger';
 import { PaymentOperationService } from './operation.service';
 
