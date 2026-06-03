@@ -608,6 +608,8 @@ export class RateLimitInterceptor implements NestInterceptor {
 2. **Permissions enum** — для проверки "может ли пользователь делать X". Сейчас permissions определены только в spec (`docs/services/AUTH.md` → "Database Schema" → "Планируемая"), но не реализованы.
 3. **`getCurrentAccount` gRPC** — работает. Достаточно для базового использования (получить account_id).
 
+> **Важно:** auth flow (signin/signup/callback) **НЕ** делается через auth-service gRPC. Он реализуется в Astro frontend через PKCE против встроенного UI **EdgeDB** (`ext::auth`). Это значит, что auth-service **не должен** реализовывать signin/signup/callback — billing не должен ждать этих методов.
+
 **Блокер:** пока auth не реализует Organizations + Permissions, billing может работать только в "упрощённом" режиме (только per-user балансы, без multi-tenancy).
 
 ## Комиссии сервиса (открытый вопрос)

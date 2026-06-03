@@ -9,9 +9,10 @@
 1. **Telegram НЕ использует MongoDB.** Использует Gel. (Старая документация была неверной — исправлено в коммите `61746b44b`.)
 2. **Payment-service разрабатывался под кастодиальные кошельки (wagmi/viem). Этот подход ОТКЛОНЁН в пользу NowPayments.** Подробный анализ в `docs/services/BILLING.md` → "Crypto approach".
 3. **Billing-service будет использовать только NowPayments + внутренние ledger в Gel.** Без кастодиальных кошельков, без wagmi/ox (транзитивные проблемы). Если понадобится on-chain — viem + @noble/curves (без wagmi).
-4. **Auth-service в процессе refactor.** Модели Organization/Member/CustomRole/Invitation определены, но не подключены в GraphQL schema. **Billing зависит от auth** — пока auth не доделан, billing будет работать в "упрощённом" режиме.
-5. **Guards для лимитов** — двухуровневая защита: auth (Permissions через gRPC) + api-gateway (Redis Lua HINCRBY) + async tracking через BullMQ.
-6. **MongoDB всё ещё в коде не остался** (только в `api-gateway/tsconfig.build.tsbuildinfo` артефакт).
+4. **Auth flow — это PKCE против встроенного UI EdgeDB, а НЕ через auth-service gRPC.** Auth-service нужен только для: (a) `getCurrentAccount` (валидация JWT для других gRPC-сервисов), (b) в будущем — Organizations + Members + CustomRoles + Permissions (для billing Guards). signin/signup/callback делает EdgeDB встроенный UI. Подробнее в `docs/services/AUTH.md` → "Auth flow".
+5. **Auth-service в процессе refactor.** Модели Organization/Member/CustomRole/Invitation определены, но не подключены в GraphQL schema. **Billing зависит от auth** — пока auth не доделан, billing будет работать в "упрощённом" режиме (без multi-tenancy).
+6. **Guards для лимитов** — двухуровневая защита: auth (Permissions через gRPC) + api-gateway (Redis Lua HINCRBY) + async tracking через BullMQ.
+7. **MongoDB всё ещё в коде не остался** (только в `api-gateway/tsconfig.build.tsbuildinfo` артефакт).
 
 ## История решений
 
@@ -40,31 +41,39 @@
 - `docs/services/BILLING.md` → "Crypto approach: NowPayments"
 - `docs/services/PAYMENT.md` → "Custodial wallet approach отклонён"
 
-### Решение: auth-service в partial refactor state
+### Решение: auth flow — это PKCE против EdgeDB UI, а НЕ gRPC signIn/signUp/callback
 
-**Дата:** 2026-06-03
-**Контекст:** при изучении кода обнаружено, что auth-service имеет только `getCurrentAccount` gRPC-метод, но `api-gateway/src/auth/` определяет GraphQL resolvers для `signIn`, `signUp`, `callback`. Эти resolvers настроены вызывать gRPC-методы auth-service, **которых не существует**. То есть GraphQL auth endpoints сейчас **не работают** (запросы упадут с gRPC error).
+**Дата:** 2026-06-03 (уточнено пользователем)
+**Контекст:** при первоначальном изучении кода я предположил, что `auth-service` должен реализовать `signIn`/`signUp`/`callback` gRPC-методы, потому что `api-gateway/src/auth/auth.resolver.ts` вызывает их. **Ошибка.** Оказалось:
 
-**Что определено, но не работает:**
-- GraphQL models: `Organization`, `Member`, `CustomRole`, `Invitation`, `Callback` (определены в api-gateway/src/auth/models/)
-- GraphQL resolvers: `signUp` (misnamed — на самом деле signIn), `signIn`, `callback` (определены, но вызывают несуществующие gRPC-методы)
-- Guards: `JwtGuard`, `GqlGuard` (определены, но не подключены)
+1. **Auth flow — это PKCE OAuth2.1** между Astro app (SSR) и встроенным UI **EdgeDB** (`ext::auth`)
+2. Astro app генерирует PKCE verifier/challenge (`/auth/signin/index.astro`), редиректит на `${EDGEDB_AUTH_BASE_URL}/ui/signin`
+3. EdgeDB UI рендерит форму логина, пользователь вводит credentials
+4. EdgeDB отвечает `code` на callback URL
+5. Astro app обменивает `code` + `verifier` на `auth_token` через `${EDGEDB_AUTH_BASE_URL}/token`
+6. Astro сохраняет `auth_token` в httpOnly cookie
 
-**Что нужно доделать (TODO):**
+**`auth-service` НЕ реализует signin/signup/callback** — он нужен только для:
+- `getCurrentAccount` (валидация JWT для других gRPC-сервисов)
+- В будущем — Organizations, Members, CustomRoles, Permissions (для billing/cms Guards)
 
-1. Реализовать gRPC-методы `signIn`, `signUp`, `callback`, `signOut` в auth-service
-2. Подключить Organization/Member/CustomRole/Invitation в GraphQL schema (добавить export в models/index.ts)
-3. Реализовать GraphQL resolvers для этих моделей
-4. Доделать `auth.proto` с новыми RPC
-5. Регенерировать `@proto/auth/auth.pb.ts` и `auth-service/src/auth/auth.interfaces.ts`
-6. Интегрировать Permissions enum в Gel схему
-7. Удалить `apps/backend/api-gateway/src/old-auth/` после полной миграции
+**Что deprecated в коде (TODO удалить):**
+
+- `apps/backend/api-gateway/src/auth/auth.resolver.ts` — `signUp`, `signIn`, `callback` mutations (вызывают несуществующие gRPC-методы)
+- `apps/backend/api-gateway/src/auth/auth.service.ts` — `signIn`, `signUp`, `callback` методы
+- `apps/frontend/app/src/components/auth/login/login.form.ts` — отправляет на несуществующий `/auth/signin`
+- `apps/frontend/app/src/components/auth/login/LoginForm.astro` — HTML форма (EdgeDB UI рендерит свою)
+- `apps/backend/api-gateway/src/old-auth/` — вся директория, старая REST-based auth
 
 **Блокер для billing:**
-billing-service зависит от `organization: uuid` и `permissions` enum. Пока auth не доделан, billing может работать только в упрощённом режиме (per-user балансы без multi-tenancy).
+billing-service зависит от:
+- `organization: uuid` — Organizations + Members (не реализовано в auth, нужно доделать)
+- `permissions` enum — для Guards в cms/telegram (не реализовано в auth, нужно доделать)
+
+Без этого billing работает только в "упрощённом" режиме (per-user балансы без multi-tenancy).
 
 **Связанные файлы:**
-- `docs/services/AUTH.md` (подробный разбор)
+- `docs/services/AUTH.md` (подробный разбор auth flow + TODO)
 
 ### Решение: billing-service стратегия создания
 

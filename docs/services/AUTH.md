@@ -1,64 +1,100 @@
 # Auth Service
 
-> **Status: PARTIAL REFACTOR IN PROGRESS.** Базовая gRPC-инфраструктура работает, но недавний рефакторинг (расширение моделей, переход на GraphQL в api-gateway) **НЕ завершён**. Список моделей и методов в процессе миграции. Нужен полный аудит и доделка.
+> **Status: STABLE (минимум) + Planned (расширение).** Базовая gRPC-инфраструктура работает. **Важное уточнение:** авторизация (signin/signup/callback) НЕ проходит через `auth-service` gRPC — она реализована в Astro frontend (`apps/frontend/app/`) через PKCE flow против встроенного UI **EdgeDB** (`ext::auth`). `auth-service` нужен только для:
+> 1. Валидации JWT токенов для других gRPC-сервисов (`getCurrentAccount`)
+> 2. В будущем — управление Organizations, Members, CustomRoles, Permissions (нужно для billing Guards)
 
 ## Description
 
-Микросервис аутентификации и управления организациями. Должен предоставлять полный auth flow (sign up, sign in, OAuth callback, password reset), управление организациями (multi-tenancy), членством и ролями с permissions. Использует **Gel** с **`ext::auth`** extension для identity.
+gRPC микросервис для identity management и (в будущем) multi-tenancy. **НЕ реализует signin/signup/callback** — это делает EdgeDB через свой встроенный UI. Auth-service фокусируется на server-side части: валидация токенов, управление организациями, ролями, permissions.
 
-## Текущее состояние
+## Auth flow — как это работает сейчас
 
-### Что реализовано ✅
+```
+[ User ] → [ Astro App: /auth/signin ] → [ EdgeDB ext::auth UI ]
+                                              │ (логин форма, регистрация)
+                                              ▼
+                                  [ EdgeDB token endpoint ]
+                                              │
+                                              ▼
+[ User ] ← Astro callback (sets auth_token cookie) ←
+                                              │
+                                              ▼
+[ Other gRPC services ] → [ auth-service.getCurrentAccount ] → [ EdgeDB ext::auth ]
+```
 
-- **gRPC `getCurrentAccount`** — единственный работающий endpoint на стороне `auth-service`
-- **Gel с `ext::auth`** — identity storage, JWT issuance
-- **Redis cache** для токенов
-- **gRPC client в api-gateway** — `auth-service` подключён как gRPC клиент (через `@kvads/common-module`'s `AUTH_SERVICE_CLIENT_OPTIONS`)
+### Шаг 1: Инициация PKCE (Astro SSR)
 
-### Что в процессе (частично реализовано) ⚠️
+`apps/frontend/app/src/pages/auth/signin/index.astro` (SSR страница):
+1. Генерирует `verifier` (random 32 bytes) и `challenge = sha256(verifier)`
+2. Сохраняет `verifier` в httpOnly cookie `edgedb-pkce-verifier`
+3. Редиректит на `${EDGEDB_AUTH_BASE_URL}/ui/signin?challenge=<challenge>`
 
-В `apps/backend/api-gateway/src/auth/` определены GraphQL модели для расширенного auth:
+### Шаг 2: EdgeDB UI
 
-| Файл | Содержимое | Статус |
-|------|------------|--------|
-| `models/organization.model.ts` | `OrganizationModel`, `MemberInfo` | Определены, **НЕ экспортируются** из `models/index.ts` → не в GraphQL схеме |
-| `models/member.model.ts` | `MemberInfo` | То же |
-| `models/customrole.model.ts` | `CustomRoleModel` | То же |
-| `models/invitation.model.ts` | `InvitationModel` | То же |
-| `models/callback.model.ts` | `CallbackInput`, `CallbackOutput` | Определены, но не экспортируются |
-| `models/signin.model.ts` | `SignInInput`, `SignInOutput` | Экспортируется, используется в resolver |
-| `models/signup.model.ts` | `SignUpInput`, `SignUpOutput` | Экспортируется, используется в resolver |
-| `auth.resolver.ts` | `signUp`, `signIn` (misnamed как signUp), `callback` mutations | Вызывают `authService.signIn()` → **gRPC-метода на auth-service НЕТ** |
-| `auth.service.ts` | gRPC клиент к auth-service, PKCE helpers, JWT signing | Вызовы `authGRPCService.signIn()` упадут, потому что auth-service это не поддерживает |
-| `guards/jwt.guard.ts` | JWT guard | Определён, но не используется в api-gateway |
-| `guards/gql.guard.ts` | GraphQL guard | То же |
+EdgeDB встроенный UI рендерит форму логина/регистрации. Пользователь вводит credentials. EdgeDB отвечает **OAuth-style `code`** на callback URL.
 
-**Критический блокер:** `api-gateway` пытается вызвать `auth-service` gRPC-методы (`signIn`, `signUp`, `callback`, etc.), но **`auth-service` их не реализует** — есть только `getCurrentAccount`. Это значит, что GraphQL auth endpoints в api-gateway сейчас **не работают** (запросы упадут с gRPC error).
+### Шаг 3: Callback (Astro SSR)
 
-### Что deprecated 🚧
+`apps/frontend/app/src/pages/auth/callback/index.astro`:
+1. Получает `code` из query string
+2. Берёт `verifier` из cookie
+3. Делает GET `${EDGEDB_AUTH_BASE_URL}/token?code=<code>&verifier=<verifier>`
+4. EdgeDB возвращает `{ auth_token }`
+5. Сохраняет `auth_token` в httpOnly cookie `edgedb-auth-token`
+6. Редиректит на главную
 
-- **`apps/backend/api-gateway/src/old-auth/`** — старая REST-based auth (с `@nestjs/passport`, strategies, controllers, REST endpoints). Перенесена в `old-auth/` директорию, НЕ удалена. **TODO:** удалить после полной миграции.
+### Шаг 4: Защита routes (Astro middleware)
 
-## Technology Stack
+`apps/frontend/app/src/middleware3.ts`:
+- Проверяет наличие cookie `edgedb-auth-token` для всех routes кроме `/auth/signin` и `/auth/callback`
+- Если нет — генерирует новый PKCE и редиректит на EdgeDB UI
 
-- **Framework:** NestJS
-- **Database:** Gel (ext::auth extension)
-- **Transport:** gRPC (localhost:4001)
-- **Cache:** Redis (token caching, session management)
-- **Auth Library:** `@nestjs/passport` (в old-auth) / прямое использование `ext::auth` (в новой части)
+### Шаг 5: API Gateway / gRPC services
 
-## API (gRPC)
+`auth-service` (gRPC, port 4001) предоставляет `getCurrentAccount(GetCurrentAccountRequest)` для:
+- Валидации JWT токена (получает `Account` по `ClientTokenIdentity`)
+- Используется `api-gateway` для проксирования gRPC вызовов от других сервисов
+- Используется `cms-service`, `telegram-service`, `billing-service` (в будущем) для авторизации действий
 
-### AuthService (текущий)
+## Что НЕ реализует auth-service (deprecated/wrong)
+
+> **ВАЖНО:** эти endpoints **не нужны** в `auth-service` — они выполняются EdgeDB!
+
+- ❌ `signIn` — EdgeDB auth UI + `/token` endpoint
+- ❌ `signUp` — EdgeDB auth UI
+- ❌ `callback` — Astro SSR обрабатывает
+- ❌ `signOut` — просто очистить cookie + localStorage (не требует server-side)
+- ❌ `resetPassword` — EdgeDB auth UI
+- ❌ `getCurrentAccount` через GraphQL в api-gateway — astro использует EdgeDB UI
+
+### Deprecated компоненты в коде (TODO: удалить)
+
+В `apps/backend/api-gateway/src/auth/auth.resolver.ts`:
+- `signUp` Mutation (на самом деле signIn, misnamed) — **deprecated**, шлёт к несуществующему gRPC методу
+- `signIn` Mutation — **deprecated**
+- `callback` Mutation — **deprecated**
+
+В `apps/backend/api-gateway/src/auth/auth.service.ts`:
+- `signIn` метод — **deprecated**, вызывает `auth-service.signIn()` которого нет
+- `signUp` метод — **deprecated**
+- `callback` метод — **deprecated**
+
+В `apps/frontend/app/src/components/auth/login/login.form.ts`:
+- Отправляет POST на `${BASE_API_URL}/auth/signin` — **deprecated**, этот endpoint не существует в api-gateway
+
+В `apps/frontend/app/src/components/auth/login/LoginForm.astro`:
+- HTML форма с email/password — **deprecated**, EdgeDB UI рендерит форму
+
+**TODO:** удалить всё это после подтверждения что flow работает через EdgeDB UI.
+
+## Что реализует auth-service (текущее)
+
+### API (gRPC)
 
 | Endpoint | Description | Status |
 |----------|-------------|--------|
-| `getCurrentAccount` | Получить текущий аккаунт по auth token | ✅ Работает |
-| `signIn` | Sign in (email + password) | ❌ Не реализован на auth-service (api-gateway пытается вызвать) |
-| `signUp` | Sign up + email verification | ❌ Не реализован на auth-service |
-| `callback` | OAuth/PKCE callback | ❌ Не реализован на auth-service |
-| `signOut` | Sign out (revoke token) | ❌ Не реализован |
-| `resetPassword` | Reset password flow | ❌ Не реализован |
+| `getCurrentAccount` | Получить текущий Account по auth_token | ✅ Работает |
 
 **getCurrentAccount (детали):**
 - **Request:** `{ authToken: string }`
@@ -66,6 +102,7 @@
 - **Error codes:**
   - `0` INVALID_AUTH_TOKEN
   - `-1` UNRECOGNIZED
+- **Используется:** api-gateway для проксирования GraphQL/HTTP запросов → проверка JWT
 
 ## Database Schema (Gel)
 
@@ -81,7 +118,12 @@ type Account {
 }
 ```
 
-### Планируемая (расширенная, для завершения рефакторинга)
+### Планируемая (расширенная, для Organizations + Permissions)
+
+Нужна для:
+- Multi-tenancy (billing привязан к Organization, не к user)
+- Permissions в Guards (cms-service, telegram-service)
+- Custom Roles (admin, manager, viewer)
 
 ```edgeql
 # Модуль auth в БД auth-service
@@ -115,37 +157,12 @@ module default {
 }
 ```
 
-## Flow (текущий)
+## Technology Stack
 
-1. Client sends `{ authToken }` через gRPC
-2. Sets global: `ext::auth::client_token = authToken`
-3. Select Account by `ClientTokenIdentity`
-4. If not found → `createAccount()`
-5. Returns `{ account, email }`
-
-## Flow (планируемый, для sign in/up/callback)
-
-### Sign Up
-
-1. Client → GraphQL: `signUp(email, password, provider)`
-2. api-gateway → gRPC `auth-service.signUp(...)` — **НЕ РЕАЛИЗОВАНО**
-3. auth-service: create ext::auth::EmailPasswordFactor, send verification email
-4. Returns `{ verifier }` (PKCE flow)
-
-### Sign In
-
-1. Client → GraphQL: `signIn(email, password, verifier)`
-2. api-gateway → gRPC `auth-service.signIn(...)` — **НЕ РЕАЛИЗОВАНО**
-3. auth-service: validate password via ext::auth
-4. Returns `{ authToken }`
-5. api-gateway: set HTTP-only cookie
-
-### Callback (OAuth providers, например Telegram)
-
-1. Client → GraphQL: `callback(provider, code, code_verifier)`
-2. api-gateway → gRPC `auth-service.callback(...)` — **НЕ РЕАЛИЗОВАНО**
-3. auth-service: validate OAuth code, create/link Account
-4. Returns `{ authToken }`
+- **Framework:** NestJS
+- **Database:** Gel (ext::auth extension)
+- **Transport:** gRPC (localhost:4001)
+- **Cache:** Redis (token caching, session management)
 
 ## Build & Run
 
@@ -157,43 +174,51 @@ module default {
 ## Architecture Patterns
 
 1. **Gel ext::auth extension** для identity management
-2. **Auto-generated EdgeQL queries** через `@gel/generate interfaces`
-3. **Redis caching** для токенов
-4. **Flat dist** (см. `docs/services/SERVICES.md`)
-5. **gRPC client in api-gateway** для проксирования запросов
-6. **PKCE (Proof Key for Code Exchange)** для OAuth flows (планируется)
+2. **PKCE flow** на стороне Astro (SSR pages) — не требует server-side endpoint
+3. **EdgeDB встроенный UI** для login/register форм — не нужно рисовать свои
+4. **JWT cookie-based auth** — `edgedb-auth-token` httpOnly cookie
+5. **gRPC проксирование** через api-gateway для server-to-server auth checks
+6. **Flat dist** (см. `docs/services/SERVICES.md`)
 
-## TODO (для завершения рефакторинга)
+## TODO (для расширения)
 
-### Критический блокер (НЕ РАБОТАЕТ сейчас)
+### Высокий приоритет (для billing)
 
-- [ ] **Реализовать gRPC-методы `signIn`, `signUp`, `callback`, `signOut` в auth-service** — сейчас api-gateway вызывает несуществующие методы
-- [ ] **Подключить Organization/Member/CustomRole/Invitation модели в GraphQL schema** (добавить export в `models/index.ts`)
-- [ ] **Реализовать GraphQL resolvers для этих моделей** (сейчас только SignIn/SignUp/Callback)
-
-### Средний приоритет
-
-- [ ] **Доделать прото-файл `auth.proto`** с новыми RPC: `signIn`, `signUp`, `callback`, `signOut`, `createOrganization`, `inviteToOrganization`, `acceptInvitation`, `assignRole`, `listMembers`, etc.
-- [ ] **Регенерировать** `@proto/auth/auth.pb.ts` и `auth-service/src/auth/auth.interfaces.ts`
-- [ ] **Доделать `JwtService`** в api-gateway (guards пока не подключены)
-- [ ] **Интегрировать Permissions enum в Gel схему** (нужно для CustomRole.permissions)
+- [ ] **Расширить Gel схему** Organizations + Members + CustomRoles + Permissions
+- [ ] **Реализовать gRPC методы** для Organizations (create, list, get, invite, accept, etc.)
+- [ ] **Реализовать gRPC методы** для Members (list, get, assignRole, etc.)
+- [ ] **Реализовать gRPC методы** для Permissions (checkPermission, getPermissions, etc.)
+- [ ] **Обновить api-gateway auth.resolver.ts** для Organizations/Members/CustomRoles GraphQL типов
+- [ ] **Подключить модели** в `api-gateway/src/auth/models/index.ts` (Organization, Member, CustomRole, Invitation уже определены)
 
 ### Низкий приоритет (cleanup)
 
-- [ ] **Удалить `apps/backend/api-gateway/src/old-auth/`** после полной миграции
-- [ ] **Заполнить `app.interfaces.ts` в auth-service** — сейчас 918 строк, но `Account` только
-- [ ] **Добавить e2e тесты** для auth flow
+- [ ] **Удалить deprecated** GraphQL resolvers `signUp`, `signIn`, `callback` в api-gateway (они вызывают несуществующие gRPC методы)
+- [ ] **Удалить `login.form.ts`** в apps/frontend/app — отправляет на несуществующий endpoint
+- [ ] **Удалить `LoginForm.astro`** — EdgeDB UI рендерит форму
+- [ ] **Удалить `apps/backend/api-gateway/src/old-auth/`** — старая REST-based auth, не используется
+- [ ] **Добавить e2e тесты** для auth flow через EdgeDB UI
 
-## Roadmap (Auth как законченный сервис)
+## Roadmap
 
 | Когда | Что |
 |-------|-----|
-| Сейчас | Только `getCurrentAccount` (auth-service) + попытки signIn через api-gateway (падают) |
-| Скоро | Реализовать signIn/signUp/callback/signOut в auth-service gRPC |
-| Позже | Organizations, Members, CustomRoles, Invitations (полная схема + GraphQL) |
-| Ещё позже | Multi-factor auth (TOTP), OAuth providers (Telegram, Google) |
-| Финал | Удалить old-auth, полная очистка deprecated кода |
+| Сейчас | PKCE flow через EdgeDB UI + `getCurrentAccount` gRPC для server-side auth checks |
+| Скоро | Расширить Gel схему + gRPC для Organizations + Permissions (нужно для billing Guards) |
+| Позже | Удалить deprecated GraphQL resolvers + login.form.ts + LoginForm.astro + old-auth/ |
+| Финал | Auth-service отвечает только за JWT validation + Organizations/Permissions. EdgeDB UI отвечает за UI |
 
 ## Связь с billing
 
-`auth-service` и `billing-service` общаются только по `organization: uuid`. Auth не знает про деньги, billing не знает про identity. Подробнее: `docs/services/BILLING.md` → "Отношения с другими сервисами".
+`auth-service` и `billing-service` общаются по `organization: uuid`. Auth не знает про деньги, billing не знает про identity. **Блокер для billing:** Organizations (multi-tenancy) + Permissions (RBAC). Подробнее: `docs/services/BILLING.md` → "Dependencies от auth-service".
+
+## Связь с Astro app (apps/frontend/app)
+
+Auth flow живёт в Astro app (SSR pages), не в NestJS. Это намеренно — EdgeDB встроенный UI делает всю работу:
+- `apps/frontend/app/src/pages/auth/signin/index.astro` — генерирует PKCE, редирект на EdgeDB
+- `apps/frontend/app/src/pages/auth/callback/index.astro` — обменивает code на token
+- `apps/frontend/app/src/pages/auth/signup/index.astro` — аналогично для signup
+- `apps/frontend/app/src/middleware3.ts` — защита routes через PKCE редирект
+- `apps/frontend/app/src/pages/auth/profile.astro`, `settings.astro` — UI для пользователя
+
+Auth UI рисуется **EdgeDB**, а не Astro. Astro только перенаправляет на EdgeDB UI.
