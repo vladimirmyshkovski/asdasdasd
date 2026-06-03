@@ -3,7 +3,7 @@ import {
   CreateContentErrorResponse,
   CreateContentRequest,
   CreateContentResponse,
-} from '@proto/cms/content/content.pb';
+} from '@kvads/proto/dist/target/cms/content/content.pb';
 
 export class CreateContentRequestDto implements CreateContentRequest {
   raw: string;

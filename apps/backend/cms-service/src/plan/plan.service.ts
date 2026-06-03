@@ -13,7 +13,7 @@ import {
   RestorePlanByIdResponse,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
-} from '@proto/cms/plan.pb';
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import { Injectable } from '@nestjs/common';
 
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';

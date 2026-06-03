@@ -1,177 +1,60 @@
-###################
-# STAGE 1: DEPS
-# Copy minimal files needed for pnpm workspace resolution
-###################
-FROM node:22.9.0-alpine AS deps
-
-WORKDIR /usr/src
-
-# Install pnpm (same version as local)
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
-
-# Copy pnpm workspace files and lockfile for dependency resolution
-COPY pnpm-workspace.yaml .
-COPY pnpm-lock.yaml .
-COPY package.json .
-
-# Copy ALL modules' package.json files for workspace resolution
-COPY modules/common-module/package.json modules/common-module/
-COPY modules/gel-module/package.json modules/gel-module/
-COPY modules/logger-module/package.json modules/logger-module/
-COPY modules/minio-client-module/package.json modules/minio-client-module/
-COPY modules/pexels-module/package.json modules/pexels-module/
-COPY modules/tgstat-module/package.json modules/tgstat-module/
-COPY modules/yandex-kassa-module/package.json modules/yandex-kassa-module/
-COPY libs/proto/package.json libs/proto/
-
-# Copy tsconfig configs for build tools
-COPY modules/common-module/tsconfig*.json modules/common-module/
-COPY modules/gel-module/tsconfig*.json modules/gel-module/
-COPY modules/logger-module/tsconfig*.json modules/logger-module/
-COPY modules/minio-client-module/tsconfig*.json modules/minio-client-module/
-COPY modules/pexels-module/tsconfig*.json modules/pexels-module/
-COPY modules/tgstat-module/tsconfig*.json modules/tgstat-module/
-COPY modules/yandex-kassa-module/tsconfig*.json modules/yandex-kassa-module/
-COPY libs/proto/tsconfig.json libs/proto/
-
-# Copy nest-cli configs if they exist
-RUN ls modules/common-module/.nestcli.json 2>/dev/null && \
-    cp modules/common-module/.nestcli.json modules/common-module/ || true
-RUN ls modules/gel-module/.nestcli.json 2>/dev/null && \
-    cp modules/gel-module/.nestcli.json modules/gel-module/ || true
-RUN ls modules/logger-module/.nestcli.json 2>/dev/null && \
-    cp modules/logger-module/.nestcli.json modules/logger-module/ || true
-RUN ls modules/minio-client-module/.nestcli.json 2>/dev/null && \
-    cp modules/minio-client-module/.nestcli.json modules/minio-client-module/ || true
-RUN ls modules/pexels-module/.nestcli.json 2>/dev/null && \
-    cp modules/pexels-module/.nestcli.json modules/pexels-module/ || true
-RUN ls modules/tgstat-module/.nestcli.json 2>/dev/null && \
-    cp modules/tgstat-module/.nestcli.json modules/tgstat-module/ || true
-RUN ls modules/yandex-kassa-module/.nestcli.json 2>/dev/null && \
-    cp modules/yandex-kassa-module/.nestcli.json modules/yandex-kassa-module/ || true
-
-# Install deps for proto and required modules
-RUN pnpm install \
-    --filter @kvads/proto \
-    --filter @kvads/common-module \
-    --filter @kvads/minio-client-module \
-    --filter @kvads/gel-module \
-    --filter @kvads/logger-module \
-    --filter @kvads/tgstat-module \
-    --filter @kvads/yandex-kassa-module \
-    --filter @kvads/pexels-module
-
-###################
-# STAGE 2: BUILDER
-# Build the cms-service
-###################
+# syntax=docker/dockerfile:1.6
+# ==========================================
+# Stage 1: Builder
+# ==========================================
 FROM node:22.9.0-alpine AS builder
-
-WORKDIR /usr/src
-
-ARG GITLAB_AUTH_TOKEN
-
-# Install pnpm (same version as local)
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
-
-# Copy workspace files
-COPY pnpm-workspace.yaml .
-COPY pnpm-lock.yaml .
-COPY package.json .
-COPY tsconfig.json .
-
-# Copy pre-installed node_modules from deps stage
-COPY --from=deps /usr/src/node_modules ./node_modules
-
-# Copy source code for all workspace dependencies
-COPY modules/common-module modules/common-module/
-COPY modules/gel-module modules/gel-module/
-COPY modules/logger-module modules/logger-module/
-COPY modules/minio-client-module modules/minio-client-module/
-COPY modules/pexels-module modules/pexels-module/
-COPY modules/tgstat-module modules/tgstat-module/
-COPY modules/yandex-kassa-module modules/yandex-kassa-module/
-COPY libs/proto libs/proto/
-COPY apps/backend/cms-service apps/backend/cms-service/
-# Копируем edgeql (скомпилированные gel-запросы) — не попадают в dist при nest build
-COPY apps/backend/cms-service/edgeql/ ./apps/backend/cms-service/edgeql/
-
-# Copy build configs for dependencies
-COPY modules/common-module/tsconfig*.json modules/common-module/
-COPY modules/gel-module/tsconfig*.json modules/gel-module/
-COPY modules/logger-module/tsconfig*.json modules/logger-module/
-COPY modules/minio-client-module/tsconfig*.json modules/minio-client-module/
-COPY modules/pexels-module/tsconfig*.json modules/pexels-module/
-COPY modules/tgstat-module/tsconfig*.json modules/tgstat-module/
-COPY modules/yandex-kassa-module/tsconfig*.json modules/yandex-kassa-module/
-COPY modules/common-module/package.json modules/common-module/
-COPY modules/gel-module/package.json modules/gel-module/
-COPY modules/logger-module/package.json modules/logger-module/
-COPY modules/minio-client-module/package.json modules/minio-client-module/
-COPY modules/pexels-module/package.json modules/pexels-module/
-COPY modules/tgstat-module/package.json modules/tgstat-module/
-COPY modules/yandex-kassa-module/package.json modules/yandex-kassa-module/
-COPY libs/proto/package.json libs/proto/
-COPY libs/proto/tsconfig.json libs/proto/
-
-# Copy root nest-cli.json (defines monorepo structure with projects)
-COPY nest-cli.json .
-
-# Copy nest-cli configs if they exist
-RUN ls modules/common-module/.nestcli.json 2>/dev/null && \
-    cp modules/common-module/.nestcli.json modules/common-module/ || true
-RUN ls modules/gel-module/.nestcli.json 2>/dev/null && \
-    cp modules/gel-module/.nestcli.json modules/gel-module/ || true
-RUN ls modules/logger-module/.nestcli.json 2>/dev/null && \
-    cp modules/logger-module/.nestcli.json modules/logger-module/ || true
-RUN ls modules/minio-client-module/.nestcli.json 2>/dev/null && \
-    cp modules/minio-client-module/.nestcli.json modules/minio-client-module/ || true
-RUN ls modules/pexels-module/.nestcli.json 2>/dev/null && \
-    cp modules/pexels-module/.nestcli.json modules/pexels-module/ || true
-RUN ls modules/tgstat-module/.nestcli.json 2>/dev/null && \
-    cp modules/tgstat-module/.nestcli.json modules/tgstat-module/ || true
-RUN ls modules/yandex-kassa-module/.nestcli.json 2>/dev/null && \
-    cp modules/yandex-kassa-module/.nestcli.json modules/yandex-kassa-module/ || true
-
-# Copy cms-service configs
-COPY apps/backend/cms-service/tsconfig*.json apps/backend/cms-service/
-COPY apps/backend/cms-service/package.json apps/backend/cms-service/
-
-# Copy nest-cli for cms-service if it exists
-RUN ls apps/backend/cms-service/.nestcli.json 2>/dev/null && \
-    cp apps/backend/cms-service/.nestcli.json apps/backend/cms-service/ || true
-
-# Install all workspace dependencies (including modules not copied yet)
-RUN pnpm install
-
-# Build api-gateway using pnpm exec tsc (bypasses global @nestjs/cli TS1240 decorator errors)
-# Using pnpm exec to properly resolve the local typescript through pnpm symlink structure
-RUN cd /usr/src/apps/backend/cms-service && pnpm build
-
-###################
-# STAGE 3: PRODUCTION
-# Minimal runtime image
-###################
-FROM node:22.9.0-alpine AS production
-
 WORKDIR /usr/src/app
 
-# Create non-root user for security
-RUN addgroup -g 1001 -S appgroup && \
-    adduser -S appuser -u 1001 -G appgroup
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
-USER appuser
+# Copy only what's needed for pnpm install (cache layer)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/ ./apps/
+COPY modules/ ./modules/
+COPY libs/ ./libs/
 
-# Copy dist folder
-COPY --from=builder --chown=appuser:appgroup /usr/src/apps/backend/cms-service/dist ./dist
+# Service-specific edgeql (compiled gel queries, not in dist/)
+COPY apps/backend/cms-service/edgeql/ ./apps/backend/cms-service/edgeql/
 
-# Copy entire node_modules from builder (includes .pnpm virtual store for proper symlinks)
-# This is necessary because pnpm uses symlinks that point to .pnpm store
-COPY --from=builder --chown=appuser:appgroup /usr/src/node_modules ./node_modules
+# Install all deps (incl. devDependencies for compilation)
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# Copy edgeql (скомпилированные gel-запросы) — не попадают в dist при nest build
-COPY --from=builder --chown=appuser:appgroup /usr/src/apps/backend/cms-service/edgeql ./edgeql
+# Pre-build workspace dependencies so they have dist/ available
+# (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
+RUN pnpm --filter @kvads/gel-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/common-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/logger-module build 2>/dev/null || true
 
-EXPOSE 3000
+# Build the service
+RUN pnpm --filter cms-service build
 
-CMD [ "node", "dist/main.js" ]
+# Deploy prod-only deps + dist + edgeql to /prod (self-contained)
+RUN pnpm --filter cms-service --prod deploy /prod && \
+    cp -r apps/backend/cms-service/dist/ /prod/dist/ && \
+    cp -r apps/backend/cms-service/edgeql/ /prod/edgeql/ && \
+    # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
+    for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
+        pkg_name=${mod#@kvads/}; \
+        if [ -d "modules/$pkg_name/dist" ]; then \
+            cp -r "modules/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+        if [ -d "libs/$pkg_name/dist" ]; then \
+            cp -r "libs/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+    done
+
+# ==========================================
+# Stage 2: Runner (minimal production image)
+# ==========================================
+FROM node:22.9.0-alpine AS runner
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
+
+# Self-contained prod deployment
+COPY --from=builder /prod/node_modules ./node_modules
+COPY --from=builder /prod/dist ./dist
+COPY --from=builder /prod/package.json ./package.json
+COPY --from=builder /prod/edgeql ./edgeql
+
+EXPOSE 4002
+CMD ["node", "dist/main.js"]

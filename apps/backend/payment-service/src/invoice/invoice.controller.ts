@@ -11,7 +11,7 @@ import {
   PaymentEvmInvoiceServiceErrorCode,
   UpdatePaymentEvmInvoicePayedAtByIdRequest,
   UpdatePaymentEvmInvoicePayedAtByIdResponse,
-} from '@proto/payment/invoice/invoice.pb';
+} from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
 import { logger } from './invoice.logger';
 import { PaymentEvmInvoiceService } from './invoice.service';
 

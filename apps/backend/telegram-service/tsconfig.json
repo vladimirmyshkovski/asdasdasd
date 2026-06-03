@@ -12,6 +12,8 @@
     "rootDir": "./src",
     "baseUrl": ".",
     "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
     "paths": {
       "@apps/*": ["../../../apps/*"]
     }

@@ -1,5 +1,5 @@
-import { UpdatePublicationByIdRequest } from '@proto/cms/publication/publication.pb';
-import { PublicationStatus } from '@proto/cms/cms.interfaces';
+import { UpdatePublicationByIdRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 
 export declare class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
   id: string;

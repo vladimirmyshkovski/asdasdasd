@@ -12,12 +12,11 @@
     "rootDir": "./src",
     "baseUrl": ".",
     "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
     "paths": {
       "@edgeql": ["./edgeql/index"],
-      "@edgeql/*": ["./edgeql/*"],
-      "@proto/*": ["../../../libs/proto/dist/target/*"],
-      "ox": ["./src/ox.d.ts"],
-      "ox/*": ["./src/ox.d.ts"]
+      "@edgeql/*": ["./edgeql/*"]
     }
   },
   "include": ["src/**/*"],
