@@ -15,6 +15,7 @@ packages:
   - 'tests/**/*'
   # exclude packages that are inside test directories
   - '!**/test/**'
+
 allowBuilds:
   '@apollo/protobufjs': set this to true or false
   '@compodoc/compodoc': set this to true or false
@@ -31,3 +32,5 @@ allowBuilds:
   protobufjs: set this to true or false
   sharp: set this to true or false
   utf-8-validate: set this to true or false
+minimumReleaseAgeExclude:
+  - ox@0.14.29
