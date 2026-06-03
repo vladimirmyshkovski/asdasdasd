@@ -6,7 +6,7 @@
     "removeComments": true,
     "allowSyntheticDefaultImports": true,
     "target": "es2021",
-    "lib": ["es2021", "dom"],
+    "lib": ["es2022", "dom"],
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
@@ -16,7 +16,8 @@
     "emitDecoratorMetadata": true,
     "paths": {
       "@edgeql": ["./edgeql/index"],
-      "@edgeql/*": ["./edgeql/*"]
+      "@edgeql/*": ["./edgeql/*"],
+      "@proto/*": ["../../../libs/proto/dist/target/*"]
     }
   },
   "include": ["src/**/*"],
