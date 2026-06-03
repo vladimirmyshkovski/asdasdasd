@@ -1,10 +1,12 @@
 # Payment Service
 
-> **Status: STABLE, but pre-existing build issue.** Сервис работает локально, но имеет pre-existing TypeScript incompatibility с `ox@0.14.x` пакетами (транзитивная зависимость через `wagmi`). Docker-сборка для payment требует отдельной работы — см. "Known Issues" ниже. **В будущем, часть логики может быть перенесена в `billing-service`** (см. `docs/services/BILLING.md`).
+> **Status: DEPRECATED FOR BILLING.** Сервис работает локально, но имеет pre-existing TypeScript incompatibility с `ox@0.14.x` пакетами (транзитивная зависимость через `wagmi`). Главная логика **будет перенесена в `billing-service`** (см. `docs/services/BILLING.md`). Возможно payment-service будет удалён полностью, либо останется как legacy для крипто-задач.
 
-## Description
+## Описание (исходное)
 
-NestJS gRPC микросервис для платежей, инвойсов, планов и балансов. Использует **Gel**, **Redis**, **Wagmi/Viem** для EVM blockchain. Отвечает за обработку крипто-инвойсов (ERC20 токены) для пополнения баланса пользователей.
+NestJS gRPC микросервис, изначально разработанный для **кастодиальных EVM кошельков** — мы генерируем keypair, держим private key, пользователи отправляют USDT на наш адрес, мы отслеживаем транзакции и пополняем внутренний баланс.
+
+**Этот подход ОТКЛОНЁН в пользу NowPayments** (агрегатор управляет кошельками). Подробный анализ — в `docs/services/BILLING.md` → "Crypto approach: NowPayments".
 
 ## Technology Stack
 
@@ -12,7 +14,7 @@ NestJS gRPC микросервис для платежей, инвойсов, п
 - **Database:** Gel
 - **Transport:** gRPC (localhost:4004)
 - **Queue:** Bull (Redis)
-- **Blockchain:** **Wagmi + Viem** (Ethereum) — см. "Known Issues" про `ox` транзитивную зависимость
+- **Blockchain:** **Wagmi + Viem** (Ethereum) — **НЕ будет использоваться в billing**
 - **Crypto primitives:** `@noble/curves/secp256k1` для подписей
 
 ## Modules
@@ -21,7 +23,7 @@ NestJS gRPC микросервис для платежей, инвойсов, п
 EVM invoice lifecycle (create, pay, confirm). Генерация EVM keypairs (secp256k1). Подтверждение через blockchain watcher.
 
 ### PaymentPlan (`src/plan/`)
-Subscription plans (name, duration, amount). **DEPRECATED — будет перенесён в `billing-service`**.
+Subscription plans (name, duration, amount). **DEPRECATED — будет перенесён в `billing-service`.**
 
 ### PaymentOperation (`src/operation/`)
 Transfers, balance calculation. Redis cache. **DEPRECATED — будет перенесён в `billing-service` как `TransactionLedger`.**
@@ -105,23 +107,38 @@ error TS2322: Type '...' is not assignable to type 'Signed<...>'.
 - В Dockerfile `corepack prepare pnpm@9.15.0` ставит старее — TypeScript может не дойти до `ox` ошибок
 - Полное решение требует либо upgrade `ox` (но похоже проблема остаётся и в 0.14.29), либо pnpm patch на `ox`
 
-**Решение при миграции на billing:** не использовать `wagmi/core`. Использовать только `viem` + `@noble/curves`. Это уберёт транзитивную `ox`.
+**Решение:** **отказаться от wagmi вообще** в billing. Использовать только `viem` + `@noble/curves` (без wagmi), и/или **не использовать кастодиальные кошельки вообще** (NowPayments вместо этого). Подробнее в `BILLING.md`.
 
-### 2. Зачем нам `wagmi` если это React хуки?
+### 2. Custodial wallet approach отклонён
 
-Короткий ответ: **нам он НЕ нужен**. В нашем использовании `wagmi/core` — это просто server-side обёртка вокруг `viem` с типизированными функциями для конкретных контрактов (ERC20). React-хуки (`useAccount`, `useBalance`) мы **НЕ используем** (это backend).
+> **Из обсуждения:** изначально payment-service разрабатывался под **кастодиальные кошельки** (генерация keypair, хранение private key, отслеживание транзакций). Этот подход **ОТКЛОНЁН в пользу NowPayments** (агрегатор управляет кошельками, мы только обрабатываем webhook'и).
+
+**Сравнение подходов:**
+
+| Аспект | Кастодиальные (отклонено) | NowPayments (новый подход) |
+|--------|---------------------------|--------------------------|
+| Безопасность | Храним private keys → KYC + compliance + риск взлома | Не храним ничего — aggregator генерирует адреса per-invoice |
+| Мастер-ключи | Нужны | Не нужны |
+| Юзабилити | Пользователь копирует адрес вручную | UI получает QR/ссылку автоматически |
+| KYC/AML | Сами проводим | Aggregator берёт на себя |
+
+→ **Вывод:** для MVP и далее NowPayments — правильный выбор.
+
+### 3. Зачем нам `wagmi` если это React хуки?
+
+Короткий ответ: **нам он НЕ НУЖЕН**. В нашем использовании `wagmi/core` — это просто server-side обёртка вокруг `viem` с типизированными функциями для конкретных контрактов (ERC20). React-хуки (`useAccount`, `useBalance`) мы **НЕ используем** (это backend).
 
 `wagmi/connectors` имеет `react` как peer dep, что тянет ненужные транзитивные зависимости.
 
-**При миграции на billing или новый payment-2:** использовать только `viem` + `@noble/curves`. Это решит обе проблемы (ox + react peer dep).
+**В billing (или payment-2) использовать только `viem` + `@noble/curves`** (если viem вообще понадобится).
 
 ## Roadmap
 
 | Когда | Что |
 |-------|-----|
 | Сейчас | Работает локально, has pre-existing Docker build issue |
-| Скоро | Попытка полного Docker build fix (после обсуждения с командой) |
-| Позже | **DEPRECATED** — основная логика переедет в `billing-service` |
-| Ещё позже | Либо удаление, либо сохранение для узких крипто-задач (escrow, blockchain watcher) |
+| Скоро | Обсуждение с командой — оставляем ли payment для кастодиальных задач или удаляем |
+| Позже | **DEPRECATED** — основная логика переедет в `billing-service` (без wagmi/ox) |
+| Ещё позже | Либо удаление, либо сохранение как legacy |
 
 > **См. также:** `docs/services/BILLING.md` для планируемого successor.

@@ -1,6 +1,6 @@
 # Billing Service
 
-> **Status: PLANNED.** Не существует в коде. Спецификация основана на `Устройство проекта/Архитектура/Микросервисы/Биллинг.md` и `Балансы.md` из Obsidian. Планируется создать как новый микросервис; часть кода может быть переиспользована из `payment-service`.
+> **Status: PLANNED.** Не существует в коде. Спецификация основана на `Устройство проекта/Архитектура/Микросервисы/Биллинг.md` и `Балансы.md` из Obsidian. **Стратегия:** скопировать auth-service или telegram-service как boilerplate, и сделать billing почти с нуля. Payment-service (с кастодиальными кошельками на wagmi/viem) использоваться не будет — для депозитов достаточно **NowPayments** (агрегатор).
 
 ## Description
 
@@ -41,7 +41,7 @@
 - **Cache & Hot Path:** Redis (HINCRBY для atomic counters)
 - **Queues:** BullMQ (batched async writes)
 - **External APIs:** NowPayments (крипто-инвойсы), Stripe (фиат, на будущее)
-- **Crypto:** viem + @noble/curves (без wagmi — он не нужен, server-side only)
+- **Crypto:** **НЕ используем** кастодиальные кошельки или viem/wagmi. Депозиты идут через **NowPayments** (агрегатор управляет адресами). Для внутреннего учёта (Escrow, P2P переводы между пользователями) — только реляционная логика в Gel. Если в будущем понадобится on-chain логика (например, вывод средств), будем использовать viem + @noble/curves (минимальный stack, без wagmi).
 - **Observability:** PostHog (бизнес-аналитика), Prometheus + Grafana (инженерный мониторинг)
 - **Transport:** gRPC (с auth/cms/telegram/api-gateway)
 
@@ -334,7 +334,33 @@ for item in raw_data do (
 );
 ```
 
-## NowPayments integration (Депозиты)
+## Crypto approach: NowPayments (не кастодиальные кошельки)
+
+> **Ключевое решение:** изначально `payment-service` разрабатывался под **кастодиальные кошельки** — мы генерируем keypair, держим private key, пользователи отправляют USDT на наш адрес, мы отслеживаем транзакции и пополняем баланс. **Этот подход ОТКЛОНЁН в пользу NowPayments** по причинам:
+
+| Аспект | Кастодиальные (старая идея) | NowPayments (новый подход) |
+|--------|---------------------------|--------------------------|
+| Безопасность | Должны хранить private keys → KYC + compliance + риск взлома | Не храним ничего — aggregator генерирует адреса per-invoice |
+| Мастер-ключи | Нужны для каждой транзакции | Не нужны |
+| Compliance | Лицензия на custody в каждой юрисдикции | Агрегатор берёт на себя |
+| Юзабилити | Пользователь должен вручную копировать адрес | UI получает QR/ссылку автоматически |
+| Поддержка токенов | Сами добавляем | Агрегатор поддерживает ~200 токенов |
+| API | Сами следим за блокчейном | Webhook от aggregator |
+| KYC/AML | Сами проводим | Aggregator + его провайдеры |
+| Юридическая ответственность | Полностью на нас | На aggregator |
+
+**Вывод:** для MVP и далее NowPayments — правильный выбор. Кастодиальные кошельки оставлены в `payment-service` как legacy (и то — на pre-existing костылях с wagmi/ox), но **billing НЕ будет их использовать**.
+
+### Когда viem может понадобиться
+
+В будущем, **если** потребуется:
+- **Withdraw** (вывод средств) на внешние кошельки пользователей
+- **On-chain Escrow** (деньги реально на смарт-контракте, а не в нашей БД)
+- **NFT/Token-gating** для специальных фич
+
+Тогда используем **минимальный stack:** `viem` + `@noble/curves`, **БЕЗ** `wagmi`. (Wagmi не нужен — это React-хуки, мы server-side.)
+
+> **См. также:** `docs/services/PAYMENT.md` для текущего состояния payment-service (с wagmi/ox проблемами).
 
 ### Webhook flow
 
@@ -390,6 +416,130 @@ for item in raw_data do (
 - **Отказоустойчивость:** если Gel упадёт на обслуживание, пользователи не заметят — воркер запишет batch при подъёме
 - **Простой аудит:** один запрос к `TransactionLedger` показывает всю историю платежей
 - **Финтех-строгость:** append-only ledger + атомарные транзакции Gel = математически точный учёт
+
+## Guards: лимиты ресурсов и валидация действий
+
+> **Ключевой вопрос:** как запретить пользователю создать 6-й план публикаций, если в тарифе разрешено только 5? Как засчитать 1000 API вызовов?
+
+### Архитектура Guard'ов
+
+```
+[ Frontend ] → [ api-gateway / Interceptor ]
+                       │
+                       ▼
+            ┌──────────────────────┐
+            │  Redis Lua atomic     │ ← шаг 1: HINCRBY мгновенно
+            │  HINCRBY / HGET        │   (микросекунды, не трогает БД)
+            └──────────────────────┘
+                       │ если allowed
+                       ▼
+            ┌──────────────────────┐
+            │  BullMQ Queue         │ ← шаг 2: записать событие
+            │  "track-usage"        │   использования (async)
+            └──────────────────────┘
+                       │
+                       ▼
+            ┌──────────────────────┐
+            │  billing-service      │ ← шаг 3: батч раз в 1-5 мин
+            │  Worker                │   одна атомарная транзакция в Gel
+            └──────────────────────┘
+```
+
+### Двухуровневая валидация (auth + billing)
+
+**Уровень 1: Permissions (auth-service)** — может ли пользователь **принципиально** сделать это действие?
+
+```typescript
+// В cms-service: PlansGuard
+@Injectable()
+export class CanCreatePlanGuard implements CanActivate {
+  constructor(
+    private authClient: ClientGrpc,  // → auth-service
+    private billingClient: ClientGrpc,  // → billing-service
+  ) {}
+
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const req = ctx.switchToHttp().getRequest();
+    const user = await this.authClient.getCurrentAccount({ authToken: req.cookies['edgedb-auth-token'] });
+    // auth-service проверяет: есть ли у пользователя Permission.CmsPostCreate
+    // (через CustomRole)
+    if (!user.permissions.includes('CmsPostCreate')) {
+      throw new ForbiddenException('No CmsPostCreate permission');
+    }
+    return true;
+  }
+}
+```
+
+**Уровень 2: Limits (billing-service)** — есть ли у пользователя **достаточно ресурсов** в текущем тарифе?
+
+```typescript
+// В api-gateway: RateLimitInterceptor (или Guard)
+@Injectable()
+export class RateLimitInterceptor implements NestInterceptor {
+  constructor(
+    @Inject('REDIS') private redis: Redis,
+  ) {}
+
+  async intercept(ctx: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+    const orgId = ctx.switchToHttp().getRequest().orgId;
+    const resource = 'CmsPosts';  // определяется по эндпоинту
+    const redisKey = `billing:limits:${orgId}`;
+
+    // 1. Атомарно уменьшаем счётчик
+    const remaining = await this.redis.hincrby(redisKey, resource, -1);
+
+    if (remaining >= 0) {
+      // Есть в тарифе → пушим событие для eventual списания
+      await this.billingQueue.add('track-usage', { orgId, resource, amount: 1 });
+      return next.handle();
+    }
+
+    // 2. Тариф пуст → проверяем Pay-as-you-go (USD-баланс)
+    await this.redis.hincrby(redisKey, resource, 1);  // откатываем
+    const usdBalance = await this.redis.hget(redisKey, 'USD');
+    const cost = getPayAsYouGoPrice(resource);  // напр. $0.05 за пост
+
+    if (usdBalance >= cost) {
+      await this.redis.hincrbyfloat(redisKey, 'USD', -cost);
+      await this.billingQueue.add('track-usage', { orgId, resource: 'USD', amount: cost });
+      return next.handle();
+    }
+
+    throw new HttpException('Resource Exhausted', HttpStatus.TOO_MANY_REQUESTS);
+  }
+}
+```
+
+### Двухуровневая защита (Race Conditions + Audit)
+
+1. **Permissions (sync через gRPC к auth-service):** "Можно ли вообще?" — быстрый ответ, кешируется в Redis
+2. **Limits (sync через Redis Lua):** "Есть ли ресурсы?" — мгновенно, без обращения к БД
+3. **Async tracking (через BullMQ):** "Запиши что было использовано" — для eventual consistency в Gel
+
+**Ключевая идея:** пользователь **никогда** не сможет превысить лимит, потому что:
+- Redis `HINCRBY` атомарен — даже 1000 параллельных запросов не пройдут через 0
+- Если 1) Permission нет — gRPC error 403 **до** проверки лимита
+- Если 2) Лимит 0 и Pay-as-you-go баланс 0 — 429 Too Many Requests
+
+### Конкретные примеры Guards в каждом сервисе
+
+| Сервис | Guard | Что проверяет |
+|--------|-------|---------------|
+| **api-gateway** | `JwtAuthGuard` | Есть ли валидный JWT, получаем Account |
+| **api-gateway** | `OrgMemberGuard` | Является ли пользователь членом организации (для `orgId` в URL) |
+| **api-gateway** | `RateLimitInterceptor` | Не превышены ли лимиты (Redis Lua) |
+| **api-gateway** | `GqlAuthGuard` | Для GraphQL endpoints — обёртка над JwtAuthGuard |
+| **cms-service** | `CanCreatePlanGuard` | Есть ли `CmsPostCreate` permission + не превышен ли лимит `CmsPlans` (5 шт) |
+| **cms-service** | `CanCreateContentGuard` | Есть ли `CmsPostCreate` permission + не превышен ли лимит `CmsPosts` |
+| **telegram-service** | `CanJoinChannelGuard` | (опционально) лимит на количество каналов в подписке |
+| **billing-service** | (нет Guard, только gRPC API) | Сам валидирует лимиты внутри транзакции |
+
+### Где НЕ нужно проверять лимиты
+
+- **auth-service** — не имеет понятия "лимит", это identity management
+- **Внутренние RPC между сервисами** (например, `cms → billing`) — лимиты уже проверены в Guard'е на api-gateway
+- **batch jobs / scheduled tasks** (например, scheduled публикации) — здесь нужна **предварительная блокировка** (Lock Escrow), не лимиты
 
 ## Сценарии использования (из спецификации)
 
@@ -447,3 +597,79 @@ for item in raw_data do (
 - **Бизнес-аналитика:** PostHog (PackagePurchase, Deposit, EscrowLock, EscrowRelease)
 - **Инженерный мониторинг:** Prometheus + OpenTelemetry (gRPC latencies, queue depth, Redis hit rate)
 - **Grafana:** дашборды для LTV, churn, активных кошельков
+
+## Dependencies от auth-service
+
+> **См. также:** `docs/services/AUTH.md` для текущего состояния auth (там подробно описан partial refactor).
+
+Для работы billing нужны следующие вещи от auth:
+
+1. **`organization: uuid`** — связь с организацией пользователя. **Сейчас** auth не имеет полноценных Organizations (есть только Account). Нужно доделать Organizations + Members в auth.
+2. **Permissions enum** — для проверки "может ли пользователь делать X". Сейчас permissions определены только в spec (`docs/services/AUTH.md` → "Database Schema" → "Планируемая"), но не реализованы.
+3. **`getCurrentAccount` gRPC** — работает. Достаточно для базового использования (получить account_id).
+
+**Блокер:** пока auth не реализует Organizations + Permissions, billing может работать только в "упрощённом" режиме (только per-user балансы, без multi-tenancy).
+
+## Комиссии сервиса (открытый вопрос)
+
+> **Из обсуждения:** не до конца понятно, как будут учитываться комиссии сервиса за те или иные действия пользователей.
+
+Возможные подходы (требует обсуждения с командой):
+
+1. **Фиксированная комиссия за транзакцию** — например, 5% от любого перевода. Списывается из суммы перевода (escrow), остальное уходит исполнителю.
+2. **Подписочная модель** — комиссия = 0 для платных тарифов, X% для Free-тарифа.
+3. **Комиссия за конкретные действия** — отдельно за создание Task, отдельно за публикацию, отдельно за Escrow.
+4. **Hybrid** — фикс + процент.
+
+**Текущее состояние:** в спецификации упомянуто что "0.005 уходит вам как комиссия платформы" в `ExecutePayout`. Это **5% от cost_per_action** (если cost_per_action = $0.05, то platform fee = $0.005, исполнителю $0.045).
+
+**TODO:** уточнить у команды модель комиссий, документировать в `BillingPlan.commission_*` fields или отдельной схеме.
+
+## Создание billing-service (шаги)
+
+> **Стратегия:** скопировать любой существующий gRPC-микросервис как boilerplate. **Рекомендую `telegram-service`** — у него много модулей и хорошо структурирован код.
+
+```bash
+# 1. Скопировать структуру
+cp -r apps/backend/telegram-service apps/backend/billing-service
+cd apps/backend/billing-service
+
+# 2. Переименовать пакет
+# package.json: "@kvads/billing-service"
+# nest-cli.json: entryFile/main → billing
+# src/main.ts: подключить правильный proto (billing)
+
+# 3. Настроить proto
+mkdir -p libs/proto/src/source/proto/billing
+# Создать billing.proto с методами:
+# - CheckAndConsumeResource
+# - LockEscrowFunds
+# - ReleaseEscrowFunds
+# - CreateInvoice
+# - ActivatePlan
+# - GetWallet
+# - GetLedger
+
+# 4. Создать GraphQL guards в api-gateway
+# (rate limit interceptor, etc.)
+
+# 5. Создать migrations в Gel (gel migration create)
+
+# 6. Обновить docker-compose.yaml
+# - Добавить billing сервис (порт 4005)
+# - Создать отдельный Gel-инстанс gel-billing (или использовать общий)
+
+# 7. Обновить docs/PROJECT.md и docs/services/SERVICES.md
+# (поменять статус billing с 📅 на ✅)
+```
+
+## Roadmap
+
+| Когда | Что |
+|-------|-----|
+| Сейчас | api-gateway, auth, cms, telegram работают; payment работает локально |
+| Скоро | Создание `billing-service` на основе `docs/services/BILLING.md` |
+| Позже | Миграция Order flow из `payment` → `billing` |
+| Ещё позже | Стратегия для `payment-service` (удалить или оставить для крипто-задач) |
+| TODO | Уточнить модель комиссий с командой |
+| Зависит | Завершить auth-service refactor (Organizations, Permissions) |
