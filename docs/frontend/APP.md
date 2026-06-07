@@ -43,4 +43,4 @@ Main application - полноценный admin/CMS для управления 
 - `src/store/auth.ts`, `banner.ts` (nanostores)
 
 ## Middleware
-- `middleware2.ts`, `middleware3.ts`, `middleware4.ts`
+- `middleware.ts`
