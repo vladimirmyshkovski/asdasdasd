@@ -12,6 +12,49 @@
 
 ---
 
+## Definition of Done (ОБЯЗАТЕЛЬНО)
+
+**НЕ СТАВЬ `[x]` на задачу, пока не выполнены ВСЕ три проверки end-to-end.** "Файлы созданы" ≠ "система работает". Этот раздел защищает от failure mode "70% completion", когда агенты рапортуют о завершении, но реальный пользовательский flow не работает.
+
+### 1. GraphQL операция возвращает реальные данные
+
+```bash
+# Поднять api-gateway + auth-service + необходимые микросервисы
+pnpm --filter api-gateway start:dev &
+
+# Проверить через curl, что операция работает end-to-end
+curl -X POST http://localhost:3000/graphql \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"query": "{ getOrganizations { id name } }"}'
+```
+
+**Ожидаемый результат**: JSON с полем `data.getOrganizations` (массив объектов), БЕЗ `errors[]`. Если `errors[]` или HTTP 500 — Resolver не подключён, gRPC client не зарегистрирован, или proto RPC не существует. Возвращайся к Слою 5 (API Gateway).
+
+### 2. Frontend страница рендерит реальные данные
+
+```bash
+# Поднять frontend
+pnpm --filter @kvads/app start:dev &
+
+# В браузере (или Playwright):
+# 1. Открыть http://localhost:4321/organizations
+# 2. Проверить, что таблица отображает строки (не пустая, не "Loading...", не HTTP 500)
+# 3. Кликнуть "Create Organization" → заполнить форму → submit
+# 4. Проверить, что новая организация появилась в таблице
+```
+
+### 3. Integration test или manual smoke проходит
+
+- Если есть e2e test для фичи — `pnpm --filter <service> test:e2e` → PASS
+- Если нет — выполнить ручной smoke по основному use case (3-5 ключевых шагов)
+
+### Правило
+
+> **Если хотя бы одна проверка падает — задача НЕ завершена.** Возвращайся к шагам, которые не доделал. В 80% случаев это: Resolver в api-gateway, gRPC client registration в `*.module.ts`, proto generation, или Module registration в `app.module.ts`. Используй чеклист из секции "Антипаттерн: backward deletion" ниже.
+
+---
+
 ## Data Flow Diagram (7 слоёв)
 
 ```
@@ -464,6 +507,53 @@ ls libs/gql/src/__generated__/gql.ts libs/gql/src/__generated__/graphql.ts
 - `docs/libs/GQL.md` — детали по `libs/gql` (Apollo Client, client.ts, structure)
 - `libs/gql/codegen.ts` — конфиг codegen
 - `apps/backend/api-gateway/src/app.module.ts:21` — `autoSchemaFile` setup
+
+---
+
+## ⚠️ Антипаттерн: backward deletion (ЗАПРЕЩЕНО)
+
+**НИКОГДА не удаляй код верхнего слоя, если нижний слой незавершён.** Правильное действие — backward-fill: дозаполнить нижние слои, чтобы цепочка стала end-to-end рабочей.
+
+### Пример failure mode (то, что НЕЛЬЗЯ делать)
+
+```
+Шаг 1: Написал frontend query в libs/gql/src/api/auth/organization/queries/getOrganizations.ts
+Шаг 2: Написал Astro page /organizations/index.astro
+Шаг 3: Попробовал pnpm build — упало: "Type 'Query' has no field 'getOrganizations'"
+Шаг 4: ✗ НЕПРАВИЛЬНО: "frontend не соответствует api-gateway" → удалил query и page
+```
+
+### Правильный подход: backward-fill
+
+```
+Шаг 1: Написал frontend query (то же)
+Шаг 2: Написал Astro page (то же)
+Шаг 3: pnpm build упало: "no field 'getOrganizations'"
+Шаг 4: ✓ ПРАВИЛЬНО:
+  - Проверить: есть ли @Query getOrganizations в apps/backend/api-gateway/src/auth/organization/organization.resolver.ts?
+  - Если нет → ДОБАВИТЬ Resolver, Model, и gRPC client registration
+  - Если есть, но операция не появляется в schema.gql → запустить pnpm --filter api-gateway build
+  - Если schema.gql содержит, но __generated__/ не содержит → запустить pnpm --filter @kvads/gql generate
+  - Если всё сгенерировано, но 500 в runtime → проверить gRPC client registration в api-gateway
+```
+
+### Правило
+
+> **Если frontend query/страница ссылается на GraphQL операцию, которая не работает end-to-end — проблема В НИЖНИХ СЛОЯХ, не в верхних.** Дозаполняй Resolver/gRPC/proto/module registration, а не удаляй уже написанное.
+
+### Чеклист перед удалением frontend-артефакта
+
+Прежде чем удалить query, page, или компонент frontend, ответь на ВСЕ пункты:
+
+- [ ] Resolver с этой операцией существует в `apps/backend/api-gateway/src/{module}/{entity}/*.resolver.ts`?
+- [ ] Resolver зарегистрирован в Module (`@Module({ providers: [...Resolvers] })` или `GraphQLModule.forRoot({ include: [...] })`)?
+- [ ] gRPC client зарегистрирован (если Resolver вызывает gRPC)?
+- [ ] `pnpm --filter api-gateway build` отрабатывает без ошибок?
+- [ ] `schema.gql` содержит операцию (`grep "operationName" apps/backend/api-gateway/src/schema.gql`)?
+- [ ] `pnpm --filter @kvads/gql generate` отрабатывает без ошибок?
+- [ ] `__generated__/graphql.ts` содержит типы для операции?
+
+**Если хоть один пункт не выполнен — не удаляй frontend, дозаполни backend.**
 
 ---
 
@@ -1121,6 +1211,189 @@ pnpm --filter @kvads/gql generate    # типы поля activeOrdersCount по�
 ```astro
 <p>Active Orders: {publication.activeOrdersCount}</p>
 ```
+
+---
+
+### Сценарий 5: Добавить новую доменную сущность (например, `Organization` для RBAC)
+
+**Отличие от Сценариев 1-4**: здесь создаётся **новая** сущность, а не модифицируется существующая. Это покрывает 80% реальных фич. Цепочка — 16 шагов; пропуск любого = сломанный end-to-end.
+
+**Перед началом**: убедись, что у тебя есть понимание `## Definition of Done` (см. начало документа). Он понадобится в самом конце.
+
+#### Backend: auth-service (или целевой microservice)
+
+**Шаг 1 — Gel Schema** (`apps/backend/auth-service/dbschema/default.esdl`):
+```sql
+type Organization extending base::Timestamp, base::Event {
+  required name: str;
+  required ownerId: uuid;
+  description: str;
+}
+```
+
+**Шаг 2 — EdgeQL Queries** (`apps/backend/auth-service/dbqueries/organization/`):
+- `createOrganization.edgeql`
+- `getOrganizationById.edgeql`
+- `getOrganizationsByAccount.edgeql`  ← важно для /organizations list
+- `updateOrganizationById.edgeql`
+- `deleteOrganizationById.edgeql`
+
+**Шаг 3 — DBProvider** (`apps/backend/auth-service/src/organization/provider/db.provider.ts`):
+```typescript
+@Injectable()
+export class OrganizationDatabaseProvider {
+  constructor(private readonly $gel: GelService) {}
+  async createOrganization(request) { /* ... */ }
+  async getOrganizationById(request) { /* ... */ }
+  async getOrganizationsByAccount(request) { /* ... */ }
+  async updateOrganizationById(request) { /* ... */ }
+  async deleteOrganizationById(request) { /* ... */ }
+}
+```
+
+**Шаг 4 — Service** (`apps/backend/auth-service/src/organization/organization.service.ts`):
+- Бизнес-логика, validation, error handling
+
+**Шаг 5 — Controller (gRPC interface)** (`apps/backend/auth-service/src/organization/organization.controller.ts`):
+```typescript
+@Controller()
+@OrganizationServiceControllerMethods()
+export class OrganizationController implements OrganizationServiceController {
+  // implements 5 методов из proto
+}
+```
+
+**Шаг 6 — Proto** (`libs/proto/src/source/proto/auth/organization.proto`) — **КРИТИЧЕСКИЙ ШАГ, часто пропускается**:
+```protobuf
+service OrganizationService {
+  rpc CreateOrganization (CreateOrganizationRequest) returns (CreateOrganizationResponse) {}
+  rpc GetOrganizationById (GetOrganizationByIdRequest) returns (GetOrganizationByIdResponse) {}
+  rpc GetOrganizationsByAccount (GetOrganizationsByAccountRequest) returns (GetOrganizationsByAccountResponse) {}
+  rpc UpdateOrganizationById (UpdateOrganizationByIdRequest) returns (UpdateOrganizationByIdResponse) {}
+  rpc DeleteOrganizationById (DeleteOrganizationByIdRequest) returns (DeleteOrganizationByIdResponse) {}
+}
+
+message CreateOrganizationRequest {
+  string name = 1;
+  optional string description = 2;
+}
+// ... + Response messages + ErrorCode enum
+```
+
+**Шаг 7 — Generate proto**:
+```bash
+cd libs/proto/
+pnpm generate:proto:auth    # КРИТИЧНО: без этого step 8 не скомпилируется
+```
+
+#### Backend: api-gateway
+
+**Шаг 8 — gRPC client registration** (`apps/backend/api-gateway/src/auth/organization/organization.module.ts`):
+```typescript
+@Module({
+  providers: [
+    OrganizationResolver,
+    OrganizationService,
+    {
+      provide: ORGANIZATION_SERVICE_NAME,    // импорт из @kvads/proto
+      useFactory: (client: ClientGrpc) => client.getService(...),
+      inject: ['AUTH_SERVICE'],
+    },
+  ],
+})
+export class OrganizationModule {}
+```
+
+**Шаг 9 — GraphQL Model** (`apps/backend/api-gateway/src/auth/organization/models/organization.model.ts`):
+```typescript
+@ObjectType()
+export class OrganizationModel {
+  @Field(() => ID) id: string;
+  @Field(() => String) name: string;
+  @Field(() => String, { nullable: true }) description?: string;
+}
+
+@InputType()
+export class CreateOrganizationInput {
+  @Field(() => String) name: string;
+  @Field(() => String, { nullable: true }) description?: string;
+}
+```
+
+**Шаг 10 — Resolver** (`apps/backend/api-gateway/src/auth/organization/organization.resolver.ts`):
+```typescript
+@Resolver(() => OrganizationModel)
+export class OrganizationResolver {
+  constructor(private readonly orgService: OrganizationService) {}
+
+  @Query(() => [OrganizationModel])
+  @UseGuards(GqlAuthGuard)
+  async getOrganizations(@GqlUser() user) {
+    return this.orgService.getOrganizationsByAccount({ accountId: user.account });
+  }
+
+  @Mutation(() => OrganizationModel)
+  @UseGuards(GqlAuthGuard)
+  async createOrganization(
+    @Args('createOrganizationData') input: CreateOrganizationInput,
+    @GqlUser() user,
+  ) {
+    return this.orgService.createOrganization({ ...input, ownerId: user.account });
+  }
+
+  // ... + getById, update, delete
+}
+```
+
+**Шаг 11 — Module registration** (`apps/backend/api-gateway/src/app.module.ts`):
+```typescript
+GraphQLModule.forRoot<ApolloDriverConfig>({
+  driver: ApolloDriver,
+  include: [CmsModule, MediaModule, TelegramModule, PaymentModule, AuthModule, OrganizationModule],  // ← OrganizationModule
+  autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+})
+```
+
+**Шаг 12 — Build** (генерирует `schema.gql`):
+```bash
+pnpm --filter api-gateway build
+# Проверить: grep "getOrganizations\|createOrganization" apps/backend/api-gateway/src/schema.gql
+# Если ничего не нашлось — вернуться к шагу 10/11
+```
+
+**Шаг 13 — Codegen** (генерирует `__generated__/`):
+```bash
+pnpm --filter @kvads/gql generate
+# Проверить: ls libs/gql/src/__generated__/ → gql.ts, graphql.ts
+# grep "GetOrganizations\|CreateOrganization" libs/gql/src/__generated__/graphql.ts
+```
+
+#### Frontend
+
+**Шаг 14 — Frontend queries** (`libs/gql/src/api/auth/organization/`):
+- `queries/getOrganizations.ts`
+- `mutations/createOrganization.ts`
+- `queries/getOrganizationById.ts`
+- `mutations/updateOrganizationById.ts`
+- `mutations/deleteOrganizationById.ts`
+
+**Шаг 15 — Astro pages** (`apps/frontend/app/src/pages/auth/organization/`):
+- `index.astro` — список (использует getOrganizations)
+- `[id].astro` — детальная (использует getOrganizationById)
+- `create.astro` — форма создания
+- `[id]/update.astro` — форма редактирования
+
+**Шаг 16 — End-to-end verification** (см. `## Definition of Done`):
+- [ ] `curl http://localhost:3000/graphql` возвращает данные для `getOrganizations`
+- [ ] Браузер открывает `/organizations`, видит таблицу, может создать организацию
+- [ ] `git log` показывает все коммиты по шагам (или один общий squash)
+
+**Частые ошибки** (90% случаев "70% completion"):
+- **Пропуск шага 6-7** (proto + generate): Resolver не скомпилируется, gRPC client не зарегистрируется
+- **Пропуск шага 8** (gRPC client registration): runtime 500 при вызове операции
+- **Пропуск шага 11** (Module registration): schema.gql не содержит операции
+- **Пропуск шага 12-13** (build + codegen): `__generated__/` устарел, frontend не компилируется
+- **Пропуск шага 16** (verification): "файлы есть, но ничего не работает"
 
 ---
 
