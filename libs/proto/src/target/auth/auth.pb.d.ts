@@ -118,14 +118,14 @@ export interface CheckPermissionResponse {
     error?: CheckPermissionErrorResponse | undefined;
 }
 export declare const AUTH_PACKAGE_NAME = "auth";
-export interface AuthServiceClient {
+export interface AccountServiceClient {
     getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
 }
-export interface AuthServiceController {
+export interface AccountServiceController {
     getCurrentAccount(request: GetCurrentAccountRequest): Promise<GetCurrentAccountResponse> | Observable<GetCurrentAccountResponse> | GetCurrentAccountResponse;
 }
-export declare function AuthServiceControllerMethods(): (constructor: Function) => void;
-export declare const AUTH_SERVICE_NAME = "AuthService";
+export declare function AccountServiceControllerMethods(): (constructor: Function) => void;
+export declare const ACCOUNT_SERVICE_NAME = "AccountService";
 export interface OrganizationServiceClient {
     createOrganization(request: CreateOrganizationRequest): Observable<CreateOrganizationResponse>;
     getOrganization(request: GetOrganizationRequest): Observable<GetOrganizationResponse>;

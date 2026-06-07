@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ORGANIZATION_SERVICE_NAME = exports.AUTH_SERVICE_NAME = exports.AUTH_PACKAGE_NAME = exports.OrganizationServiceErrorCode = exports.AuthServiceErrorCode = exports.protobufPackage = void 0;
-exports.AuthServiceControllerMethods = AuthServiceControllerMethods;
+exports.ORGANIZATION_SERVICE_NAME = exports.ACCOUNT_SERVICE_NAME = exports.AUTH_PACKAGE_NAME = exports.OrganizationServiceErrorCode = exports.AuthServiceErrorCode = exports.protobufPackage = void 0;
+exports.AccountServiceControllerMethods = AccountServiceControllerMethods;
 exports.OrganizationServiceControllerMethods = OrganizationServiceControllerMethods;
 const microservices_1 = require("@nestjs/microservices");
 exports.protobufPackage = "auth";
@@ -19,21 +19,21 @@ var OrganizationServiceErrorCode;
     OrganizationServiceErrorCode[OrganizationServiceErrorCode["UNRECOGNIZED"] = -1] = "UNRECOGNIZED";
 })(OrganizationServiceErrorCode || (exports.OrganizationServiceErrorCode = OrganizationServiceErrorCode = {}));
 exports.AUTH_PACKAGE_NAME = "auth";
-function AuthServiceControllerMethods() {
+function AccountServiceControllerMethods() {
     return function (constructor) {
         const grpcMethods = ["getCurrentAccount"];
         for (const method of grpcMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-            (0, microservices_1.GrpcMethod)("AuthService", method)(constructor.prototype[method], method, descriptor);
+            (0, microservices_1.GrpcMethod)("AccountService", method)(constructor.prototype[method], method, descriptor);
         }
         const grpcStreamMethods = [];
         for (const method of grpcStreamMethods) {
             const descriptor = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-            (0, microservices_1.GrpcStreamMethod)("AuthService", method)(constructor.prototype[method], method, descriptor);
+            (0, microservices_1.GrpcStreamMethod)("AccountService", method)(constructor.prototype[method], method, descriptor);
         }
     };
 }
-exports.AUTH_SERVICE_NAME = "AuthService";
+exports.ACCOUNT_SERVICE_NAME = "AccountService";
 function OrganizationServiceControllerMethods() {
     return function (constructor) {
         const grpcMethods = [

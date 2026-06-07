@@ -1,15 +1,15 @@
 import { Controller } from '@nestjs/common';
 import {
-  AuthServiceController,
-  AuthServiceControllerMethods,
+  AccountServiceController,
+  AccountServiceControllerMethods,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 import { AuthService } from './auth.service';
 
 @Controller()
-@AuthServiceControllerMethods()
-export class AuthController implements AuthServiceController {
+@AccountServiceControllerMethods()
+export class AuthController implements AccountServiceController {
   constructor(private readonly authService: AuthService) {}
 
   async getCurrentAccount(

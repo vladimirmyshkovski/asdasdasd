@@ -156,32 +156,32 @@ export interface CheckPermissionResponse {
 
 export const AUTH_PACKAGE_NAME = "auth";
 
-export interface AuthServiceClient {
+export interface AccountServiceClient {
   getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
 }
 
-export interface AuthServiceController {
+export interface AccountServiceController {
   getCurrentAccount(
     request: GetCurrentAccountRequest,
   ): Promise<GetCurrentAccountResponse> | Observable<GetCurrentAccountResponse> | GetCurrentAccountResponse;
 }
 
-export function AuthServiceControllerMethods() {
+export function AccountServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = ["getCurrentAccount"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("AccountService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod("AccountService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const AUTH_SERVICE_NAME = "AuthService";
+export const ACCOUNT_SERVICE_NAME = "AccountService";
 
 export interface OrganizationServiceClient {
   createOrganization(request: CreateOrganizationRequest): Observable<CreateOrganizationResponse>;

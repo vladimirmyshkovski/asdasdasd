@@ -18,7 +18,10 @@ import {
   PUBLICATION_SERVICE_NAME,
 } from '@proto/cms/publication/publication.pb';
 import { CONTENT_SERVICE_NAME } from '@proto/cms/content/content.pb';
-import { AUTH_PACKAGE_NAME, AUTH_SERVICE_NAME } from '../../auth/auth.pb';
+import { AUTH_PACKAGE_NAME, ACCOUNT_SERVICE_NAME } from '@proto/auth/auth.pb';
+
+const ORGANIZATION_PACKAGE_NAME = 'organization';
+const ORGANIZATION_SERVICE_NAME = 'OrganizationService';
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@proto/cms/order/order.pb';
 import { PAYMENT_CURRENCY_SERVICE_NAME } from '@proto/payment/currency/currency.pb';
 import { PAYMENT_AMOUNT_SERVICE_NAME } from '@proto/payment/amount/amount.pb';
@@ -31,8 +34,8 @@ const baseProtoPath = join(
 );
 
 export const options = {
-  [AUTH_SERVICE_NAME]: {
-    name: AUTH_SERVICE_NAME,
+  [ACCOUNT_SERVICE_NAME]: {
+    name: ACCOUNT_SERVICE_NAME,
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
@@ -181,9 +184,19 @@ export const options = {
       ),
     },
   } as const,
+  [ORGANIZATION_SERVICE_NAME]: {
+    name: ORGANIZATION_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: ORGANIZATION_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/auth.proto',
+      url: 'localhost:4001',
+    },
+  } as const,
 } as const;
 
-export const AUTH_SERVICE_CLIENT_OPTIONS = options[AUTH_SERVICE_NAME];
+export const AUTH_SERVICE_CLIENT_OPTIONS = options[ACCOUNT_SERVICE_NAME];
+export const ORGANIZATION_SERVICE_CLIENT_OPTIONS = options[ORGANIZATION_SERVICE_NAME];
 export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
 export const PUBLICATION_SERVICE_CLIENT_OPTIONS =

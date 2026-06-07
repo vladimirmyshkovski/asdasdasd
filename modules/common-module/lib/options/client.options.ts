@@ -20,7 +20,7 @@ import {
 import { CONTENT_SERVICE_NAME } from "@kvads/proto/src/target/cms/content/content.pb";
 import {
   AUTH_PACKAGE_NAME,
-  AUTH_SERVICE_NAME,
+  ACCOUNT_SERVICE_NAME,
 } from "@kvads/proto/src/target/auth/auth.pb";
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/src/target/cms/order/order.pb";
 import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/src/target/payment/currency/currency.pb";
@@ -34,8 +34,8 @@ const baseProtoPath = join(
 );
 
 export const options = {
-  [AUTH_SERVICE_NAME]: {
-    name: AUTH_SERVICE_NAME,
+  [ACCOUNT_SERVICE_NAME]: {
+    name: ACCOUNT_SERVICE_NAME,
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
@@ -171,7 +171,7 @@ export const options = {
   } as const,
 } as const;
 
-export const AUTH_SERVICE_CLIENT_OPTIONS = options[AUTH_SERVICE_NAME];
+export const AUTH_SERVICE_CLIENT_OPTIONS = options[ACCOUNT_SERVICE_NAME];
 export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
 export const PUBLICATION_SERVICE_CLIENT_OPTIONS =
