@@ -46,7 +46,7 @@ EdgeDB встроенный UI рендерит форму логина/реги
 
 ### Шаг 4: Защита routes (Astro middleware)
 
-`apps/frontend/app/src/middleware3.ts`:
+`apps/frontend/app/src/middleware.ts`:
 - Проверяет наличие cookie `edgedb-auth-token` для всех routes кроме `/auth/signin` и `/auth/callback`
 - Если нет — генерирует новый PKCE и редиректит на EdgeDB UI
 
@@ -218,7 +218,7 @@ Auth flow живёт в Astro app (SSR pages), не в NestJS. Это намер
 - `apps/frontend/app/src/pages/auth/signin/index.astro` — генерирует PKCE, редирект на EdgeDB
 - `apps/frontend/app/src/pages/auth/callback/index.astro` — обменивает code на token
 - `apps/frontend/app/src/pages/auth/signup/index.astro` — аналогично для signup
-- `apps/frontend/app/src/middleware3.ts` — защита routes через PKCE редирект
+- `apps/frontend/app/src/middleware.ts` — защита routes через PKCE редирект
 - `apps/frontend/app/src/pages/auth/profile.astro`, `settings.astro` — UI для пользователя
 
 Auth UI рисуется **EdgeDB**, а не Astro. Astro только перенаправляет на EdgeDB UI.
