@@ -5,6 +5,7 @@ import { CacheModule, CacheInterceptor } from '@nestjs/cache-manager';
 import { config } from './common';
 import { redisStore as store } from 'cache-manager-redis-yet';
 import { AuthModule } from './auth';
+import { OrganizationModule } from './organization';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AuthModule } from './auth';
       inject: [ConfigService],
     }),
     AuthModule,
+    OrganizationModule,
   ],
   providers: [
     {

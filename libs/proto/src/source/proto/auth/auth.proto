@@ -6,9 +6,25 @@ service AuthService {
   rpc GetCurrentAccount(GetCurrentAccountRequest) returns (GetCurrentAccountResponse) {}
 }
 
+service OrganizationService {
+  rpc CreateOrganization(CreateOrganizationRequest) returns (CreateOrganizationResponse) {}
+  rpc GetOrganization(GetOrganizationRequest) returns (GetOrganizationResponse) {}
+  rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {}
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse) {}
+  rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse) {}
+}
+
 
 enum AuthServiceErrorCode {
   INVALID_AUTH_TOKEN = 0;
+}
+
+enum OrganizationServiceErrorCode {
+  INVALID_ARGUMENT = 0;
+  ORG_NOT_FOUND = 1;
+  PERMISSION_DENIED = 2;
+  INTERNAL = 3;
+  UNRECOGNIZED = -1;
 }
 
 
@@ -30,5 +46,127 @@ message GetCurrentAccountResponse {
   oneof response {
     GetCurrentAccountSuccessResponse success = 1;
     GetCurrentAccountErrorResponse error = 2;
+  }
+}
+
+message Organization {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int64 created_at = 4;
+}
+
+message CreateOrganizationRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message CreateOrganizationSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  optional int64 created_at = 4;
+}
+
+message CreateOrganizationErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateOrganizationResponse {
+  oneof response {
+    CreateOrganizationSuccessResponse success = 1;
+    CreateOrganizationErrorResponse error = 2;
+  }
+}
+
+message GetOrganizationRequest {
+  string id = 1;
+}
+
+message GetOrganizationSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  optional int64 created_at = 4;
+}
+
+message GetOrganizationErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetOrganizationResponse {
+  oneof response {
+    GetOrganizationSuccessResponse success = 1;
+    GetOrganizationErrorResponse error = 2;
+  }
+}
+
+message ListOrganizationsRequest {
+  string account_id = 1;
+}
+
+message ListOrganizationsSuccessResponse {
+  repeated Organization organizations = 1;
+  int32 total = 2;
+}
+
+message ListOrganizationsErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListOrganizationsResponse {
+  oneof response {
+    ListOrganizationsSuccessResponse success = 1;
+    ListOrganizationsErrorResponse error = 2;
+  }
+}
+
+message UpdateOrganizationRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message UpdateOrganizationSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  optional int64 created_at = 4;
+}
+
+message UpdateOrganizationErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateOrganizationResponse {
+  oneof response {
+    UpdateOrganizationSuccessResponse success = 1;
+    UpdateOrganizationErrorResponse error = 2;
+  }
+}
+
+message CheckPermissionRequest {
+  string account_id = 1;
+  string organization_id = 2;
+  string permission = 3;
+}
+
+message CheckPermissionSuccessResponse {
+  bool has_permission = 1;
+}
+
+message CheckPermissionErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CheckPermissionResponse {
+  oneof response {
+    CheckPermissionSuccessResponse success = 1;
+    CheckPermissionErrorResponse error = 2;
   }
 }
