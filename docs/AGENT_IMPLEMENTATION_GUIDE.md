@@ -312,6 +312,161 @@ export class PublicationDatabaseProvider {
 
 ---
 
+## GraphQL Schema Pipeline
+
+**КРИТИЧЕСКИ ВАЖНО**: GraphQL схема в этом проекте существует в **3 разных представлениях**, которые должны быть синхронизированы. Нарушение порядка = сломанный код. Этот раздел объясняет весь pipeline.
+
+### Три представления одной схемы
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│  1. NestJS Decorators (code-first)                                         │
+│     apps/backend/api-gateway/src/{module}/{entity}/*.resolver.ts           │
+│     apps/backend/api-gateway/src/{module}/{entity}/models/*.model.ts       │
+│     @ObjectType, @InputType, @Resolver, @Query, @Mutation                  │
+│     ↓ NestJS GraphQLModule c autoSchemaFile                                │
+└──────────────────────────────────────────────────────────────────────────┬─────┘
+                                                                            │
+                                                                            ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│  2. SDL Schema (auto-generated файл)                                      │
+│     apps/backend/api-gateway/src/schema.gql                                │
+│     Генерируется NestJS при старте/билде из decorators                    │
+│     Коммитится в git как артефакт (для codegen)                            │
+└──────────────────────────────────────────────────────────────────────────┬─────┘
+                                                                            │
+                                                                            ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│  3. Generated Types (через graphql-codegen)                                │
+│     libs/gql/src/__generated__/                                            │
+│     Генерируется через `pnpm --filter @kvads/gql generate`                │
+│     gql.ts: типизированный gql() tag                                       │
+│     graphql.ts: TypeScript типы для всех операций                          │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Как это работает (пошагово)
+
+**Шаг 1: NestJS Decorators → schema.gql**
+
+`apps/backend/api-gateway/src/app.module.ts:21`:
+```typescript
+GraphQLModule.forRoot<ApolloDriverConfig>({
+  driver: ApolloDriver,
+  include: [CmsModule, MediaModule, TelegramModule, PaymentModule],
+  autoSchemaFile: join(process.cwd(), 'src/schema.gql'),  // ← auto-gen
+  sortSchema: true,
+})
+```
+
+`autoSchemaFile` означает, что NestJS **автоматически** генерирует `schema.gql` из всех `@ObjectType`, `@InputType`, `@Query`, `@Mutation` decorators при старте приложения или при `pnpm build`. Файл пересоздаётся каждый раз — **не редактируйте его вручную**.
+
+**Шаг 2: schema.gql → __generated__/**
+
+`libs/gql/codegen.ts`:
+```typescript
+const config: CodegenConfig = {
+  schema: '../../apps/backend/api-gateway/src/schema.gql',
+  documents: ['src/api/**/*.{ts,tsx}'],
+  generates: {
+    './src/__generated__/': {
+      preset: 'client',
+      presetConfig: { gqlTagName: 'gql' },
+    }
+  }
+};
+```
+
+`pnpm --filter @kvads/gql generate` запускает `graphql-codegen`, который:
+1. Парсит `schema.gql` — извлекает все типы, queries, mutations, inputs
+2. Сканирует `libs/gql/src/api/**/*.ts` — находит существующие `gql(...)` вызовы
+3. Генерирует `__generated__/gql.ts` — типизированную `gql()` функцию
+4. Генерирует `__generated__/graphql.ts` — TypeScript типы
+
+**Шаг 3: Frontend queries → __generated__/**
+
+```typescript
+// libs/gql/src/api/cms/publication/queries/getPublicationById.ts
+import { gql } from '../../../../__generated__';
+import { QueryGetPublicationByIdArgs } from '../../../../__generated__/graphql';
+//                                                  ↑ типы ИЗ codegen
+```
+
+`gql` tag function обёрнут так, что TypeScript проверяет:
+- **Существование операции** в schema (`getPublicationById` — должен быть в `type Query`)
+- **Совпадение аргументов** с сигнатурой (`$id: ID!` — тип из schema)
+- **Структуру selection set** (поля должны существовать в возвращаемом типе)
+
+### ⚠️ Порядок операций (ОБЯЗАТЕЛЬНЫЙ)
+
+При добавлении **новой** GraphQL операции (Query/Mutation/ObjectType/InputType):
+
+```
+1. Написать Resolver + Model с NestJS decorators     (Слой 5)
+2. pnpm --filter api-gateway build                   (генерирует schema.gql)
+3. pnpm --filter @kvads/gql generate                 (генерирует __generated__/)
+4. Написать frontend query в libs/gql/src/api/...    (Слой 6) — теперь gql() работает
+5. Использовать query в Astro странице              (Слой 7)
+```
+
+**Пропуск любого шага = сломанный код**:
+- Без шага 2: `schema.gql` не содержит операции → codegen не сгенерирует типы → шаг 4 падает
+- Без шага 3: `__generated__/` отсутствует → `import { gql } from '...__generated__'` падает
+
+### ⚠️ Распространённая ошибка: "Frontend Query для несуществующей операции"
+
+**Симптомы**:
+- `pnpm build` падает: `Could not resolve "../../../../../__generated__"` (директория не существует)
+- Или: `Type "Query" has no field "getCurrentAccount"` (codegen не нашёл операцию)
+
+**Root cause**:
+1. Frontend query написан **ДО** того, как backend Resolver добавлен
+2. **ИЛИ** `pnpm generate` никогда не запускался → `__generated__/` не создан
+3. **ИЛИ** операция добавлена в Resolver, но `pnpm build` не запускался → `schema.gql` не обновлён
+
+**Fix**: следовать порядку 1→2→3→4→5 выше. Проверить:
+```bash
+# 1. Операция в Resolver?
+grep -A 5 "@Query\|@Mutation" apps/backend/api-gateway/src/{module}/{entity}/*.resolver.ts
+
+# 2. schema.gql содержит операцию? (после pnpm build)
+grep "myNewOperation" apps/backend/api-gateway/src/schema.gql
+
+# 3. __generated__/ существует и содержит типы? (после pnpm generate)
+ls libs/gql/src/__generated__/
+grep "MyNewOperation" libs/gql/src/__generated__/graphql.ts
+```
+
+### Когда запускать `pnpm generate`
+
+| Когда | Зачем |
+|-------|-------|
+| После добавления `@Query` / `@Mutation` | Новая операция появится в типах |
+| После добавления поля в `@ObjectType` | Поле появится в типах response |
+| После добавления `@InputType` | Input типы появятся в codegen |
+| **НЕ запускать** без изменений в backend | Лишний шум в git diff |
+| **НЕ редактировать** `__generated__/` вручную | Файлы пересоздаются |
+
+### Проверка перед написанием frontend query
+
+```bash
+# Backend: операция есть в schema.gql?
+grep "myOperation" apps/backend/api-gateway/src/schema.gql
+
+# Codegen: типы сгенерированы?
+ls libs/gql/src/__generated__/gql.ts libs/gql/src/__generated__/graphql.ts
+```
+
+Если оба прошли — можно писать query. Если нет — вернуться к шагам 1-3.
+
+### Дополнительные ресурсы
+
+- `docs/libs/GQL.md` — детали по `libs/gql` (Apollo Client, client.ts, structure)
+- `libs/gql/codegen.ts` — конфиг codegen
+- `apps/backend/api-gateway/src/app.module.ts:21` — `autoSchemaFile` setup
+
+---
+
 ## Слой 5: API Gateway
 
 ### Resolver
@@ -814,6 +969,12 @@ message UpdatePublicationByIdRequest {
 # В publication.resolver.ts и models добавить поле priority
 ```
 
+**Шаг 5.5 — Codegen (regenerate __generated__/):**
+```bash
+pnpm --filter api-gateway build      # генерирует schema.gql из decorators
+pnpm --filter @kvads/gql generate    # генерирует __generated__/ из schema.gql
+```
+
 **Шаг 6 — GraphQL Client:**
 ```typescript
 # В queries добавить priority в запрос
@@ -858,6 +1019,12 @@ async archivePublication(request: ArchivePublicationRequest) { ... }
 async archivePublication(@Args('id') id: string) { ... }
 ```
 
+**Шаг 5.5 — Codegen (regenerate __generated__/):**
+```bash
+pnpm --filter api-gateway build      # генерирует schema.gql с новой archivePublication mutation
+pnpm --filter @kvads/gql generate    # генерирует типы для MutationArchivePublicationArgs
+```
+
 **Шаг 6 — GraphQL Client:**
 ```typescript
 export const archivePublication = async (variables, options) => { ... }
@@ -894,7 +1061,15 @@ message CreatePublicationRequest {
 }
 ```
 
-**Шаг 4-7 — Аналогично Сценарию 1**
+**Шаг 4-5 — Аналогично Сценарию 1**
+
+**Шаг 5.5 — Codegen (regenerate __generated__/):**
+```bash
+pnpm --filter api-gateway build      # schema.gql обновится с isPinned полем
+pnpm --filter @kvads/gql generate    # типы поля isPinned появятся в codegen
+```
+
+**Шаг 6-7 — Аналогично Сценарию 1**
 
 ---
 
@@ -931,6 +1106,12 @@ optional int32 activeOrdersCount = 16;
 activeOrdersCount: number;
 ```
 
+**Шаг 5.5 — Codegen (regenerate __generated__/):**
+```bash
+pnpm --filter api-gateway build      # schema.gql обновится с activeOrdersCount
+pnpm --filter @kvads/gql generate    # типы поля activeOrdersCount появятся в codegen
+```
+
 **Шаг 6 — GraphQL Client:**
 ```typescript
 # В query добавить activeOrdersCount
@@ -945,11 +1126,18 @@ activeOrdersCount: number;
 
 ## Команды генерации
 
-| Слой | Команда | Расположение |
-|------|---------|--------------|
-| EdgeQL | `pnpm generate:edgeql` | `apps/backend/cms-service/` |
-| Proto | `pnpm generate:proto:cms` | `libs/proto/` |
-| GraphQL Codegen | `pnpm generate` | `libs/gql/` |
+| Слой | Команда | Расположение | Когда запускать |
+|------|---------|--------------|-----------------|
+| **schema.gql** | `pnpm --filter api-gateway build` | `apps/backend/api-gateway/` | После изменения Resolver/Model decorators |
+| EdgeQL | `pnpm generate:edgeql` | `apps/backend/cms-service/` | После изменения `*.edgeql` |
+| Proto | `pnpm generate:proto:cms` | `libs/proto/` | После изменения `*.proto` |
+| GraphQL Codegen | `pnpm --filter @kvads/gql generate` | `libs/gql/` | После `pnpm --filter api-gateway build` (нужен обновлённый `schema.gql`) |
+
+**⚠️ GraphQL pipeline требует 2 последовательных команды**:
+```bash
+pnpm --filter api-gateway build    # 1. NestJS генерирует schema.gql из decorators
+pnpm --filter @kvads/gql generate  # 2. graphql-codegen генерирует __generated__/ из schema.gql
+```
 
 ---
 
