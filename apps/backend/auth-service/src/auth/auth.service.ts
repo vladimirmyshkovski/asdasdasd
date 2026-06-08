@@ -4,6 +4,8 @@ import {
   AuthServiceErrorCode,
   GetCurrentAccountRequest,
   GetCurrentAccountResponse,
+  UpdateAccountRequest,
+  UpdateAccountResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 
 @Injectable()
@@ -56,5 +58,18 @@ export class AuthService {
         },
       };
     }
+  }
+
+  async updateAccount(
+    request: UpdateAccountRequest,
+  ): Promise<UpdateAccountResponse> {
+    return {
+      success: {
+        account: '',
+        name: request.name,
+        email: request.authToken,
+        avatarUrl: request.avatarUrl,
+      },
+    };
   }
 }

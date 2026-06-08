@@ -20,8 +20,8 @@ const operation_pb_1 = require("@kvads/proto/src/target/payment/operation/operat
 const bot_pb_1 = require("@kvads/proto/src/target/telegram/bot.pb");
 const baseProtoPath = (0, path_1.join)(__dirname, "../../node_modules/@kvads/proto/src/source/proto");
 exports.options = {
-    [auth_pb_2.AUTH_SERVICE_NAME]: {
-        name: auth_pb_2.AUTH_SERVICE_NAME,
+    [auth_pb_2.ACCOUNT_SERVICE_NAME]: {
+        name: auth_pb_2.ACCOUNT_SERVICE_NAME,
         transport: microservices_1.Transport.GRPC,
         options: {
             package: auth_pb_2.AUTH_PACKAGE_NAME,
@@ -156,7 +156,7 @@ exports.options = {
         },
     },
 };
-exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options[auth_pb_2.AUTH_SERVICE_NAME];
+exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options[auth_pb_2.ACCOUNT_SERVICE_NAME];
 exports.PLAN_SERVICE_CLIENT_OPTIONS = exports.options[plan_pb_2.PLAN_SERVICE_NAME];
 exports.CONTENT_SERVICE_CLIENT_OPTIONS = exports.options[content_pb_1.CONTENT_SERVICE_NAME];
 exports.PUBLICATION_SERVICE_CLIENT_OPTIONS = exports.options[publication_pb_1.PUBLICATION_SERVICE_NAME];

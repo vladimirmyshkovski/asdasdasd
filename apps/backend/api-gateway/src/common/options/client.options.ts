@@ -1,4 +1,4 @@
-import { join } from 'path';
+import { join, dirname } from 'path';
 import { Transport } from '@nestjs/microservices';
 import {
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
@@ -18,10 +18,9 @@ import {
   PUBLICATION_SERVICE_NAME,
 } from '@proto/cms/publication/publication.pb';
 import { CONTENT_SERVICE_NAME } from '@proto/cms/content/content.pb';
-import { AUTH_PACKAGE_NAME, ACCOUNT_SERVICE_NAME } from '@proto/auth/auth.pb';
+import { AUTH_PACKAGE_NAME, ACCOUNT_SERVICE_NAME, ORGANIZATION_SERVICE_NAME, TEAM_SERVICE_NAME, MEMBER_SERVICE_NAME, CUSTOM_ROLE_SERVICE_NAME, INVITATION_SERVICE_NAME } from '@proto/auth/auth.pb';
 
-const ORGANIZATION_PACKAGE_NAME = 'organization';
-const ORGANIZATION_SERVICE_NAME = 'OrganizationService';
+const ORGANIZATION_PACKAGE_NAME = AUTH_PACKAGE_NAME;
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@proto/cms/order/order.pb';
 import { PAYMENT_CURRENCY_SERVICE_NAME } from '@proto/payment/currency/currency.pb';
 import { PAYMENT_AMOUNT_SERVICE_NAME } from '@proto/payment/amount/amount.pb';
@@ -29,8 +28,8 @@ import { PAYMENT_OPERATION_SERVICE_NAME } from '@proto/payment/operation/operati
 import { TELEGRAM_BOT_SERVICE_NAME } from '@proto/telegram/bot.pb';
 
 const baseProtoPath = join(
-  __dirname,
-  '../../../node_modules/@kvads/proto/src/source/proto',
+  dirname(require.resolve('@kvads/proto/package.json')),
+  'src/source/proto',
 );
 
 export const options = {
@@ -193,10 +192,50 @@ export const options = {
       url: 'localhost:4001',
     },
   } as const,
+  [TEAM_SERVICE_NAME]: {
+    name: TEAM_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/auth.proto',
+      url: 'localhost:4001',
+    },
+  } as const,
+  [MEMBER_SERVICE_NAME]: {
+    name: MEMBER_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/auth.proto',
+      url: 'localhost:4001',
+    },
+  } as const,
+  [CUSTOM_ROLE_SERVICE_NAME]: {
+    name: CUSTOM_ROLE_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/auth.proto',
+      url: 'localhost:4001',
+    },
+  } as const,
+  [INVITATION_SERVICE_NAME]: {
+    name: INVITATION_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/auth.proto',
+      url: 'localhost:4001',
+    },
+  } as const,
 } as const;
 
 export const AUTH_SERVICE_CLIENT_OPTIONS = options[ACCOUNT_SERVICE_NAME];
 export const ORGANIZATION_SERVICE_CLIENT_OPTIONS = options[ORGANIZATION_SERVICE_NAME];
+export const TEAM_SERVICE_CLIENT_OPTIONS = options[TEAM_SERVICE_NAME];
+export const MEMBER_SERVICE_CLIENT_OPTIONS = options[MEMBER_SERVICE_NAME];
+export const CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS = options[CUSTOM_ROLE_SERVICE_NAME];
+export const INVITATION_SERVICE_CLIENT_OPTIONS = options[INVITATION_SERVICE_NAME];
 export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
 export const PUBLICATION_SERVICE_CLIENT_OPTIONS =

@@ -18,7 +18,7 @@ export class InvitationDatabaseProvider {
     return acceptInvitation(this.$gel.client, request);
   }
 
-  async listInvitationsByOrgId(request: { org_id: string; accepted: boolean }) {
-    return listInvitationsByOrgId(this.$gel.client, request);
+  async listInvitationsByOrgId(request: { org_id: string; accepted?: boolean }) {
+    return listInvitationsByOrgId(this.$gel.client, request as any);
   }
 }

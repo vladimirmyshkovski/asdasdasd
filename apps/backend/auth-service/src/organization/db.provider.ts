@@ -5,12 +5,14 @@ import type {
   GetOrganizationByIdReturns,
   GetOrganizationsByAccountReturns,
   UpdateOrganizationByIdReturns,
+  DeleteOrganizationByIdReturns,
 } from '@edgeql/queries';
 import {
   createOrganization,
   getOrganizationById,
   getOrganizationsByAccount,
   updateOrganizationById,
+  deleteOrganizationById,
 } from '@edgeql/queries';
 
 @Injectable()
@@ -45,5 +47,11 @@ export class OrganizationDatabaseProvider {
     name: string;
   }): Promise<UpdateOrganizationByIdReturns> {
     return updateOrganizationById(this.$gel.client, request);
+  }
+
+  async deleteOrganizationById(request: {
+    id: string;
+  }): Promise<DeleteOrganizationByIdReturns> {
+    return deleteOrganizationById(this.$gel.client, request);
   }
 }

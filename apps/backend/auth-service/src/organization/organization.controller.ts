@@ -2,17 +2,17 @@ import { Controller } from '@nestjs/common';
 import {
   OrganizationServiceController,
   OrganizationServiceControllerMethods,
-  // Request types
   CreateOrganizationRequest,
-  GetOrganizationRequest,
-  ListOrganizationsRequest,
-  UpdateOrganizationRequest,
-  CheckPermissionRequest,
-  // Response types
   CreateOrganizationResponse,
+  GetOrganizationRequest,
   GetOrganizationResponse,
+  ListOrganizationsRequest,
   ListOrganizationsResponse,
+  UpdateOrganizationRequest,
   UpdateOrganizationResponse,
+  DeleteOrganizationRequest,
+  DeleteOrganizationResponse,
+  CheckPermissionRequest,
   CheckPermissionResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 import { OrganizationService } from './organization.service';
@@ -46,6 +46,12 @@ export class OrganizationController implements OrganizationServiceController {
     request: UpdateOrganizationRequest,
   ): Promise<UpdateOrganizationResponse> {
     return this.organizationService.updateOrganization(request);
+  }
+
+  async deleteOrganization(
+    request: DeleteOrganizationRequest,
+  ): Promise<DeleteOrganizationResponse> {
+    return this.organizationService.deleteOrganization(request);
   }
 
   async checkPermission(

@@ -11,6 +11,8 @@ import {
   ListOrganizationsResponse,
   UpdateOrganizationRequest,
   UpdateOrganizationResponse,
+  DeleteOrganizationRequest,
+  DeleteOrganizationResponse,
   CheckPermissionRequest,
   CheckPermissionResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
@@ -202,6 +204,47 @@ export class OrganizationService {
           hasPermission,
         },
       };
+    } catch {
+      return {
+        error: {
+          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async deleteOrganization(
+    request: DeleteOrganizationRequest,
+  ): Promise<DeleteOrganizationResponse> {
+    try {
+      if (!request.id) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            message: 'Organization ID is required',
+          },
+        };
+      }
+
+      const result = await this.organizationDatabaseProvider.deleteOrganizationById({
+        id: request.id,
+      });
+
+      if (result && result.id) {
+        return {
+          success: {
+            id: result.id,
+          },
+        };
+      } else {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.ORG_NOT_FOUND,
+            message: 'Organization not found',
+          },
+        };
+      }
     } catch {
       return {
         error: {

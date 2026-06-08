@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import {
+  listInvitationsByOrgId,
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let organization: { id: string; name: string } | undefined;
+let invitations: any[] = [];
+let error = '';
+
+try {
+  if (orgId) {
+    const orgResult = await getOrganization({ id: orgId }, { token, fetchPolicy });
+    if (orgResult) organization = orgResult as any;
+
+    const result = await listInvitationsByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) invitations = result as any[];
+  }
+} catch (e) {
+  error = 'Failed to load invitations';
+  console.error('Error in invitations/index', e);
+}
+---
+
+<Layout title={organization ? `Invitations - ${organization.name}` : 'Invitations'}>
+  <div class="flex justify-end p-5">
+    {orgId && (
+      <div class="flex gap-2">
+        <a href={`/invitations/create?orgId=${orgId}`} class="btn btn-primary">Create Invitation</a>
+        <a href={`/organizations/${orgId}`} class="btn btn-outline">Back to Organization</a>
+      </div>
+    )}
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {!orgId ? (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">Select an organization to view invitations</p>
+        <p class="text-sm text-gray-500">Pass <code>?orgId=ORGANIZATION_ID</code> as a query parameter.</p>
+      </div>
+    ) : invitations.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Token</th>
+            <th>Expires At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invitations.map((inv: any) => (
+            <tr>
+              <td>{inv.id}</td>
+              <td>{inv.email || '-'}</td>
+              <td class="max-w-xs truncate">{inv.token}</td>
+              <td>{inv.expiresAt ? new Date(inv.expiresAt).toLocaleDateString() : '-'}</td>
+              <td>
+                <a href={`/invitations/accept/${inv.token}`} class="btn btn-sm btn-outline btn-success">Accept</a>
+                <a href={`/invitations/revoke/${inv.id}?orgId=${orgId}`} class="btn btn-sm btn-outline btn-error ml-2">Revoke</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">No invitations for this organization yet</p>
+        <a href={`/invitations/create?orgId=${orgId}`} class="btn btn-primary">Create Invitation</a>
+      </div>
+    )}
+  </div>
+</Layout>

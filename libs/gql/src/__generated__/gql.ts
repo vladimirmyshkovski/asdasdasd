@@ -14,6 +14,25 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  mutation createRole($createRoleData: CreateRoleInput!) {\n    createRole(createRoleData: $createRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n": typeof types.CreateRoleDocument,
+    "\n  mutation updateRole($updateRoleData: UpdateRoleInput!) {\n    updateRole(updateRoleData: $updateRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n": typeof types.UpdateRoleDocument,
+    "\n  query listRolesByOrgId($organizationId: ID!) {\n    listRolesByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      permissions\n    }\n  }\n": typeof types.ListRolesByOrgIdDocument,
+    "\n  mutation acceptInvitation($token: String!) {\n    acceptInvitation(token: $token)\n  }\n": typeof types.AcceptInvitationDocument,
+    "\n  mutation createInvitation($createInvitationData: CreateInvitationInput!) {\n    createInvitation(createInvitationData: $createInvitationData) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": typeof types.CreateInvitationDocument,
+    "\n  query getInvitationByToken($token: String!) {\n    getInvitationByToken(token: $token) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": typeof types.GetInvitationByTokenDocument,
+    "\n  query listInvitationsByOrgId($organizationId: ID!) {\n    listInvitationsByOrgId(organizationId: $organizationId) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": typeof types.ListInvitationsByOrgIdDocument,
+    "\n  mutation deleteMember($id: ID!) {\n    deleteMember(id: $id)\n  }\n": typeof types.DeleteMemberDocument,
+    "\n  mutation updateMember($id: ID!, $roleId: ID!) {\n    updateMember(id: $id, roleId: $roleId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": typeof types.UpdateMemberDocument,
+    "\n  query getMember($id: ID!) {\n    getMember(id: $id) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": typeof types.GetMemberDocument,
+    "\n  query listMembersByOrgId($organizationId: ID!) {\n    listMembersByOrgId(organizationId: $organizationId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": typeof types.ListMembersByOrgIdDocument,
+    "\n  mutation createOrganization($createOrganizationData: CreateOrganizationInput!) {\n    createOrganization(createOrganizationData: $createOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": typeof types.CreateOrganizationDocument,
+    "\n  mutation updateOrganization($updateOrganizationData: UpdateOrganizationInput!) {\n    updateOrganization(updateOrganizationData: $updateOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": typeof types.UpdateOrganizationDocument,
+    "\n  query getOrganization($id: ID!) {\n    getOrganization(id: $id) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": typeof types.GetOrganizationDocument,
+    "\n  query getOrganizations($accountId: ID!) {\n    getOrganizations(accountId: $accountId) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": typeof types.GetOrganizationsDocument,
+    "\n  mutation createTeam($createTeamData: CreateTeamInput!) {\n    createTeam(createTeamData: $createTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n": typeof types.CreateTeamDocument,
+    "\n  mutation deleteTeam($id: ID!) {\n    deleteTeam(id: $id)\n  }\n": typeof types.DeleteTeamDocument,
+    "\n  mutation updateTeam($updateTeamData: UpdateTeamInput!) {\n    updateTeam(updateTeamData: $updateTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n": typeof types.UpdateTeamDocument,
+    "\n  query getTeamsByOrgId($organizationId: ID!) {\n    getTeamsByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt,\n      members {\n        accountId,\n        joinedAt,\n        role\n      }\n    }\n  }\n": typeof types.GetTeamsByOrgIdDocument,
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": typeof types.CreateContentDocument,
     "\n  mutation createPublicationEmojisOrder(\n    $createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput\n  !) {\n      createPublicationEmojisOrder(createPublicationEmojisOrderData: $createPublicationEmojisOrderData) {\n        id,\n        count\n      }\n    }\n": typeof types.CreatePublicationEmojisOrderDocument,
     "\n  mutation createPublicationEmojisOrderExecution(\n    $createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!\n  ) {\n      createPublicationEmojisOrderExecution(\n        createPublicationEmojisOrderExecutionData: $createPublicationEmojisOrderExecutionData\n      ) {\n        id\n      }\n    }\n": typeof types.CreatePublicationEmojisOrderExecutionDocument,
@@ -63,6 +82,25 @@ type Documents = {
     "\n  query getTelegramChannelsCountByAccount {\n    getTelegramChannelsCountByAccount {\n      count\n    }\n  }\n": typeof types.GetTelegramChannelsCountByAccountDocument,
 };
 const documents: Documents = {
+    "\n  mutation createRole($createRoleData: CreateRoleInput!) {\n    createRole(createRoleData: $createRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n": types.CreateRoleDocument,
+    "\n  mutation updateRole($updateRoleData: UpdateRoleInput!) {\n    updateRole(updateRoleData: $updateRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n": types.UpdateRoleDocument,
+    "\n  query listRolesByOrgId($organizationId: ID!) {\n    listRolesByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      permissions\n    }\n  }\n": types.ListRolesByOrgIdDocument,
+    "\n  mutation acceptInvitation($token: String!) {\n    acceptInvitation(token: $token)\n  }\n": types.AcceptInvitationDocument,
+    "\n  mutation createInvitation($createInvitationData: CreateInvitationInput!) {\n    createInvitation(createInvitationData: $createInvitationData) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": types.CreateInvitationDocument,
+    "\n  query getInvitationByToken($token: String!) {\n    getInvitationByToken(token: $token) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": types.GetInvitationByTokenDocument,
+    "\n  query listInvitationsByOrgId($organizationId: ID!) {\n    listInvitationsByOrgId(organizationId: $organizationId) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n": types.ListInvitationsByOrgIdDocument,
+    "\n  mutation deleteMember($id: ID!) {\n    deleteMember(id: $id)\n  }\n": types.DeleteMemberDocument,
+    "\n  mutation updateMember($id: ID!, $roleId: ID!) {\n    updateMember(id: $id, roleId: $roleId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": types.UpdateMemberDocument,
+    "\n  query getMember($id: ID!) {\n    getMember(id: $id) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": types.GetMemberDocument,
+    "\n  query listMembersByOrgId($organizationId: ID!) {\n    listMembersByOrgId(organizationId: $organizationId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n": types.ListMembersByOrgIdDocument,
+    "\n  mutation createOrganization($createOrganizationData: CreateOrganizationInput!) {\n    createOrganization(createOrganizationData: $createOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": types.CreateOrganizationDocument,
+    "\n  mutation updateOrganization($updateOrganizationData: UpdateOrganizationInput!) {\n    updateOrganization(updateOrganizationData: $updateOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": types.UpdateOrganizationDocument,
+    "\n  query getOrganization($id: ID!) {\n    getOrganization(id: $id) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": types.GetOrganizationDocument,
+    "\n  query getOrganizations($accountId: ID!) {\n    getOrganizations(accountId: $accountId) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n": types.GetOrganizationsDocument,
+    "\n  mutation createTeam($createTeamData: CreateTeamInput!) {\n    createTeam(createTeamData: $createTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n": types.CreateTeamDocument,
+    "\n  mutation deleteTeam($id: ID!) {\n    deleteTeam(id: $id)\n  }\n": types.DeleteTeamDocument,
+    "\n  mutation updateTeam($updateTeamData: UpdateTeamInput!) {\n    updateTeam(updateTeamData: $updateTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n": types.UpdateTeamDocument,
+    "\n  query getTeamsByOrgId($organizationId: ID!) {\n    getTeamsByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt,\n      members {\n        accountId,\n        joinedAt,\n        role\n      }\n    }\n  }\n": types.GetTeamsByOrgIdDocument,
     "\n  mutation createContent($createContentData: CreateContentInput!) {\n    createContent(createContentData: $createContentData) {\n      id,\n      versionId,\n      raw\n    }\n  }\n": types.CreateContentDocument,
     "\n  mutation createPublicationEmojisOrder(\n    $createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput\n  !) {\n      createPublicationEmojisOrder(createPublicationEmojisOrderData: $createPublicationEmojisOrderData) {\n        id,\n        count\n      }\n    }\n": types.CreatePublicationEmojisOrderDocument,
     "\n  mutation createPublicationEmojisOrderExecution(\n    $createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!\n  ) {\n      createPublicationEmojisOrderExecution(\n        createPublicationEmojisOrderExecutionData: $createPublicationEmojisOrderExecutionData\n      ) {\n        id\n      }\n    }\n": types.CreatePublicationEmojisOrderExecutionDocument,
@@ -126,6 +164,82 @@ const documents: Documents = {
  */
 export function gql(source: string): unknown;
 
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createRole($createRoleData: CreateRoleInput!) {\n    createRole(createRoleData: $createRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n"): (typeof documents)["\n  mutation createRole($createRoleData: CreateRoleInput!) {\n    createRole(createRoleData: $createRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation updateRole($updateRoleData: UpdateRoleInput!) {\n    updateRole(updateRoleData: $updateRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n"): (typeof documents)["\n  mutation updateRole($updateRoleData: UpdateRoleInput!) {\n    updateRole(updateRoleData: $updateRoleData) {\n      id,\n      name,\n      permissions\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query listRolesByOrgId($organizationId: ID!) {\n    listRolesByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      permissions\n    }\n  }\n"): (typeof documents)["\n  query listRolesByOrgId($organizationId: ID!) {\n    listRolesByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      permissions\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation acceptInvitation($token: String!) {\n    acceptInvitation(token: $token)\n  }\n"): (typeof documents)["\n  mutation acceptInvitation($token: String!) {\n    acceptInvitation(token: $token)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createInvitation($createInvitationData: CreateInvitationInput!) {\n    createInvitation(createInvitationData: $createInvitationData) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation createInvitation($createInvitationData: CreateInvitationInput!) {\n    createInvitation(createInvitationData: $createInvitationData) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getInvitationByToken($token: String!) {\n    getInvitationByToken(token: $token) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  query getInvitationByToken($token: String!) {\n    getInvitationByToken(token: $token) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query listInvitationsByOrgId($organizationId: ID!) {\n    listInvitationsByOrgId(organizationId: $organizationId) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  query listInvitationsByOrgId($organizationId: ID!) {\n    listInvitationsByOrgId(organizationId: $organizationId) {\n      id,\n      email,\n      organizationId,\n      role,\n      status,\n      expiresAt,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation deleteMember($id: ID!) {\n    deleteMember(id: $id)\n  }\n"): (typeof documents)["\n  mutation deleteMember($id: ID!) {\n    deleteMember(id: $id)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation updateMember($id: ID!, $roleId: ID!) {\n    updateMember(id: $id, roleId: $roleId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"): (typeof documents)["\n  mutation updateMember($id: ID!, $roleId: ID!) {\n    updateMember(id: $id, roleId: $roleId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getMember($id: ID!) {\n    getMember(id: $id) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"): (typeof documents)["\n  query getMember($id: ID!) {\n    getMember(id: $id) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query listMembersByOrgId($organizationId: ID!) {\n    listMembersByOrgId(organizationId: $organizationId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"): (typeof documents)["\n  query listMembersByOrgId($organizationId: ID!) {\n    listMembersByOrgId(organizationId: $organizationId) {\n      accountId,\n      email,\n      joinedAt,\n      role\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createOrganization($createOrganizationData: CreateOrganizationInput!) {\n    createOrganization(createOrganizationData: $createOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation createOrganization($createOrganizationData: CreateOrganizationInput!) {\n    createOrganization(createOrganizationData: $createOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation updateOrganization($updateOrganizationData: UpdateOrganizationInput!) {\n    updateOrganization(updateOrganizationData: $updateOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation updateOrganization($updateOrganizationData: UpdateOrganizationInput!) {\n    updateOrganization(updateOrganizationData: $updateOrganizationData) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getOrganization($id: ID!) {\n    getOrganization(id: $id) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  query getOrganization($id: ID!) {\n    getOrganization(id: $id) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getOrganizations($accountId: ID!) {\n    getOrganizations(accountId: $accountId) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  query getOrganizations($accountId: ID!) {\n    getOrganizations(accountId: $accountId) {\n      id,\n      name,\n      description,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createTeam($createTeamData: CreateTeamInput!) {\n    createTeam(createTeamData: $createTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation createTeam($createTeamData: CreateTeamInput!) {\n    createTeam(createTeamData: $createTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation deleteTeam($id: ID!) {\n    deleteTeam(id: $id)\n  }\n"): (typeof documents)["\n  mutation deleteTeam($id: ID!) {\n    deleteTeam(id: $id)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation updateTeam($updateTeamData: UpdateTeamInput!) {\n    updateTeam(updateTeamData: $updateTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  mutation updateTeam($updateTeamData: UpdateTeamInput!) {\n    updateTeam(updateTeamData: $updateTeamData) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query getTeamsByOrgId($organizationId: ID!) {\n    getTeamsByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt,\n      members {\n        accountId,\n        joinedAt,\n        role\n      }\n    }\n  }\n"): (typeof documents)["\n  query getTeamsByOrgId($organizationId: ID!) {\n    getTeamsByOrgId(organizationId: $organizationId) {\n      id,\n      name,\n      description,\n      organizationId,\n      createdAt,\n      members {\n        accountId,\n        joinedAt,\n        role\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
