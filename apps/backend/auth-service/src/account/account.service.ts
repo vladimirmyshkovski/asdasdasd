@@ -8,7 +8,9 @@ import {
 
 @Injectable()
 export class AccountService {
-  constructor(private readonly accountDatabaseProvider: AccountDatabaseProvider) {}
+  constructor(
+    private readonly accountDatabaseProvider: AccountDatabaseProvider,
+  ) {}
 
   async getCurrentAccount(
     request: GetCurrentAccountRequest,

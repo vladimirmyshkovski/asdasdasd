@@ -65,10 +65,11 @@ export class CustomRoleResolver {
     });
 
     try {
-      const { success, error } = await this.customRoleService.listCustomRolesByOrgId(
-        organizationId,
-        user.token,
-      );
+      const { success, error } =
+        await this.customRoleService.listCustomRolesByOrgId(
+          organizationId,
+          user.token,
+        );
 
       if (success && success.customRoles) {
         return success.customRoles.map((r: any) => ({

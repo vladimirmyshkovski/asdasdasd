@@ -4,18 +4,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
 import {
-  MemberServiceClient,
-  CreateMemberRequest,
   CreateMemberResponse,
-  GetMemberRequest,
-  GetMemberResponse,
-  ListMembersByOrgIdRequest,
-  ListMembersByOrgIdResponse,
-  UpdateMemberRequest,
-  UpdateMemberResponse,
-  DeleteMemberRequest,
   DeleteMemberResponse,
+  GetMemberResponse,
+  ListMembersByOrgIdResponse,
+  MemberServiceClient,
   MemberServiceErrorCode,
+  UpdateMemberResponse,
 } from '@proto/auth/auth.pb';
 
 const logger = getLogger('MemberService');
@@ -42,9 +37,7 @@ export class MemberService implements OnModuleInit {
   private memberService: MemberServiceClient;
   private readonly logger = getLogger('MemberService');
 
-  constructor(
-    @Inject('MemberService') private memberClient: ClientGrpc,
-  ) {}
+  constructor(@Inject('MemberService') private memberClient: ClientGrpc) {}
 
   onModuleInit() {
     this.memberService =
@@ -97,9 +90,15 @@ export class MemberService implements OnModuleInit {
     }
   }
 
-  async listMembersByOrgId(organizationId: string, authToken = ''): Promise<ListMembersByOrgIdResponse> {
+  async listMembersByOrgId(
+    organizationId: string,
+    authToken = '',
+  ): Promise<ListMembersByOrgIdResponse> {
     try {
-      const response = this.memberService.listMembersByOrgId({ organizationId, authToken });
+      const response = this.memberService.listMembersByOrgId({
+        organizationId,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -115,9 +114,17 @@ export class MemberService implements OnModuleInit {
     }
   }
 
-  async updateMember(id: string, roleId: string, authToken: string): Promise<UpdateMemberResponse> {
+  async updateMember(
+    id: string,
+    roleId: string,
+    authToken: string,
+  ): Promise<UpdateMemberResponse> {
     try {
-      const response = this.memberService.updateMember({ id, roleId, authToken });
+      const response = this.memberService.updateMember({
+        id,
+        roleId,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -133,7 +140,10 @@ export class MemberService implements OnModuleInit {
     }
   }
 
-  async deleteMember(id: string, authToken: string): Promise<DeleteMemberResponse> {
+  async deleteMember(
+    id: string,
+    authToken: string,
+  ): Promise<DeleteMemberResponse> {
     try {
       const response = this.memberService.deleteMember({ id, authToken });
       const result = await firstValueFrom(response);

@@ -1,4 +1,7 @@
-import { MutationUpdateMemberArgs, MutationDeleteMemberArgs } from "../../../__generated__/graphql";
+import {
+  MutationUpdateMemberArgs,
+  MutationDeleteMemberArgs,
+} from "../../../__generated__/graphql";
 import { deleteMember, updateMember } from "./mutations";
 import { getMember, listMembersByOrgId } from "./queries";
 

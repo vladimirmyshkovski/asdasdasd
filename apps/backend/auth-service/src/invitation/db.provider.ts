@@ -1,12 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { GelService } from '@kvads/gel-module';
-import { createInvitation, getInvitationByToken, acceptInvitation, listInvitationsByOrgId } from '@edgeql/queries';
+import {
+  createInvitation,
+  getInvitationByToken,
+  acceptInvitation,
+  listInvitationsByOrgId,
+} from '@edgeql/queries';
 
 @Injectable()
 export class InvitationDatabaseProvider {
   constructor(private readonly $gel: GelService) {}
 
-  async createInvitation(request: { email: string; org_id: string; role_id: string }) {
+  async createInvitation(request: {
+    email: string;
+    org_id: string;
+    role_id: string;
+  }) {
     return createInvitation(this.$gel.client, request);
   }
 
@@ -18,7 +27,10 @@ export class InvitationDatabaseProvider {
     return acceptInvitation(this.$gel.client, request);
   }
 
-  async listInvitationsByOrgId(request: { org_id: string; accepted?: boolean }) {
+  async listInvitationsByOrgId(request: {
+    org_id: string;
+    accepted?: boolean;
+  }) {
     return listInvitationsByOrgId(this.$gel.client, request as any);
   }
 }

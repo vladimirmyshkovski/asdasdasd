@@ -33,7 +33,7 @@ export class RoleService {
 
       const permissionsStr = Array.isArray(request.permissions)
         ? request.permissions.join(',')
-        : request.permissions ?? '';
+        : (request.permissions ?? '');
 
       const result = await this.roleDatabaseProvider.createCustomRole({
         name: request.name,
@@ -170,7 +170,7 @@ export class RoleService {
 
       const permissionsStr = Array.isArray(request.permissions)
         ? request.permissions.join(',')
-        : request.permissions ?? '';
+        : (request.permissions ?? '');
 
       const result = await this.roleDatabaseProvider.updateCustomRoleById({
         role_id: request.id,

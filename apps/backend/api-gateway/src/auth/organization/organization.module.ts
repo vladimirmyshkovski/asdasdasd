@@ -2,15 +2,26 @@ import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { JwtService } from '@nestjs/jwt';
 import { AccountService } from '../../account/account.service';
-import { AUTH_SERVICE_CLIENT_OPTIONS, ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '../../common/options';
+import {
+  AUTH_SERVICE_CLIENT_OPTIONS,
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
+} from '../../common/options';
 import { OrganizationResolver } from './organization.resolver';
 import { OrganizationService } from './organization.service';
 
 @Module({
   imports: [
-    ClientsModule.register([AUTH_SERVICE_CLIENT_OPTIONS, ORGANIZATION_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([
+      AUTH_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
+    ]),
   ],
-  providers: [OrganizationResolver, OrganizationService, AccountService, JwtService],
+  providers: [
+    OrganizationResolver,
+    OrganizationService,
+    AccountService,
+    JwtService,
+  ],
   exports: [OrganizationResolver, OrganizationService],
 })
 export class OrganizationModule {}

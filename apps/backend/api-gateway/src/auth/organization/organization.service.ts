@@ -30,7 +30,8 @@ function getOrganizationServiceError(error: {
     [OrganizationServiceErrorCode.INVITATION_NOT_FOUND]: 'Invitation not found',
     [OrganizationServiceErrorCode.INVITATION_EXPIRED]: 'Invitation expired',
     [OrganizationServiceErrorCode.TEAM_NOT_FOUND]: 'Team not found',
-    [OrganizationServiceErrorCode.ALREADY_EXISTS]: 'Organization already exists',
+    [OrganizationServiceErrorCode.ALREADY_EXISTS]:
+      'Organization already exists',
     [OrganizationServiceErrorCode.INVALID_ARGUMENT]: 'Invalid argument',
     [OrganizationServiceErrorCode.INTERNAL]: 'Internal error',
     [OrganizationServiceErrorCode.UNRECOGNIZED]: 'Unrecognized error',
@@ -60,8 +61,7 @@ export class OrganizationService implements OnModuleInit {
     request: CreateOrganizationRequest,
   ): Promise<CreateOrganizationResponse> {
     try {
-      const response =
-        this.organizationGRPCService.createOrganization(request);
+      const response = this.organizationGRPCService.createOrganization(request);
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -101,8 +101,7 @@ export class OrganizationService implements OnModuleInit {
     request: ListOrganizationsRequest,
   ): Promise<ListOrganizationsResponse> {
     try {
-      const response =
-        this.organizationGRPCService.listOrganizations(request);
+      const response = this.organizationGRPCService.listOrganizations(request);
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -122,8 +121,7 @@ export class OrganizationService implements OnModuleInit {
     request: UpdateOrganizationRequest,
   ): Promise<UpdateOrganizationResponse> {
     try {
-      const response =
-        this.organizationGRPCService.updateOrganization(request);
+      const response = this.organizationGRPCService.updateOrganization(request);
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;

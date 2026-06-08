@@ -1,4 +1,7 @@
-import { MutationCreateInvitationArgs, MutationAcceptInvitationArgs } from "../../../__generated__/graphql";
+import {
+  MutationCreateInvitationArgs,
+  MutationAcceptInvitationArgs,
+} from "../../../__generated__/graphql";
 import { createInvitation, acceptInvitation } from "./mutations";
 import { getInvitationByToken, listInvitationsByOrgId } from "./queries";
 
@@ -22,8 +25,16 @@ export class InvitationGraphApiClient {
   }
 
   public async listByOrgId(organizationId: string) {
-    return await listInvitationsByOrgId({ organizationId }, { token: this.token });
+    return await listInvitationsByOrgId(
+      { organizationId },
+      { token: this.token },
+    );
   }
 }
 
-export { createInvitation, acceptInvitation, getInvitationByToken, listInvitationsByOrgId };
+export {
+  createInvitation,
+  acceptInvitation,
+  getInvitationByToken,
+  listInvitationsByOrgId,
+};

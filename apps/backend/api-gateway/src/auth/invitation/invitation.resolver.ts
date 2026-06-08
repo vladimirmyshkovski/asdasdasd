@@ -40,7 +40,9 @@ export class InvitationResolver {
           organizationId: success.organizationId,
           roleId: success.roleId,
           accepted: false,
-          expiresAt: success.expiresAt ? new Date(success.expiresAt) : new Date(),
+          expiresAt: success.expiresAt
+            ? new Date(success.expiresAt)
+            : new Date(),
         };
       }
 
@@ -63,7 +65,8 @@ export class InvitationResolver {
     this.logger.log('getInvitationByToken', { token, account: user.account });
 
     try {
-      const { success, error } = await this.invitationService.getInvitationByToken(token);
+      const { success, error } =
+        await this.invitationService.getInvitationByToken(token);
 
       if (success) {
         return {
@@ -72,7 +75,9 @@ export class InvitationResolver {
           organizationId: success.organizationId,
           roleId: success.roleId,
           accepted: success.accepted,
-          expiresAt: success.expiresAt ? new Date(success.expiresAt) : new Date(),
+          expiresAt: success.expiresAt
+            ? new Date(success.expiresAt)
+            : new Date(),
         };
       }
 
@@ -95,7 +100,10 @@ export class InvitationResolver {
     this.logger.log('acceptInvitation', { token, account: user.account });
 
     try {
-      const { success, error } = await this.invitationService.acceptInvitation(token, user.token);
+      const { success, error } = await this.invitationService.acceptInvitation(
+        token,
+        user.token,
+      );
 
       if (success) {
         return success.organizationId;
@@ -123,10 +131,11 @@ export class InvitationResolver {
     });
 
     try {
-      const { success, error } = await this.invitationService.listInvitationsByOrgId(
-        organizationId,
-        user.token,
-      );
+      const { success, error } =
+        await this.invitationService.listInvitationsByOrgId(
+          organizationId,
+          user.token,
+        );
 
       if (success && success.invitations) {
         return success.invitations.map((inv) => ({

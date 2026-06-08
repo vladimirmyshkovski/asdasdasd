@@ -4,18 +4,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
 import {
-  CustomRoleServiceClient,
-  CreateCustomRoleRequest,
   CreateCustomRoleResponse,
-  GetCustomRoleRequest,
-  GetCustomRoleResponse,
-  ListCustomRolesByOrgIdRequest,
-  ListCustomRolesByOrgIdResponse,
-  UpdateCustomRoleRequest,
-  UpdateCustomRoleResponse,
-  DeleteCustomRoleRequest,
-  DeleteCustomRoleResponse,
+  CustomRoleServiceClient,
   CustomRoleServiceErrorCode,
+  DeleteCustomRoleResponse,
+  GetCustomRoleResponse,
+  ListCustomRolesByOrgIdResponse,
+  UpdateCustomRoleResponse,
 } from '@proto/auth/auth.pb';
 
 const logger = getLogger('CustomRoleService');
@@ -48,7 +43,9 @@ export class CustomRoleService implements OnModuleInit {
 
   onModuleInit() {
     this.customRoleService =
-      this.customRoleClient.getService<CustomRoleServiceClient>('CustomRoleService');
+      this.customRoleClient.getService<CustomRoleServiceClient>(
+        'CustomRoleService',
+      );
   }
 
   async createCustomRole(
@@ -97,9 +94,15 @@ export class CustomRoleService implements OnModuleInit {
     }
   }
 
-  async listCustomRolesByOrgId(organizationId: string, authToken = ''): Promise<ListCustomRolesByOrgIdResponse> {
+  async listCustomRolesByOrgId(
+    organizationId: string,
+    authToken = '',
+  ): Promise<ListCustomRolesByOrgIdResponse> {
     try {
-      const response = this.customRoleService.listCustomRolesByOrgId({ organizationId, authToken });
+      const response = this.customRoleService.listCustomRolesByOrgId({
+        organizationId,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -122,7 +125,12 @@ export class CustomRoleService implements OnModuleInit {
     permissions?: string[],
   ): Promise<UpdateCustomRoleResponse> {
     try {
-      const response = this.customRoleService.updateCustomRole({ id, name, authToken, permissions: permissions ?? [] });
+      const response = this.customRoleService.updateCustomRole({
+        id,
+        name,
+        authToken,
+        permissions: permissions ?? [],
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -138,9 +146,15 @@ export class CustomRoleService implements OnModuleInit {
     }
   }
 
-  async deleteCustomRole(id: string, authToken: string): Promise<DeleteCustomRoleResponse> {
+  async deleteCustomRole(
+    id: string,
+    authToken: string,
+  ): Promise<DeleteCustomRoleResponse> {
     try {
-      const response = this.customRoleService.deleteCustomRole({ id, authToken });
+      const response = this.customRoleService.deleteCustomRole({
+        id,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;

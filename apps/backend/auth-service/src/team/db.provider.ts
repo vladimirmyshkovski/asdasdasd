@@ -6,7 +6,13 @@ import { createTeam, getTeamsByOrgId, addMemberToTeam } from '@edgeql/queries';
 export class TeamDatabaseProvider {
   constructor(private readonly $gel: GelService) {}
 
-  async createTeam(request: { organization_id: string; team_slug: string; team_name: string; creator_member_id: string; is_public: boolean }) {
+  async createTeam(request: {
+    organization_id: string;
+    team_slug: string;
+    team_name: string;
+    creator_member_id: string;
+    is_public: boolean;
+  }) {
     return createTeam(this.$gel.client, request);
   }
 
@@ -14,7 +20,11 @@ export class TeamDatabaseProvider {
     return getTeamsByOrgId(this.$gel.client, request);
   }
 
-  async addMemberToTeam(request: { team_id: string; member_id: string; team_role: 'Maintainer' | 'Contributor' | 'Viewer' }) {
+  async addMemberToTeam(request: {
+    team_id: string;
+    member_id: string;
+    team_role: 'Maintainer' | 'Contributor' | 'Viewer';
+  }) {
     return addMemberToTeam(this.$gel.client, request);
   }
 }

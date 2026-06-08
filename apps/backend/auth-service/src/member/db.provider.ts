@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { GelService } from '@kvads/gel-module';
-import { getMemberById, listMembersByOrgId, addMember, removeMember } from '@edgeql/queries';
+import {
+  getMemberById,
+  listMembersByOrgId,
+  addMember,
+  removeMember,
+} from '@edgeql/queries';
 
 @Injectable()
 export class MemberDatabaseProvider {
@@ -14,7 +19,11 @@ export class MemberDatabaseProvider {
     return listMembersByOrgId(this.$gel.client, request);
   }
 
-  async addMember(request: { account_id: string; org_id: string; role_id: string }) {
+  async addMember(request: {
+    account_id: string;
+    org_id: string;
+    role_id: string;
+  }) {
     return addMember(this.$gel.client, request);
   }
 

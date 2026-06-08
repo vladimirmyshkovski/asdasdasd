@@ -129,7 +129,10 @@ export class MemberResolver {
     this.logger.log('deleteMember', { id, account: user.account });
 
     try {
-      const { success, error } = await this.memberService.deleteMember(id, user.token);
+      const { success, error } = await this.memberService.deleteMember(
+        id,
+        user.token,
+      );
 
       if (success) {
         return true;

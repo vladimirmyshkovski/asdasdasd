@@ -43,7 +43,9 @@ export class TeamResolver {
           description: '',
           organizationId: success.organizationId,
           isPublic: success.isPublic,
-          createdAt: success.createdAt ? new Date(success.createdAt) : new Date(),
+          createdAt: success.createdAt
+            ? new Date(success.createdAt)
+            : new Date(),
           members: [],
         };
       }
@@ -125,7 +127,9 @@ export class TeamResolver {
           description: '',
           organizationId: success.organizationId,
           isPublic: success.isPublic,
-          createdAt: success.createdAt ? new Date(success.createdAt) : new Date(),
+          createdAt: success.createdAt
+            ? new Date(success.createdAt)
+            : new Date(),
           members: [],
         };
       }
@@ -149,7 +153,10 @@ export class TeamResolver {
     this.logger.log('deleteTeam', { id, account: user.account });
 
     try {
-      const { success, error } = await this.teamService.deleteTeam(id, user.token);
+      const { success, error } = await this.teamService.deleteTeam(
+        id,
+        user.token,
+      );
 
       if (success) {
         return true;
