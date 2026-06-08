@@ -14,6 +14,16 @@ import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { printSchema } from 'graphql';
 import { join } from 'path';
 import { writeFileSync } from 'fs';
+import { initSentry } from '@kvads/sentry-module';
+
+// Initialize Sentry before bootstrap
+if (process.env.SENTRY_DSN) {
+  initSentry({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV,
+    tracesSampleRate: 0.1,
+  });
+}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);

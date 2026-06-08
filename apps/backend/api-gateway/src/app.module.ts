@@ -8,17 +8,24 @@ import { MediaModule } from './media/media.module';
 import { CmsModule } from './cms/cms.module';
 import { GraphQLFormattedError } from 'graphql';
 import { PaymentModule } from './payment';
+import { PostHogModule } from '@kvads/posthog-module';
+import { SentryModule } from '@kvads/sentry-module';
 
 @Module({
   imports: [
     AuthModule,
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
+    PostHogModule.forRoot({
+      apiKey: process.env.POSTHOG_API_KEY ?? '',
+      host: process.env.POSTHOG_HOST ?? 'https://us.i.posthog.com',
+    }),
+    SentryModule.forRoot({}),
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       include: [CmsModule, MediaModule, TelegramModule, PaymentModule],
       playground: process.env.NODE_ENV?.startsWith('dev'),
-      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      autoSchemaFile: true,
       sortSchema: true,
       installSubscriptionHandlers: true,
       formatError: (formattedError: GraphQLFormattedError, error) => {
