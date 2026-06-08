@@ -36,7 +36,10 @@
   "dependencies": {
     "@grpc/grpc-js": "^1.14.4",
     "@kvads/gel-module": "workspace:^",
+    "@kvads/novu-module": "workspace:^",
+    "@kvads/posthog-module": "workspace:^",
     "@kvads/proto": "workspace:^",
+    "@kvads/sentry-module": "workspace:^",
     "@nestjs/cache-manager": "^3.1.2",
     "@nestjs/common": "^11.1.23",
     "@nestjs/config": "^4.0.4",
@@ -50,8 +53,7 @@
     "ioredis": "^5.10.1",
     "reflect-metadata": "^0.1.14",
     "rimraf": "^6.1.3",
-    "rxjs": "^7.8.2",
-    "socket-module": "link:@nestjs/websockets/socket-module"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@grpc/proto-loader": "^0.8.1",

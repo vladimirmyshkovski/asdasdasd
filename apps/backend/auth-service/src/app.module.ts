@@ -10,6 +10,9 @@ import { TeamModule } from './team';
 import { MemberModule } from './member';
 import { RoleModule } from './role';
 import { InvitationModule } from './invitation';
+import { PostHogModule } from '@kvads/posthog-module';
+import { SentryModule } from '@kvads/sentry-module';
+import { NovuModule } from '@kvads/novu-module';
 
 @Module({
   imports: [
@@ -23,6 +26,14 @@ import { InvitationModule } from './invitation';
         isGlobal: true,
       }),
       inject: [ConfigService],
+    }),
+    PostHogModule.forRoot({
+      apiKey: process.env.POSTHOG_API_KEY ?? '',
+      host: process.env.POSTHOG_HOST ?? 'https://us.i.posthog.com',
+    }),
+    SentryModule.forRoot({}),
+    NovuModule.forRoot({
+      apiKey: process.env.NOVU_API_KEY ?? '',
     }),
     AuthModule,
     OrganizationModule,

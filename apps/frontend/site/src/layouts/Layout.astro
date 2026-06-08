@@ -17,6 +17,10 @@ import { ViewTransitions } from "astro:transitions";
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <ViewTransitions />
+    <script>
+      import { initPostHog } from '../utils/posthog';
+      initPostHog();
+    </script>
   </head>
   <body>
     <Alert />
