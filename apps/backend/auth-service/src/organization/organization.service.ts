@@ -40,10 +40,12 @@ export class OrganizationService {
 
       // Note: The actual EdgeQL function may require account_id
       // Using description only since proto doesn't have account_id
-      const result = await this.organizationDatabaseProvider.createOrganization({
-        name: request.name,
-        description: request.description,
-      } as any);
+      const result = await this.organizationDatabaseProvider.createOrganization(
+        {
+          name: request.name,
+          description: request.description,
+        } as any,
+      );
 
       if (result && result.id) {
         return {
@@ -84,9 +86,10 @@ export class OrganizationService {
         };
       }
 
-      const result = await this.organizationDatabaseProvider.getOrganizationById({
-        id: request.id,
-      });
+      const result =
+        await this.organizationDatabaseProvider.getOrganizationById({
+          id: request.id,
+        });
 
       if (result && result.id) {
         return {
@@ -149,10 +152,11 @@ export class OrganizationService {
         };
       }
 
-      const result = await this.organizationDatabaseProvider.updateOrganizationById({
-        id: request.id,
-        name: request.name ?? '',
-      });
+      const result =
+        await this.organizationDatabaseProvider.updateOrganizationById({
+          id: request.id,
+          name: request.name ?? '',
+        });
 
       if (result && result.id) {
         return {
@@ -184,7 +188,11 @@ export class OrganizationService {
     request: CheckPermissionRequest,
   ): Promise<CheckPermissionResponse> {
     try {
-      if (!request.accountId || !request.organizationId || !request.permission) {
+      if (
+        !request.accountId ||
+        !request.organizationId ||
+        !request.permission
+      ) {
         return {
           error: {
             code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
@@ -227,9 +235,10 @@ export class OrganizationService {
         };
       }
 
-      const result = await this.organizationDatabaseProvider.deleteOrganizationById({
-        id: request.id,
-      });
+      const result =
+        await this.organizationDatabaseProvider.deleteOrganizationById({
+          id: request.id,
+        });
 
       if (result && result.id) {
         return {

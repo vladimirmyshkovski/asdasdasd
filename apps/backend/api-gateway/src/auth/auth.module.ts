@@ -19,6 +19,14 @@ import { InvitationModule } from './invitation/invitation.module';
     InvitationModule,
   ],
   providers: [AccountService, JwtService],
-  exports: [AccountService, JwtService, OrganizationModule, TeamModule, MemberModule, CustomRoleModule, InvitationModule],
+  exports: [
+    AccountService,
+    JwtService,
+    OrganizationModule,
+    TeamModule,
+    MemberModule,
+    CustomRoleModule,
+    InvitationModule,
+  ],
 })
 export class AuthModule {}

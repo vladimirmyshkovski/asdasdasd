@@ -4,18 +4,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
 import {
-  TeamServiceClient,
-  CreateTeamRequest,
   CreateTeamResponse,
-  GetTeamRequest,
-  GetTeamResponse,
-  ListTeamsByOrgIdRequest,
-  ListTeamsByOrgIdResponse,
-  UpdateTeamRequest,
-  UpdateTeamResponse,
-  DeleteTeamRequest,
   DeleteTeamResponse,
+  GetTeamResponse,
+  ListTeamsByOrgIdResponse,
+  TeamServiceClient,
   TeamServiceErrorCode,
+  UpdateTeamResponse,
 } from '@proto/auth/auth.pb';
 
 const logger = getLogger('TeamService');
@@ -42,9 +37,7 @@ export class TeamService implements OnModuleInit {
   private teamService: TeamServiceClient;
   private readonly logger = getLogger('TeamService');
 
-  constructor(
-    @Inject('TeamService') private teamClient: ClientGrpc,
-  ) {}
+  constructor(@Inject('TeamService') private teamClient: ClientGrpc) {}
 
   onModuleInit() {
     this.teamService =
@@ -99,9 +92,15 @@ export class TeamService implements OnModuleInit {
     }
   }
 
-  async listTeamsByOrgId(organizationId: string, authToken = ''): Promise<ListTeamsByOrgIdResponse> {
+  async listTeamsByOrgId(
+    organizationId: string,
+    authToken = '',
+  ): Promise<ListTeamsByOrgIdResponse> {
     try {
-      const response = this.teamService.listTeamsByOrgId({ organizationId, authToken });
+      const response = this.teamService.listTeamsByOrgId({
+        organizationId,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -125,7 +124,13 @@ export class TeamService implements OnModuleInit {
     isPublic?: boolean,
   ): Promise<UpdateTeamResponse> {
     try {
-      const response = this.teamService.updateTeam({ id, name, authToken, slug, isPublic });
+      const response = this.teamService.updateTeam({
+        id,
+        name,
+        authToken,
+        slug,
+        isPublic,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;

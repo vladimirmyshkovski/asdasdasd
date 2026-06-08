@@ -8,8 +8,8 @@
   "scripts": {
     "build": "pnpm run generate && pnpm exec tsc",
     "deploy": "sh ./publish.sh",
-    "lint": "eslint \"{src,test}/**/*.ts\"",
-    "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
+    "lint": "find src -name '*.ts' ! -name '*.pb.ts' | xargs eslint",
+    "lint:fix": "find src -name '*.ts' ! -name '*.pb.ts' | xargs eslint --fix",
     "format": "prettier **/**/*.ts --ignore-path ./.prettierignore --write",
     "audit:convert": "yarn-audit-fix --flow=convert",
     "audit:patch": "yarn-audit-fix --flow=patch",

@@ -20,7 +20,9 @@ import { MemberService } from './member.service';
 export class MemberController implements MemberServiceController {
   constructor(private readonly memberService: MemberService) {}
 
-  async createMember(request: CreateMemberRequest): Promise<CreateMemberResponse> {
+  async createMember(
+    request: CreateMemberRequest,
+  ): Promise<CreateMemberResponse> {
     return this.memberService.createMember(request);
   }
 
@@ -34,11 +36,15 @@ export class MemberController implements MemberServiceController {
     return this.memberService.listMembersByOrgId(request);
   }
 
-  async updateMember(request: UpdateMemberRequest): Promise<UpdateMemberResponse> {
+  async updateMember(
+    request: UpdateMemberRequest,
+  ): Promise<UpdateMemberResponse> {
     return this.memberService.updateMember(request);
   }
 
-  async deleteMember(request: DeleteMemberRequest): Promise<DeleteMemberResponse> {
+  async deleteMember(
+    request: DeleteMemberRequest,
+  ): Promise<DeleteMemberResponse> {
     return this.memberService.deleteMember(request);
   }
 }

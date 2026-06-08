@@ -1,4 +1,7 @@
-import { MutationCreateOrganizationArgs, MutationUpdateOrganizationArgs } from "../../../__generated__/graphql";
+import {
+  MutationCreateOrganizationArgs,
+  MutationUpdateOrganizationArgs,
+} from "../../../__generated__/graphql";
 import { createOrganization, updateOrganization } from "./mutations";
 import { getOrganization, getOrganizations } from "./queries";
 
@@ -26,4 +29,9 @@ export class OrganizationGraphApiClient {
   }
 }
 
-export { createOrganization, updateOrganization, getOrganization, getOrganizations };
+export {
+  createOrganization,
+  updateOrganization,
+  getOrganization,
+  getOrganizations,
+};

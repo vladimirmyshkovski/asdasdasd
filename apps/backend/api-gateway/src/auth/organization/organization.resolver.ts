@@ -45,7 +45,9 @@ export class OrganizationResolver {
 
       if (error) {
         this.logger.error('Error in createOrganization', error);
-        throw new GraphQLError(error.message || 'Failed to create organization');
+        throw new GraphQLError(
+          error.message || 'Failed to create organization',
+        );
       }
     } catch (error) {
       this.logger.error('Error in createOrganization', error);
@@ -59,15 +61,18 @@ export class OrganizationResolver {
     this.logger.log('getOrganization', { id });
 
     try {
-      const { success, error } =
-        await this.organizationService.getOrganization({ id });
+      const { success, error } = await this.organizationService.getOrganization(
+        { id },
+      );
 
       if (success) {
         return {
           id: success.id,
           name: success.name,
           description: success.description,
-          createdAt: success.createdAt ? new Date(success.createdAt) : new Date(),
+          createdAt: success.createdAt
+            ? new Date(success.createdAt)
+            : new Date(),
         };
       }
 
@@ -141,7 +146,9 @@ export class OrganizationResolver {
 
       if (error) {
         this.logger.error('Error in updateOrganization', error);
-        throw new GraphQLError(error.message || 'Failed to update organization');
+        throw new GraphQLError(
+          error.message || 'Failed to update organization',
+        );
       }
     } catch (error) {
       this.logger.error('Error in updateOrganization', error);

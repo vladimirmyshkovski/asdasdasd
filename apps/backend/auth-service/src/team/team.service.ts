@@ -31,7 +31,8 @@ export class TeamService {
 
       const result = await this.teamDatabaseProvider.createTeam({
         organization_id: request.organizationId,
-        team_slug: request.slug || request.name.toLowerCase().replace(/\s+/g, '-'),
+        team_slug:
+          request.slug || request.name.toLowerCase().replace(/\s+/g, '-'),
         team_name: request.name,
         creator_member_id: '',
         is_public: request.isPublic ?? false,

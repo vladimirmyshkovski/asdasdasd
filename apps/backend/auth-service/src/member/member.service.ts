@@ -16,9 +16,13 @@ import { MemberDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class MemberService {
-  constructor(private readonly memberDatabaseProvider: MemberDatabaseProvider) {}
+  constructor(
+    private readonly memberDatabaseProvider: MemberDatabaseProvider,
+  ) {}
 
-  async createMember(request: CreateMemberRequest): Promise<CreateMemberResponse> {
+  async createMember(
+    request: CreateMemberRequest,
+  ): Promise<CreateMemberResponse> {
     try {
       if (!request.organizationId || !request.accountId) {
         return {
@@ -147,7 +151,9 @@ export class MemberService {
     }
   }
 
-  async updateMember(request: UpdateMemberRequest): Promise<UpdateMemberResponse> {
+  async updateMember(
+    request: UpdateMemberRequest,
+  ): Promise<UpdateMemberResponse> {
     try {
       if (!request.id) {
         return {
@@ -178,7 +184,9 @@ export class MemberService {
     }
   }
 
-  async deleteMember(request: DeleteMemberRequest): Promise<DeleteMemberResponse> {
+  async deleteMember(
+    request: DeleteMemberRequest,
+  ): Promise<DeleteMemberResponse> {
     try {
       if (!request.id) {
         return {

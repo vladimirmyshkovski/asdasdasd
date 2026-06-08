@@ -18,7 +18,9 @@ import { InvitationDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class InvitationService {
-  constructor(private readonly invitationDatabaseProvider: InvitationDatabaseProvider) {}
+  constructor(
+    private readonly invitationDatabaseProvider: InvitationDatabaseProvider,
+  ) {}
 
   async createInvitation(
     request: CreateInvitationRequest,
@@ -82,9 +84,10 @@ export class InvitationService {
         };
       }
 
-      const invitations = await this.invitationDatabaseProvider.listInvitationsByOrgId({
-        org_id: request.id,
-      });
+      const invitations =
+        await this.invitationDatabaseProvider.listInvitationsByOrgId({
+          org_id: request.id,
+        });
 
       const invitation = invitations.find((inv) => inv.id === request.id);
       if (!invitation) {
@@ -129,9 +132,10 @@ export class InvitationService {
         };
       }
 
-      const invitation = await this.invitationDatabaseProvider.getInvitationByToken({
-        token: request.token,
-      });
+      const invitation =
+        await this.invitationDatabaseProvider.getInvitationByToken({
+          token: request.token,
+        });
 
       if (!invitation) {
         return {
@@ -176,9 +180,10 @@ export class InvitationService {
         };
       }
 
-      const result = await this.invitationDatabaseProvider.listInvitationsByOrgId({
-        org_id: request.organizationId,
-      });
+      const result =
+        await this.invitationDatabaseProvider.listInvitationsByOrgId({
+          org_id: request.organizationId,
+        });
 
       const invitations = result.map((inv) => ({
         id: inv.id,
@@ -219,9 +224,10 @@ export class InvitationService {
         };
       }
 
-      const invitation = await this.invitationDatabaseProvider.getInvitationByToken({
-        token: request.token,
-      });
+      const invitation =
+        await this.invitationDatabaseProvider.getInvitationByToken({
+          token: request.token,
+        });
 
       if (!invitation) {
         return {

@@ -4,20 +4,14 @@ import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
 import {
-  InvitationServiceClient,
-  CreateInvitationRequest,
-  CreateInvitationResponse,
-  GetInvitationRequest,
-  GetInvitationResponse,
-  GetInvitationByTokenRequest,
-  GetInvitationByTokenResponse,
-  ListInvitationsByOrgIdRequest,
-  ListInvitationsByOrgIdResponse,
-  AcceptInvitationRequest,
   AcceptInvitationResponse,
-  RevokeInvitationRequest,
-  RevokeInvitationResponse,
+  CreateInvitationResponse,
+  GetInvitationByTokenResponse,
+  GetInvitationResponse,
+  InvitationServiceClient,
   InvitationServiceErrorCode,
+  ListInvitationsByOrgIdResponse,
+  RevokeInvitationResponse,
 } from '@proto/auth/auth.pb';
 
 const logger = getLogger('InvitationService');
@@ -27,12 +21,17 @@ function getInvitationServiceError(error: {
   message?: string;
 }): Error {
   const messages: Record<number, string> = {
-    [InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT]: 'Invalid argument',
-    [InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND]: 'Invitation not found',
+    [InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT]:
+      'Invalid argument',
+    [InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND]:
+      'Invitation not found',
     [InvitationServiceErrorCode.INVITATION_FORBIDDEN]: 'Permission denied',
-    [InvitationServiceErrorCode.INVITATION_ALREADY_EXISTS]: 'Invitation already exists',
-    [InvitationServiceErrorCode.INVITATION_EXPIRED_STATUS]: 'Invitation expired',
-    [InvitationServiceErrorCode.INVITATION_ALREADY_ACCEPTED]: 'Invitation already accepted',
+    [InvitationServiceErrorCode.INVITATION_ALREADY_EXISTS]:
+      'Invitation already exists',
+    [InvitationServiceErrorCode.INVITATION_EXPIRED_STATUS]:
+      'Invitation expired',
+    [InvitationServiceErrorCode.INVITATION_ALREADY_ACCEPTED]:
+      'Invitation already accepted',
     [InvitationServiceErrorCode.INVITATION_INTERNAL]: 'Internal error',
     [InvitationServiceErrorCode.INVITATION_UNRECOGNIZED]: 'Unrecognized error',
   };
@@ -52,7 +51,9 @@ export class InvitationService implements OnModuleInit {
 
   onModuleInit() {
     this.invitationService =
-      this.invitationClient.getService<InvitationServiceClient>('InvitationService');
+      this.invitationClient.getService<InvitationServiceClient>(
+        'InvitationService',
+      );
   }
 
   async createInvitation(
@@ -101,7 +102,9 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async getInvitationByToken(token: string): Promise<GetInvitationByTokenResponse> {
+  async getInvitationByToken(
+    token: string,
+  ): Promise<GetInvitationByTokenResponse> {
     try {
       const response = this.invitationService.getInvitationByToken({ token });
       const result = await firstValueFrom(response);
@@ -119,9 +122,15 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async listInvitationsByOrgId(organizationId: string, authToken = ''): Promise<ListInvitationsByOrgIdResponse> {
+  async listInvitationsByOrgId(
+    organizationId: string,
+    authToken = '',
+  ): Promise<ListInvitationsByOrgIdResponse> {
     try {
-      const response = this.invitationService.listInvitationsByOrgId({ organizationId, authToken });
+      const response = this.invitationService.listInvitationsByOrgId({
+        organizationId,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -137,9 +146,15 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async acceptInvitation(token: string, authToken: string): Promise<AcceptInvitationResponse> {
+  async acceptInvitation(
+    token: string,
+    authToken: string,
+  ): Promise<AcceptInvitationResponse> {
     try {
-      const response = this.invitationService.acceptInvitation({ token, authToken });
+      const response = this.invitationService.acceptInvitation({
+        token,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;
@@ -155,9 +170,15 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async revokeInvitation(id: string, authToken: string): Promise<RevokeInvitationResponse> {
+  async revokeInvitation(
+    id: string,
+    authToken: string,
+  ): Promise<RevokeInvitationResponse> {
     try {
-      const response = this.invitationService.revokeInvitation({ id, authToken });
+      const response = this.invitationService.revokeInvitation({
+        id,
+        authToken,
+      });
       const result = await firstValueFrom(response);
       if (result.success) {
         return result;

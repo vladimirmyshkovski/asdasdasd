@@ -1,4 +1,7 @@
-import { MutationCreateRoleArgs, MutationUpdateRoleArgs } from "../../../__generated__/graphql";
+import {
+  MutationCreateRoleArgs,
+  MutationUpdateRoleArgs,
+} from "../../../__generated__/graphql";
 import { createRole, updateRole } from "./mutations";
 import { listRolesByOrgId } from "./queries";
 

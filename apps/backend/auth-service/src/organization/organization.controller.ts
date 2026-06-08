@@ -20,9 +20,7 @@ import { OrganizationService } from './organization.service';
 @Controller()
 @OrganizationServiceControllerMethods()
 export class OrganizationController implements OrganizationServiceController {
-  constructor(
-    private readonly organizationService: OrganizationService,
-  ) {}
+  constructor(private readonly organizationService: OrganizationService) {}
 
   async createOrganization(
     request: CreateOrganizationRequest,

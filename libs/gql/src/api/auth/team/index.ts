@@ -1,4 +1,8 @@
-import { MutationCreateTeamArgs, MutationUpdateTeamArgs, MutationDeleteTeamArgs } from "../../../__generated__/graphql";
+import {
+  MutationCreateTeamArgs,
+  MutationUpdateTeamArgs,
+  MutationDeleteTeamArgs,
+} from "../../../__generated__/graphql";
 import { createTeam, updateTeam, deleteTeam } from "./mutations";
 import { getTeamsByOrgId } from "./queries";
 

@@ -10,9 +10,9 @@ import { ClientGrpc } from '@nestjs/microservices';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { Reflector } from '@nestjs/core';
 import {
+  CheckPermissionRequest,
   ORGANIZATION_SERVICE_NAME,
   OrganizationServiceClient,
-  CheckPermissionRequest,
 } from '@proto/auth/auth.pb';
 import { firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
@@ -32,9 +32,10 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.organizationService = this.orgClient.getService<OrganizationServiceClient>(
-      ORGANIZATION_SERVICE_NAME,
-    );
+    this.organizationService =
+      this.orgClient.getService<OrganizationServiceClient>(
+        ORGANIZATION_SERVICE_NAME,
+      );
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -99,15 +100,12 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
       }
 
       if (response.error) {
-        this.logger.warn(
-          `Permission check failed: ${response.error.message}`,
-          {
-            accountId,
-            organizationId,
-            permission,
-            code: response.error.code,
-          },
-        );
+        this.logger.warn(`Permission check failed: ${response.error.message}`, {
+          accountId,
+          organizationId,
+          permission,
+          code: response.error.code,
+        });
         return false;
       }
 
