@@ -6,6 +6,10 @@ import { config } from './common';
 import { redisStore as store } from 'cache-manager-redis-yet';
 import { AuthModule } from './auth';
 import { OrganizationModule } from './organization';
+import { TeamModule } from './team';
+import { MemberModule } from './member';
+import { RoleModule } from './role';
+import { InvitationModule } from './invitation';
 
 @Module({
   imports: [
@@ -22,6 +26,10 @@ import { OrganizationModule } from './organization';
     }),
     AuthModule,
     OrganizationModule,
+    TeamModule,
+    MemberModule,
+    RoleModule,
+    InvitationModule,
   ],
   providers: [
     {

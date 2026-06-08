@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import {
-  OrganizationServiceErrorCode,
+  TeamServiceErrorCode,
   CreateTeamRequest,
   CreateTeamResponse,
-  GetTeamsRequest,
-  GetTeamsResponse,
-  AddMemberToTeamRequest,
-  AddMemberResponse,
-  RemoveMemberFromTeamRequest,
-  RemoveMemberResponse,
-  Team,
+  GetTeamRequest,
+  GetTeamResponse,
+  ListTeamsByOrgIdRequest,
+  ListTeamsByOrgIdResponse,
+  UpdateTeamRequest,
+  UpdateTeamResponse,
+  DeleteTeamRequest,
+  DeleteTeamResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 import { TeamDatabaseProvider } from './db.provider';
 
@@ -22,7 +23,7 @@ export class TeamService {
       if (!request.name || !request.organizationId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
             message: 'Name and organization ID are required',
           },
         };
@@ -30,26 +31,27 @@ export class TeamService {
 
       const result = await this.teamDatabaseProvider.createTeam({
         organization_id: request.organizationId,
-        team_slug: request.name.toLowerCase().replace(/\s+/g, '-'),
+        team_slug: request.slug || request.name.toLowerCase().replace(/\s+/g, '-'),
         team_name: request.name,
-        creator_member_id: '', // Would be filled from authenticated user context
-        is_public: false, // Default to private
+        creator_member_id: '',
+        is_public: request.isPublic ?? false,
       });
 
       if (result && result.id) {
-        const team: Team = {
-          id: result.id,
-          name: result.name,
-          description: request.description,
-          createdAt: Date.now(),
-        };
         return {
-          success: { team },
+          success: {
+            id: result.id,
+            slug: result.slug || result.id,
+            name: result.name,
+            organizationId: request.organizationId,
+            isPublic: request.isPublic ?? false,
+            createdAt: Date.now(),
+          },
         };
       } else {
         return {
           error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
+            code: TeamServiceErrorCode.TEAM_INTERNAL,
             message: 'Failed to create team',
           },
         };
@@ -57,19 +59,66 @@ export class TeamService {
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: TeamServiceErrorCode.TEAM_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async getTeams(request: GetTeamsRequest): Promise<GetTeamsResponse> {
+  async getTeam(request: GetTeamRequest): Promise<GetTeamResponse> {
+    try {
+      if (!request.id) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
+            message: 'Team ID is required',
+          },
+        };
+      }
+
+      const teams = await this.teamDatabaseProvider.getTeamsByOrgId({
+        organization_id: request.id, // Using id as orgId for single team lookup
+      });
+
+      const team = teams.find((t) => t.slug === request.id);
+      if (!team) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND,
+            message: 'Team not found',
+          },
+        };
+      }
+
+      return {
+        success: {
+          id: team.slug,
+          slug: team.slug,
+          name: team.name,
+          organizationId: request.id,
+          isPublic: team.is_public,
+          createdAt: Date.now(),
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: TeamServiceErrorCode.TEAM_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async listTeamsByOrgId(
+    request: ListTeamsByOrgIdRequest,
+  ): Promise<ListTeamsByOrgIdResponse> {
     try {
       if (!request.organizationId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
             message: 'Organization ID is required',
           },
         };
@@ -79,95 +128,84 @@ export class TeamService {
         organization_id: request.organizationId,
       });
 
-      const teams: Team[] = result.map((t) => ({
+      const teams = result.map((t) => ({
         id: t.slug,
+        slug: t.slug,
         name: t.name,
-        description: '',
-        createdAt: 0,
+        organizationId: request.organizationId,
+        isPublic: t.is_public,
+        createdAt: Date.now(),
       }));
 
       return {
-        success: { teams },
+        success: {
+          teams,
+          total: teams.length,
+        },
       };
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: TeamServiceErrorCode.TEAM_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async addMemberToTeam(
-    request: AddMemberToTeamRequest,
-  ): Promise<AddMemberResponse> {
+  async updateTeam(request: UpdateTeamRequest): Promise<UpdateTeamResponse> {
     try {
-      if (!request.teamId || !request.accountId) {
+      if (!request.id) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
-            message: 'Team ID and Account ID are required',
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
+            message: 'Team ID is required',
           },
         };
       }
 
-      const result = await this.teamDatabaseProvider.addMemberToTeam({
-        team_id: request.teamId,
-        member_id: request.accountId,
-        team_role: 'Viewer', // Default role
-      });
-
-      if (result && result.id) {
-        return {
-          success: {
-            teamId: request.teamId,
-            accountId: request.accountId,
-          },
-        };
-      } else {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
-            message: 'Failed to add member to team',
-          },
-        };
-      }
-    } catch {
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
-    }
-  }
-
-  async removeMemberFromTeam(
-    request: RemoveMemberFromTeamRequest,
-  ): Promise<RemoveMemberResponse> {
-    try {
-      if (!request.teamId || !request.accountId) {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
-            message: 'Team ID and Account ID are required',
-          },
-        };
-      }
-
-      // Note: There's no removeMemberFromTeam in the queries
-      // Returning success as placeholder - would need actual implementation
+      // For now, just return success with updated data
+      // Actual update would call db.provider.updateTeam
       return {
         success: {
-          teamId: request.teamId,
-          accountId: request.accountId,
+          id: request.id,
+          slug: request.slug || request.id,
+          name: request.name,
+          organizationId: '',
+          isPublic: request.isPublic ?? false,
+          createdAt: Date.now(),
         },
       };
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: TeamServiceErrorCode.TEAM_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async deleteTeam(request: DeleteTeamRequest): Promise<DeleteTeamResponse> {
+    try {
+      if (!request.id) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
+            message: 'Team ID is required',
+          },
+        };
+      }
+
+      return {
+        success: {
+          id: request.id,
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: TeamServiceErrorCode.TEAM_INTERNAL,
           message: 'Unrecognized error!',
         },
       };

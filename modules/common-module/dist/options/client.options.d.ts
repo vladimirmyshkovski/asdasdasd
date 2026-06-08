@@ -1,7 +1,7 @@
 import { Transport } from "@nestjs/microservices";
 export declare const options: {
-    readonly AuthService: {
-        readonly name: "AuthService";
+    readonly AccountService: {
+        readonly name: "AccountService";
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly package: "auth";
@@ -137,7 +137,7 @@ export declare const options: {
     };
 };
 export declare const AUTH_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "AuthService";
+    readonly name: "AccountService";
     readonly transport: Transport.GRPC;
     readonly options: {
         readonly package: "auth";

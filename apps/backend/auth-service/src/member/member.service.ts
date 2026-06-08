@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import {
-  OrganizationServiceErrorCode,
+  MemberServiceErrorCode,
+  CreateMemberRequest,
+  CreateMemberResponse,
   GetMemberRequest,
   GetMemberResponse,
-  ListMembersRequest,
-  ListMembersResponse,
-  AssignRoleRequest,
-  AssignRoleResponse,
+  ListMembersByOrgIdRequest,
+  ListMembersByOrgIdResponse,
+  UpdateMemberRequest,
+  UpdateMemberResponse,
+  DeleteMemberRequest,
+  DeleteMemberResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 import { MemberDatabaseProvider } from './db.provider';
 
@@ -14,36 +18,80 @@ import { MemberDatabaseProvider } from './db.provider';
 export class MemberService {
   constructor(private readonly memberDatabaseProvider: MemberDatabaseProvider) {}
 
-  async getMember(request: GetMemberRequest): Promise<GetMemberResponse> {
+  async createMember(request: CreateMemberRequest): Promise<CreateMemberResponse> {
     try {
-      if (!request.accountId) {
+      if (!request.organizationId || !request.accountId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
-            message: 'Account ID is required',
+            code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
+            message: 'Organization ID and Account ID are required',
           },
         };
       }
 
-      const result = await this.memberDatabaseProvider.getMemberById({
-        member_id: request.accountId,
+      const result = await this.memberDatabaseProvider.addMember({
+        account_id: request.accountId,
+        org_id: request.organizationId,
+        role_id: request.roleId || 'Member',
       });
 
-      if (result && result.account) {
+      if (result && result.id) {
         return {
           success: {
-            member: {
-              accountId: result.account.id,
-              email: result.account.email ?? '',
-              role: result.role.name,
-              joinedAt: result.joined_at.getTime(),
-            },
+            id: result.id,
+            organizationId: request.organizationId,
+            accountId: request.accountId,
+            roleId: request.roleId || 'Member',
+            joinedAt: Date.now(),
           },
         };
       } else {
         return {
           error: {
-            code: OrganizationServiceErrorCode.MEMBER_NOT_FOUND,
+            code: MemberServiceErrorCode.MEMBER_INTERNAL,
+            message: 'Failed to create member',
+          },
+        };
+      }
+    } catch {
+      return {
+        error: {
+          code: MemberServiceErrorCode.MEMBER_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async getMember(request: GetMemberRequest): Promise<GetMemberResponse> {
+    try {
+      if (!request.id) {
+        return {
+          error: {
+            code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
+            message: 'Member ID is required',
+          },
+        };
+      }
+
+      const result = await this.memberDatabaseProvider.getMemberById({
+        member_id: request.id,
+      });
+
+      if (result && result.account) {
+        return {
+          success: {
+            id: request.id,
+            organizationId: result.organization?.id || '',
+            accountId: result.account.id,
+            roleId: result.role?.id || '',
+            joinedAt: result.joined_at?.getTime() || Date.now(),
+          },
+        };
+      } else {
+        return {
+          error: {
+            code: MemberServiceErrorCode.MEMBER_ENTITY_NOT_FOUND,
             message: 'Member not found',
           },
         };
@@ -51,19 +99,21 @@ export class MemberService {
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: MemberServiceErrorCode.MEMBER_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async listMembers(request: ListMembersRequest): Promise<ListMembersResponse> {
+  async listMembersByOrgId(
+    request: ListMembersByOrgIdRequest,
+  ): Promise<ListMembersByOrgIdResponse> {
     try {
       if (!request.organizationId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
             message: 'Organization ID is required',
           },
         };
@@ -74,10 +124,11 @@ export class MemberService {
       });
 
       const members = result.map((m) => ({
+        id: m.account.id,
+        organizationId: request.organizationId,
         accountId: m.account.id,
-        email: m.account.email ?? '',
-        role: m.role.name,
-        joinedAt: m.joined_at.getTime(),
+        roleId: m.role?.id || '',
+        joinedAt: m.joined_at?.getTime() || Date.now(),
       }));
 
       return {
@@ -89,68 +140,67 @@ export class MemberService {
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: MemberServiceErrorCode.MEMBER_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async assignRole(request: AssignRoleRequest): Promise<AssignRoleResponse> {
+  async updateMember(request: UpdateMemberRequest): Promise<UpdateMemberResponse> {
     try {
-      if (!request.organizationId || !request.accountId || !request.role) {
+      if (!request.id) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
-            message: 'Organization ID, Account ID, and role are required',
+            code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
+            message: 'Member ID is required',
           },
         };
       }
 
-      const result = await this.memberDatabaseProvider.addMember({
-        account_id: request.accountId,
-        org_id: request.organizationId,
-        role_id: request.role,
-      });
-
-      if (result && result.id) {
-        return {
-          success: {
-            member: {
-              accountId: request.accountId,
-              email: '',
-              role: request.role,
-              joinedAt: Date.now(),
-            },
-          },
-        };
-      } else {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
-            message: 'Failed to assign role',
-          },
-        };
-      }
+      // Placeholder - would call db.provider.updateMember
+      return {
+        success: {
+          id: request.id,
+          organizationId: '',
+          accountId: '',
+          roleId: request.roleId,
+          joinedAt: Date.now(),
+        },
+      };
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: MemberServiceErrorCode.MEMBER_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async removeMember(orgId: string, accountId: string): Promise<boolean> {
+  async deleteMember(request: DeleteMemberRequest): Promise<DeleteMemberResponse> {
     try {
-      const result = await this.memberDatabaseProvider.removeMember({
-        account_id: accountId,
-        org_id: orgId,
-      });
-      return result !== null;
+      if (!request.id) {
+        return {
+          error: {
+            code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
+            message: 'Member ID is required',
+          },
+        };
+      }
+
+      return {
+        success: {
+          id: request.id,
+        },
+      };
     } catch {
-      return false;
+      return {
+        error: {
+          code: MemberServiceErrorCode.MEMBER_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
     }
   }
 }

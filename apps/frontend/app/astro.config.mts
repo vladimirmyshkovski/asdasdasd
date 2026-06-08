@@ -1,8 +1,6 @@
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
 import node from "@astrojs/node";
-import partytown from "@astrojs/partytown";
-import react from "@astrojs/react";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
 
@@ -17,7 +15,7 @@ const adapter = node({
 export default defineConfig({
   output: "server",
   adapter,
-  integrations: [tailwind(), partytown(), react()],
+  integrations: [tailwind()],
   server: { port: 3000 },
   vite: {
     resolve: {

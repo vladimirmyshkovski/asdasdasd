@@ -7,14 +7,14 @@ import {
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { AuthService } from '../auth.service';
+import { AccountService } from '../../account/account.service';
 
 @Injectable()
 export class GqlAuthGuard implements CanActivate {
   constructor(
     private jwtService: JwtService,
     private readonly configService: ConfigService,
-    private authService: AuthService,
+    private accountService: AccountService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -32,7 +32,7 @@ export class GqlAuthGuard implements CanActivate {
       const payload = await this.jwtService.verifyAsync(authToken, {
         secret,
       });
-      const { success, error } = await this.authService.getCurrentAccount({
+      const { success, error } = await this.accountService.getCurrentAccount({
         authToken,
       });
       if (success) {

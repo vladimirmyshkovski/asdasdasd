@@ -1,0 +1,21 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+// No deleteRole mutation available in GQL schema
+// Navigate back to roles list
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+return Astro.redirect(orgId ? `/customroles?orgId=${orgId}` : '/customroles');
+---
+
+<!-- This page exists as a placeholder but deleteRole is not available in the GQL schema -->
+<Layout title="Delete Custom Role">
+  <div class="flex flex-col items-center justify-center p-20">
+    <p class="text-lg mb-4">Delete functionality not available for Custom Roles</p>
+    <p class="text-sm text-gray-500 mb-4">
+      The <code>deleteRole</code> mutation is not exposed in the GraphQL schema.
+    </p>
+    <a href={orgId ? `/customroles?orgId=${orgId}` : '/customroles'} class="btn btn-primary">
+      Back to Roles
+    </a>
+  </div>
+</Layout>

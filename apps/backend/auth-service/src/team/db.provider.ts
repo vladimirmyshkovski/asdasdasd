@@ -14,7 +14,7 @@ export class TeamDatabaseProvider {
     return getTeamsByOrgId(this.$gel.client, request);
   }
 
-  async addMemberToTeam(request: { team_id: string; member_id: string; team_role: string }) {
+  async addMemberToTeam(request: { team_id: string; member_id: string; team_role: 'Maintainer' | 'Contributor' | 'Viewer' }) {
     return addMemberToTeam(this.$gel.client, request);
   }
 }

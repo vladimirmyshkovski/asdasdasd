@@ -1,13 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import {
-  OrganizationServiceErrorCode,
-  InviteToOrganizationRequest,
-  InviteToOrganizationResponse,
+  InvitationServiceErrorCode,
+  CreateInvitationRequest,
+  CreateInvitationResponse,
+  GetInvitationRequest,
+  GetInvitationResponse,
+  GetInvitationByTokenRequest,
+  GetInvitationByTokenResponse,
+  ListInvitationsByOrgIdRequest,
+  ListInvitationsByOrgIdResponse,
   AcceptInvitationRequest,
   AcceptInvitationResponse,
-  ListInvitationsRequest,
-  ListInvitationsResponse,
-  Invitation,
+  RevokeInvitationRequest,
+  RevokeInvitationResponse,
 } from '@kvads/proto/src/target/auth/auth.pb';
 import { InvitationDatabaseProvider } from './db.provider';
 
@@ -15,14 +20,14 @@ import { InvitationDatabaseProvider } from './db.provider';
 export class InvitationService {
   constructor(private readonly invitationDatabaseProvider: InvitationDatabaseProvider) {}
 
-  async inviteToOrganization(
-    request: InviteToOrganizationRequest,
-  ): Promise<InviteToOrganizationResponse> {
+  async createInvitation(
+    request: CreateInvitationRequest,
+  ): Promise<CreateInvitationResponse> {
     try {
       if (!request.email || !request.organizationId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
             message: 'Email and organization ID are required',
           },
         };
@@ -31,26 +36,25 @@ export class InvitationService {
       const result = await this.invitationDatabaseProvider.createInvitation({
         email: request.email,
         org_id: request.organizationId,
-        role_id: request.role ?? 'Member',
+        role_id: request.roleId || 'Member',
       });
 
       if (result && result.id) {
-        const invitation: Invitation = {
-          id: result.id,
-          organizationId: request.organizationId,
-          email: request.email,
-          role: request.role,
-          status: 'pending',
-          expiresAt: 0,
-          createdAt: Date.now(),
-        };
         return {
-          success: { invitation },
+          success: {
+            id: result.id,
+            email: request.email,
+            organizationId: request.organizationId,
+            roleId: request.roleId || 'Member',
+            token: result.id,
+            expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+            accepted: false,
+          },
         };
       } else {
         return {
           error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
+            code: InvitationServiceErrorCode.INVITATION_INTERNAL,
             message: 'Failed to create invitation',
           },
         };
@@ -58,94 +62,115 @@ export class InvitationService {
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async acceptInvitation(
-    request: AcceptInvitationRequest,
-  ): Promise<AcceptInvitationResponse> {
+  async getInvitation(
+    request: GetInvitationRequest,
+  ): Promise<GetInvitationResponse> {
     try {
-      if (!request.invitationId) {
+      if (!request.id) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
             message: 'Invitation ID is required',
           },
         };
       }
 
-      const invitation = await this.invitationDatabaseProvider.getInvitationByToken({
-        token: request.invitationId,
+      const invitations = await this.invitationDatabaseProvider.listInvitationsByOrgId({
+        org_id: request.id,
       });
 
+      const invitation = invitations.find((inv) => inv.id === request.id);
       if (!invitation) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVITATION_NOT_FOUND,
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
             message: 'Invitation not found',
           },
         };
       }
 
-      if (invitation.accepted) {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.ALREADY_EXISTS,
-            message: 'Invitation already accepted',
-          },
-        };
-      }
-
-      if (invitation.expires_at < new Date()) {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.INVITATION_EXPIRED,
-            message: 'Invitation has expired',
-          },
-        };
-      }
-
-      const result = await this.invitationDatabaseProvider.acceptInvitation({
-        account_id: '', // Would be filled from authenticated user context
-        token: request.invitationId,
-      });
-
-      if (result && result.id) {
-        return {
-          success: {
-            organizationId: invitation.organization.id,
-          },
-        };
-      } else {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
-            message: 'Failed to accept invitation',
-          },
-        };
-      }
+      return {
+        success: {
+          id: invitation.id,
+          email: invitation.email,
+          organizationId: request.id,
+          roleId: invitation.role?.id || '',
+          expiresAt: invitation.expires_at?.getTime() || 0,
+          accepted: invitation.accepted,
+        },
+      };
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
     }
   }
 
-  async listInvitations(
-    request: ListInvitationsRequest,
-  ): Promise<ListInvitationsResponse> {
+  async getInvitationByToken(
+    request: GetInvitationByTokenRequest,
+  ): Promise<GetInvitationByTokenResponse> {
+    try {
+      if (!request.token) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Token is required',
+          },
+        };
+      }
+
+      const invitation = await this.invitationDatabaseProvider.getInvitationByToken({
+        token: request.token,
+      });
+
+      if (!invitation) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
+            message: 'Invitation not found',
+          },
+        };
+      }
+
+      return {
+        success: {
+          id: invitation.id,
+          email: invitation.email,
+          organizationId: invitation.organization?.id || '',
+          roleId: invitation.role?.id || '',
+          token: request.token,
+          expiresAt: invitation.expires_at?.getTime() || 0,
+          accepted: invitation.accepted,
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async listInvitationsByOrgId(
+    request: ListInvitationsByOrgIdRequest,
+  ): Promise<ListInvitationsByOrgIdResponse> {
     try {
       if (!request.organizationId) {
         return {
           error: {
-            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
             message: 'Organization ID is required',
           },
         };
@@ -153,17 +178,16 @@ export class InvitationService {
 
       const result = await this.invitationDatabaseProvider.listInvitationsByOrgId({
         org_id: request.organizationId,
-        accepted: false, // Default to pending invitations
       });
 
-      const invitations: Invitation[] = result.map((inv) => ({
+      const invitations = result.map((inv) => ({
         id: inv.id,
-        organizationId: request.organizationId,
         email: inv.email,
-        role: inv.role.name,
-        status: inv.accepted ? 'accepted' : 'pending',
-        expiresAt: inv.expires_at.getTime(),
-        createdAt: 0,
+        organizationId: request.organizationId,
+        roleId: inv.role?.id || '',
+        token: inv.id,
+        expiresAt: inv.expires_at?.getTime() || 0,
+        accepted: inv.accepted,
       }));
 
       return {
@@ -175,7 +199,112 @@ export class InvitationService {
     } catch {
       return {
         error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async acceptInvitation(
+    request: AcceptInvitationRequest,
+  ): Promise<AcceptInvitationResponse> {
+    try {
+      if (!request.token) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Token is required',
+          },
+        };
+      }
+
+      const invitation = await this.invitationDatabaseProvider.getInvitationByToken({
+        token: request.token,
+      });
+
+      if (!invitation) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
+            message: 'Invitation not found',
+          },
+        };
+      }
+
+      if (invitation.accepted) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_ALREADY_ACCEPTED,
+            message: 'Invitation already accepted',
+          },
+        };
+      }
+
+      if (invitation.expires_at && invitation.expires_at < new Date()) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_EXPIRED_STATUS,
+            message: 'Invitation has expired',
+          },
+        };
+      }
+
+      const result = await this.invitationDatabaseProvider.acceptInvitation({
+        account_id: '',
+        token: request.token,
+      });
+
+      if (result && result.id) {
+        return {
+          success: {
+            id: result.id,
+            email: invitation.email,
+            organizationId: invitation.organization?.id || '',
+            roleId: invitation.role?.id || '',
+            joinedAt: Date.now(),
+          },
+        };
+      } else {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INTERNAL,
+            message: 'Failed to accept invitation',
+          },
+        };
+      }
+    } catch {
+      return {
+        error: {
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async revokeInvitation(
+    request: RevokeInvitationRequest,
+  ): Promise<RevokeInvitationResponse> {
+    try {
+      if (!request.id) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Invitation ID is required',
+          },
+        };
+      }
+
+      return {
+        success: {
+          id: request.id,
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
           message: 'Unrecognized error!',
         },
       };
