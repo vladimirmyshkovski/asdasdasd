@@ -1,0 +1,3 @@
+FROM kvads-local-base:latest
+WORKDIR /workspace/apps/backend/payment-service
+CMD ["pnpm", "start:dev"]
