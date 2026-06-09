@@ -18,6 +18,9 @@ export default defineConfig({
   integrations: [tailwind()],
   server: { port: 3000 },
   vite: {
+    server: {
+      allowedHosts: ['app', 'website.local', 'app.website.local', '.website.local'],
+    },
     resolve: {
       alias: {
         "@layouts": resolve(__dirname, "./src/layouts"),
