@@ -205,21 +205,21 @@ export class MessagesHistoryModel {
 }
 
 @ObjectType()
-export class ReactionFromMessageModel implements ReactionFromMessage {
-  @Field(() => Int)
-  count: number;
-
-  @Field(() => ReactionEmojiModel, { nullable: true })
-  reactionEmoji: ReactionEmojiModel | undefined;
-}
-
-@ObjectType()
 export class ReactionEmojiModel implements ReactionEmoji {
   @Field(() => String)
   type: ReactionEmoji_ReactionTypes;
 
   @Field(() => String)
   emoji?: string | undefined;
+}
+
+@ObjectType()
+export class ReactionFromMessageModel implements ReactionFromMessage {
+  @Field(() => Int)
+  count: number;
+
+  @Field(() => ReactionEmojiModel, { nullable: true })
+  reactionEmoji: ReactionEmojiModel | undefined;
 }
 
 @InputType()

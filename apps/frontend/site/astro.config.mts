@@ -21,5 +21,10 @@ export default defineConfig({
     locales: ["en", "ru"]
   },
   content: ['./src/**/*.{astro,html,svelte,vue,js,ts,jsx,tsx}'],
-  server: { port: 2999 }
+  server: { port: 2999 },
+  vite: {
+    server: {
+      allowedHosts: ['site', 'website.local', '.website.local'],
+    },
+  },
 });
