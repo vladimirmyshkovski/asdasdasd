@@ -8,6 +8,7 @@ import { MediaModule } from './media/media.module';
 import { CmsModule } from './cms/cms.module';
 import { GraphQLFormattedError } from 'graphql';
 import { PaymentModule } from './payment';
+import { BillingModule } from './billing';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 
@@ -23,7 +24,7 @@ import { SentryModule } from '@kvads/sentry-module';
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      include: [CmsModule, MediaModule, TelegramModule, PaymentModule],
+      include: [CmsModule, MediaModule, TelegramModule, PaymentModule, BillingModule],
       playground: process.env.NODE_ENV?.startsWith('dev'),
       autoSchemaFile: true,
       sortSchema: true,
@@ -42,6 +43,7 @@ import { SentryModule } from '@kvads/sentry-module';
     MediaModule,
     TelegramModule,
     PaymentModule,
+    BillingModule,
     HealthModule,
   ],
 })

@@ -20,7 +20,7 @@
     "release": "standard-version",
     "test": "jest",
     "generate": "pnpm generate:proto",
-    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:cms && pnpm generate:proto:telegram && pnpm generate:proto:payment",
+    "generate:proto": "pnpm generate:proto:auth && pnpm generate:proto:cms && pnpm generate:proto:telegram && pnpm generate:proto:payment && pnpm generate:proto:billing",
     "generate:proto:auth": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/auth --ts_proto_out=./src/target/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb auth.proto",
     "generate:proto:legacyauth": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/auth --ts_proto_out=./src/target/auth --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb legacyauth.proto",
     "generate:proto:telegram": "pnpm generate:proto:telegram:app && pnpm generate:proto:telegram:channel && pnpm generate:proto:telegram:auth && pnpm generate:proto:telegram:legacyauth && pnpm generate:proto:telegram:bot &&  pnpm generate:proto:telegram:post",
@@ -41,7 +41,12 @@
     "generate:proto:payment:plan": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/plan --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
     "generate:proto:payment:operation": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/operation --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb operation.proto",
     "generate:proto:payment:currency": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/currency --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb currency.proto",
-    "generate:proto:payment:amount": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/amount --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb amount.proto"
+    "generate:proto:payment:amount": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/payment --ts_proto_out=./src/target/payment/amount --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb amount.proto",
+    "generate:proto:billing": "pnpm generate:proto:billing:wallet && pnpm generate:proto:billing:ledger && pnpm generate:proto:billing:plan && pnpm generate:proto:billing:invoice",
+    "generate:proto:billing:wallet": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/billing --ts_proto_out=./src/target/billing --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb wallet.proto",
+    "generate:proto:billing:ledger": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/billing --ts_proto_out=./src/target/billing --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb ledger.proto",
+    "generate:proto:billing:plan": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/billing --ts_proto_out=./src/target/billing --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb plan.proto",
+    "generate:proto:billing:invoice": "protoc --plugin=./node_modules/.bin/protoc-gen-ts_proto -I=./src/source/proto/billing --ts_proto_out=./src/target/billing --ts_proto_opt=nestJs=true --ts_proto_opt=fileSuffix=.pb invoice.proto"
   },
   "husky": {
     "pre-commit": "yarn lint:fix && yarn format"

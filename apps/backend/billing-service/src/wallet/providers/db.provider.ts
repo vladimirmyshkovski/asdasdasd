@@ -1,0 +1,84 @@
+import { Injectable } from '@nestjs/common';
+import { GelService } from '@kvads/gel-module';
+import {
+  createWallet,
+  getWalletByOrganizationId,
+  updateWalletBalances,
+  updateWalletPlan,
+  createTask,
+  getPendingTasks,
+  updateTaskStatus,
+} from '@edgeql/queries';
+
+/**
+ * WalletDatabaseProvider — uses pre-compiled edgeql queries from dbqueries/wallet/*.edgeql.
+ * Thin wrapper executing pre-compiled query functions with the gel client.
+ */
+@Injectable()
+export class WalletDatabaseProvider {
+  private readonly client;
+
+  constructor(private readonly gel: GelService) {
+    this.client = this.gel.client;
+  }
+
+  getWalletByOrganizationId(organizationId: string) {
+    return getWalletByOrganizationId(this.client, { organization_id: organizationId });
+  }
+
+  createWallet(organizationId: string) {
+    return createWallet(this.client, { organization_id: organizationId });
+  }
+
+  updateWalletBalances(id: string, balancesJson: string) {
+    return updateWalletBalances(this.client, { id, balances_json: balancesJson });
+  }
+
+  updateWalletPlan(id: string, planId: string, expiresAt: Date) {
+    return updateWalletPlan(this.client, {
+      id,
+      plan_id: planId,
+      expires_at: expiresAt,
+    });
+  }
+
+  // === Task methods (escrow flow) ===
+
+  createTask(input: {
+    organizationId: string;
+    taskType: string;
+    escrowAmountCents: number;
+    resourceType: string;
+    executorId: string;
+    platformFeeCents: number;
+  }) {
+    return createTask(this.client, {
+      organization_id: input.organizationId,
+      task_type: input.taskType,
+      escrow_amount_cents: input.escrowAmountCents,
+      resource_type: input.resourceType as 'USD' | 'CmsGroups' | 'CmsPosts' | 'SearchApiRequests',
+      executor_id: input.executorId,
+      platform_fee_cents: input.platformFeeCents,
+    });
+  }
+
+  getPendingTasks() {
+    return getPendingTasks(this.client);
+  }
+
+  updateTaskStatus(
+    id: string,
+    status: string,
+    error?: string,
+    resultJson?: string,
+    attempts?: number,
+  ) {
+    return updateTaskStatus(this.client, {
+      id,
+      status: status as 'Pending' | 'Processing' | 'Completed' | 'Failed',
+      error: error ?? null,
+      result_json: resultJson ?? null,
+      attempts: attempts ?? 0,
+    });
+  }
+}
