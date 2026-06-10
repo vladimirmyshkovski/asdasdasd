@@ -1,6 +1,6 @@
 # Billing Service
 
-> **Status: PLANNED.** Не существует в коде. Спецификация основана на `Устройство проекта/Архитектура/Микросервисы/Биллинг.md` и `Балансы.md` из Obsidian. **Стратегия:** скопировать auth-service или telegram-service как boilerplate, и сделать billing почти с нуля. Payment-service (с кастодиальными кошельками на wagmi/viem) использоваться не будет — для депозитов достаточно **NowPayments** (агрегатор).
+> **Status: IMPLEMENTED.** Сервис реализован и интегрирован. Boilerplate скопирован с telegram-service, gRPC порт 4005, HTTP webhook на 4006. Все 7 RPC методов, 7 Gel типов, 17 EdgeQL запросов реализованы. NowPayments интеграция для крипто-инвойсов. API Gateway: gRPC client + GraphQL resolvers. Docker compose: local (infra/local) + production (infra/development). Payment-service (с кастодиальными кошельками на wagmi/viem) использоваться не будет — для депозитов достаточно **NowPayments** (агрегатор).
 
 ## Description
 
