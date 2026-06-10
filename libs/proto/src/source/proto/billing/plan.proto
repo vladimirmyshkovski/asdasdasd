@@ -1,8 +1,8 @@
 syntax = "proto3";
 package billing;
 
-// ─── PlanService — subscription / plan activation ────────
-service PlanService {
+// ─── BillingPlanService — subscription / plan activation ────────
+service BillingPlanService {
   rpc ActivatePlan(ActivationRequest) returns (ActivationResponse);
 }
 

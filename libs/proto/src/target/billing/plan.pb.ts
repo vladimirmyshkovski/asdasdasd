@@ -28,33 +28,33 @@ export interface GrantedResource {
 
 export const BILLING_PACKAGE_NAME = "billing";
 
-/** ─── PlanService — subscription / plan activation ──────── */
+/** ─── BillingPlanService — subscription / plan activation ──────── */
 
-export interface PlanServiceClient {
+export interface BillingPlanServiceClient {
   activatePlan(request: ActivationRequest): Observable<ActivationResponse>;
 }
 
-/** ─── PlanService — subscription / plan activation ──────── */
+/** ─── BillingPlanService — subscription / plan activation ──────── */
 
-export interface PlanServiceController {
+export interface BillingPlanServiceController {
   activatePlan(
     request: ActivationRequest,
   ): Promise<ActivationResponse> | Observable<ActivationResponse> | ActivationResponse;
 }
 
-export function PlanServiceControllerMethods() {
+export function BillingPlanServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = ["activatePlan"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("PlanService", method)(constructor.prototype[method], method, descriptor);
+      GrpcMethod("BillingPlanService", method)(constructor.prototype[method], method, descriptor);
     }
     const grpcStreamMethods: string[] = [];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("PlanService", method)(constructor.prototype[method], method, descriptor);
+      GrpcStreamMethod("BillingPlanService", method)(constructor.prototype[method], method, descriptor);
     }
   };
 }
 
-export const PLAN_SERVICE_NAME = "PlanService";
+export const BILLING_PLAN_SERVICE_NAME = "BillingPlanService";
