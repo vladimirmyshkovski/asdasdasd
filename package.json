@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "pnpm run --parallel build",
-    "build:sequential": "pnpm --filter @kvads/proto build && pnpm --filter @kvads/content-parser build && pnpm --filter \"@kvads/logger-module\" --filter \"@kvads/common-module\" --filter \"@kvads/gel-module\" --filter \"@kvads/minio-client-module\" --filter \"@kvads/tgstat-module\" --filter \"@kvads/yandex-kassa-module\" --filter \"server\" build && pnpm --filter \"@kvads/auth-service\" --filter \"@kvads/cms-service\" --filter \"@kvads/payment-service\" --filter \"@kvads/telegram-service\" build",
+    "build:sequential": "pnpm --filter @kvads/proto build && pnpm --filter @kvads/content-parser build && pnpm --filter \"@kvads/logger-module\" --filter \"@kvads/common-module\" --filter \"@kvads/gel-module\" --filter \"@kvads/minio-client-module\" --filter \"@kvads/tgstat-module\" --filter \"@kvads/yandex-kassa-module\" --filter \"server\" build && pnpm --filter \"@kvads/auth-service\" --filter \"@kvads/cms-service\" --filter \"@kvads/telegram-service\" build",
     "start:dev": "pnpm run --parallel start:dev",
     "start": "pnpm run --parallel start",
     "lint": "pnpm run --parallel lint",

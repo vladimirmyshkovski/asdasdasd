@@ -11,9 +11,9 @@ export {
 } from '@proto/billing/ledger.pb';
 
 export {
-  PLAN_SERVICE_NAME as BILLING_PLAN_SERVICE_NAME,
-  type PlanServiceClient,
-  type PlanServiceController,
+  BILLING_PLAN_SERVICE_NAME,
+  type BillingPlanServiceClient,
+  type BillingPlanServiceController,
 } from '@proto/billing/plan.pb';
 
 export {

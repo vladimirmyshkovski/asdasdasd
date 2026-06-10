@@ -36,7 +36,7 @@ import { PAYMENT_OPERATION_SERVICE_NAME } from '@proto/payment/operation/operati
 import { TELEGRAM_BOT_SERVICE_NAME } from '@proto/telegram/bot.pb';
 import { WALLET_SERVICE_NAME, BILLING_PACKAGE_NAME } from '@proto/billing/wallet.pb';
 import { LEDGER_SERVICE_NAME } from '@proto/billing/ledger.pb';
-import { PLAN_SERVICE_NAME as BILLING_PLAN_SERVICE_NAME } from '@proto/billing/plan.pb';
+import { BILLING_PLAN_SERVICE_NAME } from '@proto/billing/plan.pb';
 import { INVOICE_SERVICE_NAME } from '@proto/billing/invoice.pb';
 
 const baseProtoPath = join(
