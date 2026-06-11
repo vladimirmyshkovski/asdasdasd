@@ -27,17 +27,21 @@ export class NowPaymentsService {
       };
     }
 
-    const response = await axios.post(`${this.baseUrl}/invoice`, {
-      price_amount: params.amount,
-      price_currency: params.currency.toLowerCase(),
-      order_id: params.orderId,
-      order_description: params.description,
-    }, {
-      headers: {
-        'x-api-key': this.apiKey,
-        'Content-Type': 'application/json',
+    const response = await axios.post(
+      `${this.baseUrl}/invoice`,
+      {
+        price_amount: params.amount,
+        price_currency: params.currency.toLowerCase(),
+        order_id: params.orderId,
+        order_description: params.description,
       },
-    });
+      {
+        headers: {
+          'x-api-key': this.apiKey,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
 
     return response.data;
   }

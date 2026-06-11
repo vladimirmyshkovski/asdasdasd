@@ -19,6 +19,9 @@ export class PlanController implements BillingPlanServiceController {
   constructor(private readonly planService: PlanService) {}
 
   async activatePlan(request: ActivationRequest): Promise<ActivationResponse> {
-    return this.planService.activatePlan(request.organizationId, request.planId);
+    return this.planService.activatePlan(
+      request.organizationId,
+      request.planId,
+    );
   }
 }

@@ -1,6 +1,6 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { PostHog } from 'posthog-node';
-import { POSTHOG_TOKEN } from './posthog.constants';
+import { Injectable, Inject } from "@nestjs/common";
+import { PostHog } from "posthog-node";
+import { POSTHOG_TOKEN } from "./posthog.constants";
 
 @Injectable()
 export class PostHogService {

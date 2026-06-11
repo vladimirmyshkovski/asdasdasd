@@ -14,12 +14,30 @@ if (process.env.SENTRY_DSN) {
 }
 
 const AUTH_PROTO_PATHS = [
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/account.proto'),
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/organization.proto'),
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/team.proto'),
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/member.proto'),
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/customrole.proto'),
-  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/invitation.proto'),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/account.proto',
+  ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/organization.proto',
+  ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/team.proto',
+  ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/member.proto',
+  ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/customrole.proto',
+  ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/invitation.proto',
+  ),
 ];
 
 async function bootstrap() {

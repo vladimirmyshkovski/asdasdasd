@@ -1,6 +1,9 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { INVOICE_SERVICE_NAME, type InvoiceServiceController } from './proto-exports';
+import {
+  INVOICE_SERVICE_NAME,
+  type InvoiceServiceController,
+} from './proto-exports';
 import { parseGRPCResponse } from '../common/helpers';
 
 @Injectable()
@@ -13,9 +16,10 @@ export class InvoiceGrpcService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.invoiceGrpcService = this.invoiceGrpcClient.getService<InvoiceServiceController>(
-      INVOICE_SERVICE_NAME,
-    );
+    this.invoiceGrpcService =
+      this.invoiceGrpcClient.getService<InvoiceServiceController>(
+        INVOICE_SERVICE_NAME,
+      );
   }
 
   async createInvoice(args: {

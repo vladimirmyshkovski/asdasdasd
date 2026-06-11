@@ -4,11 +4,11 @@ import {
   Inject,
   Injectable,
   NestInterceptor,
-} from '@nestjs/common';
-import { Observable, throwError } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
-import { PostHog } from 'posthog-node';
-import { POSTHOG_TOKEN } from './posthog.constants';
+} from "@nestjs/common";
+import { Observable, throwError } from "rxjs";
+import { catchError, tap } from "rxjs/operators";
+import { PostHog } from "posthog-node";
+import { POSTHOG_TOKEN } from "./posthog.constants";
 
 @Injectable()
 export class PostHogInterceptor implements NestInterceptor {
@@ -21,14 +21,14 @@ export class PostHogInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap(() => {
         const duration = Date.now() - start;
-        this.capture({ ...meta, duration, status: 'success' });
+        this.capture({ ...meta, duration, status: "success" });
       }),
       catchError((err: unknown) => {
         const duration = Date.now() - start;
         this.capture({
           ...meta,
           duration,
-          status: 'error',
+          status: "error",
           error: err instanceof Error ? err.message : String(err),
         });
         return throwError(() => err);
@@ -37,28 +37,32 @@ export class PostHogInterceptor implements NestInterceptor {
   }
 
   private extractMeta(context: ExecutionContext) {
-    const controller = context.getClass()?.name ?? 'UnknownController';
-    const handler = context.getHandler()?.name ?? 'unknownHandler';
+    const controller = context.getClass()?.name ?? "UnknownController";
+    const handler = context.getHandler()?.name ?? "unknownHandler";
 
     // gRPC microservices
-    if (context.getType() === 'rpc') {
+    if (context.getType() === "rpc") {
       const rpcCtx = context.switchToRpc();
       const data = rpcCtx.getData();
       const method =
-        typeof data === 'object' && data !== null && 'method' in data
+        typeof data === "object" && data !== null && "method" in data
           ? String((data as Record<string, unknown>).method)
-          : 'rpc';
-      return { distinctId: 'backend', route: `${controller}.${handler}`, method };
+          : "rpc";
+      return {
+        distinctId: "backend",
+        route: `${controller}.${handler}`,
+        method,
+      };
     }
 
     // HTTP / GraphQL
     const httpCtx = context.switchToHttp();
     const req = httpCtx.getRequest<Record<string, unknown>>();
     return {
-      distinctId: 'backend',
+      distinctId: "backend",
       route: `${controller}.${handler}`,
-      method: String(req?.method ?? 'UNKNOWN'),
-      properties: { url: req?.url ?? req?.originalUrl ?? 'unknown' },
+      method: String(req?.method ?? "UNKNOWN"),
+      properties: { url: req?.url ?? req?.originalUrl ?? "unknown" },
     };
   }
 
@@ -75,9 +79,9 @@ export class PostHogInterceptor implements NestInterceptor {
     try {
       this.client.capture({
         distinctId: payload.distinctId,
-        event: '$performance_event',
+        event: "$performance_event",
         properties: {
-          $performance_event_type: 'network',
+          $performance_event_type: "network",
           route: payload.route,
           method: payload.method,
           duration_ms: payload.duration,

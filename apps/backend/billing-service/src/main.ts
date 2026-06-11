@@ -21,20 +21,37 @@ async function bootstrap() {
       url: '0.0.0.0:4005',
       package: 'billing',
       protoPath: [
-        join(__dirname, '../node_modules/@kvads/proto/src/source/proto/billing/wallet.proto'),
-        join(__dirname, '../node_modules/@kvads/proto/src/source/proto/billing/ledger.proto'),
-        join(__dirname, '../node_modules/@kvads/proto/src/source/proto/billing/plan.proto'),
-        join(__dirname, '../node_modules/@kvads/proto/src/source/proto/billing/invoice.proto'),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/billing/wallet.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/billing/ledger.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/billing/plan.proto',
+        ),
+        join(
+          __dirname,
+          '../node_modules/@kvads/proto/src/source/proto/billing/invoice.proto',
+        ),
       ],
       loader: {
         includeDirs: [
-          join(__dirname, '../node_modules/@kvads/proto/src/source/proto/billing'),
+          join(
+            __dirname,
+            '../node_modules/@kvads/proto/src/source/proto/billing',
+          ),
         ],
       },
     },
   });
 
   await app.startAllMicroservices();
-  console.log('Billing service running on gRPC:4005 (4 services: Wallet/Ledger/Plan/Invoice)');
+  console.log(
+    'Billing service running on gRPC:4005 (4 services: Wallet/Ledger/Plan/Invoice)',
+  );
 }
 bootstrap();

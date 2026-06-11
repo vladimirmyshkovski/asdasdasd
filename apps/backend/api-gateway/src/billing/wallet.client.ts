@@ -1,6 +1,9 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { WALLET_SERVICE_NAME, type WalletServiceController } from './proto-exports';
+import {
+  WALLET_SERVICE_NAME,
+  type WalletServiceController,
+} from './proto-exports';
 import { parseGRPCResponse } from '../common/helpers';
 
 @Injectable()
@@ -13,9 +16,10 @@ export class WalletGrpcService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.walletGrpcService = this.walletGrpcClient.getService<WalletServiceController>(
-      WALLET_SERVICE_NAME,
-    );
+    this.walletGrpcService =
+      this.walletGrpcClient.getService<WalletServiceController>(
+        WALLET_SERVICE_NAME,
+      );
   }
 
   async getWallet(args: { organizationId: string; resourceTypes: string[] }) {
@@ -27,7 +31,9 @@ export class WalletGrpcService implements OnModuleInit {
     resourceType: string;
     amount: number;
   }) {
-    return parseGRPCResponse(this.walletGrpcService.checkAndConsumeResource(args));
+    return parseGRPCResponse(
+      this.walletGrpcService.checkAndConsumeResource(args),
+    );
   }
 
   async lockEscrowFunds(args: {

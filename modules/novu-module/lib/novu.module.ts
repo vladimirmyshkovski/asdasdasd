@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { NovuService } from './novu.service';
+import { Module } from "@nestjs/common";
+import { NovuService } from "./novu.service";
 
 @Module({
   providers: [NovuService],
@@ -11,7 +11,7 @@ export class NovuModule {
       module: NovuModule,
       providers: [
         {
-          provide: 'NOVU_OPTIONS',
+          provide: "NOVU_OPTIONS",
           useValue: options,
         },
         NovuService,

@@ -24,7 +24,9 @@ export class WalletController implements WalletServiceController {
 
   constructor(private readonly walletService: WalletService) {}
 
-  async checkAndConsumeResource(request: ResourceRequest): Promise<ResourceResponse> {
+  async checkAndConsumeResource(
+    request: ResourceRequest,
+  ): Promise<ResourceResponse> {
     return this.walletService.checkAndConsumeResource(
       request.organizationId,
       request.resourceType,
@@ -51,6 +53,9 @@ export class WalletController implements WalletServiceController {
   }
 
   async getWallet(request: WalletRequest): Promise<WalletResponse> {
-    return this.walletService.getWallet(request.organizationId, request.resourceTypes);
+    return this.walletService.getWallet(
+      request.organizationId,
+      request.resourceTypes,
+    );
   }
 }
