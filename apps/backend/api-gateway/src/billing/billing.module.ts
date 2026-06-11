@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import {
-  WALLET_SERVICE_CLIENT_OPTIONS,
-  LEDGER_SERVICE_CLIENT_OPTIONS,
   BILLING_PLAN_SERVICE_CLIENT_OPTIONS,
   INVOICE_SERVICE_CLIENT_OPTIONS,
+  LEDGER_SERVICE_CLIENT_OPTIONS,
+  WALLET_SERVICE_CLIENT_OPTIONS,
 } from '../common/options/client.options';
 import { BillingResolver } from './billing.resolver';
+import { BillingService } from './billing.service';
 import { WalletGrpcService } from './wallet.client';
 import { LedgerGrpcService } from './ledger.client';
 import { PlanGrpcService } from './plan.client';
@@ -24,6 +25,7 @@ import { NowPaymentsWebhookController } from './nowpayments-webhook.controller';
   ],
   providers: [
     BillingResolver,
+    BillingService,
     WalletGrpcService,
     LedgerGrpcService,
     PlanGrpcService,
@@ -32,6 +34,7 @@ import { NowPaymentsWebhookController } from './nowpayments-webhook.controller';
   controllers: [NowPaymentsWebhookController],
   exports: [
     BillingResolver,
+    BillingService,
     WalletGrpcService,
     LedgerGrpcService,
     PlanGrpcService,
