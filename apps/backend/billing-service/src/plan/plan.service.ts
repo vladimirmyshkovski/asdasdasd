@@ -21,7 +21,11 @@ export class PlanService {
     planId: string,
   ): Promise<{
     subscriptionId: string;
-    granted: Array<{ resourceType: string; volume: number; expiresAtUnix: number }>;
+    granted: Array<{
+      resourceType: string;
+      volume: number;
+      expiresAtUnix: number;
+    }>;
   }> {
     this.logger.log(`activatePlan: org=${organizationId} plan=${planId}`);
 
@@ -30,7 +34,8 @@ export class PlanService {
       throw new Error('Plan not found');
     }
 
-    const wallet = await this.walletDb.getWalletByOrganizationId(organizationId);
+    const wallet =
+      await this.walletDb.getWalletByOrganizationId(organizationId);
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 

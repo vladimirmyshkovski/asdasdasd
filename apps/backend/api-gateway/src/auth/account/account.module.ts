@@ -6,11 +6,7 @@ import { AccountResolver } from './account.resolver';
 import { AccountService } from './account.service';
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      AUTH_SERVICE_CLIENT_OPTIONS,
-    ]),
-  ],
+  imports: [ClientsModule.register([AUTH_SERVICE_CLIENT_OPTIONS])],
   providers: [AccountResolver, AccountService, JwtService],
   exports: [AccountResolver, AccountService],
 })

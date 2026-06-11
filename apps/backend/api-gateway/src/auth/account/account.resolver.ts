@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
+import { Query, Resolver } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
@@ -16,9 +16,7 @@ export class AccountResolver {
 
   @Query(() => AccountModel)
   @UseGuards(GqlAuthGuard)
-  async getCurrentAccount(
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async getCurrentAccount(@GqlUser() user: { token: string; account: string }) {
     const { token } = user;
     this.logger.log('getCurrentAccount', { account: user.account });
 

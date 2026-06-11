@@ -23,7 +23,9 @@ export class WalletDatabaseProvider {
   }
 
   getWalletByOrganizationId(organizationId: string) {
-    return getWalletByOrganizationId(this.client, { organization_id: organizationId });
+    return getWalletByOrganizationId(this.client, {
+      organization_id: organizationId,
+    });
   }
 
   createWallet(organizationId: string) {
@@ -31,7 +33,10 @@ export class WalletDatabaseProvider {
   }
 
   updateWalletBalances(id: string, balancesJson: string) {
-    return updateWalletBalances(this.client, { id, balances_json: balancesJson });
+    return updateWalletBalances(this.client, {
+      id,
+      balances_json: balancesJson,
+    });
   }
 
   updateWalletPlan(id: string, planId: string, expiresAt: Date) {
@@ -56,7 +61,11 @@ export class WalletDatabaseProvider {
       organization_id: input.organizationId,
       task_type: input.taskType,
       escrow_amount_cents: input.escrowAmountCents,
-      resource_type: input.resourceType as 'USD' | 'CmsGroups' | 'CmsPosts' | 'SearchApiRequests',
+      resource_type: input.resourceType as
+        | 'USD'
+        | 'CmsGroups'
+        | 'CmsPosts'
+        | 'SearchApiRequests',
       executor_id: input.executorId,
       platform_fee_cents: input.platformFeeCents,
     });

@@ -17,11 +17,20 @@ export class BillingService {
     return this.wallet.getWallet(args);
   }
 
-  getLedger(args: { organizationId: string; fromUnix: number; toUnix: number; limit: number }) {
+  getLedger(args: {
+    organizationId: string;
+    fromUnix: number;
+    toUnix: number;
+    limit: number;
+  }) {
     return this.ledger.getLedger(args);
   }
 
-  checkAndConsumeResource(args: { organizationId: string; resourceType: string; amount: number }) {
+  checkAndConsumeResource(args: {
+    organizationId: string;
+    resourceType: string;
+    amount: number;
+  }) {
     return this.wallet.checkAndConsumeResource(args);
   }
 
@@ -43,7 +52,12 @@ export class BillingService {
     return this.wallet.releaseEscrowFunds(args);
   }
 
-  createInvoice(args: { organizationId: string; planId: string; amountCents: number; payCurrency: string }) {
+  createInvoice(args: {
+    organizationId: string;
+    planId: string;
+    amountCents: number;
+    payCurrency: string;
+  }) {
     return this.invoice.createInvoice(args);
   }
 

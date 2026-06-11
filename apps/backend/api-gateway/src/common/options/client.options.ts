@@ -34,7 +34,10 @@ import { PAYMENT_CURRENCY_SERVICE_NAME } from '@proto/payment/currency/currency.
 import { PAYMENT_AMOUNT_SERVICE_NAME } from '@proto/payment/amount/amount.pb';
 import { PAYMENT_OPERATION_SERVICE_NAME } from '@proto/payment/operation/operation.pb';
 import { TELEGRAM_BOT_SERVICE_NAME } from '@proto/telegram/bot.pb';
-import { WALLET_SERVICE_NAME, BILLING_PACKAGE_NAME } from '@proto/billing/wallet.pb';
+import {
+  BILLING_PACKAGE_NAME,
+  WALLET_SERVICE_NAME,
+} from '@proto/billing/wallet.pb';
 import { LEDGER_SERVICE_NAME } from '@proto/billing/ledger.pb';
 import { BILLING_PLAN_SERVICE_NAME } from '@proto/billing/plan.pb';
 import { INVOICE_SERVICE_NAME } from '@proto/billing/invoice.pb';
@@ -315,5 +318,6 @@ export const PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS =
   options[PAYMENT_OPERATION_SERVICE_NAME];
 export const WALLET_SERVICE_CLIENT_OPTIONS = options[WALLET_SERVICE_NAME];
 export const LEDGER_SERVICE_CLIENT_OPTIONS = options[LEDGER_SERVICE_NAME];
-export const BILLING_PLAN_SERVICE_CLIENT_OPTIONS = options[BILLING_PLAN_SERVICE_NAME];
+export const BILLING_PLAN_SERVICE_CLIENT_OPTIONS =
+  options[BILLING_PLAN_SERVICE_NAME];
 export const INVOICE_SERVICE_CLIENT_OPTIONS = options[INVOICE_SERVICE_NAME];

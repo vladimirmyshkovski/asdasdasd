@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { Args, Int, Mutation, Query } from '@nestjs/graphql';
 import { BillingService } from './billing.service';
 import {
-  WalletResponseModel,
-  LedgerResponseModel,
-  ResourceResponseModel,
+  ActivationResponseModel,
   EscrowResponseModel,
   InvoiceResponseModel,
-  ActivationResponseModel,
+  LedgerResponseModel,
   PayoutResponseModel,
+  ResourceResponseModel,
+  WalletResponseModel,
 } from './billing.model';
 
 @Injectable()

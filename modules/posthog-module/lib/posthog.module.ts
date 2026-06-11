@@ -1,13 +1,15 @@
-import { Module } from '@nestjs/common';
-import { APP_INTERCEPTOR } from '@nestjs/core';
-import { PostHogService } from './posthog.service';
-import { PostHogInterceptor } from './posthog.interceptor';
-import { POSTHOG_TOKEN, POSTHOG_MODULE_OPTIONS } from './posthog.constants';
-import { PostHog } from 'posthog-node';
-import { PostHogModuleOptions } from './posthog.interfaces';
+import { Module } from "@nestjs/common";
+import { APP_INTERCEPTOR } from "@nestjs/core";
+import { PostHogService } from "./posthog.service";
+import { PostHogInterceptor } from "./posthog.interceptor";
+import { POSTHOG_TOKEN, POSTHOG_MODULE_OPTIONS } from "./posthog.constants";
+import { PostHog } from "posthog-node";
+import { PostHogModuleOptions } from "./posthog.interfaces";
 
 export interface PostHogModuleAsyncOptions {
-  useFactory: (...args: any[]) => Promise<PostHogModuleOptions> | PostHogModuleOptions;
+  useFactory: (
+    ...args: any[]
+  ) => Promise<PostHogModuleOptions> | PostHogModuleOptions;
   inject?: any[];
 }
 
@@ -28,7 +30,7 @@ export class PostHogModule {
           provide: POSTHOG_TOKEN,
           useFactory: () => {
             const client = new PostHog(options.apiKey, {
-              host: options.host ?? 'https://us.i.posthog.com',
+              host: options.host ?? "https://us.i.posthog.com",
             });
             return client;
           },
@@ -57,7 +59,7 @@ export class PostHogModule {
           provide: POSTHOG_TOKEN,
           useFactory: (options: PostHogModuleOptions) => {
             const client = new PostHog(options.apiKey, {
-              host: options.host ?? 'https://us.i.posthog.com',
+              host: options.host ?? "https://us.i.posthog.com",
             });
             return client;
           },

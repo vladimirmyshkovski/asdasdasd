@@ -22,7 +22,12 @@ export class InvoiceService {
     planId: string | null,
     amountCents: number,
     payCurrency: string,
-  ): Promise<{ invoiceId: string; payAddress: string; payAmountCents: number; paymentId: string }> {
+  ): Promise<{
+    invoiceId: string;
+    payAddress: string;
+    payAmountCents: number;
+    paymentId: string;
+  }> {
     this.logger.log(
       `createInvoice: org=${organizationId} plan=${planId} amount=${amountCents} currency=${payCurrency}`,
     );
@@ -42,7 +47,11 @@ export class InvoiceService {
       description: `Billing invoice ${invoice.id}`,
     });
 
-    await this.db.updateInvoiceNowPayments(invoice.id, npResult.id, npResult.payment_url);
+    await this.db.updateInvoiceNowPayments(
+      invoice.id,
+      npResult.id,
+      npResult.payment_url,
+    );
 
     return {
       invoiceId: invoice.id,
@@ -62,7 +71,9 @@ export class InvoiceService {
     actuallyPaid?: number;
     orderId?: string;
   }): Promise<{ received: boolean; status: string }> {
-    this.logger.log(`processNowPaymentsWebhook: invoiceId=${payload.invoiceId} status=${payload.paymentStatus}`);
+    this.logger.log(
+      `processNowPaymentsWebhook: invoiceId=${payload.invoiceId} status=${payload.paymentStatus}`,
+    );
 
     if (!payload.invoiceId) {
       this.logger.warn('Webhook missing invoiceId');

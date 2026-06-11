@@ -15,10 +15,25 @@ export class LedgerService {
     fromUnix: number,
     toUnix: number,
     limit: number,
-  ): Promise<{ entries: Array<{ id: string; type: string; resourceType: string; amount: number; createdAtUnix: number; relatedTaskId: string; relatedInvoiceId: string }> }> {
-    this.logger.log(`getLedger: org=${organizationId} from=${fromUnix} to=${toUnix} limit=${limit}`);
+  ): Promise<{
+    entries: Array<{
+      id: string;
+      type: string;
+      resourceType: string;
+      amount: number;
+      createdAtUnix: number;
+      relatedTaskId: string;
+      relatedInvoiceId: string;
+    }>;
+  }> {
+    this.logger.log(
+      `getLedger: org=${organizationId} from=${fromUnix} to=${toUnix} limit=${limit}`,
+    );
 
-    const ledgerEntries = await this.db.getLedgerByOrganizationId(organizationId, limit);
+    const ledgerEntries = await this.db.getLedgerByOrganizationId(
+      organizationId,
+      limit,
+    );
 
     return {
       entries: ledgerEntries

@@ -43,9 +43,18 @@ export class LedgerDatabaseProvider {
     return createLedgerEntry(this.client, {
       organization_id: input.organizationId,
       task_id: input.taskId,
-      transaction_type: input.transactionType as 'Credit' | 'Debit' | 'EscrowLock' | 'EscrowRelease' | 'Refund',
+      transaction_type: input.transactionType as
+        | 'Credit'
+        | 'Debit'
+        | 'EscrowLock'
+        | 'EscrowRelease'
+        | 'Refund',
       amount_cents: input.amountCents,
-      resource_type: input.resourceType as 'USD' | 'CmsGroups' | 'CmsPosts' | 'SearchApiRequests',
+      resource_type: input.resourceType as
+        | 'USD'
+        | 'CmsGroups'
+        | 'CmsPosts'
+        | 'SearchApiRequests',
       status: input.status as 'Pending' | 'Completed' | 'Failed',
       current_balance_cents: input.currentBalanceCents,
       executor_id: input.executorId ?? null,

@@ -42,7 +42,12 @@ export class InvoiceDatabaseProvider {
       organization_id: input.organizationId,
       amount_cents: input.amountCents,
       currency_code: input.currencyCode,
-      status: input.status as 'Pending' | 'Paid' | 'Partial' | 'Cancelled' | 'Expired',
+      status: input.status as
+        | 'Pending'
+        | 'Paid'
+        | 'Partial'
+        | 'Cancelled'
+        | 'Expired',
       plan_id: input.planId ?? null,
     });
   }
@@ -50,11 +55,20 @@ export class InvoiceDatabaseProvider {
   updateInvoiceStatus(id: string, status: string) {
     return updateInvoiceStatus(this.client, {
       id,
-      status: status as 'Pending' | 'Paid' | 'Partial' | 'Cancelled' | 'Expired',
+      status: status as
+        | 'Pending'
+        | 'Paid'
+        | 'Partial'
+        | 'Cancelled'
+        | 'Expired',
     });
   }
 
-  updateInvoiceNowPayments(id: string, npInvoiceId: string, npPaymentUrl: string) {
+  updateInvoiceNowPayments(
+    id: string,
+    npInvoiceId: string,
+    npPaymentUrl: string,
+  ) {
     return updateInvoiceNowPayments(this.client, {
       id,
       np_invoice_id: npInvoiceId,

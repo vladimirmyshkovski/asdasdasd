@@ -1,4 +1,3 @@
-import { join } from 'path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
@@ -24,7 +23,13 @@ import { SentryModule } from '@kvads/sentry-module';
     CmsModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      include: [CmsModule, MediaModule, TelegramModule, PaymentModule, BillingModule],
+      include: [
+        CmsModule,
+        MediaModule,
+        TelegramModule,
+        PaymentModule,
+        BillingModule,
+      ],
       playground: process.env.NODE_ENV?.startsWith('dev'),
       autoSchemaFile: true,
       sortSchema: true,
