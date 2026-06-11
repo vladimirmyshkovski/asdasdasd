@@ -11,7 +11,7 @@ import {
   GetCustomRoleResponse,
   ListCustomRolesByOrgIdResponse,
   UpdateCustomRoleResponse,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/customrole.pb';
 
 const logger = getLogger('CustomRoleService');
 

@@ -21,12 +21,12 @@ import { CONTENT_SERVICE_NAME } from '@proto/cms/content/content.pb';
 import {
   ACCOUNT_SERVICE_NAME,
   AUTH_PACKAGE_NAME,
-  CUSTOM_ROLE_SERVICE_NAME,
-  INVITATION_SERVICE_NAME,
-  MEMBER_SERVICE_NAME,
-  ORGANIZATION_SERVICE_NAME,
-  TEAM_SERVICE_NAME,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/account.pb';
+import { ORGANIZATION_SERVICE_NAME } from '@proto/auth/organization.pb';
+import { TEAM_SERVICE_NAME } from '@proto/auth/team.pb';
+import { MEMBER_SERVICE_NAME } from '@proto/auth/member.pb';
+import { CUSTOM_ROLE_SERVICE_NAME } from '@proto/auth/customrole.pb';
+import { INVITATION_SERVICE_NAME } from '@proto/auth/invitation.pb';
 
 const ORGANIZATION_PACKAGE_NAME = AUTH_PACKAGE_NAME;
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@proto/cms/order/order.pb';
@@ -50,7 +50,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/account.proto',
       url: 'localhost:4001',
     },
   } as const,
@@ -200,7 +200,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: ORGANIZATION_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/organization.proto',
       url: 'localhost:4001',
     },
   } as const,
@@ -209,7 +209,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/team.proto',
       url: 'localhost:4001',
     },
   } as const,
@@ -218,7 +218,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/member.proto',
       url: 'localhost:4001',
     },
   } as const,
@@ -227,7 +227,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/customrole.proto',
       url: 'localhost:4001',
     },
   } as const,
@@ -236,7 +236,7 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + '/auth/auth.proto',
+      protoPath: baseProtoPath + '/auth/invitation.proto',
       url: 'localhost:4001',
     },
   } as const,

@@ -11,7 +11,7 @@ import {
   MemberServiceClient,
   MemberServiceErrorCode,
   UpdateMemberResponse,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/member.pb';
 
 const logger = getLogger('MemberService');
 

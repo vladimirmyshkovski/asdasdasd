@@ -11,7 +11,7 @@ import {
   UpdateCustomRoleResponse,
   DeleteCustomRoleRequest,
   DeleteCustomRoleResponse,
-} from '@kvads/proto/src/target/auth/auth.pb';
+} from '@kvads/proto/src/target/auth/customrole.pb';
 import { RoleDatabaseProvider } from './db.provider';
 
 @Injectable()

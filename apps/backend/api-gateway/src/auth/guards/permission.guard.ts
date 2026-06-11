@@ -13,7 +13,7 @@ import {
   CheckPermissionRequest,
   ORGANIZATION_SERVICE_NAME,
   OrganizationServiceClient,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/organization.pb';
 import { firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { logger } from '../auth.logger';

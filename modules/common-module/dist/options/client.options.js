@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_EVM_INVOICE_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_APP_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS = exports.PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS = exports.PUBLICATION_SERVICE_CLIENT_OPTIONS = exports.CONTENT_SERVICE_CLIENT_OPTIONS = exports.PLAN_SERVICE_CLIENT_OPTIONS = exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options = void 0;
+exports.PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS = exports.PAYMENT_EVM_INVOICE_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_APP_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS = exports.TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS = exports.PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS = exports.PUBLICATION_SERVICE_CLIENT_OPTIONS = exports.CONTENT_SERVICE_CLIENT_OPTIONS = exports.PLAN_SERVICE_CLIENT_OPTIONS = exports.INVITATION_SERVICE_CLIENT_OPTIONS = exports.CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS = exports.MEMBER_SERVICE_CLIENT_OPTIONS = exports.TEAM_SERVICE_CLIENT_OPTIONS = exports.ORGANIZATION_SERVICE_CLIENT_OPTIONS = exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options = void 0;
 const path_1 = require("path");
 const microservices_1 = require("@nestjs/microservices");
 const legacyauth_pb_1 = require("@kvads/proto/src/target/telegram/legacyauth.pb");
@@ -12,7 +12,12 @@ const plan_pb_1 = require("@kvads/proto/src/target/payment/plan/plan.pb");
 const plan_pb_2 = require("@kvads/proto/src/target/cms/plan.pb");
 const publication_pb_1 = require("@kvads/proto/src/target/cms/publication/publication.pb");
 const content_pb_1 = require("@kvads/proto/src/target/cms/content/content.pb");
-const auth_pb_2 = require("@kvads/proto/src/target/auth/auth.pb");
+const account_pb_1 = require("@kvads/proto/src/target/auth/account.pb");
+const organization_pb_1 = require("@kvads/proto/src/target/auth/organization.pb");
+const team_pb_1 = require("@kvads/proto/src/target/auth/team.pb");
+const member_pb_1 = require("@kvads/proto/src/target/auth/member.pb");
+const customrole_pb_1 = require("@kvads/proto/src/target/auth/customrole.pb");
+const invitation_pb_1 = require("@kvads/proto/src/target/auth/invitation.pb");
 const order_pb_1 = require("@kvads/proto/src/target/cms/order/order.pb");
 const currency_pb_1 = require("@kvads/proto/src/target/payment/currency/currency.pb");
 const amount_pb_1 = require("@kvads/proto/src/target/payment/amount/amount.pb");
@@ -20,12 +25,57 @@ const operation_pb_1 = require("@kvads/proto/src/target/payment/operation/operat
 const bot_pb_1 = require("@kvads/proto/src/target/telegram/bot.pb");
 const baseProtoPath = (0, path_1.join)(__dirname, "../../node_modules/@kvads/proto/src/source/proto");
 exports.options = {
-    [auth_pb_2.ACCOUNT_SERVICE_NAME]: {
-        name: auth_pb_2.ACCOUNT_SERVICE_NAME,
+    [account_pb_1.ACCOUNT_SERVICE_NAME]: {
+        name: account_pb_1.ACCOUNT_SERVICE_NAME,
         transport: microservices_1.Transport.GRPC,
         options: {
-            package: auth_pb_2.AUTH_PACKAGE_NAME,
-            protoPath: baseProtoPath + "/auth/auth.proto",
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/account.proto",
+            url: "localhost:4001",
+        },
+    },
+    [organization_pb_1.ORGANIZATION_SERVICE_NAME]: {
+        name: organization_pb_1.ORGANIZATION_SERVICE_NAME,
+        transport: microservices_1.Transport.GRPC,
+        options: {
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/organization.proto",
+            url: "localhost:4001",
+        },
+    },
+    [team_pb_1.TEAM_SERVICE_NAME]: {
+        name: team_pb_1.TEAM_SERVICE_NAME,
+        transport: microservices_1.Transport.GRPC,
+        options: {
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/team.proto",
+            url: "localhost:4001",
+        },
+    },
+    [member_pb_1.MEMBER_SERVICE_NAME]: {
+        name: member_pb_1.MEMBER_SERVICE_NAME,
+        transport: microservices_1.Transport.GRPC,
+        options: {
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/member.proto",
+            url: "localhost:4001",
+        },
+    },
+    [customrole_pb_1.CUSTOM_ROLE_SERVICE_NAME]: {
+        name: customrole_pb_1.CUSTOM_ROLE_SERVICE_NAME,
+        transport: microservices_1.Transport.GRPC,
+        options: {
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/customrole.proto",
+            url: "localhost:4001",
+        },
+    },
+    [invitation_pb_1.INVITATION_SERVICE_NAME]: {
+        name: invitation_pb_1.INVITATION_SERVICE_NAME,
+        transport: microservices_1.Transport.GRPC,
+        options: {
+            package: account_pb_1.AUTH_PACKAGE_NAME,
+            protoPath: baseProtoPath + "/auth/invitation.proto",
             url: "localhost:4001",
         },
     },
@@ -156,7 +206,12 @@ exports.options = {
         },
     },
 };
-exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options[auth_pb_2.ACCOUNT_SERVICE_NAME];
+exports.AUTH_SERVICE_CLIENT_OPTIONS = exports.options[account_pb_1.ACCOUNT_SERVICE_NAME];
+exports.ORGANIZATION_SERVICE_CLIENT_OPTIONS = exports.options[organization_pb_1.ORGANIZATION_SERVICE_NAME];
+exports.TEAM_SERVICE_CLIENT_OPTIONS = exports.options[team_pb_1.TEAM_SERVICE_NAME];
+exports.MEMBER_SERVICE_CLIENT_OPTIONS = exports.options[member_pb_1.MEMBER_SERVICE_NAME];
+exports.CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS = exports.options[customrole_pb_1.CUSTOM_ROLE_SERVICE_NAME];
+exports.INVITATION_SERVICE_CLIENT_OPTIONS = exports.options[invitation_pb_1.INVITATION_SERVICE_NAME];
 exports.PLAN_SERVICE_CLIENT_OPTIONS = exports.options[plan_pb_2.PLAN_SERVICE_NAME];
 exports.CONTENT_SERVICE_CLIENT_OPTIONS = exports.options[content_pb_1.CONTENT_SERVICE_NAME];
 exports.PUBLICATION_SERVICE_CLIENT_OPTIONS = exports.options[publication_pb_1.PUBLICATION_SERVICE_NAME];

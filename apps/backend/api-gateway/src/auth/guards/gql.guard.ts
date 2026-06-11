@@ -7,7 +7,7 @@ import {
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { AccountService } from '../../account/account.service';
+import { AccountService } from '../account/account.service';
 
 @Injectable()
 export class GqlAuthGuard implements CanActivate {

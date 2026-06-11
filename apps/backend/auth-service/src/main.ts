@@ -13,15 +13,21 @@ if (process.env.SENTRY_DSN) {
   });
 }
 
+const AUTH_PROTO_PATHS = [
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/account.proto'),
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/organization.proto'),
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/team.proto'),
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/member.proto'),
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/customrole.proto'),
+  join(__dirname, '../node_modules/@kvads/proto/src/source/proto/auth/invitation.proto'),
+];
+
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: join(
-        __dirname,
-        '../node_modules/@kvads/proto/src/source/proto/auth/auth.proto',
-      ),
+      protoPath: AUTH_PROTO_PATHS,
       url: 'localhost:4001',
     },
   });

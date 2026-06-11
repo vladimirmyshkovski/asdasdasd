@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package auth;
+
+service InvitationService {
+  rpc CreateInvitation(CreateInvitationRequest) returns (CreateInvitationResponse) {}
+  rpc GetInvitation(GetInvitationRequest) returns (GetInvitationResponse) {}
+  rpc GetInvitationByToken(GetInvitationByTokenRequest) returns (GetInvitationByTokenResponse) {}
+  rpc ListInvitationsByOrgId(ListInvitationsByOrgIdRequest) returns (ListInvitationsByOrgIdResponse) {}
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse) {}
+  rpc RevokeInvitation(RevokeInvitationRequest) returns (RevokeInvitationResponse) {}
+}
+
+enum InvitationServiceErrorCode {
+  INVITATION_INVALID_ARGUMENT = 0;
+  INVITATION_ENTITY_NOT_FOUND = 1;
+  INVITATION_FORBIDDEN = 2;
+  INVITATION_ALREADY_EXISTS = 3;
+  INVITATION_EXPIRED_STATUS = 4;
+  INVITATION_ALREADY_ACCEPTED = 5;
+  INVITATION_INTERNAL = 6;
+  INVITATION_UNRECOGNIZED = -1;
+}
+
+message Invitation {
+  string id = 1;
+  string email = 2;
+  string organization_id = 3;
+  string role_id = 4;
+  string token = 5;
+  int64 expires_at = 6;
+  bool accepted = 7;
+}
+
+message CreateInvitationRequest {
+  string email = 1;
+  string organization_id = 2;
+  string role_id = 3;
+  string auth_token = 4;
+}
+
+message CreateInvitationSuccessResponse {
+  string id = 1;
+  string email = 2;
+  string organization_id = 3;
+  string role_id = 4;
+  string token = 5;
+  int64 expires_at = 6;
+  bool accepted = 7;
+}
+
+message CreateInvitationErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateInvitationResponse {
+  oneof response {
+    CreateInvitationSuccessResponse success = 1;
+    CreateInvitationErrorResponse error = 2;
+  }
+}
+
+message GetInvitationRequest {
+  string id = 1;
+}
+
+message GetInvitationSuccessResponse {
+  string id = 1;
+  string email = 2;
+  string organization_id = 3;
+  string role_id = 4;
+  optional string token = 5;
+  optional int64 expires_at = 6;
+  optional bool accepted = 7;
+}
+
+message GetInvitationErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetInvitationResponse {
+  oneof response {
+    GetInvitationSuccessResponse success = 1;
+    GetInvitationErrorResponse error = 2;
+  }
+}
+
+message GetInvitationByTokenRequest {
+  string token = 1;
+}
+
+message GetInvitationByTokenSuccessResponse {
+  string id = 1;
+  string email = 2;
+  string organization_id = 3;
+  string role_id = 4;
+  string token = 5;
+  int64 expires_at = 6;
+  bool accepted = 7;
+}
+
+message GetInvitationByTokenErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetInvitationByTokenResponse {
+  oneof response {
+    GetInvitationByTokenSuccessResponse success = 1;
+    GetInvitationByTokenErrorResponse error = 2;
+  }
+}
+
+message ListInvitationsByOrgIdRequest {
+  string organization_id = 1;
+  string auth_token = 2;
+}
+
+message ListInvitationsByOrgIdSuccessResponse {
+  repeated Invitation invitations = 1;
+  int32 total = 2;
+}
+
+message ListInvitationsByOrgIdErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListInvitationsByOrgIdResponse {
+  oneof response {
+    ListInvitationsByOrgIdSuccessResponse success = 1;
+    ListInvitationsByOrgIdErrorResponse error = 2;
+  }
+}
+
+message AcceptInvitationRequest {
+  string token = 1;
+  string auth_token = 2;
+}
+
+message AcceptInvitationSuccessResponse {
+  string id = 1;
+  string email = 2;
+  string organization_id = 3;
+  string role_id = 4;
+  optional int64 joined_at = 5;
+}
+
+message AcceptInvitationErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message AcceptInvitationResponse {
+  oneof response {
+    AcceptInvitationSuccessResponse success = 1;
+    AcceptInvitationErrorResponse error = 2;
+  }
+}
+
+message RevokeInvitationRequest {
+  string id = 1;
+  string auth_token = 2;
+}
+
+message RevokeInvitationSuccessResponse {
+  string id = 1;
+}
+
+message RevokeInvitationErrorResponse {
+  InvitationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RevokeInvitationResponse {
+  oneof response {
+    RevokeInvitationSuccessResponse success = 1;
+    RevokeInvitationErrorResponse error = 2;
+  }
+}
