@@ -57,11 +57,11 @@ export class TelegramLegacyAuthService implements OnModuleInit {
     request: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
     const response =
-      await this.telegramLegacyAuthGRPCService.sendCodeByAppId(request);
+      await this.telegramLegacyAuthGRPCService.verifyCodeByAppId(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
-        return { ...success, verified: success.sent };
+        return { ...success, verified: success.verified };
       }
       throw new Error();
     } else {

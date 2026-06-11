@@ -702,6 +702,193 @@ export class CreatePublicationInput implements CreatePublicationRequest {
 }
 ```
 
+### REST Controller + DTO Convention
+
+> Параллельно с GraphQL API Gateway отдаёт REST endpoints. Каждый REST endpoint соответствует GraphQL resolver методу (1:1 mapping).
+
+**Расположение:** `apps/backend/api-gateway/src/<module>/dto/<methodName>.dto.ts` + `<module>/<module>.controller.ts`
+
+**DTO файл** (camelCase, один файл на метод):
+
+```typescript
+// apps/backend/api-gateway/src/cms/publication/dto/createPublication.dto.ts
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, Min } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  CreatePublicationRequest,
+  CreatePublicationResponse,
+  CreatePublicationSuccessResponse,
+  CreatePublicationErrorResponse,
+  PublicationErrorCode,
+} from '@proto/cms/publication.pb';
+
+export class CreatePublicationRequestDto implements CreatePublicationRequest {
+  @IsUUID()
+  @ApiProperty({
+    description: 'UUID of the channel this publication belongs to',
+    example: '550e8400-e29b-41d4-a716-446655440000',
+  })
+  channelId: string;
+
+  @IsUUID()
+  @ApiProperty({
+    description: 'UUID of the plan associated with the publication',
+    example: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+  })
+  planId: string;
+
+  @IsString()
+  @ApiProperty({
+    description: 'Human-readable publication title',
+    example: 'Weekly Newsletter #42',
+  })
+  title: string;
+
+  @IsString()
+  @ApiProperty({
+    description: 'Markdown/HTML body of the publication',
+    example: '## Hello\n\nThis week we shipped...',
+  })
+  content: string;
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty({
+    description: 'ISO 8601 timestamp when the publication should go live (omit to publish immediately)',
+    example: '2026-06-12T10:00:00Z',
+    required: false,
+  })
+  scheduledAt?: string;
+}
+
+export class CreatePublicationSuccessResponseDto implements CreatePublicationSuccessResponse {
+  @IsUUID()
+  @ApiProperty({
+    description: 'UUID of the newly created publication',
+    example: '8b3f4e2a-1c5d-4f8b-9a7e-2d6c8b0a3f1e',
+  })
+  id: string;
+}
+
+export class CreatePublicationErrorResponseDto implements CreatePublicationErrorResponse {
+  @IsEnum(PublicationErrorCode)
+  @ApiProperty({
+    description: 'Machine-readable error code from the publication service',
+    example: PublicationErrorCode.NOT_FOUND,
+    enum: PublicationErrorCode,
+  })
+  code: PublicationErrorCode;
+
+  @IsString()
+  @ApiProperty({
+    description: 'Human-readable error description',
+    example: 'Channel not found or access denied',
+  })
+  message: string;
+}
+
+export class CreatePublicationResponseDto implements CreatePublicationResponse {
+  @ApiProperty({
+    description: 'Successful response (present when creation succeeded)',
+    required: false,
+    type: CreatePublicationSuccessResponseDto,
+  })
+  success?: CreatePublicationSuccessResponseDto;
+
+  @ApiProperty({
+    description: 'Error response (present when creation failed)',
+    required: false,
+    type: CreatePublicationErrorResponseDto,
+  })
+  error?: CreatePublicationErrorResponseDto;
+}
+```
+
+**`dto/index.ts`** — реэкспорт всех DTO из модуля:
+
+```typescript
+// apps/backend/api-gateway/src/cms/publication/dto/index.ts
+export * from './createPublication.dto';
+export * from './updatePublicationById.dto';
+export * from './deletePublicationById.dto';
+// ... все методы
+```
+
+**REST Controller** — companion к resolver'у:
+
+```typescript
+// apps/backend/api-gateway/src/cms/publication/publication.controller.ts
+import {
+  Body, Controller, Delete, Get, Param, Patch, Post,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse, ApiCreatedResponse, ApiOkResponse,
+  ApiOperation, ApiTags,
+} from '@nestjs/swagger';
+import { PublicationService } from './publication.service';
+import {
+  CreatePublicationRequestDto, CreatePublicationResponseDto,
+  UpdatePublicationByIdRequestDto, UpdatePublicationByIdResponseDto,
+  DeletePublicationByIdRequestDto, DeletePublicationByIdResponseDto,
+} from './dto';
+
+@ApiTags('publications')
+@Controller('cms/publications')
+export class PublicationController {
+  constructor(private readonly publicationService: PublicationService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new publication in draft state', description: 'Creates a draft publication associated with a channel and plan.' })
+  @ApiCreatedResponse({ description: 'Publication created successfully, returns its UUID', type: CreatePublicationResponseDto })
+  @ApiBadRequestResponse({ description: 'Validation failed (invalid UUID, missing required field)' })
+  async createPublication(@Body() dto: CreatePublicationRequestDto): Promise<CreatePublicationResponseDto> {
+    return this.publicationService.createPublication(dto);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Partially update a publication by its ID' })
+  @ApiOkResponse({ description: 'Publication updated', type: UpdatePublicationByIdResponseDto })
+  async updatePublicationById(
+    @Param('id') id: string,
+    @Body() dto: UpdatePublicationByIdRequestDto,
+  ): Promise<UpdatePublicationByIdResponseDto> {
+    return this.publicationService.updatePublicationById({ ...dto, id });
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Permanently delete a publication by its ID' })
+  @ApiOkResponse({ description: 'Publication deleted', type: DeletePublicationByIdResponseDto })
+  async deletePublicationById(@Body() dto: DeletePublicationByIdRequestDto): Promise<DeletePublicationByIdResponseDto> {
+    return this.publicationService.deletePublicationById(dto);
+  }
+}
+```
+
+**Правила (ЗАПРЕЩЕНО нарушать):**
+
+1. **Один DTO файл на один метод** — `dto/<methodName>.dto.ts` (camelCase, в нижнем регистре первая буква).
+2. **Четыре класса на метод** — `RequestDto` + `SuccessResponseDto` + `ErrorResponseDto` + `ResponseDto` (с `success?` / `error?` discriminated union).
+3. **`implements <ProtoType>`** — каждый DTO класс реализует соответствующий proto тип из `@proto/<service>/<module>.pb`. НИКОГДА не дублируй структуру.
+4. **class-validator decorators ОБЯЗАТЕЛЬНЫ** на каждом поле: `@IsUUID()`, `@IsString()`, `@IsInt()`, `@IsBoolean()`, `@IsEnum()`, `@IsEmail()`, `@IsOptional()`, `@Length()`, `@Min()`, `@Max()`.
+5. **Swagger `@ApiProperty` декораторы ВСЕГДА дескриптивные** — никаких пустых `@ApiProperty()`:
+   - `description`: 1 предложение в бизнес-терминах ("UUID of the channel this publication belongs to")
+   - `example`: реалистичное значение (UUID в правильном формате, ISO timestamp, enum value)
+   - `required: true|false` — обязательно для optional полей
+   - Для enums: `enum: EnumName` + `example: EnumName.VALUE`
+   - Для массивов: `type: [ItemDto]` или `type: [String]`
+6. **Method-level Swagger тоже дескриптивный**:
+   - `@ApiOperation({ summary: '...', description: '...' })` — без пустых объектов
+   - `@ApiOkResponse({ description: '...', type: <ResponseDto> })`
+   - `@ApiCreatedResponse({ description: '...', type: <ResponseDto> })`
+   - `@ApiBadRequestResponse({ description: '...' })` для POST/PATCH
+7. **`@ApiTags('<resource>')`** — на классе контроллера (множественное число, lowercase, kebab-case для многословных).
+8. **`@Controller('<plural-resource>')`** — путь в множественном числе, kebab-case, начинается с модуля (`cms/`, `telegram/`, `auth/`).
+9. **DTO binding** — `@Body() dto: <RequestDto>` для POST/PATCH, `@Param('id') id: string` для path params, `@Query() params` для query.
+10. **`dto/index.ts`** — обязательный barrel-файл, реэкспортирующий ВСЕ DTO модуля через `export * from './<methodName>.dto';`.
+11. **Module registration** — добавить контроллер в `controllers: []` массиве `<module>.module.ts`.
+
+**Полный пример модуля:** `apps/backend/api-gateway/src/cms/plan/` (reference implementation).
+
 ---
 
 ## Слой 6: GraphQL Client (libs/gql)

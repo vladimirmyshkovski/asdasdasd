@@ -52,11 +52,11 @@ export class TelegramAuthService implements OnModuleInit {
     request: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
     const response =
-      await this.telegramAuthGRPCService.sendCodeByAppId(request);
+      await this.telegramAuthGRPCService.verifyCodeByAppId(request);
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
       if (success) {
-        return { ...success, verified: success.sent };
+        return { ...success, verified: success.verified };
       }
       throw new Error();
     } else {
