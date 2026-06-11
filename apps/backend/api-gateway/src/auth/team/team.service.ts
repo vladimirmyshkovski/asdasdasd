@@ -11,7 +11,7 @@ import {
   TeamServiceClient,
   TeamServiceErrorCode,
   UpdateTeamResponse,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/team.pb';
 
 const logger = getLogger('TeamService');
 

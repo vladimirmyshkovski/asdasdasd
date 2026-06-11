@@ -12,7 +12,7 @@ import {
   InvitationServiceErrorCode,
   ListInvitationsByOrgIdResponse,
   RevokeInvitationResponse,
-} from '@proto/auth/auth.pb';
+} from '@proto/auth/invitation.pb';
 
 const logger = getLogger('InvitationService');
 

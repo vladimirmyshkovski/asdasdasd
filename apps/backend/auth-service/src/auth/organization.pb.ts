@@ -2,7 +2,7 @@
 // versions:
 //   protoc-gen-ts_proto  v1.181.2
 //   protoc               v3.21.12
-// source: auth.proto
+// source: organization.proto
 
 /* eslint-disable */
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
@@ -10,36 +10,18 @@ import { Observable } from "rxjs";
 
 export const protobufPackage = "auth";
 
-export enum AuthServiceErrorCode {
-  INVALID_AUTH_TOKEN = 0,
-  UNRECOGNIZED = -1,
-}
-
 export enum OrganizationServiceErrorCode {
   INVALID_ARGUMENT = 0,
   ORG_NOT_FOUND = 1,
   PERMISSION_DENIED = 2,
   INTERNAL = 3,
   UNRECOGNIZED = -1,
-}
-
-export interface GetCurrentAccountRequest {
-  authToken: string;
-}
-
-export interface GetCurrentAccountSuccessResponse {
-  account: string;
-  email?: string | undefined;
-}
-
-export interface GetCurrentAccountErrorResponse {
-  code: AuthServiceErrorCode;
-  message: string;
-}
-
-export interface GetCurrentAccountResponse {
-  success?: GetCurrentAccountSuccessResponse | undefined;
-  error?: GetCurrentAccountErrorResponse | undefined;
+  TEAM_NOT_FOUND = 4,
+  MEMBER_NOT_FOUND = 5,
+  ROLE_NOT_FOUND = 6,
+  INVITATION_NOT_FOUND = 7,
+  INVITATION_EXPIRED = 8,
+  ALREADY_EXISTS = 9,
 }
 
 export interface Organization {
@@ -154,34 +136,26 @@ export interface CheckPermissionResponse {
   error?: CheckPermissionErrorResponse | undefined;
 }
 
+export interface DeleteOrganizationRequest {
+  id: string;
+  authToken: string;
+}
+
+export interface DeleteOrganizationSuccessResponse {
+  id: string;
+}
+
+export interface DeleteOrganizationErrorResponse {
+  code: OrganizationServiceErrorCode;
+  message: string;
+}
+
+export interface DeleteOrganizationResponse {
+  success?: DeleteOrganizationSuccessResponse | undefined;
+  error?: DeleteOrganizationErrorResponse | undefined;
+}
+
 export const AUTH_PACKAGE_NAME = "auth";
-
-export interface AccountServiceClient {
-  getCurrentAccount(request: GetCurrentAccountRequest): Observable<GetCurrentAccountResponse>;
-}
-
-export interface AccountServiceController {
-  getCurrentAccount(
-    request: GetCurrentAccountRequest,
-  ): Promise<GetCurrentAccountResponse> | Observable<GetCurrentAccountResponse> | GetCurrentAccountResponse;
-}
-
-export function AccountServiceControllerMethods() {
-  return function (constructor: Function) {
-    const grpcMethods: string[] = ["getCurrentAccount"];
-    for (const method of grpcMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcMethod("AccountService", method)(constructor.prototype[method], method, descriptor);
-    }
-    const grpcStreamMethods: string[] = [];
-    for (const method of grpcStreamMethods) {
-      const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
-      GrpcStreamMethod("AccountService", method)(constructor.prototype[method], method, descriptor);
-    }
-  };
-}
-
-export const ACCOUNT_SERVICE_NAME = "AccountService";
 
 export interface OrganizationServiceClient {
   createOrganization(request: CreateOrganizationRequest): Observable<CreateOrganizationResponse>;
@@ -191,6 +165,8 @@ export interface OrganizationServiceClient {
   listOrganizations(request: ListOrganizationsRequest): Observable<ListOrganizationsResponse>;
 
   updateOrganization(request: UpdateOrganizationRequest): Observable<UpdateOrganizationResponse>;
+
+  deleteOrganization(request: DeleteOrganizationRequest): Observable<DeleteOrganizationResponse>;
 
   checkPermission(request: CheckPermissionRequest): Observable<CheckPermissionResponse>;
 }
@@ -212,6 +188,10 @@ export interface OrganizationServiceController {
     request: UpdateOrganizationRequest,
   ): Promise<UpdateOrganizationResponse> | Observable<UpdateOrganizationResponse> | UpdateOrganizationResponse;
 
+  deleteOrganization(
+    request: DeleteOrganizationRequest,
+  ): Promise<DeleteOrganizationResponse> | Observable<DeleteOrganizationResponse> | DeleteOrganizationResponse;
+
   checkPermission(
     request: CheckPermissionRequest,
   ): Promise<CheckPermissionResponse> | Observable<CheckPermissionResponse> | CheckPermissionResponse;
@@ -224,6 +204,7 @@ export function OrganizationServiceControllerMethods() {
       "getOrganization",
       "listOrganizations",
       "updateOrganization",
+      "deleteOrganization",
       "checkPermission",
     ];
     for (const method of grpcMethods) {

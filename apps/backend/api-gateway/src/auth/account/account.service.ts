@@ -11,10 +11,10 @@ import {
   AccountServiceClient,
   AuthServiceErrorCode,
   GetCurrentAccountResponse,
-} from '@proto/auth/auth.pb';
-import { parseGRPCResponse } from '../common/helpers';
+} from '@proto/auth/account.pb';
+import { parseGRPCResponse } from '../../common/helpers';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { logger } from '../auth/auth.logger';
+import { logger } from '../auth.logger';
 
 @Logger()
 @Injectable()

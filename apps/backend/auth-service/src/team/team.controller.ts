@@ -12,7 +12,7 @@ import {
   UpdateTeamResponse,
   DeleteTeamRequest,
   DeleteTeamResponse,
-} from '@kvads/proto/src/target/auth/auth.pb';
+} from '@kvads/proto/src/target/auth/team.pb';
 import { TeamService } from './team.service';
 
 @Controller()

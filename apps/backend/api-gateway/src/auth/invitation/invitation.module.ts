@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { JwtService } from '@nestjs/jwt';
-import { AccountService } from '../../account/account.service';
+import { AccountService } from '../account/account.service';
 import {
   AUTH_SERVICE_CLIENT_OPTIONS,
   INVITATION_SERVICE_CLIENT_OPTIONS,

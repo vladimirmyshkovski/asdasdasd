@@ -9,6 +9,51 @@ export declare const options: {
             readonly url: "localhost:4001";
         };
     };
+    readonly OrganizationService: {
+        readonly name: "OrganizationService";
+        readonly transport: Transport.GRPC;
+        readonly options: {
+            readonly package: "auth";
+            readonly protoPath: string;
+            readonly url: "localhost:4001";
+        };
+    };
+    readonly TeamService: {
+        readonly name: "TeamService";
+        readonly transport: Transport.GRPC;
+        readonly options: {
+            readonly package: "auth";
+            readonly protoPath: string;
+            readonly url: "localhost:4001";
+        };
+    };
+    readonly MemberService: {
+        readonly name: "MemberService";
+        readonly transport: Transport.GRPC;
+        readonly options: {
+            readonly package: "auth";
+            readonly protoPath: string;
+            readonly url: "localhost:4001";
+        };
+    };
+    readonly CustomRoleService: {
+        readonly name: "CustomRoleService";
+        readonly transport: Transport.GRPC;
+        readonly options: {
+            readonly package: "auth";
+            readonly protoPath: string;
+            readonly url: "localhost:4001";
+        };
+    };
+    readonly InvitationService: {
+        readonly name: "InvitationService";
+        readonly transport: Transport.GRPC;
+        readonly options: {
+            readonly package: "auth";
+            readonly protoPath: string;
+            readonly url: "localhost:4001";
+        };
+    };
     readonly PlanService: {
         readonly name: "PlanService";
         readonly transport: Transport.GRPC;
@@ -138,6 +183,51 @@ export declare const options: {
 };
 export declare const AUTH_SERVICE_CLIENT_OPTIONS: {
     readonly name: "AccountService";
+    readonly transport: Transport.GRPC;
+    readonly options: {
+        readonly package: "auth";
+        readonly protoPath: string;
+        readonly url: "localhost:4001";
+    };
+};
+export declare const ORGANIZATION_SERVICE_CLIENT_OPTIONS: {
+    readonly name: "OrganizationService";
+    readonly transport: Transport.GRPC;
+    readonly options: {
+        readonly package: "auth";
+        readonly protoPath: string;
+        readonly url: "localhost:4001";
+    };
+};
+export declare const TEAM_SERVICE_CLIENT_OPTIONS: {
+    readonly name: "TeamService";
+    readonly transport: Transport.GRPC;
+    readonly options: {
+        readonly package: "auth";
+        readonly protoPath: string;
+        readonly url: "localhost:4001";
+    };
+};
+export declare const MEMBER_SERVICE_CLIENT_OPTIONS: {
+    readonly name: "MemberService";
+    readonly transport: Transport.GRPC;
+    readonly options: {
+        readonly package: "auth";
+        readonly protoPath: string;
+        readonly url: "localhost:4001";
+    };
+};
+export declare const CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS: {
+    readonly name: "CustomRoleService";
+    readonly transport: Transport.GRPC;
+    readonly options: {
+        readonly package: "auth";
+        readonly protoPath: string;
+        readonly url: "localhost:4001";
+    };
+};
+export declare const INVITATION_SERVICE_CLIENT_OPTIONS: {
+    readonly name: "InvitationService";
     readonly transport: Transport.GRPC;
     readonly options: {
         readonly package: "auth";

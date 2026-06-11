@@ -14,7 +14,7 @@ import {
   DeleteOrganizationResponse,
   CheckPermissionRequest,
   CheckPermissionResponse,
-} from '@kvads/proto/src/target/auth/auth.pb';
+} from '@kvads/proto/src/target/auth/organization.pb';
 import { OrganizationService } from './organization.service';
 
 @Controller()

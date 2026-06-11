@@ -21,7 +21,12 @@ import { CONTENT_SERVICE_NAME } from "@kvads/proto/src/target/cms/content/conten
 import {
   AUTH_PACKAGE_NAME,
   ACCOUNT_SERVICE_NAME,
-} from "@kvads/proto/src/target/auth/auth.pb";
+} from "@kvads/proto/src/target/auth/account.pb";
+import { ORGANIZATION_SERVICE_NAME } from "@kvads/proto/src/target/auth/organization.pb";
+import { TEAM_SERVICE_NAME } from "@kvads/proto/src/target/auth/team.pb";
+import { MEMBER_SERVICE_NAME } from "@kvads/proto/src/target/auth/member.pb";
+import { CUSTOM_ROLE_SERVICE_NAME } from "@kvads/proto/src/target/auth/customrole.pb";
+import { INVITATION_SERVICE_NAME } from "@kvads/proto/src/target/auth/invitation.pb";
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/src/target/cms/order/order.pb";
 import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/src/target/payment/currency/currency.pb";
 import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/src/target/payment/amount/amount.pb";
@@ -39,7 +44,52 @@ export const options = {
     transport: Transport.GRPC,
     options: {
       package: AUTH_PACKAGE_NAME,
-      protoPath: baseProtoPath + "/auth/auth.proto",
+      protoPath: baseProtoPath + "/auth/account.proto",
+      url: "localhost:4001",
+    },
+  } as const,
+  [ORGANIZATION_SERVICE_NAME]: {
+    name: ORGANIZATION_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + "/auth/organization.proto",
+      url: "localhost:4001",
+    },
+  } as const,
+  [TEAM_SERVICE_NAME]: {
+    name: TEAM_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + "/auth/team.proto",
+      url: "localhost:4001",
+    },
+  } as const,
+  [MEMBER_SERVICE_NAME]: {
+    name: MEMBER_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + "/auth/member.proto",
+      url: "localhost:4001",
+    },
+  } as const,
+  [CUSTOM_ROLE_SERVICE_NAME]: {
+    name: CUSTOM_ROLE_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + "/auth/customrole.proto",
+      url: "localhost:4001",
+    },
+  } as const,
+  [INVITATION_SERVICE_NAME]: {
+    name: INVITATION_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + "/auth/invitation.proto",
       url: "localhost:4001",
     },
   } as const,
@@ -172,6 +222,14 @@ export const options = {
 } as const;
 
 export const AUTH_SERVICE_CLIENT_OPTIONS = options[ACCOUNT_SERVICE_NAME];
+export const ORGANIZATION_SERVICE_CLIENT_OPTIONS =
+  options[ORGANIZATION_SERVICE_NAME];
+export const TEAM_SERVICE_CLIENT_OPTIONS = options[TEAM_SERVICE_NAME];
+export const MEMBER_SERVICE_CLIENT_OPTIONS = options[MEMBER_SERVICE_NAME];
+export const CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS =
+  options[CUSTOM_ROLE_SERVICE_NAME];
+export const INVITATION_SERVICE_CLIENT_OPTIONS =
+  options[INVITATION_SERVICE_NAME];
 export const PLAN_SERVICE_CLIENT_OPTIONS = options[PLAN_SERVICE_NAME];
 export const CONTENT_SERVICE_CLIENT_OPTIONS = options[CONTENT_SERVICE_NAME];
 export const PUBLICATION_SERVICE_CLIENT_OPTIONS =
