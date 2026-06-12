@@ -32,6 +32,7 @@ export class OrganizationResolver {
         await this.organizationService.createOrganization({
           name: input.name,
           description: input.description ?? '',
+          accountId: account,
         });
 
       if (success) {

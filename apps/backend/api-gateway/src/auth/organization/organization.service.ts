@@ -4,8 +4,12 @@ import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
 import {
+  CheckPermissionRequest,
+  CheckPermissionResponse,
   CreateOrganizationRequest,
   CreateOrganizationResponse,
+  DeleteOrganizationRequest,
+  DeleteOrganizationResponse,
   GetOrganizationRequest,
   GetOrganizationResponse,
   ListOrganizationsRequest,
@@ -133,6 +137,46 @@ export class OrganizationService implements OnModuleInit {
       });
     } catch (error) {
       this.logger.error('Error in updateOrganization', error);
+      throw error;
+    }
+  }
+
+  async deleteOrganization(
+    request: DeleteOrganizationRequest,
+  ): Promise<DeleteOrganizationResponse> {
+    try {
+      const response = this.organizationGRPCService.deleteOrganization(request);
+      const result = await firstValueFrom(response);
+      if (result.success) {
+        return result;
+      } else if (result.error) {
+        throw getOrganizationServiceError(result.error);
+      }
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+      });
+    } catch (error) {
+      this.logger.error('Error in deleteOrganization', error);
+      throw error;
+    }
+  }
+
+  async checkPermission(
+    request: CheckPermissionRequest,
+  ): Promise<CheckPermissionResponse> {
+    try {
+      const response = this.organizationGRPCService.checkPermission(request);
+      const result = await firstValueFrom(response);
+      if (result.success) {
+        return result;
+      } else if (result.error) {
+        throw getOrganizationServiceError(result.error);
+      }
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+      });
+    } catch (error) {
+      this.logger.error('Error in checkPermission', error);
       throw error;
     }
   }

@@ -8,6 +8,7 @@ import {
 } from '../../common/options';
 import { OrganizationResolver } from './organization.resolver';
 import { OrganizationService } from './organization.service';
+import { OrganizationController } from './organization.controller';
 
 @Module({
   imports: [
@@ -16,12 +17,13 @@ import { OrganizationService } from './organization.service';
       ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
+  controllers: [OrganizationController],
   providers: [
     OrganizationResolver,
     OrganizationService,
     AccountService,
     JwtService,
   ],
-  exports: [OrganizationResolver, OrganizationService],
+  exports: [OrganizationResolver, OrganizationService, OrganizationController],
 })
 export class OrganizationModule {}

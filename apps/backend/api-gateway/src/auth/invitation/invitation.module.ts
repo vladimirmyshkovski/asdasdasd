@@ -8,6 +8,7 @@ import {
 } from '../../common/options';
 import { InvitationResolver } from './invitation.resolver';
 import { InvitationService } from './invitation.service';
+import { InvitationController } from './invitation.controller';
 
 @Module({
   imports: [
@@ -16,12 +17,13 @@ import { InvitationService } from './invitation.service';
       INVITATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
+  controllers: [InvitationController],
   providers: [
     InvitationResolver,
     InvitationService,
     AccountService,
     JwtService,
   ],
-  exports: [InvitationResolver, InvitationService],
+  exports: [InvitationResolver, InvitationService, InvitationController],
 })
 export class InvitationModule {}

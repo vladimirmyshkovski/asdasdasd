@@ -34,6 +34,7 @@ export interface Organization {
 export interface CreateOrganizationRequest {
   name: string;
   description: string;
+  accountId: string;
 }
 
 export interface CreateOrganizationSuccessResponse {

@@ -8,6 +8,7 @@ import {
 } from '../../common/options';
 import { MemberResolver } from './member.resolver';
 import { MemberService } from './member.service';
+import { MemberController } from './member.controller';
 
 @Module({
   imports: [
@@ -16,7 +17,8 @@ import { MemberService } from './member.service';
       MEMBER_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
+  controllers: [MemberController],
   providers: [MemberResolver, MemberService, AccountService, JwtService],
-  exports: [MemberResolver, MemberService],
+  exports: [MemberResolver, MemberService, MemberController],
 })
 export class MemberModule {}
