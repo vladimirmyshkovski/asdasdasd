@@ -19,6 +19,6 @@ import { TeamController } from './team.controller';
   ],
   controllers: [TeamController],
   providers: [TeamResolver, TeamService, AccountService, JwtService],
-  exports: [TeamResolver, TeamService, TeamController],
+  exports: [TeamResolver, TeamService],
 })
 export class TeamModule {}

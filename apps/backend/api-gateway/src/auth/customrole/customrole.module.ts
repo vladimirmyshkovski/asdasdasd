@@ -24,6 +24,6 @@ import { CustomRoleController } from './customrole.controller';
     AccountService,
     JwtService,
   ],
-  exports: [CustomRoleResolver, CustomRoleService, CustomRoleController],
+  exports: [CustomRoleResolver, CustomRoleService],
 })
 export class CustomRoleModule {}

@@ -24,6 +24,6 @@ import { OrganizationController } from './organization.controller';
     AccountService,
     JwtService,
   ],
-  exports: [OrganizationResolver, OrganizationService, OrganizationController],
+  exports: [OrganizationResolver, OrganizationService],
 })
 export class OrganizationModule {}

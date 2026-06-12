@@ -19,6 +19,6 @@ import { MemberController } from './member.controller';
   ],
   controllers: [MemberController],
   providers: [MemberResolver, MemberService, AccountService, JwtService],
-  exports: [MemberResolver, MemberService, MemberController],
+  exports: [MemberResolver, MemberService],
 })
 export class MemberModule {}
