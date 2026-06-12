@@ -3,20 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import {
-  CreateTelegramAppInputDto,
-  CreateTelegramAppOutputDto,
-  GetTelegramAppByIdInputDto,
-  GetTelegramAppByIdOutputDto,
-  GetTelegramAppsByAccountIntputDto,
-  GetTelegramAppsByAccountOutputDto,
-  SendCodeByIdInputDto,
-  SendCodeByIdOutputDto,
-  UpdateTelegramAppByIdInputDto,
-  UpdateTelegramAppByIdOutputDto,
-  VerifyCodeByIdInputDto,
-  VerifyCodeByIdOutputDto,
-  GetTelegramAppsCountByAccountIntputDto,
-  GetTelegramAppsCountByAccountOutputDto,
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
   UpdateTelegramAppByIdRequestDto,
@@ -40,17 +26,14 @@ import {
   TelegramAppClientProvider,
 } from './provider';
 import { logger } from './app.logger';
-import {
-  DeleteTelegramAppByIdArgs,
-  DeleteTelegramAppByIdReturns,
-} from '../../edgeql/queries';
+import {} from '@apps/backend/telegram-service/edgeql/queries';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
   GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
-import { ConstraintViolationError } from 'edgedb';
+} from '@kvads/proto/src/target/telegram/app.pb';
+import { ConstraintViolationError } from 'gel';
 
 @Injectable()
 export class TelegramAppService {
@@ -249,9 +232,8 @@ export class TelegramAppService {
     request: GetTelegramAppsCountByAccountRequestDto,
   ): Promise<GetTelegramAppsCountByAccountResponseDto> {
     try {
-      const { count } = await this.database.getTelegramAppsCountByAccount(
-        request,
-      );
+      const { count } =
+        await this.database.getTelegramAppsCountByAccount(request);
       if (count) {
         return { success: { count } };
       }

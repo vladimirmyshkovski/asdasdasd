@@ -2,14 +2,14 @@ import { IsString, IsUUID } from 'class-validator';
 import type {
   CreateTelegramAppArgs,
   CreateTelegramAppReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   CreateTelegramAppRequest,
   CreateTelegramAppResponse,
   CreateTelegramAppErrorResponse,
   CreateTelegramAppSuccessResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
   @IsUUID()
@@ -62,16 +62,12 @@ export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
   password: string;
 }
 
-export class CreateTelegramAppErrorResponseDto
-  implements CreateTelegramAppErrorResponse
-{
+export class CreateTelegramAppErrorResponseDto implements CreateTelegramAppErrorResponse {
   code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class CreateTelegramAppSuccessResponseDto
-  implements CreateTelegramAppSuccessResponse
-{
+export class CreateTelegramAppSuccessResponseDto implements CreateTelegramAppSuccessResponse {
   id: string;
 }
 

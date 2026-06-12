@@ -1,15 +1,15 @@
 /* eslint-disable prettier/prettier */
-import { IsUUID, IsUrl, IsJSON, IsString, IsNumberString } from 'class-validator';
+import { IsUUID, IsUrl, IsJSON, IsNumberString } from 'class-validator';
 import {
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   CreateTelegramPostErrorResponse,
   CreateTelegramPostRequest,
   CreateTelegramPostResponse,
   CreateTelegramPostSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/post.pb';
+} from '@kvads/proto/src/target/telegram/post.pb';
 
 export class CreateTelegramPostRequestDto implements CreateTelegramPostRequest {
   raw: string;

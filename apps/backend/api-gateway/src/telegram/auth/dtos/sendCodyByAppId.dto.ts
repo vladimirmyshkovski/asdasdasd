@@ -3,7 +3,7 @@ import { IsBoolean, IsUUID } from 'class-validator';
 import {
   SendCodeByAppIdRequest,
   SendCodeByAppIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/auth.pb';
+} from '@proto/telegram/auth.pb';
 
 export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
@@ -19,9 +19,7 @@ export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequest {
 
 export class SendCodeByAppIdRequestDto extends SendCodeByAppIdInputDto {}
 
-export class SendCodeByAppIdOutputDto
-  implements SendCodeByAppIdSuccessResponse
-{
+export class SendCodeByAppIdOutputDto implements SendCodeByAppIdSuccessResponse {
   @ApiProperty({ example: '' })
   @IsBoolean()
   phoneCodeHash: string;

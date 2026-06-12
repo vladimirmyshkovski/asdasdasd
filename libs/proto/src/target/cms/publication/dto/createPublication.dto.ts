@@ -3,9 +3,9 @@ import {
   PublicationServiceErrorCode,
   CreatePublicationRequest,
   CreatePublicationResponse,
-  CreatePublicationSuccessResponse
-} from '../publication.pb';
-import { IsDate, IsNumber, IsString, IsUUID } from 'class-validator';
+  CreatePublicationSuccessResponse,
+} from "../publication.pb";
+import { IsNumber, IsString, IsUUID } from "class-validator";
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsUUID()

@@ -14,12 +14,17 @@ const adapter =
 // https://astro.build/config
 export default defineConfig({
   adapter,
-  output: 'static',
+  output: 'server',
   integrations: [tailwind()],
   i18n: {
     defaultLocale: "en",
     locales: ["en", "ru"]
   },
   content: ['./src/**/*.{astro,html,svelte,vue,js,ts,jsx,tsx}'],
-  server: { port: 2999 }
+  server: { port: 2999 },
+  vite: {
+    server: {
+      allowedHosts: ['site', 'website.local', '.website.local'],
+    },
+  },
 });

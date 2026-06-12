@@ -1,4 +1,4 @@
-import { Api, TelegramClient } from 'telegram';
+import { TelegramClient } from 'telegram';
 
 export class GetClientInputOptionsDto {
   connectionRetries: number;

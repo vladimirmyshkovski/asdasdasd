@@ -1,9 +1,9 @@
 import {
-  DeleteContentByIdErrorResponse,
   ContentServiceErrorCode,
+  DeleteContentByIdErrorResponse,
   DeleteContentByIdRequest,
   DeleteContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 import { IsUUID } from 'class-validator';
 
 export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {
@@ -11,16 +11,12 @@ export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {
   readonly isDeleted: boolean = true;
 }
 
-export class DeleteContentByIdSuccessResponseDto
-  implements DeleteContentByIdSuccessResponseDto
-{
+export class DeleteContentByIdSuccessResponseDto implements DeleteContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 }
 
-export class DeleteContentByIdErrorResponseDto
-  implements DeleteContentByIdErrorResponse
-{
+export class DeleteContentByIdErrorResponseDto implements DeleteContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

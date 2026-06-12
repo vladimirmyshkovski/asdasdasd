@@ -1,0 +1,36 @@
+{
+  "name": "@kvads/sentry-module",
+  "version": "0.0.1",
+  "description": "Shared Sentry NestJS module",
+  "author": "Vladimir Myshkovski",
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "scripts": {
+    "prebuild": "rimraf dist",
+    "build": "nest build",
+    "lint": "eslint \"{lib,test}/**/*.ts\"",
+    "lint:fix": "eslint \"{lib,test}/**/*.ts\" --fix",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.23",
+    "@nestjs/core": "^11.1.23",
+    "@sentry/nestjs": "^10.56.0",
+    "@sentry/node": "^10.56.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.1",
+    "tslib": "^2.6.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^10.0.0",
+    "@types/node": "^16.0.0",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint": "^8.55.0",
+    "eslint-config-prettier": "^8.10.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "prettier": "^3.8.3",
+    "rimraf": "6",
+    "typescript": "^4.3.5"
+  }
+}

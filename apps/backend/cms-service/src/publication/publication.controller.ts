@@ -20,7 +20,6 @@ import {
   UpdatePublicatedPostByPublicationIdResponse,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
 import {
-  CreatePublicationRequestDto,
   CreatePublicationResponseDto,
   DeletePublicationByIdRequestDto,
   GetPublicationByIdRequestDto,
@@ -34,8 +33,7 @@ import {
   PublicationServiceControllerMethods,
   PublicationServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import { PublicationDirector } from './builder';
-import { Observable } from 'rxjs';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -45,7 +43,6 @@ export class PublicationController implements PublicationServiceController {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
-    const publicationDirector: PublicationDirector = new PublicationDirector();
     const success = await this.publicationService.createPublication(request);
     if (success) {
       return {
@@ -103,10 +100,9 @@ export class PublicationController implements PublicationServiceController {
   async getPublicationsByChannelId(
     request: GetPublicationsByChannelIdRequest,
   ): Promise<GetPublicationsByChannelIdResponse> {
-    const response = await this.publicationService.getPublicationsByChannelId(
-      request,
-    );
-    const publications = response.map((publication) => ({
+    const response =
+      await this.publicationService.getPublicationsByChannelId(request);
+    const publications = response.map((publication: any) => ({
       ...publication,
       channelId: publication.postId ? publication.postId : undefined,
       postId: publication.postId ? publication.postId : undefined,

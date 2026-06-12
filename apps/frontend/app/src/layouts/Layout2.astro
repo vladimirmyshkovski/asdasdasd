@@ -4,7 +4,6 @@ export interface Props {
 }
 
 const { title } = Astro.props;
-import Alert from "../components/base/Alert.svelte";
 import { ViewTransitions } from 'astro:transitions';
 ---
 
@@ -21,7 +20,6 @@ import { ViewTransitions } from 'astro:transitions';
     <ViewTransitions />
   </head>
   <body>
-    <Alert client:load />
     <slot />
     <!-- Footer /-->
     <script

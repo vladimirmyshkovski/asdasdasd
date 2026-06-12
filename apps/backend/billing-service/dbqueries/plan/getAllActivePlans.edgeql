@@ -1,0 +1,1 @@
+select BillingPlan { * } filter .isActive = true order by .priceUsdCents asc

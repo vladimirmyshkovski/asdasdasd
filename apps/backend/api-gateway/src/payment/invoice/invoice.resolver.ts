@@ -9,7 +9,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { GetPaymentEvmInvoiceByIdSuccessResponse } from '@kvads/proto/dist/target/payment/invoice/invoice.pb';
+import { GetPaymentEvmInvoiceByIdSuccessResponse } from '@proto/payment/invoice/invoice.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { PaymentPlanService } from '../plan';
 import { logger } from './invoice.logger';

@@ -1,1 +1,1 @@
-export { edgedbClient } from './db.client';
+export { gelClient } from './db.client';

@@ -1,17 +1,13 @@
 import type {
   UpdateTelegramAppPasswordByIdArgs,
   UpdateTelegramAppPasswordByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
-export class UpdateTelegramAppPasswordByIdInputDto
-  implements UpdateTelegramAppPasswordByIdArgs
-{
+export class UpdateTelegramAppPasswordByIdInputDto implements UpdateTelegramAppPasswordByIdArgs {
   id: string;
   password: string;
 }
 
-export class UpdateTelegramAppPasswordByIdOutputDto
-  implements NonNullable<UpdateTelegramAppPasswordByIdReturns>
-{
+export class UpdateTelegramAppPasswordByIdOutputDto implements NonNullable<UpdateTelegramAppPasswordByIdReturns> {
   id: string;
 }

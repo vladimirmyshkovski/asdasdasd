@@ -3,12 +3,12 @@ import { randomBytes, createHash } from "node:crypto";
 
 export const SERVER_PORT = 3000;
 /**
- * You can get this value by running `edgedb instance credentials`.
+ * You can get this value by running `gel instance credentials`.
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */
-export const EDGEDB_AUTH_BASE_URL =
-  process.env.EDGEDB_AUTH_BASE_URL ||
+export const GEL_AUTH_BASE_URL =
+  process.env.GEL_AUTH_BASE_URL ||
   "http://localhost:10721/db/auth/branch/auth/ext/auth/";
 /**
  * Generate a random Base64 url-encoded string, and derive a "challenge"
@@ -48,11 +48,11 @@ export function getCookie(cookie: string | null, name: string): string | null {
   return null;
 }
 
-// 'Set-Cookie': `edgedb-auth-token=${auth_token};  HttpOnly; Path=/; Secure; SameSite=Strict`,
+// 'Set-Cookie': `gel-auth-token=${auth_token};  HttpOnly; Path=/; Secure; SameSite=Strict`,
 export function checkAuthCookie(cookie: string | null): boolean {
   const token = getCookie(
     cookie,
-    process.env.COOKIE_PREFIX || "edgedb-auth-token"
+    process.env.COOKIE_PREFIX || "gel-auth-token"
   );
   console.log(setToken(String(token)));
   return Boolean(token);

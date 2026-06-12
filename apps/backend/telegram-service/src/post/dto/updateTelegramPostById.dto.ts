@@ -4,16 +4,14 @@ import {
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
   UpdateTelegramPostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/post.pb';
+} from '@kvads/proto/src/target/telegram/post.pb';
 import {
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { TelegramMessageByPostOutputDto } from './getTelegramPostById.dto';
 
-export class UpdateTelegramPostByIdInputDto
-  implements UpdateTelegramPostByIdArgs
-{
+export class UpdateTelegramPostByIdInputDto implements UpdateTelegramPostByIdArgs {
   raw: unknown;
   id: string;
   url: string;
@@ -21,17 +19,13 @@ export class UpdateTelegramPostByIdInputDto
   groupedId?: string;
 }
 
-export class UpdateTelegramPostByIdOutputDto
-  implements NonNullable<UpdateTelegramPostByIdReturns>
-{
+export class UpdateTelegramPostByIdOutputDto implements NonNullable<UpdateTelegramPostByIdReturns> {
   id: string;
   channel: { id: string };
   url: string;
 }
 
-export class UpdateTelegramPostByIdRequestDto
-  implements UpdateTelegramPostByIdRequest
-{
+export class UpdateTelegramPostByIdRequestDto implements UpdateTelegramPostByIdRequest {
   raw: string;
   messages: TelegramMessageByPostOutputDto[];
   id: string;
@@ -40,22 +34,16 @@ export class UpdateTelegramPostByIdRequestDto
   groupedId?: string;
 }
 
-export class UpdateTelegramPostByIdSuccessResponseDto
-  implements UpdateTelegramPostByIdSuccessResponse
-{
+export class UpdateTelegramPostByIdSuccessResponseDto implements UpdateTelegramPostByIdSuccessResponse {
   id: string;
 }
 
-export class UpdateTelegramPostByIdErrorResponseDto
-  implements UpdateTelegramPostByIdErrorResponse
-{
+export class UpdateTelegramPostByIdErrorResponseDto implements UpdateTelegramPostByIdErrorResponse {
   code: TelegramPostServiceErrorCode;
   message: string;
 }
 
-export class UpdateTelegramPostByIdResponseDto
-  implements UpdateTelegramPostByIdResponse
-{
+export class UpdateTelegramPostByIdResponseDto implements UpdateTelegramPostByIdResponse {
   success?: UpdateTelegramPostByIdSuccessResponseDto;
   error?: UpdateTelegramPostByIdErrorResponseDto;
 }

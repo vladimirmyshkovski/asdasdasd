@@ -4,7 +4,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
@@ -14,8 +14,7 @@ import {
   GetContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
-} from '@kvads/proto/dist/target/cms/content/dto';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+} from '@proto/cms/content/dto';
 
 // @Logger()
 @Injectable()

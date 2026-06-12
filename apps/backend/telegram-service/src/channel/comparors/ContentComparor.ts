@@ -25,7 +25,9 @@ export class ContentComparor {
 
       if (
         contentRight.files[i] &&
-        contentLeft.files[i].id.localeCompare(contentRight.files[i].prev!) == 0
+        contentLeft.files[i].id.localeCompare(
+          contentRight.files[i].prev ?? '',
+        ) == 0
       ) {
         file = contentLeft.files[i];
       }

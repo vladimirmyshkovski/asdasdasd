@@ -55,7 +55,7 @@ import {
   UpdatePostByIdResponse,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { Controller } from '@nestjs/common';
 import {
   GetMessageHistoryOfChannelByChannelIdResponseDto,
@@ -71,19 +71,16 @@ import {
   SetAdminedPublicChannelsResponseDto,
   UpdatePostByIdRequestDto,
 } from './dto';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module/dist';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';
 import { MessageAdapter } from './adapters/messageAdapter';
-import { Observable } from 'rxjs';
 
 @Logger()
 @Controller()
 @TelegramChannelServiceControllerMethods()
-export class TelegramChannelController
-  implements TelegramChannelServiceController
-{
+export class TelegramChannelController implements TelegramChannelServiceController {
   private readonly logger = getLogger('TelegramChannelController');
   constructor(
     private readonly service: ProxyTelegramChannelService,

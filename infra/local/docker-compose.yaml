@@ -1,0 +1,346 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - '80:80'
+    depends_on:
+      - app
+      - site
+      - api
+    networks:
+      - frontend
+
+  app:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/app/Dockerfile.dev
+    hostname: app
+    container_name: app
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/frontend/app/astro.config.mts:/workspace/apps/frontend/app/astro.config.mts:ro
+      - ../../apps/frontend/app/src:/workspace/apps/frontend/app/src:ro
+      - ../../apps/frontend/app/public:/workspace/apps/frontend/app/public:ro
+      - ../../apps/frontend/app/package.json:/workspace/apps/frontend/app/package.json:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../components:/workspace/components:ro
+    expose:
+      - 4321
+    depends_on:
+      - redis
+      - api
+    networks:
+      - frontend
+      - cache
+
+  site:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/site/Dockerfile.dev
+    hostname: site
+    container_name: site
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/frontend/site/astro.config.mts:/workspace/apps/frontend/site/astro.config.mts:ro
+      - ../../apps/frontend/site/src:/workspace/apps/frontend/site/src:ro
+      - ../../apps/frontend/site/public:/workspace/apps/frontend/site/public:ro
+      - ../../apps/frontend/site/package.json:/workspace/apps/frontend/site/package.json:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../components:/workspace/components:ro
+    expose:
+      - 4321
+    depends_on:
+      - redis
+      - api
+    networks:
+      - frontend
+      - cache
+
+  api:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/api-gateway/Dockerfile.dev
+    hostname: api
+    container_name: api
+    environment:
+      PORT: 4000
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
+      - ../../apps/backend/api-gateway/package.json:/workspace/apps/backend/api-gateway/package.json:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    expose:
+      - 4000
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - frontend
+      - grpc
+      - cache
+      - db
+
+  auth:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/auth-service/Dockerfile.dev
+    hostname: auth
+    container_name: auth
+    environment:
+      PORT: 4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    ports:
+      - '127.0.0.1:4001:4001'
+    volumes:
+      - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
+      - ../../apps/backend/auth-service/package.json:/workspace/apps/backend/auth-service/package.json:ro
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+    networks:
+      - grpc
+      - cache
+      - db
+
+  cms:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/cms-service/Dockerfile.dev
+    hostname: cms
+    container_name: cms
+    environment:
+      PORT: 4002
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/cms
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    ports:
+      - '127.0.0.1:4002:4002'
+    volumes:
+      - ../../apps/backend/cms-service/src:/workspace/apps/backend/cms-service/src:ro
+      - ../../apps/backend/cms-service/package.json:/workspace/apps/backend/cms-service/package.json:ro
+      - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+    networks:
+      - grpc
+      - cache
+      - db
+
+  telegram:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/telegram-service/Dockerfile.dev
+    hostname: telegram
+    container_name: telegram
+    environment:
+      PORT: 4003
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/telegram
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    ports:
+      - '127.0.0.1:4003:4003'
+    volumes:
+      - ../../apps/backend/telegram-service/src:/workspace/apps/backend/telegram-service/src:ro
+      - ../../apps/backend/telegram-service/package.json:/workspace/apps/backend/telegram-service/package.json:ro
+      - ../../apps/backend/telegram-service/dbschema:/dbschema/telegram:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+    networks:
+      - grpc
+      - cache
+      - db
+
+  payment:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/payment-service/Dockerfile.dev
+    hostname: payment
+    container_name: payment
+    environment:
+      PORT: 4004
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/payment
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    ports:
+      - '127.0.0.1:4004:4004'
+    volumes:
+      - ../../apps/backend/payment-service/src:/workspace/apps/backend/payment-service/src:ro
+      - ../../apps/backend/payment-service/package.json:/workspace/apps/backend/payment-service/package.json:ro
+      - ../../apps/backend/payment-service/dbschema:/dbschema/payment:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+    networks:
+      - grpc
+      - cache
+      - db
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    networks:
+      - cache
+
+  edgedb:
+    image: edgedb/edgedb
+    container_name: edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+      EDGEDB_SERVER_TLS_CERT_MODE: generate_self_signed
+    volumes:
+      - edgedb_data:/var/lib/edgedb/data
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+      - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
+      - ../../apps/backend/telegram-service/dbschema:/dbschema/telegram:ro
+      - ../../apps/backend/payment-service/dbschema:/dbschema/payment:ro
+    ports:
+      - '127.0.0.1:5656:5656'
+    networks:
+      - db
+    healthcheck:
+      test: ['CMD-SHELL', 'gel --dsn "gel://edgedb:secret@localhost:5656/main?tls_security=insecure" query "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  init-edgedb:
+    image: edgedb/edgedb
+    container_name: init-edgedb
+    depends_on:
+      edgedb:
+        condition: service_healthy
+    volumes:
+      - ./init-edgedb.sh:/init-edgedb.sh:ro
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+      - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
+      - ../../apps/backend/telegram-service/dbschema:/dbschema/telegram:ro
+      - ../../apps/backend/payment-service/dbschema:/dbschema/payment:ro
+    command: ['sh', '/init-edgedb.sh']
+    networks:
+      - db
+    restart: 'no'
+
+  minio:
+    image: quay.io/minio/minio
+    container_name: minio
+    profiles: [storage]
+    environment:
+      MINIO_ROOT_USER: username
+      MINIO_ROOT_PASSWORD: password
+      MINIO_BROWSER: 'off'
+    command: server /data --console-address ':9001'
+    volumes:
+      - minio_data:/data
+    expose:
+      - 9000
+    networks:
+      - storage
+      - db
+
+  console:
+    image: ghcr.io/georgmangold/console
+    container_name: minio-console
+    profiles: [storage]
+    environment:
+      CONSOLE_MINIO_SERVER: http://minio:9000
+    ports:
+      - '127.0.0.1:9001:9090'
+    depends_on:
+      - minio
+    networks:
+      - storage
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: meilisearch
+    profiles: [storage]
+    environment:
+      MEILI_MASTER_KEY: development_master_key
+      MEILI_NO_ANALYTICS: 'true'
+      MEILI_ENV: development
+    volumes:
+      - meilisearch_data:/meili_data
+    expose:
+      - 7700
+    networks:
+      - db
+
+volumes:
+  redis_data:
+  edgedb_data:
+  minio_data:
+  meilisearch_data:
+
+networks:
+  frontend:
+    driver: bridge
+  grpc:
+    driver: bridge
+  cache:
+    driver: bridge
+  db:
+    driver: bridge
+  storage:
+    driver: bridge

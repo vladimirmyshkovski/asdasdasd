@@ -10,21 +10,15 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
-export class GetTelegramChannelByIdRequestDto
-  implements GetTelegramChannelByIdRequest
-{
+export class GetTelegramChannelByIdRequestDto implements GetTelegramChannelByIdRequest {
   id: string;
 }
 
-export class GetTelegramChannelByIdInputDto
-  implements GetTelegramChannelByIdArgs
-{
+export class GetTelegramChannelByIdInputDto implements GetTelegramChannelByIdArgs {
   id: string;
 }
 
-export class GetTelegramChannelByIdOutputDto
-  implements NonNullable<GetTelegramChannelByIdReturns>
-{
+export class GetTelegramChannelByIdOutputDto implements NonNullable<GetTelegramChannelByIdReturns> {
   id: string;
   app: { id: string };
   account: string;
@@ -35,9 +29,7 @@ export class GetTelegramChannelByIdOutputDto
   accessHash: string;
 }
 
-export class GetTelegramChannelByIdSuccessResponseDto
-  implements GetTelegramChannelByIdSuccessResponse
-{
+export class GetTelegramChannelByIdSuccessResponseDto implements GetTelegramChannelByIdSuccessResponse {
   id: string;
   username: string;
   app: { id: string };
@@ -49,16 +41,12 @@ export class GetTelegramChannelByIdSuccessResponseDto
   appId: string;
 }
 
-export class GetTelegramChannelByIdErrorResponseDto
-  implements GetTelegramChannelByIdErrorResponse
-{
+export class GetTelegramChannelByIdErrorResponseDto implements GetTelegramChannelByIdErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class GetTelegramChannelByIdResponseDto
-  implements GetTelegramChannelByIdResponse
-{
+export class GetTelegramChannelByIdResponseDto implements GetTelegramChannelByIdResponse {
   success?: GetTelegramChannelByIdSuccessResponseDto | undefined;
   error?: GetTelegramChannelByIdErrorResponseDto | undefined;
 }

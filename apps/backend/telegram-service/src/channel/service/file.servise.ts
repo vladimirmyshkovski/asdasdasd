@@ -43,7 +43,7 @@ export class FileTelegramChannelService {
       file.mimeType,
     )}`;
 
-    const fileInfo = await this.minio.putObject({
+    const _fileInfo = await this.minio.putObject({
       account: '',
       bucketName: 'bucket',
       objectName: name,

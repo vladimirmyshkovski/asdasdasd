@@ -19,7 +19,7 @@ import { GetContentByIdResponseDto } from './dto/getContentById.dto';
 import {
   ClassLoggerDecorator as Logger,
   getLogger,
-} from '@kvads/common-module/dist';
+} from '@kvads/common-module';
 
 @Logger()
 @Controller()

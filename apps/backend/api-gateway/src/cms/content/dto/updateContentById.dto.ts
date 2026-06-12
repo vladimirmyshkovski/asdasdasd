@@ -1,9 +1,9 @@
 import {
-  UpdateContentByIdErrorResponse,
   ContentServiceErrorCode,
+  UpdateContentByIdErrorResponse,
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
 export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
@@ -15,16 +15,12 @@ export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
   versionId: string;
 }
 
-export class UpdateContentByIdSuccessResponseDto
-  implements UpdateContentByIdSuccessResponseDto
-{
+export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 }
 
-export class UpdateContentByIdErrorResponseDto
-  implements UpdateContentByIdErrorResponse
-{
+export class UpdateContentByIdErrorResponseDto implements UpdateContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

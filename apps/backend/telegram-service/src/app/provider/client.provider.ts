@@ -1,7 +1,6 @@
 import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import { TelegramAppClientParser } from '../parser/';
-import { StringSession } from 'telegram/sessions/StringSession';
 
 @Injectable()
 export class TelegramAppClientProvider {

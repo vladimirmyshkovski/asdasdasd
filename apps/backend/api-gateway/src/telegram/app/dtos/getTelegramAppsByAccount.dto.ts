@@ -4,7 +4,7 @@ import { Transform } from 'class-transformer';
 import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 
 export class AppDto {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
@@ -46,25 +46,19 @@ export class AppDto {
   active: boolean;
 }
 
-export class GetTelegramAppsByAccountInputDto
-  implements GetTelegramAppsByAccountRequest
-{
+export class GetTelegramAppsByAccountInputDto implements GetTelegramAppsByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   account: string;
 }
 
-export class GetTelegramAppsByAccountRequestDto
-  implements GetTelegramAppsByAccountRequest
-{
+export class GetTelegramAppsByAccountRequestDto implements GetTelegramAppsByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   account: string;
 }
 
-export class GetTelegramAppsByAccountOutputDto
-  implements GetTelegramAppsByAccountSuccessResponse
-{
+export class GetTelegramAppsByAccountOutputDto implements GetTelegramAppsByAccountSuccessResponse {
   apps: AppDto[];
 }
 

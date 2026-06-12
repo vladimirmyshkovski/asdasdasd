@@ -9,8 +9,6 @@ export class GetExistingChannelsInputDto implements GetExistingChannelsArgs {
 
 type GetExistingChannelsUsername = GetExistingChannelsReturns[number];
 
-export class GetExistingChannelsOutputDto
-  implements GetExistingChannelsUsername
-{
+export class GetExistingChannelsOutputDto implements GetExistingChannelsUsername {
   username: string;
 }

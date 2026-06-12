@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationCreatePaymentEvmInvoiceArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationCreatePaymentEvmInvoiceArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const CREATE_PAYMENT_EVM_INVOICE = gql(`
   mutation createPaymentEvmInvoice($createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!) {
@@ -13,7 +13,7 @@ const CREATE_PAYMENT_EVM_INVOICE = gql(`
 
 export const createPaymentEvmInvoice = async (
   variables: MutationCreatePaymentEvmInvoiceArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -22,16 +22,16 @@ export const createPaymentEvmInvoice = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.createPaymentEvmInvoice;
     }
   } catch (error) {
-    console.error('Error in createInvoice', error);
-    let message = 'error';
+    console.error("Error in createInvoice", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

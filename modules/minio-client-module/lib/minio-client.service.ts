@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MinioService } from 'nestjs-minio-client';
-import { UploadedObjectInfo } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
-import { ItemBucketMetadata } from '../../../node_modules/.pnpm/node_modules/minio/dist/main/minio.d';
+import { UploadedObjectInfo, ItemBucketMetadata } from 'minio';
 
 @Injectable()
 export class MinioClientService {
@@ -13,7 +12,7 @@ export class MinioClientService {
     objectName: string;
   }): Promise<string> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName } = request;
+      const { bucketName, objectName } = request;
       const expiry = await this.getExpiry();
       const callback = (error: Error | null, url: string) => {
         if (!error) {
@@ -41,8 +40,7 @@ export class MinioClientService {
     contentType: string;
   }): Promise<UploadedObjectInfo> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName, buffer, size, contentType } =
-        request;
+      const { bucketName, objectName, buffer, size, contentType } = request;
       const callback = (error: Error | null, objInfo: UploadedObjectInfo) => {
         if (!error) {
           return resolve(objInfo);
@@ -70,7 +68,7 @@ export class MinioClientService {
     objectName: string;
   }): Promise<string> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName } = request;
+      const { bucketName, objectName } = request;
       const expiry = await this.getExpiry();
       const callback = (error: Error | null, url: string) => {
         if (!error) {

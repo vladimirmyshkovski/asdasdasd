@@ -1,16 +1,16 @@
-import { Field, InputType, Int, ObjectType, ID } from '@nestjs/graphql';
+import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { TelegramChannelModel } from '../../channel/models';
-import { TelegramApp } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
+import { TelegramApp } from '@proto/telegram/telegram.interfaces';
 import {
   Content,
   FileRequest,
   UpdatePostByIdRequest,
   UpdatePostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -73,7 +73,7 @@ export class CreateTelegramAppInput {
 
 @ObjectType()
 export class GetTelegramAppsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 
@@ -97,13 +97,13 @@ export class VerifyCodeByIdOutput {
 
 @InputType()
 export class DeleteTelegramAppByIdInput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
 @ObjectType()
 export class DeleteTelegramAppByIdOutput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
@@ -115,7 +115,7 @@ export class DeactivateByIdOutput {
 
 @ObjectType()
 export class AdminedPublicChannelPhotoModel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -127,7 +127,7 @@ export class AdminedPublicChannelModel {
   @Field(() => String)
   title: string;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   participantsCount: number;
 
   @Field(() => Boolean)
@@ -145,8 +145,8 @@ export class AdminedPublicChannelModel {
   @Field(() => String)
   accessHash: string;
 
-  @Field(() => AdminedPublicChannelPhotoModel)
-  photo?: AdminedPublicChannelPhotoModel;
+  @Field(() => String, { nullable: true })
+  photo?: string | undefined;
 }
 
 @InputType()

@@ -9,10 +9,8 @@ import {
 import { TelegramAppClientParser } from './parser';
 import { TelegramAppService } from './app.service';
 import { TelegramAppController } from './app.controller';
-import { EdgeDBModule } from '@kvads/edgedb-module';
-import { edgedbClient } from './client';
-import { TelegramChannelClientProvider } from '../channel/provider/client.provider';
-import { TelegramChannelClientParser } from '../channel/parser';
+import { GelModule } from '@kvads/gel-module';
+import { gelClient } from './client';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 
 @Module({
@@ -20,7 +18,7 @@ import { TelegramClientProvider } from '../common/provider/client.provider';
     BullModule.registerQueue({
       name: 'telegram:auth',
     }),
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
   ],
   providers: [
     ConfigService,

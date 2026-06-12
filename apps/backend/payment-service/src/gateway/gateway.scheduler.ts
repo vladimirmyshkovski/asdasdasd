@@ -5,7 +5,7 @@ import {
   readErc20BalanceOf,
   watchErc20TransferEvent,
 } from './gateway.generated';
-import { getTransactionConfirmations } from '@wagmi/core';
+import { getTransactionConfirmations } from '@wagmi/core/actions';
 import { PaymentEvmInvoiceService } from '../invoice';
 import { getLogger } from '../invoice/invoice.logger';
 import { PaymentOperationService } from '../operation';
@@ -30,8 +30,8 @@ export class PaymentGatewayScheduler implements OnModuleInit {
   watchErc20TransferEvent() {
     console.log('watch');
     watchErc20TransferEvent(config, {
-      onLogs: (events) => {
-        events.forEach(async (event) => {
+      onLogs: (events: any[]) => {
+        events.forEach(async (event: any) => {
           if (event.eventName === 'Transfer') {
             const value = parseInt(
               event.args.value ? event.args.value.toString() : '0',
@@ -100,89 +100,3 @@ export class PaymentGatewayScheduler implements OnModuleInit {
     });
   }
 }
-/*
-@Injectable()
-export class PaymentGatewayClient implements OnModuleInit {
-  private readonly logger: LoggerService;
-  constructor(
-    private readonly invoiceService: PaymentEvmInvoiceService,
-    private readonly operationService: PaymentOperationService,
-  ) {
-    this.logger = getLogger();
-  }
-
-  onModuleInit() {
-    this.watchErc20TransferEvent();
-  }
-
-  watchErc20TransferEvent() {
-    console.log('watch');
-    watchErc20TransferEvent(config, {
-      onLogs: (events) => {
-        events.forEach(async (event) => {
-          if (event.eventName === 'Transfer') {
-            console.log('event', event);
-            const { value } = event.args;
-            console.log('value', Number(value));
-            const address = event.args.to as `0x${string}`;
-            const invoice =
-              await this.invoiceService.getPaymentEvmInvoiceByAddress({
-                address,
-              });
-
-            if (invoice) {
-              const { id } = invoice;
-              const { transactionHash } = event;
-              await this.invoiceService.updatePaymentEvmInvoiceTransactionHashById(
-                {
-                  id,
-                  transactionHash,
-                },
-              );
-            }
-          }
-        });
-      },
-    });
-  }
-
-  async readErc20BalanceOf(params: { address: `0x${string}`; args: string[] }) {
-    const { address } = params;
-    return readErc20BalanceOf(config, { address, args: [address] });
-  }
-
-  async getTransactionConfirmations(params: {
-    hash: `0x${string}`;
-  }): Promise<BigInt> {
-    const { hash } = params;
-    return await getTransactionConfirmations(config, {
-      hash,
-    });
-  }
-
-  @Interval(10000)
-  async checkInvoicesTransactionConfirmationsCount() {
-    console.log('check');
-    const invoices = await this.invoiceService.getPaymentEvmInvoicesByUnpaid({
-      offset: 0,
-      limit: 100,
-    });
-    invoices.forEach(async ({ id, transactionHash, account, amountId }) => {
-      const hash = transactionHash as `0x${string}`;
-      const confirmationsCount = await this.getTransactionConfirmations({
-        hash,
-      });
-      if (Number(confirmationsCount) >= CONFIRMATIONS_COUNT) {
-        await this.invoiceService.updatePaymentEvmInvoiceConfirmedAtById({
-          id,
-        });
-        await this.operationService.createPaymentOperation({
-          account,
-          income: true,
-          amountId,
-        });
-      }
-    });
-  }
-}
-*/

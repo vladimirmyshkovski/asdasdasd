@@ -1,7 +1,4 @@
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
@@ -11,7 +8,7 @@ import {
   GetPublicationsByPlanIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
-} from '@kvads/proto/dist/target/cms/publication/dto';
+} from '@proto/cms/publication/dto';
 import {
   DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
@@ -22,7 +19,7 @@ import {
   PublicationServiceErrorCode,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@proto/cms/publication/publication.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';

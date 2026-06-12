@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationCreateContentArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationCreateContentArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const CREATE_CONTENT = gql(`
   mutation createContent($createContentData: CreateContentInput!) {
@@ -15,7 +15,7 @@ const CREATE_CONTENT = gql(`
 
 export const createContent = async (
   variables: MutationCreateContentArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -24,16 +24,16 @@ export const createContent = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.createContent;
     }
   } catch (error) {
-    console.error('Error in createContent', error);
-    let message = 'error';
+    console.error("Error in createContent", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

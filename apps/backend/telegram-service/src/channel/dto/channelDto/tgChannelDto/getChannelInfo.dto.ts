@@ -6,16 +6,13 @@ import {
   GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
-import { Api } from 'telegram';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class GetChannelInfoRequestDto implements GetChannelInfoRequest {
   channelId: string;
 }
 
-export class GetChannelInfoSuccessResponseDto
-  implements GetChannelInfoSuccessResponse
-{
+export class GetChannelInfoSuccessResponseDto implements GetChannelInfoSuccessResponse {
   blocked: boolean;
   hiddenPrehistory: boolean;
   antispam: boolean;
@@ -32,9 +29,7 @@ export class GetChannelInfoSuccessResponseDto
   photo?: string | undefined;
 }
 
-export class GetChannelInfoErrorResponseDto
-  implements GetChannelInfoErrorResponse
-{
+export class GetChannelInfoErrorResponseDto implements GetChannelInfoErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }

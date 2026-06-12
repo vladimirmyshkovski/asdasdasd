@@ -11,9 +11,7 @@ export class VerifyCodeByAppIdRequestDto implements VerifyCodeByAppIdRequest {
   code: string;
 }
 
-class VerifyCodeByAppIdSuccessResponseDto
-  implements VerifyCodeByAppIdSuccessResponse
-{
+class VerifyCodeByAppIdSuccessResponseDto implements VerifyCodeByAppIdSuccessResponse {
   verified: boolean;
 }
 
@@ -22,15 +20,11 @@ export class VerifyCodeByAppIdInputDto implements VerifyCodeByAppIdRequestDto {
   code: string;
 }
 
-export class VerifyCodeByAppIdOutputDto
-  implements VerifyCodeByAppIdSuccessResponseDto
-{
+export class VerifyCodeByAppIdOutputDto implements VerifyCodeByAppIdSuccessResponseDto {
   verified: boolean;
 }
 
-class VerifyCodeByAppIdErrorResponseDto
-  implements VerifyCodeByAppIdErrorResponse
-{
+class VerifyCodeByAppIdErrorResponseDto implements VerifyCodeByAppIdErrorResponse {
   code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode;
   message: string;
 }

@@ -14,7 +14,8 @@
     "sourceMap": false,
     "outDir": "./dist",
     "rootDir": "./",
-    "lib": ["es7", "DOM"]
+    "lib": ["es7", "DOM"],
+    "skipLibCheck": true
   },
   "include": ["lib/**/*"],
   "exclude": ["node_modules", "**/*.spec.ts", "dist"]

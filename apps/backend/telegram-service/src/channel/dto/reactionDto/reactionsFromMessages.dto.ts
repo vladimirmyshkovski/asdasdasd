@@ -2,7 +2,7 @@ import {
   ReactionEmoji,
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 // export enum ReactionTypes {
 //   EMPTY,

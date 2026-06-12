@@ -6,7 +6,7 @@ import {
   CreatePaymentAmountReturns,
   GetPaymentAmountByIdArgs,
   GetPaymentAmountByIdReturns,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentAmountService {

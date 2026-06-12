@@ -15,7 +15,7 @@ import {
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@proto/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
@@ -38,7 +38,7 @@ import { logger } from './app.logger';
 import {
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Injectable()
@@ -67,9 +67,8 @@ export class TelegramAppService implements OnModuleInit {
   async createTelegramApp(
     request: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    const response = await this.telegramAppGRPCService.createTelegramApp(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.createTelegramApp(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
 
@@ -98,9 +97,8 @@ export class TelegramAppService implements OnModuleInit {
   async getTelegramAppById(
     request: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto> {
-    const response = await this.telegramAppGRPCService.getTelegramAppById(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.getTelegramAppById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -120,9 +118,8 @@ export class TelegramAppService implements OnModuleInit {
   async deleteTelegramAppById(
     request: DeleteTelegramAppByIdRequest,
   ): Promise<DeleteTelegramAppByIdSuccessResponse> {
-    const response = await this.telegramAppGRPCService.deleteTelegramAppById(
-      request,
-    );
+    const response =
+      await this.telegramAppGRPCService.deleteTelegramAppById(request);
     if (response instanceof Observable) {
       const { success, error } = await firstValueFrom(response);
       if (success) {
@@ -166,7 +163,7 @@ export class TelegramAppService implements OnModuleInit {
           request,
         );
       if (response instanceof Observable) {
-        const { success, error } = await firstValueFrom(response);
+        const { success } = await firstValueFrom(response);
         return { count: success?.count || 0 };
       } else {
         throw new GraphQLError('ERRRRRROR');
@@ -186,7 +183,7 @@ export class TelegramAppService implements OnModuleInit {
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
       if (success) {
-        return { ...success };
+        return success as unknown as GetAdminedPublicChannelsByIdOutputDto;
       }
     }
     throw new BadRequestException();

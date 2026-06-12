@@ -13,6 +13,7 @@ import {
   PublicationActionOrderExecutionResolver,
   PublicationActionOrderResolver,
 } from './order.resolver';
+import { PublicationActionOrderController } from './order.controller';
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import {
       PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
-  controllers: [],
+  controllers: [PublicationActionOrderController],
   providers: [
     PublicationActionOrderResolver,
     PublicationActionOrderExecutionResolver,

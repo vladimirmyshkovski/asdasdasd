@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 import {
   createTelegramMessage,
   CreateTelegramMessageArgs,
@@ -47,7 +47,7 @@ import {
   deleteTelegramMessagesByIds,
   DeleteTelegramMessagesByIdsArgs,
   DeleteTelegramMessagesByIdsReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   GetTelegramPostCountByChannelIdOutputDto,
   GetTelegramPostCountByChannelInputDto,
@@ -55,108 +55,102 @@ import {
 
 @Injectable()
 export class TelegramPostDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createTelegramPost(
     args: CreateTelegramPostArgs,
   ): Promise<CreateTelegramPostReturns> {
-    return createTelegramPost(this.$edgedb.client, args);
+    return createTelegramPost(this.$gel.client, args);
   }
 
   async createTelegramMessage(
     args: CreateTelegramMessageArgs,
   ): Promise<CreateTelegramMessageReturns> {
-    return createTelegramMessage(this.$edgedb.client, args);
+    return createTelegramMessage(this.$gel.client, args);
   }
 
   async getTelegramPostById(
     args: GetTelegramPostByIdArgs,
   ): Promise<GetTelegramPostByIdReturns> {
-    return getTelegramPostById(this.$edgedb.client, args);
+    return getTelegramPostById(this.$gel.client, args);
   }
 
   async getTelegramPostsCountByChannelId(
     args: GetTelegramPostCountByChannelInputDto,
   ): Promise<GetTelegramPostCountByChannelIdOutputDto> {
-    const res = await getTelegramPostCountByChannelId(
-      this.$edgedb.client,
-      args,
-    );
+    const res = await getTelegramPostCountByChannelId(this.$gel.client, args);
     return { count: res ? res : 0 };
   }
 
   async getTelegramMessageById(
     args: GetTelegramMessageByIdArgs,
   ): Promise<GetTelegramMessageByIdReturns> {
-    return getTelegramMessageById(this.$edgedb.client, args);
+    return getTelegramMessageById(this.$gel.client, args);
   }
 
   async getTelegramMessageByMessageContentId(
     args: GetTelegramMessageByMessageContentIdArgs,
   ): Promise<GetTelegramMessageByMessageContentIdReturns> {
-    return getTelegramMessageByMessageContentId(this.$edgedb.client, args);
+    return getTelegramMessageByMessageContentId(this.$gel.client, args);
   }
 
   async getTelegramMessagesByPostId(
     args: GetTelegramMessagesByPostIdArgs,
   ): Promise<GetTelegramMessagesByPostIdReturns> {
-    return getTelegramMessagesByPostId(this.$edgedb.client, args);
+    return getTelegramMessagesByPostId(this.$gel.client, args);
   }
 
   async getTelegramMessageByTgId(
     args: GetTelegramMessageByTgIdArgs,
   ): Promise<GetTelegramMessageByTgIdReturns> {
-    return getTelegramMessageByTgId(this.$edgedb.client, args);
+    return getTelegramMessageByTgId(this.$gel.client, args);
   }
 
   async updateTelegramPostById(
     args: UpdateTelegramPostByIdArgs,
   ): Promise<UpdateTelegramPostByIdReturns> {
-    return updateTelegramPostById(this.$edgedb.client, args);
+    return updateTelegramPostById(this.$gel.client, args);
   }
 
   async updateTelegramMessageById(
     args: UpdateTelegramMessageByIdArgs,
   ): Promise<UpdateTelegramMessageByIdReturns> {
-    return updateTelegramMessageById(this.$edgedb.client, args);
+    return updateTelegramMessageById(this.$gel.client, args);
   }
 
   async updateTelegramMessageContentIdById(
     args: UpdateTelegramMessageContentIdByIdArgs,
   ): Promise<UpdateTelegramMessageContentIdByIdReturns> {
-    return updateTelegramMessageContentIdById(this.$edgedb.client, args);
+    return updateTelegramMessageContentIdById(this.$gel.client, args);
   }
 
   async updateTelegramMessageContentIdByTgId(
     args: UpdateTelegramMessageContentIdByTgIdArgs,
   ): Promise<UpdateTelegramMessageContentIdByTgIdReturns> {
-    return updateTelegramMessageContentIdByTgId(this.$edgedb.client, args);
+    return updateTelegramMessageContentIdByTgId(this.$gel.client, args);
   }
 
   async deleteTelegramPostById(
     input: DeleteTelegramPostByIdArgs,
   ): Promise<DeleteTelegramPostByIdReturns> {
-    return await deleteTelegramPostById(this.$edgedb.client, input);
+    return await deleteTelegramPostById(this.$gel.client, input);
   }
 
   async deleteTelegramMessageById(
     input: DeleteTelegramMessageByIdArgs,
   ): Promise<DeleteTelegramMessageByIdReturns> {
-    return await deleteTelegramMessageById(this.$edgedb.client, input);
+    return await deleteTelegramMessageById(this.$gel.client, input);
   }
 
   async deleteTelegramMessagesByIds(
     input: DeleteTelegramMessagesByIdsArgs,
   ): Promise<DeleteTelegramMessagesByIdsReturns> {
-    return await deleteTelegramMessagesByIds(this.$edgedb.client, input);
+    return await deleteTelegramMessagesByIds(this.$gel.client, input);
   }
 
   async deleteTelegramMessageByTelegramPostId(
     input: DeleteTelegramMessageByTelegramPostIdArgs,
   ): Promise<DeleteTelegramMessageByTelegramPostIdReturns> {
-    return await deleteTelegramMessageByTelegramPostId(
-      this.$edgedb.client,
-      input,
-    );
+    return await deleteTelegramMessageByTelegramPostId(this.$gel.client, input);
   }
 }

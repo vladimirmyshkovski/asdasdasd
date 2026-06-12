@@ -9,11 +9,11 @@ import {
   PresignedUrl,
 } from './models';
 
-@Resolver((of: any) => PresignedUrl)
+@Resolver((_of: any) => PresignedUrl)
 export class PresignedUrlResolver {
   constructor(private readonly minioClientService: MinioClientService) {}
 
-  @Query((returns) => PresignedUrl)
+  @Query((_returns) => PresignedUrl)
   @UseGuards(GqlAuthGuard)
   async presignedGetObject(
     @Args('presignedGetObject') input: PresignedGetObjectInput,
@@ -27,7 +27,7 @@ export class PresignedUrlResolver {
     return { url };
   }
 
-  @Query((returns) => PresignedUrl)
+  @Query((_returns) => PresignedUrl)
   @UseGuards(GqlAuthGuard)
   async presignedPutObject(
     @Args('presignedPutObject') input: PresignedPutObjectInput,

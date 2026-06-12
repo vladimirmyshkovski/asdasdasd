@@ -5,7 +5,7 @@ import {
   GetContentFromTgMessagesByIdSuccessResponse,
   MessageContent,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { ChannelCredentials } from '..';
 
 export class GetContentFromTgMessageOutputDto {
@@ -28,29 +28,21 @@ export class GetContentFromTgMessageByIdInputDto {
   messageId: number;
 }
 
-export class GetContentFromTgMessagesByIdRequestDto
-  implements GetContentFromTgMessagesByIdRequest
-{
+export class GetContentFromTgMessagesByIdRequestDto implements GetContentFromTgMessagesByIdRequest {
   channelId: string;
   messageIds: string[];
 }
 
-export class GetContentFromTgMessagesByIdResponseDto
-  implements GetContentFromTgMessagesByIdResponse
-{
+export class GetContentFromTgMessagesByIdResponseDto implements GetContentFromTgMessagesByIdResponse {
   error?: GetContentFromTgMessagesByIdErrorResponseDto;
   success?: GetContentFromTgMessagesByIdSuccessResponseDto;
 }
 
-export class GetContentFromTgMessagesByIdSuccessResponseDto
-  implements GetContentFromTgMessagesByIdSuccessResponse
-{
+export class GetContentFromTgMessagesByIdSuccessResponseDto implements GetContentFromTgMessagesByIdSuccessResponse {
   messageContents: MessageContent[];
 }
 
-export class GetContentFromTgMessagesByIdErrorResponseDto
-  implements GetContentFromTgMessagesByIdErrorResponse
-{
+export class GetContentFromTgMessagesByIdErrorResponseDto implements GetContentFromTgMessagesByIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

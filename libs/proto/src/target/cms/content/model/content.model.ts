@@ -1,33 +1,33 @@
-import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import type { Content } from '../../cms.interfaces';
-import { CreateContentRequest } from '../content.pb';
+import { Field, InputType, ObjectType } from "@nestjs/graphql";
+import type { Content } from "../../cms.interfaces";
+import { CreateContentRequest } from "../content.pb";
 
 @ObjectType()
 export class ContentModel implements Content {
-  @Field((type) => String)
+  @Field(() => String)
   id: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   versionId: string;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   createdAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   updatedAt: Date;
 
-  @Field((type) => Date, { nullable: true })
+  @Field(() => Date, { nullable: true })
   isDeleted: boolean;
 }
 
 @InputType()
 export class CreateContentInput implements CreateContentRequest {
-  @Field((type) => String)
+  @Field(() => String)
   raw: string;
 
-  @Field((type) => String)
+  @Field(() => String)
   versionId: string;
 }

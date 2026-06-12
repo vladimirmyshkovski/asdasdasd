@@ -31,11 +31,11 @@ const GET_PUBLICATIONS_BY_PLAN_ID = gql(`
 
 export const getPublicationsByPlanId = async (
   variables: QueryGetPublicationsByPlanIdArgs,
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATIONS_BY_PLAN_ID,
       variables,
       context: {

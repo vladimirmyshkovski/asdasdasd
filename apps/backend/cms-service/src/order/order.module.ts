@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { PublicationActionOrderDatabaseProvider } from './provider';
 import { PublicationActionOrderController } from './order.controller';
 import { PublicationActionOrderService } from './order.service';
 import { PublicationActionOrderConsumer } from './order.consumer';
-import { edgedbClient as client } from '../common';
+import { gelClient as client } from '../common';
 import { PublicationModule } from '../publication';
 import { ClientsModule } from '@nestjs/microservices';
 import {
@@ -20,7 +19,7 @@ import {
 
 @Module({
   imports: [
-    EdgeDBModule.register(client),
+    GelModule.register(client),
     BullModule.registerQueue({
       name: 'cms:order',
     }),

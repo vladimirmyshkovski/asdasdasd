@@ -3,15 +3,11 @@ import {
   GetTelegramChannelInfoByChannelIdReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
 
-export class GetTelegramChannelInfoByChannelIdInputDto
-  implements GetTelegramChannelInfoByChannelIdArgs
-{
+export class GetTelegramChannelInfoByChannelIdInputDto implements GetTelegramChannelInfoByChannelIdArgs {
   channelId: string;
 }
 
-export class GetTelegramChannelInfoByChannelIdOutputDto
-  implements NonNullable<GetTelegramChannelInfoByChannelIdReturns>
-{
+export class GetTelegramChannelInfoByChannelIdOutputDto implements NonNullable<GetTelegramChannelInfoByChannelIdReturns> {
   id: string;
   blocked: boolean;
   hiddenPrehistory: boolean;

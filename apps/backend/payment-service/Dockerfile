@@ -1,28 +1,59 @@
-FROM node:16.13.0 AS builder
+# syntax=docker/dockerfile:1.6
+# ==========================================
+# Stage 1: Builder
+# ==========================================
+FROM node:22.9.0-alpine AS builder
+WORKDIR /usr/src/app
 
-# Create app directory
-WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-COPY package*.json ./
-COPY yarn.lock ./
-COPY .env ./
+# Copy only what's needed for pnpm install (cache layer)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/ ./apps/
+COPY modules/ ./modules/
+COPY libs/ ./libs/
 
-# Install app dependencies
-RUN yarn
+# Service-specific edgeql (compiled gel queries, not in dist/)
+COPY apps/backend/payment-service/edgeql/ ./apps/backend/payment-service/edgeql/
 
-COPY . .
+# Install all deps (incl. devDependencies for compilation)
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-RUN yarn build
+# Pre-build workspace dependencies so they have dist/ available
+# (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
+RUN pnpm --filter @kvads/gel-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/minio-client-module build 2>/dev/null || true
 
-FROM node:16.13.0
+# Build the service
+RUN pnpm --filter payment-service build
 
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/yarn.lock ./
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/.env ./.env
+# Deploy prod-only deps + dist + edgeql to /prod (self-contained)
+RUN pnpm --filter payment-service --prod deploy /prod && \
+    cp -r apps/backend/payment-service/dist/ /prod/dist/ && \
+    cp -r apps/backend/payment-service/edgeql/ /prod/edgeql/ && \
+    # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
+    for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
+        pkg_name=${mod#@kvads/}; \
+        if [ -d "modules/$pkg_name/dist" ]; then \
+            cp -r "modules/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+        if [ -d "libs/$pkg_name/dist" ]; then \
+            cp -r "libs/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+    done
 
-EXPOSE 4000
+# ==========================================
+# Stage 2: Runner (minimal production image)
+# ==========================================
+FROM node:22.9.0-alpine AS runner
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
 
-CMD ["yarn", "start:prod"]
+# Self-contained prod deployment
+COPY --from=builder /prod/node_modules ./node_modules
+COPY --from=builder /prod/dist ./dist
+COPY --from=builder /prod/package.json ./package.json
+COPY --from=builder /prod/edgeql ./edgeql
+
+EXPOSE 4004
+CMD ["node", "dist/main.js"]

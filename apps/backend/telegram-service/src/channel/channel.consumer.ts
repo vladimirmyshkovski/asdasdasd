@@ -5,6 +5,6 @@ import { Job } from 'bull';
 export class TelegramChannelConsumer {
   @Process('test')
   async test(job: Job<{ id: string }>) {
-    const { id } = job.data;
+    const { id: _id } = job.data;
   }
 }

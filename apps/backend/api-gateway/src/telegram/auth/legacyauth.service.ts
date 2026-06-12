@@ -10,7 +10,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
   TelegramLegacyAuthServiceController,
-} from '@kvads/proto/dist/target/telegram/legacyauth.pb';
+} from '@proto/telegram/legacyauth.pb';
 import { VerifyCodeByAppIdInputDto, VerifyCodeByAppIdOutputDto } from './dtos';
 import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
 import { logger } from './auth.logger';
@@ -36,9 +36,8 @@ export class TelegramLegacyAuthService implements OnModuleInit {
   async sendCodeByAppId(
     request: SendCodeByAppIdInputDto,
   ): Promise<SendCodeByAppIdOutputDto> {
-    const response = await this.telegramLegacyAuthGRPCService.sendCodeByAppId(
-      request,
-    );
+    const response =
+      await this.telegramLegacyAuthGRPCService.sendCodeByAppId(request);
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
       if (success) {
@@ -57,13 +56,12 @@ export class TelegramLegacyAuthService implements OnModuleInit {
   async verifyCodeByAppId(
     request: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
-    const response = await this.telegramLegacyAuthGRPCService.sendCodeByAppId(
-      request,
-    );
+    const response =
+      await this.telegramLegacyAuthGRPCService.verifyCodeByAppId(request);
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
-        return { ...success, verified: success.sent };
+        return { ...success, verified: success.verified };
       }
       throw new Error();
     } else {

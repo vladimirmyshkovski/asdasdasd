@@ -4,12 +4,10 @@ import {
   InviteToTelegramChannelByUsernamesResponse,
   InviteToTelegramChannelByUsernamesSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { TelegramClient } from 'telegram';
 
-export class InviteToTelegramChannelByUsernamesRequestDto
-  implements InviteToTelegramChannelByUsernamesRequest
-{
+export class InviteToTelegramChannelByUsernamesRequestDto implements InviteToTelegramChannelByUsernamesRequest {
   id: string;
   usernames: string[];
 }
@@ -21,22 +19,16 @@ export class InviteToTelegramChannelByUsernamesInputDto {
   usernames: string[];
 }
 
-export class InviteToTelegramChannelByUsernamesSuccessResponseDto
-  implements InviteToTelegramChannelByUsernamesSuccessResponse
-{
+export class InviteToTelegramChannelByUsernamesSuccessResponseDto implements InviteToTelegramChannelByUsernamesSuccessResponse {
   id: string;
 }
 
-export class InviteToTelegramChannelByUsernamesErrorResponseDto
-  implements InviteToTelegramChannelByUsernamesErrorResponse
-{
+export class InviteToTelegramChannelByUsernamesErrorResponseDto implements InviteToTelegramChannelByUsernamesErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class InviteToTelegramChannelByUsernamesResponseDto
-  implements InviteToTelegramChannelByUsernamesResponse
-{
+export class InviteToTelegramChannelByUsernamesResponseDto implements InviteToTelegramChannelByUsernamesResponse {
   error?: InviteToTelegramChannelByUsernamesErrorResponseDto;
   success?: InviteToTelegramChannelByUsernamesSuccessResponseDto;
 }

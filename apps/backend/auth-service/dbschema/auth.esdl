@@ -2,13 +2,108 @@ using extension auth;
 using extension ai;
 
 module auth {
+	# Атомарные права. Owner — sentinel-значение "все права"
+	scalar type Permission extending enum<
+		Owner,
+		OrgInvite, OrgRemoveMember, OrgChangeRoles,
+		BillingView, BillingDeposit, BillingWithdraw,
+		CmsAppConnect, CmsAppDisconnect, CmsPostCreate, CmsPostDelete,
+		TaskCreate, TaskCancel, TaskModerate
+	>;
+
+	scalar type TeamRole extending enum<Maintainer, Contributor, Viewer>;
+
 	type Account {
-    required identity: ext::auth::Identity;
-    email := assert_single((
-      select ext::auth::EmailPasswordFactor {
-        id,
-        email
-      } filter .identity.id = Account.identity.id
-    )).email
+		required identity: ext::auth::Identity;
+		email := assert_single((
+			select ext::auth::EmailPasswordFactor {
+				id,
+				email
+			} filter .identity.id = Account.identity.id
+		)).email;
+
+		multi link memberships := .<account[is Member];
 	}
+
+	type Organization {
+		required property name -> str;
+		required property created_at -> datetime {
+			default := datetime_current();
+		};
+
+		multi link custom_roles := .<organization[is CustomRole];
+		multi link members := .<organization[is Member];
+		multi link invitations := .<organization[is Invitation];
+		multi link teams := .<organization[is Team];
+	}
+
+	type Team {
+		required property slug -> str;
+		required property name -> str;
+		required link organization -> Organization;
+		required property is_public -> bool { default := false };
+		multi link members := .<team[is TeamMember];
+
+		constraint exclusive on ((.organization, .slug));
+	}
+
+	type TeamMember {
+		required link team -> Team;
+		required link member -> Member;
+		required property team_role -> TeamRole;
+		required property joined_at -> datetime { default := datetime_current(); };
+
+		constraint exclusive on ((.team, .member));
+	}
+
+	type CustomRole {
+		required link organization -> Organization;
+		required property name -> str;
+		required property permissions -> array<Permission>;
+
+		constraint exclusive on ((.organization, .name));
+	}
+
+	type Member {
+		required link organization -> Organization;
+		required link account -> Account;
+		required link role -> CustomRole;
+		required property joined_at -> datetime {
+			default := datetime_current();
+		};
+
+		constraint exclusive on ((.organization, .account));
+	}
+
+	type Invitation {
+		required property email -> str;
+		required link organization -> Organization;
+		required link role -> CustomRole;
+		required property token -> str { constraint exclusive; };
+		required property expires_at -> datetime;
+		required property accepted -> bool { default := false; };
+	}
+
+	function create_owner_role(organization: Organization) -> tuple<str, array<Permission>>
+		using (('Owner', [Permission.Owner]));
+
+	function create_admin_role(organization: Organization) -> tuple<str, array<Permission>>
+		using (('Admin', [
+			Permission.OrgInvite, Permission.OrgRemoveMember, Permission.OrgChangeRoles,
+			Permission.BillingView, Permission.BillingDeposit, Permission.BillingWithdraw,
+			Permission.CmsAppConnect, Permission.CmsAppDisconnect,
+			Permission.CmsPostCreate, Permission.CmsPostDelete,
+			Permission.TaskCreate, Permission.TaskCancel, Permission.TaskModerate,
+		]));
+
+	function create_manager_role(organization: Organization) -> tuple<str, array<Permission>>
+		using (('Manager', [
+			Permission.OrgInvite, Permission.CmsPostCreate, Permission.CmsPostDelete,
+			Permission.TaskCreate, Permission.TaskCancel, Permission.TaskModerate,
+		]));
+
+	function create_accountant_role(organization: Organization) -> tuple<str, array<Permission>>
+		using (('Accountant', [
+			Permission.BillingView, Permission.BillingDeposit, Permission.BillingWithdraw,
+		]));
 }

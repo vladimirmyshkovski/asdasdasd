@@ -8,7 +8,7 @@ import {
   GetPaymentCurrenciesReturns,
   GetPaymentCurrencyByIdArgs,
   GetPaymentCurrencyByIdReturns,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentCurrencyService {

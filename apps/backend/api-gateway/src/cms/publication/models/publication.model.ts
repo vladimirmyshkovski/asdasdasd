@@ -6,8 +6,8 @@ import {
   PublicationActionOrderStatus,
   PublicationJob,
   PublicationStatus,
-} from '@kvads/proto/dist/target/cms/cms.interfaces';
-import { CreatePublicationRequest } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@proto/cms/cms.interfaces';
+import { CreatePublicationRequest } from '@proto/cms/publication/publication.pb';
 import { PlanModel } from '../../plan/models';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram/channel/models';
@@ -99,7 +99,7 @@ export class PublicationModel implements Publication {
 
 @ObjectType()
 export class PublicationJobModel implements PublicationJob {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -206,9 +206,7 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
 }
 
 @ObjectType()
-export class PublicationActionOrderExecutionModel
-  implements PublicationActionOrderExecution
-{
+export class PublicationActionOrderExecutionModel implements PublicationActionOrderExecution {
   @Field(() => ID)
   id: string;
 

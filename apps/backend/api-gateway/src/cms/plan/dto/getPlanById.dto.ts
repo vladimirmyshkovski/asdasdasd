@@ -5,16 +5,14 @@ import {
   GetPlanByIdResponse,
   GetPlanByIdSuccessResponse,
   PlanServiceErrorCode,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+} from '@proto/cms/plan.pb';
 
 export class GetPlanByIdRequestDto implements GetPlanByIdRequest {
   @IsUUID()
   id: string;
 }
 
-export class GetPlanByIdSuccessResponseDto
-  implements GetPlanByIdSuccessResponse
-{
+export class GetPlanByIdSuccessResponseDto implements GetPlanByIdSuccessResponse {
   @IsUUID()
   id: string;
 

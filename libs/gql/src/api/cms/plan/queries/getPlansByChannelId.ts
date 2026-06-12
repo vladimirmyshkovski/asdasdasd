@@ -27,11 +27,11 @@ const GET_PLANS_BY_CHANNEL_ID = gql(`
 
 export const getPlansByChannelId = async (
   variables: QueryGetPlansByChannelIdArgs,
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PLANS_BY_CHANNEL_ID,
       variables,
       context: {

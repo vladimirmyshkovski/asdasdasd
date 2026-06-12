@@ -13,15 +13,13 @@ import {
   GetBalanceByAccountAndCurrencyIdResponse,
   GetPaymentOperationsByAccountAndCurrencyIdRequest,
   GetPaymentOperationsByAccountAndCurrencyIdResponse,
-} from '@kvads/proto/dist/target/payment/operation/operation.pb';
+} from '@proto/payment/operation/operation.pb';
 import { logger } from './operation.logger';
 import { PaymentOperationService } from './operation.service';
 
 @Controller()
 @PaymentOperationServiceControllerMethods()
-export class PaymentOperationController
-  implements PaymentOperationServiceController
-{
+export class PaymentOperationController implements PaymentOperationServiceController {
   private readonly logger: LoggerService = logger;
   constructor(private readonly operationService: PaymentOperationService) {}
 
@@ -37,9 +35,8 @@ export class PaymentOperationController
   async getPaymentOperationById(
     request: GetPaymentOperationByIdRequest,
   ): Promise<GetPaymentOperationByIdResponse> {
-    const success = await this.operationService.getPaymentOperationById(
-      request,
-    );
+    const success =
+      await this.operationService.getPaymentOperationById(request);
     if (success) {
       return { success: { id: request.id, ...success } };
     }

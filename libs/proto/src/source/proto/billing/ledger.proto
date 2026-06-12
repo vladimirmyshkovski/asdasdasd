@@ -1,0 +1,28 @@
+syntax = "proto3";
+package billing;
+
+// ─── LedgerService — transaction history ────────
+service LedgerService {
+  rpc GetLedger(LedgerRequest) returns (LedgerResponse);
+}
+
+message LedgerRequest {
+  string organization_id = 1;
+  int64 from_unix = 2;
+  int64 to_unix = 3;
+  int32 limit = 4;
+}
+
+message LedgerResponse {
+  repeated LedgerEntry entries = 1;
+}
+
+message LedgerEntry {
+  string id = 1;
+  string type = 2;
+  string resource_type = 3;
+  int64 amount = 4;
+  int64 created_at_unix = 5;
+  string related_task_id = 6;
+  string related_invoice_id = 7;
+}

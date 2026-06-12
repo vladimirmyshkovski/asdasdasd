@@ -2,7 +2,6 @@ import { TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import { GetClientInputDto } from '../dto';
 import { StringSession } from 'telegram/sessions/StringSession';
-import { BaseTelegramChannelService } from '../../channel/service';
 import { SchedulerRegistry } from '@nestjs/schedule';
 
 @Injectable()

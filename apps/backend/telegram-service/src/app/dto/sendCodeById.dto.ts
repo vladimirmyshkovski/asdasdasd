@@ -4,15 +4,13 @@ import {
   SendCodeByIdResponse,
   SendCodeByIdSuccessResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class SendCodeByIdRequestDto implements SendCodeByIdRequest {
   id: string;
 }
 
-export class SendCodeByIdSuccessResponseDto
-  implements SendCodeByIdSuccessResponse
-{
+export class SendCodeByIdSuccessResponseDto implements SendCodeByIdSuccessResponse {
   sent: boolean;
 }
 

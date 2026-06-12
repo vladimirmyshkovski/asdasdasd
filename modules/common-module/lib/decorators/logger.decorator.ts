@@ -47,10 +47,8 @@ export const MethodLoggerDecorator = (
   target: any,
   propertyKey: string,
   descriptor: PropertyDescriptor,
-  options?: MethodLoggerDecoratorOptions // = DEFAULT_OPTIONS,
+  options?: MethodLoggerDecoratorOptions, // = DEFAULT_OPTIONS,
 ) => {
-  const original = descriptor.value;
-
   let logger: LoggerService;
 
   const method = descriptor?.value;
@@ -81,21 +79,22 @@ export const MethodLoggerDecorator = (
       const data = await method.apply(this, args);
       executeTime = options?.timestamp ? `${Date.now() - currentTime}ms.` : "";
       logger.log(
-        `'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`
+        `'${propertyKey}' result -> ${JSON.stringify(data)} | ${executeTime}`,
       );
       return data;
     } catch (e) {
       executeTime = options?.timestamp ? `${Date.now() - currentTime}ms.` : "";
       logger.error(
-        `'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`
+        `'${propertyKey}' error -> ${JSON.stringify(e)} | ${executeTime}`,
       );
+      throw e;
     }
   };
 };
 
 export const ClassLoggerDecorator = (
   decorator?: typeof MethodLoggerDecorator,
-  options: ClassLoggerDecoratorOptions = DEFAULT_OPTIONS
+  options: ClassLoggerDecoratorOptions = DEFAULT_OPTIONS,
 ) => {
   const dec = decorator || MethodLoggerDecorator;
   return (target: any) => {
@@ -105,7 +104,7 @@ export const ClassLoggerDecorator = (
       let base = Object.getPrototypeOf(target);
       while (base.prototype) {
         const baseDescriptors = Object.getOwnPropertyDescriptors(
-          base.prototype
+          base.prototype,
         );
         descriptors = { ...baseDescriptors, ...descriptors };
         base = Object.getPrototypeOf(base);

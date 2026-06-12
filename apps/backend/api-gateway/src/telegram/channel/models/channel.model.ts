@@ -6,19 +6,18 @@ import {
   Int,
   ObjectType,
 } from '@nestjs/graphql';
-import { TelegramChannel } from '@kvads/proto/dist/target/telegram/telegram.interfaces';
+import { TelegramChannel } from '@proto/telegram/telegram.interfaces';
 import { TelegramAppModel } from '../../app/models';
 import {
-  GetMessageHistoryOfChannelSuccessResponse,
-  GetMessageHistoryOfChannelSuccessResponse_MessageType,
+  MessageOfChannel_MessageType,
   UpdateTelegramChannelByIdRequest,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import {
   GetChannelInfoSuccessResponse,
   ReactionEmoji,
   ReactionEmoji_ReactionTypes,
   ReactionFromMessage,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 
 @ObjectType()
 export class TelegramChannelInfoModel implements GetChannelInfoSuccessResponse {
@@ -161,9 +160,7 @@ export class CreateTelegramChannelByIdOutput {
 }
 
 @InputType()
-export class UpdateTelegramChannelByIdInput
-  implements UpdateTelegramChannelByIdRequest
-{
+export class UpdateTelegramChannelByIdInput implements UpdateTelegramChannelByIdRequest {
   @Field(() => ID)
   id: string;
 
@@ -193,14 +190,12 @@ export class UpdateTelegramChannelByIdInput
 }
 
 @ObjectType()
-export class MessagesHistoryModel
-  implements GetMessageHistoryOfChannelSuccessResponse
-{
+export class MessagesHistoryModel {
   @Field(() => Int)
   id: number;
 
   @Field(() => String)
-  type: GetMessageHistoryOfChannelSuccessResponse_MessageType;
+  type: MessageOfChannel_MessageType;
 
   @Field(() => String)
   text: string;
@@ -210,21 +205,21 @@ export class MessagesHistoryModel
 }
 
 @ObjectType()
-export class ReactionFromMessageModel implements ReactionFromMessage {
-  @Field(() => Int)
-  count: number;
-
-  @Field(() => ReactionEmojiModel, { nullable: true })
-  reactionEmoji: ReactionEmojiModel | undefined;
-}
-
-@ObjectType()
 export class ReactionEmojiModel implements ReactionEmoji {
   @Field(() => String)
   type: ReactionEmoji_ReactionTypes;
 
   @Field(() => String)
   emoji?: string | undefined;
+}
+
+@ObjectType()
+export class ReactionFromMessageModel implements ReactionFromMessage {
+  @Field(() => Int)
+  count: number;
+
+  @Field(() => ReactionEmojiModel, { nullable: true })
+  reactionEmoji: ReactionEmojiModel | undefined;
 }
 
 @InputType()

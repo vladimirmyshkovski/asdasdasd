@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 import {
   createPublicationViewsOrder,
   createPublicationEmojisOrder,
@@ -48,19 +48,19 @@ import {
   GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import { getLogger } from '../order.logger';
 
 @Injectable()
 export class PublicationActionOrderDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
   private readonly logger = getLogger('PublicationActionOrderDatabaseProvider');
 
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
     return await createPublicationJoinsOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -71,7 +71,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
     return await createPublicationJoinsOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -82,7 +82,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationJoinsOrderByIdArgs,
   ): Promise<GetPublicationJoinsOrderByIdReturns> {
     return await getPublicationJoinsOrderById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -93,7 +93,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationJoinsOrderExecutionByIdArgs,
   ): Promise<GetPublicationJoinsOrderExecutionByIdReturns> {
     return await getPublicationJoinsOrderExecutionById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -104,7 +104,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs,
   ): Promise<GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns> {
     return await getPublicationJoinsOrdersExecutionByTelegramAppId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -115,7 +115,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderReturns> {
     return await createPublicationViewsOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -126,7 +126,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     return await createPublicationViewsOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -137,7 +137,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationViewsOrderByIdArgs,
   ): Promise<GetPublicationViewsOrderByIdReturns> {
     return await getPublicationViewsOrderById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -148,7 +148,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationViewsOrderExecutionByIdArgs,
   ): Promise<GetPublicationViewsOrderExecutionByIdReturns> {
     return await getPublicationViewsOrderExecutionById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -159,7 +159,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   ): Promise<GetPublicationViewsOrdersExecutionByTelegramAppIdReturns> {
     return await getPublicationViewsOrdersExecutionByTelegramAppId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -170,7 +170,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     const response = await createPublicationEmojisOrder(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -182,7 +182,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
     return await createPublicationEmojisOrderExecution(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -193,7 +193,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderByIdArgs,
   ): Promise<GetPublicationEmojisOrderByIdReturns> {
     return await getPublicationEmojisOrderById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -204,7 +204,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
     return await getPublicationEmojisOrderExecutionById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -215,7 +215,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionByIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByIdReturns> {
     return await getPublicationEmojisOrderExecutionById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -226,7 +226,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
   ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns> {
     return await getPublicationEmojisOrderExecutionsByTelegramAppId(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,
@@ -237,7 +237,7 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns> {
     return await getPublicationEmojisOrderExecutionByOrderAndApp(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       request,

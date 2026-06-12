@@ -1,56 +1,60 @@
-###################
-# BUILD FOR LOCAL DEVELOPMENT
-###################
-
-FROM node:18-alpine As development
-
-ARG GITLAB_AUTH_TOKEN
-ENV GITLAB_AUTH_TOKEN=$GITLAB_AUTH_TOKEN
-
+# syntax=docker/dockerfile:1.6
+# ==========================================
+# Stage 1: Builder
+# ==========================================
+FROM node:22.9.0-alpine AS builder
 WORKDIR /usr/src/app
 
-COPY --chown=node:node package*.json ./
-COPY --chown=node:node yarn.lock ./yarn.lock
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
-RUN yarn
+# Copy only what's needed for pnpm install (cache layer)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/ ./apps/
+COPY modules/ ./modules/
+COPY libs/ ./libs/
 
-COPY --chown=node:node . .
+# Service-specific edgeql (compiled gel queries, not in dist/)
+COPY apps/backend/cms-service/edgeql/ ./apps/backend/cms-service/edgeql/
 
-USER node
+# Install all deps (incl. devDependencies for compilation)
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-###################
-# BUILD FOR PRODUCTION
-###################
+# Pre-build workspace dependencies so they have dist/ available
+# (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
+RUN pnpm --filter @kvads/gel-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/common-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/logger-module build 2>/dev/null || true
 
-FROM node:18-alpine As build
+# Build the service
+RUN pnpm --filter cms-service build
 
-ARG GITLAB_AUTH_TOKEN
-ENV GITLAB_AUTH_TOKEN=$GITLAB_AUTH_TOKEN
+# Deploy prod-only deps + dist + edgeql to /prod (self-contained)
+RUN pnpm --filter cms-service --prod deploy /prod && \
+    cp -r apps/backend/cms-service/dist/ /prod/dist/ && \
+    cp -r apps/backend/cms-service/edgeql/ /prod/edgeql/ && \
+    # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
+    for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
+        pkg_name=${mod#@kvads/}; \
+        if [ -d "modules/$pkg_name/dist" ]; then \
+            cp -r "modules/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+        if [ -d "libs/$pkg_name/dist" ]; then \
+            cp -r "libs/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+    done
 
+# ==========================================
+# Stage 2: Runner (minimal production image)
+# ==========================================
+FROM node:22.9.0-alpine AS runner
 WORKDIR /usr/src/app
+ENV NODE_ENV=production
 
-COPY --chown=node:node package*.json ./
-COPY --chown=node:node yarn.lock ./yarn.lock
+# Self-contained prod deployment
+COPY --from=builder /prod/node_modules ./node_modules
+COPY --from=builder /prod/dist ./dist
+COPY --from=builder /prod/package.json ./package.json
+COPY --from=builder /prod/edgeql ./edgeql
 
-COPY --chown=node:node --from=development /usr/src/app/node_modules ./node_modules
-
-COPY --chown=node:node . .
-
-RUN yarn build
-
-ENV NODE_ENV production
-
-RUN yarn --only=production && yarn cache clean --force
-
-USER node
-
-###################
-# PRODUCTION
-###################
-
-FROM node:18-alpine As production
-
-COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
-COPY --chown=node:node --from=build /usr/src/app/dist ./dist
-
-CMD [ "node", "dist/main.js" ]
+EXPOSE 4002
+CMD ["node", "dist/main.js"]

@@ -4,21 +4,21 @@ import { IsString } from 'class-validator';
 @InputType()
 export class CallbackInput {
   @IsString()
-  @Field((type) => String)
+  @Field((_type) => String)
   code: string;
 
   @IsString()
-  @Field((type) => String)
+  @Field((_type) => String)
   error: string;
 
   @IsString()
-  @Field((type) => String)
+  @Field((_type) => String)
   verifier: string;
 }
 
 @ObjectType()
 export class CallbackOutput {
   @IsString()
-  @Field((type) => String)
+  @Field((_type) => String)
   auth_token: string;
 }

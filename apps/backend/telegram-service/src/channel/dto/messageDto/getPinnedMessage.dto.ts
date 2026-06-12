@@ -5,7 +5,7 @@ import {
   GetPinnedMessageResponse,
   GetPinnedMessageSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { MessageOfChannelDto } from '..';
 
 export class GetPinnedMessageInputDto {
@@ -23,15 +23,11 @@ export class GetPinnedMessageResponseDto implements GetPinnedMessageResponse {
   success?: GetPinnedMessageSuccessResponseDto;
 }
 
-export class GetPinnedMessageErrorResponseDto
-  implements GetPinnedMessageErrorResponse
-{
+export class GetPinnedMessageErrorResponseDto implements GetPinnedMessageErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }
 
-export class GetPinnedMessageSuccessResponseDto
-  implements GetPinnedMessageSuccessResponse
-{
+export class GetPinnedMessageSuccessResponseDto implements GetPinnedMessageSuccessResponse {
   pinnedMessage: MessageOfChannelDto;
 }

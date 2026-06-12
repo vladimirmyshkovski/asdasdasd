@@ -5,12 +5,12 @@ import {
   GetTelegramPostByIdRequest,
   GetTelegramPostByIdResponse,
   GetTelegramPostByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/post.pb';
+} from '@kvads/proto/src/target/telegram/post.pb';
 import {
   GetTelegramMessagesByPostIdReturns,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import { ArrayElement } from '../../common/utils';
 
 export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {

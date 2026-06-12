@@ -20,7 +20,7 @@ export const getCurrencies = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_CURRENCIES,
       variables,
       context: {

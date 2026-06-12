@@ -1,4 +1,4 @@
-import { PaymentOperation } from '@kvads/proto/dist/target/payment/payment.interfaces';
+import { PaymentOperation } from '@proto/payment/payment.interfaces';
 import { Field, HideField, ID, Int, ObjectType } from '@nestjs/graphql';
 import { PaymentAmountModel } from '../amount';
 

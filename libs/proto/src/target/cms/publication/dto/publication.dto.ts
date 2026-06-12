@@ -1,4 +1,4 @@
-import { IsArray, IsString, IsUUID } from 'class-validator';
+import { IsArray, IsString, IsUUID } from "class-validator";
 
 export class PublicationDto {
   @IsUUID()

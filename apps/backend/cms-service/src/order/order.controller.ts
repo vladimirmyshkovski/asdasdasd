@@ -33,9 +33,7 @@ import {
 
 @Controller()
 @PublicationActionOrderServiceControllerMethods()
-export class PublicationActionOrderController
-  implements PublicationActionOrderServiceController
-{
+export class PublicationActionOrderController implements PublicationActionOrderServiceController {
   constructor(
     private readonly publicationOrderService: PublicationActionOrderService,
   ) {}

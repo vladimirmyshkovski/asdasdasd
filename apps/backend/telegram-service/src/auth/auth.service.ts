@@ -3,12 +3,8 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './auth.logger';
 import {
-  SendCodeByAppIdInputDto,
-  SendCodeByAppIdOutputDto,
   SendCodeByAppIdRequestDto,
   SendCodeByAppIdResponseDto,
-  VerifyCodeByAppIdInputDto,
-  VerifyCodeByAppIdOutputDto,
   VerifyCodeByAppIdRequestDto,
   VerifyCodeByAppIdResponseDto,
 } from './dto';
@@ -17,7 +13,7 @@ import { InjectQueue } from '@nestjs/bull';
 import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '@kvads/proto/dist/target/telegram/auth.pb';
+} from '@kvads/proto/src/target/telegram/auth.pb';
 
 @Injectable()
 export class TelegramAuthService {

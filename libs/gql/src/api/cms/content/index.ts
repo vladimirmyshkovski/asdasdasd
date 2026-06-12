@@ -1,5 +1,5 @@
-import { CreateContentMutationVariables } from 'libs/gql/src/__generated__/graphql';
-import { createContent } from './mutations';
+import { CreateContentMutationVariables } from "libs/gql/src/__generated__/graphql";
+import { createContent } from "./mutations";
 
 export class ContentGraphApiClient {
   token: string;

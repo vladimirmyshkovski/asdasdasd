@@ -1,4 +1,4 @@
-import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
+import { Field, InputType, ObjectType } from '@nestjs/graphql';
 import { IsEmail, IsString } from 'class-validator';
 
 @ObjectType()
@@ -9,15 +9,15 @@ export class AuthModel {
 @InputType()
 export class SignInInput {
   @IsEmail()
-  @Field((type) => String)
+  @Field((_type) => String)
   email: string;
 
   @IsString()
-  @Field((type) => String!)
+  @Field((_type) => String)
   password: string;
 
   @IsString()
-  @Field((type) => String!)
+  @Field((_type) => String)
   provider: string;
 }
 

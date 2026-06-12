@@ -1,9 +1,8 @@
-import { Field, ObjectType, ID, InputType, HideField } from '@nestjs/graphql';
-import { PaymentPlan } from '@kvads/proto/dist/target/payment/payment.interfaces';
+import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
 import { PaymentInvoiceModel } from '../invoice';
-import { CreatePaymentPlanRequest } from '@kvads/proto/dist/target/payment/plan/plan.pb';
+import { CreatePaymentPlanRequest } from '@proto/payment/plan/plan.pb';
 
-type Duration = PaymentPlan['duration'];
+// type Duration = PaymentPlan['duration'];
 
 @ObjectType()
 export class DurationModel {
@@ -82,7 +81,7 @@ export class DurationModel {
 
 @ObjectType()
 export class PaymentPlanModel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)

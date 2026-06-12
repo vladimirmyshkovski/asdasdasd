@@ -31,11 +31,11 @@ export const getPlanById = async (
   options: {
     token: string;
     fetchPolicy?: FetchPolicy;
-  }
+  },
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PLAN_BY_ID,
       variables,
       context: {

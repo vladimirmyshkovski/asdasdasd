@@ -5,10 +5,8 @@ import {
   UpdatePostByIdSuccessResponse,
   Content,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { FileRequestDto } from '../messageDto/sendMessageToChannelsByChannelId.dto';
-import { FileRequestAdapter } from '../../adapters/fileRequestAdapter';
-import { FileRequestComparor } from '../../comparors/fileRequestComparor';
 import { ContentAdapter } from '../../adapters/contentAdapter';
 
 export class ContentDiff {
@@ -83,15 +81,11 @@ export class UpdatePostByIdResponseDto implements UpdatePostByIdResponse {
   success?: UpdatePostByIdSuccessResponseDto;
 }
 
-export class UpdatePostByIdSuccessResponseDto
-  implements UpdatePostByIdSuccessResponse
-{
+export class UpdatePostByIdSuccessResponseDto implements UpdatePostByIdSuccessResponse {
   postId: string;
 }
 
-export class UpdatePostByIdErrorResponseDto
-  implements UpdatePostByIdErrorResponse
-{
+export class UpdatePostByIdErrorResponseDto implements UpdatePostByIdErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

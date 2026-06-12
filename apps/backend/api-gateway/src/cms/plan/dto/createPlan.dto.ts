@@ -5,7 +5,7 @@ import {
   CreatePlanResponse,
   CreatePlanSuccessResponse,
   PlanServiceErrorCode,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+} from '@proto/cms/plan.pb';
 
 export class CreatePlanRequestDto implements CreatePlanRequest {
   @IsUUID()

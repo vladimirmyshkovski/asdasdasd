@@ -25,15 +25,9 @@ export type AdminedPublicChannelModel = {
   creator: Scalars['Boolean']['output'];
   date: Scalars['String']['output'];
   participantsCount: Scalars['Int']['output'];
-  photo: AdminedPublicChannelPhotoModel;
+  photo?: Maybe<Scalars['String']['output']>;
   title: Scalars['String']['output'];
   username: Scalars['String']['output'];
-};
-
-export type AdminedPublicChannelPhotoModel = {
-  __typename?: 'AdminedPublicChannelPhotoModel';
-  buffer: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
 };
 
 export type BalanceModel = {
@@ -54,6 +48,17 @@ export type ContentModel = {
 export type CreateContentInput = {
   raw: Scalars['String']['input'];
   versionId: Scalars['String']['input'];
+};
+
+export type CreateInvitationInput = {
+  email: Scalars['String']['input'];
+  organizationId: Scalars['ID']['input'];
+  roleId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateOrganizationInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
 };
 
 export type CreatePaymentAmountInput = {
@@ -141,6 +146,20 @@ export type CreatePublicationViewsOrderInput = {
   startDate: Scalars['String']['input'];
 };
 
+export type CreateRoleInput = {
+  name: Scalars['String']['input'];
+  organizationId: Scalars['ID']['input'];
+  permissions?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type CreateTeamInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  name: Scalars['String']['input'];
+  organizationId: Scalars['ID']['input'];
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type CreateTelegramAppInput = {
   apiHash: Scalars['String']['input'];
   apiId: Scalars['String']['input'];
@@ -173,6 +192,13 @@ export type CreateTelegramChannelsOutput = {
   channels: Array<CreateTelegramChannelByIdOutput>;
 };
 
+export type CustomRoleModel = {
+  __typename?: 'CustomRoleModel';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  permissions: Array<Scalars['String']['output']>;
+};
+
 export type DeactivateByIdOutput = {
   __typename?: 'DeactivateByIdOutput';
   active: Scalars['Boolean']['output'];
@@ -203,6 +229,25 @@ export type GetTelegramChannelsCountByAccountOutput = {
   count: Scalars['Int']['output'];
 };
 
+export type InvitationModel = {
+  __typename?: 'InvitationModel';
+  createdAt: Scalars['DateTime']['output'];
+  email: Scalars['String']['output'];
+  expiresAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  organizationId: Scalars['ID']['output'];
+  role: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+};
+
+export type MemberModel = {
+  __typename?: 'MemberModel';
+  accountId: Scalars['ID']['output'];
+  email: Scalars['String']['output'];
+  joinedAt: Scalars['DateTime']['output'];
+  role: Scalars['String']['output'];
+};
+
 export type MessagesHistoryModel = {
   __typename?: 'MessagesHistoryModel';
   id: Scalars['Int']['output'];
@@ -213,7 +258,10 @@ export type MessagesHistoryModel = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  acceptInvitation: Scalars['String']['output'];
   createContent: ContentModel;
+  createInvitation: InvitationModel;
+  createOrganization: OrganizationModel;
   createPaymentAmount: PaymentAmountModel;
   createPaymentCurrency: PaymentCurrencyModel;
   createPaymentEvmInvoice: PaymentEvmInvoiceModel;
@@ -226,24 +274,47 @@ export type Mutation = {
   createPublicationJoinsOrderExecution: PublicationActionOrderExecutionModel;
   createPublicationViewsOrder: PublicationActionOrderModel;
   createPublicationViewsOrderExecution: PublicationActionOrderExecutionModel;
+  createRole: CustomRoleModel;
+  createTeam: TeamModel;
   createTelegramApp: TelegramAppModel;
   createTelegramChannels: CreateTelegramChannelsOutput;
   deactivateById: DeactivateByIdOutput;
+  deleteMember: Scalars['Boolean']['output'];
   deletePlanById: PlanModel;
   deletePublicationById: DeletePublicationOutput;
+  deleteTeam: Scalars['Boolean']['output'];
   deleteTelegramAppById: DeleteTelegramAppByIdOutput;
   deleteTelegramChannelById: TelegramChannelModel;
   publishPublicationById: PublicationModel;
   sendCodeById: SendCodeByIdOutput;
+  updateMember: MemberModel;
+  updateOrganization: OrganizationModel;
   updatePlanById: PlanModel;
   updatePublicationById: PublicationModel;
+  updateRole: CustomRoleModel;
+  updateTeam: TeamModel;
   updateTelegramChannelById: TelegramChannelModel;
   verifyCodeById: VerifyCodeByIdOutput;
 };
 
 
+export type MutationAcceptInvitationArgs = {
+  token: Scalars['String']['input'];
+};
+
+
 export type MutationCreateContentArgs = {
   createContentData: CreateContentInput;
+};
+
+
+export type MutationCreateInvitationArgs = {
+  createInvitationData: CreateInvitationInput;
+};
+
+
+export type MutationCreateOrganizationArgs = {
+  createOrganizationData: CreateOrganizationInput;
 };
 
 
@@ -307,6 +378,16 @@ export type MutationCreatePublicationViewsOrderExecutionArgs = {
 };
 
 
+export type MutationCreateRoleArgs = {
+  createRoleData: CreateRoleInput;
+};
+
+
+export type MutationCreateTeamArgs = {
+  createTeamData: CreateTeamInput;
+};
+
+
 export type MutationCreateTelegramAppArgs = {
   createTelegramAppData: CreateTelegramAppInput;
 };
@@ -322,12 +403,22 @@ export type MutationDeactivateByIdArgs = {
 };
 
 
+export type MutationDeleteMemberArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationDeletePlanByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationDeletePublicationByIdArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteTeamArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -352,6 +443,17 @@ export type MutationSendCodeByIdArgs = {
 };
 
 
+export type MutationUpdateMemberArgs = {
+  id: Scalars['ID']['input'];
+  roleId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateOrganizationArgs = {
+  updateOrganizationData: UpdateOrganizationInput;
+};
+
+
 export type MutationUpdatePlanByIdArgs = {
   updatePlanData: UpdatePlanInput;
 };
@@ -359,6 +461,16 @@ export type MutationUpdatePlanByIdArgs = {
 
 export type MutationUpdatePublicationByIdArgs = {
   updatePublicationData: UpdatePublicationInput;
+};
+
+
+export type MutationUpdateRoleArgs = {
+  updateRoleData: UpdateRoleInput;
+};
+
+
+export type MutationUpdateTeamArgs = {
+  updateTeamData: UpdateTeamInput;
 };
 
 
@@ -370,6 +482,14 @@ export type MutationUpdateTelegramChannelByIdArgs = {
 export type MutationVerifyCodeByIdArgs = {
   code: Scalars['String']['input'];
   id: Scalars['ID']['input'];
+};
+
+export type OrganizationModel = {
+  __typename?: 'OrganizationModel';
+  createdAt: Scalars['DateTime']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
 };
 
 export type PaymentAmountModel = {
@@ -566,6 +686,10 @@ export type Query = {
   getAdminedPublicChannelsById: Array<AdminedPublicChannelModel>;
   getBalanceByAccount: BalanceModel;
   getContentById: ContentModel;
+  getInvitationByToken: InvitationModel;
+  getMember: MemberModel;
+  getOrganization: OrganizationModel;
+  getOrganizations: Array<OrganizationModel>;
   getPaymentCurrencies: Array<PaymentCurrencyModel>;
   getPaymentEvmInvoiceById: PaymentEvmInvoiceModel;
   getPaymentEvmInvoicesByAccount: Array<PaymentEvmInvoiceModel>;
@@ -582,12 +706,16 @@ export type Query = {
   getPublicationViewsOrderExecutionById: PublicationActionOrderExecutionModel;
   getPublicationsByChannelId: Array<PublicationModel>;
   getPublicationsByPlanId: Array<PublicationModel>;
+  getTeamsByOrgId: Array<TeamModel>;
   getTelegramAppById: TelegramAppModel;
   getTelegramAppsByAccount: Array<TelegramAppModel>;
   getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput;
   getTelegramChannelById: TelegramChannelModel;
   getTelegramChannelsByAccount: Array<TelegramChannelModel>;
   getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput;
+  listInvitationsByOrgId: Array<InvitationModel>;
+  listMembersByOrgId: Array<MemberModel>;
+  listRolesByOrgId: Array<CustomRoleModel>;
   presignedGetObject: PresignedUrl;
   presignedPutObject: PresignedUrl;
 };
@@ -600,6 +728,26 @@ export type QueryGetAdminedPublicChannelsByIdArgs = {
 
 export type QueryGetContentByIdArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryGetInvitationByTokenArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+export type QueryGetMemberArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryGetOrganizationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryGetOrganizationsArgs = {
+  accountId: Scalars['ID']['input'];
 };
 
 
@@ -682,6 +830,11 @@ export type QueryGetPublicationsByPlanIdArgs = {
 };
 
 
+export type QueryGetTeamsByOrgIdArgs = {
+  organizationId: Scalars['ID']['input'];
+};
+
+
 export type QueryGetTelegramAppByIdArgs = {
   id: Scalars['ID']['input'];
 };
@@ -689,6 +842,21 @@ export type QueryGetTelegramAppByIdArgs = {
 
 export type QueryGetTelegramChannelByIdArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryListInvitationsByOrgIdArgs = {
+  organizationId: Scalars['ID']['input'];
+};
+
+
+export type QueryListMembersByOrgIdArgs = {
+  organizationId: Scalars['ID']['input'];
+};
+
+
+export type QueryListRolesByOrgIdArgs = {
+  organizationId: Scalars['ID']['input'];
 };
 
 
@@ -703,7 +871,7 @@ export type QueryPresignedPutObjectArgs = {
 
 export type ReactionEmojiModel = {
   __typename?: 'ReactionEmojiModel';
-  emoji: Scalars['String']['output'];
+  emoji?: Maybe<Scalars['String']['output']>;
   type: Scalars['String']['output'];
 };
 
@@ -718,6 +886,23 @@ export type SendCodeByIdOutput = {
   isCodeVIaApp: Scalars['Boolean']['output'];
   phoneCodeHash: Scalars['String']['output'];
   sent: Scalars['Boolean']['output'];
+};
+
+export type TeamMemberModel = {
+  __typename?: 'TeamMemberModel';
+  accountId: Scalars['ID']['output'];
+  joinedAt: Scalars['DateTime']['output'];
+  role: Scalars['String']['output'];
+};
+
+export type TeamModel = {
+  __typename?: 'TeamModel';
+  createdAt: Scalars['DateTime']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  members?: Maybe<Array<TeamMemberModel>>;
+  name: Scalars['String']['output'];
+  organizationId: Scalars['ID']['output'];
 };
 
 export type TelegramAppModel = {
@@ -778,6 +963,12 @@ export type TelegramChannelModelHistoryArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type UpdateOrganizationInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type UpdatePlanInput = {
   channelId: Scalars['String']['input'];
   endDate?: InputMaybe<Scalars['String']['input']>;
@@ -793,6 +984,19 @@ export type UpdatePublicationInput = {
   id: Scalars['ID']['input'];
   planId: Scalars['String']['input'];
   startDate?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateRoleInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+  permissions?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type UpdateTeamInput = {
+  id: Scalars['ID']['input'];
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateTelegramChannelByIdInput = {
@@ -811,6 +1015,140 @@ export type VerifyCodeByIdOutput = {
   __typename?: 'VerifyCodeByIdOutput';
   verified: Scalars['Boolean']['output'];
 };
+
+export type CreateRoleMutationVariables = Exact<{
+  createRoleData: CreateRoleInput;
+}>;
+
+
+export type CreateRoleMutation = { __typename?: 'Mutation', createRole: { __typename?: 'CustomRoleModel', id: string, name: string, permissions: Array<string> } };
+
+export type UpdateRoleMutationVariables = Exact<{
+  updateRoleData: UpdateRoleInput;
+}>;
+
+
+export type UpdateRoleMutation = { __typename?: 'Mutation', updateRole: { __typename?: 'CustomRoleModel', id: string, name: string, permissions: Array<string> } };
+
+export type ListRolesByOrgIdQueryVariables = Exact<{
+  organizationId: Scalars['ID']['input'];
+}>;
+
+
+export type ListRolesByOrgIdQuery = { __typename?: 'Query', listRolesByOrgId: Array<{ __typename?: 'CustomRoleModel', id: string, name: string, permissions: Array<string> }> };
+
+export type AcceptInvitationMutationVariables = Exact<{
+  token: Scalars['String']['input'];
+}>;
+
+
+export type AcceptInvitationMutation = { __typename?: 'Mutation', acceptInvitation: string };
+
+export type CreateInvitationMutationVariables = Exact<{
+  createInvitationData: CreateInvitationInput;
+}>;
+
+
+export type CreateInvitationMutation = { __typename?: 'Mutation', createInvitation: { __typename?: 'InvitationModel', id: string, email: string, organizationId: string, role: string, status: string, expiresAt: any, createdAt: any } };
+
+export type GetInvitationByTokenQueryVariables = Exact<{
+  token: Scalars['String']['input'];
+}>;
+
+
+export type GetInvitationByTokenQuery = { __typename?: 'Query', getInvitationByToken: { __typename?: 'InvitationModel', id: string, email: string, organizationId: string, role: string, status: string, expiresAt: any, createdAt: any } };
+
+export type ListInvitationsByOrgIdQueryVariables = Exact<{
+  organizationId: Scalars['ID']['input'];
+}>;
+
+
+export type ListInvitationsByOrgIdQuery = { __typename?: 'Query', listInvitationsByOrgId: Array<{ __typename?: 'InvitationModel', id: string, email: string, organizationId: string, role: string, status: string, expiresAt: any, createdAt: any }> };
+
+export type DeleteMemberMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteMemberMutation = { __typename?: 'Mutation', deleteMember: boolean };
+
+export type UpdateMemberMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  roleId: Scalars['ID']['input'];
+}>;
+
+
+export type UpdateMemberMutation = { __typename?: 'Mutation', updateMember: { __typename?: 'MemberModel', accountId: string, email: string, joinedAt: any, role: string } };
+
+export type GetMemberQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetMemberQuery = { __typename?: 'Query', getMember: { __typename?: 'MemberModel', accountId: string, email: string, joinedAt: any, role: string } };
+
+export type ListMembersByOrgIdQueryVariables = Exact<{
+  organizationId: Scalars['ID']['input'];
+}>;
+
+
+export type ListMembersByOrgIdQuery = { __typename?: 'Query', listMembersByOrgId: Array<{ __typename?: 'MemberModel', accountId: string, email: string, joinedAt: any, role: string }> };
+
+export type CreateOrganizationMutationVariables = Exact<{
+  createOrganizationData: CreateOrganizationInput;
+}>;
+
+
+export type CreateOrganizationMutation = { __typename?: 'Mutation', createOrganization: { __typename?: 'OrganizationModel', id: string, name: string, description?: string | null, createdAt: any } };
+
+export type UpdateOrganizationMutationVariables = Exact<{
+  updateOrganizationData: UpdateOrganizationInput;
+}>;
+
+
+export type UpdateOrganizationMutation = { __typename?: 'Mutation', updateOrganization: { __typename?: 'OrganizationModel', id: string, name: string, description?: string | null, createdAt: any } };
+
+export type GetOrganizationQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetOrganizationQuery = { __typename?: 'Query', getOrganization: { __typename?: 'OrganizationModel', id: string, name: string, description?: string | null, createdAt: any } };
+
+export type GetOrganizationsQueryVariables = Exact<{
+  accountId: Scalars['ID']['input'];
+}>;
+
+
+export type GetOrganizationsQuery = { __typename?: 'Query', getOrganizations: Array<{ __typename?: 'OrganizationModel', id: string, name: string, description?: string | null, createdAt: any }> };
+
+export type CreateTeamMutationVariables = Exact<{
+  createTeamData: CreateTeamInput;
+}>;
+
+
+export type CreateTeamMutation = { __typename?: 'Mutation', createTeam: { __typename?: 'TeamModel', id: string, name: string, description?: string | null, organizationId: string, createdAt: any } };
+
+export type DeleteTeamMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteTeamMutation = { __typename?: 'Mutation', deleteTeam: boolean };
+
+export type UpdateTeamMutationVariables = Exact<{
+  updateTeamData: UpdateTeamInput;
+}>;
+
+
+export type UpdateTeamMutation = { __typename?: 'Mutation', updateTeam: { __typename?: 'TeamModel', id: string, name: string, description?: string | null, organizationId: string, createdAt: any } };
+
+export type GetTeamsByOrgIdQueryVariables = Exact<{
+  organizationId: Scalars['ID']['input'];
+}>;
+
+
+export type GetTeamsByOrgIdQuery = { __typename?: 'Query', getTeamsByOrgId: Array<{ __typename?: 'TeamModel', id: string, name: string, description?: string | null, organizationId: string, createdAt: any, members?: Array<{ __typename?: 'TeamMemberModel', accountId: string, joinedAt: any, role: string }> | null }> };
 
 export type CreateContentMutationVariables = Exact<{
   createContentData: CreateContentInput;
@@ -1120,7 +1458,7 @@ export type GetTelegramChannelByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetTelegramChannelByIdQuery = { __typename?: 'Query', getTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, accessHash: string, account: string, channelId: string, selected: boolean, username: string, info?: { __typename?: 'TelegramChannelInfoModel', blocked: boolean, hiddenPrehistory: boolean, antispam: boolean, participantsHidden: boolean, about: string, participantsCount: number, adminsCount: number, kickedCount: number, bannedCount: number, onlineCount?: number | null, unreadCount: number, pinnedMsgId?: number | null, linkedChatId?: number | null } | null, history?: Array<{ __typename?: 'MessagesHistoryModel', id: number, type: string, text: string, reactions?: Array<{ __typename?: 'ReactionFromMessageModel', count: number, reactionEmoji?: { __typename?: 'ReactionEmojiModel', type: string, emoji: string } | null }> | null }> | null } };
+export type GetTelegramChannelByIdQuery = { __typename?: 'Query', getTelegramChannelById: { __typename?: 'TelegramChannelModel', id: string, accessHash: string, account: string, channelId: string, selected: boolean, username: string, info?: { __typename?: 'TelegramChannelInfoModel', blocked: boolean, hiddenPrehistory: boolean, antispam: boolean, participantsHidden: boolean, about: string, participantsCount: number, adminsCount: number, kickedCount: number, bannedCount: number, onlineCount?: number | null, unreadCount: number, pinnedMsgId?: number | null, linkedChatId?: number | null } | null, history?: Array<{ __typename?: 'MessagesHistoryModel', id: number, type: string, text: string, reactions?: Array<{ __typename?: 'ReactionFromMessageModel', count: number, reactionEmoji?: { __typename?: 'ReactionEmojiModel', type: string, emoji?: string | null } | null }> | null }> | null } };
 
 export type GetTelegramChannelsByAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1133,6 +1471,25 @@ export type GetTelegramChannelsCountByAccountQueryVariables = Exact<{ [key: stri
 export type GetTelegramChannelsCountByAccountQuery = { __typename?: 'Query', getTelegramChannelsCountByAccount: { __typename?: 'GetTelegramChannelsCountByAccountOutput', count: number } };
 
 
+export const CreateRoleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createRole"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createRoleData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateRoleInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createRole"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createRoleData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createRoleData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"permissions"}}]}}]}}]} as unknown as DocumentNode<CreateRoleMutation, CreateRoleMutationVariables>;
+export const UpdateRoleDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateRole"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"updateRoleData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateRoleInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateRole"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"updateRoleData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"updateRoleData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"permissions"}}]}}]}}]} as unknown as DocumentNode<UpdateRoleMutation, UpdateRoleMutationVariables>;
+export const ListRolesByOrgIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listRolesByOrgId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listRolesByOrgId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"organizationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"permissions"}}]}}]}}]} as unknown as DocumentNode<ListRolesByOrgIdQuery, ListRolesByOrgIdQueryVariables>;
+export const AcceptInvitationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"acceptInvitation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"token"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"acceptInvitation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"token"},"value":{"kind":"Variable","name":{"kind":"Name","value":"token"}}}]}]}}]} as unknown as DocumentNode<AcceptInvitationMutation, AcceptInvitationMutationVariables>;
+export const CreateInvitationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createInvitation"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createInvitationData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateInvitationInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createInvitation"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createInvitationData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createInvitationData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"role"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<CreateInvitationMutation, CreateInvitationMutationVariables>;
+export const GetInvitationByTokenDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getInvitationByToken"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"token"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getInvitationByToken"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"token"},"value":{"kind":"Variable","name":{"kind":"Name","value":"token"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"role"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<GetInvitationByTokenQuery, GetInvitationByTokenQueryVariables>;
+export const ListInvitationsByOrgIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listInvitationsByOrgId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listInvitationsByOrgId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"organizationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"role"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<ListInvitationsByOrgIdQuery, ListInvitationsByOrgIdQueryVariables>;
+export const DeleteMemberDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteMember"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteMember"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode<DeleteMemberMutation, DeleteMemberMutationVariables>;
+export const UpdateMemberDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateMember"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"roleId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateMember"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"roleId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"roleId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}}]}}]} as unknown as DocumentNode<UpdateMemberMutation, UpdateMemberMutationVariables>;
+export const GetMemberDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getMember"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getMember"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}}]}}]} as unknown as DocumentNode<GetMemberQuery, GetMemberQueryVariables>;
+export const ListMembersByOrgIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"listMembersByOrgId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listMembersByOrgId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"organizationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountId"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}}]}}]} as unknown as DocumentNode<ListMembersByOrgIdQuery, ListMembersByOrgIdQueryVariables>;
+export const CreateOrganizationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createOrganization"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createOrganizationData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateOrganizationInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createOrganization"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createOrganizationData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createOrganizationData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<CreateOrganizationMutation, CreateOrganizationMutationVariables>;
+export const UpdateOrganizationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateOrganization"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"updateOrganizationData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateOrganizationInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateOrganization"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"updateOrganizationData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"updateOrganizationData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<UpdateOrganizationMutation, UpdateOrganizationMutationVariables>;
+export const GetOrganizationDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getOrganization"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getOrganization"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<GetOrganizationQuery, GetOrganizationQueryVariables>;
+export const GetOrganizationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getOrganizations"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"accountId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getOrganizations"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"accountId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"accountId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<GetOrganizationsQuery, GetOrganizationsQueryVariables>;
+export const CreateTeamDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createTeam"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createTeamData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateTeamInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createTeam"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createTeamData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createTeamData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<CreateTeamMutation, CreateTeamMutationVariables>;
+export const DeleteTeamDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"deleteTeam"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteTeam"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode<DeleteTeamMutation, DeleteTeamMutationVariables>;
+export const UpdateTeamDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"updateTeam"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"updateTeamData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UpdateTeamInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateTeam"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"updateTeamData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"updateTeamData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}}]}}]} as unknown as DocumentNode<UpdateTeamMutation, UpdateTeamMutationVariables>;
+export const GetTeamsByOrgIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"getTeamsByOrgId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getTeamsByOrgId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"organizationId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"organizationId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"organizationId"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"accountId"}},{"kind":"Field","name":{"kind":"Name","value":"joinedAt"}},{"kind":"Field","name":{"kind":"Name","value":"role"}}]}}]}}]}}]} as unknown as DocumentNode<GetTeamsByOrgIdQuery, GetTeamsByOrgIdQueryVariables>;
 export const CreateContentDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createContent"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createContentData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateContentInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createContent"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createContentData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createContentData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"versionId"}},{"kind":"Field","name":{"kind":"Name","value":"raw"}}]}}]}}]} as unknown as DocumentNode<CreateContentMutation, CreateContentMutationVariables>;
 export const CreatePublicationEmojisOrderDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationEmojisOrder"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationEmojisOrderInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationEmojisOrder"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationEmojisOrderData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationEmojisOrderMutation, CreatePublicationEmojisOrderMutationVariables>;
 export const CreatePublicationEmojisOrderExecutionDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createPublicationEmojisOrderExecution"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreatePublicationEmojisOrderExecutionInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createPublicationEmojisOrderExecution"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"},"value":{"kind":"Variable","name":{"kind":"Name","value":"createPublicationEmojisOrderExecutionData"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<CreatePublicationEmojisOrderExecutionMutation, CreatePublicationEmojisOrderExecutionMutationVariables>;

@@ -6,7 +6,7 @@ import {
   ReactionFromMessageDto,
 } from '../dto';
 
-import { MessageOfChannel_MessageType } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { MessageOfChannel_MessageType } from '@kvads/proto/src/target/telegram/channel.pb';
 import { ReactionAdapter } from './reactionAdapter';
 
 export class MessageHistoryAdapter {

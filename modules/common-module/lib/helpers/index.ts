@@ -1,7 +1,7 @@
 import { Observable, firstValueFrom } from "rxjs";
 
 export async function parseGRPCResponse<T>(
-  response: T | Promise<T> | Observable<T>
+  response: T | Promise<T> | Observable<T>,
 ): Promise<T> {
   let res: Promise<T>;
   if (response instanceof Promise) {

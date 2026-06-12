@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationCreatePublicationJoinsOrderArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationCreatePublicationJoinsOrderArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const CREATE_PUBLICATION_JOINS_ORDER = gql(`
   mutation createPublicationJoinsOrder(
@@ -16,7 +16,7 @@ const CREATE_PUBLICATION_JOINS_ORDER = gql(`
 
 export const createPublicationJoinsOrder = async (
   variables: MutationCreatePublicationJoinsOrderArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -25,16 +25,16 @@ export const createPublicationJoinsOrder = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.createPublicationJoinsOrder;
     }
   } catch (error) {
-    console.error('Error in createPublicationJoinsOrder', error);
-    let message = 'error';
+    console.error("Error in createPublicationJoinsOrder", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

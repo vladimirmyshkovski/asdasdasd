@@ -1,0 +1,59 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import { listRolesByOrgId } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'cache-first'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const roleId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let role: any = undefined;
+let roles: any[] = [];
+
+try {
+  if (orgId) {
+    const result = await listRolesByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) {
+      roles = result as any[];
+      role = roles.find(r => r.id === roleId);
+    }
+  }
+} catch (e) {
+  console.error('Error in customroles/[id]/index', e);
+}
+---
+
+<Layout title={role ? `Role: ${role.name}` : 'Custom Role'}>
+  {role ? (
+    <div class="card shadow-xl m-5">
+      <div class="card-body">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-3xl font-bold">{role.name}</h1>
+            <div class="mt-4 space-y-2">
+              <p><strong>ID:</strong> {role.id}</p>
+              <p><strong>Organization ID:</strong> {role.organizationId}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href={`/customroles/${roleId}/update?orgId=${orgId}`} class="btn btn-sm btn-outline btn-warning">
+              Edit
+            </a>
+            <a href={`/customroles?orgId=${orgId}`} class="btn btn-sm btn-outline">
+              Back
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="flex flex-col items-center justify-center p-20">
+      <p class="text-lg">Custom role not found</p>
+      <a href={orgId ? `/customroles?orgId=${orgId}` : '/customroles'} class="btn btn-primary mt-4">Back to Roles</a>
+    </div>
+  )}
+</Layout>

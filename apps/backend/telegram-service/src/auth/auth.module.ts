@@ -4,9 +4,9 @@ import { TelegramAuthController } from './auth.controller';
 import { TelegramAuthService } from './auth.service';
 import { TelegramAuthenticationConsumer } from './consumer';
 import { TelegramAuthenticationClientProvider } from './provider';
-import { edgedbClient } from './clients';
+import { gelClient } from './clients';
 import { TelegramAppClientParser, TelegramAppDatabaseProvider } from '../app';
-import { EdgeDBModule } from '@kvads/edgedb-module/dist';
+import { GelModule } from '@kvads/gel-module';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { TelegramLegacyAuthController } from './legacyauth.controller';
 import { ClientsModule } from '@nestjs/microservices';
@@ -17,7 +17,7 @@ import {
 
 @Module({
   imports: [
-    EdgeDBModule.register(edgedbClient),
+    GelModule.register(gelClient),
 
     ClientsModule.register([
       TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS,

@@ -53,9 +53,8 @@ class AudioSenderFactory implements FileSenderFactory {
     const inputMedia = provider.GetInputMediaUploadedDocument({
       file: inputFile,
       mimeType: fileMetadata.GetMimeType(),
-      attributes: await this.createDocumentAttributes().getFileAttributes(
-        fileMetadata,
-      ),
+      attributes:
+        await this.createDocumentAttributes().getFileAttributes(fileMetadata),
     });
     return inputMedia;
   }
