@@ -163,7 +163,7 @@ export class TelegramAppService implements OnModuleInit {
           request,
         );
       if (response instanceof Observable) {
-        const { success, error } = await firstValueFrom(response);
+        const { success, _error } = await firstValueFrom(response);
         return { count: success?.count || 0 };
       } else {
         throw new GraphQLError('ERRRRRROR');

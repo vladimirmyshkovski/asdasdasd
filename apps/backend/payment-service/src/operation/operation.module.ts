@@ -22,10 +22,17 @@ import { createCache } from 'cache-manager';
     CacheModule.registerAsync<RedisClientOptions>({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => {
-        const { url } = configService.get<{ url: string }>('redis')!;
-        const { ttl, max } = configService.get<{ ttl: number; max: number }>(
+        const redisConfig = configService.get<{ url: string }>('redis') ?? {
+          url: 'redis://localhost:6379',
+        };
+        const cacheConfig = configService.get<{ ttl: number; max: number }>(
           'cache',
-        )!;
+        ) ?? {
+          ttl: 1000,
+          max: 1000,
+        };
+        const { url } = redisConfig;
+        const { ttl, max } = cacheConfig;
 
         console.debug('url', url);
         console.debug('ttl', ttl);

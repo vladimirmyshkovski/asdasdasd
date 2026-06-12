@@ -3,12 +3,8 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './auth.logger';
 import {
-  SendCodeByAppIdInputDto,
-  SendCodeByAppIdOutputDto,
   SendCodeByAppIdRequestDto,
   SendCodeByAppIdResponseDto,
-  VerifyCodeByAppIdInputDto,
-  VerifyCodeByAppIdOutputDto,
   VerifyCodeByAppIdRequestDto,
   VerifyCodeByAppIdResponseDto,
 } from './dto';

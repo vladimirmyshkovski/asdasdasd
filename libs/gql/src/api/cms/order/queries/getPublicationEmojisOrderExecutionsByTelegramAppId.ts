@@ -21,7 +21,7 @@ export const getPublicationEmojisOrderExecutionsByTelegramAppId = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATION_EMOJIS_ORDER_EXECUTIONS_BY_TELEGRAM_APP_ID,
       variables,
       context: {

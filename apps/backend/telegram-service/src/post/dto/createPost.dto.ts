@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { IsUUID, IsUrl, IsJSON, IsString, IsNumberString } from 'class-validator';
+import { IsUUID, IsUrl, IsJSON, IsNumberString } from 'class-validator';
 import {
   CreateTelegramPostArgs,
   CreateTelegramPostReturns,

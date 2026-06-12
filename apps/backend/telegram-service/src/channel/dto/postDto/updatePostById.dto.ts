@@ -7,8 +7,6 @@ import {
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/channel.pb';
 import { FileRequestDto } from '../messageDto/sendMessageToChannelsByChannelId.dto';
-import { FileRequestAdapter } from '../../adapters/fileRequestAdapter';
-import { FileRequestComparor } from '../../comparors/fileRequestComparor';
 import { ContentAdapter } from '../../adapters/contentAdapter';
 
 export class ContentDiff {

@@ -10,7 +10,7 @@ import {
 
 @ObjectType()
 export class TelegramAppModel implements TelegramApp {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -73,7 +73,7 @@ export class CreateTelegramAppInput {
 
 @ObjectType()
 export class GetTelegramAppsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 
@@ -97,13 +97,13 @@ export class VerifyCodeByIdOutput {
 
 @InputType()
 export class DeleteTelegramAppByIdInput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
 @ObjectType()
 export class DeleteTelegramAppByIdOutput {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 }
 
@@ -115,7 +115,7 @@ export class DeactivateByIdOutput {
 
 @ObjectType()
 export class AdminedPublicChannelPhotoModel {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)
@@ -127,7 +127,7 @@ export class AdminedPublicChannelModel {
   @Field(() => String)
   title: string;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   participantsCount: number;
 
   @Field(() => Boolean)

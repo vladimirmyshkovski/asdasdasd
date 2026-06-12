@@ -19,7 +19,7 @@ export const listRolesByOrgId = async (
 ) => {
   const { token } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: LIST_ROLES_BY_ORG_ID,
       variables,
       context: {

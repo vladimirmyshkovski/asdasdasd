@@ -143,7 +143,7 @@ export class PublicationActionOrderService {
     if (usersResp instanceof Observable) {
       const users = await firstValueFrom(usersResp);
       if (users.success) {
-        for (const appId of users.success.appIds) {
+        for (const _appId of users.success.appIds) {
           try {
             //this.addResender(appId);
           } catch (e) {
@@ -190,7 +190,7 @@ export class PublicationActionOrderService {
       account,
     });
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return success;
       }
@@ -657,7 +657,7 @@ export class PublicationActionOrderService {
         emoji: order.emoji.emoji,
       });
       if (resp instanceof Observable) {
-        const respValue = await firstValueFrom(resp);
+        await firstValueFrom(resp);
       }
     } else {
       console.log(

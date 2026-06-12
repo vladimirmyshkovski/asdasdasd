@@ -18,166 +18,166 @@ import {
 
 @ObjectType()
 export class PublicationEmojiModel implements PublicationEmoji {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   emoji: string;
 
-  @Field(() => Date!)
+  @Field(() => Date)
   startAt: Date;
 
-  @Field(() => Date!)
+  @Field(() => Date)
   endAt: Date;
 
-  @Field(() => Date!)
+  @Field(() => Date)
   createdAt: Date;
 
-  @Field(() => Date!)
+  @Field(() => Date)
   updatedAt: Date;
 
-  @Field(() => Date!)
+  @Field(() => Date)
   deletedAt: Date;
 
-  @Field(() => Boolean!)
+  @Field(() => Boolean)
   isDeleted: boolean;
 }
 
 @InputType()
 export class PublicationEmojiInput {
-  @Field(() => String!)
+  @Field(() => String)
   emoji: string;
 }
 
 @InputType()
 export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsOrderRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   publicationId: string;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   count: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 
   @HideField()
   amountId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   paymentCurrencyId: string;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   paymentAmountValue: number;
 }
 
 @InputType()
 export class CreatePublicationJoinsOrderExecutionInput implements CreatePublicationJoinsOrderExecutionRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID!)
+  @Field(() => ID)
   telegramAppId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 }
 
 @InputType()
 export class CreatePublicationViewsOrderInput implements CreatePublicationViewsOrderRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   publicationId: string;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   count: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 
   @HideField()
   amountId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   paymentCurrencyId: string;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   paymentAmountValue: number;
 }
 
 @InputType()
 export class CreatePublicationViewsOrderExecutionInput implements CreatePublicationViewsOrderExecutionRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID!)
+  @Field(() => ID)
   telegramAppId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 }
 
 @InputType()
 export class CreatePublicationEmojisOrderInput implements CreatePublicationEmojisOrderRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   publicationId: string;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   count: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 
-  @Field(() => PublicationEmojiInput!)
+  @Field(() => PublicationEmojiInput)
   emoji: PublicationEmojiInput;
 
   @HideField()
   amountId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   paymentCurrencyId: string;
 
-  @Field(() => Int!)
+  @Field(() => Int)
   paymentAmountValue: number;
 }
 
 @InputType()
 export class CreatePublicationEmojisOrderExecutionInput implements CreatePublicationEmojisOrderExecutionRequest {
-  @Field(() => ID!)
+  @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID!)
+  @Field(() => ID)
   telegramAppId: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   startDate: string;
 
-  @Field(() => String!)
+  @Field(() => String)
   endDate: string;
 }
 /*
 @ObjectType()
 export class PublicationViewsOrderModel implements PublicationViewsOrder {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   count: number;
 
-  @Field(() => String!)
+  @Field(() => String)
   status: PublicationActionOrderStatus;
 
   publication: PublicationModel;
@@ -186,36 +186,36 @@ export class PublicationViewsOrderModel implements PublicationViewsOrder {
 
   archivedExecutions: [];
 
-  @Field(() => Number!)
+  @Field(() => Number)
   archivedExecutionsCount: number;
 
   canceledExecutions: PublicationActionOrderExecutionModel[];
 
-  @Field(() => Number!)
+  @Field(() => Number)
   createdExecutionsCount: number;
 
   processedExecutions: [];
 
-  @Field(() => Number!)
+  @Field(() => Number)
   processedExecutionsCount: number;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   canceledExecutionsCount: number;
 
   completedExecutions: [];
 
-  @Field(() => Number!)
+  @Field(() => Number)
   completedExecutionsCount: number;
 
   createdExecutions: [];
 
-  @Field(() => Boolean!)
+  @Field(() => Boolean)
   isDeleted: boolean;
 
-  @Field(() => Number!)
+  @Field(() => Number)
   totalExecutionsCount: number;
 
-  @Field(() => Boolean!)
+  @Field(() => Boolean)
   completed: boolean;
 
   @Field(() => Date, { nullable: true })

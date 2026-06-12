@@ -13,7 +13,7 @@ import {
   UpdateTeamResponse,
 } from '@proto/auth/team.pb';
 
-const logger = getLogger('TeamService');
+const _logger = getLogger('TeamService');
 
 function getTeamServiceError(error: {
   code: TeamServiceErrorCode;

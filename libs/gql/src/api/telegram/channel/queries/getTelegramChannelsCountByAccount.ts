@@ -17,7 +17,7 @@ export const getTelegramChannelsCountByAccount = async (options: {
 }) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_TELEGRAM_CHANNELS_COUNT_BY_ACCOUNT,
       context: {
         headers: {

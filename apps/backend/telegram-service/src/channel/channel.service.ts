@@ -1,98 +1,13 @@
-import {
-  DeletePostByIdRequest,
-  DeletePostByIdResponse,
-  DeleteTelegramChannelByIdRequest,
-  DeleteTelegramChannelByIdResponse,
-  GetMessageHistoryOfChannelByChannelIdRequest,
-  ReactionEmoji_ReactionTypes,
-  TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
-import * as bigInt from 'big-integer';
-import { ConstraintViolationError } from 'gel/dist/errors';
-import { Api, TelegramClient } from 'telegram';
-import { RPCError } from 'telegram/errors';
 
 import { TelegramAppService } from '../app';
 import { TelegramClientProvider } from '../common/provider/client.provider';
-import {
-  CreateTelegramPostRequestDto,
-  GetTelegramPostByIdResponseDto,
-  GetTelegramPostByIdSuccessResponseDto,
-  TelegramPostService,
-} from '../post';
+import { TelegramPostService } from '../post';
 
 import { TelegramChannelHelper } from './channel.helper';
 import { getLogger } from './channel.logger';
-import {
-  CancelReactionRequestDto,
-  CancelReactionResponseDto,
-  ChannelCredentialsDto,
-  ChannelDto,
-  ChannelErrors,
-  CheckReactionRequestDto,
-  CheckReactionResponseDto,
-  SetAdminedPublicChannelsErrorResponseDto,
-  SetAdminedPublicChannelsRequestDto,
-  SetAdminedPublicChannelsResponseDto,
-  DeleteMessagesFromChannelByAppIdRequestDto,
-  DeleteMessagesFromChannelByAppIdResponseDto,
-  EditMessageInChannelByAppIdRequestDto,
-  EditMessageInChannelByAppIdResponseDto,
-  FileDto,
-  FileMetadata,
-  ForwardMessagesRequestDto,
-  ForwardMessagesResponseDto,
-  GetAdminedPublicChannelsByIdInputDto,
-  GetAdminedPublicChannelsByIdOutputDto,
-  GetChannelInfoRequestDto,
-  GetChannelInfoResponseDto,
-  GetChannelParticipantSuccessResponseDto,
-  GetChannelParticipantRequestDto,
-  GetChannelParticipantResponseDto,
-  GetMessageHistoryOfChannelByChannelIdResponseDto,
-  GetTelegramChannelByIdRequestDto,
-  GetTelegramChannelByIdResponseDto,
-  GetTelegramChannelsByAccountRequestDto,
-  GetTelegramChannelsByAccountResponseDto,
-  GetTelegramChannelsByAppIdRequestDto,
-  GetTelegramChannelsByAppIdResponseDto,
-  GetTelegramChannelsCountByAccountRequestDto,
-  GetTelegramChannelsCountByAccountResponseDto,
-  InviteToTelegramChannelByUsernamesRequestDto,
-  InviteToTelegramChannelByUsernamesResponseDto,
-  JoinLeaveChannelRequestDto,
-  JoinLeaveChannelResponseDto,
-  ReadMessagesRequestDto,
-  ReadMessagesResponseDto,
-  SendMessageInChannelByChannelIdOutputDto,
-  SendMessageInChannelByChannelIdRequestDto,
-  SendMessageInChannelByChannelIdResponseDto,
-  SendReactionRequestDto,
-  SendReactionResponseDto,
-  TelegramClientResponseDto,
-  UpdatePostByIdRequestDto,
-  UpdatePostByIdResponseDto,
-  UpdateTelegramChannelByIdRequestDto,
-  UpdateTelegramChannelByIdResponseDto,
-  GetChannelInfoSuccessResponseDto,
-  ChannelCredentials,
-  ContentDiff,
-  GetAdminedPublicChannelByIdSuccessResponseDto,
-} from './dto';
-import {
-  GetMessageHistoryOfChannelRequestDto,
-  MessageOfChannelDto,
-} from './dto/messageDto/getMessageHistoryOfChannel.dto';
-import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from './dto/messageDto/getMessageHistoryOfChannelByChannelUsername.dto';
 import { TelegramChannelClientProvider } from './provider/client.provider';
 import { TelegramChannelDatabaseProvider } from './provider/db.provider';
-import {
-  GetTelegramChannelByUsernameArgs,
-  GetTelegramChannelByUsernameReturns,
-} from '@apps/backend/telegram-service/edgeql/queries';
-import { GetFullChannelInfoAdapter } from './adapters/fullChannelAdapter';
-import { ContentComparor } from './comparors/ContentComparor';
 import { FileTelegramChannelService } from './service';
 
 @Injectable()

@@ -35,7 +35,6 @@ import {
   UpdateTelegramChannelByIdResponseDto,
   GetChannelInfoSuccessResponseDto,
   GetAdminedPublicChannelByIdSuccessResponseDto,
-  ChatPhoto,
   SaveTgFileToMinioOutputDto,
   FileMetadata,
   SetAdminedPublicChannelsRequestDto,
@@ -57,11 +56,9 @@ import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
-import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 import { Api, TelegramClient } from 'telegram';
 import { FileTelegramChannelService } from '.';
 import {
-  DownloadChannelPhotoByIdErrorResponseDto,
   DownloadChannelPhotoByIdRequestDto,
   DownloadChannelPhotoByIdResponseDto,
 } from '../dto/channelDto/tgChannelDto/downloadChannelPhotoById.dto';
@@ -69,7 +66,6 @@ import {
   EditChannelPhotoByIdRequestDto,
   EditChannelPhotoByIdResponseDto,
 } from '../dto/channelDto/tgChannelDto/editChannelPhotoById.dto';
-import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -404,7 +400,7 @@ export class ChannelTelegramChannelService {
         accessHash,
       });
 
-      let photoUrl: string | undefined;
+      let _photoUrl: string | undefined;
       // if (success.photo) {
       //   const photo = await this.getChannelPhoto({
       //     client,

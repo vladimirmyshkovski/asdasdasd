@@ -53,10 +53,7 @@ import {
   GetContentFromTgMessagesByIdResponseDto,
   MessageContentDto,
 } from '../dto/messageDto/getContentFromTgMessages.dto';
-import { v4 as uuidv4 } from 'uuid';
-import { MessageAdapter } from '../adapters/messageAdapter';
 import { MessageHistoryAdapter } from '../adapters';
-import { Bot, InlineKeyboard } from 'grammy';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -318,7 +315,7 @@ export class MessageTelegramChannelService {
   }
 
   async getMessageHistoryOfChannelByChannelUsername(
-    input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
+    _input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     throw new Error('method is not working currently');
     // const username = input.channelUsername;

@@ -1,4 +1,3 @@
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import {
   CreatePlanRequest,
   CreatePlanResponse,

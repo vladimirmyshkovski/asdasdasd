@@ -11,8 +11,6 @@ import { TelegramAppService } from './app.service';
 import { TelegramAppController } from './app.controller';
 import { GelModule } from '@kvads/gel-module';
 import { gelClient } from './client';
-import { TelegramChannelClientProvider } from '../channel/provider/client.provider';
-import { TelegramChannelClientParser } from '../channel/parser';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 
 @Module({

@@ -66,7 +66,7 @@ export class CreateTelegramAppInput {
 
 @ObjectType()
 export class GetTelegramAppsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 

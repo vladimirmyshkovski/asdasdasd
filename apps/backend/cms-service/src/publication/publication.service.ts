@@ -75,8 +75,7 @@ export class PublicationService {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, channelId, postId, startDate, endDate } =
-      request;
+    const { startDate, endDate } = request;
     const { id } =
       await this.publicationDatabaseProvider.createPublication(request);
 

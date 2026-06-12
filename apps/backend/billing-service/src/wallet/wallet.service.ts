@@ -136,7 +136,7 @@ export class WalletService {
     taskId: string,
     executorId: string,
     amountCents: number,
-    platformFeeCents: number,
+    _platformFeeCents: number,
   ): Promise<{ paid: boolean; payoutTransactionId: string }> {
     this.logger.log(
       `releaseEscrowFunds: task=${taskId} executor=${executorId} amount=${amountCents}`,

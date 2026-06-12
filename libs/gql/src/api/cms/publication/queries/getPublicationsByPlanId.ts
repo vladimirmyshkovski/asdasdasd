@@ -35,7 +35,7 @@ export const getPublicationsByPlanId = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATIONS_BY_PLAN_ID,
       variables,
       context: {

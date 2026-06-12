@@ -24,7 +24,7 @@ export const getPublicationJoinsOrderById = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATION_JOINS_ORDER_BY_ID,
       variables,
       context: {

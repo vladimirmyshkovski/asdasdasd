@@ -31,7 +31,7 @@ export const getPlansByChannelId = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PLANS_BY_CHANNEL_ID,
       variables,
       context: {

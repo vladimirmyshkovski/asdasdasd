@@ -23,7 +23,7 @@ export const listInvitationsByOrgId = async (
 ) => {
   const { token } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: LIST_INVITATIONS_BY_ORG_ID,
       variables,
       context: {

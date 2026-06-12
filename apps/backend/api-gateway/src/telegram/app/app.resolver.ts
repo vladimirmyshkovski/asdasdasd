@@ -59,7 +59,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async sendCodeById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return await this.telegramAppService.sendCodeById({
       id,
@@ -70,7 +70,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return await this.telegramAppService.deleteTelegramAppById({
       id,
@@ -82,7 +82,7 @@ export class TelegramAppResolver {
   async verifyCodeById(
     @Args('id', { type: () => ID }) id: string,
     @Args('code', { type: () => String }) code: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return await this.telegramAppService.verifyCodeById({
       id,
@@ -94,7 +94,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async deactivateById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return await this.telegramAppService.deactivateById({
       id,
@@ -154,7 +154,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async getAdminedPublicChannelsById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<AdminedPublicChannelModel[]> {
     const { channels } =
       await this.telegramAppService.getAdminedPublicChannelsById({
@@ -168,7 +168,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async adminedPublicChannels(
     @Parent() app: TelegramAppModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<AdminedPublicChannelModel[]> {
     const { id } = app;
     if (app.active) {
@@ -186,10 +186,10 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async channels(
     @Parent() app: TelegramAppModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     const appId = app.id;
-    const { success, error } =
+    const { success, _error } =
       await this.telegramChannelService.getTelegramChannelsByAppId({
         appId,
       });

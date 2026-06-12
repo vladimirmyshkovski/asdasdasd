@@ -44,7 +44,7 @@ export class TelegramBotController {
   }
 
   async handleWebhookByBotId(
-    request: HandleWebhookByBotIdRequest,
+    _request: HandleWebhookByBotIdRequest,
   ): Promise<HandleWebhookByBotIdResponse> {
     return {};
   }

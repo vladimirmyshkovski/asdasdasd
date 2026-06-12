@@ -20,7 +20,7 @@ export const getOrganizations = async (
 ) => {
   const { token } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_ORGANIZATIONS,
       variables,
       context: {

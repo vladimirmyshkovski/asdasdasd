@@ -12,7 +12,7 @@ export class MinioClientService {
     objectName: string;
   }): Promise<string> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName } = request;
+      const { bucketName, objectName } = request;
       const expiry = await this.getExpiry();
       const callback = (error: Error | null, url: string) => {
         if (!error) {
@@ -40,8 +40,7 @@ export class MinioClientService {
     contentType: string;
   }): Promise<UploadedObjectInfo> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName, buffer, size, contentType } =
-        request;
+      const { bucketName, objectName, buffer, size, contentType } = request;
       const callback = (error: Error | null, objInfo: UploadedObjectInfo) => {
         if (!error) {
           return resolve(objInfo);
@@ -69,7 +68,7 @@ export class MinioClientService {
     objectName: string;
   }): Promise<string> {
     return new Promise(async (resolve, reject) => {
-      const { account, bucketName, objectName } = request;
+      const { bucketName, objectName } = request;
       const expiry = await this.getExpiry();
       const callback = (error: Error | null, url: string) => {
         if (!error) {

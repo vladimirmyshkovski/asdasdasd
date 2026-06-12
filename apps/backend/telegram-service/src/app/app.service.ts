@@ -3,20 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import {
-  CreateTelegramAppInputDto,
-  CreateTelegramAppOutputDto,
-  GetTelegramAppByIdInputDto,
-  GetTelegramAppByIdOutputDto,
-  GetTelegramAppsByAccountIntputDto,
-  GetTelegramAppsByAccountOutputDto,
-  SendCodeByIdInputDto,
-  SendCodeByIdOutputDto,
-  UpdateTelegramAppByIdInputDto,
-  UpdateTelegramAppByIdOutputDto,
-  VerifyCodeByIdInputDto,
-  VerifyCodeByIdOutputDto,
-  GetTelegramAppsCountByAccountIntputDto,
-  GetTelegramAppsCountByAccountOutputDto,
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
   UpdateTelegramAppByIdRequestDto,
@@ -40,10 +26,7 @@ import {
   TelegramAppClientProvider,
 } from './provider';
 import { logger } from './app.logger';
-import {
-  DeleteTelegramAppByIdArgs,
-  DeleteTelegramAppByIdReturns,
-} from '@apps/backend/telegram-service/edgeql/queries';
+import {} from '@apps/backend/telegram-service/edgeql/queries';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
   GetAllTelegramAppIdsRequest,

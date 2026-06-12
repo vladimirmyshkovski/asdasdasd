@@ -13,7 +13,7 @@ import {
   UpdateMemberResponse,
 } from '@proto/auth/member.pb';
 
-const logger = getLogger('MemberService');
+const _logger = getLogger('MemberService');
 
 function getMemberServiceError(error: {
   code: MemberServiceErrorCode;

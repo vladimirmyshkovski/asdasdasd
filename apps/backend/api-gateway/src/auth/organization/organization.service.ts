@@ -16,7 +16,7 @@ import {
   UpdateOrganizationResponse,
 } from '@proto/auth/organization.pb';
 
-const logger = getLogger('OrganizationService');
+const _logger = getLogger('OrganizationService');
 
 function getOrganizationServiceError(error: {
   code: OrganizationServiceErrorCode;
