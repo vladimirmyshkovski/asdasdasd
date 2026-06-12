@@ -59,7 +59,7 @@ export class TelegramLegacyAuthService implements OnModuleInit {
     const response =
       await this.telegramLegacyAuthGRPCService.verifyCodeByAppId(request);
     if (response instanceof Observable) {
-      const { success, _error } = await firstValueFrom(response);
+      const { success } = await firstValueFrom(response);
       if (success) {
         return { ...success, verified: success.verified };
       }

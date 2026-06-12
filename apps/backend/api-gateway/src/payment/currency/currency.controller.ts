@@ -43,7 +43,7 @@ export class PaymentCurrencyController {
   async createPaymentCurrency(
     @Body() request: CreatePaymentCurrencyRequest,
   ): Promise<CreatePaymentCurrencyResponse> {
-    const { success, _error } =
+    const { success } =
       await this.currencyService.createPaymentCurrency(request);
     if (success) {
       return { success };
