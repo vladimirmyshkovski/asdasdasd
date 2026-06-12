@@ -8,6 +8,7 @@ import {
 } from '../../common/options';
 import { TeamResolver } from './team.resolver';
 import { TeamService } from './team.service';
+import { TeamController } from './team.controller';
 
 @Module({
   imports: [
@@ -16,7 +17,8 @@ import { TeamService } from './team.service';
       TEAM_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
+  controllers: [TeamController],
   providers: [TeamResolver, TeamService, AccountService, JwtService],
-  exports: [TeamResolver, TeamService],
+  exports: [TeamResolver, TeamService, TeamController],
 })
 export class TeamModule {}

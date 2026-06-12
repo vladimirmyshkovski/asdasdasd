@@ -35,6 +35,7 @@ message Organization {
 message CreateOrganizationRequest {
   string name = 1;
   string description = 2;
+  string accountId = 3;
 }
 
 message CreateOrganizationSuccessResponse {

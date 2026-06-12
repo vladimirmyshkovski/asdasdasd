@@ -38,13 +38,21 @@ export class OrganizationService {
         };
       }
 
-      // Note: The actual EdgeQL function may require account_id
-      // Using description only since proto doesn't have account_id
+      if (!request.accountId) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            message: 'Account ID is required',
+          },
+        };
+      }
+
       const result = await this.organizationDatabaseProvider.createOrganization(
         {
+          account_id: request.accountId,
           name: request.name,
           description: request.description,
-        } as any,
+        },
       );
 
       if (result && result.id) {

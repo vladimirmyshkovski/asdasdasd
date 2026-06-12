@@ -8,6 +8,7 @@ import {
 } from '../../common/options';
 import { CustomRoleResolver } from './customrole.resolver';
 import { CustomRoleService } from './customrole.service';
+import { CustomRoleController } from './customrole.controller';
 
 @Module({
   imports: [
@@ -16,12 +17,13 @@ import { CustomRoleService } from './customrole.service';
       CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
+  controllers: [CustomRoleController],
   providers: [
     CustomRoleResolver,
     CustomRoleService,
     AccountService,
     JwtService,
   ],
-  exports: [CustomRoleResolver, CustomRoleService],
+  exports: [CustomRoleResolver, CustomRoleService, CustomRoleController],
 })
 export class CustomRoleModule {}

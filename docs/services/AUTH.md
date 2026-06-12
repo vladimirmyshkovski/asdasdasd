@@ -95,6 +95,12 @@ EdgeDB встроенный UI рендерит форму логина/реги
 | Endpoint | Description | Status |
 |----------|-------------|--------|
 | `getCurrentAccount` | Получить текущий Account по auth_token | ✅ Работает |
+| `updateAccount` | Обновить профиль текущего Account | ✅ Работает |
+| `createOrganization` / `getOrganization` / `listOrganizations` / `updateOrganization` / `deleteOrganization` / `checkPermission` | Multi-tenancy | ✅ Работает |
+| `createCustomRole` / `getCustomRole` / `listCustomRolesByOrgId` / `updateCustomRole` / `deleteCustomRole` | RBAC | ✅ Работает |
+| `createInvitation` / `getInvitation` / `getInvitationByToken` / `listInvitationsByOrgId` / `acceptInvitation` / `revokeInvitation` | Onboarding | ✅ Работает |
+| `createTeam` / `getTeam` / `listTeamsByOrgId` / `updateTeam` / `deleteTeam` | Team management | ✅ Работает |
+| `createMember` / `getMember` / `listMembersByOrgId` / `updateMember` / `deleteMember` | Membership | ✅ Работает |
 
 **getCurrentAccount (детали):**
 - **Request:** `{ authToken: string }`
@@ -103,6 +109,85 @@ EdgeDB встроенный UI рендерит форму логина/реги
   - `0` INVALID_AUTH_TOKEN
   - `-1` UNRECOGNIZED
 - **Используется:** api-gateway для проксирования GraphQL/HTTP запросов → проверка JWT
+
+## REST API (api-gateway)
+
+REST-контроллеры для всех 6 auth submodules находятся в `apps/backend/api-gateway/src/auth/*/`. Все защищённые маршруты за `@UseGuards(JwtAuthGuard)` (JWT из cookie/Authorization header); публичные помечены `@Public()`.
+
+### Account (`/auth/account`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/auth/account` | ✅ JWT | Получить текущий authenticated account |
+| `PATCH` | `/auth/account` | ✅ JWT | Обновить name/avatarUrl текущего account |
+
+### CustomRole (`/auth/customroles`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/customroles` | ✅ JWT | Создать кастомную роль в организации |
+| `GET` | `/auth/customroles/:id` | 🌍 Public | Получить кастомную роль по id |
+| `GET` | `/auth/customroles?organizationId=...` | ✅ JWT | Список ролей организации |
+| `PATCH` | `/auth/customroles/:id` | ✅ JWT | Обновить name/permissions |
+| `DELETE` | `/auth/customroles/:id` | ✅ JWT | Удалить роль |
+
+### Invitation (`/auth/invitations`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/invitations` | ✅ JWT | Создать приглашение в организацию |
+| `GET` | `/auth/invitations/:id` | 🌍 Public | Получить приглашение по id |
+| `GET` | `/auth/invitations/by-token/:token` | 🌍 Public | Получить приглашение по токену (для accept flow) |
+| `GET` | `/auth/invitations?organizationId=...` | ✅ JWT | Список приглашений организации |
+| `POST` | `/auth/invitations/accept` | ✅ JWT | Принять приглашение (token в body) |
+| `DELETE` | `/auth/invitations/:id` | ✅ JWT | Отозвать приглашение |
+
+### Organization (`/auth/organizations`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/organizations` | ✅ JWT | Создать организацию (accountId из JWT) |
+| `GET` | `/auth/organizations/:id` | ✅ JWT | Получить организацию по id |
+| `GET` | `/auth/organizations?accountId=...` | ✅ JWT | Список организаций аккаунта |
+| `PATCH` | `/auth/organizations/:id` | ✅ JWT | Обновить name/description |
+| `DELETE` | `/auth/organizations/:id` | ✅ JWT | Удалить организацию |
+| `GET` | `/auth/organizations/check-permission?accountId=...&organizationId=...&permission=...` | ✅ JWT | Проверить permission |
+
+### Team (`/auth/teams`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/teams` | ✅ JWT | Создать team в организации |
+| `GET` | `/auth/teams/:id` | 🌍 Public | Получить team по id |
+| `GET` | `/auth/teams?organizationId=...` | ✅ JWT | Список teams организации |
+| `PATCH` | `/auth/teams/:id` | ✅ JWT | Обновить name/slug/isPublic |
+| `DELETE` | `/auth/teams/:id` | ✅ JWT | Удалить team |
+
+### Member (`/auth/members`)
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `POST` | `/auth/members` | ✅ JWT | Добавить account как member организации с role |
+| `GET` | `/auth/members/:id` | 🌍 Public | Получить member по id |
+| `GET` | `/auth/members?organizationId=...` | ✅ JWT | Список members организации |
+| `PATCH` | `/auth/members/:id` | ✅ JWT | Обновить role |
+| `DELETE` | `/auth/members/:id` | ✅ JWT | Удалить member |
+
+### Error mapping convention
+
+Каждый submodule имеет `*.helper.ts` который маппит proto `*ServiceErrorCode` в NestJS HTTP exceptions:
+- `*_INVALID_ARGUMENT` / `INVALID_ARGUMENT` → 400 BadRequest
+- `*_NOT_FOUND` / `*_ENTITY_NOT_FOUND` → 404 NotFound
+- `*_FORBIDDEN` / `PERMISSION_DENIED` → 403 Forbidden
+- `*_ALREADY_EXISTS` / `ALREADY_EXISTS` → 409 Conflict
+- `INVITATION_EXPIRED*` → 410 Gone
+- `*_INTERNAL` / `INTERNAL` → 500 InternalServerError
+- `UNRECOGNIZED` → 502 BadGateway
+- `INVALID_AUTH_TOKEN` → 400 BadRequest
+- default → 400 BadRequest
+
+## Last Updated
+2026-06-12 — добавлен раздел REST API с 29 endpoints для всех 6 auth submodules
 
 ## Database Schema (Gel)
 
