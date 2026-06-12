@@ -1,6 +1,6 @@
 # Validation Checklist
 
-> **Last updated:** 2026-06-12 — добавлен раздел про пересборку `kvads-local-base`
+> **Last updated:** 2026-06-12 — добавлен раздел про пересборку `kvads-local-base`, затем раздел 1 (`pnpm lint`) и перенумерованы остальные шаги
 >
 > **См. также:** [PROJECT.md](./PROJECT.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEPENDENCIES.md](./DEPENDENCIES.md)
 
@@ -14,24 +14,57 @@
 # 0. (один раз) Установка зависимостей
 pnpm install
 
-# 1. Генерация (proto + edgeql + gql)
+# 1. Линтинг (статический анализ)
+pnpm lint
+
+# 2. Генерация (proto + edgeql + gql)
 pnpm generate
 
-# 2. Сборка monorepo (по слоям зависимости)
+# 3. Сборка monorepo (по слоям зависимости)
 pnpm build:sequential
 
-# 3. Запуск dev-режима
+# 4. Запуск dev-режима
 pnpm start:dev
 
-# 4. (Опционально) Docker infra
+# 5. (Опционально) Docker infra
 cd infra/local && docker compose up --build -d
 ```
 
 ---
 
-## 1. `pnpm generate` — генерация артефактов
+## 1. `pnpm lint` — статический анализ (eslint)
 
-**Зачем первым:** разделяет ошибки **генерации** от ошибок **компиляции**. Если упадёт здесь — проблема в схемах (`.proto` / `.edgeql` / gql-определениях), а не в нашем TS-коде.
+**Зачем первым:** быстро отсекает синтаксические ошибки, неиспользуемые переменные/импорты и нарушения code style до генерации и сборки. Если eslint падает — исправлять позже больнее, потому что ошибка размножится в сгенерированный код.
+
+**Текущее состояние:** после последней зачистки (2026-06-12) во всех workspace-пакетах **0 errors, 0 warnings** с текущими конфигами eslint.
+
+> ⚠️ Если добавляешь новый файл или меняешь существующий — следи, чтобы не появились новые предупреждения.
+
+**Команда:**
+
+```bash
+pnpm lint
+```
+
+> Запускает eslint параллельно во всех workspace-пакетах. Каждый пакет использует свой `.eslintrc.js`.
+
+**Verify:**
+
+- Команда завершается с exit code 0
+- В выводе нет `error` или `warning` (кроме pre-existing, помеченных в известных ошибках)
+- Если есть `error` с prettier — запусти `pnpm --filter <pkg> lint -- --fix` или `npx prettier --write <file>`
+
+**Известные ошибки (IGNORE — pre-existing):**
+
+| Пакет | Ошибка | Статус |
+| --- | --- | --- |
+| apps/frontend/site | `packages not installed` / Astro-generate | ⚠️ Игнорировать — это Astro-проект, его линтинг не влияет на backend |
+
+---
+
+## 2. `pnpm generate` — генерация артефактов
+
+**Зачем вторым:** разделяет ошибки **генерации** от ошибок **компиляции**. Если упадёт здесь — проблема в схемах (`.proto` / `.edgeql` / gql-определениях), а не в нашем TS-коде.
 
 **Что генерирует:**
 
@@ -60,7 +93,7 @@ pnpm generate
 
 ---
 
-## 2. `pnpm build:sequential` — сборка monorepo
+## 3. `pnpm build:sequential` — сборка monorepo
 
 **Почему sequential, а не parallel:**
 
@@ -92,7 +125,7 @@ pnpm build:sequential
 
 ---
 
-## 3. `pnpm start:dev` — запуск всех dev-серверов
+## 4. `pnpm start:dev` — запуск всех dev-серверов
 
 Поднимает **все** сервисы в watch-режиме параллельно. Используется для smoke-test: "запускается ли то, что мы собрали?"
 
@@ -130,7 +163,7 @@ pkill -f "nest start" || pkill -f "ts-node-dev"
 
 ---
 
-## 4. (Опционально) Docker infra — `infra/local`
+## 5. (Опционально) Docker infra — `infra/local`
 
 Поднимает БД, Redis, MinIO и прочие инфраструктурные зависимости в Docker. **Нужно**, если менял:
 - Схему БД (`dbschema/`)
@@ -197,7 +230,7 @@ docker compose up --build -d
 
 ---
 
-## 5. (Опционально) Тесты
+## 6. (Опционально) Тесты
 
 Когда в плане есть изменения в бизнес-логике — прогоняй тесты пакета, который менялся. Глобальный `pnpm test` для monorepo пока **не стабилен** (не все пакеты настроены на jest).
 
@@ -225,11 +258,12 @@ pnpm --filter @kvads/proto test -- path/to/file.spec.ts
 
 | # | Шаг | Команда | Когда пропустить |
 | --- | --- | --- | --- |
-| 1 | Generate | `pnpm generate` | Не менял `.proto` / gql / edgeql |
-| 2 | Build | `pnpm build:sequential` | **Никогда** — это gate |
-| 3 | Start dev | `pnpm start:dev` | Чисто docs-изменения |
-| 4 | Docker infra | `cd infra/local && docker compose up --build -d` | Не менял инфру/схемы |
-| 5 | Tests (точечно) | `pnpm --filter <pkg> test` | Не менял логику |
+| 1 | Lint | `pnpm lint` | **Никогда** — если проект линтится, ошибки накапливаются |
+| 2 | Generate | `pnpm generate` | Не менял `.proto` / gql / edgeql |
+| 3 | Build | `pnpm build:sequential` | **Никогда** — это gate |
+| 4 | Start dev | `pnpm start:dev` | Чисто docs-изменения |
+| 5 | Docker infra | `cd infra/local && docker compose up --build -d` | Не менял инфру/схемы |
+| 6 | Tests (точечно) | `pnpm --filter <pkg> test` | Не менял логику |
 
 ---
 
@@ -263,9 +297,10 @@ pnpm --filter @kvads/proto test -- path/to/file.spec.ts
 Если времени мало, минимум:
 
 ```bash
+pnpm lint
 pnpm build:sequential
 ```
 
-Этот шаг **обязателен** всегда. Если он проходит — 90% гарантии, что кодовая база в порядке. Остальные шаги — для уверенности.
+Эти два шага **обязательны** всегда. Если проходят — 95% гарантии, что кодовая база в порядке. Остальные шаги — для уверенности.
 
 ---
