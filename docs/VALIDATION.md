@@ -1,0 +1,271 @@
+# Validation Checklist
+
+> **Last updated:** 2026-06-12 — добавлен раздел про пересборку `kvads-local-base`
+>
+> **См. также:** [PROJECT.md](./PROJECT.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEPENDENCIES.md](./DEPENDENCIES.md)
+
+Список шагов валидации, который нужно выполнить **после каждого плана** (refactor / new feature / bugfix), прежде чем считать работу сделанной. Это living document — дополняй, если найдёшь новый обязательный шаг.
+
+---
+
+## TL;DR
+
+```bash
+# 0. (один раз) Установка зависимостей
+pnpm install
+
+# 1. Генерация (proto + edgeql + gql)
+pnpm generate
+
+# 2. Сборка monorepo (по слоям зависимости)
+pnpm build:sequential
+
+# 3. Запуск dev-режима
+pnpm start:dev
+
+# 4. (Опционально) Docker infra
+cd infra/local && docker compose up --build -d
+```
+
+---
+
+## 1. `pnpm generate` — генерация артефактов
+
+**Зачем первым:** разделяет ошибки **генерации** от ошибок **компиляции**. Если упадёт здесь — проблема в схемах (`.proto` / `.edgeql` / gql-определениях), а не в нашем TS-коде.
+
+**Что генерирует:**
+
+- **Proto** (`libs/proto/src/source/proto/**/*.proto` → `libs/proto/src/target/**/*.pb.ts` + `.pb.js`)
+- **GraphQL types** (через `@graphql-codegen` в `libs/gql/`)
+- **EdgeQL / Gel interfaces** (для сервисов с `gel/` схемами: auth, cms, billing, payment, telegram)
+
+**Когда запускать явно:**
+
+- Поменял `.proto` файл
+- Поменял Gel-схему (`dbschema/`)
+- Поменял GraphQL запросы/мутации в `libs/gql/`
+- Хочешь быстро убедиться, что схемы валидны, до полной сборки
+
+**Команда:**
+
+```bash
+pnpm generate
+```
+
+**Verify:**
+
+- Команда завершается с exit code 0
+- Изменённые/новые файлы появились в `libs/proto/src/target/**`
+- Если ругается `protoc not found` — установи системно `protobuf-compiler` (например, `apt install protobuf-compiler` на Ubuntu)
+
+---
+
+## 2. `pnpm build:sequential` — сборка monorepo
+
+**Почему sequential, а не parallel:**
+
+`build` (parallel) валит всё разом при первой же ошибке и трудно понять, в каком пакете сломалось. `build:sequential` собирает **по слоям зависимости**:
+
+1. **Слой 1 — базовые либы:** `@kvads/proto` (внутри сам запускает `pnpm run generate` → tsc → `compile:pb:js`), `@kvads/content-parser`
+2. **Слой 2 — общие модули:** `logger-module`, `common-module`, `gel-module`, `minio-client-module`, `tgstat-module`, `yandex-kassa-module`, `server` (proto+nest)
+3. **Слой 3 — сервисы:** `auth-service`, `cms-service`, `telegram-service` (`billing-service` и `payment-service` пока не включены: `payment-service` имеет pre-existing build issue — см. `PROJECT.md`, `billing-service` в статусе Planned)
+
+Каждый следующий слой зависит от предыдущего. Если упал слой N — проблема в N или его зависимостях.
+
+**Команда:**
+
+```bash
+pnpm build:sequential
+```
+
+**Verify:**
+
+- Exit code 0
+- Нет TS-ошибок вида `error TS2304: Cannot find name 'XXX'` — значит, импорты и типы на месте
+- Нет ошибок `Property 'XXX' does not exist on type 'YYY'` — значит, proto/gql регенерация совпадает с использованием
+- Все `dist/` папки созданы
+
+**Если упало:**
+
+- Прочитай имя пакета из последней строки (`@kvads/XXX: FAIL`)
+- Иди в его `dist/` или в его TS-исходники и исправляй
+
+---
+
+## 3. `pnpm start:dev` — запуск всех dev-серверов
+
+Поднимает **все** сервисы в watch-режиме параллельно. Используется для smoke-test: "запускается ли то, что мы собрали?"
+
+> Если нужен только один сервис (например, при итерации над `auth-service`), используй точечный запуск: `pnpm --filter @kvads/auth-service start:dev`. Это быстрее и лог-чище.
+
+**Команда:**
+
+```bash
+pnpm start:dev
+```
+
+**Verify — каждый сервис должен:**
+
+- Залогировать что-то вроде `Nest application successfully started` или `🚀 Server listening on http://localhost:XXXX`
+- Не падать в crash-loop (постоянно перезапускаться)
+- Занять свой порт без `EADDRINUSE`
+
+**Известные ошибки (IGNORE — pre-existing, исправим позже):**
+
+| Сервис | Ошибка | Статус |
+| --- | --- | --- |
+| Любой сервис с зависимостью `@kvads/novu-module` (auth, cms, billing, payment, telegram) | `NOVU_API_KEY not found` / `NOVU_SECRET_KEY` | ⚠️ Игнорировать — нет ключа в `.env` |
+| payment-service | `0x...` ошибка (адрес/контракт) | ⚠️ Игнорировать — нет конфига для локальной сети |
+
+Если эти две появляются — это **нормально**. Любые **другие** ошибки — регрессия, нужно разбираться.
+
+**Как убить:**
+
+```bash
+# Найти и убить все dev-серверы
+pkill -f "nest start" || pkill -f "ts-node-dev"
+```
+
+Или просто `Ctrl+C` в tmux-сессии.
+
+---
+
+## 4. (Опционально) Docker infra — `infra/local`
+
+Поднимает БД, Redis, MinIO и прочие инфраструктурные зависимости в Docker. **Нужно**, если менял:
+- Схему БД (`dbschema/`)
+- Переменные окружения для инфры
+- `docker-compose.yaml`
+- Зависимости или workspace-пакеты (см. ⚠️ ниже про base image)
+
+**Команда:**
+
+```bash
+cd infra/local
+docker compose up --build -d
+```
+
+> Файл называется `docker-compose.yaml` (не `.yml`).
+
+**Verify:**
+
+```bash
+docker compose ps   # все контейнеры в состоянии "Up" / "healthy"
+docker compose logs --tail=50 <service>   # если что-то не стартануло
+```
+
+### ⚠️ CRITICAL: Base image `kvads-local-base` не пересобирается автоматически
+
+`docker compose up --build` пересобирает только сервис-уровень (`auth`, `cms`, `telegram`, и т.д.) — они все наследуются от `kvads-local-base:latest` через `FROM kvads-local-base:latest` в своих `Dockerfile.dev`.
+
+**Это значит:**
+
+- ✅ Изменил `docker-compose.yaml` → `up --build` подхватит
+- ❌ Добавил новый модуль в `modules/` или обновил `package.json` → **сервисы будут падать с `Cannot find module '@kvads/...'`**
+- ❌ Запустил `pnpm install` с новыми deps → **изменения не попадут в base**
+
+**Когда пересобирать base вручную:**
+
+- Добавил/удалил workspace-пакет (например, новый модуль в `modules/`)
+- Изменил `package.json` или `pnpm-lock.yaml` в корне
+- Изменил `pnpm-workspace.yaml`
+- Обновил системные зависимости в `infra/local/base.Dockerfile` (protoc, alpine пакеты)
+
+**Команда пересборки base:**
+
+```bash
+# Из КОРНЯ монорепо (не из infra/local!)
+docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+```
+
+> Контекст сборки — корень (`../..` в `base.Dockerfile`), поэтому запускай из `/home/.../asdasdasd/`, не из `infra/local/`.
+
+**После пересборки base — обязательно пересоздать контейнеры:**
+
+```bash
+cd infra/local
+docker compose down   # остановить старые (они используют старый base)
+docker compose up --build -d
+```
+
+**Как распознать, что base устарел:**
+
+- `docker compose ps` показывает все контейнеры `Up`, но `docker logs auth` показывает `TS2307: Cannot find module '@kvads/<новый-модуль>'`
+- Или: `docker images kvads-local-base` показывает дату сборки **до** твоих последних изменений в `package.json` / `pnpm-lock.yaml`
+
+**Симптом:** `Up` контейнер с 4+ TS-ошибками вида "Cannot find module" → точно base.
+
+---
+
+## 5. (Опционально) Тесты
+
+Когда в плане есть изменения в бизнес-логике — прогоняй тесты пакета, который менялся. Глобальный `pnpm test` для monorepo пока **не стабилен** (не все пакеты настроены на jest).
+
+**Команда (точечно):**
+
+```bash
+# Только proto-библиотека
+pnpm --filter @kvads/proto test
+
+# Только auth-service
+pnpm --filter @kvads/auth-service test
+
+# Конкретный файл
+pnpm --filter @kvads/proto test -- path/to/file.spec.ts
+```
+
+**Verify:**
+
+- Exit code 0
+- Не появились **новые** failing-тесты, которых не было до изменений
+
+---
+
+## Порядок выполнения — чеклист
+
+| # | Шаг | Команда | Когда пропустить |
+| --- | --- | --- | --- |
+| 1 | Generate | `pnpm generate` | Не менял `.proto` / gql / edgeql |
+| 2 | Build | `pnpm build:sequential` | **Никогда** — это gate |
+| 3 | Start dev | `pnpm start:dev` | Чисто docs-изменения |
+| 4 | Docker infra | `cd infra/local && docker compose up --build -d` | Не менял инфру/схемы |
+| 5 | Tests (точечно) | `pnpm --filter <pkg> test` | Не менял логику |
+
+---
+
+## Частые ошибки валидации
+
+### "Proto-файлы регенерированы, но TS не видит изменения"
+
+`libs/proto/src/target/auth/*.pb.{ts,js}` генерируется в **две стадии**:
+
+1. `generate:proto` → создаёт `.pb.ts` через `protoc-gen-ts_proto`
+2. `compile:pb:js` → создаёт `.pb.js` через `tsc` (нужно для Node.js runtime `require()`)
+
+Если шаг 2 пропущен, `pnpm start:dev` упадёт с `Cannot find module './account.pb.js'`. Всегда проверяй, что `*.pb.js` файлы тоже есть.
+
+### "TS-ошибки `Cannot find module '@kvads/XXX'`"
+
+Значит, не собрался какой-то зависимый пакет. Запусти `pnpm build:sequential` ещё раз и смотри, какой `@kvads/XXX` первый упал — его и собирай в первую очередь.
+
+### "start:dev падает на NOVU_API_KEY"
+
+Игнорируй. Это pre-existing, мы не трогали novu-конфиг.
+
+### "build:sequential прошёл, но start:dev падает"
+
+Чаще всего — `*.pb.js` не сгенерировался. Запусти `pnpm --filter @kvads/proto build` вручную и проверь, что `src/target/auth/*.pb.js` существует.
+
+---
+
+## Итого — минимальный smoke-test
+
+Если времени мало, минимум:
+
+```bash
+pnpm build:sequential
+```
+
+Этот шаг **обязателен** всегда. Если он проходит — 90% гарантии, что кодовая база в порядке. Остальные шаги — для уверенности.
+
+---
