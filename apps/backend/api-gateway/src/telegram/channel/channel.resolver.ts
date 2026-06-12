@@ -40,7 +40,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<CreateTelegramChannelsOutput> {
     console.log('input in createTelegramChannels', input);
     const { channels: channelInputs } = input;
@@ -73,7 +73,7 @@ export class TelegramChannelResolver {
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return this.telegramChannelService.updateTelegramChannelById(input);
   }
@@ -82,7 +82,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramChannelById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return this.telegramChannelService.deleteTelegramChannelById({ id });
   }
@@ -91,9 +91,9 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
     @GqlUser() user: { token: string; account: string },
-    @Args('id', { type: () => ID! }) id: string,
+    @Args('id', { type: () => ID }) id: string,
   ) {
-    const { success, error } =
+    const { success, _error } =
       await this.telegramChannelService.getTelegramChannelById({
         id,
       });
@@ -178,7 +178,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async app(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<TelegramAppModel> {
     const { id } = channel?.app;
 

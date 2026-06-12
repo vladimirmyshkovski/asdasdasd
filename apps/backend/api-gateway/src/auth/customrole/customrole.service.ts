@@ -13,7 +13,7 @@ import {
   UpdateCustomRoleResponse,
 } from '@proto/auth/customrole.pb';
 
-const logger = getLogger('CustomRoleService');
+const _logger = getLogger('CustomRoleService');
 
 function getCustomRoleServiceError(error: {
   code: CustomRoleServiceErrorCode;

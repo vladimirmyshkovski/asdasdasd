@@ -66,7 +66,7 @@ export class CreateTelegramChannelsOutput {
 
 @ObjectType()
 export class GetTelegramChannelsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 

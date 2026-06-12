@@ -76,7 +76,6 @@ import { getLogger } from './channel.logger';
 import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';
 import { MessageAdapter } from './adapters/messageAdapter';
-import { Observable } from 'rxjs';
 
 @Logger()
 @Controller()

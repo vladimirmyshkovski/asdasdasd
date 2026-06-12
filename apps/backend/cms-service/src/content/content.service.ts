@@ -17,10 +17,7 @@ import {
   GetContentByIdSuccessResponseDto,
 } from './dto/getContentById.dto';
 import { MessageContentDto } from './dto';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 import { handleContentServiceError } from './content.helper';
 
 // @Logger()

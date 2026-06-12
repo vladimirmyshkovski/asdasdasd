@@ -15,9 +15,7 @@ import {
 import {
   FileDto,
   FileMetadata,
-  GetAdminedPublicChannelByIdSuccessResponseDto,
   GetAdminedPublicChannelsByIdInputDto,
-  GetAdminedPublicChannelsByIdSuccessResponseDto,
   GetAllPinnedMessagesInputDto,
   GetInputFileBigDto,
   GetInputFileDto,
@@ -63,7 +61,6 @@ import {
   MessageOfChannelOutputDto,
   GetMessagesHistoryOfChannelOutputDto,
 } from '../dto/messageDto/getMessageHistoryOfChannel.dto';
-import PhotoSenderFactory from '../dto/fileSender/fileSenderFactories/photoSenderFactory';
 import { GetFileInputDto, GetFileOutputDto } from '../dto/filesDto/getFile.dto';
 import { MessageHistoryAdapter } from '../adapters';
 import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
@@ -562,7 +559,7 @@ export class TelegramChannelClientProvider {
     limit,
     offset,
   }: GetMessageHistoryOfChannelInputDto): Promise<GetMessagesHistoryOfChannelOutputDto> {
-    let response: Api.messages.TypeMessages;
+    let response: Api.messages.TypeMessages | undefined;
 
     try {
       response = await client.invoke(
@@ -576,7 +573,8 @@ export class TelegramChannelClientProvider {
 
     let result: MessageOfChannelOutputDto[] = [];
 
-    const messages = (response! as Api.messages.Messages).messages;
+    if (!response) return { messages: [], newOffest: offset };
+    const messages = (response as Api.messages.Messages).messages;
     for (let i = 0; i < messages.length; i++) {
       const message = messages[i];
       if (message.className == 'Message') {
@@ -639,7 +637,7 @@ export class TelegramChannelClientProvider {
           }),
         );
 
-        for (const message of (response! as Api.messages.Messages).messages) {
+        for (const message of (response as Api.messages.Messages).messages) {
           if (
             message.className == 'Message' &&
             message.groupedId &&
@@ -1201,7 +1199,7 @@ export class TelegramChannelClientProvider {
     );
 
     const result: MessageOfChannelOutputDto[] = [];
-    const messages = (response! as Api.messages.Messages).messages;
+    const messages = (response as Api.messages.Messages).messages;
     for (const message of messages) {
       const adaptedMessage = MessageHistoryAdapter.fromTgMessage(message);
       result.push(adaptedMessage);

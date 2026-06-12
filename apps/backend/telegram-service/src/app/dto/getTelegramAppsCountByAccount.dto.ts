@@ -7,7 +7,6 @@ import type {
   GetTelegramAppsCountByAccountErrorResponse,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/src/target/telegram/app.pb';
-import { TelegramAppService } from '../app.service';
 
 export class GetTelegramAppsCountByAccountOutputDto {
   @IsNumber()

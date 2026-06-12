@@ -16,7 +16,6 @@ import {
   GetTelegramPostByIdRequestDto,
   GetTelegramPostByIdResponseDto,
 } from './dto';
-import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramPostServiceControllerMethods()

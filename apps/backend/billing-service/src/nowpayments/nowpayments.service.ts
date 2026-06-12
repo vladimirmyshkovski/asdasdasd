@@ -58,7 +58,7 @@ export class NowPaymentsService {
     return response.data;
   }
 
-  verifyWebhookSignature(payload: string, signature: string): boolean {
+  verifyWebhookSignature(_payload: string, _signature: string): boolean {
     // TODO: implement HMAC verification using NOWPAYMENTS_WEBHOOK_SECRET
     return true;
   }

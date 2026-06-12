@@ -29,7 +29,7 @@ export const getTelegramAppById = async (
   const { token, fetchPolicy } = options;
 
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_TELEGRAM_APP_BY_ID,
       variables,
       context: {

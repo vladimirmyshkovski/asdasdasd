@@ -33,8 +33,6 @@ import {
   PublicationServiceControllerMethods,
   PublicationServiceErrorCode,
 } from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import { PublicationDirector } from './builder';
-import { Observable } from 'rxjs';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Controller()
@@ -45,7 +43,6 @@ export class PublicationController implements PublicationServiceController {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
-    const publicationDirector: PublicationDirector = new PublicationDirector();
     const success = await this.publicationService.createPublication(request);
     if (success) {
       return {

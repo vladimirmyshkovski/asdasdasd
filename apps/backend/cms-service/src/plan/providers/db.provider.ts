@@ -1,7 +1,5 @@
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { GelService } from '@kvads/gel-module';
 import { Injectable } from '@nestjs/common';
-
 import {
   createPlan,
   CreatePlanArgs,

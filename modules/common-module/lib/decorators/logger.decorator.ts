@@ -49,8 +49,6 @@ export const MethodLoggerDecorator = (
   descriptor: PropertyDescriptor,
   options?: MethodLoggerDecoratorOptions, // = DEFAULT_OPTIONS,
 ) => {
-  const original = descriptor.value;
-
   let logger: LoggerService;
 
   const method = descriptor?.value;

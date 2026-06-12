@@ -14,7 +14,7 @@ import {
   RevokeInvitationResponse,
 } from '@proto/auth/invitation.pb';
 
-const logger = getLogger('InvitationService');
+const _logger = getLogger('InvitationService');
 
 function getInvitationServiceError(error: {
   code: InvitationServiceErrorCode;

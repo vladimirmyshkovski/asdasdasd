@@ -26,7 +26,7 @@ export const getTeamsByOrgId = async (
 ) => {
   const { token } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_TEAMS_BY_ORG_ID,
       variables,
       context: {

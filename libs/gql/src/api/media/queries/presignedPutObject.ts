@@ -21,7 +21,7 @@ export const presignedPutObject = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: PRESIGNED_PUT_OBJECT,
       variables,
       context: {

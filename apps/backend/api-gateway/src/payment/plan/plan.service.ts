@@ -34,7 +34,7 @@ export class PaymentPlanService implements OnModuleInit {
   ): Promise<CreatePaymentPlanResponse> {
     const response = this.paymentPlanGrpcService.createPaymentPlan(args);
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success, error: _error } = await firstValueFrom(response);
       if (success) {
         return { success };
       }
@@ -47,7 +47,7 @@ export class PaymentPlanService implements OnModuleInit {
   ): Promise<GetPaymentPlanByIdResponse> {
     const response = await this.paymentPlanGrpcService.getPaymentPlanById(args);
     if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
+      const { success, error: _error } = await firstValueFrom(response);
       if (success) {
         return { success };
       }

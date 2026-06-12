@@ -99,7 +99,7 @@ export class PublicationModel implements Publication {
 
 @ObjectType()
 export class PublicationJobModel implements PublicationJob {
-  @Field(() => ID!)
+  @Field(() => ID)
   id: string;
 
   @Field(() => String)

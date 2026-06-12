@@ -21,7 +21,7 @@ export const getPublicationEmojisOrderExecutionById = async (
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID,
       variables,
       context: {

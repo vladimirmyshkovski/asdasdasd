@@ -30,7 +30,7 @@ export class TelegramLegacyAuthResolver {
     });
   }
 
-  @Mutation((returns) => VerifyCodeByIdOutput)
+  @Mutation((_returns) => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
   async verifyCodeByAppId(@Args('id') id: string, @Args('code') code: string) {
     return await this.telegramLegacyAuthService.verifyCodeByAppId({

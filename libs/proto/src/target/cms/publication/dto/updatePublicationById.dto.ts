@@ -1,4 +1,4 @@
-import { IsDate, IsNumber, IsString, IsUUID } from "class-validator";
+import { IsNumber, IsString, IsUUID } from "class-validator";
 import {
   UpdatePublicationByIdErrorResponse,
   PublicationServiceErrorCode,

@@ -1,7 +1,4 @@
-import {
-  MutationCreateInvitationArgs,
-  MutationAcceptInvitationArgs,
-} from "../../../__generated__/graphql";
+import { MutationCreateInvitationArgs } from "../../../__generated__/graphql";
 import { createInvitation, acceptInvitation } from "./mutations";
 import { getInvitationByToken, listInvitationsByOrgId } from "./queries";
 

@@ -23,7 +23,7 @@ export const getInvitationByToken = async (
 ) => {
   const { token } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_INVITATION_BY_TOKEN,
       variables,
       context: {

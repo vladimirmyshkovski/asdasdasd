@@ -24,7 +24,9 @@ export class ContentCacheProvider implements ContentProvider {
     return args.id;
   }
 
-  async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
+  async createContent(
+    _input: CreateContentArgs,
+  ): Promise<CreateContentReturns> {
     try {
       throw Error('');
     } catch {

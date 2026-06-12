@@ -119,7 +119,7 @@ export class OrganizationService {
   }
 
   async listOrganizations(
-    request: ListOrganizationsRequest,
+    _request: ListOrganizationsRequest,
   ): Promise<ListOrganizationsResponse> {
     try {
       // listOrganizations doesn't have account_id in proto - would need context

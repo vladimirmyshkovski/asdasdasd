@@ -46,10 +46,10 @@ export class TelegramAuthenticationConsumer {
   async verifyCode(job: Job<{ id: string; code: string }>) {
     const { id } = job.data;
     try {
-      const { verified } = await this.client.verify(job.data);
+      const { verified: _verified } = await this.client.verify(job.data);
       const app = await this.database.getTelegramAppById({ id });
       if (app) {
-        const updatedTelegramApp = await this.database.updateTelegramAppById({
+        const _updatedTelegramApp = await this.database.updateTelegramAppById({
           id,
           active: true,
         });

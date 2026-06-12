@@ -21,18 +21,6 @@ class PlanDto {
   id: string;
 }
 
-class PostDto {
-  @ApiProperty({
-    example: "487cba72-7e5a-11ed-846e-032c05ae1619",
-    description: "Post ID (UUID4)",
-    format: "string",
-    type: String,
-    required: false,
-  })
-  @IsUUID()
-  id: string;
-}
-
 class ContentDto {
   @ApiProperty({
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",

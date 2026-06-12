@@ -1,11 +1,9 @@
-import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 
 import { TelegramAppService } from '../../app';
 import { TelegramClientProvider } from '../../common/provider/client.provider';
 import { TelegramChannelHelper } from '../channel.helper';
-import { getLogger } from '../channel.logger';
 import { TelegramClientResponseDto } from '../dto';
-import { TelegramClient } from 'telegram';
 
 @Injectable()
 export class BaseTelegramChannelService {

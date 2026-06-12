@@ -34,7 +34,7 @@ import { SentryModule } from '@kvads/sentry-module';
       autoSchemaFile: true,
       sortSchema: true,
       installSubscriptionHandlers: true,
-      formatError: (formattedError: GraphQLFormattedError, error) => {
+      formatError: (formattedError: GraphQLFormattedError, _error) => {
         const exception = formattedError?.extensions?.exception as {
           response?: { message?: string };
         };
