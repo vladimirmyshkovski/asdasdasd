@@ -889,6 +889,55 @@ export class PublicationController {
 
 **Полный пример модуля:** `apps/backend/api-gateway/src/cms/plan/` (reference implementation).
 
+### REST Response Convention (Success vs Error)
+
+**Почему REST отличается от gRPC?**
+
+В gRPC нет HTTP status codes — у сообщения нет встроенного способа сигнализировать об успехе или ошибке. Поэтому proto-файлы используют `oneof response { SuccessResponse success = 1; ErrorResponse error = 2; }` — клиент **всегда** получает `Response` и проверяет, какое поле заполнено.
+
+REST уже имеет HTTP status codes (2xx = успех, 4xx = ошибка клиента, 5xx = ошибка сервера). Копировать эту информацию в JSON body — избыточно. Клиент REST читает HTTP status, чтобы понять успех или ошибка, и парсит body соответственно.
+
+**Конвенция REST response:**
+
+| Ситуация | Что возвращает controller | HTTP status |
+|---|---|---|
+| Успех | `return successDto` (конкретный `SuccessResponseDto`) | 200 / 201 |
+| Ошибка | `throw new HttpException(errorDto, statusCode)` | 400 / 404 / 409 / ... |
+
+**`ResponseDto` (discriminated union) — только для Swagger документации.** В runtime body всегда конкретный тип, никогда — union.
+
+**Пример controller:**
+
+```typescript
+// apps/backend/api-gateway/src/cms/publication/publication.controller.ts
+@Post()
+@ApiCreatedResponse({ description: 'Publication created', type: CreatePublicationResponseDto })
+@ApiBadRequestResponse({ description: 'Validation failed', type: CreatePublicationErrorResponseDto })
+@ApiConflictResponse({ description: 'Channel not found or access denied', type: CreatePublicationErrorResponseDto })
+async createPublication(
+  @Body() dto: CreatePublicationRequestDto,
+): Promise<CreatePublicationSuccessResponseDto> {
+  const { success, error } = await this.publicationService.createPublication(dto);
+  if (success) {
+    return success; // ← 201 + CreatePublicationSuccessResponseDto
+  }
+  throw new HttpException(error, HttpStatus.CONFLICT); // ← 409 + CreatePublicationErrorResponseDto body
+}
+```
+
+**Обработка ошибок** — `error` объект это уже `CreatePublicationErrorResponseDto` (с полями `code` и `message`). `ValidationPipe` уже пробросил `BadRequestException`, если входные данные невалидны — controller не должен повторно проверять `@IsUUID()` и т.д.
+
+**Swagger:** `@ApiResponse({ type: ResponseDto })` — показывает все возможные ответы (и success, и error) в документации. Это не значит, что runtime возвращает union.
+
+**Правило 12:** REST response — success возвращается напрямую (`SuccessResponseDto` + 2xx), error выбрасывается как `HttpException(ErrorResponseDto, statusCode)`. `ResponseDto` union — только для Swagger docs (`@ApiResponse`), НЕ как runtime response body.
+
+| | gRPC | REST | GraphQL |
+|---|---|---|---|
+| **Request** | proto message | `@Body() RequestDto` | `@Args() RequestDto` |
+| **Success** | `oneof success` field | `return SuccessResponseDto` + 2xx | `return SuccessResponseDto` |
+| **Error** | `oneof error` field | `throw HttpException(ErrorResponseDto, statusCode)` + 4xx | `throw GraphQLException(ErrorResponseDto)` |
+| **Union** | `oneof` — обязателен (нет status codes) | `@ApiResponse()` — только для docs | `@ApiResponse()` — только для docs |
+
 ---
 
 ## Слой 6: GraphQL Client (libs/gql)
