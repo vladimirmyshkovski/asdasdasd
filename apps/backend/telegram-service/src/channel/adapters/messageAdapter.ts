@@ -1,4 +1,4 @@
-import { SendMessageInChannelByChannelIdRequest } from '@kvads/proto/dist/target/telegram/channel.pb';
+import { SendMessageInChannelByChannelIdRequest } from '@kvads/proto/src/target/telegram/channel.pb';
 import { SendMessageInChannelByChannelIdRequestDto } from '../dto';
 import { FileRequestAdapter } from './fileRequestAdapter';
 

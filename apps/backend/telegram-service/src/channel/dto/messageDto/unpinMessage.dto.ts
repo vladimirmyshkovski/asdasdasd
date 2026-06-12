@@ -5,7 +5,7 @@ import {
   UnpinMessageResponse,
   UnpinMessageSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class UnpinMessageInputDto {
   client: TelegramClient;
@@ -31,8 +31,6 @@ export class UnpinMessageErrorResponseDto implements UnpinMessageErrorResponse {
   message: string;
 }
 
-export class UnpinMessageSuccessResponseDto
-  implements UnpinMessageSuccessResponse
-{
+export class UnpinMessageSuccessResponseDto implements UnpinMessageSuccessResponse {
   succeed: boolean;
 }

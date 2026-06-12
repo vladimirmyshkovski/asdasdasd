@@ -1,2 +1,2 @@
-export * from './publication.pb';
-export * from './dto';
+export * from "./publication.pb";
+export * from "./dto";

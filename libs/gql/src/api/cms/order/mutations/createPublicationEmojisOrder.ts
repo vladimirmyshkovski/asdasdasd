@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationCreatePublicationEmojisOrderArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationCreatePublicationEmojisOrderArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const CREATE_PUBLICATION_EMOJIS_ORDER = gql(`
   mutation createPublicationEmojisOrder(
@@ -16,7 +16,7 @@ const CREATE_PUBLICATION_EMOJIS_ORDER = gql(`
 
 export const createPublicationEmojisOrder = async (
   variables: MutationCreatePublicationEmojisOrderArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -25,16 +25,16 @@ export const createPublicationEmojisOrder = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.createPublicationEmojisOrder;
     }
   } catch (error) {
-    console.error('Error in createPublication', createPublicationEmojisOrder);
-    let message = 'error';
+    console.error("Error in createPublication", createPublicationEmojisOrder);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

@@ -32,7 +32,7 @@ export const getPaymentEvmInvoicesByAccount = async (options: {
 }) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_PAYMENT_EVM_INVOICES_BY_ACCOUNT,
       context: {
         headers: {

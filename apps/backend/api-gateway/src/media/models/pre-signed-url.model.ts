@@ -2,10 +2,10 @@ import { Field, InputType, ObjectType } from '@nestjs/graphql';
 
 @InputType()
 export class PresignedPutObjectInput {
-  @Field((type) => String)
+  @Field((_type) => String)
   bucketName: string;
 
-  @Field((type) => String)
+  @Field((_type) => String)
   objectName: string;
 }
 
@@ -14,6 +14,6 @@ export class PresignedGetObjectInput extends PresignedPutObjectInput {}
 
 @ObjectType()
 export class PresignedUrl {
-  @Field((type) => String)
+  @Field((_type) => String)
   url: string;
 }

@@ -93,7 +93,7 @@ export class TelegramAuthenticationProvider {
         },
       },
     );
-    const user = this.parser.parseUser(response);
+    const _user = this.parser.parseUser(response);
   }
 
   /**
@@ -127,7 +127,7 @@ export class TelegramAuthenticationProvider {
     if (response.className === 'auth.AuthorizationSignUpRequired') {
       throw new Error('Sign up');
     } else if (response.className === 'auth.Authorization') {
-      const user = this.parser.parseUser(response.user);
+      const _user = this.parser.parseUser(response.user);
       if (response.setupPasswordRequired) {
         return { passwordRequired: true };
         // TODO: HERE WE NEED ASK PASSWORD FROM USER
@@ -197,7 +197,7 @@ export class TelegramAuthenticationLegacyProvider {
         },
       },
     );
-    const user = this.parser.parseUser(response);
+    const _user = this.parser.parseUser(response);
   }
 
   /**
@@ -231,7 +231,7 @@ export class TelegramAuthenticationLegacyProvider {
     if (response.className === 'auth.AuthorizationSignUpRequired') {
       throw new Error('Sign up');
     } else if (response.className === 'auth.Authorization') {
-      const user = this.parser.parseUser(response.user);
+      const _user = this.parser.parseUser(response.user);
       if (response.setupPasswordRequired) {
         return { passwordRequired: true };
         // TODO: HERE WE NEED ASK PASSWORD FROM USER

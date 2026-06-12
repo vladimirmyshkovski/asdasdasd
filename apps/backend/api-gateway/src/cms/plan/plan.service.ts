@@ -5,7 +5,7 @@ import {
   PlanServiceController,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+} from '@proto/cms/plan.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 
@@ -19,10 +19,7 @@ import {
   GetPlansByChannelIdRequestDto,
   GetPlansByChannelIdResponseDto,
 } from './dto';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 
 // @Logger()
 @Injectable()

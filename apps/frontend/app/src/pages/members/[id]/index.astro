@@ -1,0 +1,59 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import { getMember } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'cache-first'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const memberId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let member: any = undefined;
+
+try {
+  const result = await getMember({ id: memberId }, { token, fetchPolicy });
+  if (result) member = result as any;
+} catch (e) {
+  console.error('Error in members/[id]/index', e);
+}
+---
+
+<Layout title="Member Details">
+  {member ? (
+    <div class="card shadow-xl m-5">
+      <div class="card-body">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-3xl font-bold">Member Details</h1>
+            <div class="mt-4 space-y-2">
+              <p><strong>ID:</strong> {member.id}</p>
+              <p><strong>Account ID:</strong> {member.accountId}</p>
+              <p><strong>Organization ID:</strong> {member.organizationId}</p>
+              <p><strong>Role ID:</strong> {member.roleId || '-'}</p>
+              <p><strong>Joined:</strong> {member.joinedAt ? new Date(member.joinedAt).toLocaleDateString() : '-'}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href={`/members/${memberId}/update?orgId=${orgId}`} class="btn btn-sm btn-outline btn-warning">
+              Edit Role
+            </a>
+            <a href={`/members/${memberId}/delete?orgId=${orgId}`} class="btn btn-sm btn-outline btn-error">
+              Remove
+            </a>
+            <a href={`/members?orgId=${orgId}`} class="btn btn-sm btn-outline">
+              Back
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="flex flex-col items-center justify-center p-20">
+      <p class="text-lg">Member not found</p>
+      <a href={orgId ? `/members?orgId=${orgId}` : '/members'} class="btn btn-primary mt-4">Back to Members</a>
+    </div>
+  )}
+</Layout>

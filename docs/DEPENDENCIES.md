@@ -1,0 +1,275 @@
+# Dependencies
+
+> Last updated: 2026-05-23
+> Branch: `11_12_25_ivan`
+
+---
+
+## Changes (2026-05-23)
+
+### Batch 1: Cleanup
+- **Removed:** `mongoose`, `@nestjs/mongoose`, `@trpc/client`, `@trpc/server`, `apollo-server-core` (not used)
+
+### Batch 2: NestJS Core Updates
+- **Updated:** `@nestjs/platform-express` → v11.1.23, `@nestjs/microservices` → v11.1.23, `@nestjs/config` → v4.0.4
+
+### Batch 3: NestJS GraphQL
+- **Updated:** `@nestjs/graphql` → v13.4.2, `@nestjs/apollo` → v13.4.2
+
+### Batch 4: NestJS Auth & Utils
+- **Updated:** `@nestjs/jwt` → v11.0.2, `@nestjs/passport` → v11.0.5, `@nestjs/terminus` → v11.1.1, `@nestjs/cache-manager` → v3.1.2, `@nestjs/bull` → v11.0.4
+
+### Batch 5: Apollo
+- **Updated:** `@apollo/client` → v4.2.0, `@apollo/server` → v5.5.1
+
+### Batch 6: Testing
+- **Updated:** `supertest` → v7.2.2, `@types/supertest` → v7.2.0
+
+### Batch 7: NestJS Utils
+- **Updated:** `@nestjs/swagger` → v11.4.4, `@nestjs/throttler` → v6.5.0, `@nestjs/testing` → v11.1.23, `@nestjs/schedule` → v6.1.3
+
+### Batch 8: Middleware & Cache
+- **Updated:** `@nestjs/axios` → v4.0.1, `body-parser` → v2.2.2, `cache-manager` → v7.2.8, `cache-manager-redis-yet` → v5.1.5
+
+### Batch 9: Auth
+- **Updated:** `bcrypt` → v6.0.0, `@types/bcrypt` → v6.0.0
+
+---
+
+## Core Technologies
+
+| Technology | Version | Usage |
+|------------|---------|-------|
+| Node.js | 22.9.0 | Runtime |
+| pnpm | 9.12.0 | Package manager |
+
+---
+
+## Backend Dependencies
+
+### NestJS
+- `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express` - Core framework (v11 ✅)
+- `@nestjs/microservices` - Microservices support (v11 ✅)
+- `@nestjs/graphql`, `@nestjs/apollo` - GraphQL integration (v13 ✅)
+- `@nestjs/bull` - Redis-based job queue (v11 ✅)
+- `@nestjs/schedule` - Task scheduling (v3.0.4 → v6.1.3 ⚠️)
+- `@nestjs/swagger` - API documentation (v7.3.1 → v11.4.4 ⚠️)
+- `@nestjs/terminus` - Health checks (v11 ✅)
+- `@nestjs/throttler` - Rate limiting (v5.1.2 → v6.5.0 ⚠️)
+- `@nestjs/axios` - HTTP axios integration (v1.0.1 → v4.0.1 ⚠️)
+- `@nestjs/testing` - Testing utilities (v9.4.3 → v11.1.23 ⚠️)
+
+### Databases & Cache
+- `edgeql-js` / `edgedb` - Gel client (v1.5.9 → v2.0.1 ⚠️)
+- `ioredis` - Redis client
+- `cache-manager`, `cache-manager-redis-yet` - Caching (v5.7.6 → v7.2.8 ⚠️)
+- `redis` - Redis client (v4.6.11 → v5.12.1 ⚠️)
+
+### Message Queues
+- `bull` - Redis-based queue
+- `kafkajs` - Kafka client
+- `mqtt` - MQTT client
+- `nats` - NATS client (**Deprecated** ❌)
+
+### Blockchain (Payment Service)
+- `wagmi` - Ethereum React hooks (v2.12.8 → v3.6.15 ⚠️ VERY HIGH)
+- `viem` - Ethereum client (v2.21.2 → v2.50.4 ⚠️)
+- `@noble/curves` - Elliptic curves cryptography
+- `@wagmi/core`, `@wagmi/connectors` - Wagmi core (v2.x → v8.x ⚠️ VERY HIGH)
+
+### API & Communication
+- `@apollo/server`, `@apollo/client` - GraphQL (v5/v4 ✅)
+- `@trpc/server` - tRPC (v10.45.2 → v11.17.0 ⚠️)
+- `@grpc/grpc-js`, `@grpc/proto-loader` - gRPC
+- `helmet` - Security headers (v8.2.0 ✅)
+- `body-parser` - Request body parsing (v1.20.2 → v2.2.2 ⚠️)
+
+### Storage
+- `minio` - S3-compatible storage
+- `@aws-sdk/client-s3` - AWS S3
+
+### Authentication
+- `passport`, `@nestjs/passport` - Authentication (v11 ✅)
+- `bcrypt` - Password hashing (v5.1.1 → v6.0.0 ⚠️)
+- `jsonwebtoken`, `@nestjs/jwt` - JWT tokens (v11 ✅)
+
+---
+
+## Frontend Dependencies
+
+### Astro & Integrations
+- `astro` - Framework (v3.6.5 → v6.3.7 ⚠️ HIGH)
+- `@astrojs/react` - React integration (⚠️)
+- `@astrojs/svelte` - Svelte integration (⚠️)
+- `@astrojs/tailwind` - Tailwind integration (⚠️)
+- `@astrojs/node` - Node adapter (⚠️)
+- `@astrojs/netlify` - Netlify adapter (⚠️)
+- `@astrojs/vercel` - Vercel adapter (⚠️)
+
+### UI
+- `tailwindcss` - Styling (v3.4.9 → v4.3.0 ⚠️ VERY HIGH)
+- `daisyui` - Tailwind components (v2.52.0 → v5.5.20 ⚠️ HIGH)
+- `flowbite` - Components (v2.5.1 → v4.0.2 ⚠️)
+- `react`, `react-dom` - UI framework (v18.3.1 → v19.2.6 ⚠️)
+
+### State & Data
+- `@apollo/client` - GraphQL client (v4 ✅)
+- `nanostores` - State management (v1.3.0 ✅)
+- `zod` - Schema validation (v3.23.8 → v4.4.3 ⚠️ HIGH)
+
+### Forms
+- `yup` - Schema validation for forms (v0.32.11 → v1.7.1 ⚠️)
+
+### Build & Dev
+- `typescript` - Language (v5.5.4 → v6.0.3 ⚠️ HIGH)
+- `@astrojs/check` - Astro type checking (✅)
+- `vite-plugin-pwa` - PWA support (v0.14.7 → v1.3.0 ⚠️)
+
+---
+
+## Shared Libraries
+
+| Package | Version | Status |
+|---------|---------|--------|
+| `graphql` | 16.8.1 | ✅ |
+| `graphql-codegen` | 5.0.2 | ⚠️ graphql-codegen packages outdated |
+| `zod` | 3.23.8 | ⚠️ v4.4.3 available |
+| `winston` | 3.19.0 | ✅ |
+| `axios` | 1.16.1 | ✅ |
+
+---
+
+## Update Status
+
+### ✅ Up to Date (31 packages)
+
+| Package | Version |
+|---------|---------|
+| `@nestjs/platform-express` | 11.1.23 |
+| `@nestjs/microservices` | 11.1.23 |
+| `@nestjs/config` | 4.0.4 |
+| `@nestjs/graphql` | 13.4.2 |
+| `@nestjs/apollo` | 13.4.2 |
+| `@nestjs/jwt` | 11.0.2 |
+| `@nestjs/passport` | 11.0.5 |
+| `@nestjs/terminus` | 11.1.1 |
+| `@nestjs/cache-manager` | 3.1.2 |
+| `@nestjs/bull` | 11.0.4 |
+| `@nestjs/swagger` | 11.4.4 |
+| `@nestjs/throttler` | 6.5.0 |
+| `@nestjs/testing` | 11.1.23 |
+| `@nestjs/schedule` | 6.1.3 |
+| `@nestjs/axios` | 4.0.1 |
+| `@apollo/client` | 4.2.0 |
+| `@apollo/server` | 5.5.1 |
+| `supertest` | 7.2.2 |
+| `@types/supertest` | 7.2.0 |
+| `helmet` | 8.2.0 |
+| `nanostores` | 1.3.0 |
+| `rimraf` | 6.1.3 |
+| `@astrojs/check` | 0.9.9 |
+| `@grpc/proto-loader` | 0.8.1 |
+| `@vite-pwa/astro` | 1.2.0 |
+| `prettier-plugin-astro` | 0.14.1 |
+| `husky` | 9.1.7 |
+| `eslint-plugin-jsx-a11y` | 6.10.2 |
+| `abitype` | 1.2.4 |
+| `body-parser` | 2.2.2 |
+| `bcrypt` | 6.0.0 |
+| `cache-manager` | 7.2.8 |
+| `cache-manager-redis-yet` | 5.1.5 |
+
+**Commits:** `16626f6ba`, `06d42bfb8`, `a37b38fce`, `bc68209e6`, `3ca6c2c50`, `27046d41d`, `d0900d8f6`, `4e2e7f6f3`, `e89b3af4b`
+
+### ⚠️ Needs Update
+
+| Package | Current | Latest | Risk |
+|---------|---------|--------|------|
+| `@trpc/server` | 10.45.2 | 11.17.0 | Medium |
+| `@trpc/client` | 10.45.2 | 11.17.0 | Medium |
+| `redis` | 4.6.11 | 5.12.1 | HIGH |
+| `zod` | 3.23.8 | 4.4.3 | HIGH |
+| `edgedb` | 1.5.9 | 2.0.1 | HIGH |
+| `@graphql-tools/links` | 10.0.8 | 11.x | ⚠️ |
+| `@graphql-tools/utils` | 11.1.0 | 11.x | ⚠️ |
+
+### 🚨 Major Migration Needed
+
+| Package | Current | Latest | Effort |
+|---------|---------|--------|--------|
+| `@types/node` | 16.18.x → 22.7.4 | 25.9.1 | HIGH |
+| `@types/jest` | 27.4.1 → 29.5.11 | 30.0.0 | HIGH |
+| `@types/express` | 4.17.21 | 5.0.6 | HIGH |
+| `@typescript-eslint/*` | 5.62.0 → 6.13.2 | 8.59.4 | HIGH |
+| `eslint` | 8.55.0 | 10.4.0 | HIGH |
+| `typescript` | 5.5.4 | 6.0.3 | HIGH |
+| `wagmi` | 2.12.8 | 3.6.15 | VERY HIGH |
+| `@wagmi/*` | 2.x | 8.x | VERY HIGH |
+| `viem` | 2.21.2 | 2.50.4 | HIGH |
+| `daisyui` | 2.52.0 | 5.5.20 | HIGH |
+| `tailwindcss` | 3.4.9 | 4.3.0 | VERY HIGH |
+| `astro` | 3.6.5 | 6.3.7 | HIGH |
+| `@astrojs/*` | 3.x | 7.x | HIGH |
+| `jest` | 27.5.1 → 29.7.0 | 30.4.2 | HIGH |
+| `ts-proto` | 1.176.1 | 2.11.8 | HIGH |
+| `react` | 18.3.1 | 19.2.6 | HIGH |
+| `react-dom` | 18.3.1 | 19.2.6 | HIGH |
+| `yup` | 0.32.11 | 1.7.1 | HIGH |
+| `flowbite` | 2.5.1 | 4.0.2 | HIGH |
+| `vite-plugin-pwa` | 0.14.7 | 1.3.0 | HIGH |
+
+### 🚫 Deprecated / Removed
+
+| Package | Status | Action |
+|---------|--------|--------|
+| `mongoose` | **Removed** | Not used |
+| `@nestjs/mongoose` | **Removed** | Not used |
+| `@trpc/client` | **Removed** | Not used |
+| `@trpc/server` | **Removed** | Not used |
+| `apollo-server-core` | **Deprecated** | Already using @apollo/server v5 |
+| `nats` | **Deprecated** | Migrate to nats v3 or alternative |
+
+---
+
+## Update Strategy
+
+### Phase 1: Safe Updates ✅ COMPLETED
+Batch 1-6 completed. All NestJS, Apollo, and testing packages updated.
+
+### Phase 2: ⚠️ In Progress (NestJS Utils)
+- `@nestjs/swagger`, `@nestjs/throttler`, `@nestjs/axios`, `@nestjs/schedule`, `@nestjs/testing`
+- `@nestjs/config` — already v4.0.4 ✅
+
+### Phase 3: 🚨 Major Migrations (Dedicated Sprint)
+These require significant work:
+- **Tailwind v3→v4** - CSS breaking changes
+- **Wagmi v2→v3** - Core API changes
+- **TypeScript v5→v6** - Compiler changes
+- **ESLint v8→v10** - Flat config migration
+- **Astro v3→v6** - Major framework upgrade
+- **React v18→v19** - New features, but mostly compatible
+
+### Phase 4: Low Priority (When convenient)
+- `body-parser` v1→v2 (small breaking change)
+- `@graphql-tools/*` packages
+- `flowbite`, `yup`, `daisyui` (UI libs)
+
+---
+
+## Notes
+
+- `tslib` showing 2.6.2 in node_modules is **NOT A BUG** — pnpm deduplicates to oldest compatible version
+- Multiple versions of packages in `.pnpm` store is normal pnpm behavior
+- Node.js warning: `WARN: Unsupported engine: wanted: {"node":"22.9.0"} (current: {"node":"v22.22.0"})` — patch version mismatch, not critical
+
+---
+
+## Husky Deprecation Notice
+
+Husky v9.1.7 installed but old pre-commit format detected:
+```
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+```
+
+This format will fail in husky v10.0.0. Consider migrating to **lefthook** as alternative.

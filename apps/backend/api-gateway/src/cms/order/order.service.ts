@@ -1,34 +1,34 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
-  CreatePublicationJoinsOrderRequest,
-  CreatePublicationJoinsOrderResponse,
-  CreatePublicationJoinsOrderExecutionRequest,
-  CreatePublicationJoinsOrderExecutionResponse,
-  CreatePublicationViewsOrderRequest,
-  CreatePublicationViewsOrderResponse,
-  CreatePublicationViewsOrderExecutionRequest,
-  CreatePublicationViewsOrderExecutionResponse,
-  CreatePublicationEmojisOrderRequest,
-  CreatePublicationEmojisOrderResponse,
   CreatePublicationEmojisOrderExecutionRequest,
   CreatePublicationEmojisOrderExecutionResponse,
-  PublicationActionOrderServiceClient,
-  PUBLICATION_ACTION_ORDER_SERVICE_NAME,
+  CreatePublicationEmojisOrderRequest,
+  CreatePublicationEmojisOrderResponse,
+  CreatePublicationJoinsOrderExecutionRequest,
+  CreatePublicationJoinsOrderExecutionResponse,
+  CreatePublicationJoinsOrderRequest,
+  CreatePublicationJoinsOrderResponse,
+  CreatePublicationViewsOrderExecutionRequest,
+  CreatePublicationViewsOrderExecutionResponse,
+  CreatePublicationViewsOrderRequest,
+  CreatePublicationViewsOrderResponse,
   GetPublicationEmojisOrderByIdRequest,
   GetPublicationEmojisOrderByIdResponse,
   GetPublicationEmojisOrderExecutionByIdRequest,
   GetPublicationEmojisOrderExecutionByIdResponse,
-  GetPublicationViewsOrderExecutionByIdRequest,
-  GetPublicationViewsOrderExecutionByIdResponse,
-  GetPublicationJoinsOrderExecutionByIdResponse,
-  GetPublicationJoinsOrderExecutionByIdRequest,
-  GetPublicationJoinsOrderByIdResponse,
-  GetPublicationJoinsOrderByIdRequest,
-  GetPublicationViewsOrderByIdResponse,
-  GetPublicationViewsOrderByIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/dist/target/cms/order/order.pb';
+  GetPublicationJoinsOrderByIdRequest,
+  GetPublicationJoinsOrderByIdResponse,
+  GetPublicationJoinsOrderExecutionByIdRequest,
+  GetPublicationJoinsOrderExecutionByIdResponse,
+  GetPublicationViewsOrderByIdRequest,
+  GetPublicationViewsOrderByIdResponse,
+  GetPublicationViewsOrderExecutionByIdRequest,
+  GetPublicationViewsOrderExecutionByIdResponse,
+  PUBLICATION_ACTION_ORDER_SERVICE_NAME,
+  PublicationActionOrderServiceClient,
+} from '@proto/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
@@ -37,7 +37,7 @@ import {
   CreatePaymentAmountSuccessResponse,
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceClient,
-} from '@kvads/proto/dist/target/payment/amount/amount.pb';
+} from '@proto/payment/amount/amount.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()

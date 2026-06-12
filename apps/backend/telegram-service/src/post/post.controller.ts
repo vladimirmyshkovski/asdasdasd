@@ -8,7 +8,7 @@ import {
   TelegramPostServiceControllerMethods,
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
-} from '@kvads/proto/dist/target/telegram/post.pb';
+} from '@kvads/proto/src/target/telegram/post.pb';
 import { TelegramPostService } from './post.service';
 import {
   CreateTelegramPostRequestDto,
@@ -16,7 +16,6 @@ import {
   GetTelegramPostByIdRequestDto,
   GetTelegramPostByIdResponseDto,
 } from './dto';
-import { Observable } from 'rxjs';
 
 @Controller()
 @TelegramPostServiceControllerMethods()

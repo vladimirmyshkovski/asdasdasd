@@ -1,101 +1,4 @@
-version: '3.8'
-
 services:
-  app:
-    build:
-      context: ../../apps/frontend/app
-      # dockerfile: ./Dockerfile
-    image: app
-    hostname: app
-    container_name: app
-    restart: always
-    environment:
-      PORT: 3000
-    ports:
-      - 3000:3000
-    depends_on:
-      - redis
-    networks:
-      - http
-      - frontend
-      - default
-
-  api:
-    build:
-      context: ../../apps/backend/api-gateway
-      # dockerfile: ./Dockerfile
-    image: api
-    hostname: api
-    container_name: api
-    restart: always
-    environment:
-      PORT: 4000
-    ports:
-      - 4000:4000
-    depends_on:
-      - redis
-    networks:
-      - http
-      - backend
-      - default
-
-  auth:
-    build:
-      context: ../../apps/backend/auth-service
-      # dockerfile: ./Dockerfile
-    image: auth
-    hostname: auth
-    container_name: auth
-    restart: always
-    environment:
-      PORT: 4001
-    ports:
-      - 4001:4001
-    depends_on:
-      - redis
-    networks:
-      - http
-      - backend
-      - default
-
-  cms:
-    build:
-      context: ../../apps/backend/cms-service
-      # dockerfile: ./Dockerfile
-    image: cms
-    hostname: cms
-    container_name: cms
-    restart: always
-    environment:
-      PORT: 4002
-    ports:
-      - 4002:4002
-    depends_on:
-      - redis
-    networks:
-      - grpc
-      - backend
-      - default
-
-  telegram:
-    build:
-      context: ../../apps/backend/telegram-service
-      # dockerfile: ./Dockerfile
-    image: telegram
-    hostname: telegram
-    container_name: telegram
-    restart: always
-    environment:
-      PORT: 4003
-    ports:
-      - 4003:4003
-    depends_on:
-      - redis
-    networks:
-      - grpc
-      - default
-      - backend
-
   nginx:
     image: nginx:alpine
     container_name: nginx
@@ -105,70 +8,294 @@ services:
       - '80:80'
       - '443:443'
     networks:
-      - backend
-      - http
+      - web
+      - frontend
+    depends_on:
+      - app
+      - site
+      - api
+
+  app:
+    build:
+      context: ../../
+      dockerfile: apps/frontend/app/Dockerfile
+    image: app
+    hostname: app
+    container_name: app
+    restart: always
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+    expose:
+      - 4321
+    depends_on:
+      - redis
+      - api
+    networks:
+      - frontend
+      - cache
+
+  site:
+    build:
+      context: ../../
+      dockerfile: apps/frontend/site/Dockerfile
+    image: site
+    hostname: site
+    container_name: site
+    restart: always
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+    expose:
+      - 4321
+    networks:
+      - frontend
+
+  api:
+    build:
+      context: ../../
+      dockerfile: apps/backend/api-gateway/Dockerfile
+    image: api
+    hostname: api
+    container_name: api
+    restart: always
+    environment:
+      PORT: 4000
+    expose:
+      - 4000
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - frontend
+      - grpc
+      - cache
+      - db
+
+  auth:
+    build:
+      context: ../../
+      dockerfile: apps/backend/auth-service/Dockerfile
+    image: auth
+    hostname: auth
+    container_name: auth
+    restart: always
+    environment:
+      PORT: 4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    expose:
+      - 4001
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - grpc
+      - cache
+      - db
+
+  cms:
+    build:
+      context: ../../
+      dockerfile: apps/backend/cms-service/Dockerfile
+    image: cms
+    hostname: cms
+    container_name: cms
+    restart: always
+    environment:
+      PORT: 4002
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    expose:
+      - 4002
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - grpc
+      - cache
+      - db
+
+  telegram:
+    build:
+      context: ../../
+      dockerfile: apps/backend/telegram-service/Dockerfile
+    image: telegram
+    hostname: telegram
+    container_name: telegram
+    restart: always
+    environment:
+      PORT: 4003
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    expose:
+      - 4003
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - grpc
+      - cache
+      - db
+
+  payment:
+    build:
+      context: ../../
+      dockerfile: apps/backend/payment-service/Dockerfile
+    image: payment
+    hostname: payment
+    container_name: payment
+    restart: always
+    environment:
+      PORT: 4004
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    expose:
+      - 4004
+    depends_on:
+      - redis
+      - edgedb
+    networks:
+      - grpc
+      - cache
+      - db
 
   redis:
     image: redis/redis-stack-server:7.2.0-v6
+    container_name: redis
     healthcheck:
       test: ['CMD', 'redis-cli', '--raw', 'incr', 'ping']
     volumes:
       - redis_data:/data
-    ports:
-      - 6379:6379
+    expose:
+      - 6379
     networks:
-      - default
-      - backend
+      - cache
 
   edgedb:
     image: edgedb/edgedb
+    container_name: edgedb
     environment:
       EDGEDB_SERVER_SECURITY: insecure_dev_mode
       EDGEDB_SERVER_PASSWORD: secret
       EDGEDB_SERVER_TLS_CERT_MODE: generate_self_signed
     volumes:
       - 'edgedb_data:/var/lib/edgedb/data'
-      - './../../backend/auth-service/dbschema:/dbschema/auth'
-      - './../../backend/api-gateway/dbschema:/dbschema/api'
-      - './../../backend/cms-service/dbschema:/dbschema/cms'
-      - './../../backend/telegram-service/dbschema:/dbschema/telegram'
+      - '../../apps/backend/auth-service/dbschema:/dbschema/auth'
+      - '../../apps/backend/api-gateway/dbschema:/dbschema/api'
+      - '../../apps/backend/cms-service/dbschema:/dbschema/cms'
+      - '../../apps/backend/telegram-service/dbschema:/dbschema/telegram'
     ports:
       - '5656:5656'
     networks:
-      - http
-      - default
-      - backend
+      - db
 
   minio:
-    image: docker.io/bitnami/minio:latest
-    ports:
-      - '9000:9000'
-      - '9001:9001'
-    networks:
-      - http
-      - default
-      - backend
+    image: quay.io/minio/minio
+    container_name: minio
     volumes:
       - 'minio_data:/data'
     environment:
       - MINIO_ROOT_USER=username
       - MINIO_ROOT_PASSWORD=password
-      - MINIO_DEFAULT_BUCKETS=bucket
+      - MINIO_BROWSER=off
+    command: server /data
+    expose:
+      - 9000
+    networks:
+      - storage
+      - db
+
+  console:
+    image: ghcr.io/georgmangold/console
+    container_name: minio-console
+    ports:
+      - '9001:9090'
+    environment:
+      - CONSOLE_MINIO_SERVER=http://minio:9000
+    depends_on:
+      - minio
+    networks:
+      - storage
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: meilisearch
+    environment:
+      - MEILI_MASTER_KEY=development_master_key
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_ENV=development
+    volumes:
+      - meilisearch_data:/meili_data
+    expose:
+      - 7700
+    networks:
+      - db
+
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: loki
+    volumes:
+      - ./loki-config.yaml:/etc/loki/config.yaml
+      - loki_data:/tmp/loki
+    command: -config.file=/etc/loki/config.yaml
+    expose:
+      - 3100
+    networks:
+      - monitoring
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: promtail
+    volumes:
+      - ./promtail-config.yaml:/etc/promtail/config.yaml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: -config.file=/etc/promtail/config.yaml
+    depends_on:
+      - loki
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - '3002:3000'
+    depends_on:
+      - loki
+    networks:
+      - monitoring
 
 volumes:
-  deploy:
-  minio_data:
   redis_data:
   edgedb_data:
+  minio_data:
+  meilisearch_data:
+  loki_data:
+  grafana_data:
 
 networks:
-  http:
+  web:
     driver: bridge
   frontend:
     driver: bridge
-  backend:
-    internal: true
-  default:
-    internal: true
   grpc:
+    driver: bridge
     internal: true
+  cache:
+    driver: bridge
+    internal: true
+  db:
+    driver: bridge
+    internal: true
+  storage:
+    driver: bridge
+    internal: true
+  monitoring:
+    driver: bridge

@@ -26,7 +26,7 @@ export const getTelegramChannelsByAccount = async (options: {
 }) => {
   const { token, fetchPolicy } = options;
   try {
-    const { loading, error, data } = await client.query({
+    const { data } = await client.query({
       query: GET_TELEGRAM_CHANNELS_BY_ACCOUNT,
       context: {
         headers: {

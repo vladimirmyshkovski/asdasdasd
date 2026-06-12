@@ -1,14 +1,14 @@
 import type {
   CreateTelegramBotArgs,
   CreateTelegramBotReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   CreateTelegramBotErrorCode,
   CreateTelegramBotRequest,
   CreateTelegramBotResponse,
   CreateTelegramBotErrorResponse,
   CreateTelegramBotSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/bot.pb';
+} from '@kvads/proto/src/target/telegram/bot.pb';
 
 export class CreateTelegramBotInputDto implements CreateTelegramBotArgs {
   account: string;
@@ -27,16 +27,12 @@ export class CreateTelegramBotRequestDto implements CreateTelegramBotRequest {
   token: string;
 }
 
-export class CreateTelegramBotErrorResponseDto
-  implements CreateTelegramBotErrorResponse
-{
+export class CreateTelegramBotErrorResponseDto implements CreateTelegramBotErrorResponse {
   code: CreateTelegramBotErrorCode;
   message: string;
 }
 
-export class CreateTelegramBotSuccessResponseDto
-  implements CreateTelegramBotSuccessResponse
-{
+export class CreateTelegramBotSuccessResponseDto implements CreateTelegramBotSuccessResponse {
   id: string;
 }
 

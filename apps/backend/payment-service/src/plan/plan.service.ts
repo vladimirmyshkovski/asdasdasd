@@ -9,7 +9,7 @@ import type {
   GetPaymentPlanByIdReturns,
   GetPaymentPlansArgs,
   GetPaymentPlansReturns,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentPlanService {

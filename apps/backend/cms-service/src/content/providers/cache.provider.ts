@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { edgedbClient } from '../clients/db.client';
+import { gelClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
@@ -7,8 +7,8 @@ import type {
   GetContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-} from '../../../edgeql/queries';
-import { getContentById, updateContentById } from '../../../edgeql/queries';
+} from '@edgeql/queries';
+import { getContentById, updateContentById } from '@edgeql/queries';
 import type { ContentProvider } from '../types';
 import { ContentDatabaseProvider } from './db.provider';
 import { Cache } from 'cache-manager';
@@ -24,7 +24,9 @@ export class ContentCacheProvider implements ContentProvider {
     return args.id;
   }
 
-  async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
+  async createContent(
+    _input: CreateContentArgs,
+  ): Promise<CreateContentReturns> {
     try {
       throw Error('');
     } catch {
@@ -35,12 +37,12 @@ export class ContentCacheProvider implements ContentProvider {
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
-    return await updateContentById(edgedbClient, input);
+    return await updateContentById(gelClient, input);
   }
 
   async getContentById(
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
-    return await getContentById(edgedbClient, input);
+    return await getContentById(gelClient, input);
   }
 }

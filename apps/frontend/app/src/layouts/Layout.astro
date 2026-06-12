@@ -4,7 +4,6 @@ export interface Props {
 }
 
 const { title } = Astro.props;
-// import Alert from "../components/base/Alert.svelte";
 import Footer from "../components/base/Footer.astro";
 import { ViewTransitions } from 'astro:transitions';
 ---
@@ -20,6 +19,10 @@ import { ViewTransitions } from 'astro:transitions';
     <script src="https://unpkg.com/htmx.org@1.9.5"></script>
     <script src="https://unpkg.com/hyperscript.org@0.9.11"></script>
     <ViewTransitions />
+    <script>
+      import { initPostHog } from '../utils/posthog';
+      initPostHog();
+    </script>
   </head>
   <body>
     <!-- Alert client:load /-->

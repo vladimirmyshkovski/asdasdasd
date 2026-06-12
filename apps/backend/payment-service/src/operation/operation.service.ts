@@ -13,7 +13,7 @@ import type {
   GetPaymentOperationsByAccountArgs,
   GetPaymentOperationsByAccountReturns,
   GetPaymentOperationsByAccountTotalIncomeArgs,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 import { PaymentAmountService } from '../amount';
 import { Cache } from 'cache-manager';
 
@@ -86,9 +86,8 @@ export class PaymentOperationService {
   async getBalanceByAccount(
     args: GetPaymentOperationsByAccountTotalIncomeArgs,
   ): Promise<number> {
-    const income = await this.database.getPaymentOperationsByAccountTotalIncome(
-      args,
-    );
+    const income =
+      await this.database.getPaymentOperationsByAccountTotalIncome(args);
     const outcome =
       await this.database.getPaymentOperationsByAccountTotalOutcome(args);
     return income - outcome;
@@ -97,9 +96,8 @@ export class PaymentOperationService {
   async getBalanceByAccountAndCurrencyId(
     args: GetPaymentOperationsByAccountTotalIncomeArgs,
   ): Promise<number> {
-    const income = await this.database.getPaymentOperationsByAccountTotalIncome(
-      args,
-    );
+    const income =
+      await this.database.getPaymentOperationsByAccountTotalIncome(args);
     const outcome =
       await this.database.getPaymentOperationsByAccountTotalOutcome(args);
     return income - outcome;

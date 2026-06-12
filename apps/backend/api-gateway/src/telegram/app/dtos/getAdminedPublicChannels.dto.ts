@@ -2,18 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import {
   GetAdminedPublicChannelByIdSuccessResponse,
-  GetAdminedPublicChannelsByIdPhoto,
   GetAdminedPublicChannelsByIdRequest,
   GetAdminedPublicChannelsByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
-
-class PhotoDto implements GetAdminedPublicChannelsByIdPhoto {
-  @ApiProperty({ example: '' })
-  id: string;
-
-  @ApiProperty({ example: '' })
-  buffer: string;
-}
+} from '@proto/telegram/channel.pb';
 
 class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   @ApiProperty({ example: '' })
@@ -26,7 +17,7 @@ class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   creator: boolean;
 
   @ApiProperty({ example: '' })
-  photo: PhotoDto | undefined;
+  photo?: string | undefined;
 
   @ApiProperty({ example: '' })
   date: string;
@@ -41,9 +32,7 @@ class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   accessHash: string;
 }
 
-export class GetAdminedPublicChannelsByIdInputDto
-  implements GetAdminedPublicChannelsByIdRequest
-{
+export class GetAdminedPublicChannelsByIdInputDto implements GetAdminedPublicChannelsByIdRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
@@ -51,9 +40,7 @@ export class GetAdminedPublicChannelsByIdInputDto
 
 export class GetAdminedPublicChannelsByIdRequestDto extends GetAdminedPublicChannelsByIdInputDto {}
 
-export class GetAdminedPublicChannelsByIdOutputDto
-  implements GetAdminedPublicChannelsByIdSuccessResponse
-{
+export class GetAdminedPublicChannelsByIdOutputDto implements GetAdminedPublicChannelsByIdSuccessResponse {
   channels: ChannelDto[];
 }
 

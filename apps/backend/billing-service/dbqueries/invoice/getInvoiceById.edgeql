@@ -1,0 +1,1 @@
+select PaymentInvoice { * } filter .id = <uuid>$id limit 1

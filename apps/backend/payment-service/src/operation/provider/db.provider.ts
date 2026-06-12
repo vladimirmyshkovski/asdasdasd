@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module/dist';
+import { GelService } from '@kvads/gel-module';
 import {
   createPaymentOperation,
   getPaymentOperationById,
@@ -7,7 +7,7 @@ import {
   getPaymentOperationsByAccountAndCurrencyId,
   getPaymentOperationsByAccountTotalIncome,
   getPaymentOperationsByAccountTotalOutcome,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import type {
   CreatePaymentOperationArgs,
   CreatePaymentOperationReturns,
@@ -21,35 +21,35 @@ import type {
   GetPaymentOperationsByAccountTotalIncomeReturns,
   GetPaymentOperationsByAccountTotalOutcomeReturns,
   GetPaymentOperationsByAccountTotalOutcomeArgs,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentOperationDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPaymentOperation(
     args: CreatePaymentOperationArgs,
   ): Promise<CreatePaymentOperationReturns> {
-    return await createPaymentOperation(this.$edgedb.client, args);
+    return await createPaymentOperation(this.$gel.client, args);
   }
 
   async getPaymentOperationById(
     args: GetPaymentOperationByIdArgs,
   ): Promise<GetPaymentOperationByIdReturns> {
-    return await getPaymentOperationById(this.$edgedb.client, args);
+    return await getPaymentOperationById(this.$gel.client, args);
   }
 
   async getPaymentOperationsByAccount(
     args: GetPaymentOperationsByAccountArgs,
   ): Promise<GetPaymentOperationsByAccountReturns> {
-    return await getPaymentOperationsByAccount(this.$edgedb.client, args);
+    return await getPaymentOperationsByAccount(this.$gel.client, args);
   }
 
   async getPaymentOperationsByAccountAndCurrencyId(
     args: GetPaymentOperationsByAccountAndCurrencyIdArgs,
   ): Promise<GetPaymentOperationsByAccountAndCurrencyIdReturns> {
     return await getPaymentOperationsByAccountAndCurrencyId(
-      this.$edgedb.client,
+      this.$gel.client,
       args,
     );
   }
@@ -58,7 +58,7 @@ export class PaymentOperationDatabaseProvider {
     args: GetPaymentOperationsByAccountTotalIncomeArgs,
   ): Promise<GetPaymentOperationsByAccountTotalIncomeReturns> {
     return await getPaymentOperationsByAccountTotalIncome(
-      this.$edgedb.client,
+      this.$gel.client,
       args,
     );
   }
@@ -67,7 +67,7 @@ export class PaymentOperationDatabaseProvider {
     args: GetPaymentOperationsByAccountTotalOutcomeArgs,
   ): Promise<GetPaymentOperationsByAccountTotalOutcomeReturns> {
     return await getPaymentOperationsByAccountTotalOutcome(
-      this.$edgedb.client,
+      this.$gel.client,
       args,
     );
   }

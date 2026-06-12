@@ -2,7 +2,6 @@ import { WritableBufferStream } from '@myrotvorets/buffer-stream/dist/lib/writab
 import bigInt = require('big-integer');
 import * as crypto from 'crypto';
 import * as fsPromise from 'fs/promises';
-import * as path from 'path';
 import SimpleThumbnail from 'simple-thumbnail-ts';
 import {
   FileMetadata,
@@ -11,7 +10,6 @@ import {
 import * as Sharp from 'sharp';
 import * as https from 'https';
 import * as http from 'http';
-import { URL } from 'url';
 
 export const randomBigInteger = (): bigInt.BigInteger => {
   const seed = crypto.randomBytes(8).readBigInt64BE();

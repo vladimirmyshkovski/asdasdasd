@@ -1,7 +1,14 @@
-import { InputType, Field, Int, ObjectType, HideField, ID } from '@nestjs/graphql';
-import { TelegramChannel } from '../telegram.interfaces';
-import { TelegramAppModel } from './app.model';
-import { UpdateTelegramChannelByIdRequest } from '../channel.pb';
+import {
+  InputType,
+  Field,
+  Int,
+  ObjectType,
+  HideField,
+  ID,
+} from "@nestjs/graphql";
+import { TelegramChannel } from "../telegram.interfaces";
+import { TelegramAppModel } from "./app.model";
+import { UpdateTelegramChannelByIdRequest } from "../channel.pb";
 
 @ObjectType()
 export class TelegramChannelModel implements TelegramChannel {
@@ -59,7 +66,7 @@ export class CreateTelegramChannelsOutput {
 
 @ObjectType()
 export class GetTelegramChannelsCountByAccountOutput {
-  @Field(() => Int!)
+  @Field(() => Int)
   count: number;
 }
 

@@ -4,7 +4,7 @@ import {
   TelegramLegacyAuthServiceController,
   TelegramLegacyAuthServiceControllerMethods,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '@kvads/proto/dist/target/telegram/legacyauth.pb';
+} from '@kvads/proto/src/target/telegram/legacyauth.pb';
 import { TelegramAuthService } from './auth.service';
 import {
   SendCodeByAppIdRequestDto,
@@ -15,9 +15,7 @@ import {
 
 @Controller()
 @TelegramLegacyAuthServiceControllerMethods()
-export class TelegramLegacyAuthController
-  implements TelegramLegacyAuthServiceController
-{
+export class TelegramLegacyAuthController implements TelegramLegacyAuthServiceController {
   constructor(private readonly telegramAuthService: TelegramAuthService) {}
 
   async sendCodeByAppId(
@@ -40,9 +38,8 @@ export class TelegramLegacyAuthController
     request: VerifyCodeByAppIdRequestDto,
   ): Promise<VerifyCodeByAppIdResponseDto> {
     try {
-      const verified = await this.telegramAuthService.verifyCodeByAppId(
-        request,
-      );
+      const verified =
+        await this.telegramAuthService.verifyCodeByAppId(request);
       return verified;
     } catch {
       return {

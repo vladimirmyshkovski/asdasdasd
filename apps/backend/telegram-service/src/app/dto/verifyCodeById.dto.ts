@@ -4,16 +4,14 @@ import {
   VerifyCodeByIdRequest,
   VerifyCodeByIdResponse,
   VerifyCodeByIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/app.pb';
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class VerifyCodeByIdRequestDto implements VerifyCodeByIdRequest {
   id: string;
   code: string;
 }
 
-class VerifyCodeByIdSuccessResponseDto
-  implements VerifyCodeByIdSuccessResponse
-{
+class VerifyCodeByIdSuccessResponseDto implements VerifyCodeByIdSuccessResponse {
   verified: boolean;
 }
 
@@ -22,9 +20,7 @@ export class VerifyCodeByIdInputDto implements VerifyCodeByIdRequestDto {
   code: string;
 }
 
-export class VerifyCodeByIdOutputDto
-  implements VerifyCodeByIdSuccessResponseDto
-{
+export class VerifyCodeByIdOutputDto implements VerifyCodeByIdSuccessResponseDto {
   verified: boolean;
 }
 

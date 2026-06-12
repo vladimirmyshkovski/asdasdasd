@@ -11,7 +11,7 @@ import {
   SendCodeByIdOutput,
   TelegramAppModel,
   VerifyCodeByIdOutput,
-} from '@kvads/proto/src/target/telegram/model';
+} from '@proto/telegram/model';
 import { logger } from './auth.logger';
 
 @Logger()
@@ -30,7 +30,7 @@ export class TelegramLegacyAuthResolver {
     });
   }
 
-  @Mutation((returns) => VerifyCodeByIdOutput)
+  @Mutation((_returns) => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
   async verifyCodeByAppId(@Args('id') id: string, @Args('code') code: string) {
     return await this.telegramLegacyAuthService.verifyCodeByAppId({

@@ -1,11 +1,133 @@
-import { Controller } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../auth';
+import { GqlUser } from '../../auth';
+import {
+  CreateTelegramChannelRequest,
+  DeleteTelegramChannelByIdRequest,
+  GetMessageHistoryOfChannelByChannelIdRequest,
+  GetTelegramChannelByIdRequest,
+  GetTelegramChannelsByAccountRequest,
+  GetTelegramChannelsCountByAccountRequest,
+  UpdateTelegramChannelByIdRequest,
+} from '@proto/telegram/channel.pb';
 import { TelegramChannelService } from './channel.service';
 
-@Controller('telegram/apps')
-@ApiTags('telegram/apps')
+@Controller('telegram/channels')
+@ApiTags('telegram/channels')
+@UseGuards(JwtAuthGuard)
 export class TelegramChannelController {
   constructor(
     private readonly telegramChannelService: TelegramChannelService,
   ) {}
+
+  /**
+   * Create telegram channel
+   */
+  @Post()
+  @ApiCreatedResponse({
+    description: 'Create telegram channel',
+  })
+  async createTelegramChannel(
+    @Body() request: CreateTelegramChannelRequest,
+  ): Promise<unknown> {
+    return await this.telegramChannelService.createTelegramChannel(request);
+  }
+
+  /**
+   * Update telegram channel by id
+   */
+  @Patch(':id')
+  @ApiOkResponse({
+    description: 'Update telegram channel by id',
+  })
+  async updateTelegramChannelById(
+    @Body() request: UpdateTelegramChannelByIdRequest,
+  ): Promise<unknown> {
+    return await this.telegramChannelService.updateTelegramChannelById(request);
+  }
+
+  /**
+   * Delete telegram channel by id
+   */
+  @Delete(':id')
+  @ApiOkResponse({
+    description: 'Delete telegram channel by id',
+  })
+  async deleteTelegramChannelById(@Param('id') id: string): Promise<unknown> {
+    const request: DeleteTelegramChannelByIdRequest = { id };
+    return await this.telegramChannelService.deleteTelegramChannelById(request);
+  }
+
+  /**
+   * Get telegram channel by id
+   */
+  @Get(':id')
+  @ApiOkResponse({
+    description: 'Get telegram channel by id',
+  })
+  async getTelegramChannelById(@Param('id') id: string): Promise<unknown> {
+    const request: GetTelegramChannelByIdRequest = { id };
+    return await this.telegramChannelService.getTelegramChannelById(request);
+  }
+
+  /**
+   * Get telegram channels by account (current JWT user)
+   */
+  @Get()
+  @ApiOkResponse({
+    description: 'Get telegram channels by account',
+  })
+  async getTelegramChannelsByAccount(
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<unknown> {
+    const { account } = user;
+    const request: GetTelegramChannelsByAccountRequest = { account };
+    return await this.telegramChannelService.getTelegramChannelsByAccount(
+      request,
+    );
+  }
+
+  /**
+   * Get count of telegram channels for current account
+   */
+  @Get('count')
+  @ApiOkResponse({
+    description: 'Get telegram channels count by account',
+  })
+  async getTelegramChannelsCountByAccount(
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<unknown> {
+    const { account } = user;
+    const request: GetTelegramChannelsCountByAccountRequest = { account };
+    return await this.telegramChannelService.getTelegramChannelsCountByAccount(
+      request,
+    );
+  }
+
+  /**
+   * Get message history of a channel
+   */
+  @Get(':id/history')
+  @ApiOkResponse({
+    description: 'Get message history of telegram channel',
+  })
+  async getMessageHistoryOfChannelByChannelId(
+    @Param('id') id: string,
+    @Body() request: GetMessageHistoryOfChannelByChannelIdRequest,
+  ): Promise<unknown> {
+    const fullRequest = { ...request, channelId: id };
+    return await this.telegramChannelService.getMessageHistoryOfChannelByChannelId(
+      fullRequest,
+    );
+  }
 }

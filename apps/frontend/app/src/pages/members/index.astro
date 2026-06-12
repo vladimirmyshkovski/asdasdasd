@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import {
+  listMembersByOrgId,
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let organization: { id: string; name: string } | undefined;
+let members: any[] = [];
+let error = '';
+
+try {
+  if (orgId) {
+    const orgResult = await getOrganization({ id: orgId }, { token, fetchPolicy });
+    if (orgResult) organization = orgResult as any;
+
+    const result = await listMembersByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) members = result as any[];
+  }
+} catch (e) {
+  error = 'Failed to load members';
+  console.error('Error in members/index', e);
+}
+---
+
+<Layout title={organization ? `Members - ${organization.name}` : 'Members'}>
+  <div class="flex flex-column justify-end align-center p-5">
+    {orgId && (
+      <a href={`/organizations/${orgId}`} class="btn btn-outline">
+        Back to Organization
+      </a>
+    )}
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {!orgId ? (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">Select an organization to view members</p>
+        <p class="text-sm text-gray-500">Pass <code>?orgId=ORGANIZATION_ID</code> as a query parameter.</p>
+      </div>
+    ) : members.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Account ID</th>
+            <th>Role ID</th>
+            <th>Joined At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {members.map((member: any) => (
+            <tr>
+              <td>{member.id}</td>
+              <td>{member.accountId}</td>
+              <td>{member.roleId || '-'}</td>
+              <td>{member.joinedAt ? new Date(member.joinedAt).toLocaleDateString() : '-'}</td>
+              <td>
+                <a href={`/members/${member.id}?orgId=${orgId}`} class="btn btn-sm btn-outline btn-info">View</a>
+                <a href={`/members/${member.id}/update?orgId=${orgId}`} class="btn btn-sm btn-outline btn-warning ml-2">Edit Role</a>
+                <a href={`/members/${member.id}/delete?orgId=${orgId}`} class="btn btn-sm btn-outline btn-error ml-2">Remove</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">No members in this organization yet</p>
+      </div>
+    )}
+  </div>
+</Layout>

@@ -6,11 +6,12 @@ import {
 } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
-  CreateTelegramChannelsRequest,
-  CreateTelegramChannelsResponse,
+  CreateTelegramChannelRequest,
+  CreateTelegramChannelResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
   GetMessageHistoryOfChannelByChannelIdRequest,
+  GetMessagesHistoryOfChannelSuccessResponse,
   GetTelegramChannelByIdRequest,
   GetTelegramChannelByIdResponse,
   GetTelegramChannelsByAccountRequest,
@@ -19,18 +20,14 @@ import {
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
-  MessagesHistoryOfChannelSuccessResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@proto/telegram/channel.pb';
 import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import {
-  PLAN_SERVICE_NAME,
-  PlanServiceController,
-} from '@kvads/proto/dist/target/cms/plan.pb';
+import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
 
 @Logger()
@@ -54,11 +51,11 @@ export class TelegramChannelService implements OnModuleInit {
       this.planClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
   }
 
-  async createTelegramChannels(
-    request: CreateTelegramChannelsRequest,
-  ): Promise<CreateTelegramChannelsResponse> {
+  async createTelegramChannel(
+    request: CreateTelegramChannelRequest,
+  ): Promise<CreateTelegramChannelResponse> {
     const { success, error } = await parseGRPCResponse(
-      this.telegramChannelGRPCService.createTelegramChannels(request),
+      this.telegramChannelGRPCService.createTelegramChannel(request),
     );
     if (success) {
       return { success };
@@ -172,7 +169,7 @@ export class TelegramChannelService implements OnModuleInit {
 
   async getMessageHistoryOfChannelByChannelId(
     request: GetMessageHistoryOfChannelByChannelIdRequest,
-  ): Promise<MessagesHistoryOfChannelSuccessResponse> {
+  ): Promise<GetMessagesHistoryOfChannelSuccessResponse> {
     const { success, error } = await parseGRPCResponse(
       this.telegramChannelGRPCService.getMessageHistoryOfChannelByChannelId(
         request,

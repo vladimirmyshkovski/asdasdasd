@@ -21,18 +21,6 @@ class PlanDto {
   id: string;
 }
 
-class PostDto {
-  @ApiProperty({
-    example: "487cba72-7e5a-11ed-846e-032c05ae1619",
-    description: "Post ID (UUID4)",
-    format: "string",
-    type: String,
-    required: false,
-  })
-  @IsUUID()
-  id: string;
-}
-
 class ContentDto {
   @ApiProperty({
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",
@@ -100,9 +88,7 @@ export class GetPublicationByIdOutputDto {
   orders: PublicationActionOrder[];
 }
 
-export class GetPublicationByIdSuccessResponseDto
-  implements GetPublicationByIdSuccessResponse
-{
+export class GetPublicationByIdSuccessResponseDto implements GetPublicationByIdSuccessResponse {
   @ApiProperty({
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",
     description: "Pubkication ID (UUID4)",
@@ -152,9 +138,7 @@ export class GetPublicationByIdSuccessResponseDto
   orders: PublicationActionOrder[];
 }
 
-export class GetPublicationByIdErrorResponseDto
-  implements GetPublicationByIdErrorResponse
-{
+export class GetPublicationByIdErrorResponseDto implements GetPublicationByIdErrorResponse {
   @IsNumber()
   code: PublicationServiceErrorCode;
 
@@ -162,9 +146,7 @@ export class GetPublicationByIdErrorResponseDto
   message: string;
 }
 
-export class GetPublicationByIdResponseDto
-  implements GetPublicationByIdResponse
-{
+export class GetPublicationByIdResponseDto implements GetPublicationByIdResponse {
   success?: GetPublicationByIdSuccessResponseDto;
   error?: GetPublicationByIdErrorResponseDto;
 }

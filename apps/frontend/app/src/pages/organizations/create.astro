@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import { createOrganization } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let error = '';
+let success = false;
+let redirectUrl = '';
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get("name") as string;
+    const description = data.get("description") as string;
+
+    if (typeof name !== "string" || name.length < 1) {
+      error = "Organization name is required";
+    } else {
+      const response = await createOrganization({
+        createOrganizationData: { name, description: description || '' }
+      }, { token });
+
+      if (response && response.id) {
+        success = true;
+        redirectUrl = `/organizations/${response.id}`;
+      } else {
+        error = 'Failed to create organization';
+      }
+    }
+  } catch (e) {
+    error = 'Error creating organization';
+    console.error('Error in organizations/create', e);
+  }
+}
+---
+
+<Layout title="Create Organization">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success && redirectUrl ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Organization Created!</h2>
+          <p class="mb-4">Your organization has been created successfully.</p>
+          <a href={redirectUrl} class="btn btn-primary">View Organization</a>
+        </div>
+      </div>
+    ) : (
+      <form method="POST" class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">Create Organization</h2>
+
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Name *</span>
+            </label>
+            <input type="text" name="name" placeholder="Organization name" class="input input-bordered" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Description</span>
+            </label>
+            <textarea name="description" placeholder="Brief description" class="textarea textarea-bordered" rows={3}></textarea>
+          </div>
+
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+
+          <div class="form-control mt-2">
+            <a href="/organizations" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    )}
+  </div>
+</Layout>

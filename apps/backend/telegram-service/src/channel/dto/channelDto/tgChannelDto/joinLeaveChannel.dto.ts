@@ -5,7 +5,7 @@ import {
   JoinLeaveChannelErrorResponse,
   JoinLeaveChannelSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class JoinLeaveChannelInputDto {
   client: TelegramClient;
@@ -17,15 +17,11 @@ export class JoinLeaveChannelRequestDto implements JoinLeaveChannelRequest {
   channelId: string;
 }
 
-export class JoinLeaveChannelSuccessResponseDto
-  implements JoinLeaveChannelSuccessResponse
-{
+export class JoinLeaveChannelSuccessResponseDto implements JoinLeaveChannelSuccessResponse {
   succeed: boolean;
 }
 
-export class JoinLeaveChannelErrorResponseDto
-  implements JoinLeaveChannelErrorResponse
-{
+export class JoinLeaveChannelErrorResponseDto implements JoinLeaveChannelErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

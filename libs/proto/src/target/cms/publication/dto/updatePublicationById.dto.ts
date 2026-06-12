@@ -1,12 +1,12 @@
-import { IsDate, IsNumber, IsString, IsUUID } from 'class-validator';
+import { IsNumber, IsString, IsUUID } from "class-validator";
 import {
   UpdatePublicationByIdErrorResponse,
   PublicationServiceErrorCode,
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
-  UpdatePublicationByIdSuccessResponse
-} from '../publication.pb';
-import { PublicationStatus } from '../../cms.interfaces';
+  UpdatePublicationByIdSuccessResponse,
+} from "../publication.pb";
+import { PublicationStatus } from "../../cms.interfaces";
 
 export class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
   @IsUUID()

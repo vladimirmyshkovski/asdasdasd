@@ -1,7 +1,10 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import { createTelegramBot, getTelegramBotById } from '../../../edgeql/queries';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import {
+  createTelegramBot,
+  getTelegramBotById,
+} from '@apps/backend/telegram-service/edgeql/queries';
+import { GelService } from '@kvads/gel-module';
 import {
   CreateTelegramBotInputDto,
   GetTelegramBotByIdInputDto,
@@ -14,17 +17,17 @@ import { logger } from '../bot.logger';
 export class TelegramBotDatabaseProvider {
   private readonly logger: LoggerService = logger;
 
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createTelegramBot(
     input: CreateTelegramBotInputDto,
   ): Promise<CreateTelegramBotOutputDto> {
-    return await createTelegramBot(this.$edgedb.client, input);
+    return await createTelegramBot(this.$gel.client, input);
   }
 
   async getTelegramBotById(
     input: GetTelegramBotByIdInputDto,
   ): Promise<GetTelegramBotByIdOutputDto | null> {
-    return await getTelegramBotById(this.$edgedb.client, input);
+    return await getTelegramBotById(this.$gel.client, input);
   }
 }

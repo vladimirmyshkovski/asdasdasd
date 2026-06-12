@@ -4,7 +4,7 @@ Stack:
 
 1.  Framework for backend: [Nest](https://github.com/nestjs/nest)
 2.  Framework for frontend: [Astro](https://astro.build/)
-3.  Database: [Edgedb](https://www.edgedb.com/)
+3.  Database: [Gel](https://www.gel-data.com/)
 
 ## Installation
 
@@ -14,16 +14,16 @@ Create database:
 
 ```bash
 $ cd apps/backend/datatbase
-$ edgedb project init
-$ edgedb instance credentials --json
+$ gel project init
+$ gel instance credentials --json
 ```
 
 Link microservice:
 
 ```bash
 $ cd apps/backend/${SERVICE_NAME}
-$ edgedb instance link
-$ edgedb project init
+$ gel instance link
+$ gel project init
 ```
 
 ### Backend and frontend

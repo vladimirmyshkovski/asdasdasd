@@ -4,6 +4,7 @@ import { ContentService } from './content.service';
 import { AuthModule } from '../../auth';
 import { CONTENT_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { ContentResolver } from './content.resolver';
+import { ContentController } from './content.controller';
 
 @Module({
   imports: [
@@ -12,5 +13,6 @@ import { ContentResolver } from './content.resolver';
   ],
   providers: [ContentService, ContentResolver],
   exports: [ContentService, ContentResolver],
+  controllers: [ContentController],
 })
 export class ContentModule {}

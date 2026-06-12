@@ -1,0 +1,85 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import {
+  listRolesByOrgId,
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let organization: { id: string; name: string } | undefined;
+let roles: any[] = [];
+let error = '';
+
+try {
+  if (orgId) {
+    const orgResult = await getOrganization({ id: orgId }, { token, fetchPolicy });
+    if (orgResult) organization = orgResult as any;
+
+    const result = await listRolesByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) roles = result as any[];
+  }
+} catch (e) {
+  error = 'Failed to load roles';
+  console.error('Error in customroles/index', e);
+}
+---
+
+<Layout title={organization ? `Custom Roles - ${organization.name}` : 'Custom Roles'}>
+  <div class="flex justify-end p-5">
+    {orgId && (
+      <div class="flex gap-2">
+        <a href={`/customroles/create?orgId=${orgId}`} class="btn btn-primary">Create Role</a>
+        <a href={`/organizations/${orgId}`} class="btn btn-outline">Back to Organization</a>
+      </div>
+    )}
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {!orgId ? (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">Select an organization to view custom roles</p>
+        <p class="text-sm text-gray-500">Pass <code>?orgId=ORGANIZATION_ID</code> as a query parameter.</p>
+      </div>
+    ) : roles.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {roles.map((role: any) => (
+            <tr>
+              <td>{role.id}</td>
+              <td>{role.name}</td>
+              <td>
+                <a href={`/customroles/${role.id}?orgId=${orgId}`} class="btn btn-sm btn-outline btn-info">View</a>
+                <a href={`/customroles/${role.id}/update?orgId=${orgId}`} class="btn btn-sm btn-outline btn-warning ml-2">Edit</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">No custom roles in this organization yet</p>
+        <a href={`/customroles/create?orgId=${orgId}`} class="btn btn-primary">Create First Role</a>
+      </div>
+    )}
+  </div>
+</Layout>

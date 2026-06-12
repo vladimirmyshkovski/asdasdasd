@@ -9,10 +9,10 @@ import {
   PaymentPlanServiceErrorCode,
   GetPaymentPlansRequest,
   GetPaymentPlansResponse,
-} from '@kvads/proto/dist/target/payment/plan/plan.pb';
+} from '@proto/payment/plan/plan.pb';
 import { logger } from './plan.logger';
 import { PaymentPlanService } from './plan.service';
-import { Duration } from 'edgedb';
+import { Duration } from 'gel';
 
 @Controller()
 @PaymentPlanServiceControllerMethods()

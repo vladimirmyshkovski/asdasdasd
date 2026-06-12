@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module/dist';
+import { GelService } from '@kvads/gel-module';
 import {
   createPaymentPlan,
   getPaymentPlanById,
   getPaymentPlans,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 import type {
   CreatePaymentPlanArgs,
   CreatePaymentPlanReturns,
@@ -12,27 +12,27 @@ import type {
   GetPaymentPlanByIdReturns,
   GetPaymentPlansArgs,
   GetPaymentPlansReturns,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
 
 @Injectable()
 export class PaymentPlanDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  constructor(private readonly $gel: GelService) {}
 
   async createPaymentPlan(
     args: CreatePaymentPlanArgs,
   ): Promise<CreatePaymentPlanReturns> {
-    return await createPaymentPlan(this.$edgedb.client, args);
+    return await createPaymentPlan(this.$gel.client, args);
   }
 
   async getPaymentPlanById(
     args: GetPaymentPlanByIdArgs,
   ): Promise<GetPaymentPlanByIdReturns> {
-    return await getPaymentPlanById(this.$edgedb.client, args);
+    return await getPaymentPlanById(this.$gel.client, args);
   }
 
   async getPaymentPlans(
     args: GetPaymentPlansArgs,
   ): Promise<GetPaymentPlansReturns> {
-    return await getPaymentPlans(this.$edgedb.client, args);
+    return await getPaymentPlans(this.$gel.client, args);
   }
 }

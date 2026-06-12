@@ -1,8 +1,4 @@
-import {
-  DeletePublicationByIdErrorResponse,
-  DeletePublicationByIdRequest,
-  DeletePublicationByIdResponse
-} from '../publication.pb';
+import { DeletePublicationByIdRequest } from "../publication.pb";
 
 export class DeletePublicationByIdRequestDto implements DeletePublicationByIdRequest {
   id: string;

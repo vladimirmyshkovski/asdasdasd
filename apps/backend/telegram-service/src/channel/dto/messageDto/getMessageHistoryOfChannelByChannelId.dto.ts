@@ -5,23 +5,19 @@ import {
   MessageOfChannel_MessageType,
   GetMessagesHistoryOfChannelSuccessResponse,
   ReactionFromMessage,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import {
   ForwardedFromDto,
   GetMessageHistoryOfChannelErrorResponseDto,
 } from './getMessageHistoryOfChannel.dto';
 
-export class GetMessageHistoryOfChannelByChannelIdRequestDto
-  implements GetMessageHistoryOfChannelByChannelIdRequest
-{
+export class GetMessageHistoryOfChannelByChannelIdRequestDto implements GetMessageHistoryOfChannelByChannelIdRequest {
   limit: number;
   offset: number;
   channelId: string;
 }
 
-export class GetMessageHistoryOfChannelByChannelIdSuccessResponseDto
-  implements MessageOfChannel
-{
+export class GetMessageHistoryOfChannelByChannelIdSuccessResponseDto implements MessageOfChannel {
   hasMedia: boolean;
   groupedId?: string | undefined;
   id: number;
@@ -31,9 +27,7 @@ export class GetMessageHistoryOfChannelByChannelIdSuccessResponseDto
   forwardedFrom?: ForwardedFromDto;
 }
 
-export class GetMessageHistoryOfChannelByChannelIdResponseDto
-  implements GetMessageHistoryOfChannelResponse
-{
+export class GetMessageHistoryOfChannelByChannelIdResponseDto implements GetMessageHistoryOfChannelResponse {
   error?: GetMessageHistoryOfChannelErrorResponseDto;
   success?: GetMessagesHistoryOfChannelSuccessResponse;
 }

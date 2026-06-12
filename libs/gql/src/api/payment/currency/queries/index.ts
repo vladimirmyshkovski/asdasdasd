@@ -1,1 +1,1 @@
-export * from './getCurrencies';
+export * from "./getCurrencies";

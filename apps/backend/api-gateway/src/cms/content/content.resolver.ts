@@ -4,7 +4,6 @@ import { GqlAuthGuard } from '../../auth';
 import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 // @Logger()
 @Resolver(() => ContentModel)

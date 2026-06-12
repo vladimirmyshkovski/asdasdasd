@@ -6,7 +6,7 @@ import {
   CheckReactionErrorResponse,
   CheckReactionSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class IfUserReactedOnMessageInputDto {
   channelId: bigInt.BigInteger;
@@ -21,15 +21,11 @@ export class CheckReactionRequestDto implements CheckReactionRequest {
   emoji: string;
 }
 
-export class CheckReactionSuccessResponseDto
-  implements CheckReactionSuccessResponse
-{
+export class CheckReactionSuccessResponseDto implements CheckReactionSuccessResponse {
   isReacted: boolean;
 }
 
-export class CheckReactionErrorResponseDto
-  implements CheckReactionErrorResponse
-{
+export class CheckReactionErrorResponseDto implements CheckReactionErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

@@ -5,7 +5,7 @@ import {
   CancelReactionErrorResponse,
   CancelReactionSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class CancelReactionInputDto {
   channelId: bigInt.BigInteger;
@@ -23,15 +23,11 @@ export class CancelReactionResponseDto implements CancelReactionResponse {
   success?: CancelReactionSuccessResponseDto;
 }
 
-export class CancelReactionSuccessResponseDto
-  implements CancelReactionSuccessResponse
-{
+export class CancelReactionSuccessResponseDto implements CancelReactionSuccessResponse {
   succeed: boolean;
 }
 
-export class CancelReactionErrorResponseDto
-  implements CancelReactionErrorResponse
-{
+export class CancelReactionErrorResponseDto implements CancelReactionErrorResponse {
   code: TelegramChannelServiceErrorCode;
   message: string;
 }

@@ -8,14 +8,12 @@ import {
   GetPaymentCurrencyByIdResponse,
   PaymentCurrencyServiceController,
   PaymentCurrencyServiceControllerMethods,
-} from '@kvads/proto/dist/target/payment/currency/currency.pb';
+} from '@proto/payment/currency/currency.pb';
 import { PaymentCurrencyService } from './currency.service';
 
 @Controller()
 @PaymentCurrencyServiceControllerMethods()
-export class PaymentCurrencyController
-  implements PaymentCurrencyServiceController
-{
+export class PaymentCurrencyController implements PaymentCurrencyServiceController {
   constructor(private readonly currencyService: PaymentCurrencyService) {}
 
   async createPaymentCurrency(

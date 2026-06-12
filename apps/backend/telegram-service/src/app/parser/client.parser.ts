@@ -57,8 +57,8 @@ export class TelegramAppClientParser {
   parseUser(user: Api.TypeUser) {
     if (user.className === 'UserEmpty') {
     } else if (user.className === 'User') {
-      const accessHash = user.accessHash;
-      const langCode = user.langCode;
+      const _accessHash = user.accessHash;
+      const _langCode = user.langCode;
     }
     return user;
   }

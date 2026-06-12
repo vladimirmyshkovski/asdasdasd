@@ -14,10 +14,7 @@ import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
 import { PlanService } from './plan.service';
 import { TelegramChannelService } from '../../telegram';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 
 // @Logger()
 @Resolver(() => PlanModel)

@@ -1,0 +1,56 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import { deleteTeam } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const teamId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+let error = '';
+
+if (Astro.request.method === "POST") {
+  try {
+    const response = await deleteTeam({ id: teamId }, { token });
+    if (response) {
+      return Astro.redirect(`/teams?orgId=${orgId}`);
+    }
+    error = 'Failed to delete team';
+  } catch (e) {
+    console.error('Error in teams/[id]/delete', e);
+    return Astro.redirect(`/teams?orgId=${orgId}`);
+  }
+}
+---
+
+<Layout title="Delete Team">
+  <div class="flex flex-col items-center justify-center p-20">
+    <form method="POST">
+      <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Delete Team</h2>
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+          <div class="form-control mt-6">
+            <label class="label">
+              <span class="label-text pb-10 px-10 text-base">
+                Are you sure you want to delete this team?
+              </span>
+            </label>
+            <button type="submit" class="btn btn-outline btn-error">
+              Delete
+            </button>
+            <a href={`/teams/${teamId}?orgId=${orgId}`} class="btn btn-outline mt-2">
+              Cancel
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</Layout>

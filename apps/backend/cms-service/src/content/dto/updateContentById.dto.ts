@@ -15,16 +15,12 @@ export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
   versionId: string;
 }
 
-export class UpdateContentByIdSuccessResponseDto
-  implements UpdateContentByIdSuccessResponseDto
-{
+export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 }
 
-export class UpdateContentByIdErrorResponseDto
-  implements UpdateContentByIdErrorResponse
-{
+export class UpdateContentByIdErrorResponseDto implements UpdateContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

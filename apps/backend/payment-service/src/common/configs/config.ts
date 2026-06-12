@@ -1,5 +1,3 @@
-import CacheConfig from './cache.config';
-import RedisConfig from './redis.config';
 import type { Config } from './config.interface';
 import { StringSession } from 'telegram/sessions';
 

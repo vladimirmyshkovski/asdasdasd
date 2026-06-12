@@ -32,7 +32,7 @@ import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/me
 import {
   GetMessageHistoryOfChannelByChannelIdRequest,
   MessageOfChannel_MessageType,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
   MessageOfChannelDto,
@@ -53,10 +53,7 @@ import {
   GetContentFromTgMessagesByIdResponseDto,
   MessageContentDto,
 } from '../dto/messageDto/getContentFromTgMessages.dto';
-import { v4 as uuidv4 } from 'uuid';
-import { MessageAdapter } from '../adapters/messageAdapter';
 import { MessageHistoryAdapter } from '../adapters';
-import { Bot, InlineKeyboard } from 'grammy';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -291,9 +288,8 @@ export class MessageTelegramChannelService {
     toChannelUsername,
     messageIds,
   }: ForwardMessagesRequestDto): Promise<ForwardMessagesResponseDto> {
-    const { client, error } = await this.baseService.getTelegramClientByAppId(
-      appId,
-    );
+    const { client, error } =
+      await this.baseService.getTelegramClientByAppId(appId);
     if (!client) return { error };
 
     try {
@@ -319,7 +315,7 @@ export class MessageTelegramChannelService {
   }
 
   async getMessageHistoryOfChannelByChannelUsername(
-    input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
+    _input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
     throw new Error('method is not working currently');
     // const username = input.channelUsername;
@@ -356,9 +352,8 @@ export class MessageTelegramChannelService {
       username = success.username;
     }
 
-    const { client } = await this.channelService.getTelegramClientByChannelId(
-      channelId,
-    );
+    const { client } =
+      await this.channelService.getTelegramClientByChannelId(channelId);
     if (!client) {
       throw new Error();
     }
@@ -547,7 +542,7 @@ export class MessageTelegramChannelService {
     const text = message.text;
     let savedFile: SaveTgFileToMinioOutputDto | undefined;
     if (message.media) {
-      const nowStr = `photo_${uuidv4()}`;
+      const nowStr = `photo_${Date.now()}`;
       savedFile = await this.fileService.saveTgFileToMinio({
         client,
         media: message.media,

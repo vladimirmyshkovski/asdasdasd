@@ -17,11 +17,11 @@ const GET_PUBLICATION_EMOJIS_ORDER_EXECUTIONS_BY_TELEGRAM_APP_ID = gql(`
 
 export const getPublicationEmojisOrderExecutionsByTelegramAppId = async (
   variables: { telegramAppId: string },
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATION_EMOJIS_ORDER_EXECUTIONS_BY_TELEGRAM_APP_ID,
       variables,
       context: {

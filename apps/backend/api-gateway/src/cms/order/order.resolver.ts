@@ -17,7 +17,7 @@ import {
   GetPublicationJoinsOrderExecutionByIdSuccessResponse,
   GetPublicationViewsOrderByIdSuccessResponse,
   GetPublicationViewsOrderExecutionByIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/order/order.pb';
+} from '@proto/cms/order/order.pb';
 import {
   CreatePublicationEmojisOrderExecutionInput,
   CreatePublicationEmojisOrderInput,
@@ -41,16 +41,15 @@ export class PublicationActionOrderResolver {
   private readonly logger = logger;
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
-  @Mutation((returns) => PublicationActionOrderModel)
+  @Mutation((_returns) => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationJoinsOrder(
     @Args('createPublicationJoinsOrderData')
     input: CreatePublicationJoinsOrderInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationJoinsOrderByIdSuccessResponse> {
-    const { success } = await this.orderService.createPublicationJoinsOrder(
-      input,
-    );
+    const { success } =
+      await this.orderService.createPublicationJoinsOrder(input);
     if (success) {
       const { id } = success;
       const order = await this.orderService.getPublicationEmojisOrderById({
@@ -66,8 +65,8 @@ export class PublicationActionOrderResolver {
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationJoinsOrderById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationJoinsOrderByIdSuccessResponse> {
     const execution = await this.orderService.getPublicationJoinsOrderById({
       id,
@@ -78,16 +77,15 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
-  @Mutation((returns) => PublicationActionOrderModel)
+  @Mutation((_returns) => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationViewsOrder(
     @Args('createPublicationViewsOrderData')
     input: CreatePublicationViewsOrderInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationViewsOrderByIdSuccessResponse> {
-    const { success } = await this.orderService.createPublicationViewsOrder(
-      input,
-    );
+    const { success } =
+      await this.orderService.createPublicationViewsOrder(input);
     if (success) {
       const { id } = success;
       const order = await this.orderService.getPublicationViewsOrderById({
@@ -103,8 +101,8 @@ export class PublicationActionOrderResolver {
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationViewsOrderById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationViewsOrderByIdSuccessResponse> {
     const execution = await this.orderService.getPublicationViewsOrderById({
       id,
@@ -115,21 +113,20 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
-  @Mutation((returns) => PublicationActionOrderModel)
+  @Mutation((_returns) => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationEmojisOrder(
     @Args('createPublicationEmojisOrderData')
     input: CreatePublicationEmojisOrderInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationEmojisOrderByIdSuccessResponse> {
     console.log(
       'input in PublicationEmojisOrderResolver.createPublicationEmojisOrder',
       input,
     );
     try {
-      const { success } = await this.orderService.createPublicationEmojisOrder(
-        input,
-      );
+      const { success } =
+        await this.orderService.createPublicationEmojisOrder(input);
       if (success) {
         const { id } = success;
         const order = await this.orderService.getPublicationEmojisOrderById({
@@ -149,8 +146,8 @@ export class PublicationActionOrderResolver {
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationEmojisOrderById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationEmojisOrderByIdSuccessResponse> {
     const execution = await this.orderService.getPublicationEmojisOrderById({
       id,
@@ -166,7 +163,7 @@ export class PublicationActionOrderResolver {
   @UseGuards(GqlAuthGuard)
   async executions(
     @Parent() order: PublicationActionOrderModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<PublicationActionOrderExecutionModel[]> {
     return order.executions || [];
   }
@@ -177,12 +174,12 @@ export class PublicationActionOrderExecutionResolver {
   private readonly logger = logger;
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
-  @Mutation((returns) => PublicationActionOrderExecutionModel)
+  @Mutation((_returns) => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationJoinsOrderExecution(
     @Args('createPublicationJoinsOrderExecutionData')
     input: CreatePublicationJoinsOrderExecutionInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationJoinsOrderExecutionByIdSuccessResponse> {
     const { success } =
       await this.orderService.createPublicationJoinsOrderExecution(input);
@@ -202,8 +199,8 @@ export class PublicationActionOrderExecutionResolver {
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationJoinsOrderExecutionById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationJoinsOrderExecutionByIdSuccessResponse> {
     const execution =
       await this.orderService.getPublicationJoinsOrderExecutionById({
@@ -215,12 +212,12 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
-  @Mutation((returns) => PublicationActionOrderExecutionModel)
+  @Mutation((_returns) => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationViewsOrderExecution(
     @Args('createPublicationViewsOrderExecutionData')
     input: CreatePublicationViewsOrderExecutionInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationViewsOrderExecutionByIdSuccessResponse> {
     const { success } =
       await this.orderService.createPublicationViewsOrderExecution(input);
@@ -240,8 +237,8 @@ export class PublicationActionOrderExecutionResolver {
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationViewsOrderExecutionById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationViewsOrderExecutionByIdSuccessResponse> {
     const execution =
       await this.orderService.getPublicationViewsOrderExecutionById({
@@ -253,12 +250,12 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
-  @Mutation((returns) => PublicationActionOrderExecutionModel)
+  @Mutation((_returns) => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async createPublicationEmojisOrderExecution(
     @Args('createPublicationEmojisOrderExecutionData')
     input: CreatePublicationEmojisOrderExecutionInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationEmojisOrderExecutionByIdSuccessResponse> {
     const { success } =
       await this.orderService.createPublicationEmojisOrderExecution(input);
@@ -278,8 +275,8 @@ export class PublicationActionOrderExecutionResolver {
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard)
   async getPublicationEmojisOrderExecutionById(
-    @Args('id', { type: () => ID! }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<GetPublicationEmojisOrderExecutionByIdSuccessResponse> {
     const execution =
       await this.orderService.getPublicationEmojisOrderExecutionById({
@@ -294,8 +291,8 @@ export class PublicationActionOrderExecutionResolver {
   @Query(() => [PublicationActionOrderExecutionModel])
   @UseGuards(GqlAuthGuard)
   async getPublicationEmojisOrderExecutionsByTelegramAppId(
-    @Args('telegramAppId', { type: () => String! }) telegramAppId: string,
-    @GqlUser() user: { token: string; account: string },
+    @Args('telegramAppId', { type: () => String }) telegramAppId: string,
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<
     GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse['executions']
   > {

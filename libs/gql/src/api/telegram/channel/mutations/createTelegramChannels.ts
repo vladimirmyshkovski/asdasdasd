@@ -1,7 +1,7 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { MutationCreateTelegramChannelsArgs } from '../../../../__generated__/graphql';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { MutationCreateTelegramChannelsArgs } from "../../../../__generated__/graphql";
+import { client } from "../../../client";
 
 const CREATE_TELEGRAM_CHANNELS = gql(`
   mutation createTelegramChannels($createTelegramChannelsData: CreateTelegramChannelsInput!) {
@@ -16,7 +16,7 @@ const CREATE_TELEGRAM_CHANNELS = gql(`
 
 export const createTelegramChannels = async (
   variables: MutationCreateTelegramChannelsArgs,
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -25,16 +25,16 @@ export const createTelegramChannels = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.createTelegramChannels;
     }
   } catch (error) {
-    console.error('Error in createTelegramChannels', error);
-    let message = 'error';
+    console.error("Error in createTelegramChannels", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

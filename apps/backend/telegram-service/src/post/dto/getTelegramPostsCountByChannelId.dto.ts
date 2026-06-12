@@ -5,11 +5,11 @@ import {
     GetTelegramPostsCountByChannelIdRequest,
     GetTelegramPostsCountByChannelIdResponse,
     GetTelegramPostsCountByChannelIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/post.pb';
+} from '@kvads/proto/src/target/telegram/post.pb';
 import {
     GetTelegramPostCountByChannelIdArgs,
     GetTelegramPostCountByChannelIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
 export class GetTelegramPostCountByChannelInputDto implements GetTelegramPostCountByChannelIdArgs {
     channelId: string;

@@ -5,32 +5,24 @@ import {
   DownloadFileFromMessageResponse,
   DownloadFileFromMessageSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import * as bigInt from 'big-integer';
 
-export class DownloadFileFromMessageRequestDto
-  implements DownloadFileFromMessageRequest
-{
+export class DownloadFileFromMessageRequestDto implements DownloadFileFromMessageRequest {
   messageId: string;
   channelId: string;
 }
 
-export class DownloadFileFromMessageSuccessResponseDto
-  implements DownloadFileFromMessageSuccessResponse
-{
+export class DownloadFileFromMessageSuccessResponseDto implements DownloadFileFromMessageSuccessResponse {
   downloadedFileUrl: string;
 }
 
-export class DownloadFileFromMessageErrorResponseDto
-  implements DownloadFileFromMessageErrorResponse
-{
+export class DownloadFileFromMessageErrorResponseDto implements DownloadFileFromMessageErrorResponse {
   message: string;
   code: TelegramChannelServiceErrorCode;
 }
 
-export class DownloadFileFromMessageResponseDto
-  implements DownloadFileFromMessageResponse
-{
+export class DownloadFileFromMessageResponseDto implements DownloadFileFromMessageResponse {
   error?: DownloadFileFromMessageErrorResponseDto;
   success?: DownloadFileFromMessageSuccessResponseDto;
 }

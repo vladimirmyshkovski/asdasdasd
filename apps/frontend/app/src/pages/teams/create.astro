@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import { createTeam } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+let error = '';
+let success = false;
+let redirectUrl = '';
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get("name") as string;
+    const organizationId = data.get("orgId") as string;
+
+    if (typeof name !== "string" || name.length < 1) {
+      error = "Team name is required";
+    } else if (!organizationId) {
+      error = "Organization ID is required";
+    } else {
+      const response = await createTeam({
+        createTeamData: { organizationId, name }
+      }, { token });
+
+      if (response && response.id) {
+        success = true;
+        redirectUrl = `/teams/${response.id}`;
+      } else {
+        error = 'Failed to create team';
+      }
+    }
+  } catch (e) {
+    error = 'Error creating team';
+    console.error('Error in teams/create', e);
+  }
+}
+---
+
+<Layout title="Create Team">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success && redirectUrl ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Team Created!</h2>
+          <a href={redirectUrl} class="btn btn-primary">View Team</a>
+        </div>
+      </div>
+    ) : (
+      <form method="POST" class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">Create Team</h2>
+
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Organization ID</span>
+            </label>
+            <input type="text" name="orgId" value={orgId} class="input input-bordered" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Team Name *</span>
+            </label>
+            <input type="text" name="name" placeholder="Team name" class="input input-bordered" required />
+          </div>
+
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+
+          <div class="form-control mt-2">
+            <a href={orgId ? `/teams?orgId=${orgId}` : '/teams'} class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    )}
+  </div>
+</Layout>

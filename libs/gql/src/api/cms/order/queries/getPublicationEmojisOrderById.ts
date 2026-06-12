@@ -21,11 +21,11 @@ const GET_PUBLICATION_EMOJIS_ORDER_BY_ID = gql(`
 
 export const getPublicationEmojisOrderById = async (
   variables: { id: string },
-  options: { token: string; fetchPolicy?: FetchPolicy }
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
   try {
-    const { data, loading, error } = await client.query({
+    const { data } = await client.query({
       query: GET_PUBLICATION_EMOJIS_ORDER_BY_ID,
       variables,
       context: {

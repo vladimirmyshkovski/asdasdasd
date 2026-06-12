@@ -5,8 +5,21 @@
     "declaration": false,
     "removeComments": true,
     "allowSyntheticDefaultImports": true,
-    "target": "es2017",
+    "target": "es2021",
+    "lib": ["es2022", "dom"],
     "sourceMap": true,
-    "outDir": "./dist"
-  }
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "baseUrl": ".",
+    "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "paths": {
+      "@edgeql": ["./edgeql/index"],
+      "@edgeql/*": ["./edgeql/*"],
+      "@proto/*": ["../../../libs/proto/dist/target/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

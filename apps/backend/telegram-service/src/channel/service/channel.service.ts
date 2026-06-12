@@ -2,10 +2,10 @@ import {
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 import { forwardRef, Inject, Injectable, LoggerService } from '@nestjs/common';
 import * as bigInt from 'big-integer';
-import { ConstraintViolationError } from 'edgedb/dist/errors';
+import { ConstraintViolationError } from 'gel/dist/errors';
 import { TelegramAppService } from '../../app';
 import { getLogger } from './../channel.logger';
 import {
@@ -35,7 +35,6 @@ import {
   UpdateTelegramChannelByIdResponseDto,
   GetChannelInfoSuccessResponseDto,
   GetAdminedPublicChannelByIdSuccessResponseDto,
-  ChatPhoto,
   SaveTgFileToMinioOutputDto,
   FileMetadata,
   SetAdminedPublicChannelsRequestDto,
@@ -57,11 +56,9 @@ import {
   GetTelegramChannelByUsernameArgs,
   GetTelegramChannelByUsernameReturns,
 } from '@apps/backend/telegram-service/edgeql/queries';
-import { GetFullChannelInfoAdapter } from '../adapters/fullChannelAdapter';
 import { Api, TelegramClient } from 'telegram';
 import { FileTelegramChannelService } from '.';
 import {
-  DownloadChannelPhotoByIdErrorResponseDto,
   DownloadChannelPhotoByIdRequestDto,
   DownloadChannelPhotoByIdResponseDto,
 } from '../dto/channelDto/tgChannelDto/downloadChannelPhotoById.dto';
@@ -69,7 +66,6 @@ import {
   EditChannelPhotoByIdRequestDto,
   EditChannelPhotoByIdResponseDto,
 } from '../dto/channelDto/tgChannelDto/editChannelPhotoById.dto';
-import { GetChannelInfoOutputAdapter } from '../adapters/channelAdapter';
 
 @Injectable()
 export class ChannelTelegramChannelService {
@@ -288,9 +284,8 @@ export class ChannelTelegramChannelService {
     }
 
     const { channelId, accessHash, username, appId } = success;
-    const { client, error } = await this.baseService.getTelegramClientByAppId(
-      appId,
-    );
+    const { client, error } =
+      await this.baseService.getTelegramClientByAppId(appId);
     if (!client) {
       if (error) {
         return { error };
@@ -405,7 +400,7 @@ export class ChannelTelegramChannelService {
         accessHash,
       });
 
-      let photoUrl: string | undefined;
+      let _photoUrl: string | undefined;
       // if (success.photo) {
       //   const photo = await this.getChannelPhoto({
       //     client,

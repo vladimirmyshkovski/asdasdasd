@@ -6,7 +6,7 @@ import {
   SendReactionErrorResponse,
   SendReactionSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class SendReactionInputDto {
   channelId: bigInt.BigInteger;
@@ -26,9 +26,7 @@ export class SendReactionResponseDto implements SendReactionResponse {
   success?: SendReactionSuccessResponseDto;
 }
 
-export class SendReactionSuccessResponseDto
-  implements SendReactionSuccessResponse
-{
+export class SendReactionSuccessResponseDto implements SendReactionSuccessResponse {
   emoji: string;
 }
 

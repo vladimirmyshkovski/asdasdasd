@@ -1,7 +1,6 @@
 import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import {
   CreatePublicationOutputDto,
-  CreatePublicationRequestDto,
   DeletePublicationByIdRequestDto,
   FileRequestDto,
   GetPublicationByIdInputDto,
@@ -33,13 +32,13 @@ import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
-import { EdgeDBError } from 'edgedb';
+import { GelError } from 'gel';
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-} from '../../edgeql/queries';
+} from '@edgeql/queries';
 import { ContentService } from '../content';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
@@ -57,6 +56,7 @@ import {
   UpdatePublicatedPostByPublicationIdRequestDto,
   UpdatePublicatedPostByPublicationIdResponseDto,
 } from './dto/updatePublicatedPostByPublicationId.dto';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Injectable()
 export class PublicationService {
@@ -75,11 +75,9 @@ export class PublicationService {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, channelId, postId, startDate, endDate } =
-      request;
-    const { id } = await this.publicationDatabaseProvider.createPublication(
-      request,
-    );
+    const { startDate, endDate } = request;
+    const { id } =
+      await this.publicationDatabaseProvider.createPublication(request);
 
     if (startDate) {
       const callback = async () => {
@@ -378,12 +376,10 @@ export class PublicationService {
         id: newContentId,
       });
 
-      const oldContent = await this.contentService.handleGetContentErrors(
-        oldContentResp,
-      );
-      const newContent = await this.contentService.handleGetContentErrors(
-        newContentResp,
-      );
+      const oldContent =
+        await this.contentService.handleGetContentErrors(oldContentResp);
+      const newContent =
+        await this.contentService.handleGetContentErrors(newContentResp);
 
       const updatedPost =
         await this.telegramChannelGrcpServiseProvider.updatePost({
@@ -531,7 +527,7 @@ export class PublicationService {
         code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
       });
     } catch (err) {
-      if (err instanceof EdgeDBError) {
+      if (err instanceof GelError) {
         console.error('EdgedDB Error in RestorePublicationById:', err.name);
       }
       return handlePublicationServiceError({
@@ -587,9 +583,8 @@ export class PublicationService {
     const getContentResp = await this.contentService.getContentById({
       id: createContentResp.success.id,
     });
-    const content = await this.contentService.handleGetContentErrors(
-      getContentResp,
-    );
+    const content =
+      await this.contentService.handleGetContentErrors(getContentResp);
     const firstId = Math.min(...messageIds.map((id) => Number(id)));
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({

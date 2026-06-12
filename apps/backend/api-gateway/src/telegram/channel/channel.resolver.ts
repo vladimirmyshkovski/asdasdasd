@@ -9,6 +9,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import {
+  CreateTelegramChannelByIdOutput,
   CreateTelegramChannelsInput,
   CreateTelegramChannelsOutput,
   GetTelegramChannelsCountByAccountOutput,
@@ -24,7 +25,6 @@ import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
 import { logger } from './channel.logger';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { PlanModel } from '@api/cms';
 
 @Logger()
 @Resolver(() => TelegramChannelModel)
@@ -40,34 +40,32 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<CreateTelegramChannelsOutput> {
     console.log('input in createTelegramChannels', input);
-    const { account } = user;
-    const { channels } = input;
-    // Prepare data from from
-    /*
-    const channels = input.channels.map((channel) => {
-      return {
-        ...channel,
-        selected: false,
-        accessHash: '',
-        raw: '',
-        channelId: '',
-      };
-    });
-    */
-    const { success, error } =
-      await this.telegramChannelService.createTelegramChannels({
-        channels,
-        account,
-      });
-    console.log('success', success);
-    console.log('error', error);
-    if (success) {
-      return { channels: success?.channels || [] };
+    const { channels: channelInputs } = input;
+    const resultChannels: CreateTelegramChannelByIdOutput[] = [];
+
+    for (const channelInput of channelInputs) {
+      const { success, error } =
+        await this.telegramChannelService.createTelegramChannel({
+          appId: channelInput.appId,
+          username: channelInput.username,
+          title: '',
+          about: '',
+        });
+      if (success) {
+        resultChannels.push({
+          id: success.id,
+          username: channelInput.username,
+        });
+      } else {
+        console.log('error', error);
+        throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);
+      }
     }
-    throw new GraphQLError(`ERROR: ${error}`);
+
+    return { channels: resultChannels };
   }
 
   @Mutation(() => TelegramChannelModel)
@@ -75,7 +73,7 @@ export class TelegramChannelResolver {
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return this.telegramChannelService.updateTelegramChannelById(input);
   }
@@ -84,7 +82,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramChannelById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ) {
     return this.telegramChannelService.deleteTelegramChannelById({ id });
   }
@@ -93,9 +91,9 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
     @GqlUser() user: { token: string; account: string },
-    @Args('id', { type: () => ID! }) id: string,
+    @Args('id', { type: () => ID }) id: string,
   ) {
-    const { success, error } =
+    const { success } =
       await this.telegramChannelService.getTelegramChannelById({
         id,
       });
@@ -180,7 +178,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async app(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() _user: { token: string; account: string },
   ): Promise<TelegramAppModel> {
     const { id } = channel?.app;
 

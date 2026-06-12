@@ -21,10 +21,7 @@ import {
   UpdatePublicationInput,
 } from './models';
 import { PublicationService } from './publication.service';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 
 // @Logger()
 @Resolver(() => PublicationModel)
@@ -47,9 +44,8 @@ export class PublicationResolver {
     const { account } = user;
     this.logger.log('createPublicationData', { ...input, account });
     try {
-      const { success } = await this.publicationService.createPublication(
-        input,
-      );
+      const { success } =
+        await this.publicationService.createPublication(input);
       if (success) {
         const { id } = success;
         const publication = await this.publicationService.getPublicationById({

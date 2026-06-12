@@ -1,23 +1,19 @@
 import {
+  ContentServiceErrorCode,
   CreateContentErrorResponse,
   CreateContentRequest,
   CreateContentResponse,
-  ContentServiceErrorCode,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 
 export class CreateContentRequestDto implements CreateContentRequest {
   raw: string;
 }
 
-export class CreateContentSuccessResponseDto
-  implements CreateContentSuccessResponseDto
-{
+export class CreateContentSuccessResponseDto implements CreateContentSuccessResponseDto {
   id: string;
 }
 
-export class CreateContentErrorResponseDto
-  implements CreateContentErrorResponse
-{
+export class CreateContentErrorResponseDto implements CreateContentErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }

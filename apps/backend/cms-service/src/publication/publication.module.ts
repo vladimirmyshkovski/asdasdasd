@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { BullModule } from '@nestjs/bull';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { PlanService } from '../plan/plan.service';
 import { ContentService } from '../content/content.service';
 import { ContentDatabaseProvider } from '../content/providers/db.provider';
@@ -17,7 +17,7 @@ import {
 } from './provider/db.provider';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
-import { edgedbClient as client } from '../common';
+import { gelClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
@@ -28,7 +28,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
-    EdgeDBModule.register(client),
+    GelModule.register(client),
     BullModule.registerQueue({
       name: 'cms:publication',
     }),

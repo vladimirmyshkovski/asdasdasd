@@ -1,21 +1,14 @@
 import { Controller } from '@nestjs/common';
 import {
-  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   SendCodeByAppIdRequest,
   SendCodeByAppIdResponse,
   TelegramAuthServiceController,
   TelegramAuthServiceControllerMethods,
-  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
   VerifyCodeByAppIdRequest,
   VerifyCodeByAppIdResponse,
-} from '@kvads/proto/dist/target/telegram/auth.pb';
+} from '@kvads/proto/src/target/telegram/auth.pb';
 import { TelegramAuthService } from './auth.service';
-import {
-  SendCodeByAppIdRequestDto,
-  SendCodeByAppIdResponseDto,
-  VerifyCodeByAppIdRequestDto,
-  VerifyCodeByAppIdResponseDto,
-} from './dto';
+import {} from './dto';
 
 @Controller()
 @TelegramAuthServiceControllerMethods()

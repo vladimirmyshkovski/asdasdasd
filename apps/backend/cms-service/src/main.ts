@@ -3,6 +3,15 @@ import { ValidationPipe } from '@nestjs/common';
 import { GrpcOptions } from '@nestjs/microservices';
 import { AppModule } from './app.module';
 import { options, transport } from './common';
+import { initSentry } from '@kvads/sentry-module';
+
+if (process.env.SENTRY_DSN) {
+  initSentry({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV,
+    tracesSampleRate: 0.1,
+  });
+}
 
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {

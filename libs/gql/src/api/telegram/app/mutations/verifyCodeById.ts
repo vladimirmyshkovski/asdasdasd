@@ -1,6 +1,6 @@
-import { GraphQLError } from 'graphql';
-import { gql } from '../../../../__generated__';
-import { client } from '../../../client';
+import { GraphQLError } from "graphql";
+import { gql } from "../../../../__generated__";
+import { client } from "../../../client";
 
 const VERIFY_CODE_BY_ID = gql(`
   mutation verifyCodeById($id: ID!, $code: String!) {
@@ -12,7 +12,7 @@ const VERIFY_CODE_BY_ID = gql(`
 
 export const verifyCodeByAppId = async (
   variables: { id: string; code: string },
-  options: { token: string }
+  options: { token: string },
 ) => {
   const { token } = options;
   try {
@@ -21,16 +21,16 @@ export const verifyCodeByAppId = async (
       variables,
       context: {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     });
     if (data) {
       return data.verifyCodeById;
     }
   } catch (error) {
-    console.error('Error in verifyCodeByAppId', error);
-    let message = 'error';
+    console.error("Error in verifyCodeByAppId", error);
+    let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);
     }

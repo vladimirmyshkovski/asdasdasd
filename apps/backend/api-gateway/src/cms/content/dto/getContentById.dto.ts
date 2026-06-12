@@ -1,18 +1,16 @@
 import {
-  GetContentByIdErrorResponse,
   ContentServiceErrorCode,
+  GetContentByIdErrorResponse,
   GetContentByIdRequest,
   GetContentByIdResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@proto/cms/content/content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
 export class GetContentByIdRequestDto implements GetContentByIdRequest {
   id: string;
 }
 
-export class GetContentByIdSuccessResponseDto
-  implements GetContentByIdSuccessResponseDto
-{
+export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponseDto {
   @IsUUID()
   id: string;
 
@@ -23,9 +21,7 @@ export class GetContentByIdSuccessResponseDto
   versionId: string;
 }
 
-export class GetContentByIdErrorResponseDto
-  implements GetContentByIdErrorResponse
-{
+export class GetContentByIdErrorResponseDto implements GetContentByIdErrorResponse {
   code: ContentServiceErrorCode;
   message: string;
 }
