@@ -8,7 +8,10 @@
 | `@kvads/gel-module` | `modules/gel-module/` | Gel client (gel ORM) |
 | `@kvads/logger-module` | `modules/logger-module/` | Winston + Elasticsearch/Logstash |
 | `@kvads/minio-client-module` | `modules/minio-client-module/` | MinIO/S3 client |
+| `@kvads/novu-module` | `modules/novu-module/` | Novu notification service |
 | `@kvads/pexels-module` | `modules/pexels-module/` | Pexels API + Redis cache |
+| `@kvads/posthog-module` | `modules/posthog-module/` | PostHog analytics |
+| `@kvads/sentry-module` | `modules/sentry-module/` | Sentry error tracking |
 | `@kvads/tgstat-module` | `modules/tgstat-module/` | Telegram statistics API |
 | `@kvads/yandex-kassa-module` | `modules/yandex-kassa-module/` | Yandex Kassa payment |
 
