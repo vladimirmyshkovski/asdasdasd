@@ -10,6 +10,6 @@ import { AccountController } from './account.controller';
   imports: [ClientsModule.register([AUTH_SERVICE_CLIENT_OPTIONS])],
   controllers: [AccountController],
   providers: [AccountResolver, AccountService, JwtService],
-  exports: [AccountResolver, AccountService, AccountController],
+  exports: [AccountResolver, AccountService],
 })
 export class AccountModule {}

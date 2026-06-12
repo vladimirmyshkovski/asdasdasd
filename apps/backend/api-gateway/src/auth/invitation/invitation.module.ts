@@ -24,6 +24,6 @@ import { InvitationController } from './invitation.controller';
     AccountService,
     JwtService,
   ],
-  exports: [InvitationResolver, InvitationService, InvitationController],
+  exports: [InvitationResolver, InvitationService],
 })
 export class InvitationModule {}
