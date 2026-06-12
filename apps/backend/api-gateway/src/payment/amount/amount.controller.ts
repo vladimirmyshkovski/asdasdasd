@@ -43,8 +43,7 @@ export class PaymentAmountController {
   async createPaymentAmount(
     @Body() request: CreatePaymentAmountRequest,
   ): Promise<CreatePaymentAmountResponse> {
-    const { success, _error } =
-      await this.amountService.createPaymentAmount(request);
+    const { success } = await this.amountService.createPaymentAmount(request);
     if (success) {
       return { success };
     }

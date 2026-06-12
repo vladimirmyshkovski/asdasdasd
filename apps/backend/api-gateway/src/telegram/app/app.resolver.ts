@@ -189,7 +189,7 @@ export class TelegramAppResolver {
     @GqlUser() _user: { token: string; account: string },
   ) {
     const appId = app.id;
-    const { success, _error } =
+    const { success } =
       await this.telegramChannelService.getTelegramChannelsByAppId({
         appId,
       });
