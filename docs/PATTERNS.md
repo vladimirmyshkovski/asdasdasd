@@ -3,20 +3,18 @@
 ## Monorepo
 
 - **Package Manager**: pnpm workspaces
-- **Structure**: apps/, modules/, libs/, tests/ under single workspace
+- **Structure**: apps/, modules/, libs/ under single workspace
 - **Shared Dependencies**: Defined in root `package.json`
 
 ## Microservices
 
 ### NestJS Backend
-- 5 NestJS services + 1 legacy NodeJS service
+- 6 NestJS services: api-gateway, auth-service, billing-service, cms-service, payment-service, telegram-service
 - gRPC for inter-service communication
 - Shared proto definitions via `@kvads/proto`
 
 ### Shared Modules
-- Common utilities in `modules/common-module/`
-- Database clients in `modules/gel-module/`
-- Logger in `modules/logger-module/`
+- common-module, sentry-module, logger-module, yandex-kassa-module, novu-module, tgstat-module, gel-module, pexels-module, posthog-module, minio-client-module
 
 ## Frontend
 
