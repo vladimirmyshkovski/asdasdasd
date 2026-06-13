@@ -1,10 +1,36 @@
-# Warn if TASKS/ is modified in a non-develop branch
 BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
-if [ "$BRANCH_NAME" != "develop" ] && git diff --cached --name-only | grep -q "^TASKS/"; then
-  echo "⚠️  WARNING: TASKS/ files are staged in branch '$BRANCH_NAME'"
-  echo "   Tasks should be added directly in 'develop' branch."
-  echo "   See TASKS/_WORKFLOW.md -> LLM-Agent Workflow section."
-  echo "   If this is intentional, continue. Otherwise, unstage TASKS/ files."
+STAGED_FILES=$(git diff --cached --name-only)
+
+# === BLOCK: direct commits to master ===
+if [ "$BRANCH_NAME" = "master" ]; then
+  echo "❌ Commit to 'master' is blocked."
+  echo "   Хочешь изменить код? Создай feature-ветку:"
+  echo "     git checkout -b <N>-<slug>"
+  echo "   См. TASKS/_WORKFLOW.md"
+  exit 1
 fi
 
+# === BLOCK: direct commits to develop (allow only TASKS/ changes) ===
+if [ "$BRANCH_NAME" = "develop" ]; then
+  if echo "$STAGED_FILES" | grep -qv "^TASKS/"; then
+    echo "❌ Commit to 'develop' blocked — файлы вне TASKS/ стейджед."
+    echo "   Код нужно коммитить в feature-ветку:"
+    echo "     git checkout -b <N>-<slug>"
+    echo "   В develop разрешены только TASKS/ (добавление задач)."
+    echo "   См. TASKS/_WORKFLOW.md"
+    exit 1
+  fi
+fi
+
+# === WARN: TASKS/ in feature branches ===
+if echo "$BRANCH_NAME" | grep -qv "master\|develop"; then
+  if echo "$STAGED_FILES" | grep -q "^TASKS/"; then
+    echo "⚠️  WARNING: TASKS/ files are staged in branch '$BRANCH_NAME'"
+    echo "   Tasks should be added directly in 'develop' branch."
+    echo "   See TASKS/_WORKFLOW.md -> LLM-Agent Workflow section."
+    echo "   If this is intentional, continue (commit proceeds)."
+  fi
+fi
+
+# === LINT (existing) ===
 pnpm lint
