@@ -1,6 +1,6 @@
 # Validation Checklist
 
-> **Last updated:** 2026-06-12 — добавлен раздел про пересборку `kvads-local-base`, затем раздел 1 (`pnpm lint`) и перенумерованы остальные шаги
+> **Last updated:** 2026-06-13 — добавлена известная ошибка про gel-генерированные `*.interfaces.ts` в раздел 1
 >
 > **См. также:** [PROJECT.md](./PROJECT.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEPENDENCIES.md](./DEPENDENCIES.md)
 
@@ -59,6 +59,7 @@ pnpm lint
 | Пакет | Ошибка | Статус |
 | --- | --- | --- |
 | apps/frontend/site | `packages not installed` / Astro-generate | ⚠️ Игнорировать — это Astro-проект, его линтинг не влияет на backend |
+| libs/proto + все backend-сервисы с Gel | Gel-генерированные `*.interfaces.ts` не проходят prettier | ⚠️ Игнорируется через `ignorePatterns: ['*.interfaces.ts']` в .eslintrc.js каждого пакета |
 
 ---
 
