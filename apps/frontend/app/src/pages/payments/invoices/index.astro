@@ -1,0 +1,71 @@
+---
+import {
+  getPaymentEvmInvoicesByAccount
+} from '@kvads/gql/src';
+import Layout from '../../../layouts/Dashboard.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+console.log('url', Astro.request.url);
+
+type PaymentInvoices = Awaited<ReturnType<typeof getPaymentEvmInvoicesByAccount>>;
+let  invoices: PaymentInvoices[];
+try {
+  invoices = await getPaymentEvmInvoicesByAccount({ token, fetchPolicy }) || []
+} catch (error) {
+  console.error('error', error);
+  return Astro.redirect('/404');
+}
+---
+<Layout title="CMS plans">
+  <div class="flex flex-column justify-center align-center p-20">
+    <div class="overflow-x-auto w-full">
+      <table class="table w-full">
+        <thead>
+        { invoices.length > 0 ? () =>
+          <tr>
+            <th>
+              <input id="general-checkbox" type="checkbox" class="checkbox checkbox-sm" />
+            </th>
+            <th>ID</th>
+          </tr>
+          :
+          <div class="flex flex-column justify-center align-center p-10 text-center">
+            <div>
+              <p>You don't have a single publication. </p>
+              <p>Create one new one.</p>
+              <a href={`/payment/invoices/create`} class="btn btn-primary">
+                Create new Invoice 
+              </a>
+            </div>
+          </div>
+        }
+        </thead>
+        <tbody>
+        { invoices.map((invoice) => 
+          <tr>
+            <td>
+              <input type="checkbox" class="checkbox checkbox-sm secondary-checkbox" />
+            </td>
+          <td>
+            <a
+              class="link link-primary"
+              href={`/payments/invoices/${invoice.id}`}
+            >
+              { invoice.id }
+             </a>
+           </td>
+          </tr>
+        )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Layout>
+
+
+

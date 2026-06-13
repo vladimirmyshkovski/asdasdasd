@@ -1,0 +1,133 @@
+syntax = "proto3";
+
+package cms;
+
+service ContentService {
+  rpc CreateContent(CreateContentRequest) returns (CreateContentResponse) {}
+  rpc GetContentById(GetContentByIdRequest) returns (GetContentByIdResponse) {}
+  rpc UpdateContentById(UpdateContentByIdRequest) returns (UpdateContentByIdResponse) {}
+  rpc DeleteContentById(DeleteContentByIdRequest) returns (DeleteContentByIdResponse) {}
+  rpc RestoreContentById(RestoreContentByIdRequest) returns (RestoreContentByIdResponse) {}
+}
+
+enum ContentServiceErrorCode {
+  INVALID_ID = 0;
+  INVALID_RAW = 1;
+  DOES_NOT_EXIST = 2;
+  IS_NOT_DELETED = 3;
+}
+
+
+message CreateContentRequest {
+  string raw = 1;
+}
+
+message CreateContentSuccessResponse {
+  string id = 1;
+}
+
+message CreateContentErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateContentResponse {
+  oneof response {
+    CreateContentSuccessResponse success = 1;
+    CreateContentErrorResponse error = 2;
+  }
+}
+
+
+message UpdateContentByIdRequest {
+  string id = 1;
+  string raw = 2;
+}
+
+message UpdateContentByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateContentByIdErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateContentByIdResponse {
+  oneof response {
+    UpdateContentByIdSuccessResponse success = 1;
+    UpdateContentByIdErrorResponse error = 2;
+  }
+}
+
+message MessageContent{
+  string id = 1;
+  string text = 2;
+  string url = 3;
+  string prev = 4;
+}
+
+message GetContentByIdRequest {
+  string id = 1;
+}
+
+message GetContentByIdSuccessResponse {
+  string raw = 1;
+  string versionId = 2;
+  optional string prev = 3;
+  optional string next = 4;
+}
+
+message GetContentByIdErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetContentByIdResponse {
+  oneof response {
+    GetContentByIdSuccessResponse success = 1;
+    GetContentByIdErrorResponse error = 2;
+  }
+}
+
+
+message DeleteContentByIdRequest {
+  string id = 1;
+}
+
+message DeleteContentByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteContentByIdErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteContentByIdResponse {
+  oneof response {
+    DeleteContentByIdSuccessResponse success = 1;
+    DeleteContentByIdErrorResponse error = 2;
+  }
+}
+
+
+message RestoreContentByIdRequest {
+  string id = 1;
+}
+
+message RestoreContentByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestoreContentByIdErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RestoreContentByIdResponse {
+  oneof response {
+    RestoreContentByIdSuccessResponse success = 1;
+    RestoreContentByIdErrorResponse error = 2;
+  }
+}

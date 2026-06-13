@@ -1,0 +1,109 @@
+
+syntax = "proto3";
+
+package payment;
+
+service PaymentEvmInvoiceService {
+  rpc CreatePaymentEvmInvoice (CreatePaymentEvmInvoiceRequest) returns (CreatePaymentEvmInvoiceResponse) {}
+  rpc GetPaymentEvmInvoiceById (GetPaymentEvmInvoiceByIdRequest) returns (GetPaymentEvmInvoiceByIdResponse) {}
+  rpc GetPaymentEvmInvoicesByAccount (GetPaymentEvmInvoicesByAccountRequest) returns (GetPaymentEvmInvoicesByAccountResponse) {}
+  rpc UpdatePaymentEvmInvoicePayedAtById (UpdatePaymentEvmInvoicePayedAtByIdRequest) returns (UpdatePaymentEvmInvoicePayedAtByIdResponse) {}
+}
+
+enum PaymentEvmInvoiceServiceErrorCode {
+  PAYMENT_INVOICE_ALREADY_EXISTS = 0;
+  PAYMENT_INVOICE_DOES_NOT_EXISTS = 1;
+}
+
+message CreatePaymentEvmInvoiceRequest {
+  string account = 1;
+  string currencyId = 2;
+  int32 value = 3;
+}
+
+message CreatePaymentEvmInvoiceSuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentEvmInvoiceErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentEvmInvoiceResponse {
+  oneof response {
+    CreatePaymentEvmInvoiceSuccessResponse success = 1;
+    CreatePaymentEvmInvoiceErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentEvmInvoiceByIdRequest {
+  string id = 1;
+}
+
+message GetPaymentEvmInvoiceByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  string amountId = 3;
+  string address = 4;
+  string transactionHash = 5;
+  optional string createdDate = 6;
+  optional string updatedDate  = 7;
+  optional string startDate = 8;
+  optional string endDate = 9;
+}
+
+message GetPaymentEvmInvoiceByIdErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentEvmInvoiceByIdResponse {
+  oneof response {
+    GetPaymentEvmInvoiceByIdSuccessResponse success = 1;
+    GetPaymentEvmInvoiceByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentEvmInvoicesByAccountRequest {
+  string account = 1;
+}
+
+message GetPaymentEvmInvoicesByAccountSuccessResponse {
+  repeated GetPaymentEvmInvoiceByIdSuccessResponse invoices = 1;
+}
+
+message GetPaymentEvmInvoicesByAccountErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentEvmInvoicesByAccountResponse {
+  oneof response {
+    GetPaymentEvmInvoicesByAccountSuccessResponse success = 1;
+    GetPaymentEvmInvoicesByAccountErrorResponse error = 2;
+  }
+}
+
+
+message UpdatePaymentEvmInvoicePayedAtByIdRequest {
+  string id = 1;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdErrorResponse {
+  PaymentEvmInvoiceServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePaymentEvmInvoicePayedAtByIdResponse {
+  oneof response {
+    UpdatePaymentEvmInvoicePayedAtByIdSuccessResponse success = 1;
+    UpdatePaymentEvmInvoicePayedAtByIdErrorResponse error = 2;
+  }
+}

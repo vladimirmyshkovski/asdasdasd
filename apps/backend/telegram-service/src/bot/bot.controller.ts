@@ -10,7 +10,7 @@ import {
   GetTelegramBotByIdErrorCode,
   HandleWebhookByBotIdRequest,
   HandleWebhookByBotIdResponse,
-} from './bot.pb';
+} from '@kvads/proto/src/target/telegram/bot.pb';
 import { TelegramBotService } from './bot.service';
 
 @Controller()
@@ -44,7 +44,7 @@ export class TelegramBotController {
   }
 
   async handleWebhookByBotId(
-    request: HandleWebhookByBotIdRequest,
+    _request: HandleWebhookByBotIdRequest,
   ): Promise<HandleWebhookByBotIdResponse> {
     return {};
   }

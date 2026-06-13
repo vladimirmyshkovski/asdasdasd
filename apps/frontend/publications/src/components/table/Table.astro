@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TableHeader from "./TableHeader.astro";
+import TableFooter from "./TableFooter.astro";
+import TableRow from './TableRow.astro';
+import Modal from "../modal/Modal.astro";
+
+const BASE_URL = 'http://localhost:4322'
+
+const checkbox = false
+const items = ['Name', 'Job', 'Favorite color']
+const src = "https://aui.atlassian.com/aui/latest/docs/images/avatar-person.svg";
+const alt = "avatar";
+---
+<Layout title="">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <!-- head -->
+      <TableHeader items={items} checkbox={checkbox} />
+      <tbody id="table-content">
+        <!-- row 1 -->
+        <TableRow
+         id="1"
+         src={src}
+         alt={alt}
+         title="Title"
+         text="Text"
+         description="desc"
+         checked={false}
+         swap={false}
+         badge={""}
+         color={""}
+        />
+      </tbody>
+      <!-- foot -->
+      <TableFooter items={items} />
+    </table>
+  </div>
+</Layout>

@@ -4,7 +4,7 @@ import { CacheInterceptor, CacheModule } from '@nestjs/cache-manager';
 import { RedisClientOptions } from 'redis';
 import { ConfigFactory, ConfigModule, ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-yet';
-import { memoryStore } from 'cache-manager/dist/stores/memory';
+import { createCache } from 'cache-manager';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import type { RedisConfig, CacheConfig, PexelsConfig } from './config';
 
@@ -33,7 +33,7 @@ export class PexelsModule {
               ? await redisStore.redisStore({
                   url,
                 })
-              : memoryStore();
+              : createCache();
             return {
               store,
               ttl, // seconds

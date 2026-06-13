@@ -1,0 +1,40 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import ChannelTable from '../../../components/telegram/channels/ChannelTable.astro';
+import {
+  getTelegramChannelsByAccount,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+let channels: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>> = [];
+
+try {
+  channels = await getTelegramChannelsByAccount(
+    { token , fetchPolicy }
+  ) || [];
+} catch (error) {
+  console.error('error', error);
+}
+
+---
+<Layout title="Telegram channels">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/telegram/channels/create"
+          class="btn btn-primary"
+      >
+          Create new Channel 
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <ChannelTable channels={channels} />
+    </div>
+  </div>
+</Layout>

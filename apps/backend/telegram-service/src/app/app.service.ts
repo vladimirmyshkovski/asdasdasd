@@ -1,250 +1,344 @@
 import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import { TelegramClient } from 'telegram';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import {
-  CreateTelegramAppInputDto,
-  CreateTelegramAppOutputDto,
-  GetTelegramAppByIdInputDto,
-  GetTelegramAppByIdOutputDto,
-  GetTelegramAppsByAccountIntputDto,
-  GetTelegramAppsByAccountOutputDto,
-  SendCodeByAppIdInputDto,
-  SendCodeByAppIdOutputDto,
-  UpdateTelegramAppByIdInputDto,
-  UpdateTelegramAppByIdOutputDto,
-  VerifyCodeByAppIdInputDto,
-  VerifyCodeByAppIdOutputDto,
+  CreateTelegramAppRequestDto,
+  CreateTelegramAppResponseDto,
+  UpdateTelegramAppByIdRequestDto,
+  UpdateTelegramAppByIdResponseDto,
+  GetTelegramAppByIdRequestDto,
+  GetTelegramAppByIdResponseDto,
+  DeleteTelegramAppByIdRequestDto,
+  DeleteTelegramAppByIdResponseDto,
+  GetTelegramAppsByAccountRequestDto,
+  GetTelegramAppsByAccountResponseDto,
+  GetTelegramAppsCountByAccountRequestDto,
+  GetTelegramAppsCountByAccountResponseDto,
+  SendCodeByIdResponseDto,
+  VerifyCodeByIdResponseDto,
+  SendCodeByIdRequestDto,
+  VerifyCodeByIdRequestDto,
+  GetTelegramAppByIdSuccessResponseDto,
 } from './dto';
 import {
   TelegramAppDatabaseProvider,
-  TelegramClientProvider,
+  TelegramAppClientProvider,
 } from './provider';
 import { logger } from './app.logger';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
-import { message } from 'telegram/client';
+import {} from '@apps/backend/telegram-service/edgeql/queries';
+import { TelegramClientProvider } from '../common/provider/client.provider';
 import {
-  GetAdminedPublicChannelByAppIdSuccessResponseDto,
-  GetAdminedPublicChannelsByAppIdInputDto,
-  GetAdminedPublicChannelsByAppIdOutputDto,
-} from './dto/getAdminedPublicChannelsByAppId.dto';
-import {
-  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
-  SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-} from './app.pb';
-import { TelegramChannelService } from '../channel/channel.service';
-import {
-  SendMessageInChannelByAppIdRequestDto,
-  SendMessageInChannelByAppIdResponseDto,
-} from './dto/sendMessageToChannelsByAppId.dto';
-import bigInt = require('big-integer');
-//import bigInt from 'big-integer';
+  GetAllTelegramAppIdsRequest,
+  GetAllTelegramAppIdsResponse,
+  TelegramAppServiceErrorCode,
+} from '@kvads/proto/src/target/telegram/app.pb';
+import { ConstraintViolationError } from 'gel';
 
 @Injectable()
 export class TelegramAppService {
   private readonly logger: LoggerService = logger;
   constructor(
     @InjectQueue('telegram:auth') private authQueue: Queue,
-    private readonly appDatabase: TelegramAppDatabaseProvider,
-
     public readonly client: TelegramClientProvider,
+    public readonly appClient: TelegramAppClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
-    private readonly channelService: TelegramChannelService,
   ) {}
 
   async createTelegramApp(
-    input: CreateTelegramAppInputDto,
-  ): Promise<CreateTelegramAppOutputDto> {
-    return await this.database.createTelegramApp(input);
+    request: CreateTelegramAppRequestDto,
+  ): Promise<CreateTelegramAppResponseDto> {
+    //return await this.database.createTelegramApp(input);
+    try {
+      const success = await this.database.createTelegramApp({
+        ...request,
+        sessionString: '',
+        phoneCodeHash: '',
+      });
+      if (success) {
+        return { success };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch (error) {
+      if (error instanceof ConstraintViolationError) {
+        if (error.stack?.includes(`apiId violates exclusivity constraint`)) {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else if (
+          error.stack?.includes(`apiHash violates exclusivity constraint`)
+        ) {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else if (
+          error.stack?.includes(`phoneNumber violates exclusivity constraint`)
+        ) {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        } else {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+              message: error.message,
+            },
+          };
+        }
+      }
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: error.message,
+        },
+      };
+    }
   }
 
   async getTelegramAppById(
-    input: GetTelegramAppByIdInputDto,
-  ): Promise<GetTelegramAppByIdOutputDto | null> {
-    return await this.database.getTelegramAppById(input);
+    request: GetTelegramAppByIdRequestDto,
+  ): Promise<GetTelegramAppByIdResponseDto> {
+    const { id } = request;
+    try {
+      const success = await this.database.getTelegramAppById(request);
+      if (success) {
+        return { success: { id, ...success } };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch (error) {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: error.message,
+        },
+      };
+    }
+  }
+
+  async getTelegramAppSuccessById(
+    request: GetTelegramAppByIdRequestDto,
+  ): Promise<GetTelegramAppByIdSuccessResponseDto> {
+    const app = await this.getTelegramAppById(request);
+    if (!app.success) {
+      if (app.error) throw new Error(app.error.message);
+      else throw new Error('UNRECOGNIZED');
+    }
+    return app.success;
   }
 
   async updateTelegramAppById(
-    input: UpdateTelegramAppByIdInputDto,
-  ): Promise<UpdateTelegramAppByIdOutputDto> {
-    const { id } = input;
-    const output = await this.database.updateTelegramAppById(input);
-    if (output) {
-      return { ...output };
+    request: UpdateTelegramAppByIdRequestDto,
+  ): Promise<UpdateTelegramAppByIdResponseDto> {
+    try {
+      const success = await this.database.updateTelegramAppById(request);
+      if (success) {
+        return { success };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch (error) {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: error.message,
+        },
+      };
     }
-    return { id };
+  }
+
+  async deleteTelegramAppById(
+    request: DeleteTelegramAppByIdRequestDto,
+  ): Promise<DeleteTelegramAppByIdResponseDto> {
+    try {
+      const success = await this.database.deleteTelegramAppById(request);
+      if (success) {
+        return { success };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch (error) {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: error.message,
+        },
+      };
+    }
+    // const { id } = input;
+    // const output = await this.database.deleteTelegramAppById(input);
+    // if (output) {
+    //   return { ...output };
+    // }
+    // return { id };
   }
 
   async getTelegramAppsByAccount(
-    input: GetTelegramAppsByAccountIntputDto,
-  ): Promise<GetTelegramAppsByAccountOutputDto[]> {
-    return await this.database.getTelegramAppsByAccount(input);
+    request: GetTelegramAppsByAccountRequestDto,
+  ): Promise<GetTelegramAppsByAccountResponseDto> {
+    try {
+      const apps = await this.database.getTelegramAppsByAccount(request);
+      if (apps) {
+        return { success: { apps } };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
+  }
+
+  async getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountRequestDto,
+  ): Promise<GetTelegramAppsCountByAccountResponseDto> {
+    try {
+      const { count } =
+        await this.database.getTelegramAppsCountByAccount(request);
+      if (count) {
+        return { success: { count } };
+      }
+
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: '',
+        },
+      };
+    }
   }
 
   async sendCodeByAppId(
-    input: SendCodeByAppIdInputDto,
-  ): Promise<SendCodeByAppIdOutputDto> {
+    input: SendCodeByIdRequestDto,
+  ): Promise<SendCodeByIdResponseDto> {
     try {
       const { id } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({ id });
       if (!app) {
-        return { sent: false };
+        return {
+          error: {
+            message: '',
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+          },
+        };
       }
 
-      console.log('servce');
-      const job = await this.authQueue.add('sendCode', {
-        id: input.id,
-        ...app,
-      });
+      await this.authQueue.add(
+        'sendCode',
+        {
+          id: input.id,
+          ...app,
+        },
+        { timeout: 30000 },
+      );
 
-      /*
-      this.authQueue.on('completed', function (result: { id: string }) {
-        console.log('result', result);
-        if (result.id === job.id) {
-          return result;
-        }
-      });
-      const finished = await job.finished();
-      console.log('finished', finished);
-      */
-      console.log('sendCode job', job);
-      return { sent: true };
+      return { success: { sent: true } };
     } catch (error) {
-      console.error('error', error);
-      return { sent: false };
+      return {
+        error: {
+          message: error.message,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+        },
+      };
     }
   }
 
   async verifyCodeByAppId(
-    input: VerifyCodeByAppIdInputDto,
-  ): Promise<VerifyCodeByAppIdOutputDto> {
+    input: VerifyCodeByIdRequestDto,
+  ): Promise<VerifyCodeByIdResponseDto> {
     try {
       const { id, code } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({ id });
       if (!app) {
-        return { verified: false };
+        return {
+          error: {
+            message: '',
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+          },
+        };
       }
-      const job = await this.authQueue.add('verifyCode', {
-        id,
-        code,
-      });
-      console.log('verify job', job);
-      return { verified: true };
+      await this.authQueue.add(
+        'verifyCode',
+        {
+          id,
+          code,
+        },
+        { timeout: 30000 },
+      );
+      return { success: { verified: true } };
     } catch (error) {
-      console.error('error', error);
-      return { verified: false };
+      return {
+        error: {
+          message: error.message,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+        },
+      };
     }
   }
 
-  async getAdminedPublicChannelsByAppId(
-    input: GetAdminedPublicChannelsByAppIdInputDto,
-  ): Promise<GetAdminedPublicChannelsByAppIdOutputDto> {
+  async getAllTelegramAppIds(
+    request: GetAllTelegramAppIdsRequest,
+  ): Promise<GetAllTelegramAppIdsResponse> {
     try {
-      const { id } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
-      if (!app) {
-        throw new Error('app does not exists');
-      }
-      const { sessionString, apiId, apiHash } = app;
-      const client = await this.client.getClient({
-        stringSession: sessionString,
-        apiId,
-        apiHash,
-        options: {
-          connectionRetries: 5,
-        },
-      });
-
-      const channels: any = await this.client.getAdminedPublicChannels({
-        ...input,
-        client,
-      });
-
-      console.log('channels', channels);
-
-      this.saveAdminedPublicChannelsByAppId(id, channels);
-
+      const appIds = await this.database.getAllTelegramAppIds(request);
       return {
         success: {
-          channels,
+          appIds: appIds.map((appId: { id: string }) => appId.id),
         },
       };
-    } catch (error) {
-      console.error('error', error);
+    } catch (e) {
       return {
         error: {
-          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.CHANNELS_NOT_EXISTS,
-          message: 'CHANNELS_NOT_EXISTS',
+          message: e.message,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
         },
       };
     }
-  }
-
-  async saveAdminedPublicChannelsByAppId(
-    account: string,
-    channels: GetAdminedPublicChannelByAppIdSuccessResponseDto[],
-  ) {
-    channels.forEach((channel) => {
-      this.channelService.createTelegramChannel({
-        account,
-        username: channel.username,
-        raw: '',
-        selected: false,
-        channelId: channel.channelId,
-        accessHash: channel.accessHash,
-      });
-    });
-  }
-
-  async sendMessageToChannelsByAppId(
-    messageInput: SendMessageInChannelByAppIdRequestDto,
-  ): Promise<SendMessageInChannelByAppIdResponseDto> {
-    const { appId } = messageInput;
-    const app = await this.appDatabase.getTelegramAppById({ id: appId });
-    if (!app) {
-      return {
-        error: {
-          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_APP_IS_NOT_EXISTS,
-          message: 'TELEGRAM_APP_IS_NOT_EXISTS',
-        },
-      };
-    }
-    const { sessionString, apiId, apiHash } = app;
-    const client = await this.client.getClient({
-      stringSession: sessionString,
-      apiId,
-      apiHash,
-      options: {
-        connectionRetries: 5,
-      },
-    });
-    const channel = await this.channelService.getTelegramChannelById({
-      id: messageInput.channelId,
-    });
-
-    if (!channel) {
-      return {
-        error: {
-          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.TELEGRAM_CHANNEL_IS_NOT_EXISTS,
-          message: 'TELEGRAM_CHANNEL_IS_NOT_EXISTS',
-        },
-      };
-    }
-
-    const { channelId, accessHash } = channel;
-
-    const result = await this.client.sendMessageInChannelByAppId({
-      client,
-      message: messageInput.message,
-      channelId: bigInt(channelId),
-      accessHash: bigInt(accessHash),
-    });
-    //console.log(result);
-    return {
-      success: {
-        channelId: messageInput.channelId,
-        appId: messageInput.appId,
-      },
-    };
   }
 }

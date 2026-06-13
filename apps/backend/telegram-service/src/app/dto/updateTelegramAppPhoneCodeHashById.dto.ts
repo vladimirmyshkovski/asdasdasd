@@ -1,17 +1,13 @@
 import type {
   UpdateTelegramAppPhoneCodeHashByIdArgs,
   UpdateTelegramAppPhoneCodeHashByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 
-export class UpdateTelegramAppPhoneCodeHashByIdInputDto
-  implements UpdateTelegramAppPhoneCodeHashByIdArgs
-{
+export class UpdateTelegramAppPhoneCodeHashByIdInputDto implements UpdateTelegramAppPhoneCodeHashByIdArgs {
   id: string;
   phoneCodeHash: string;
 }
 
-export class UpdateTelegramAppPhoneCodeHashByIdOutputDto
-  implements NonNullable<UpdateTelegramAppPhoneCodeHashByIdReturns>
-{
+export class UpdateTelegramAppPhoneCodeHashByIdOutputDto implements NonNullable<UpdateTelegramAppPhoneCodeHashByIdReturns> {
   id: string;
 }

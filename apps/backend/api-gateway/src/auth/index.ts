@@ -1,4 +1,7 @@
-export { AuthService } from './auth.service';
-export { AuthModule } from './auth.module';
-export { AuthController } from './auth.controller';
-export * from './dtos';
+export * from './guards';
+export * from './decorators';
+export * from './auth.module';
+export * from './account/account.service';
+export * from './account/account.module';
+export * from './account/account.resolver';
+export * from './account/models/account.model';

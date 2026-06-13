@@ -1,0 +1,143 @@
+---
+import { getPublicationsByPlanId } from '@kvads/gql/src';
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationsByPlanId>>>[number];
+
+interface Props {
+  path: string;
+  offset: number;
+  limit: number;
+  planId: string;
+  publications: Publication[] 
+}
+
+const id = Astro.props.planId;
+const publications = Astro.props.publications || [];
+const path = Astro.props .path || `/cms/publications/`;
+const offset = Astro.props.offset || 0;
+const limit = Astro.props.limit || 10;
+const page = offset > 0 ? offset / limit : 1;
+const previous = page > 1 ? page - 1 : 0;
+console.log('page', page);
+const next = publications.length === limit ? page + 1 : page;
+console.log('next', next);
+---
+<script>
+var generalCheckbox = document.getElementById('general-checkbox');
+if (generalCheckbox) {
+  generalCheckbox.addEventListener('click', (event) => {
+    var checkboxes = document.getElementsByClassName('secondary-checkbox');
+    if (checkboxes) {
+      for (const checkbox of checkboxes) {
+        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked
+      }
+    }
+  })
+}
+</script>
+  <table class="table">
+    <thead>
+      { publications.length > 0 ? () =>
+        <tr>
+          <th>
+            <input id="general-checkbox" type="checkbox" class="checkbox" />
+          </th>
+          <th>Channel</th>
+          <th>Status</th>
+          <th>Start date</th>
+          <th>End date</th>
+          <th>Actions</th>
+        </tr>
+      :
+        <div class="flex flex-column justify-center align-center p-10 text-center">
+          <div>
+            <p>You don't have a single publication. </p>
+            <p>Create one new one.</p>
+            <a href={`/cms/plans/${id}/publications/create`} class="btn btn-primary">
+              Create new Plan
+            </a>
+          </div>
+        </div>
+      }
+    </thead>
+    <tbody>
+    {publications.map((publication) =>
+      <tr>
+        <td>
+          <input type="checkbox" class="checkbox secondary-checkbox" />
+        </td>
+        <td>
+          <a
+            class="link link-primary"
+            href={`/telegram/channels/${publication.channel?.id}`}
+          >
+            { publication.channel?.username }
+          </a>
+        </td>
+        <td>
+          { publication.status }
+        </td>
+        <td>
+          { new Date(publication.startDate).toLocaleString() }
+        </td>
+        <td>
+          { new Date(publication.endDate).toLocaleString() }
+        </td>
+        <td>
+          <a
+            class={
+              publication.status === 'Published' ?
+              `btn btn-sm btn-outline btn-error` :
+              `btn btn-sm btn-outline btn-success`
+            }
+            href={
+              publication.status === 'Published' ?
+              `/cms/publications/${publication.id}/unpublish` :
+              `/cms/publications/${publication.id}/publish`
+            }
+          >
+          { publication.status === 'Published' ? 'Unpublish' : 'Publish' }
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-primary`}
+            href={`/cms/publications/${publication.id}`}
+          >
+            View
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-primary`}
+            href={`/cms/publications/${publication.id}/update`}
+          >
+            Edit
+          </a>
+          <a
+            class={`btn btn-sm btn-outline btn-error`}
+            href={`/cms/publications/${publication.id}/delete`}
+          >
+            Delete
+          </a>
+        </td>
+      </tr>
+    )}
+    </tbody>
+  </table>
+  <div class="join grid grid-cols-6 m-5">
+    <a 
+       class={`join-item btn btn-sm btn-outline col-start-4 ${previous === 0 ? 'btn-disabled' : ''}`} 
+       href={`${path}?page=${previous}`}
+    >
+      «
+    </a>
+    <a 
+       class={`join-item btn btn-sm btn-outline`}
+       href={`${path}?page=${page}`}
+    >
+      { page }
+    </a>
+    <a 
+       class={`join-item btn btn-sm btn-outline ${next === page ? 'btn-disabled' : ''}`} 
+       href={`${path}?page=${next}`}
+       class={next === page ? 'btn-disabled' : ''}
+    >
+      »
+    </a>
+  </div>

@@ -2,6 +2,7 @@ import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
 import { TelegramAppClientParser } from '../../app/parser';
 import { StringSession } from 'telegram/sessions';
+import { FloodWaitError } from 'telegram/errors';
 
 function generatePromise() {
   let resolve: (value: unknown) => void;
@@ -105,7 +106,7 @@ export class TelegramAuthenticationClientProvider {
     );
   }
 
-  private async startClient({
+  private async start({
     client,
     id,
     phone,
@@ -117,10 +118,6 @@ export class TelegramAuthenticationClientProvider {
     password: string;
   }) {
     this.globalPhoneCodePromises[id] = generatePromise();
-    console.log(
-      'this.globalPhoneCodePromises[id]',
-      this.globalPhoneCodePromises[id],
-    );
     await client.start({
       phoneNumber: async () => await Promise.resolve(phone),
       password: async () => await Promise.resolve(password),
@@ -133,37 +130,36 @@ export class TelegramAuthenticationClientProvider {
         throw new Error('key does not exist in this.globalPhoneCodePromises');
       },
       onError: (err: any) => {
-        console.error('error', err);
+        if (err instanceof FloodWaitError) {
+          throw Error('Flood');
+        }
+        throw Error('InvalidPhoneCIde');
       },
     });
   }
 
-  async create(params: {
+  async getSession(params: {
     id: string;
     apiId: number | string;
     apiHash: string;
     phone: string;
     password: string;
   }): Promise<{ session: string }> {
-    console.log('params', params);
     const { id, apiHash, phone, password } = params;
     const apiId = Number(params.apiId);
-    console.log('apiId', apiId);
-    /*
-    const client = this.getClient({
-      apiId: apiId,
-      apiHash,
-      stringSession: '',
-      options: { connectionRetries: 5 },
-    });
-    */
     const client = new TelegramClient(new StringSession(''), apiId, apiHash, {
-      connectionRetries: 5,
+      connectionRetries: 1,
     });
 
-    console.log('client', client);
-
-    await this.startClient({ client, id, phone, password });
+    try {
+      await this.start({ client, id, phone, password });
+    } catch (error) {
+      if (error instanceof Error) {
+        if (error.message === 'Flood') {
+          throw Error('Flood 2');
+        }
+      }
+    }
 
     const credentials = {
       apiId,
@@ -172,7 +168,6 @@ export class TelegramAuthenticationClientProvider {
       sessionString: client.session.save(),
     };
 
-    console.log('credentials', credentials);
     const session = `${credentials.sessionString}`;
     return { session };
   }
@@ -182,13 +177,15 @@ export class TelegramAuthenticationClientProvider {
     code: string;
   }): Promise<{ verified: boolean }> {
     const { id, code } = params;
-    console.log('id', id);
-    console.log('code', code);
-    if (id in this.globalPhoneCodePromises) {
-      this.globalPhoneCodePromises[id].resolve(code);
-      return { verified: true };
+    try {
+      if (id in this.globalPhoneCodePromises) {
+        this.globalPhoneCodePromises[id].resolve(code);
+        return { verified: true };
+      }
+      return { verified: false };
+    } catch (error) {
+      return { verified: false };
     }
-    return { verified: false };
   }
   /*
   async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {

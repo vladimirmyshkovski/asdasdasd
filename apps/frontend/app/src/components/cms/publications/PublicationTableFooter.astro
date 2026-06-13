@@ -1,0 +1,21 @@
+---
+import PublicationTablePagination from "./PublicationTablePagination.astro";
+
+interface Props {
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+// const { total, limit, offset } = Astro.props;
+
+---
+<nav class="flex flex-col items-start justify-between p-4 space-y-3 md:flex-row md:items-center md:space-y-0" aria-label="Table navigation">
+    <span class="text-sm font-normal text-gray-500 dark:text-gray-400">
+        Showing
+        <span class="font-semibold text-gray-900 dark:text-white">1-10</span>
+        of
+        <span class="font-semibold text-gray-900 dark:text-white">1000</span>
+    </span>
+    <PublicationTablePagination />
+</nav>

@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package auth;
+
+service TeamService {
+  rpc CreateTeam(CreateTeamRequest) returns (CreateTeamResponse) {}
+  rpc GetTeam(GetTeamRequest) returns (GetTeamResponse) {}
+  rpc ListTeamsByOrgId(ListTeamsByOrgIdRequest) returns (ListTeamsByOrgIdResponse) {}
+  rpc UpdateTeam(UpdateTeamRequest) returns (UpdateTeamResponse) {}
+  rpc DeleteTeam(DeleteTeamRequest) returns (DeleteTeamResponse) {}
+}
+
+enum TeamServiceErrorCode {
+  TEAM_INVALID_ARGUMENT = 0;
+  TEAM_ENTITY_NOT_FOUND = 1;
+  TEAM_FORBIDDEN = 2;
+  TEAM_ALREADY_EXISTS = 3;
+  TEAM_INTERNAL = 4;
+  TEAM_UNRECOGNIZED = -1;
+}
+
+message Team {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string organization_id = 4;
+  bool is_public = 5;
+  int64 created_at = 6;
+}
+
+message CreateTeamRequest {
+  string name = 1;
+  string slug = 2;
+  string organization_id = 3;
+  bool is_public = 4;
+  string auth_token = 5;
+}
+
+message CreateTeamSuccessResponse {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string organization_id = 4;
+  bool is_public = 5;
+  optional int64 created_at = 6;
+}
+
+message CreateTeamErrorResponse {
+  TeamServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTeamResponse {
+  oneof response {
+    CreateTeamSuccessResponse success = 1;
+    CreateTeamErrorResponse error = 2;
+  }
+}
+
+message GetTeamRequest {
+  string id = 1;
+}
+
+message GetTeamSuccessResponse {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string organization_id = 4;
+  bool is_public = 5;
+  optional int64 created_at = 6;
+}
+
+message GetTeamErrorResponse {
+  TeamServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTeamResponse {
+  oneof response {
+    GetTeamSuccessResponse success = 1;
+    GetTeamErrorResponse error = 2;
+  }
+}
+
+message ListTeamsByOrgIdRequest {
+  string organization_id = 1;
+  string auth_token = 2;
+}
+
+message ListTeamsByOrgIdSuccessResponse {
+  repeated Team teams = 1;
+  int32 total = 2;
+}
+
+message ListTeamsByOrgIdErrorResponse {
+  TeamServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListTeamsByOrgIdResponse {
+  oneof response {
+    ListTeamsByOrgIdSuccessResponse success = 1;
+    ListTeamsByOrgIdErrorResponse error = 2;
+  }
+}
+
+message UpdateTeamRequest {
+  string id = 1;
+  string name = 2;
+  optional string slug = 3;
+  optional bool is_public = 4;
+  string auth_token = 5;
+}
+
+message UpdateTeamSuccessResponse {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string organization_id = 4;
+  bool is_public = 5;
+  optional int64 created_at = 6;
+}
+
+message UpdateTeamErrorResponse {
+  TeamServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTeamResponse {
+  oneof response {
+    UpdateTeamSuccessResponse success = 1;
+    UpdateTeamErrorResponse error = 2;
+  }
+}
+
+message DeleteTeamRequest {
+  string id = 1;
+  string auth_token = 2;
+}
+
+message DeleteTeamSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTeamErrorResponse {
+  TeamServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTeamResponse {
+  oneof response {
+    DeleteTeamSuccessResponse success = 1;
+    DeleteTeamErrorResponse error = 2;
+  }
+}

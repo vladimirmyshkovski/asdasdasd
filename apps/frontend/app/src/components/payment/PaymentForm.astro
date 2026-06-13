@@ -1,0 +1,51 @@
+---
+
+interface Props {
+  id?: string;
+  amount?: number;
+  value?: number;
+  errors?: {
+    value?: string;
+    chainId?: string;
+  },
+  currencies?: {
+    id: string;
+    name: string;
+    symbol: string;
+  }[]
+}
+const { id, amount, value, errors, currencies } = Astro.props;
+---
+<form method="POST">
+  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+    <div class="card-body">
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Currency</span>
+        </label>
+        <select name="currencyId" class="select select-bordered">
+          { currencies.map((currency) => <option value={currency.id}>{currency.symbol}</option>) }
+        </select>
+      </div>
+      <div class="form-control">
+        <label class="label">
+          <span class="label-text">Value</span>
+        </label>
+        <input
+          type="number"
+          name="value"
+          placeholder="Value"
+          class="input input-bordered"
+          required
+          value={value}
+        />
+        {errors && errors.value && <p>{errors.value}</p>}
+      </div>
+      <div class="form-control mt-6">
+        <button type="submit" class="btn btn-primary">
+         { id ? 'Update' : 'Create' }
+        </button>
+      </div>
+    </div>
+  </div>
+</form>

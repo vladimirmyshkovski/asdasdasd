@@ -1,0 +1,82 @@
+# Documentation Index
+
+> Навигатор по документации проекта. Начни отсюда.
+
+---
+
+## Быстрый старт
+
+| Если нужно... | Открой |
+|--------------|--------|
+| Понять что это за проект | [`PROJECT.md`](./PROJECT.md) |
+| Увидеть все приложения | [`APPS.md`](./APPS.md) |
+| Понять архитектуру и data flow | [`ARCHITECTURE.md`](./ARCHITECTURE.md) |
+| Добавить новую фичу (AI guide) | [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) |
+
+---
+
+## Структура документации
+
+```
+docs/
+│
+├── INDEX.md                              ← (вы здесь)
+├── PROJECT.md                            ← Общий overview проекта
+├── ARCHITECTURE.md                       ← Архитектура: data flow, 7 слоёв, типы
+├── APPS.md                               ← Список всех приложений
+├── PACKAGES.md                           ← Все пакеты (модули, библиотеки)
+├── AGENT_IMPLEMENTATION_GUIDE.md         ← Пошаговый guide для AI-агентов по добавлению фич
+│
+├── DATABASE.md                           ← Базы данных (EdgeDB, Redis, MongoDB)
+├── API.md                                ← API (GraphQL, gRPC, REST)
+├── PATTERNS.md                           ← Архитектурные паттерны
+│
+├── DEPENDENCIES.md                       ← Актуальный статус зависимостей
+├── DEPENDENDENCIES_AUDIT.md              ← Аудит зависимостей
+│
+├── INVESTIGATION.md                      ← Результаты глубоких исследований
+├── VALIDATION.md                         ← Чеклист валидации перед деплоем
+│
+├── services/                             ← Backend сервисы
+│   ├── SERVICES.md                       ← Обзор сервисов (начать отсюда)
+│   ├── AUTH.md                           ← Auth Service
+│   ├── CMS.md                            ← CMS Service
+│   ├── TELEGRAM.md                       ← Telegram Service
+│   ├── PAYMENT.md                        ← Payment Service
+│   ├── BILLING.md                        ← Billing Service
+│   └── BILLING_AMOUNT_DESIGN.md          ← Дизайн биллинга
+│
+├── libs/                                 ← Библиотеки
+│   ├── LIBS.md                           ← Обзор библиотек (начать отсюда)
+│   ├── GQL.md                            ← @kvads/gql
+│   ├── PROTO.md                          ← @kvads/proto
+│   └── COMMON.md                         ← @kvads/common-module
+│
+├── frontend/                             ← Frontend
+│   ├── FRONTEND.md                       ← Обзор frontend (начать отсюда)
+│   ├── APP.md                            ← @kvads/app (основное приложение)
+│   ├── PUBLICATIONS.md                   ← @kvads/publications
+│   └── SITE.md                           ← @kvads/site (маркетинговый сайт)
+│
+└── modules/                              ← Shared NestJS модули
+    └── MODULES.md                        ← Обзор модулей (начать отсюда)
+```
+
+---
+
+## Для разных ролей
+
+### Разработчик (человек)
+1. [`PROJECT.md`](./PROJECT.md) — общая картина
+2. [`ARCHITECTURE.md`](./ARCHITECTURE.md) — как всё устроено
+3. Нужный сервис в `services/` или `frontend/`
+
+### AI-агент (выполнение задач)
+1. [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) — пошаговый guide по добавлению фич
+2. Для конкретного сервиса — `services/SERVICE_NAME.md`
+3. Для архитектурных вопросов — [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+
+### Исследователь
+- [`INVESTIGATION.md`](./INVESTIGATION.md) — что уже исследовано
+- [`DEPENDENCIES.md`](./DEPENDENCIES.md) — статус зависимостей
+- [`VALIDATION.md`](./VALIDATION.md) — что проверено

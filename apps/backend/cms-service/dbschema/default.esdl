@@ -1,280 +1,209 @@
-module base {
-
-    abstract type Currency {
-        required name: str;
-        required symbol: str;
-    }
-
-    abstract type Amount {
-        required value: str;
-        required link currency: Currency;
-    }
-
-    abstract type Verified {
-        required verified: bool {
-            default := false;
-        }
-    }
-
-    abstract type Enabled {
-        required enabled: bool {
-            default := false;
-        }
-    }
-
-    required global enableSoftDeliting: bool { default := true };
-
-    abstract type SoftDeleteble{
-      required isDeleted: bool { default := false };
-      deletedAt: datetime{
-        rewrite update using (
-          datetime_of_statement()
-          if __subject__.isDeleted = true
-          else <std::datetime>{}
-        )
-      }
-
-      access policy allow_all
-       allow all;
-      access policy hide_deleted
-       deny all
-       using (.isDeleted AND global enableSoftDeliting);
-    }
-
-    abstract type Timestamp {
-        required createdAt: datetime {
-            readonly := true;
-            default := datetime_of_statement();
-        }
-        required updatedAt: datetime {
-            default := datetime_of_statement();
-            rewrite update using (datetime_of_statement());
-        }
-    }
-
-    abstract type Event {
-        required startAt: datetime;
-        required endAt: datetime;
-        constraint expression on
-            (.startAt < .endAt);
-    }
-
-    abstract type TimestampEvent extending base::Timestamp, base::Event {
-        # required startAt: datetime;
-        # required endAt: datetime;
-        # constraint expression on
-        #     (.startAt < .endAt);
-    }
-
-    abstract type Creator extending Timestamp {
-        required creator: uuid;
-    }
-
-    abstract type Owner extending Creator {
-        required owner: uuid;
-    }
-}
-
 module default {
+  scalar type Platform extending enum<Telegram>;
+  scalar type PublicationStatus extending enum<
+    Archived,
+    Created,
+    Planned,
+    Published
+  >;
+  scalar type PublicationActionOrderStatus extending enum<
+    Archived,
+    Created,
+    Processed,
+    Completed,
+    Canceled
+  >;
 
-    scalar type Platform extending enum<Telegram>;
-    scalar type PublicationStatus extending enum<Archived, Created, Planed, Published>;
+  abstract type Language {
+    required slug: str {
+      constraint exclusive;
+    }
+    required name: str {
+      constraint exclusive;
+    }
+  }
 
-    type Content extending base::Timestamp, base::SoftDeleteble{
-      required raw: json;
+  abstract type PublicationActionOrder extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required publication: Publication;
+    required status: PublicationActionOrderStatus {
+      default := PublicationActionOrderStatus.Created;
+    }
+    multi executions := .<order[is PublicationActionOrderExecution];
+
+    required count: int32 {
+      default := 0;
+    };
+    required amountId: uuid;
+    expireAt: datetime;
+
+    archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));
+    createdExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Created ));
+    processedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Processed ));
+    completedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Completed ));
+    canceledExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Canceled ));
+
+    completed := .count <= count(.executions);
+
+    totalExecutionsCount := count(.executions);
+    archivedExecutionsCount := count(.archivedExecutions);
+    createdExecutionsCount := count(.createdExecutions);
+    processedExecutionsCount := count(.processedExecutions);
+    completedExecutionsCount := count(.completedExecutions);
+    canceledExecutionsCount := count(.canceledExecutions);
+  }
+
+  type PublicationActionOrderExecution extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required telegramAppId: uuid;
+    required status: PublicationActionOrderStatus {
+      default := PublicationActionOrderStatus.Created;
+    }
+    required order: PublicationActionOrder {
+        default := (( 
+          select PublicationActionOrder filter .id = std::to_uuid(std::to_bytes("a5322cd5-b1e8-4dc6-97fc-7b9c3b99047f")) 
+        )); 
+    };
+  }
+
+  type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {
+    required emoji: str {
+      constraint exclusive;
+    };
+  }
+
+  type Tag {
+    required slug: str;
+    required name: str;
+    required language: Language;
+
+    index on (.slug);
+    index on (.name);
+    index on (.language);
+  }
+
+  type Content extending base::Timestamp, base::SoftDeleteble{
+    required versionId: str {
+      default := '1';
+      annotation title := 'Version Id';
+      annotation description := "Version Identifier of content.";
+      # annotation deprecated := 'Use version instead.';
+    };
+    required raw: json {
+      annotation title := 'Raw data (JSON)';
+      annotation description := "Raw version of content in JSON format.";
+      # annotation deprecated := 'Use MessageContent instead.';
+    };
+    prev: uuid{
+      annotation title := 'Previous content';
+      annotation description := "Link on previous version of this content if such one exist";
+    }
+    next: uuid{
+      annotation title := 'Next content';
+      annotation description := "Link on next version of this content if such one exist";
     }
 
-    type Post extending base::Timestamp {
-        required channel: uuid;
-        required platform: Platform;
-        required url: str;
+    index on (.versionId);
+    index on (.raw);
+  }
 
-        raw: json;
-        # required externalId: str;
-        # required platform: Platform;
-        # required link: str;
-        # required link price: base::Amount;
-        # pricePerView := .tgstatStat.viewsCount / to_float64(.price.value);
-        # link tgstatInfo := .<post[is TGStatPostInfo];
-        # link tgstatStat := .<post[is TGStatPostStat];
-        multi link tags: Tag;
-        # multi link publications := .<post[is Publication];
+  type MessageContent extending base::Timestamp, base::SoftDeleteble{
+    required content: Content{
+      annotation title := 'Content';
+      annotation description := "Content of post which consist this message";
     }
-
-    type TGStatPost {
-        required link post: Post;
-        # required externalId: str;
-        # pricePerView := .tgstatStat.viewsCount / to_float64(.price.value);
-        # link tgstatInfo := .<post[is TGStatPostInfo];
-        # link tgstatStat := .<post[is TGStatPostStat];
+    text: str{
+      annotation title := 'Text (String)';
+      annotation description := "Message text or file caption";
     }
-
-    type PublicationChannelSetting extending base::Event {
-      # required date: datetime;
-      required verifiable: bool {
-        default := false;
-      }
+    url: str{
+      annotation title := 'File URL (String)';
+      annotation description := "URL to file in remote file storage";
     }
-
-    type PublicationChannel {
-      required channel: uuid;
-      multi link settings: PublicationChannelSetting {
-          on target delete allow;
-      }
-      multi link tags: Tag {
-          on target delete allow;
-      }
+    prev: uuid{
+      annotation title := 'Previous messageContent';
+      annotation description := "Previous version of this messageContent";
     }
+  }
 
-    type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
-      link post: Post;
-      link content: Content;
-      required link plan: Plan;
-      required status: PublicationStatus {
-        default := PublicationStatus.Created;
-      }
+  type PublicationChannelSetting extending base::Event {
+    # required date: datetime;
+    required verifiable: bool {
+      default := false;
     }
+  }
 
-    type Plan extending base::Timestamp, base::Event, base::SoftDeleteble{
-      required channel: uuid;
-      required name: str;
-      # required startDate: datetime;
-      # required endDate: datetime;
-      multi link publications := .<plan[is Publication];
-      # required multi link publications: Publication;
+  type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
+    publication: Publication;
+    required jobId: str;
+
+    index on (.publication);
+    index on (.jobId);
+  }
+
+  type PublicationChannel {
+    required channel: uuid;
+    multi settings: PublicationChannelSetting {
+        on target delete allow;
     }
-
-    abstract type Language {
-      required slug: str {
-        constraint exclusive;
-      }
-      required name: str {
-        constraint exclusive;
-      }
+    multi tags: Tag {
+        on target delete allow;
     }
+  }
 
-    type Tag {
-      required slug: str;
-      required name: str;
-      required language: Language;
+  type PublicationJoinsOrder extending PublicationActionOrder {}
+  type PublicationViewsOrder extending PublicationActionOrder {}
+  type PublicationEmojisOrder extending PublicationActionOrder {
+    required emoji: PublicationEmoji;
+  }
+
+  type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
+    channelId: uuid;
+    postId: uuid;
+    content: Content;
+    required plan: Plan;
+    required status: PublicationStatus {
+      default := PublicationStatus.Created;
     }
-    # abstract type TGStatPostMedia {
-    #     required media_type: str;
-    #     required caption: str;
-    # }
+    multi jobs := .<publication[is PublicationJob];
+    multi orders := .<publication[is PublicationActionOrder];
 
-    # abstract type TGStatPostInfo extending base::Timestamp {
-    #     required link post: Post {
-    #         constraint exclusive;
-    #     };
-    #     required externalId: int64;
-    #     required date: int64;
-    #     required views: int64;
-    #     required link: str;
-    #     required channel_id: int64;
-    #     forwarded_from: str;
-    #     required is_deleted: int16 {
-    #         default := 0;
-    #     }
-    #     required text: str;
-    #     # "id": 1002665528,
-    #     # "date": 1523019187,
-    #     # "views": 9736,
-    #     # "link": "t.me/tg_analytics/130",
-    #     # "channel_id": 53248,
-    #     # "forwarded_from": null,
-    #     # "is_deleted": 0,
-    #     # "text": "Хотите узнать кто репостнул или поделился ссылкой на публикацию и при этом не выходить из любимого Телеграмчика — просто перешлите публикацию нашему боту @TGStat_Bot",
-    #     # "media": {
-    #     #     "media_type": "mediaPhoto",
-    #     #     "caption": ""
-    #     # }
-    #     link media: TGStatPostMedia;
-    # }
+    archivedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Archived ));
+    createdOrders := (( select .orders filter .status = PublicationActionOrderStatus.Created ));
+    processedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Processed ));
+    completedOrders := (( select .orders filter .status = PublicationActionOrderStatus.Completed ));
+    canceledOrders := (( select .orders filter .status = PublicationActionOrderStatus.Canceled ));
 
-    # abstract type TGStatPostStatForward {
-    #     required postId: int64;
-    #     required postLink: str;
-    #     required postDate: int64;
-    #     required channelId: int64;
-    # }
+    totalOrdersCount := count(.orders);
+    archivedOrdersCount := count(.archivedOrders);
+    createdOrdersCount := count(.createdOrders);
+    processedOrdersCount := count(.processedOrders);
+    completedOrdersCount := count(.completedOrders);
+    canceledOrdersCount := count(.canceledOrders );
 
-    # abstract type TGStatPostStatMention {
+    index on (.channelId);
+    index on (.postId);
+    index on (.status);
 
-    # }
+    index on (.content);
+    index on (.plan);
+  }
 
-    # abstract type TGStatPostStatView {
-    #     required date: str;
-    #     required viewsGrowth: int64;
-    # }
+  type Plan extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required channelId: uuid;
+    required name: str;
+    multi publications := .<plan[is Publication];
 
-    # abstract type TGStatPostStat extending base::Timestamp {
-    #     required link post: Post {
-    #         constraint exclusive;
-    #     };
-    #     required viewsCount: int64;             # Количество просмотров на момент запроса
-    #     required sharesCount: int64;            # Количество пересылок публикации (включая пересылки в личные сообщения)
-    #     required commentsCount: int64;          # Количество комментариев к публикации
-    #     required reactionsCount: int64;         # Количество реакций к публикации
-    #     required forwardsCount: int64;          # Количество репостов публикации в другие каналы
-    #     required mentionsCount: int64;          # Количество упоминаний публикации в других каналах по ссылке вида t.me/username/123
-    #     multi link forwards: TGStatPostStatForward;      # Массив со списком репостов
-    #     multi link mentions: TGStatPostStatMention;      # Массив со списком упоминаний
-    #     multi link views: TGStatPostStatView;            # Массив с динамикой по росту количества просмотров (за первые 15 дней после публикации)
-    # }
+    archivedPublications := (( select .publications filter .status = PublicationStatus.Archived ));
+    createdPublications := (( select .publications filter .status = PublicationStatus.Created ));
+    plannedPublications := (( select .publications filter .status = PublicationStatus.Planned));
+    publishedPublications := (( select .publications filter .status = PublicationStatus.Published ));
 
+    totalPublicationsCount := count(.publications);
+    archivedPublicationsCount := count(.archivedPublications);
+    createdPublicationsCount := count(.createdPublications);
+    plannedPublicationsCount := count(.plannedPublications);
+    publishedPublicationsCount := count(.publishedPublications);
 
-    # function findChannelsByTags(tags: array<uuid>) ->  PublicationChannel
-    # using (
-    #     select PublicationChannel {
-    #       id
-    #     } filter .tags in tags
-    #     limit 10
-    # );
-
-
-    # type PublicationStat extending base::Timestamp {
-    #     required link publication: Publication {
-    #         constraint exclusive;
-    #     }
-    #     multi link views := .publication.post.tgstatStat.views;
-    #     link currency := .publication.post.price.currency;
-    #     viewsCount := .publication.post.tgstatStat.viewsCount;
-    #     pricePerView := .publication.post.pricePerView;
-    #     amount := .viewsCount * .pricePerView;
-    # }
-
-    # type Publication extending base::Timestamp {
-    #     required content: uuid;
-    #     required tags: array<uuid>;
-    #     required text: str;
-
-    #     link post: Post;
-    #     link := .post.link;
-    #     channel: uuid;
-    #     publicationDate: datetime;
-    #     deletionDate: datetime;
-    #     link stat := .<publication[is PublicationStat]
-    #     # required multi link reviews: .<publication[is Review]
-    # }
-
-    # type Review extending Timestamp, Event {
-    #     required link publication: Publication;
-    #     required viewsDelta: int64 {
-    #         default := 0;
-    #     };
-    #     required viewsGrow: int64 {
-    #         default := 0;
-    #     };
-    #     required viewsTotal: int64 {
-    #         default := 0;
-    #     };
-    #     link amount := (
-    #         .price.amount * select count(Review.publication filter .id = .id)
-    #     )
-    #     required price: Price;
-    #     required paid: bool {
-    #         default := false;
-    #     }
-    # }
+    index on (.channelId);
+    index on (.name);
+  }
 }

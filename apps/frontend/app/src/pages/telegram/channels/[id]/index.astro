@@ -1,0 +1,59 @@
+---
+import Layout from '../../../../layouts/Dashboard.astro';
+import {
+ getTelegramChannelById
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+const id = Astro.params.id || ''
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type Channel = Awaited<ReturnType<typeof getTelegramChannelById>>;
+type Message = NonNullable<NonNullable<Channel>['history']>[number];
+
+let channel: Channel; 
+let messages: Message[]  = [];
+
+try {
+  if (id) {
+    channel = await getTelegramChannelById(
+      { id }, { token, fetchPolicy }
+    )
+    if (channel && channel.history) {
+      messages = channel.history; 
+      for (const history of channel.history) {
+        if (history.reactions) {
+          for (const reaction of history.reactions) {
+            console.log('reaction', reaction);
+            console.log('reactionEmoji', reaction.reactionEmoji);
+          }
+        }
+      }
+    }
+  }
+} catch {
+  return  Astro.redirect('/telegram/channels')
+}
+---
+<Layout title={id}>
+  <div>
+    <div class="card">{messages.map((message) =>
+      <div class="card-body">
+        <a
+          class="link link-primary"
+          href={`https://t.me/${channel?.username}/${message.id}`}
+        >
+          { message.id }
+        </a>
+        <p>
+          { message.text }
+        </p>
+      </div>
+      )}
+    </div>
+  </div>
+</Layout>

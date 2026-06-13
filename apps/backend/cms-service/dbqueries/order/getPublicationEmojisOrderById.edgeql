@@ -1,0 +1,23 @@
+select PublicationEmojisOrder {
+  id,
+  amountId,
+  publication: {
+    id
+  },
+  publicationId := .publication.id,
+  emoji: {
+    emoji
+  },
+  count,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  expireDate := to_str(.expireAt),
+  executions: {
+    id,
+    telegramAppId,
+    status
+  }
+  offset <optional int32>$offset 
+  limit <optional int32>$limit
+}
+filter .id = <uuid>$id

@@ -1,0 +1,65 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import { listInvitationsByOrgId } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'cache-first'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const invId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+let invitation: any = undefined;
+let invitations: any[] = [];
+
+try {
+  if (orgId) {
+    const result = await listInvitationsByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) {
+      invitations = result as any[];
+      invitation = invitations.find((i: any) => i.id === invId);
+    }
+  }
+} catch (e) {
+  console.error('Error in invitations/[id]/index', e);
+}
+---
+
+<Layout title="Invitation Details">
+  {invitation ? (
+    <div class="card shadow-xl m-5">
+      <div class="card-body">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-3xl font-bold">Invitation Details</h1>
+            <div class="mt-4 space-y-2">
+              <p><strong>ID:</strong> {invitation.id}</p>
+              <p><strong>Token:</strong> <code class="text-xs break-all">{invitation.token}</code></p>
+              <p><strong>Email:</strong> {invitation.email || 'No email specified'}</p>
+              <p><strong>Organization ID:</strong> {invitation.organizationId}</p>
+              <p><strong>Expires:</strong> {invitation.expiresAt ? new Date(invitation.expiresAt).toLocaleDateString() : '-'}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href={`/invitations/accept/${invitation.token}`} class="btn btn-sm btn-outline btn-success">
+              Accept
+            </a>
+            <a href={`/invitations/revoke/${invitation.id}?orgId=${orgId}`} class="btn btn-sm btn-outline btn-error">
+              Revoke
+            </a>
+            <a href={orgId ? `/invitations?orgId=${orgId}` : '/invitations'} class="btn btn-sm btn-outline">
+              Back
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="flex flex-col items-center justify-center p-20">
+      <p class="text-lg">Invitation not found</p>
+      <a href={orgId ? `/invitations?orgId=${orgId}` : '/invitations'} class="btn btn-primary mt-4">Back</a>
+    </div>
+  )}
+</Layout>

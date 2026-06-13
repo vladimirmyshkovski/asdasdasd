@@ -1,0 +1,84 @@
+---
+import { getPlansByChannelId  } from '@kvads/gql/src';
+
+type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number]
+
+interface Props {
+  plans?: Plan[]
+}
+
+const plans = Astro.props.plans || [];
+---
+<script>
+var generalCheckbox = document.getElementById('general-checkbox');
+if (generalCheckbox) {
+  generalCheckbox.addEventListener('click', (event) => {
+    var checkboxes = document.getElementsByClassName('secondary-checkbox');
+    if (checkboxes) {
+      for (const checkbox of checkboxes) {
+        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked
+      }
+    }
+  })
+}
+</script>
+<div class="overflow-x-auto w-full">
+  <table class="table w-full">
+    <thead>
+      { plans.length > 0 ? () =>
+        <tr>
+          <th>
+            <input id="general-checkbox" type="checkbox" checked="checked" class="checkbox" />
+          </th>
+          <th>Name</th>
+          <th>Total</th>
+          <th>Archived</th>
+          <th>Created</th>
+          <th>Planned</th>
+          <th>Published</th>
+        </tr>
+      :
+        <div class="flex flex-column justify-center align-center p-10">
+          <div>
+            <p>You don't have a single plan. </p>
+            <p>Create one new one.</p>
+            <a href="/cms/plans/create" class="btn btn-primary">Create new Plan</a>
+          </div>
+        </div>
+      }
+    </thead>
+    <tbody>
+    {plans.map((plan) =>
+      <tr>
+        <td>
+          <input
+            type="checkbox"
+            checked="checked"
+            class="checkbox secondary-checkbox"
+          />
+        </td>
+        <td>
+          <a class="link link-primary" href={`/cms/plans/${plan.id}`}>
+            { plan.name }
+          </a>
+        </td>
+        <td>
+          { plan.totalPublicationsCount }
+        </td>
+        <td>
+          { plan.archivedPublicationsCount }
+        </td>
+        <td>
+          { plan.createdPublicationsCount }
+        </td>
+        <td>
+          { plan.plannedPublicationsCount }
+        </td>
+        <td>
+          { plan.publishedPublicationsCount }
+        </td>
+      </tr>
+    )}
+    </tbody>
+  </table>
+</div>

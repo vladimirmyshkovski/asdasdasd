@@ -1,0 +1,621 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AdminedPublicChannelModel {
+  accessHash: String!
+  channelId: String!
+  creator: Boolean!
+  date: String!
+  participantsCount: Int!
+  photo: String
+  title: String!
+  username: String!
+}
+
+type BalanceModel {
+  balance: Int!
+}
+
+type ContentModel {
+  createdAt: DateTime
+  id: String!
+  isDeleted: DateTime
+  raw: String!
+  updatedAt: DateTime
+  versionId: String!
+}
+
+input CreateContentInput {
+  raw: String!
+  versionId: String!
+}
+
+input CreateInvitationInput {
+  email: String!
+  organizationId: ID!
+  roleId: String
+}
+
+input CreateOrganizationInput {
+  description: String
+  name: String!
+}
+
+input CreatePaymentAmountInput {
+  currencyId: String!
+  value: Int!
+}
+
+input CreatePaymentCurrencyInput {
+  name: String!
+  symbol: String!
+  value: Int!
+}
+
+input CreatePaymentEvmInvoiceInput {
+  currencyId: String!
+  value: Int!
+}
+
+input CreatePaymentPlanInput {
+  name: String!
+  period: String!
+}
+
+input CreatePlanInput {
+  channelId: String!
+  endDate: String
+  name: String!
+  startDate: String
+}
+
+input CreatePublicationEmojisOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationEmojisOrderInput {
+  count: Float!
+  emoji: PublicationEmojiInput!
+  endDate: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
+  publicationId: ID!
+  startDate: String!
+}
+
+input CreatePublicationInput {
+  channelId: String!
+  contentId: String!
+  endDate: String
+  planId: String!
+  startDate: String
+}
+
+input CreatePublicationJoinsOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationJoinsOrderInput {
+  count: Float!
+  endDate: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
+  publicationId: ID!
+  startDate: String!
+}
+
+input CreatePublicationViewsOrderExecutionInput {
+  endDate: String!
+  orderId: ID!
+  startDate: String!
+  telegramAppId: ID!
+}
+
+input CreatePublicationViewsOrderInput {
+  count: Float!
+  endDate: String!
+  paymentAmountValue: Int!
+  paymentCurrencyId: String!
+  publicationId: ID!
+  startDate: String!
+}
+
+input CreateRoleInput {
+  name: String!
+  organizationId: ID!
+  permissions: [String!]
+}
+
+input CreateTeamInput {
+  description: String
+  isPublic: Boolean
+  name: String!
+  organizationId: ID!
+  slug: String
+}
+
+input CreateTelegramAppInput {
+  apiHash: String!
+  apiId: String!
+  name: String!
+  password: String!
+  phone: String!
+}
+
+input CreateTelegramChannelByIdInput {
+  accessHash: String!
+  appId: String!
+  channelId: String!
+  raw: String!
+  selected: Boolean!
+  username: String!
+}
+
+type CreateTelegramChannelByIdOutput {
+  id: ID!
+  username: String!
+}
+
+input CreateTelegramChannelsInput {
+  channels: [CreateTelegramChannelByIdInput!]!
+}
+
+type CreateTelegramChannelsOutput {
+  channels: [CreateTelegramChannelByIdOutput!]!
+}
+
+type CustomRoleModel {
+  id: ID!
+  name: String!
+  permissions: [String!]!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type DeactivateByIdOutput {
+  active: Boolean!
+}
+
+type DeletePublicationOutput {
+  id: ID!
+}
+
+type DeleteTelegramAppByIdOutput {
+  id: ID!
+}
+
+input GetPaymentCurrenciesInput {
+  limit: Int
+  offset: Int
+}
+
+type GetTelegramAppsCountByAccountOutput {
+  count: Int!
+}
+
+type GetTelegramChannelsCountByAccountOutput {
+  count: Int!
+}
+
+type InvitationModel {
+  createdAt: DateTime!
+  email: String!
+  expiresAt: DateTime!
+  id: ID!
+  organizationId: ID!
+  role: String!
+  status: String!
+}
+
+type MemberModel {
+  accountId: ID!
+  email: String!
+  joinedAt: DateTime!
+  role: String!
+}
+
+type MessagesHistoryModel {
+  id: Int!
+  reactions: [ReactionFromMessageModel!]
+  text: String!
+  type: String!
+}
+
+type Mutation {
+  acceptInvitation(token: String!): String!
+  createContent(createContentData: CreateContentInput!): ContentModel!
+  createInvitation(createInvitationData: CreateInvitationInput!): InvitationModel!
+  createOrganization(createOrganizationData: CreateOrganizationInput!): OrganizationModel!
+  createPaymentAmount(createPaymentAmountData: CreatePaymentAmountInput!): PaymentAmountModel!
+  createPaymentCurrency(createPaymentCurrencyData: CreatePaymentCurrencyInput!): PaymentCurrencyModel!
+  createPaymentEvmInvoice(createPaymentEvmInvoiceData: CreatePaymentEvmInvoiceInput!): PaymentEvmInvoiceModel!
+  createPaymentPlan(createPaymentPlanData: CreatePaymentPlanInput!): PaymentPlanModel!
+  createPlan(createPlanData: CreatePlanInput!): PlanModel!
+  createPublication(createPublicationData: CreatePublicationInput!): PublicationModel!
+  createPublicationEmojisOrder(createPublicationEmojisOrderData: CreatePublicationEmojisOrderInput!): PublicationActionOrderModel!
+  createPublicationEmojisOrderExecution(createPublicationEmojisOrderExecutionData: CreatePublicationEmojisOrderExecutionInput!): PublicationActionOrderExecutionModel!
+  createPublicationJoinsOrder(createPublicationJoinsOrderData: CreatePublicationJoinsOrderInput!): PublicationActionOrderModel!
+  createPublicationJoinsOrderExecution(createPublicationJoinsOrderExecutionData: CreatePublicationJoinsOrderExecutionInput!): PublicationActionOrderExecutionModel!
+  createPublicationViewsOrder(createPublicationViewsOrderData: CreatePublicationViewsOrderInput!): PublicationActionOrderModel!
+  createPublicationViewsOrderExecution(createPublicationViewsOrderExecutionData: CreatePublicationViewsOrderExecutionInput!): PublicationActionOrderExecutionModel!
+  createRole(createRoleData: CreateRoleInput!): CustomRoleModel!
+  createTeam(createTeamData: CreateTeamInput!): TeamModel!
+  createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
+  createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
+  deactivateById(id: ID!): DeactivateByIdOutput!
+  deleteMember(id: ID!): Boolean!
+  deletePlanById(id: ID!): PlanModel!
+  deletePublicationById(id: ID!): DeletePublicationOutput!
+  deleteTeam(id: ID!): Boolean!
+  deleteTelegramAppById(id: ID!): DeleteTelegramAppByIdOutput!
+  deleteTelegramChannelById(id: ID!): TelegramChannelModel!
+  publishPublicationById(id: ID!): PublicationModel!
+  sendCodeById(id: ID!): SendCodeByIdOutput!
+  updateMember(id: ID!, roleId: ID!): MemberModel!
+  updateOrganization(updateOrganizationData: UpdateOrganizationInput!): OrganizationModel!
+  updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
+  updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
+  updateRole(updateRoleData: UpdateRoleInput!): CustomRoleModel!
+  updateTeam(updateTeamData: UpdateTeamInput!): TeamModel!
+  updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
+  verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
+}
+
+type OrganizationModel {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+}
+
+type PaymentAmountModel {
+  currency: PaymentCurrencyModel!
+  id: ID!
+  value: Int!
+}
+
+type PaymentCurrencyModel {
+  chainId: String!
+  decimalPlaces: Float!
+  id: ID!
+  name: String!
+  symbol: String!
+}
+
+type PaymentEvmInvoiceModel {
+  account: String!
+  amount: PaymentAmountModel!
+  amountId: ID!
+  chainId: String!
+  createdDate: DateTime
+  endDate: DateTime
+  id: ID!
+  plan: PaymentPlanModel!
+  startDate: DateTime
+  updatedDate: DateTime
+}
+
+type PaymentInvoiceModel {
+  account: String!
+  amount: PaymentAmountModel!
+  amountId: ID!
+  chainId: String!
+  createdDate: DateTime
+  endDate: DateTime
+  id: ID!
+  plan: PaymentPlanModel!
+  startDate: DateTime
+  updatedDate: DateTime
+}
+
+type PaymentPlanModel {
+  id: ID!
+  invoices: PaymentInvoiceModel!
+  name: String!
+}
+
+type PlanModel {
+  archivedPublications: [PublicationModel!]
+  archivedPublicationsCount: Float!
+  canceledPublications: [PublicationModel!]
+  channel: TelegramChannelModel
+  channelId: String!
+  completedPublications: [PublicationModel!]
+  createdDate: DateTime
+  createdPublications: [PublicationModel!]
+  createdPublicationsCount: Float!
+  deletedDate: DateTime
+  endDate: DateTime
+  id: ID!
+  isDeleted: Boolean!
+  name: String!
+  plannedPublications: [PublicationModel!]
+  plannedPublicationsCount: Float!
+  publications(limit: Float, offset: Float): [PublicationModel!]!
+  publishedPublications: [PublicationModel!]
+  publishedPublicationsCount: Float!
+  startDate: DateTime
+  totalPublications: [PublicationModel!]
+  totalPublicationsCount: Float!
+  updatedDate: DateTime
+}
+
+input PresignedGetObjectInput {
+  bucketName: String!
+  objectName: String!
+}
+
+input PresignedPutObjectInput {
+  bucketName: String!
+  objectName: String!
+}
+
+type PresignedUrl {
+  url: String!
+}
+
+type PublicationActionOrderExecutionModel {
+  createdAt: DateTime
+  endAt: DateTime
+  id: ID!
+  isDeleted: Boolean
+  order: PublicationActionOrderModel
+  startAt: DateTime
+  status: String
+  telegramAppId: String!
+  updatedAt: DateTime
+}
+
+type PublicationActionOrderModel {
+  amount: ID!
+  amountId: ID!
+  archivedExecutions: [PublicationActionOrderExecutionModel!]
+  archivedExecutionsCount: Float
+  canceledExecutions: [PublicationActionOrderExecutionModel!]
+  canceledExecutionsCount: Float
+  completed: Boolean
+  completedExecutions: [PublicationActionOrderExecutionModel!]
+  completedExecutionsCount: Float
+  count: Float!
+  createdAt: DateTime
+  createdExecutions: [PublicationActionOrderExecutionModel!]
+  createdExecutionsCount: Float
+  endAt: DateTime
+  executions: PublicationActionOrderExecutionModel
+  id: ID!
+  isDeleted: Boolean
+  processedExecutions: [PublicationActionOrderExecutionModel!]
+  processedExecutionsCount: Float
+  publication: PublicationModel
+  startAt: DateTime
+  status: String
+  totalExecutions: [PublicationActionOrderExecutionModel!]
+  totalExecutionsCount: Float
+  updatedAt: DateTime
+}
+
+input PublicationEmojiInput {
+  emoji: String!
+}
+
+type PublicationJobModel {
+  createdAt: DateTime
+  endAt: DateTime
+  endDate: DateTime
+  id: ID!
+  isDeleted: Boolean!
+  jobId: String!
+  startAt: DateTime
+  startDate: DateTime
+  updatedAt: DateTime
+}
+
+type PublicationModel {
+  archivedOrders: [PublicationActionOrderModel!]
+  archivedOrdersCount: Float
+  canceledOrders: [PublicationActionOrderModel!]
+  canceledOrdersCount: Float
+  channel: TelegramChannelModel
+  channelId: String
+  completedOrders: [PublicationActionOrderModel!]
+  completedOrdersCount: Float
+  content: ContentModel
+  createdAt: DateTime
+  createdOrders: [PublicationActionOrderModel!]
+  createdOrdersCount: Float
+  endAt: DateTime
+  endDate: DateTime
+  id: ID!
+  isDeleted: Boolean!
+  jobs: PublicationJobModel!
+  orders: [PublicationActionOrderModel!]
+  plan: PlanModel!
+  postId: String
+  processedOrders: [PublicationActionOrderModel!]
+  processedOrdersCount: Float
+  startAt: DateTime
+  startDate: DateTime
+  status: String!
+  totalOrdersCount: Float
+  updatedAt: DateTime
+}
+
+type Query {
+  getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
+  getBalanceByAccount: BalanceModel!
+  getContentById(id: String!): ContentModel!
+  getInvitationByToken(token: String!): InvitationModel!
+  getMember(id: ID!): MemberModel!
+  getOrganization(id: ID!): OrganizationModel!
+  getOrganizations(accountId: ID!): [OrganizationModel!]!
+  getPaymentCurrencies(getPaymentCurrenciesData: GetPaymentCurrenciesInput!): [PaymentCurrencyModel!]!
+  getPaymentEvmInvoiceById(id: ID!): PaymentEvmInvoiceModel!
+  getPaymentEvmInvoicesByAccount: [PaymentEvmInvoiceModel!]!
+  getPaymentPlanById(id: ID!): PaymentPlanModel!
+  getPlanById(id: ID!): PlanModel!
+  getPlansByChannelId(channelId: String!): [PlanModel!]!
+  getPublicationById(id: ID!): PublicationModel!
+  getPublicationEmojisOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationEmojisOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationEmojisOrderExecutionsByTelegramAppId(telegramAppId: String!): [PublicationActionOrderExecutionModel!]!
+  getPublicationJoinsOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationJoinsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationViewsOrderById(id: ID!): PublicationActionOrderModel!
+  getPublicationViewsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationsByChannelId(channelId: String!, limit: Float, offset: Float): [PublicationModel!]!
+  getPublicationsByPlanId(limit: Float, offset: Float, planId: String!): [PublicationModel!]!
+  getTeamsByOrgId(organizationId: ID!): [TeamModel!]!
+  getTelegramAppById(id: ID!): TelegramAppModel!
+  getTelegramAppsByAccount: [TelegramAppModel!]!
+  getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput!
+  getTelegramChannelById(id: ID!): TelegramChannelModel!
+  getTelegramChannelsByAccount: [TelegramChannelModel!]!
+  getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput!
+  listInvitationsByOrgId(organizationId: ID!): [InvitationModel!]!
+  listMembersByOrgId(organizationId: ID!): [MemberModel!]!
+  listRolesByOrgId(organizationId: ID!): [CustomRoleModel!]!
+  presignedGetObject(presignedGetObject: PresignedGetObjectInput!): PresignedUrl!
+  presignedPutObject(presignedPutObject: PresignedPutObjectInput!): PresignedUrl!
+}
+
+type ReactionEmojiModel {
+  emoji: String
+  type: String!
+}
+
+type ReactionFromMessageModel {
+  count: Int!
+  reactionEmoji: ReactionEmojiModel
+}
+
+type SendCodeByIdOutput {
+  isCodeVIaApp: Boolean!
+  phoneCodeHash: String!
+  sent: Boolean!
+}
+
+type TeamMemberModel {
+  accountId: ID!
+  joinedAt: DateTime!
+  role: String!
+}
+
+type TeamModel {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  members: [TeamMemberModel!]
+  name: String!
+  organizationId: ID!
+}
+
+type TelegramAppModel {
+  account: String!
+  active: Boolean!
+  adminedPublicChannels: [AdminedPublicChannelModel!]!
+  apiHash: String!
+  apiId: String!
+  channels: [TelegramChannelModel!]!
+  createdAt: DateTime!
+  id: ID!
+  isDeleted: Boolean!
+  password: String!
+  phone: String!
+  phoneCodeHash: String!
+  sessionString: String!
+  updatedAt: DateTime!
+}
+
+type TelegramChannelInfoModel {
+  about: String!
+  adminsCount: Int!
+  antispam: Boolean!
+  bannedCount: Int!
+  blocked: Boolean!
+  hiddenPrehistory: Boolean!
+  kickedCount: Int!
+  linkedChatId: Int
+  onlineCount: Int
+  participantsCount: Int!
+  participantsHidden: Boolean!
+  pinnedMsgId: Int
+  unreadCount: Int!
+}
+
+type TelegramChannelModel {
+  accessHash: String!
+  account: String!
+  app: TelegramAppModel!
+  channel: TelegramChannelModel!
+  channelId: String!
+  createdAt: DateTime!
+  history(limit: Int, offset: Int): [MessagesHistoryModel!]
+  id: ID!
+  info: TelegramChannelInfoModel
+  isDeleted: Boolean!
+  selected: Boolean!
+  updatedAt: DateTime!
+  username: String!
+}
+
+input UpdateOrganizationInput {
+  description: String
+  id: ID!
+  name: String
+}
+
+input UpdatePlanInput {
+  channelId: String!
+  endDate: String
+  id: ID!
+  name: String!
+  startDate: String
+}
+
+input UpdatePublicationInput {
+  channelId: String!
+  contentId: String!
+  endDate: String
+  id: ID!
+  planId: String!
+  startDate: String
+}
+
+input UpdateRoleInput {
+  id: ID!
+  name: String
+  permissions: [String!]
+}
+
+input UpdateTeamInput {
+  id: ID!
+  isPublic: Boolean
+  name: String
+  slug: String
+}
+
+input UpdateTelegramChannelByIdInput {
+  accessHash: String!
+  account: String!
+  active: Boolean!
+  appId: String!
+  channelId: String!
+  id: ID!
+  raw: String!
+  selected: Boolean!
+  username: String!
+}
+
+type VerifyCodeByIdOutput {
+  verified: Boolean!
+}

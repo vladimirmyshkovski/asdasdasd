@@ -1,90 +1,12 @@
-module base {
-    abstract type Currency {
-        required name: str;
-        required symbol: str;
-    }
-
-    abstract type Amount {
-        required value: str;
-        required link currency: Currency;
-    }
-
-    abstract type Verified {
-        required verified: bool {
-            default := false;
-        }
-    }
-
-    abstract type Enabled {
-        required enabled: bool {
-            default := false;
-        }
-    }
-
-    required global enableSoftDeliting: bool { default := true };
-
-    abstract type SoftDeleteble{
-      required isDeleted: bool { default := false };
-      deletedAt: datetime;
-
-      access policy allow_all
-       allow all;
-      access policy hide_deleted
-       deny all
-       using (.isDeleted AND global enableSoftDeliting);
-    }
-
-    abstract type Timestamp {
-        required createdAt: datetime {
-            readonly := true;
-            default := datetime_of_statement();
-        }
-        required updatedAt: datetime {
-            default := datetime_of_statement();
-            rewrite update using (datetime_of_statement());
-        }
-    }
-
-    abstract type Event {
-        required startAt: datetime;
-        required endAt: datetime;
-        constraint expression on
-            (.startAt < .endAt);
-    }
-
-    abstract type TimestampEvent extending base::Timestamp, base::Event {
-        # required startAt: datetime;
-        # required endAt: datetime;
-        # constraint expression on
-        #     (.startAt < .endAt);
-    }
-
-    abstract type Creator extending Timestamp {
-        required creator: uuid;
-    }
-
-    abstract type Owner extending Creator {
-        required owner: uuid;
-    }
-}
-
+using extension ai;
 module default {
   scalar type Platform extending enum<Telegram>;
 
-  # scalar type TelegramAppStatus extending enum<Unverified, Verified>;
-
-  type TelegramApp {
-    # # annotation  title := "Telegram App";
-    # # annotation  description := "";
-
-		required account: uuid {
-      # # annotation  title := "Account field"
-      # # annotation  description := "Field indicating the owner (AuthService / Account)"
-    }
-		# required name: str;
+  type TelegramApp extending base::Timestamp, base::SoftDeleteble {
+		required account: uuid;
 		required phone: str;
     required phoneCodeHash: str;
-		required apiId: int64 {
+		required apiId: str {
       constraint exclusive;
     }
 		required apiHash: str {
@@ -92,79 +14,90 @@ module default {
     }
 	  required sessionString: str;
 		required password: str;
-
     required active: bool {
       default := False;
     }
+    multi link channels := .<app[is TelegramChannel];
 
-    multi link channels := .<apps[is TelegramChannel];
-
-    index on (.account) {
-      # # annotation  description := 'Indexing all apps by account.';
-    };
+    index on (.account);
   }
 
-	type TelegramBot {
-    # # annotation  title := "Telegram Bot"
-    # # annotation  description := ""
-
-		required account: uuid {
-      # # annotation  title := "Account field"
-      # # annotation  description := "Field indicating the owner (AuthService / Account)"
-    }
+	type TelegramBot extending base::Timestamp, base::SoftDeleteble {
+		required account: uuid;
 		required name: str;
 		required token: str;
 
-    index on (.account) {
-      # # annotation  description := 'Indexing all bots by account.';
-    };
+    index on (.account);
 	}
 
-  type TelegramChannel {
-    # annotation  title := "Telegram Channel"
-    # annotation  description := ""
-
-		required account: uuid {
-      # annotation  title := "Account field"
-      # annotation  description := "Field indicating the owner (AuthService / Account)"
-    }
+  type TelegramChannel extending base::Timestamp, base::SoftDeleteble {
+    required app: TelegramApp;
+    required account := .app.account;
 
 		required username: str {
       constraint exclusive;
-
-      # annotation  title := "Username field"
-      # annotation  description := "A field that participates in a public link, for example: https://t.me/${username}"
     }
     required selected: bool {
-      default := False
-
-      # annotation  title := "Selected field"
-      # annotation  description := "The field responsible for displaying in the interface, as well as for control by the creator"
+      default := False;
     };
-
     required accessHash: str {
       constraint exclusive;
     }
-
-    required channelId: int64 {
+    required channelId: str {
       constraint exclusive;
     }
-
     required raw: json;
-    multi link apps: TelegramApp;
 
-    index on (.account) {
-      # annotation  description := 'Indexing all channels by account.';
-    };
-    index on (.username) {
-      # annotation  description := 'Indexing all channels by username.';
-    };
+    index on (.app);
+    index on (.username);
+    index on (.channelId);
   }
 
-  type TelegramPost extending base::Timestamp {
-      required channel: uuid;
+  type TelegramChannelInfo{
+    required channel: TelegramChannel {
+      constraint exclusive;
+    }
+    required blocked: bool;
+    required hiddenPrehistory: bool;
+    required antispam: bool;
+    required participantsHidden: bool;
+    required about: str;
+    required participantsCount: str;
+    required adminsCount: str;
+    required kickedCount: str;
+    required bannedCount: str;
+    required onlineCount: str;
+    required unreadCount: str;
+    pinnedMsgId: str;
+    linkedChatId: str;
+    photo: str;
+  }
+
+  type TelegramPost extending base::Timestamp, base::SoftDeleteble {
+      required channel: TelegramChannel;
       required platform: Platform;
       required url: str;
+
+      multi link messages := .<post[is TelegramMessage];
+      groupedId: str;
       raw: json;
+
+      index on (.channel);
+      index on (.platform);
+      index on (.url);
+      index on (.groupedId);
+      index on (.raw);
+  }
+
+  type TelegramMessage extending base::Timestamp, base::SoftDeleteble {
+      required tgId: str;
+      required post: TelegramPost;
+      required messageContentId: uuid;
+      required pinned: bool{
+        default := False;
+      }
+      index on (.post);
+      index on (.messageContentId);
+      index on (.tgId);
   }
 }

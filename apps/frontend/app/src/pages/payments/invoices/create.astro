@@ -1,0 +1,66 @@
+---
+import {
+  createPaymentEvmInvoice,
+  getPaymentCurrencies 
+} from '@kvads/gql/src';
+import Layout from '../../../layouts/Dashboard.astro';
+import PaymentForm from '../../../components/payment/PaymentForm.astro';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+
+type Currencies = Awaited<ReturnType<typeof getPaymentCurrencies>>;
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+console.log('url', Astro.request.url);
+let  currencies: Currencies;
+try {
+currencies = await getPaymentCurrencies(
+  {
+  getPaymentCurrenciesData: { offset: 0, limit: 10 } 
+  }, 
+  { token, fetchPolicy }
+) || []
+} catch (error) {
+  console.error('error', error);
+}
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const value = parseInt(String(data.get("value"))) || 0 as number;
+    const currencyId = data.get("currencyId") as string;
+      const createPaymentEvmInvoiceData = {
+        value,
+        currencyId
+      }
+      console.log('createPaymentEvmInvoice', createPaymentEvmInvoiceData);
+      const response = await createPaymentEvmInvoice({
+        createPaymentEvmInvoiceData
+      },
+      { token })
+      console.log('response', response);
+      if (response && response.id) {
+        return Astro.redirect(`/payments/invoices/${response.id}`)
+      }
+  } catch (error) {
+    console.error('error', error);
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
+
+---
+<Layout title="Create Payment Invoice">
+  <div class="flex flex-column justify-center align-center p-20">
+    <PaymentForm  {currencies}/>
+  </div>
+</Layout>
+
+
+

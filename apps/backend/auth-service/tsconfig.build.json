@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "tsBuildInfoFile": null,
+    "skipLibCheck": true
+  },
+  "exclude": [
+    "node_modules",
+    "test",
+    "dist",
+    "edgeql",
+    "**/*spec.ts",
+    "src/account/**/*",
+    "src/team/**/*",
+    "src/role/**/*",
+    "src/member/**/*",
+    "src/invitation/**/*"
+  ]
+}

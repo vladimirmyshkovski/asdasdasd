@@ -1,0 +1,87 @@
+---
+import Dashboard from '../../../layouts/Dashboard.astro';
+
+import {
+  getPublicationById,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const planId = Astro.params.planId as string;;
+const publicationId = Astro.params.publicationId as string;;
+
+const errors: {
+  publication?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+  order?: number;
+} = {}
+
+let error = '';
+
+let publication: {
+  __typename?: "PublicationModel" | undefined;
+  id: string;
+  postId?: string | null | undefined;
+  status: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+  } | null | undefined;
+  content?: {
+    __typename?: "ContentModel" | undefined;
+    id: string;
+    raw: string;
+    versionId: string;
+  } | null | undefined;
+  orders?: {
+    __typename?: "PublicationActionOrder" | undefined;
+    id: string;
+    count: number;
+    status: string;
+    startDate: string;
+    endDate: string;
+    executions: {
+      __typename?: "PublicationActionOrderExecution" | undefined;
+      id: string;
+    }[] | undefined;
+  }[] | undefined;
+  plan?: {
+    __typename?: "PlanModel" | undefined;
+    id: string;
+  } | null | undefined;
+} | undefined;
+
+try {
+  const publicationFromServer = await getPublicationById(
+    { id: publicationId },
+    { token, fetchPolicy }
+  );
+  if (publicationFromServer) publication = publicationFromServer;
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    <ul>
+      { publication?.orders?.map((order) =>
+        <li>
+          <a href={`/cms/plans/${planId}/publications/${publicationId}/orders/${order.id}/executions`}>
+            { order.id } | { order.status } | { order.count }
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</Dashboard>
+
+

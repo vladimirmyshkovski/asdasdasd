@@ -1,0 +1,1005 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramChannelService {
+  rpc SetAdminedPublicChannels (SetAdminedPublicChannelsRequest) returns (SetAdminedPublicChannelsResponse) {}
+  rpc GetTelegramChannelsByAccount (GetTelegramChannelsByAccountRequest) returns (GetTelegramChannelsByAccountResponse) {}
+  rpc GetTelegramChannelsCountByAccount (GetTelegramChannelsCountByAccountRequest) returns (GetTelegramChannelsCountByAccountResponse) {}
+  rpc GetTelegramChannelsByAppId (GetTelegramChannelsByAppIdRequest) returns (GetTelegramChannelsByAppIdResponse) {}
+  rpc GetTelegramChannelById (GetTelegramChannelByIdRequest) returns (GetTelegramChannelByIdResponse) {}
+  rpc UpdateTelegramChannelById (UpdateTelegramChannelByIdRequest) returns (UpdateTelegramChannelByIdResponse) {}
+  rpc DeleteTelegramChannelById (DeleteTelegramChannelByIdRequest) returns (DeleteTelegramChannelByIdResponse) {}
+  
+  rpc GetAdminedPublicChannelsById (GetAdminedPublicChannelsByIdRequest) returns (GetAdminedPublicChannelsByIdResponse) {}
+  rpc SendMessageInChannelByChannelId (SendMessageInChannelByChannelIdRequest) returns (SendMessageInChannelByChannelIdResponse) {}
+  rpc GetMessageHistoryOfChannelByChannelId (GetMessageHistoryOfChannelByChannelIdRequest) returns (GetMessageHistoryOfChannelResponse) {}
+  rpc GetMessageHistoryOfChannelByChannelUsername (GetMessageHistoryOfChannelByChannelUsernameRequest) returns (GetMessageHistoryOfChannelResponse) {}
+  rpc DeleteMessagesFromChannelByAppId (DeleteMessagesFromChannelByAppIdRequest) returns (DeleteMessagesFromChannelByAppIdResponse) {}
+  rpc UpdatePostById (UpdatePostByIdRequest) returns (UpdatePostByIdResponse) {}
+  rpc DeletePostById (DeletePostByIdRequest) returns (DeletePostByIdResponse) {}
+  rpc InviteToTelegramChannelByUsernames(InviteToTelegramChannelByUsernamesRequest) returns (InviteToTelegramChannelByUsernamesResponse) {}
+  rpc GetChannelInfo(GetChannelInfoRequest) returns (GetChannelInfoResponse) {}
+  rpc GetChannelParticipant(GetChannelParticipantRequest) returns (GetChannelParticipantResponse) {}
+  rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {}
+  rpc SendReaction(SendReactionRequest) returns (SendReactionResponse) {}
+  rpc GetEmojisList(GetEmojisListRequest) returns (GetEmojisListResponse) {}
+  rpc CancelReaction(CancelReactionRequest) returns (CancelReactionResponse) {}
+  rpc CheckReaction(CheckReactionRequest) returns (CheckReactionResponse) {}
+  rpc JoinChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc LeaveChannel(JoinLeaveChannelRequest) returns (JoinLeaveChannelResponse) {}
+  rpc ForwardMessages(ForwardMessagesRequest) returns (ForwardMessagesResponse) {}
+  rpc DownloadFileFromMessage(DownloadFileFromMessageRequest) returns (DownloadFileFromMessageResponse) {}
+  rpc DownloadChannelPhotoById(DownloadChannelPhotoByIdRequest) returns (DownloadChannelPhotoByIdResponse) {}
+  rpc EditChannelPhotoById(EditChannelPhotoByIdRequest) returns (EditChannelPhotoByIdResponse) {}
+  rpc GetContentFromTgMessagesById(GetContentFromTgMessagesByIdRequest) returns (GetContentFromTgMessagesByIdResponse) {}
+  rpc CreateTelegramChannel(CreateTelegramChannelRequest) returns (CreateTelegramChannelResponse) {}
+  rpc PinMessage(PinMessageRequest) returns (PinMessageResponse) {}
+  rpc UnpinMessage(UnpinMessageRequest) returns (UnpinMessageResponse) {}
+  rpc GetPinnedMessage(GetPinnedMessageRequest) returns (GetPinnedMessageResponse) {}
+  rpc GetAllPinnedMessages(GetAllPinnedMessagesRequest) returns (GetAllPinnedMessagesResponse) {}
+
+}
+
+
+enum TelegramChannelServiceErrorCode {
+ TELEGRAM_CHANNEL_ALREADY_EXISTS = 0;
+ TELEGRAM_CHANNEL_DOES_NOT_EXIST = 1;
+ TELEGRAM_APP_DOES_NOT_EXIST = 2;
+ TELEGRAM_USER_DOES_NOT_EXISTS = 3;
+ TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 4;
+ CAN_NOT_GROUP_DIFFERENT_FILES = 5;
+ CAN_NOT_SEND_EMPTY_FILE = 6;
+ WRONG_FILE_URL = 7;
+ FILE_IS_TOO_BIG = 8;
+ POST_IS_NOT_EXISTS = 9;
+ CAN_NOT_ADD_FILE_WHILE_EDITING = 10;
+ CAN_NOT_DELETE_FILE_WHILE_EDITING = 11;
+ MESSAGE_DOES_NOT_EXIST = 12;
+ EMOJI_NOT_SUPPOTED = 13;
+ CHANNEL_PRIVATE = 14;
+ CHANNEL_INVALID = 15;
+ CHANNELS_TOO_MUCH = 16;
+ USER_ALREADY_PARTICIPANT = 17;
+ USER_CHANNELS_TOO_MUCH = 18;
+ USER_CREATOR = 19;
+ USER_NOT_PARTICIPANT = 20;
+ MESSAGE_NOT_HAS_FILE = 21;
+ CHANNEL_NOT_HAS_PHOTO = 22;
+ IS_NOT_GROUP = 23;
+ NEED_MESSAGE_ID = 24;
+ IS_SERVICE_MESSAGE = 25;
+ PHOTO_NOT_HAS_PROGRESSIVE_FORMAT = 26;
+ USERNAME_OCCUPIED = 27;
+ USERNAME_INVALID = 28;
+ USERNAME_PURCHASE_AVAILABLE = 29;
+ NO_PINNED_MESSAGE = 30;
+}
+
+enum EmoticonEnum {
+  THUMB_UP = 0;
+  HEART = 1;
+  FIRE = 2;
+  DOVE = 3;
+  SALUTING_FACE = 4;
+  OK_HAND = 5;
+  HUNDER_POINTS = 6;
+  SHIT = 7;
+  CRYING_FACE = 8;
+  ROFL = 9;
+  CLOWN = 10;
+  CHAMPAGNE = 11;
+}
+
+message SetAdminedPublicChannelsRequest {
+  string account = 1;
+  repeated Channel channels = 2;
+}
+
+message Channel{
+  string appId = 1;
+  string username = 2;
+  string raw = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
+}
+
+message TelegramChannelMessage {
+  int32 id = 1;
+  // MessageType type = 2;
+  string text = 3;
+  // repeated ReactionFromMessage reactions = 4;
+}
+
+message SetAdminedPublicChannelsSuccessResponse {
+  repeated TelegramChannelResponse channels = 1;
+}
+
+message TelegramChannelResponse {
+  string username = 1;
+  string id = 2;
+}
+
+
+message SetAdminedPublicChannelsErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SetAdminedPublicChannelsResponse {
+  oneof response {
+    SetAdminedPublicChannelsSuccessResponse success = 1;
+    SetAdminedPublicChannelsErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelsCountByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramChannelsCountByAccountSuccessResponse {
+  int32 count = 1;
+}
+
+message GetTelegramChannelsCountByAccountErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsCountByAccountResponse {
+  oneof response {
+    GetTelegramChannelsCountByAccountSuccessResponse success = 1;
+    GetTelegramChannelsCountByAccountErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelsByAccountRequest {
+  string account = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+
+message GetTelegramChannelsByAccountChannelApp {
+  string id = 1;
+}
+
+message GetTelegramChannelsByAccountChannel {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
+  optional GetTelegramChannelsByAccountChannelApp app = 7;
+}
+
+message GetTelegramChannelsByAccountSuccessResponse {
+  repeated GetTelegramChannelsByAccountChannel channels = 1;
+}
+
+message GetTelegramChannelsByAccountErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsByAccountResponse {
+  oneof response {
+    GetTelegramChannelsByAccountSuccessResponse success = 1;
+    GetTelegramChannelsByAccountErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelsByAppIdRequest {
+  string appId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetTelegramChannelsByAppIdChannel {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
+  optional GetTelegramChannelsByAccountChannelApp app = 7;
+}
+
+message GetTelegramChannelsByAppIdSuccessResponse {
+  repeated GetTelegramChannelsByAppIdChannel channels = 1;
+}
+
+message GetTelegramChannelsByAppIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelsByAppIdResponse {
+  oneof response {
+    GetTelegramChannelsByAppIdSuccessResponse success = 1;
+    GetTelegramChannelsByAppIdErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramChannelByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramChannelByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  bool selected = 4;
+  string channelId = 5;
+  string accessHash = 6;
+  optional GetTelegramChannelsByAccountChannelApp app = 7;
+}
+
+message GetTelegramChannelByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelByIdResponse {
+  oneof response {
+    GetTelegramChannelByIdSuccessResponse success = 1;
+    GetTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+
+
+//////////////////////////////
+message UpdateTelegramChannelByIdRequest {
+  string id = 1;
+  string account = 2;
+  string username = 3;
+  string raw = 4;
+  bool selected = 5;
+  string accessHash = 6;
+  string channelId = 7;
+  string appId = 8;
+}
+
+message UpdateTelegramChannelByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramChannelByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramChannelByIdResponse {
+  oneof response {
+    UpdateTelegramChannelByIdSuccessResponse success = 1;
+    UpdateTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+
+////////
+message GetTelegramChannelInfoByIdRequest {
+  string id = 2;
+}
+
+message GetTelegramChannelInfoByIdResponse {
+  oneof response {
+    GetTelegramChannelInfoByIdSuccessResponse success = 1;
+    GetTelegramChannelInfoByIdErrorResponse error = 2;
+  }
+}
+
+message GetTelegramChannelInfoByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelInfoByIdSuccessResponse {
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  int32 participantsCount = 6;
+  int32 adminsCount = 7;
+  int32 kickedCount = 8;
+  int32 bannedCount = 9;
+  optional int32 onlineCount = 10;
+  int32 unreadCount = 11;
+  optional int32 pinnedMsgId = 12;
+  optional int32 linkedChatId = 13;
+}
+
+
+////////
+message InviteToTelegramChannelByUsernamesRequest {
+  string id = 1;
+  repeated string usernames = 2;
+}
+
+message InviteToTelegramChannelByUsernamesResponse {
+  oneof response {
+    InviteToTelegramChannelByUsernamesSuccessResponse success = 1;
+    InviteToTelegramChannelByUsernamesErrorResponse error = 2;
+  }
+}
+
+message InviteToTelegramChannelByUsernamesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message InviteToTelegramChannelByUsernamesSuccessResponse {
+  string id = 2;
+}
+////////
+
+message GetTelegramChannelMessagesByIdRequest {
+  string id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetTelegramChannelMessagesByIdResponse {
+  oneof response {
+    GetTelegramChannelMessagesByIdSuccessResponse success = 1;
+    GetTelegramChannelMessagesByIdErrorResponse error = 2;
+  }
+}
+
+message GetTelegramChannelMessagesByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramChannelMessagesByIdSuccessResponse {
+  repeated TelegramChannelMessage messages = 1;
+}
+
+
+//////////////////////////////
+message DeleteTelegramChannelByIdRequest {
+  string id = 1;
+}
+
+message DeleteTelegramChannelByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTelegramChannelByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTelegramChannelByIdResponse {
+  oneof response {
+    DeleteTelegramChannelByIdSuccessResponse success = 1;
+    DeleteTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////////////
+
+message GetAdminedPublicChannelsByIdRequest {
+  string id = 1;
+  optional bool byLocation = 2;
+  optional bool checkLimit = 3;
+}
+
+// message GetAdminedPublicChannelsByIdPhoto {
+//   string id = 1;
+//   string buffer = 2;
+// }
+
+message GetAdminedPublicChannelByIdSuccessResponse {
+  string title = 1;
+  optional int32 participantsCount = 2;
+  bool creator = 3;
+  string date = 4;
+  string username = 5;
+  string channelId = 6;
+  string accessHash = 7;
+  optional string photo = 8;
+}
+
+message GetAdminedPublicChannelsByIdSuccessResponse {
+  repeated GetAdminedPublicChannelByIdSuccessResponse channels = 1;
+}
+
+message GetAdminedPublicChannelsByIdErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAdminedPublicChannelsByIdResponse {
+  oneof response {
+    GetAdminedPublicChannelsByIdSuccessResponse success = 1;
+    GetAdminedPublicChannelsByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////////
+
+message FileRequest{
+  optional string text = 1;
+  optional string url = 2;
+  string id = 3;
+  optional string prev = 4;
+}
+
+message SendMessageInChannelByChannelIdRequest {
+  string channelId = 1;
+  repeated FileRequest files = 2;
+}
+
+message SendMessageInChannelByChannelIdResponse{
+  oneof response {
+    SendMessageInChannelByChannelIdSuccessResponse success = 1;
+    SendMessageInChannelByChannelIdErrorResponse error = 2;
+  }
+}
+
+message SendMessageInChannelByChannelIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SendMessageInChannelByChannelIdSuccessResponse{
+  string postId = 1;
+}
+
+message GetMessageHistoryOfChannelByChannelIdRequest {
+  string channelId = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetMessageHistoryOfChannelByChannelUsernameRequest {
+  string channelUsername = 1;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message GetMessageHistoryOfChannelResponse{
+  oneof response {
+    GetMessagesHistoryOfChannelSuccessResponse success = 1;
+    GetMessageHistoryOfChannelErrorResponse error = 2;
+  }
+}
+
+message GetMessageHistoryOfChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetMessagesHistoryOfChannelSuccessResponse{
+  repeated MessageOfChannel messages = 1;
+  int32 newOffset = 2;
+}
+
+message MessageOfChannel{
+  enum MessageType {
+    REGULAR = 0;
+    SERVICE = 1;
+  }
+  int32 id = 1;
+  MessageType type = 2;
+  string text = 3;
+  bool hasMedia = 4;
+  repeated ReactionFromMessage reactions = 5;
+  optional ForwardedFrom forwardedFrom = 6;
+  optional string groupedId = 7;
+}
+
+message ForwardedFrom{
+  string channelUsername = 1;
+  string originalMessageId = 2;
+}
+
+message ReactionFromMessage{
+  int32 count = 1;
+  ReactionEmoji reactionEmoji = 2;
+}
+
+message ReactionEmoji {
+  enum ReactionTypes{
+    EMPTY = 0;
+    STANDART = 1;
+    CUSTOM = 2;
+  }
+  ReactionTypes type = 1;
+  optional string emoji = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdRequest {
+  string channelId = 1;
+  repeated int32 messageIds = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdResponse{
+  oneof response {
+    DeleteMessagesFromChannelByAppIdSuccessResponse success = 1;
+    DeleteMessagesFromChannelByAppIdErrorResponse error = 2;
+  }
+}
+
+message DeleteMessagesFromChannelByAppIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteMessagesFromChannelByAppIdSuccessResponse{
+  int32 deletedAmount = 1;
+}
+
+message Content{
+  repeated FileRequest files = 1;
+}
+
+message DeletePostByIdRequest {
+  string postId = 1;
+}
+
+message DeletePostByIdResponse{
+  oneof response {
+    DeletePostByIdSuccessResponse success = 1;
+    DeletePostByIdErrorResponse error = 2;
+  }
+}
+
+message DeletePostByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePostByIdSuccessResponse{
+  int64 deletedMessagesAmount = 1;
+}
+
+/////////////////////////////////////////////
+
+message UpdatePostByIdRequest {
+  string postId = 1;
+  Content oldContent = 2;
+  Content newContent = 3;
+}
+
+message UpdatePostByIdResponse{
+  oneof response {
+    UpdatePostByIdSuccessResponse success = 1;
+    UpdatePostByIdErrorResponse error = 2;
+  }
+}
+
+message UpdatePostByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePostByIdSuccessResponse{
+  string postId = 1;
+}
+
+message GetChannelInfoRequest {
+  string channelId = 1;
+
+}
+
+message GetChannelInfoResponse{
+  oneof response {
+    GetChannelInfoSuccessResponse success = 1;
+    GetChannelInfoErrorResponse error = 2;
+  }
+}
+
+message GetChannelInfoErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelInfoSuccessResponse{
+  bool blocked = 1;
+  bool hiddenPrehistory = 2;
+  bool antispam = 3;
+  bool participantsHidden = 4;
+  string about = 5;
+  optional int32 participantsCount = 6;
+  int32 adminsCount = 7;
+  int32 kickedCount = 8;
+  int32 bannedCount = 9;
+  optional int32 onlineCount = 10;
+  int32 unreadCount = 11;
+  optional int32 pinnedMsgId = 12;
+  optional int32 linkedChatId = 13;
+  optional string photo = 14;
+}
+
+message GetChannelParticipantRequest {
+  string channelId = 1;
+  string username = 2;
+}
+
+message GetChannelParticipantResponse{
+  oneof response {
+    GetChannelParticipantSuccessResponse success = 1;
+    GetChannelParticipantErrorResponse error = 2;
+  }
+}
+
+message GetChannelParticipantErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetChannelParticipantSuccessResponse{
+  string dateJoined = 1;
+}
+
+//////////////////////////////////////////////
+
+message SendReactionRequest {
+  string postId = 1;
+  string emoji = 2;
+}
+
+message SendReactionResponse{
+  oneof response {
+    SendReactionSuccessResponse success = 1;
+    SendReactionErrorResponse error = 2;
+  }
+}
+
+message SendReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SendReactionSuccessResponse{
+  string emoji = 1;
+}
+
+message EmojiKeyValue{
+  string emoticon = 1;
+  EmoticonEnum emoticonValue = 2;
+}
+
+message GetEmojisListRequest{
+}
+
+message GetEmojisListResponse{
+  repeated string emojis = 1;
+}
+
+//////////////////////////////////////////////
+
+message CancelReactionRequest {
+  string postId = 1;
+}
+
+message CancelReactionResponse{
+  oneof response {
+    CancelReactionErrorResponse error = 2;
+  }
+}
+
+message CancelReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CancelReactionSuccessResponse{
+  bool succeed = 1;
+}
+
+//////////////////////////////////////////////
+
+message ReadMessagesRequest {
+  string channelId = 1;
+  repeated string messageIds = 2;
+}
+
+message ReadMessagesResponse{
+  oneof response {
+    ReadMessagesSuccessResponse success = 1;
+    ReadMessagesErrorResponse error = 2;
+  }
+}
+
+message ReadMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ReadMessagesSuccessResponse{
+  bool read = 1;
+}
+
+//////////////////////////////////////////////
+
+message CheckReactionRequest {
+  string postId = 1;
+  string emoji = 2;
+}
+
+message CheckReactionResponse{
+  oneof response {
+    CheckReactionSuccessResponse success = 1;
+    CheckReactionErrorResponse error = 2;
+  }
+}
+
+message CheckReactionErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CheckReactionSuccessResponse{
+  bool isReacted = 1;
+}
+
+//////////////////////////////////////////////
+
+message JoinLeaveChannelRequest {
+  string channelId = 1;
+}
+
+message JoinLeaveChannelResponse{
+  oneof response {
+    JoinLeaveChannelSuccessResponse success = 1;
+    JoinLeaveChannelErrorResponse error = 2;
+  }
+}
+
+message JoinLeaveChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message JoinLeaveChannelSuccessResponse{
+  bool succeed = 1;
+}
+
+//////////////////////////////////////////////
+
+message ForwardMessagesRequest {
+  string appId = 1;
+  string fromChannelUsername = 2;
+  string toChannelUsername = 3;
+  repeated string messageIds = 4;
+}
+
+message ForwardMessagesResponse{
+  oneof response {
+    ForwardMessagesSuccessResponse success = 1;
+    ForwardMessagesErrorResponse error = 2;
+  }
+}
+
+message ForwardMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ForwardMessagesSuccessResponse{
+  string newMessageId = 1;
+}
+
+////////////////////////////////////////
+
+message DownloadFileFromMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+}
+
+message DownloadFileFromMessageResponse{
+  oneof response {
+    DownloadFileFromMessageSuccessResponse success = 1;
+    DownloadFileFromMessageErrorResponse error = 2;
+  }
+}
+
+message DownloadFileFromMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DownloadFileFromMessageSuccessResponse{
+  string downloadedFileUrl = 1;
+}
+
+////////////////////////////////////////
+
+message DownloadChannelPhotoByIdRequest {
+  string channelId = 1;
+}
+
+message DownloadChannelPhotoByIdResponse{
+  oneof response {
+    DownloadChannelPhotoByIdSuccessResponse success = 1;
+    DownloadChannelPhotoByIdErrorResponse error = 2;
+  }
+}
+
+message DownloadChannelPhotoByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DownloadChannelPhotoByIdSuccessResponse{
+  string downloadedPhotoUrl = 1;
+}
+
+////////////////////////////////////////
+
+message EditChannelPhotoByIdRequest {
+  string channelId = 1;
+  string newPhotoUrl = 2;
+}
+
+message EditChannelPhotoByIdResponse{
+  oneof response {
+    EditChannelPhotoByIdSuccessResponse success = 1;
+    EditChannelPhotoByIdErrorResponse error = 2;
+  }
+}
+
+message EditChannelPhotoByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message EditChannelPhotoByIdSuccessResponse{
+  bool succeed = 1;
+}
+
+///////////////////////////////////////
+
+message MessageContent{
+  string text = 1;
+  optional string url = 2;
+  string tgId = 3;
+}
+
+message GetContentFromTgMessagesByIdRequest {
+  string channelId = 1;
+  repeated string messageIds = 2;
+}
+
+message GetContentFromTgMessagesByIdResponse{
+  oneof response {
+    GetContentFromTgMessagesByIdSuccessResponse success = 1;
+    GetContentFromTgMessagesByIdErrorResponse error = 2;
+  }
+}
+
+message GetContentFromTgMessagesByIdErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetContentFromTgMessagesByIdSuccessResponse{
+  repeated MessageContent messageContents = 1;
+}
+
+///////////////////////////////////////
+
+message CreateTelegramChannelRequest {
+  string appId = 1;
+  string username = 2;
+  string title = 3;
+  string about = 4;
+}
+
+message CreateTelegramChannelResponse{
+  oneof response {
+    CreateTelegramChannelSuccessResponse success = 1;
+    CreateTelegramChannelErrorResponse error = 2;
+  }
+}
+
+message CreateTelegramChannelErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramChannelSuccessResponse{
+  string id = 1;
+}
+
+///////////////////////////////////////
+
+message PinMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+  bool silent = 3;
+}
+
+message PinMessageResponse{
+  oneof response {
+    PinMessageSuccessResponse success = 1;
+    PinMessageErrorResponse error = 2;
+  }
+}
+
+message PinMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message PinMessageSuccessResponse{
+  bool succeed = 1;
+}
+
+///////////////////////////////////////
+
+message UnpinMessageRequest {
+  string channelId = 1;
+  string messageId = 2;
+  bool silent = 3;
+}
+
+message UnpinMessageResponse{
+  oneof response {
+    UnpinMessageSuccessResponse success = 1;
+    UnpinMessageErrorResponse error = 2;
+  }
+}
+
+message UnpinMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UnpinMessageSuccessResponse{
+  bool succeed = 1;
+}
+///////////////////////////////////////
+
+message GetPinnedMessageRequest{
+  string channelId = 1;
+}
+
+message GetPinnedMessageResponse{
+  oneof response {
+    GetPinnedMessageSuccessResponse success = 1;
+    GetPinnedMessageErrorResponse error = 2;
+  }
+}
+
+message GetPinnedMessageErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPinnedMessageSuccessResponse{
+  MessageOfChannel pinnedMessage = 1;
+}
+///////////////////////////////////////
+
+message GetAllPinnedMessagesRequest {
+  string channelId = 1;
+  int32 offset = 2;
+  int32 limit = 3;
+}
+
+message GetAllPinnedMessagesResponse{
+  oneof response {
+    GetAllPinnedMessagesSuccessResponse success = 1;
+    GetAllPinnedMessagesErrorResponse error = 2;
+  }
+}
+
+message GetAllPinnedMessagesErrorResponse{
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAllPinnedMessagesSuccessResponse{
+  repeated MessageOfChannel pinnedMessages = 1;
+}
+

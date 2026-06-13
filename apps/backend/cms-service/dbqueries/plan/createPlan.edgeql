@@ -1,6 +1,6 @@
 insert Plan {
-  channel := <uuid>$channel,
+  channelId := <uuid>$channelId,
   name := <str>$name,
-  startAt := <datetime>$startAt,
-  endAt := <datetime>$endAt
+  startAt := to_datetime(<optional str>$startDate),
+  endAt := to_datetime(<optional str>$endDate),
 }

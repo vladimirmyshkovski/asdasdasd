@@ -1,0 +1,1 @@
+select TransactionLedger { * } filter .id = <uuid>$id limit 1

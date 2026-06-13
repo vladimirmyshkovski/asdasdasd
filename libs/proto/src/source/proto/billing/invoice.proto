@@ -1,0 +1,38 @@
+syntax = "proto3";
+package billing;
+
+// ─── InvoiceService — NowPayments integration ────────
+service InvoiceService {
+  rpc CreateInvoice(InvoiceRequest) returns (InvoiceResponse);
+  rpc ProcessNowPaymentsWebhook(NowPaymentsWebhookRequest) returns (NowPaymentsWebhookResponse);
+}
+
+message InvoiceRequest {
+  string organization_id = 1;
+  string plan_id = 2;  // optional — для покупки конкретного тарифа
+  int64 amount_cents = 3;
+  string pay_currency = 4;  // "usdttrc20", "btc", "eth"
+}
+
+message InvoiceResponse {
+  string invoice_id = 1;
+  string pay_address = 2;
+  int64 pay_amount_cents = 3;
+  string payment_id = 4;
+}
+
+message NowPaymentsWebhookRequest {
+  string invoice_id = 1;
+  string payment_status = 2;
+  string payment_id = 3;
+  string pay_address = 4;
+  int64 pay_amount = 5;
+  string pay_currency = 6;
+  int64 actually_paid = 7;
+  string order_id = 8;
+}
+
+message NowPaymentsWebhookResponse {
+  bool received = 1;
+  string status = 2;
+}

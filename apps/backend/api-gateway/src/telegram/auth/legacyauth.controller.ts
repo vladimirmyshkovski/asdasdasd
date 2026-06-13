@@ -1,0 +1,47 @@
+import { ConsoleLogger, Controller, Logger, Param, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { TelegramLegacyAuthService } from './legacyauth.service';
+import { parseGRPCResponse } from '../../common/helpers';
+import {
+  SendCodeByAppIdRequest,
+  SendCodeByAppIdResponse,
+  VerifyCodeByAppIdRequest,
+} from '@proto/telegram/legacyauth.pb';
+import { logger } from './auth.logger';
+
+@Controller('telegram/auth/legacy')
+@ApiTags('telegram/auth/legacy')
+export class TelegramLegacyAuthController {
+  private logger: Logger | ConsoleLogger = logger;
+  constructor(
+    private readonly telegramLegacyAuthService: TelegramLegacyAuthService,
+  ) {}
+
+  @Post('sendCode/:id')
+  async sendCodeByAppId(
+    request: SendCodeByAppIdRequest,
+  ): Promise<SendCodeByAppIdResponse> {
+    const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
+      this.telegramLegacyAuthService.sendCodeByAppId(request),
+    );
+    if (phoneCodeHash && isCodeViaApp) {
+      return {};
+    }
+    return { error: { code: -1, message: '' } };
+  }
+
+  /**
+   * Verify code by app id (legacy auth flow)
+   */
+  @Post('verify/:id')
+  @ApiOkResponse({
+    description: 'Verify code by app id (legacy)',
+  })
+  async verifyCodeByAppId(
+    @Param('id') id: string,
+    body: { code: string },
+  ): Promise<unknown> {
+    const request: VerifyCodeByAppIdRequest = { id, code: body.code };
+    return await this.telegramLegacyAuthService.verifyCodeByAppId(request);
+  }
+}

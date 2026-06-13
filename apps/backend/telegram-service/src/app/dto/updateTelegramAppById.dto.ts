@@ -3,36 +3,29 @@ import type {
   UpdateTelegramAppByIdResponse,
   UpdateTelegramAppByIdErrorResponse,
   UpdateTelegramAppByIdSuccessResponse,
-  UpdateTelegramAppByIdErrorResponse_ErrorCode,
-} from '../app.pb';
+  TelegramAppServiceErrorCode,
+} from '@kvads/proto/src/target/telegram/app.pb';
 
-export class UpdateTelegramAppByIdRequestDto
-  implements UpdateTelegramAppByIdRequest
-{
+export class UpdateTelegramAppByIdRequestDto implements UpdateTelegramAppByIdRequest {
   id: string;
-  password: string;
-  sessionString: string;
+  password?: string;
+  sessionString?: string;
   phoneCodeHash?: string;
+  active?: boolean;
 }
 
 export class UpdateTelegramAppByIdInputDto extends UpdateTelegramAppByIdRequestDto {}
 
-export class UpdateTelegramAppByIdSuccessResponseDto
-  implements UpdateTelegramAppByIdSuccessResponse
-{
+export class UpdateTelegramAppByIdSuccessResponseDto implements UpdateTelegramAppByIdSuccessResponse {
   id: string;
 }
 
-export class UpdateTelegramAppByIdErrorResponseDto
-  implements UpdateTelegramAppByIdErrorResponse
-{
-  code: UpdateTelegramAppByIdErrorResponse_ErrorCode;
+export class UpdateTelegramAppByIdErrorResponseDto implements UpdateTelegramAppByIdErrorResponse {
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class UpdateTelegramAppByIdResponseDto
-  implements UpdateTelegramAppByIdResponse
-{
+export class UpdateTelegramAppByIdResponseDto implements UpdateTelegramAppByIdResponse {
   success?: UpdateTelegramAppByIdSuccessResponseDto;
   error?: UpdateTelegramAppByIdErrorResponseDto;
 }

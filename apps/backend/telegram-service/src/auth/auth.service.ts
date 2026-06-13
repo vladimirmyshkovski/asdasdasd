@@ -3,13 +3,17 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { logger } from './auth.logger';
 import {
-  SendCodeByAppIdInputDto,
-  SendCodeByAppIdOutputDto,
-  VerifyCodeByAppIdInputDto,
-  VerifyCodeByAppIdOutputDto,
+  SendCodeByAppIdRequestDto,
+  SendCodeByAppIdResponseDto,
+  VerifyCodeByAppIdRequestDto,
+  VerifyCodeByAppIdResponseDto,
 } from './dto';
 import { TelegramAppDatabaseProvider } from '../app';
 import { InjectQueue } from '@nestjs/bull';
+import {
+  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
+  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
+} from '@kvads/proto/src/target/telegram/auth.pb';
 
 @Injectable()
 export class TelegramAuthService {
@@ -21,56 +25,63 @@ export class TelegramAuthService {
   ) {}
 
   async sendCodeByAppId(
-    input: SendCodeByAppIdInputDto,
-  ): Promise<SendCodeByAppIdOutputDto> {
+    input: SendCodeByAppIdRequestDto,
+  ): Promise<SendCodeByAppIdResponseDto> {
     try {
       const { id } = input;
       const app = await this.appDatabase.getTelegramAppById({ id });
       if (!app) {
-        return { sent: false };
+        return {
+          error: {
+            message: '',
+            code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.APP_DOES_NOT_EXIST,
+          },
+        };
       }
 
-      const job = await this.authQueue.add('sendCode', {
+      await this.authQueue.add('sendCode', {
         id: input.id,
         ...app,
       });
-
-      /*
-      this.authQueue.on('completed', function (result: { id: string }) {
-        console.log('result', result);
-        if (result.id === job.id) {
-          return result;
-        }
-      });
-      const finished = await job.finished();
-      console.log('finished', finished);
-      */
-      console.log('sendCode job', job);
-      return { sent: true };
+      return { success: { sent: true } };
     } catch (error) {
-      console.error('error', error);
-      return { sent: false };
+      return {
+        error: {
+          message: '',
+          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
+      //return { sent: false };
     }
   }
 
   async verifyCodeByAppId(
-    input: VerifyCodeByAppIdInputDto,
-  ): Promise<VerifyCodeByAppIdOutputDto> {
+    input: VerifyCodeByAppIdRequestDto,
+  ): Promise<VerifyCodeByAppIdResponseDto> {
     try {
       const { id, code } = input;
       const app = await this.appDatabase.getTelegramAppById({ id });
       if (!app) {
-        return { verified: false };
+        //return { success: { verified: false } };
+        return {
+          error: {
+            message: '',
+            code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.APP_DOES_NOT_EXIST,
+          },
+        };
       }
-      const job = await this.authQueue.add('verifyCode', {
+      await this.authQueue.add('verifyCode', {
         id,
         code,
       });
-      console.log('verify job', job);
-      return { verified: true };
+      return { success: { verified: true } };
     } catch (error) {
-      console.error('error', error);
-      return { verified: false };
+      return {
+        error: {
+          message: error.message,
+          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
+        },
+      };
     }
   }
 }

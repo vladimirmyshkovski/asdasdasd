@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+  href: string;
+}
+
+const { title, href } = Astro.props
+---
+<a href="https://flowbite.com" class="flex mr-4">
+  <img src={href} class="mr-3 h-8" alt="FlowBite Logo" />
+  <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">
+    { title }
+  </span>
+</a>

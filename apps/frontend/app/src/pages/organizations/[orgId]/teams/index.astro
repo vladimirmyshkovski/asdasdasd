@@ -1,0 +1,81 @@
+---
+import Layout from '../../../../layouts/Dashboard.astro';
+import {
+  getTeamsByOrgId,
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.params.orgId as string;
+
+let organization: { id: string; name: string } | undefined;
+let teams: any[] = [];
+let error = '';
+
+try {
+  const orgResult = await getOrganization({ id: orgId }, { token, fetchPolicy });
+  if (orgResult) organization = orgResult as any;
+
+  const result = await getTeamsByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+  if (result) teams = result as any[];
+} catch (e) {
+  error = 'Failed to load teams';
+  console.error('Error in organizations/[orgId]/teams', e);
+}
+---
+
+<Layout title={organization ? `Teams - ${organization.name}` : 'Teams in Organization'}>
+  <div class="flex justify-end p-5">
+    <a href={`/teams/create?orgId=${orgId}`} class="btn btn-primary mr-2">
+      Create Team
+    </a>
+    <a href={`/organizations/${orgId}`} class="btn btn-outline">
+      Back to Organization
+    </a>
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {teams.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Public</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((team: any) => (
+            <tr>
+              <td>{team.id}</td>
+              <td>{team.name}</td>
+              <td>{team.isPublic !== false ? 'Yes' : 'No'}</td>
+              <td>
+                <a href={`/teams/${team.id}?orgId=${orgId}`} class="btn btn-sm btn-outline btn-info">View</a>
+                <a href={`/teams/${team.id}/update?orgId=${orgId}`} class="btn btn-sm btn-outline btn-warning ml-2">Edit</a>
+                <a href={`/teams/${team.id}/delete?orgId=${orgId}`} class="btn btn-sm btn-outline btn-error ml-2">Delete</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">No teams in this organization yet</p>
+        <a href={`/teams/create?orgId=${orgId}`} class="btn btn-primary">Create First Team</a>
+      </div>
+    )}
+  </div>
+</Layout>
