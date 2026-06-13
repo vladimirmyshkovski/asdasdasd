@@ -11,6 +11,9 @@
 | Понять что это за проект | [`PROJECT.md`](./PROJECT.md) |
 | Увидеть все приложения | [`APPS.md`](./APPS.md) |
 | Понять архитектуру и data flow | [`ARCHITECTURE.md`](./ARCHITECTURE.md) |
+| Узнать правила работы с репозиторием | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
+| Понять правила для AI-агентов | [`AGENTS.md`](../AGENTS.md) |
+| Посмотреть workflow задач | [`TASKS/_WORKFLOW.md`](../TASKS/_WORKFLOW.md) |
 | Добавить новую фичу (AI guide) | [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) |
 
 ---
@@ -18,6 +21,12 @@
 ## Структура документации
 
 ```
+Корень репозитория
+├── CONTRIBUTING.md                      ← Правила работы с репозиторием
+├── AGENTS.md                             ← Правила для AI-агентов
+├── TASKS/
+│   └── _WORKFLOW.md                     ← Workflow задач
+│
 docs/
 │
 ├── INDEX.md                              ← (вы здесь)
@@ -72,9 +81,10 @@ docs/
 3. Нужный сервис в `services/` или `frontend/`
 
 ### AI-агент (выполнение задач)
-1. [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) — пошаговый guide по добавлению фич
-2. Для конкретного сервиса — `services/SERVICE_NAME.md`
-3. Для архитектурных вопросов — [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+1. [`AGENTS.md`](../AGENTS.md) — правила для AI-агентов
+2. [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) — пошаговый guide по добавлению фич
+3. Для конкретного сервиса — `services/SERVICE_NAME.md`
+4. Для архитектурных вопросов — [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ### Исследователь
 - [`INVESTIGATION.md`](./INVESTIGATION.md) — что уже исследовано

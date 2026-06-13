@@ -13,7 +13,7 @@ Stack:
 Create database:
 
 ```bash
-$ cd apps/backend/datatbase
+$ cd apps/backend/database
 $ gel project init
 $ gel instance credentials --json
 ```
@@ -30,31 +30,16 @@ $ gel project init
 
 ```bash
 $ pnpm install
-
 ```
 
-## Running the app
+## For AI agents
 
-```bash
-# development
-$ npm run start
+- [AGENTS.md](./AGENTS.md) — agent workflow and conventions
+- [TASKS/_WORKFLOW.md](./TASKS/_WORKFLOW.md) — task creation and branch rules
+- [docs/ONBOARDING.md](./docs/ONBOARDING.md) — project onboarding guide
 
-# watch mode
-$ npm run start:dev
+## For contributors
 
-# production mode
-$ npm run start:prod
-```
-
-## Test
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — git workflow and commit conventions
+- [docs/INDEX.md](./docs/INDEX.md) — documentation index
+- [TASKS/](./TASKS/) — task tracking
