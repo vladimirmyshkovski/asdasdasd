@@ -1,1 +1,10 @@
+# Warn if TASKS/ is modified in a non-develop branch
+BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
+if [ "$BRANCH_NAME" != "develop" ] && git diff --cached --name-only | grep -q "^TASKS/"; then
+  echo "⚠️  WARNING: TASKS/ files are staged in branch '$BRANCH_NAME'"
+  echo "   Tasks should be added directly in 'develop' branch."
+  echo "   See TASKS/_WORKFLOW.md -> LLM-Agent Workflow section."
+  echo "   If this is intentional, continue. Otherwise, unstage TASKS/ files."
+fi
+
 pnpm lint

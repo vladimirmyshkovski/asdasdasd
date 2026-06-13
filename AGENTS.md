@@ -164,3 +164,9 @@ A: Создай docs/services/[name].md по аналогии с существ�
 
 **Q: Сервис настолько изменился что документация бесполезна**  
 A: Перепиши документацию с нуля на основе того что узнал
+
+---
+
+## References
+
+- `TASKS/_WORKFLOW.md` — workflow for adding new tasks, branch rules, task numbering, LLM-agent governance. Если нужно добавить задачу — читай этот файл.
