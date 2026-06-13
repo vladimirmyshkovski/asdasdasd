@@ -1,0 +1,72 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { GqlExecutionContext } from '@nestjs/graphql';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { AccountService } from '../account/account.service';
+
+@Injectable()
+export class GqlAuthGuard implements CanActivate {
+  constructor(
+    private jwtService: JwtService,
+    private readonly configService: ConfigService,
+    private accountService: AccountService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const { req } = GqlExecutionContext.create(context).getContext();
+    const authToken = this.extractTokenFromHeader(req);
+    if (!authToken) {
+      throw new UnauthorizedException();
+    }
+    try {
+      //  TODO: Remove default value.
+      const secret = this.configService.get(
+        'JWT_ACCESS_SECRET',
+        'F2KHaJfHi9Dzd8+6DI7FB9IFIoJXnhz2rzG/UzCRE7jTtYxqgTHHydc8xnN6emDB3tlR99FvPsyJfcVLVcQ5odSQpceDXplBOP+N14+EBy2mV6rA/7W7azIEKebtr9TVKrpBTMTOLAXo08ZnA6lvjn0VMs95za6Pta7VW62hjcb8jy6yxulvvU5SWnwa0x2z401K0pLK7byDD5eNqgTl40YaeOGoQ0iCkSmGxvLxyQgCIz2IU0zUbBwC9bQsTDORvflunruJznHuMxwbfYo/czQIIGuawU0H+G3GJZ3hecZLQlvwYCyLF37PFQVrcNMtUuGyDy2OyYtYHru2GW5B7Q',
+      );
+      const payload = await this.jwtService.verifyAsync(authToken, {
+        secret,
+      });
+      const { success, error } = await this.accountService.getCurrentAccount({
+        authToken,
+      });
+      if (success) {
+        // 💡 We're assigning the payload to the request object here
+        // so that we can access it in our route handlers
+        req['user'] = {
+          ...payload,
+          token: authToken,
+          ...success,
+        };
+      } else if (error) {
+        throw new UnauthorizedException();
+      } else {
+        throw new UnauthorizedException();
+      }
+
+      // return true;
+      // return super.canActivate(new ExecutionContextHost([req])) as boolean;
+    } catch (error) {
+      throw new UnauthorizedException();
+    }
+    // return canActivate(new ExecutionContextHost([req])) as boolean;
+    return true;
+  }
+
+  handleRequest(err: any, user: any) {
+    if (err || !user) {
+      throw err || new UnauthorizedException('GqlAuthGuard');
+    }
+    return user;
+  }
+
+  private extractTokenFromHeader(request: any): string | undefined {
+    const [type, token] = request.headers.authorization?.split(' ') ?? [];
+    return type === 'Bearer' ? token : undefined;
+  }
+}

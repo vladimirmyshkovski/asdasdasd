@@ -1,29 +1,39 @@
 import { Controller } from '@nestjs/common';
 import {
   PublicationServiceController,
-  PublicationServiceControllerMethods,
-  GetPublicationByIdRequest,
-  GetPublicationByIdResponse,
   GetPublicationsByPlanIdRequest,
   GetPublicationsByPlanIdResponse,
+  GetPublicationsByChannelIdRequest,
+  GetPublicationsByChannelIdResponse,
   GetPublicationsByPlanIdSuccessResponse,
-  CreatePublicationRequest,
-  CreatePublicationResponse,
-  GetPublicationsByPlanIdErrorResponse_ErrorCode,
-  GetPublicationByIdErrorResponse_ErrorCode,
-  CreatePublicationErrorResponse_ErrorCode,
+  DeletePublicationByIdResponse,
+  RestorePublicationByIdResponse,
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
+  UnpublishPublicationByIdRequest,
+  UnpublishPublicationByIdResponse,
   UpdatePublicationByIdRequest,
   UpdatePublicationByIdResponse,
-  UpdatePublicationByIdErrorResponse_ErrorCode,
-  DeletePublicationByIdRequest,
-  DeletePublicationByIdResponse,
-  RestorePublicationByIdRequest,
-  RestorePublicationByIdResponse,
-} from './publication.pb';
+  FromTgMessagesToPublicationRequest,
+  FromTgMessagesToPublicationResponse,
+  UpdatePublicatedPostByPublicationIdRequest,
+  UpdatePublicatedPostByPublicationIdResponse,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import {
+  CreatePublicationResponseDto,
+  DeletePublicationByIdRequestDto,
+  GetPublicationByIdRequestDto,
+  GetPublicationByIdResponseDto,
+  RestorePublicationByIdRequestDto,
+  GetPublicationsByPlanChannelIdRequestDto,
+  GetPublicationsByPlanChannelIdResponseDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
-import { PublicationDirector } from './builder/publicationDirector';
-import { StandartPublicationBuilder } from './builder/standartPublicationBuilder';
-import { CreatePublicationRequestDto } from './dto';
+import {
+  PublicationServiceControllerMethods,
+  PublicationServiceErrorCode,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Controller()
 @PublicationServiceControllerMethods()
@@ -31,26 +41,9 @@ export class PublicationController implements PublicationServiceController {
   constructor(private readonly publicationService: PublicationService) {}
 
   async createPublication(
-    request: CreatePublicationRequest,
-  ): Promise<CreatePublicationResponse> {
-    const publicationDirector: PublicationDirector = new PublicationDirector();
-    const createPublicationRequestDto: CreatePublicationRequestDto =
-      publicationDirector.makeStandartPublication(
-        new StandartPublicationBuilder(),
-        {
-          channelId: request.channelId,
-          postId: request.postId,
-          startDate: request.startDate,
-          endDate: request.endDate,
-        },
-      );
-
-    const success = await this.publicationService.createPublication({
-      ...createPublicationRequestDto,
-    });
-    // const success = await this.publicationService.getPublicationById({
-    //   id,
-    // });
+    request: CreatePublicationRequestDto,
+  ): Promise<CreatePublicationResponseDto> {
+    const success = await this.publicationService.createPublication(request);
     if (success) {
       return {
         success,
@@ -58,49 +51,85 @@ export class PublicationController implements PublicationServiceController {
     }
     return {
       error: {
-        code: CreatePublicationErrorResponse_ErrorCode.UNRECOGNIZED,
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
         message: '',
       },
     };
   }
 
   async getPublicationById(
-    request: GetPublicationByIdRequest,
-  ): Promise<GetPublicationByIdResponse> {
-    const success = await this.publicationService.getPublicationById(request);
-    if (success) {
-      return {
-        success: {
-          ...success,
-          content: success.content ? success.content : undefined,
-          post: success.post ? success.post : undefined,
-        },
-      };
-    } else {
+    request: GetPublicationByIdRequestDto,
+  ): Promise<GetPublicationByIdResponseDto> {
+    try {
+      const success = await this.publicationService.getPublicationById(request);
+      if (success) {
+        return {
+          success: {
+            ...success,
+            channelId: success.channelId ? success.channelId : '',
+            content: { id: success?.content?.id || '' },
+            postId: success?.postId || '',
+          },
+        };
+      } else {
+        return {
+          error: {
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+            message: '',
+          },
+        };
+      }
+    } catch (err) {
       return {
         error: {
-          code: GetPublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
+          message: err,
         },
       };
     }
   }
 
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequestDto,
+  ): Promise<GetPublicationsByPlanChannelIdResponseDto> {
+    return await this.publicationService.getPublicationsByPlanChannelId(
+      request,
+    );
+  }
+
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdRequest,
+  ): Promise<GetPublicationsByChannelIdResponse> {
+    const response =
+      await this.publicationService.getPublicationsByChannelId(request);
+    const publications = response.map((publication: any) => ({
+      ...publication,
+      channelId: publication.postId ? publication.postId : undefined,
+      postId: publication.postId ? publication.postId : undefined,
+      content: publication.content ? publication.content : undefined,
+    }));
+
+    return { success: { publications } };
+  }
+
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdRequest,
   ): Promise<GetPublicationsByPlanIdResponse> {
-    const publications = await this.publicationService.getPublicationsByPlanId({
-      planId: request.id,
+    const response = await this.publicationService.getPublicationsByPlanId({
+      id: request.planId,
+      ...request,
     });
-    const success = { publications } as GetPublicationsByPlanIdSuccessResponse;
-    if (publications) {
+    const success = {
+      publications: response?.publications,
+    } as GetPublicationsByPlanIdSuccessResponse;
+    if (response?.publications) {
       return {
         success,
       };
     } else {
       return {
         error: {
-          code: GetPublicationsByPlanIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -110,17 +139,21 @@ export class PublicationController implements PublicationServiceController {
   async updatePublicationById(
     request: UpdatePublicationByIdRequest,
   ): Promise<UpdatePublicationByIdResponse> {
+    // TODO: Need to fix request data
     const success = await this.publicationService.updatePublicationById({
       ...request,
+      channelId: String(request.channelId),
+      contentId: String(request.contentId),
+      status: String(request.status),
+      startDate: String(request.startDate),
+      endDate: String(request.endDate),
     });
     if (success) {
-      return {
-        success,
-      };
+      return success;
     } else {
       return {
         error: {
-          code: UpdatePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
+          code: PublicationServiceErrorCode.UNRECOGNIZED,
           message: '',
         },
       };
@@ -128,15 +161,16 @@ export class PublicationController implements PublicationServiceController {
   }
 
   async deletePublicationById(
-    request: DeletePublicationByIdRequest,
+    request: DeletePublicationByIdRequestDto,
   ): Promise<DeletePublicationByIdResponse> {
     return await this.publicationService.deletePublicationById({
       id: request.id,
       isDeleted: true,
     });
   }
+
   async restorePublicationById(
-    request: RestorePublicationByIdRequest,
+    request: RestorePublicationByIdRequestDto,
   ): Promise<RestorePublicationByIdResponse> {
     return await this.publicationService.restorePublicationById({
       id: request.id,
@@ -144,27 +178,31 @@ export class PublicationController implements PublicationServiceController {
     });
   }
 
-  /*
-  async getPublicationsByContent(
-    request: GetPublicationsByContentRequestDto,
-  ): Promise<GetPublicationsByContentResponseDto> {
-    const publications = await this.publicationService.getPublicationsByContent(
-      request,
-    );
-    return {
-      success: { publications },
-    };
+  async publishPublicationById(
+    request: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    const { success, error } =
+      await this.publicationService.publishPublicationById(request);
+    return { success, error };
   }
 
-  async getPublicationsStatByTags(
-    request: GetPublicationsStatByTagsRequestDto,
-  ): Promise<GetPublicationsStatByTagsResponseDto> {
-    const stat = await this.publicationService.getPublicationsStatByTags(
+  async unpublishPublicationById(
+    request: UnpublishPublicationByIdRequest,
+  ): Promise<UnpublishPublicationByIdResponse> {
+    return await this.publicationService.unpublishPublicationById(request);
+  }
+
+  async fromTgMessagesToPublication(
+    request: FromTgMessagesToPublicationRequest,
+  ): Promise<FromTgMessagesToPublicationResponse> {
+    return await this.publicationService.fromTgMessagesToPublication(request);
+  }
+
+  async updatePublicatedPostByPublicationId(
+    request: UpdatePublicatedPostByPublicationIdRequest,
+  ): Promise<UpdatePublicatedPostByPublicationIdResponse> {
+    return await this.publicationService.updatePublicatedPostByPublicationId(
       request,
     );
-    return {
-      success: { stat },
-    };
   }
-  */
 }

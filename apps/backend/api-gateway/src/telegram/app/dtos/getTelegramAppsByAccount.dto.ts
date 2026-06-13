@@ -1,32 +1,33 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsNumber,
-  IsPhoneNumber,
-  IsString,
-  IsUUID,
-} from 'class-validator';
+import { IsBoolean, IsPhoneNumber, IsString, IsUUID } from 'class-validator';
+import { Transform } from 'class-transformer';
 import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsByAccountSuccessResponse,
-} from '../app.pb';
+} from '@proto/telegram/app.pb';
 
-class AppDto {
+export class AppDto {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
 
-  @ApiProperty({ example: '' })
-  @IsString()
-  name: string;
+  // @ApiProperty({ example: '' })
+  // @IsString()
+  // name: string;
 
   @ApiProperty({ example: '' })
+  @Transform(({ value }) => {
+    return value.toString();
+  })
   @IsString()
   apiHash: string;
 
+  // @ApiProperty({ example: '0' })
+  // @IsString()
+  // apiId: string;
   @ApiProperty({ example: 0 })
-  @IsNumber()
-  apiId: number;
+  @IsString()
+  apiId: string;
 
   @ApiProperty({ example: '' })
   @IsString()
@@ -45,19 +46,19 @@ class AppDto {
   active: boolean;
 }
 
-export class GetTelegramAppsByAccountInputDto
-  implements GetTelegramAppsByAccountRequest
-{
+export class GetTelegramAppsByAccountInputDto implements GetTelegramAppsByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   account: string;
 }
 
-export class GetTelegramAppsByAccountRequestDto extends GetTelegramAppsByAccountInputDto {}
+export class GetTelegramAppsByAccountRequestDto implements GetTelegramAppsByAccountRequest {
+  @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  @IsUUID()
+  account: string;
+}
 
-export class GetTelegramAppsByAccountOutputDto
-  implements GetTelegramAppsByAccountSuccessResponse
-{
+export class GetTelegramAppsByAccountOutputDto implements GetTelegramAppsByAccountSuccessResponse {
   apps: AppDto[];
 }
 

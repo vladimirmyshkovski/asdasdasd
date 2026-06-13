@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package auth;
+
+service CustomRoleService {
+  rpc CreateCustomRole(CreateCustomRoleRequest) returns (CreateCustomRoleResponse) {}
+  rpc GetCustomRole(GetCustomRoleRequest) returns (GetCustomRoleResponse) {}
+  rpc ListCustomRolesByOrgId(ListCustomRolesByOrgIdRequest) returns (ListCustomRolesByOrgIdResponse) {}
+  rpc UpdateCustomRole(UpdateCustomRoleRequest) returns (UpdateCustomRoleResponse) {}
+  rpc DeleteCustomRole(DeleteCustomRoleRequest) returns (DeleteCustomRoleResponse) {}
+}
+
+enum CustomRoleServiceErrorCode {
+  ROLE_INVALID_ARGUMENT = 0;
+  ROLE_ENTITY_NOT_FOUND = 1;
+  ROLE_FORBIDDEN = 2;
+  ROLE_ALREADY_EXISTS = 3;
+  ROLE_INTERNAL = 4;
+  ROLE_UNRECOGNIZED = -1;
+}
+
+message CustomRole {
+  string id = 1;
+  string organization_id = 2;
+  string name = 3;
+  repeated string permissions = 4;
+}
+
+message CreateCustomRoleRequest {
+  string organization_id = 1;
+  string name = 2;
+  repeated string permissions = 3;
+  string auth_token = 4;
+}
+
+message CreateCustomRoleSuccessResponse {
+  string id = 1;
+  string organization_id = 2;
+  string name = 3;
+  repeated string permissions = 4;
+}
+
+message CreateCustomRoleErrorResponse {
+  CustomRoleServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateCustomRoleResponse {
+  oneof response {
+    CreateCustomRoleSuccessResponse success = 1;
+    CreateCustomRoleErrorResponse error = 2;
+  }
+}
+
+message GetCustomRoleRequest {
+  string id = 1;
+}
+
+message GetCustomRoleSuccessResponse {
+  string id = 1;
+  string organization_id = 2;
+  string name = 3;
+  repeated string permissions = 4;
+}
+
+message GetCustomRoleErrorResponse {
+  CustomRoleServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetCustomRoleResponse {
+  oneof response {
+    GetCustomRoleSuccessResponse success = 1;
+    GetCustomRoleErrorResponse error = 2;
+  }
+}
+
+message ListCustomRolesByOrgIdRequest {
+  string organization_id = 1;
+  string auth_token = 2;
+}
+
+message ListCustomRolesByOrgIdSuccessResponse {
+  repeated CustomRole custom_roles = 1;
+  int32 total = 2;
+}
+
+message ListCustomRolesByOrgIdErrorResponse {
+  CustomRoleServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListCustomRolesByOrgIdResponse {
+  oneof response {
+    ListCustomRolesByOrgIdSuccessResponse success = 1;
+    ListCustomRolesByOrgIdErrorResponse error = 2;
+  }
+}
+
+message UpdateCustomRoleRequest {
+  string id = 1;
+  optional string name = 2;
+  repeated string permissions = 3;
+  string auth_token = 4;
+}
+
+message UpdateCustomRoleSuccessResponse {
+  string id = 1;
+  string organization_id = 2;
+  string name = 3;
+  repeated string permissions = 4;
+}
+
+message UpdateCustomRoleErrorResponse {
+  CustomRoleServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateCustomRoleResponse {
+  oneof response {
+    UpdateCustomRoleSuccessResponse success = 1;
+    UpdateCustomRoleErrorResponse error = 2;
+  }
+}
+
+message DeleteCustomRoleRequest {
+  string id = 1;
+  string auth_token = 2;
+}
+
+message DeleteCustomRoleSuccessResponse {
+  string id = 1;
+}
+
+message DeleteCustomRoleErrorResponse {
+  CustomRoleServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteCustomRoleResponse {
+  oneof response {
+    DeleteCustomRoleSuccessResponse success = 1;
+    DeleteCustomRoleErrorResponse error = 2;
+  }
+}

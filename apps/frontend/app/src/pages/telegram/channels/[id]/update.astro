@@ -1,0 +1,84 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import ChannelForm from '../../../../components/telegram/channels/ChannelForm.astro';
+import {
+  updateTelegramChannelById,
+  getTelegramAppById,
+  getTelegramChannelById,
+  getTelegramAppsByAccount
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+const id = Astro.params.id as string;
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const errors = {
+  id: "",
+  name: "",
+  username: "",
+  selected: "",
+  accessHash: "",
+  account: "",
+  active: "",
+  appId: "",
+  apiHash: "",
+  raw: "",
+  channelId: ""
+};
+// const app = await getTelegramAppById({ id }, { token, fetchPolicy }) || [];
+const channel  = await getTelegramChannelById({ id }, { token, fetchPolicy })
+const apps = await getTelegramAppsByAccount({ token, fetchPolicy }) || [];
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const appId = data.get("appId") as string;
+    const username = data.get("name") as string;
+    const apiHash = data.get("apiHash") as string;
+    const accessHash = data.get("accessHash") || 'TEST ACCESS HASH' as string;
+    const channelId = data.get("channel") as string;
+
+    /*
+    if (typeof username !== "string" || username.length < 1) {
+      errors.username += "Please enter a username. ";
+    }
+
+    if (typeof appId !== "string" || appId.length < 1) {
+      errors.appId += "Please enter a App ID. ";
+    }
+
+    if (typeof apiHash !== "string" || apiHash.length < 1) {
+      errors.apiHash+= "Please enter a API Hash. ";
+      }
+    */
+    console.log('errors', errors);
+    const hasErrors = Object.values(errors).some(msg => msg)
+    console.log('hasErrors', hasErrors);
+    if (!hasErrors) {
+      const response = await updateTelegramChannelById({
+        updateTelegramChannelByIdData: {
+          channels: [
+            {
+              appId,
+              username,
+            }
+          ]
+        }
+      },
+      { token })
+      console.log('response', response);
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Welcome to Astro.">
+  <div class="flex flex-column justify-center align-center p-20">
+    <ChannelForm apps={apps} {...channel}  errors={errors} />
+  </div>
+</Dashboard>

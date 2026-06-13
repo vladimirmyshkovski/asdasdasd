@@ -1,0 +1,69 @@
+---
+import Dashboard from '../../../../../../../../../layouts/Dashboard.astro';
+
+import {
+  getPublicationById,
+  getTelegramAppsByAccount,
+  getPublicationEmojisOrderExecutionsByTelegramAppId,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const planDd = Astro.params.planId as string;;
+const orderId = Astro.params.orderId as string;;
+const id = Astro.params.publicationId as string;;
+
+const errors: {
+  publication?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+  order?: number;
+} = {}
+let executions: Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionsByTelegramAppId>>
+let error = '';
+
+type Publication = Awaited<ReturnType<typeof getPublicationById>>;
+
+let publication: Publication; 
+try {
+  const publicationFromServer = await getPublicationById(
+    { id },
+    { token, fetchPolicy }
+    );
+  if (publicationFromServer) publication = publicationFromServer;
+  const telegramApps = await getTelegramAppsByAccount({
+     token, fetchPolicy 
+     }
+     )
+  const telegramAppId = telegramApps && telegramApps.length  > 0 ? telegramApps[0].id  : '';
+  console.log('telegramAppId', telegramAppId);
+  executions = await getPublicationEmojisOrderExecutionsByTelegramAppId(
+    { telegramAppId },
+    { token, fetchPolicy }
+  ) 
+  
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    <ul>
+      { executions.map((execution) =>
+        <li>
+          { execution.id }
+        </li>
+      )}
+    </ul>
+  </div>
+</Dashboard>
+
+

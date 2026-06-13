@@ -1,0 +1,28 @@
+---
+import Layout from '../../../../layouts/Dashboard.astro';
+import { getPaymentEvmInvoiceById } from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const id = Astro.params.id as string;
+let invoice: Awaited<ReturnType<typeof getPaymentEvmInvoiceById>>;
+try {
+  const invoice = await getPaymentEvmInvoiceById({ id }, { token , fetchPolicy});
+  console.log('invoice', invoice);
+  if (!invoice.id) {
+  // return Astro.redirect('/404')
+  }
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="CMS plans">
+  <div class="flex flex-column justify-center align-center p-5">
+    <p>ID: { id }</p>
+  </div>
+</Layout>
+
+
+

@@ -1,0 +1,191 @@
+syntax = "proto3";
+
+package cms;
+
+service PlanService {
+  rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
+  rpc GetPlansByChannelId(GetPlansByChannelIdRequest) returns (GetPlansByChannelIdResponse) {}
+  rpc GetPlansByChannelIds(GetPlansByChannelIdsRequest) returns (GetPlansByChannelIdsResponse) {}
+  rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
+  rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
+  rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
+  rpc RestorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
+}
+
+enum PlanServiceErrorCode {
+    PLAN_DOES_NOT_EXIST = 0;
+    CHANNEL_DOES_NOT_EXIST = 1;
+    INVALID_ID = 2;
+    PLAN_IS_NOT_DELETED = 3;
+}
+
+////////////////////////////////////////////////
+
+message CreatePlanRequest {
+  string channelId = 1;
+  string name = 2;
+  optional string startDate = 3;
+  optional string endDate = 4;
+}
+
+message CreatePlanSuccessResponse {
+  string id = 1;
+}
+
+message CreatePlanErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePlanResponse {
+  oneof response {
+    CreatePlanSuccessResponse success = 1;
+    CreatePlanErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlansByChannelIdRequest {
+  string channelId = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByChannelIdSuccessResponse {
+  repeated GetPlanByIdSuccessResponse plans = 1;
+}
+
+message GetPlansByChannelIdErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByChannelIdResponse {
+  oneof response {
+    GetPlansByChannelIdSuccessResponse success = 1;
+    GetPlansByChannelIdErrorResponse error = 2;
+  }
+}
+
+message GetPlansByChannelIdsRequest {
+  repeated string channelIds = 1;
+  optional int64 offset = 2;
+  optional int64 limit = 3;
+}
+
+message GetPlansByChannelIdsSuccessResponse {
+  repeated GetPlanByIdSuccessResponse plans = 1;
+}
+
+message GetPlansByChannelIdsErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansByChannelIdsResponse {
+  oneof response {
+    GetPlansByChannelIdsSuccessResponse success = 1;
+    GetPlansByChannelIdsErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlanByIdRequest {
+  string id = 1;
+}
+
+message GetPlanByIdSuccessResponse {
+  string id = 1;
+  string channelId = 2;
+  string name = 3;
+  string startDate = 4;
+  string endDate = 5;
+  string createdDate = 6;
+  string updatedDate = 7;
+  int32 totalPublicationsCount = 8; 
+  int32 archivedPublicationsCount = 9; 
+  int32 createdPublicationsCount = 10; 
+  int32 plannedPublicationsCount = 11; 
+  int32 publishedPublicationsCount = 12; 
+}
+
+message GetPlanByIdErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlanByIdResponse {
+  oneof response {
+    GetPlanByIdSuccessResponse success = 1;
+    GetPlanByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message UpdatePlanByIdRequest {
+  string id = 1;
+  string channelId = 2;
+  string name = 3;
+  optional string startDate = 4;
+  optional string endDate = 5;
+}
+
+message UpdatePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+
+message UpdatePlanByIdErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePlanByIdResponse {
+  oneof response {
+    UpdatePlanByIdSuccessResponse success = 1;
+    UpdatePlanByIdErrorResponse error = 2;
+  }
+}
+
+message DeletePlanByIdRequest {
+  string id = 1;
+}
+
+message DeletePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeletePlanByIdErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePlanByIdResponse {
+  oneof response {
+    DeletePlanByIdSuccessResponse success = 1;
+    DeletePlanByIdErrorResponse error = 2;
+  }
+}
+
+message RestorePlanByIdRequest {
+  string id = 1;
+}
+
+message RestorePlanByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestorePlanByIdErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RestorePlanByIdResponse {
+  oneof response {
+    RestorePlanByIdSuccessResponse success = 1;
+    RestorePlanByIdErrorResponse error = 2;
+  }
+}

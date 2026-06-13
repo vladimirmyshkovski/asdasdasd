@@ -1,0 +1,40 @@
+{
+  "name": "@kvads/publications",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "start:dev": "astro dev",
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "i18n:install": "astro-i18n install",
+    "i18n:sync": "astro-i18n sync"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^3.0.1",
+    "@astrojs/node": "^6.0.0",
+    "@astrojs/tailwind": "^5.0.0",
+    "@astrojs/ts-plugin": "^1.10.9",
+    "@astrojs/vercel": "^5.0.0",
+    "astro": "^3.1.0",
+    "daisyui": "^2.52.0",
+    "tailwindcss": "^3.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@typescript-eslint/parser": "^6.8.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "prettier": "^3.8.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.9.0",
+    "pnpm": ">=8.0.0",
+    "npm": "please-use-pnpm",
+    "yarn": "please-use-pnpm"
+  }
+}

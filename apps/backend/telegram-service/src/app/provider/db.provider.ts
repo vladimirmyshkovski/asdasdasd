@@ -4,11 +4,19 @@ import {
   updateTelegramAppPhoneCodeHashById,
   updateTelegramAppPasswordById,
   updateTelegramAppSessionById,
+  updateTelegramAppActiveById,
   createTelegramApp,
   createMultipleChannels,
   getTelegramAppById,
   getTelegramAppsByAccount,
-} from '../../../edgeql/queries';
+  getTelegramAppsCountByAccount,
+  deleteTelegramAppById,
+  DeleteTelegramAppByIdReturns,
+  DeleteTelegramAppByIdArgs,
+  getAllTelegramAppIds,
+  GetAllTelegramAppIdsReturns,
+  GetAllTelegramAppIdsArgs,
+} from '@apps/backend/telegram-service/edgeql/queries';
 import {
   CreateTelegramAppInputDto,
   CreateTelegramAppOutputDto,
@@ -24,40 +32,58 @@ import {
   GetTelegramAppByIdOutputDto,
   GetTelegramAppsByAccountIntputDto,
   GetTelegramAppsByAccountOutputDto,
+  UpdateTelegramAppActiveByIdInputDto,
+  UpdateTelegramAppActiveByIdOutputDto,
+  GetTelegramAppsCountByAccountIntputDto,
+  GetTelegramAppsCountByAccountOutputDto,
 } from '../dto';
 import { logger } from '../app.logger';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { GelService } from '@kvads/gel-module';
 
 @Injectable()
 export class TelegramAppDatabaseProvider {
   private readonly logger: LoggerService = logger;
 
   constructor(
-    private readonly $edgedb: EdgeDBService, // @InjectModel(TelegramApp.name) private telegramAppModel: Model<TelegramApp>,
+    private readonly $gel: GelService, // @InjectModel(TelegramApp.name) private telegramAppModel: Model<TelegramApp>,
   ) {}
 
   async getTelegramAppById(
     input: GetTelegramAppByIdInputDto,
   ): Promise<GetTelegramAppByIdOutputDto | null> {
-    return await getTelegramAppById(this.$edgedb.client, input);
+    return await getTelegramAppById(this.$gel.client, input);
+  }
+
+  async deleteTelegramAppById(
+    input: DeleteTelegramAppByIdArgs,
+  ): Promise<DeleteTelegramAppByIdReturns | null> {
+    return await deleteTelegramAppById(this.$gel.client, input);
   }
 
   async createTelegramApp(
     input: CreateTelegramAppInputDto,
   ): Promise<CreateTelegramAppOutputDto> {
-    return await createTelegramApp(this.$edgedb.client, input);
+    return await createTelegramApp(this.$gel.client, input);
   }
 
   async getTelegramAppsByAccount(
     input: GetTelegramAppsByAccountIntputDto,
   ): Promise<GetTelegramAppsByAccountOutputDto[]> {
-    return await getTelegramAppsByAccount(this.$edgedb.client, input);
+    return await getTelegramAppsByAccount(this.$gel.client, input);
+  }
+
+  async getTelegramAppsCountByAccount(
+    input: GetTelegramAppsCountByAccountIntputDto,
+  ): Promise<GetTelegramAppsCountByAccountOutputDto> {
+    const count =
+      (await getTelegramAppsCountByAccount(this.$gel.client, input)) || 0;
+    return { count };
   }
 
   async updateTelegramAppById(
     input: UpdateTelegramAppByIdInputDto,
   ): Promise<UpdateTelegramAppByIdOutputDto | null> {
-    const { id, sessionString, password, phoneCodeHash } = input;
+    const { id, sessionString, password, phoneCodeHash, active } = input;
     if (sessionString) {
       return await this.updateTelegramAppSessionById({
         id,
@@ -75,6 +101,11 @@ export class TelegramAppDatabaseProvider {
           ? input.phoneCodeHash.toString()
           : '',
       });
+    } else if (typeof active === 'boolean') {
+      return await this.updateTelegramAppActiveById({
+        id,
+        active: Boolean(input.active),
+      });
     } else {
       return null;
     }
@@ -86,7 +117,7 @@ export class TelegramAppDatabaseProvider {
     // const { id, sessionString } = input;
     // await this.telegramAppModel.updateOne({ _id: id }, { sessionString });
     // return { id };
-    return await updateTelegramAppPhoneCodeHashById(this.$edgedb.client, input);
+    return await updateTelegramAppPhoneCodeHashById(this.$gel.client, input);
   }
 
   private async updateTelegramAppSessionById(
@@ -95,7 +126,7 @@ export class TelegramAppDatabaseProvider {
     // const { id, sessionString } = input;
     // await this.telegramAppModel.updateOne({ _id: id }, { sessionString });
     // return { id };
-    return await updateTelegramAppSessionById(this.$edgedb.client, input);
+    return await updateTelegramAppSessionById(this.$gel.client, input);
   }
 
   private async updateTelegramAppPasswordById(
@@ -103,13 +134,28 @@ export class TelegramAppDatabaseProvider {
   ): Promise<UpdateTelegramAppPasswordByIdOutputDto | null> {
     // const { id, password } = input;
     // await this.telegramAppModel.updateOne({ _id: id }, { password });
-    return await updateTelegramAppPasswordById(this.$edgedb.client, input);
+    return await updateTelegramAppPasswordById(this.$gel.client, input);
+    // return { id };
+  }
+
+  private async updateTelegramAppActiveById(
+    input: UpdateTelegramAppActiveByIdInputDto,
+  ): Promise<UpdateTelegramAppActiveByIdOutputDto | null> {
+    // const { id, password } = input;
+    // await this.telegramAppModel.updateOne({ _id: id }, { password });
+    return await updateTelegramAppActiveById(this.$gel.client, input);
     // return { id };
   }
 
   async createMultipleChannels(
     input: CreateTelegramAppInputDto[],
   ): Promise<CreateTelegramAppOutputDto[]> {
-    return await createMultipleChannels(this.$edgedb.client, { data: input });
+    return await createMultipleChannels(this.$gel.client, { data: input });
+  }
+
+  async getAllTelegramAppIds(
+    input: GetAllTelegramAppIdsArgs,
+  ): Promise<GetAllTelegramAppIdsReturns> {
+    return await getAllTelegramAppIds(this.$gel.client, input);
   }
 }

@@ -1,49 +1,76 @@
 import { Injectable } from '@nestjs/common';
-import { edgedbClient } from '../clients/db.client';
+import { gelClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
+  CreateMessageContentArgs,
+  CreateMessageContentReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
+  GetMessageContentByContentIdArgs,
+  GetMessageContentByContentIdReturns,
   IsContentDeletedByIdArgs,
   IsContentDeletedByIdReturns,
   SwitchIsDeletedContentByIdArgs,
   SwitchIsDeletedContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-} from '../../../edgeql/queries';
+  UpdateMessageContentByIdArgs,
+  UpdateMessageContentByIdReturns,
+} from '@edgeql/queries';
 import {
   createContent,
   getContentById,
   updateContentById,
   isContentDeletedById,
   switchIsDeletedContentById,
-} from '../../../edgeql/queries';
+  createMessageContent,
+  getMessageContentByContentId,
+  updateMessageContentById,
+} from '@edgeql/queries';
 import { ContentProvider } from '../types';
 
 @Injectable()
 export class ContentDatabaseProvider implements ContentProvider {
+  async createMessageContent(
+    input: CreateMessageContentArgs,
+  ): Promise<CreateMessageContentReturns> {
+    return await createMessageContent(gelClient, input);
+  }
+
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
-    return await createContent(edgedbClient, input);
+    return await createContent(gelClient, { ...input, raw: {} });
+  }
+
+  async updateMessageContentById(
+    input: UpdateMessageContentByIdArgs,
+  ): Promise<UpdateMessageContentByIdReturns> {
+    return await updateMessageContentById(gelClient, input);
   }
 
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
-    return await updateContentById(edgedbClient, input);
+    return await updateContentById(gelClient, input);
   }
 
   async getContentById(
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
-    return await getContentById(edgedbClient, input);
+    return await getContentById(gelClient, input);
+  }
+
+  async getMessageContentByContentId(
+    input: GetMessageContentByContentIdArgs,
+  ): Promise<GetMessageContentByContentIdReturns> {
+    return await getMessageContentByContentId(gelClient, input);
   }
 
   async switchIsDeletedContentById(
     input: SwitchIsDeletedContentByIdArgs,
   ): Promise<SwitchIsDeletedContentByIdReturns> {
     return await switchIsDeletedContentById(
-      edgedbClient.withGlobals({
+      gelClient.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       input,
@@ -54,7 +81,7 @@ export class ContentDatabaseProvider implements ContentProvider {
     input: IsContentDeletedByIdArgs,
   ): Promise<IsContentDeletedByIdReturns> {
     return await isContentDeletedById(
-      edgedbClient.withGlobals({
+      gelClient.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       input,

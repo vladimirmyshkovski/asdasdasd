@@ -1,24 +1,18 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { CMS_PACKAGE_NAME } from '../publication/publication.pb';
-import { CONTENT_SERVICE_NAME } from './content.pb';
+import { ClientsModule } from '@nestjs/microservices';
 import { ContentService } from './content.service';
+import { AuthModule } from '../../auth';
+import { CONTENT_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
+import { ContentResolver } from './content.resolver';
+import { ContentController } from './content.controller';
 
 @Module({
   imports: [
-    ClientsModule.register([
-      {
-        name: CONTENT_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          protoPath: '../../../proto/cms/content.proto',
-          url: 'localhost:4004',
-          package: CMS_PACKAGE_NAME,
-        },
-      },
-    ]),
+    AuthModule,
+    ClientsModule.register([CONTENT_SERVICE_CLIENT_OPTIONS]),
   ],
-  providers: [ContentService],
-  exports: [ContentService],
+  providers: [ContentService, ContentResolver],
+  exports: [ContentService, ContentResolver],
+  controllers: [ContentController],
 })
 export class ContentModule {}

@@ -1,0 +1,125 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import {
+  updateMember,
+  getMember,
+  listRolesByOrgId,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const memberId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+let error = '';
+let success = false;
+
+let member: any = undefined;
+let roles: any[] = [];
+
+try {
+  const memberResult = await getMember({ id: memberId }, { token, fetchPolicy });
+  if (memberResult) member = memberResult as any;
+
+  if (orgId) {
+    const rolesResult = await listRolesByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (rolesResult) roles = rolesResult as any[];
+  }
+} catch (e) {
+  console.error('Error loading data', e);
+}
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const roleId = data.get("roleId") as string;
+
+    if (!roleId) {
+      error = "Role ID is required";
+    } else {
+      const response = await updateMember(
+        { id: memberId, roleId },
+        { token }
+      );
+
+      if (response && response.id) {
+        success = true;
+      } else {
+        error = 'Failed to update member role';
+      }
+    }
+  } catch (e) {
+    error = 'Error updating member role';
+    console.error('Error in members/[id]/update', e);
+  }
+}
+---
+
+<Layout title="Update Member Role">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Role Updated!</h2>
+          <a href={`/members/${memberId}?orgId=${orgId}`} class="btn btn-primary">View Member</a>
+        </div>
+      </div>
+    ) : (
+      <form method="POST" class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">Update Member Role</h2>
+
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          {member && (
+            <p class="mb-4">
+              Member ID: <code>{member.id}</code><br />
+              Current Role ID: <code>{member.roleId || 'None'}</code>
+            </p>
+          )}
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Role ID *</span>
+            </label>
+            <input
+              type="text"
+              name="roleId"
+              value={member?.roleId || ''}
+              class="input input-bordered"
+              required
+            />
+          </div>
+
+          {roles.length > 0 && (
+            <div class="mt-4">
+              <p class="text-sm text-gray-500 mb-2">Available roles in this organization:</p>
+              <ul class="text-sm">
+                {roles.map((role: any) => (
+                  <li key={role.id} class="mb-1">
+                    <code>{role.id}</code> — {role.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">Update Role</button>
+          </div>
+
+          <div class="form-control mt-2">
+            <a href={`/members/${memberId}?orgId=${orgId}`} class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    )}
+  </div>
+</Layout>

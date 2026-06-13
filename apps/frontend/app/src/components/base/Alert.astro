@@ -1,0 +1,28 @@
+<script>
+  class Alert extends HTMLElement {
+    constructor() {
+      super();
+      const type = this.getAttribute('type')
+      const delay = 3000;
+
+      this.classList.add('alert');
+      this.classList.add(`alert-${type}`);
+      this.textContent = this.getAttribute('message');
+
+      this.removeAttribute('message');
+      this.removeAttribute('type');
+
+      this.addEventListener("click", () => {
+        this.remove();
+      });
+
+
+      setTimeout(() => {
+        this.remove();
+      }, delay)
+    }
+  }
+
+  // Tell the browser to use our Alert class for <custom-alert> elements.
+  customElements.define("custom-alert", Alert);
+</script>

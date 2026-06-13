@@ -1,0 +1,19 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+// No deleteOrganization query/mutation available in GQL schema for organizations
+// Navigate back to org detail
+const orgId = Astro.params.orgId as string;
+return Astro.redirect(`/organizations/${orgId}`);
+---
+
+<Layout title="Delete Organization">
+  <div class="flex flex-col items-center justify-center p-20">
+    <p class="text-lg mb-4">Delete functionality not available for Organizations</p>
+    <p class="text-sm text-gray-500 mb-4">
+      The <code>deleteOrganization</code> mutation is not exposed in the GraphQL schema.
+    </p>
+    <a href={`/organizations/${orgId}`} class="btn btn-primary">
+      Back to Organization
+    </a>
+  </div>
+</Layout>

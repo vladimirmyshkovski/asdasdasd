@@ -1,25 +1,26 @@
-import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { Module, forwardRef } from '@nestjs/common';
+import { ClientsModule } from '@nestjs/microservices';
 import { TelegramAppController } from './app.controller';
-import { TELEGRAM_APP_SERVICE_NAME, TELEGRAM_PACKAGE_NAME } from './app.pb';
 import { TelegramAppService } from './app.service';
+import { TelegramAppResolver } from './app.resolver';
+import { TelegramChannelModule } from '../channel';
+import { AuthModule } from '../../auth';
+import {
+  TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+} from '@kvads/common-module';
 
 @Module({
   imports: [
+    AuthModule,
     ClientsModule.register([
-      {
-        name: TELEGRAM_APP_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          package: TELEGRAM_PACKAGE_NAME,
-          protoPath: '../../../proto/telegram/app.proto',
-          url: 'localhost:4002',
-        },
-      },
+      TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
     ]),
+    forwardRef(() => TelegramChannelModule),
   ],
-  providers: [TelegramAppService],
-  exports: [TelegramAppService],
+  providers: [TelegramAppService, TelegramAppResolver],
+  exports: [TelegramAppService, TelegramAppResolver],
   controllers: [TelegramAppController],
 })
-export class TelegramModule {}
+export class TelegramAppModule {}

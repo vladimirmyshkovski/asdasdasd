@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import {
+  getOrganizations,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const accountId = Astro.url.searchParams.get('accountId') || '';
+
+type Organization = NonNullable<Awaited<ReturnType<typeof getOrganizations>>>[number];
+
+let organizations: Organization[] = [];
+let error = '';
+
+try {
+  if (accountId) {
+    const result = await getOrganizations({ accountId }, { token, fetchPolicy });
+    if (result) organizations = result as Organization[];
+  }
+} catch (e) {
+  error = 'Failed to load organizations';
+  console.error('Error in organizations/index', e);
+}
+---
+
+<Layout title="Organizations">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a href="/organizations/create" class="btn btn-primary">
+        Create Organization
+      </a>
+    </div>
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {organizations.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {organizations.map((org: any) => (
+            <tr>
+              <td>{org.name}</td>
+              <td>{org.description || '-'}</td>
+              <td>
+                <a href={`/organizations/${org.id}`} class="btn btn-sm btn-outline btn-info">View</a>
+                <a href={`/organizations/${org.id}/update`} class="btn btn-sm btn-outline btn-warning ml-2">Edit</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        {!accountId ? (
+          <>
+            <p class="text-lg mb-4">Select an account to view organizations</p>
+            <p class="text-sm text-gray-500 mb-4">
+              Pass <code>?accountId=YOUR_ACCOUNT_ID</code> as a query parameter.
+            </p>
+            <a href="/organizations/create" class="btn btn-primary">Create your first Organization</a>
+          </>
+        ) : (
+          <>
+            <p class="text-lg mb-4">No organizations yet</p>
+            <a href="/organizations/create" class="btn btn-primary">Create your first Organization</a>
+          </>
+        )}
+      </div>
+    )}
+  </div>
+</Layout>

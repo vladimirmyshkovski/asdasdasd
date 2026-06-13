@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramAuthService {
+  rpc SendCodeByAppId(SendCodeByAppIdRequest) returns (SendCodeByAppIdResponse) {}
+  rpc VerifyCodeByAppId (VerifyCodeByAppIdRequest) returns (VerifyCodeByAppIdResponse) {}
+}
+
+
+message SendCodeByAppIdRequest {
+  string id = 1;
+}
+
+message SendCodeByAppIdSuccessResponse {
+  bool sent = 1;
+}
+
+message SendCodeByAppIdErrorResponse {
+  enum SendCodeByAppIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+  }
+  SendCodeByAppIdErrorCode code = 1;
+  string message = 2;
+}
+
+message SendCodeByAppIdResponse {
+  oneof response {
+    SendCodeByAppIdSuccessResponse success = 1;
+    SendCodeByAppIdErrorResponse error = 2;
+  }
+}
+
+
+message VerifyCodeByAppIdRequest {
+  string id = 1;
+  string code = 2;
+}
+
+message VerifyCodeByAppIdSuccessResponse {
+  bool verified = 1;
+}
+
+message VerifyCodeByAppIdErrorResponse {
+  enum VerifyCodeByAppIdErrorCode {
+    APP_DOES_NOT_EXIST = 0;
+    INVALID_CODE = 1;
+  }
+  VerifyCodeByAppIdErrorCode code = 1;
+  string message = 2;
+}
+
+message VerifyCodeByAppIdResponse {
+  oneof response {
+    VerifyCodeByAppIdSuccessResponse success = 1;
+    VerifyCodeByAppIdErrorResponse error = 2;
+  }
+}

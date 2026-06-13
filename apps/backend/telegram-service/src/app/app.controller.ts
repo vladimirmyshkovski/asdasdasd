@@ -1,227 +1,88 @@
 import { Controller } from '@nestjs/common';
 import {
-  CreateTelegramAppRequestDto,
-  CreateTelegramAppResponseDto,
-  GetTelegramAppByIdRequestDto,
-  GetTelegramAppByIdResponseDto,
-  GetTelegramAppsByAccountRequestDto,
-  GetTelegramAppsByAccountResponseDto,
-  SendCodeByAppIdRequestDto,
-  SendCodeByAppIdResponseDto,
-  UpdateTelegramAppByIdRequestDto,
-  UpdateTelegramAppByIdResponseDto,
-  VerifyCodeByAppIdRequestDto,
-  VerifyCodeByAppIdResponseDto,
-} from './dto';
-import {
-  CreateTelegramAppErrorResponse_ErrorCode,
-  GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode,
-  GetAdminedPublicChannelsByAppIdRequest,
-  GetAdminedPublicChannelsByAppIdResponse,
-  GetTelegramAppByIdErrorResponse_ErrorCode,
-  GetTelegramAppsByAccountErrorResponse_ErrorCode,
-  SendMessageInChannelByAppIdErrorResponse_ErrorCode,
-  SendMessageInChannelByAppIdRequest,
-  SendMessageInChannelByAppIdResponse,
-  // SendMessageErrorResponse_SendMessageErrorCode,
-  // SendMessageRequest,
-  // SendMessageResponse,
+  CreateTelegramAppRequest,
+  CreateTelegramAppResponse,
+  DeleteTelegramAppByIdRequest,
+  DeleteTelegramAppByIdResponse,
+  GetAllTelegramAppIdsRequest,
+  GetAllTelegramAppIdsResponse,
+  GetTelegramAppByIdRequest,
+  GetTelegramAppByIdResponse,
+  GetTelegramAppsByAccountRequest,
+  GetTelegramAppsByAccountResponse,
+  GetTelegramAppsCountByAccountRequest,
+  GetTelegramAppsCountByAccountResponse,
+  SendCodeByIdRequest,
+  SendCodeByIdResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
-  UpdateTelegramAppByIdErrorResponse_ErrorCode,
-} from './app.pb';
+  UpdateTelegramAppByIdRequest,
+  UpdateTelegramAppByIdResponse,
+  VerifyCodeByIdRequest,
+  VerifyCodeByIdResponse,
+} from '@kvads/proto/src/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
-import {
-  SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
-  VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
-} from '../auth/auth.pb';
-import { Observable } from 'rxjs';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
+@Logger()
 @Controller()
 @TelegramAppServiceControllerMethods()
 export class TelegramAppController implements TelegramAppServiceController {
   constructor(private readonly telegramAppService: TelegramAppService) {}
 
   async createTelegramApp(
-    request: CreateTelegramAppRequestDto,
-  ): Promise<CreateTelegramAppResponseDto> {
-    try {
-      console.log('request', request);
-      const success = await this.telegramAppService.createTelegramApp({
-        ...request,
-        apiId: Number(request.apiId),
-        sessionString: '',
-        phoneCodeHash: '',
-      });
-      console.log('success', success);
-      if (success) {
-        return { success };
-      }
-
-      return {
-        error: {
-          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    } catch (error) {
-      console.error('error', error);
-      return {
-        error: {
-          code: CreateTelegramAppErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    }
+    request: CreateTelegramAppRequest,
+  ): Promise<CreateTelegramAppResponse> {
+    return await this.telegramAppService.createTelegramApp({
+      ...request,
+    });
   }
 
   async updateTelegramAppById(
-    request: UpdateTelegramAppByIdRequestDto,
-  ): Promise<UpdateTelegramAppByIdResponseDto> {
-    try {
-      const success = await this.telegramAppService.updateTelegramAppById(
-        request,
-      );
-      if (success) {
-        return { success };
-      }
+    request: UpdateTelegramAppByIdRequest,
+  ): Promise<UpdateTelegramAppByIdResponse> {
+    return await this.telegramAppService.updateTelegramAppById(request);
+  }
 
-      return {
-        error: {
-          code: UpdateTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    } catch {
-      return {
-        error: {
-          code: UpdateTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    }
+  async deleteTelegramAppById(
+    request: DeleteTelegramAppByIdRequest,
+  ): Promise<DeleteTelegramAppByIdResponse> {
+    return await this.telegramAppService.deleteTelegramAppById(request);
   }
 
   async getTelegramAppById(
-    request: GetTelegramAppByIdRequestDto,
-  ): Promise<GetTelegramAppByIdResponseDto> {
-    const { id } = request;
-    try {
-      const success = await this.telegramAppService.getTelegramAppById(request);
-      if (success) {
-        return { success: { id, ...success } };
-      }
-
-      return {
-        error: {
-          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    } catch {
-      return {
-        error: {
-          code: GetTelegramAppByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    }
+    request: GetTelegramAppByIdRequest,
+  ): Promise<GetTelegramAppByIdResponse> {
+    return await this.telegramAppService.getTelegramAppById(request);
   }
 
   async getTelegramAppsByAccount(
-    request: GetTelegramAppsByAccountRequestDto,
-  ): Promise<GetTelegramAppsByAccountResponseDto> {
-    try {
-      const apps = await this.telegramAppService.getTelegramAppsByAccount(
-        request,
-      );
-      if (apps) {
-        return { success: { apps } };
-      }
-
-      return {
-        error: {
-          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    } catch {
-      return {
-        error: {
-          code: GetTelegramAppsByAccountErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
-    }
+    request: GetTelegramAppsByAccountRequest,
+  ): Promise<GetTelegramAppsByAccountResponse> {
+    return await this.telegramAppService.getTelegramAppsByAccount(request);
   }
 
-  async sendCodeByAppId(
-    request: SendCodeByAppIdRequestDto,
-  ): Promise<SendCodeByAppIdResponseDto> {
-    try {
-      console.log('controller');
-      const { sent } = await this.telegramAppService.sendCodeByAppId(request);
-      return { success: { sent } };
-    } catch {
-      return {
-        error: {
-          message: '',
-          code: SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+  async getTelegramAppsCountByAccount(
+    request: GetTelegramAppsCountByAccountRequest,
+  ): Promise<GetTelegramAppsCountByAccountResponse> {
+    return await this.telegramAppService.getTelegramAppsCountByAccount(request);
   }
 
-  async verifyCodeByAppId(
-    request: VerifyCodeByAppIdRequestDto,
-  ): Promise<VerifyCodeByAppIdResponseDto> {
-    try {
-      const { verified } = await this.telegramAppService.verifyCodeByAppId(
-        request,
-      );
-      return { success: { verified } };
-    } catch {
-      return {
-        error: {
-          message: '',
-          code: VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+  async sendCodeById(
+    request: SendCodeByIdRequest,
+  ): Promise<SendCodeByIdResponse> {
+    return await this.telegramAppService.sendCodeByAppId(request);
   }
 
-  async getAdminedPublicChannelsByAppId(
-    request: GetAdminedPublicChannelsByAppIdRequest,
-  ): Promise<GetAdminedPublicChannelsByAppIdResponse> {
-    try {
-      return await this.telegramAppService.getAdminedPublicChannelsByAppId(
-        request,
-      );
-    } catch {
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: GetAdminedPublicChannelsByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+  async verifyCodeById(
+    request: VerifyCodeByIdRequest,
+  ): Promise<VerifyCodeByIdResponse> {
+    return await this.telegramAppService.verifyCodeByAppId(request);
   }
 
-  async sendMessageInChannelByAppId(
-    request: SendMessageInChannelByAppIdRequest,
-  ): Promise<SendMessageInChannelByAppIdResponse> {
-    try {
-      return await this.telegramAppService.sendMessageToChannelsByAppId(
-        request,
-      );
-    } catch (err) {
-      console.log(err);
-      return {
-        error: {
-          message: 'UNRECOGNIZED',
-          code: SendMessageInChannelByAppIdErrorResponse_ErrorCode.UNRECOGNIZED,
-        },
-      };
-    }
+  async getAllTelegramAppIds(
+    request: GetAllTelegramAppIdsRequest,
+  ): Promise<GetAllTelegramAppIdsResponse> {
+    return await this.telegramAppService.getAllTelegramAppIds(request);
   }
 }

@@ -1,25 +1,24 @@
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { Module } from '@nestjs/common';
+import { ClientsModule } from '@nestjs/microservices';
+import { Module, forwardRef } from '@nestjs/common';
+import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
+import { AuthModule } from '../../auth';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
-import { CMS_PACKAGE_NAME, PUBLICATION_SERVICE_NAME } from './publication.pb';
+import { PublicationResolver } from './publication.resolver';
+import { PlanModule } from '../plan';
+import { ContentModule } from '../content';
+import { TelegramChannelModule } from '../../telegram';
 
 @Module({
   imports: [
-    ClientsModule.register([
-      {
-        name: PUBLICATION_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          package: CMS_PACKAGE_NAME,
-          protoPath: '../../../proto/cms/publication.proto',
-          url: 'localhost:4003'
-        }
-      }
-    ])
+    AuthModule,
+    forwardRef(() => PlanModule),
+    forwardRef(() => ContentModule),
+    forwardRef(() => TelegramChannelModule),
+    ClientsModule.register([PUBLICATION_SERVICE_CLIENT_OPTIONS]),
   ],
   controllers: [PublicationController],
-  providers: [PublicationService],
-  exports: [PublicationService]
+  providers: [PublicationResolver, PublicationService],
+  exports: [PublicationResolver, PublicationService],
 })
 export class PublicationModule {}

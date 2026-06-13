@@ -1,0 +1,111 @@
+---
+import Dashboard from '../../../../../layouts/Dashboard.astro';
+import PublicationForm from '../../../../../components/cms/publications/PublicationForm.astro';
+import { createContent , createPublication, getPlanById } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const id = Astro.params.id as string;;
+const errors = {
+  raw: '',
+  versionId: ''
+};
+let error = '';
+let plan: {
+  __typename?: "PlanModel" | undefined;
+  id: string;
+  name: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+    app: {
+      __typename?: "TelegramAppModel" | undefined;
+      id: string;
+    };
+  } | null | undefined;
+} = { id, name: '' };
+
+try {
+  const plan = await getPlanById({ id }, { token, fetchPolicy });
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    let planId = data.get("planId") || id;
+    const message = data.get("text") as string;
+    const startDate = data.get("startDate") as string;
+    const endDate = data.get("endDate") as string;
+    const versionId = '1';
+    const channelId = plan.channel?.id || '';
+    const appId = plan.channel?.app?.id || '';
+    const raw = JSON.stringify({
+      appId,
+      message,
+      files: [],
+      channelId,
+    })
+    const response = await createContent(
+    {
+      createContentData: { raw, versionId }
+    },
+    {
+      token
+    });
+    console.log('response after createContent', response);
+    // const planId = id
+    const contentId = response?.id as string;
+    // const contentId = data.get("contentId") as string;
+    // const startDate = data.get("startDate") as string;
+    // const endDate= data.get("endDate") as string;
+    /*
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+    if (typeof channel!== "string" || channel.length < 1) {
+      errors.channel += "Please enter a password. ";
+    }
+    */
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const createPublicationData = {
+        planId,
+        contentId,
+        channelId,
+        startDate,
+        endDate,
+      }
+      console.log('createPublicationData', createPublicationData);
+      const response = await createPublication({
+        createPublicationData
+      },
+      { token })
+      console.log('response', response);
+      if (response && response.id) {
+      return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
+      }
+      error = `Something's wrong! Try again later.`
+    }
+  } catch (error) {
+    console.error('error', error);
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    <PublicationForm {errors} />
+  </div>
+</Dashboard>
+
+

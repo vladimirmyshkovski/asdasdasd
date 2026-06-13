@@ -59,7 +59,7 @@ export class LoggerService implements CommonLogger {
   /**
    * write a 'log' level log.
    */
-  log(message: any, ...optionalparams: any[]) {
+  log(message: any, ..._optionalparams: any[]) {
     this.logger.log('info', message, (value) => {
       console.log('after log in loggerservice', value);
     });
@@ -71,9 +71,9 @@ export class LoggerService implements CommonLogger {
    */
   error(
     message: any,
-    stack?: string,
-    context?: string,
-    ...optionalParams: any[]
+    _stack?: string,
+    _context?: string,
+    ..._optionalParams: any[]
   ) {
     this.logger.log('error', message, (value) => {
       console.log('after error in LoggerService', value);
@@ -84,7 +84,7 @@ export class LoggerService implements CommonLogger {
   /**
    * Write a 'warn' level log.
    */
-  warn(message: any, ...optionalParams: any[]) {
+  warn(message: any, ..._optionalParams: any[]) {
     this.logger.log('warm', message, (value) => {
       console.log('after warm in LoggerService', value);
     });
@@ -94,7 +94,7 @@ export class LoggerService implements CommonLogger {
   /**
    * Write a 'debug' level log.
    */
-  debug(message: any, ...optionalParams: any[]) {
+  debug(message: any, ..._optionalParams: any[]) {
     this.logger.log('debug', message, (value) => {
       console.log('after debug in LoggerService', value);
     });
@@ -104,7 +104,7 @@ export class LoggerService implements CommonLogger {
   /**
    * Write a 'verbose' level log.
    */
-  verbose(message: any, ...optionalParams: any[]) {
+  verbose(message: any, ..._optionalParams: any[]) {
     this.logger.log('verbose', message, (value) => {
       console.log('after verbose in LoggerService', value);
     });

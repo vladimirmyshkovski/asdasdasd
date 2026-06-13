@@ -1,0 +1,148 @@
+---
+import Dashboard from '@layouts/Dashboard.astro';
+import PublicationEmojisOrderForm from '@components/cms/orders/CreatePublicationEmojisOrderForm.astro';
+
+import {
+  getPublicationById,
+  createPublicationEmojisOrder,
+  getPaymentCurrencies,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const planDd = Astro.params.planId as string;;
+const id = Astro.params.publicationId as string;;
+
+const errors: {
+  publication?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+  order?: number;
+} = {}
+
+let error = '';
+
+const order: {
+  id?: string;
+  count?: number;
+  publication?: {
+    id: string;
+  };
+  publications?: {
+    id: string;
+  }[],
+  startDate?: string,
+  endDate?: string
+} = {}
+
+let publication: {
+  __typename?: "PublicationModel" | undefined;
+  id: string;
+  postId?: string | null | undefined;
+  status: string;
+  content?: {
+    __typename?: "ContentModel" | undefined;
+    id: string;
+    raw: string;
+    versionId: string;
+  } | null | undefined;
+  plan?: {
+    __typename?: "PlanModel" | undefined;
+    id: string;
+  } | null | undefined;
+} | undefined;
+
+let currencies: { id: string; name: string; symbol: string}[] = []
+let paymentCurrencyId = ''
+
+try {
+  const publicationFromServer = await getPublicationById(
+    { id },
+    { token, fetchPolicy }
+  );
+  const paymentCurrenciesFromServer = await getPaymentCurrencies(
+    { getPaymentCurrenciesData: {} },
+    { token, fetchPolicy }
+  );
+  if (publicationFromServer) publication = publicationFromServer;
+  if (paymentCurrenciesFromServer) currencies = paymentCurrenciesFromServer
+  console.log('currencies', currencies);
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    console.log('data', data)
+    const emoji = data.get("emoji") as string;
+    const publicationId = data.get("publicationId") as string;
+    const count = parseInt(data.get("count") as string) as number;
+    const startDate = data.get("startDate") as string;
+    const endDate = data.get("endDate") as string;
+    const paymentAmountValue = parseInt(data.get("paymentAmountValue") as string) as number;
+
+    paymentCurrencyId = data.get("paymentCurrencyId") as string;
+
+    // const contentId = data.get("contentId") as string;
+    // const startDate = data.get("startDate") as string;
+    // const endDate= data.get("endDate") as string;
+    /*
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+    if (typeof channel!== "string" || channel.length < 1) {
+      errors.channel += "Please enter a password. ";
+    }
+    */
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const createPublicationEmojisOrderData = {
+        publicationId,
+        count,
+        emoji: { emoji },
+        startDate,
+        endDate,
+        paymentCurrencyId,
+        paymentAmountValue
+      }
+      console.log('createPublicationEmojisOrderData', createPublicationEmojisOrderData);
+      const response = await createPublicationEmojisOrder({
+        createPublicationEmojisOrderData
+      },
+      { token })
+      console.log('response', response);
+      if (response && response.id) {
+        return Astro.redirect(`/cms/plans/${planDd}/publications/${id}`)
+      }
+      error = `Something's wrong! Try again later.`
+    }
+  } catch (error) {
+    console.error('error', error);
+    if (error instanceof Error) {
+      error = error.message;
+      console.error(error.message);
+    }
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    <PublicationEmojisOrderForm
+      { ...order }
+      {errors}
+      {currencies}
+      publication={ { id } }
+    />
+  </div>
+</Dashboard>
+
+

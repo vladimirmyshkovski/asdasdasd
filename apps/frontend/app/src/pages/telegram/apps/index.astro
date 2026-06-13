@@ -1,0 +1,36 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import AppTable from '../../../components/telegram/apps/AppTable.astro';
+import { getTelegramAppsByAccount } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let apps: Awaited<ReturnType<typeof getTelegramAppsByAccount>> = [];
+
+try {
+  apps = await getTelegramAppsByAccount({ token })
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="Telegram applications">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/telegram/apps/create"
+          class="btn btn-primary"
+      >
+          Create new App 
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <AppTable apps={apps} />
+    </div>
+  </div>
+</Layout>
+

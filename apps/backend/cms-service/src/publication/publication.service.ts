@@ -1,160 +1,277 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { SchedulerRegistry } from '@nestjs/schedule';
-import type {
-  GetPublicationByIdReturns,
-  GetPublicationsByPlanIdArgs,
-  GetPublicationsByPlanIdReturns,
-  UpdatePublicationByIdReturns,
-} from '../../edgeql/queries';
-import { getPublicationsByPlanId } from '../../edgeql/queries';
-import { EdgeDBService } from '@kvads/edgedb-module';
+import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
 import {
   CreatePublicationOutputDto,
-  CreatePublicationRequestDto,
+  DeletePublicationByIdRequestDto,
+  FileRequestDto,
   GetPublicationByIdInputDto,
-} from './dto';
-import { logger } from './publication.logger';
-import {
-  CreatePublicationRequest,
-  DeletePublicationByIdErrorResponse_ErrorCode,
+  GetPublicationByIdOutputDto,
+  GetPublicationsByPlanChannelIdRequestDto,
+  GetPublicationsByPlanChannelIdResponseDto,
+  GetPublicationsByPlanChannelIdSuccessResponseDto,
+  RestorePublicationByIdRequestDto,
+  UpdatePublicationByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/publication/dto';
+import type {
   DeletePublicationByIdResponse,
-  RestorePublicationByIdErrorResponse_ErrorCode,
+  FromTgMessagesToPublicationRequest,
+  FromTgMessagesToPublicationResponse,
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
-} from './publication.pb';
-import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationById';
-import { ProviderDatabaseProvider } from './providers/db.provider';
-import { RestorePublicationByIdRequestDto } from './dto/restorePublicationByIdRequest.dto';
-import { DeletePublicationByIdRequestDto } from './dto/deletePublicationById.dto';
+  UnpublishPublicationByIdRequest,
+  UnpublishPublicationByIdResponse,
+} from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import { PublicationServiceErrorCode } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+import type {
+  DeletePostByIdRequest,
+  DeletePostByIdSuccessResponse,
+  FileRequest,
+  SendMessageInChannelByChannelIdSuccessResponse,
+} from '@kvads/proto/dist/target/telegram/channel.pb';
+import { InjectQueue } from '@nestjs/bull';
+import { Injectable } from '@nestjs/common';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { Queue } from 'bull';
+import { GelError } from 'gel';
+import type {
+  GetPublicationsByChannelIdArgs,
+  GetPublicationsByChannelIdReturns,
+  GetPublicationsByPlanIdArgs,
+  GetPublicationsByPlanIdReturns,
+} from '@edgeql/queries';
+import { ContentService } from '../content';
+import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
+import {
+  PublicationDatabaseProvider,
+  PublicationJobDatabaseProvider,
+  TelegramPostGrpcServiseProvider,
+} from './provider';
+import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
+import { handlePublicationServiceError } from './publication.handler';
+import { logger } from './publication.logger';
+import { PublishPostInputDto } from './dto/publishPost.dto';
+import { PlanService } from '../plan';
+import { toEdgedbDate } from '../common/helpers';
+import {
+  UpdatePublicatedPostByPublicationIdRequestDto,
+  UpdatePublicatedPostByPublicationIdResponseDto,
+} from './dto/updatePublicatedPostByPublicationId.dto';
+import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 
 @Injectable()
-export class PublicationService implements OnModuleInit {
-  // private channelGRPCService: ChannelServiceController;
+export class PublicationService {
   private logger = logger;
   constructor(
-    // private readonly postService: PostService,
     private schedulerRegistry: SchedulerRegistry,
-    private readonly $edgedb: EdgeDBService, // @Inject(CHANNEL_SERVICE_NAME) private channelClient: ClientGrpc,
-    private readonly providerDatabaseProvider: ProviderDatabaseProvider,
+    @InjectQueue('cms:publication') private publicationQueue: Queue,
+    private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
+    private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
+    private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
+    private readonly telegramPostGrcpServiseProvider: TelegramPostGrpcServiseProvider,
+    private readonly contentService: ContentService,
+    private readonly planService: PlanService,
   ) {}
-
-  onModuleInit() {
-    // this.channelGRPCService =
-    //   this.channelClient.getService<ChannelServiceController>(
-    //     CHANNEL_SERVICE_NAME,
-    //   );
-  }
 
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { channelId, contentId, planId, postId } = request;
-    const startAt = new Date(); // request.startDate;
+    const { startDate, endDate } = request;
+    const { id } =
+      await this.publicationDatabaseProvider.createPublication(request);
+
+    if (startDate) {
+      const callback = async () => {
+        await this.publishPublicationById({ id });
+      };
+      const date = new Date(startDate);
+      this.addPublicationTask({ id, callback, date });
+
+      const now = new Date();
+      const delay = date.getTime() - now.getTime();
+      await this.publicationQueue.add('publish', { id }, { delay });
+    }
+
+    if (endDate) {
+    }
+
+    if (!startDate && !endDate) {
+      await this.publishPublicationById({ id });
+    }
+    return { id };
+  }
+
+  async createPublishTask(input: {
+    id: string;
+  }): Promise<PublishPublicationByIdResponse> {
+    const { id } = input;
+    const job = await this.publicationQueue.add(
+      'publish',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 3,
+      },
+    );
+    const startAt = new Date();
     const endAt = new Date();
     startAt.setSeconds(startAt.getSeconds() + 2400000);
     endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    // startAt.setFullYear(2023, 9, 23); // request.endDate;
-    // endAt.setFullYear(2023, 10, 23); // request.endDate;
-    const { id } = await this.providerDatabaseProvider.createPublication({
-      contentId,
-      planId,
-      postId,
-      startAt,
-      endAt,
-    });
-    if (startAt) {
-      const callback = () => {
-        console.log('need to create publication');
-        console.log(`${channelId}`);
-        /*return this.postService.createPost({
-          channel,
-          externalId: '',
-          symbol: '',
-          name: '',
-          amount: '',
-          platform: 'Telegram',
-          link: '',
-        });
-      */
-      };
-      this.addPublicationTask({ id, callback, date: startAt });
-      /*
-      const pubDate = new Date(startAt);
-      const now = new Date();
-      const milliseconds =
-        now.getMilliseconds() - pubDate.getMilliseconds() + 30000;
-      console.log('milliseconds', milliseconds);
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Create post for publication # ${id} by publicationDate ${startAt}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-      */
-    } else if (endAt) {
-      const callback = () => {
-        console.log('deletion!!!!');
-        console.log(`${channelId}`);
-      };
-      this.addPublicationTask({ id, callback, date: startAt });
-    } else if (!startAt && !endAt) {
-      throw new Error('Fuck yeah');
-    }
-    /*
-    let { channel } = request;
-    const { publicationDate, deletionDate, tags } = request;
-    if (!channel) {
-      const response = await this.channelGRPCService.getChannelsByTags({
-        tags,
+    const publicationJobId =
+      await this.publicationJobDatabaseProvider.createJob({
+        jobId: job.id.toString(),
+        publicationId: id,
+        startAt,
+        endAt,
       });
-      if (response instanceof Observable) {
-      } else {
-        const {
-          success: { channels },
-        } = response;
-        channel = channels[0].id;
+    return { success: { id: publicationJobId.id } };
+  }
+
+  async createUpdateTask(input: { id: string }): Promise<void> {
+    const { id } = input;
+    await this.publicationQueue.add(
+      'update',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 2,
+      },
+    );
+  }
+
+  async createUnpublishTask(input: { id: string }): Promise<void> {
+    const { id } = input;
+    await this.publicationQueue.add(
+      'unpublish',
+      { id },
+      {
+        delay: 3000,
+        lifo: false,
+        priority: 1,
+      },
+    );
+  }
+
+  async publishPublicationById(
+    input: PublishPublicationByIdRequest,
+  ): Promise<PublishPublicationByIdResponse> {
+    try {
+      const { id } = input;
+      const publication = await this.getPublicationById({ id });
+
+      if (publication.postId) {
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_IS_ALREADY_PUBLISHED,
+        });
       }
-    }
-    if (publicationDate) {
-      const callback = () => {
-        return this.postService.createPost({
-          channel,
-          externalId: '',
-          symbol: '',
-          name: '',
-          amount: '',
-          platform: 'Telegram',
-          link: '',
-        });
-      };
-      const pubDate = new Date(publicationDate);
-      const now = new Date();
-      const milliseconds = now.getMilliseconds() - pubDate.getMilliseconds();
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Create post for publication # ${id} by publicationDate ${publicationDate}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-    } else if (deletionDate) {
-      const callback = () => {
-        return this.unpublishPublication({ id });
-      };
-      const delDate = new Date(deletionDate);
-      const now = new Date();
-      const milliseconds = now.getMilliseconds() - delDate.getMilliseconds();
-      const timeout = setTimeout(callback, milliseconds);
-      const name = `Unpublish publication # ${id} by deletionDate ${deletionDate}`;
-      this.logger.warn(name);
-      this.schedulerRegistry.addTimeout(name, timeout);
-    } else {
-      return this.postService.createPost({
-        channel,
-        externalId: '',
-        symbol: '',
-        name: '',
-        amount: '',
-        platform: 'Telegram',
-        link: '',
+
+      const { plan, startDate, endDate } = publication;
+      const channelId = String(publication.channelId);
+      const content = await this.getContentByPublication(publication);
+      const files = JSON.parse(content) as FileRequestDto[];
+
+      const { postId } = await this.publishPostAndGetOutput({
+        channelId,
+        files,
+      });
+      const contentId = String(publication.content?.id);
+      const planId = plan.id;
+      const status = 'Published' as unknown as PublicationStatus;
+
+      await this.publicationDatabaseProvider.updatePublicationById({
+        id,
+        channelId,
+        postId,
+        contentId,
+        planId,
+        startDate,
+        endDate,
+        status,
+      });
+
+      return { success: { id: postId } };
+    } catch (err) {
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
       });
     }
-    */
-    return { id };
+  }
+
+  async unpublishPublicationById(
+    input: UnpublishPublicationByIdRequest,
+  ): Promise<UnpublishPublicationByIdResponse> {
+    try {
+      const { id } = input;
+      const publication = await this.getPublicationById({ id });
+      const { postId, content, plan, channelId } = publication;
+      if (postId) {
+        const deletedPostRes = await this.deletePost({
+          postId,
+        });
+        await this.updatePublicationById({
+          ...publication,
+          contentId: content ? (content.id ? content.id : '') : '',
+          planId: plan.id,
+          channelId: String(channelId),
+          postId: undefined,
+          status: 'Created' as unknown as PublicationStatus,
+        });
+        return {
+          success: {
+            deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
+          },
+        };
+      }
+      return {
+        success: { deletedMessagesAmount: 0 },
+      };
+    } catch (e) {
+      if (e.message.includes('response was null')) {
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+        });
+      }
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+        message: e.message,
+      });
+    }
+  }
+
+  private async publishPostAndGetOutput({
+    channelId,
+    files,
+  }: PublishPostInputDto): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
+    const { success, error } =
+      await this.telegramChannelGrcpServiseProvider.publishPost({
+        channelId,
+        files,
+      });
+    if (!success) {
+      if (error) throw new Error(error.message);
+      throw new Error('UNRECOGNISED');
+    }
+    return success;
+  }
+
+  async getContentByPublication(
+    input: GetPublicationByIdOutputDto,
+  ): Promise<string> {
+    if (input.content) {
+      const id = input.content.id;
+      const { success, error } = await this.contentService.getContentById({
+        id,
+      });
+      if (!success) {
+        if (error) throw new Error(error?.message);
+      }
+      if (success) {
+        return success.raw;
+      }
+      throw new Error('UNRECOGNISED');
+    }
+    throw new Error('UNRECOGNISED');
   }
 
   private async addPublicationTask(opts: {
@@ -163,91 +280,229 @@ export class PublicationService implements OnModuleInit {
     callback: (...args: any) => void;
   }) {
     const { id, date, callback } = opts;
-    // const callback = () => {};
     const now = new Date();
     const milliseconds = now.getMilliseconds() - date.getMilliseconds() + 30000;
-    // console.log('milliseconds', milliseconds);
     const timeout = setTimeout(callback, milliseconds);
-    // const name = `Create post for publication # ${id} by publicationDate ${date}`;
-    // this.logger.warn(name);
     this.schedulerRegistry.addTimeout(id, timeout);
   }
 
   async getPublicationById(
     request: GetPublicationByIdInputDto,
-  ): Promise<GetPublicationByIdReturns | null> {
-    return await this.providerDatabaseProvider.getPublicationById(request);
+  ): Promise<GetPublicationByIdOutputDto> {
+    const publication =
+      await this.publicationDatabaseProvider.getPublicationById(request);
+
+    // await this.tgMessagesToPublication(
+    //   '19ed036e-541a-11ef-becf-dfe592cd67a0',
+    //   ['475', '474', '473'],
+    //   '13858235130042938',
+    //   'from_tg_messages_plan',
+    // );
+
+    if (!publication) throw new Error('getPublicationById::response was null');
+    return {
+      ...publication,
+    };
+  }
+
+  async getPublicationsByPlanChannelId(
+    request: GetPublicationsByPlanChannelIdRequestDto,
+  ): Promise<GetPublicationsByPlanChannelIdResponseDto> {
+    const publications =
+      await this.publicationDatabaseProvider.getPublicationsByPlanChannelId({
+        ...request,
+        offset: Number(request.offset),
+        limit: Number(request.limit),
+      });
+
+    const success = {
+      publications,
+    } as GetPublicationsByPlanChannelIdSuccessResponseDto;
+    if (publications) {
+      return {
+        success,
+      };
+    }
+    return handlePublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await getPublicationsByPlanId(this.$edgedb.client, request);
+    return await this.publicationDatabaseProvider.getPublicationsByPlanId(
+      request,
+    );
+  }
+
+  async getPublicationsByChannelId(
+    request: GetPublicationsByChannelIdArgs,
+  ): Promise<GetPublicationsByChannelIdReturns> {
+    return await this.publicationDatabaseProvider.getPublicationsByChannelId(
+      request,
+    );
+  }
+
+  async updatePublicatedPostByPublicationId(
+    request: UpdatePublicatedPostByPublicationIdRequestDto,
+  ): Promise<UpdatePublicatedPostByPublicationIdResponseDto> {
+    try {
+      const { publicationId, newContentId } = request;
+      const publication = await this.getPublicationById({ id: publicationId });
+      if (!publication.content) {
+        //throw new Error('PUBLICATION_NOT_HAS_CONTENT');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_NOT_HAS_CONTENT,
+        });
+      }
+      if (!publication.postId) {
+        //throw new Error('PUBLICATION_NOT_POSTED');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PUBLICATION_NOT_POSTED,
+        });
+      }
+      if (publication.content.id == newContentId) {
+        //throw new Error('PASSED_OLD_CONTENT');
+        return handlePublicationServiceError({
+          code: PublicationServiceErrorCode.PASSED_OLD_CONTENT,
+        });
+      }
+
+      const oldContentResp = await this.contentService.getContentById({
+        id: publication.content.id,
+      });
+      const newContentResp = await this.contentService.getContentById({
+        id: newContentId,
+      });
+
+      const oldContent =
+        await this.contentService.handleGetContentErrors(oldContentResp);
+      const newContent =
+        await this.contentService.handleGetContentErrors(newContentResp);
+
+      const updatedPost =
+        await this.telegramChannelGrcpServiseProvider.updatePost({
+          postId: publication.postId,
+          oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
+          newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+        });
+      if (!updatedPost.success) {
+        if (updatedPost.error)
+          return handlePublicationServiceError({
+            message: updatedPost.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          });
+        else
+          return handlePublicationServiceError({
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          });
+      }
+      return { success: { postId: updatedPost.success.postId } };
+    } catch (err) {
+      return handlePublicationServiceError({
+        message: err.message,
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
+    }
   }
 
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
-  ): Promise<UpdatePublicationByIdReturns> {
-    const { id, contentId, planId, postId } = request;
-    const startAt = new Date(); // request.startDate;
-    const endAt = new Date();
-    startAt.setSeconds(startAt.getSeconds() + 2400000);
-    endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    return await this.providerDatabaseProvider.updatePublicationById({
-      id,
-      contentId,
-      planId,
-      postId,
-      startAt,
-      endAt,
-    });
+  ): Promise<UpdatePublicationByIdResponseDto> {
+    try {
+      const { id, contentId, channelId, planId, postId, startDate, endDate } =
+        request;
+      //const publication = await this.getPublicationById({ id });
+      // if (
+      //   publication.postId &&
+      //   postId &&
+      //   publication.content &&
+      //   publication.content.id !== contentId
+      // ) {
+      //   const oldContentResp = await this.contentService.getContentById({
+      //     id: publication.content.id,
+      //   });
+      //   const newContentResp = await this.contentService.getContentById({
+      //     id: contentId,
+      //   });
+
+      //   const oldContent = await this.contentService.handleGetContentErrors(
+      //     oldContentResp,
+      //   );
+      //   const newContent = await this.contentService.handleGetContentErrors(
+      //     newContentResp,
+      //   );
+
+      //   await this.telegramChannelGrcpServiseProvider.updatePost({
+      //     postId: postId,
+      //     oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
+      //     newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+      //   });
+      // }
+      const status = request.status as unknown as PublicationStatus;
+      const response =
+        await this.publicationDatabaseProvider.updatePublicationById({
+          id,
+          contentId,
+          planId,
+          status,
+          postId, //publication.postId ? publication.postId : undefined,
+          channelId,
+          startDate,
+          endDate,
+        });
+      if (response) return { success: { id: response.id } };
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+      });
+    } catch (err) {
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
+    }
   }
 
   async deletePublicationById(
     request: DeletePublicationByIdRequestDto,
   ): Promise<DeletePublicationByIdResponse> {
     try {
+      const { id } = request;
       const result =
-        await this.providerDatabaseProvider.isPublicationDeletedById({
-          id: request.id,
+        await this.publicationDatabaseProvider.isPublicationDeletedById({
+          id,
         });
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
+      await this.unpublishPublicationById(request);
+
       const success =
-        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+        await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
       if (success) return { success };
-      return {
-        error: {
-          code: DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
-        return {
-          error: {
-            code: DeletePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === 'INVALID_ID')
-        return {
-          error: {
-            code: DeletePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else
-        return {
-          error: {
-            code: DeletePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
     }
+  }
+
+  private async deletePost(
+    postInput: DeletePostByIdRequest,
+  ): Promise<DeletePostByIdSuccessResponse> {
+    const { success, error } =
+      await this.telegramChannelGrcpServiseProvider.deletePost({
+        ...postInput,
+      });
+    if (!success) {
+      if (error) throw new Error(error.message);
+      throw new Error('UNRECOGNISED');
+    }
+    return success;
   }
 
   async restorePublicationById(
@@ -255,70 +510,179 @@ export class PublicationService implements OnModuleInit {
   ): Promise<RestorePublicationByIdResponse> {
     try {
       const result =
-        await this.providerDatabaseProvider.isPublicationDeletedById({
+        await this.publicationDatabaseProvider.isPublicationDeletedById({
           id: request.id,
         });
       if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
 
       const success =
-        await this.providerDatabaseProvider.switchIsDeletedPublicationById(
+        await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
-      if (success) return { success };
-      return {
-        error: {
-          code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      if (success) {
+        await this.publishPublicationById({ id: request.id });
+        return { success };
+      }
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
+      if (err instanceof GelError) {
+        console.error('EdgedDB Error in RestorePublicationById:', err.name);
+      }
+      return handlePublicationServiceError({
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      });
+    }
+  }
+
+  async fromTgMessagesToPublication(
+    request: FromTgMessagesToPublicationRequest,
+  ): Promise<FromTgMessagesToPublicationResponse> {
+    const { channelId, messageIds, groupedId, planName } = request;
+    const messageContents =
+      await this.telegramChannelGrcpServiseProvider.getContentFromTgMessagesById(
+        { channelId, messageIds },
+      );
+    if (!messageContents.success) {
+      if (messageContents.error)
         return {
           error: {
-            code: RestorePublicationByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === 'INVALID_ID')
-        return {
-          error: {
-            code: RestorePublicationByIdErrorResponse_ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else if (err.message === 'IS_NOT_DELETED')
-        return {
-          error: {
-            code: RestorePublicationByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
-            message: 'content is not deleted',
+            message: messageContents.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
       else
         return {
           error: {
-            code: RestorePublicationByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
     }
+
+    const createContentResp = await this.contentService.createContent({
+      raw: JSON.stringify({ files: messageContents.success.messageContents }),
+    });
+    if (!createContentResp.success) {
+      if (createContentResp.error)
+        return {
+          error: {
+            message: createContentResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+    const getContentResp = await this.contentService.getContentById({
+      id: createContentResp.success.id,
+    });
+    const content =
+      await this.contentService.handleGetContentErrors(getContentResp);
+    const firstId = Math.min(...messageIds.map((id) => Number(id)));
+    const channelResp =
+      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
+        id: channelId,
+      });
+    if (!channelResp.success) {
+      if (channelResp.error)
+        return {
+          error: {
+            message: channelResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const raw: { fileIds: { messageContentId: string; tgId: string }[] } = {
+      fileIds: [],
+    };
+    const contentRaw = JSON.parse(content.raw);
+    for (let i = 0; i < contentRaw.length; i++) {
+      const element = contentRaw[i];
+      raw.fileIds.push({
+        messageContentId: element.id,
+        tgId: messageContents.success.messageContents[i].tgId,
+      });
+    }
+
+    const postResp = await this.telegramPostGrcpServiseProvider.createPost({
+      url: `https://t.me/${channelResp.success.username}/${firstId}`,
+      groupedId,
+      channel: channelId,
+      raw: JSON.stringify(raw),
+    });
+
+    if (!postResp.success) {
+      if (postResp.error)
+        return {
+          error: {
+            message: postResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const start = Date.now();
+    const startAtStr = toEdgedbDate(new Date());
+    const end = start + 86400000;
+    const endAtStr = toEdgedbDate(new Date(end));
+
+    const planResp = await this.planService.createPlan({
+      channelId,
+      name: planName,
+      startDate: startAtStr,
+      endDate: endAtStr,
+    });
+
+    if (!planResp.success) {
+      if (planResp.error)
+        return {
+          error: {
+            message: planResp.error.message,
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+      else
+        return {
+          error: {
+            message: 'UNRECOGNISED',
+            code: PublicationServiceErrorCode.UNRECOGNIZED,
+          },
+        };
+    }
+
+    const publicationResp = await this.createPublication({
+      planId: planResp.success.id,
+      channelId,
+      postId: postResp.success.id,
+      contentId: content.id,
+      startDate: undefined,
+      endDate: endAtStr,
+      status: 'Published',
+    });
+
+    console.log(publicationResp.id);
+    return { success: { publicationId: publicationResp.id } };
   }
 }
-
-/*
-  async getPublicationsByContent(
-    request: GetPublicationsByContentInputDto,
-  ): Promise<GetPublicationsByContentOutputDto[]> {
-    return await getPublicationsByContent(this.$edgedb.client, request);
-  }
-
-  async getPublicationsStatByTags(
-    request: GetPublicationsStatByTagsInputDto,
-  ): Promise<GetPublicationsStatByTagsOutputDto[]> {
-    return await getPublicationsStatByTags(this.$edgedb.client, request);
-  }
-
-  private async unpublishPublication({ id }: { id: string }) {
-    return;
-  }
-  */

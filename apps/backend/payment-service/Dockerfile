@@ -1,0 +1,59 @@
+# syntax=docker/dockerfile:1.6
+# ==========================================
+# Stage 1: Builder
+# ==========================================
+FROM node:22.9.0-alpine AS builder
+WORKDIR /usr/src/app
+
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+
+# Copy only what's needed for pnpm install (cache layer)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY apps/ ./apps/
+COPY modules/ ./modules/
+COPY libs/ ./libs/
+
+# Service-specific edgeql (compiled gel queries, not in dist/)
+COPY apps/backend/payment-service/edgeql/ ./apps/backend/payment-service/edgeql/
+
+# Install all deps (incl. devDependencies for compilation)
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Pre-build workspace dependencies so they have dist/ available
+# (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
+RUN pnpm --filter @kvads/gel-module build 2>/dev/null || true
+RUN pnpm --filter @kvads/minio-client-module build 2>/dev/null || true
+
+# Build the service
+RUN pnpm --filter payment-service build
+
+# Deploy prod-only deps + dist + edgeql to /prod (self-contained)
+RUN pnpm --filter payment-service --prod deploy /prod && \
+    cp -r apps/backend/payment-service/dist/ /prod/dist/ && \
+    cp -r apps/backend/payment-service/edgeql/ /prod/edgeql/ && \
+    # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
+    for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
+        pkg_name=${mod#@kvads/}; \
+        if [ -d "modules/$pkg_name/dist" ]; then \
+            cp -r "modules/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+        if [ -d "libs/$pkg_name/dist" ]; then \
+            cp -r "libs/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
+        fi; \
+    done
+
+# ==========================================
+# Stage 2: Runner (minimal production image)
+# ==========================================
+FROM node:22.9.0-alpine AS runner
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
+
+# Self-contained prod deployment
+COPY --from=builder /prod/node_modules ./node_modules
+COPY --from=builder /prod/dist ./dist
+COPY --from=builder /prod/package.json ./package.json
+COPY --from=builder /prod/edgeql ./edgeql
+
+EXPOSE 4004
+CMD ["node", "dist/main.js"]

@@ -1,28 +1,18 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { join } from 'path';
-import { EdgeDBModule } from '@kvads/edgedb-module';
-import { edgedbClient } from './clients';
+import { ClientsModule } from '@nestjs/microservices';
+import { GelModule } from '@kvads/gel-module';
+import { gelClient } from './clients';
 import { TelegramBotService } from './bot.service';
 import {
   TelegramBotClientProvider,
   TelegramBotDatabaseProvider,
 } from './providers';
-import { TELEGRAM_PACKAGE_NAME, TELEGRAM_BOT_SERVICE_NAME } from './bot.pb';
+import { TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS } from '../common';
 
 @Module({
   imports: [
-    EdgeDBModule.register(edgedbClient),
-    ClientsModule.register([
-      {
-        name: TELEGRAM_BOT_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          package: TELEGRAM_PACKAGE_NAME,
-          protoPath: join(__dirname, '../../../../../proto/telegram/bot.proto'),
-        },
-      },
-    ]),
+    GelModule.register(gelClient),
+    ClientsModule.register([TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS]),
   ],
   providers: [
     TelegramBotDatabaseProvider,

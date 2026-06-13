@@ -1,0 +1,163 @@
+
+syntax = "proto3";
+
+package payment;
+
+service PaymentOperationService {
+  rpc CreatePaymentOperation (CreatePaymentOperationRequest) returns (CreatePaymentOperationResponse) {}
+  rpc GetPaymentOperationById (GetPaymentOperationByIdRequest) returns (GetPaymentOperationByIdResponse) {}
+  rpc GetPaymentOperationsByAccount (GetPaymentOperationsByAccountRequest) returns (GetPaymentOperationsByAccountResponse) {}
+  rpc GetBalanceByAccount (GetPaymentOperationsByAccountRequest) returns (GetBalanceByAccountResponse) {}
+  rpc GetBalanceByAccountAndCurrencyId (GetPaymentOperationsByAccountAndCurrencyIdRequest) returns (GetBalanceByAccountAndCurrencyIdResponse) {}
+}
+
+
+enum PaymentOperationServiceErrorCode {
+  PAYMENT_OPERATION_ALREADY_EXISTS = 0;
+  PAYMENT_OPERATION_DOES_NOT_EXISTS = 1;
+}
+
+message CreatePaymentOperationRequest {
+  string from = 1;
+  string to = 2;
+  string amountId = 3;
+}
+
+message CreatePaymentOperationSuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentOperationErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentOperationResponse {
+  oneof response {
+    CreatePaymentOperationSuccessResponse success = 1;
+    CreatePaymentOperationErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPaymentOperationByIdRequest {
+  string id = 1;
+}
+
+message GetPaymentOperationByIdSuccessResponse {
+  string id = 1;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
+}
+
+message GetPaymentOperationByIdErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentOperationByIdResponse {
+  oneof response {
+    GetPaymentOperationByIdSuccessResponse success = 1;
+    GetPaymentOperationByIdErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPaymentOperationsByAccountAndCurrencyIdRequest {
+  string account = 1;
+  string currencyId = 2;
+  optional int32 offset = 3;
+  optional int32 limit = 4;
+}
+
+message GetPaymentOperationByAccountAndCurrencyIdResponse {
+  string id = 1;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
+}
+
+message GetPaymentOperationsByAccountAndCurrencyIdSuccessResponse {
+  repeated GetPaymentOperationByAccountAndCurrencyIdResponse operations = 1;
+}
+
+message GetPaymentOperationsByAccountAndCurrencyIdErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentOperationsByAccountAndCurrencyIdResponse {
+  oneof response {
+    GetPaymentOperationsByAccountAndCurrencyIdSuccessResponse success = 1;
+    GetPaymentOperationsByAccountAndCurrencyIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentOperationsByAccountRequest {
+  string account = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPaymentOperationByAccountResponse {
+  string id = 1;
+  string from = 2;
+  string to = 3;
+  string amountId = 4;
+}
+
+message GetPaymentOperationsByAccountSuccessResponse {
+  repeated GetPaymentOperationByAccountResponse operations = 1;
+}
+
+message GetPaymentOperationsByAccountErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentOperationsByAccountResponse {
+  oneof response {
+    GetPaymentOperationsByAccountSuccessResponse success = 1;
+    GetPaymentOperationsByAccountErrorResponse error = 2;
+  }
+}
+
+
+
+message GetBalanceByAccountSuccessResponse {
+  int32 balance = 1;
+}
+
+message GetBalanceByAccountErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetBalanceByAccountResponse {
+  oneof response {
+    GetBalanceByAccountSuccessResponse success = 1;
+    GetBalanceByAccountErrorResponse error = 2;
+  }
+}
+
+
+
+message GetBalanceByAccountAndCurrencyIdSuccessResponse {
+  int32 balance = 1;
+}
+
+message GetBalanceByAccountAndCurrencyIdErrorResponse {
+  PaymentOperationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetBalanceByAccountAndCurrencyIdResponse {
+  oneof response {
+    GetBalanceByAccountSuccessResponse success = 1;
+    GetBalanceByAccountErrorResponse error = 2;
+  }
+}

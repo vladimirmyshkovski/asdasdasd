@@ -1,34 +1,43 @@
 import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
-import { EdgeDBModule } from '@kvads/edgedb-module';
-import { PublicationController } from './publication.controller';
-import { PublicationService } from './publication.service';
+import { ClientsModule } from '@nestjs/microservices';
+import { BullModule } from '@nestjs/bull';
+import { GelModule } from '@kvads/gel-module';
 import { PlanService } from '../plan/plan.service';
 import { ContentService } from '../content/content.service';
-import { edgedbClient as client } from './clients';
 import { ContentDatabaseProvider } from '../content/providers/db.provider';
 import { PlanDatabaseProvider } from '../plan/providers/db.provider';
-import { PostService } from '../post';
-import { PostDatabaseProvider } from '../post/providers/db.provider';
-import { ProviderDatabaseProvider } from './providers/db.provider';
+import {
+  TelegramPostGrpcServiseProvider,
+  TelegramAppGrpcServiseProvider,
+  TelegramChannelGrpcServiseProvider,
+} from './provider/';
+import {
+  PublicationDatabaseProvider,
+  PublicationJobDatabaseProvider,
+} from './provider/db.provider';
+import { PublicationController } from './publication.controller';
+import { PublicationService } from './publication.service';
+import { gelClient as client } from '../common';
+import { PublicationConsumer } from './consumer';
+import {
+  TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+  TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
+} from '../common/options';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
-    EdgeDBModule.register(client),
+    GelModule.register(client),
+    BullModule.registerQueue({
+      name: 'cms:publication',
+    }),
     ScheduleModule.forRoot(),
-    /*
     ClientsModule.register([
-      {
-        name: CHANNEL_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options: {
-          url: 'channel-service:1234',
-          package: CHANNEL_PACKAGE_NAME,
-          protoPath: join('node_modules/@kvads/proto/proto/channel.proto'),
-        },
-      },
+      TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
+      TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
     ]),
-    */
   ],
   controllers: [PublicationController],
   providers: [
@@ -36,10 +45,14 @@ import { ProviderDatabaseProvider } from './providers/db.provider';
     PlanDatabaseProvider,
     ContentService,
     ContentDatabaseProvider,
-    PostService,
-    PostDatabaseProvider,
     PublicationService,
-    ProviderDatabaseProvider,
+    TelegramAppGrpcServiseProvider,
+    TelegramPostGrpcServiseProvider,
+    TelegramChannelGrpcServiseProvider,
+    PublicationDatabaseProvider,
+    PublicationJobDatabaseProvider,
+    PublicationConsumer,
+    PublicationService,
   ],
   exports: [PublicationService],
 })

@@ -1,0 +1,106 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import {
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'cache-first'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.params.orgId as string;
+
+let organization: {
+  id: string;
+  name: string;
+  description?: string;
+} | undefined;
+
+try {
+  const result = await getOrganization({ id: orgId }, { token, fetchPolicy });
+  if (result) organization = result as any;
+} catch (e) {
+  console.error('Error in organizations/[orgId]/index', e);
+}
+---
+
+<Layout title={organization ? `Organization: ${organization.name}` : 'Organization'}>
+  {organization ? (
+    <>
+      <div class="card shadow-xl m-5">
+        <div class="card-body">
+          <div class="flex justify-between items-start">
+            <div>
+              <h1 class="text-3xl font-bold">{organization.name}</h1>
+              {organization.description && (
+                <p class="text-gray-500 mt-2">{organization.description}</p>
+              )}
+            </div>
+            <div class="flex gap-2">
+              <a href={`/organizations/${orgId}/update`} class="btn btn-sm btn-outline btn-warning">
+                Edit
+              </a>
+              <a href="/organizations" class="btn btn-sm btn-outline">
+                Back
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 m-5">
+        <div class="card shadow-xl bg-base-200">
+          <div class="card-body text-center">
+            <h2 class="card-title justify-center">Teams</h2>
+            <p>Manage teams within this organization</p>
+            <div class="card-actions justify-center mt-4">
+              <a href={`/teams?orgId=${orgId}`} class="btn btn-primary btn-sm">View Teams</a>
+              <a href={`/teams/create?orgId=${orgId}`} class="btn btn-outline btn-sm">Create Team</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-xl bg-base-200">
+          <div class="card-body text-center">
+            <h2 class="card-title justify-center">Members</h2>
+            <p>View and manage organization members</p>
+            <div class="card-actions justify-center mt-4">
+              <a href={`/members?orgId=${orgId}`} class="btn btn-primary btn-sm">View Members</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-xl bg-base-200">
+          <div class="card-body text-center">
+            <h2 class="card-title justify-center">Roles</h2>
+            <p>Configure custom roles and permissions</p>
+            <div class="card-actions justify-center mt-4">
+              <a href={`/customroles?orgId=${orgId}`} class="btn btn-primary btn-sm">View Roles</a>
+              <a href={`/customroles/create?orgId=${orgId}`} class="btn btn-outline btn-sm">Create Role</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 m-5">
+        <div class="card shadow-xl bg-base-200">
+          <div class="card-body text-center">
+            <h2 class="card-title justify-center">Invitations</h2>
+            <p>Invite people to this organization</p>
+            <div class="card-actions justify-center mt-4">
+              <a href={`/invitations?orgId=${orgId}`} class="btn btn-primary btn-sm">View Invitations</a>
+              <a href={`/invitations/create?orgId=${orgId}`} class="btn btn-outline btn-sm">Send Invitation</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  ) : (
+    <div class="flex flex-col items-center justify-center p-20">
+      <p class="text-lg">Organization not found</p>
+      <a href="/organizations" class="btn btn-primary mt-4">Back to Organizations</a>
+    </div>
+  )}
+</Layout>

@@ -1,0 +1,79 @@
+---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import AppForm from '../../../components/telegram/apps/AppForm.astro';
+import { createTelegramApp } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const errors = {
+  name: '',
+  apiId: '',
+  apiHash: '',
+  phone: '',
+  password: ''
+};
+let error = '';
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+
+    let name = (data.get("name") as string).trim();
+    let apiId = (data.get("apiId") as string).trim();
+    let apiHash = (data.get("apiHash") as string).trim();
+    let phone = (data.get("phone") as string).trim();
+    let password = (data.get("password") as string).trim();
+
+    if (typeof name !== "string" || name.length < 1) {
+      errors.name += "Please enter a name. ";
+    }
+
+    if (typeof apiId !== "string" || apiId.length < 1) {
+      errors.apiId += "Please enter a API ID. ";
+    }
+    if (typeof apiHash !== "string" || apiHash.length < 1) {
+      errors.apiHash += "Please enter a API Hash. ";
+    }
+    if (typeof phone !== "string" || phone.length < 1) {
+      errors.phone += "Please enter a phone. ";
+    }
+    if (typeof password !== "string" || password.length < 1) {
+      errors.password += "Please enter a password. ";
+    }
+    const hasErrors = Object.values(errors).some(msg => msg)
+    if (!hasErrors) {
+      const response = await createTelegramApp({
+        createTelegramAppData: {
+          name,
+          apiId,
+          apiHash,
+          phone,
+          password
+        }
+      },
+      { token })
+      if (response && response.id) {
+        return Astro.redirect(`/telegram/apps/${response.id}`)
+      }
+    }
+  } catch (err) {
+    error = String(err).split(':').slice(-1)[0]
+    for (const field of  ['apiId', 'apiHash', 'passwprd', 'phone'] ) {
+      if (error.includes(field)) {
+        errors[field] = error
+      }
+    }
+    if (err instanceof Error) {
+      error = err.message;
+    }
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    <AppForm errors={errors} />
+  </div>
+</Dashboard>
+

@@ -1,0 +1,27 @@
+---
+import SidebarItem from './SidebarItem.astro';
+import SidebarNesteadItem from './SidebarNesteadItem.astro';
+import SidebarCounteredItem from './SidebarCounteredItem.astro';
+
+import OverviewIcon from '../icons/Overview.astro';
+import PagesIcon from '../icons/Pages.astro';
+import MessagesIcon from '../icons/Messages.astro';
+
+const pagesItems = [
+  {
+    title: "Test page",
+    href: "/test-page"
+  }
+]
+---
+<ul class="space-y-2 pt-10">
+  <SidebarItem title="Overview" href="/" >
+    <OverviewIcon slot="icon" />
+  </SidebarItem>
+  <SidebarNesteadItem title="Pages" items={pagesItems} >
+    <PagesIcon slot="icon" />
+  </SidebarNesteadItem>
+  <SidebarCounteredItem title="Messages" href="/messages" count={4}>
+    <MessagesIcon slot="icon" />
+  </SidebarCounteredItem>
+</ul>
