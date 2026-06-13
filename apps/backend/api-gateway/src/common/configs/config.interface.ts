@@ -5,8 +5,6 @@ export interface Config {
   cors: CorsConfig;
   swagger: SwaggerConfig;
   security: SecurityConfig;
-  // mailer: MailerConfig;
-  auth: AuthServiceConfig;
 }
 
 export interface NestConfig {
@@ -30,6 +28,7 @@ export interface SecurityConfig {
   refreshIn: string;
   bcryptSaltOrRound: string | number;
 }
+
 export interface MailerConfig {
   transport: {
     host: string;
@@ -46,6 +45,14 @@ export interface MailerConfig {
   };
 }
 
+export interface MinioConfig {
+  endPoint: string;
+  port: string;
+  useSSL: boolean;
+  accessKey: string;
+  secretKey: string;
+}
+
 export interface BaseServiceConfig {
   name: string;
   host?: string;
@@ -55,7 +62,3 @@ export interface BaseServiceConfig {
   url: string;
   transport: Transport.RMQ | Transport.GRPC;
 }
-
-export type AuthServiceConfig = BaseServiceConfig;
-
-export type PasswordServiceConfig = BaseServiceConfig;

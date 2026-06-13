@@ -1,0 +1,63 @@
+---
+import Dashboard from '@layouts/Dashboard.astro';
+import {
+  getPublicationEmojisOrderExecutionById
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const planDd = Astro.params.planId as string;;
+const orderId = Astro.params.orderId as string;;
+const publicationId = Astro.params.publicationId as string;;
+const executionId = Astro.params.executionId as string;;
+
+const errors: {
+  publication?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+  order?: number;
+} = {}
+
+let error = '';
+
+let execution: {
+  id?: string;
+  orderId?: string;
+  telegramAppId?: string;
+  order?: {
+    id: string;
+  };
+  startDate?: string,
+  endDate?: string
+} = {}
+
+try {
+  const executionFromServer = await getPublicationEmojisOrderExecutionById(
+    { id: executionId },
+    { token, fetchPolicy }
+  );
+  if (executionFromServer) execution = executionFromServer;
+  console.log('execution', execution);
+} catch (error) {
+  console.error('Error in plans/create', error);
+}
+
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="flex flex-column justify-center align-center p-20">
+    {error && <p>{ error }</p>}
+    { execution.id }
+    { execution.startDate }
+    { execution.endDate }
+  </div>
+</Dashboard>
+
+
+

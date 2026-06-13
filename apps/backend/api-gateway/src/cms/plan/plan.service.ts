@@ -1,28 +1,84 @@
+import {
+  DeletePlanByIdRequest,
+  DeletePlanByIdResponse,
+  PLAN_SERVICE_NAME,
+  PlanServiceController,
+  UpdatePlanByIdRequest,
+  UpdatePlanByIdResponse,
+} from '@proto/cms/plan.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom, Observable } from 'rxjs';
-import {
-  CreatePlanRequest,
-  CreatePlanResponse,
-  PlanServiceController,
-  PLAN_SERVICE_NAME
-} from './plan.pb';
 
+import { parseGRPCResponse } from '../../common/helpers';
+
+import {
+  CreatePlanRequestDto,
+  CreatePlanResponseDto,
+  GetPlanByIdRequestDto,
+  GetPlanByIdResponseDto,
+  GetPlansByChannelIdRequestDto,
+  GetPlansByChannelIdResponseDto,
+} from './dto';
+import { getLogger } from '@kvads/common-module';
+
+// @Logger()
 @Injectable()
 export class PlanService implements OnModuleInit {
-  private publicationGRPCService: PlanServiceController;
-  constructor(@Inject(PLAN_SERVICE_NAME) private authClient: ClientGrpc) {}
+  private readonly logger = getLogger('PlanService');
+  private planGrpcService: PlanServiceController;
+  constructor(
+    @Inject(PLAN_SERVICE_NAME) private planServiceGrpcClient: ClientGrpc,
+  ) {}
 
   onModuleInit() {
-    this.publicationGRPCService =
-      this.authClient.getService<PlanServiceController>(PLAN_SERVICE_NAME);
+    this.planGrpcService =
+      this.planServiceGrpcClient.getService<PlanServiceController>(
+        PLAN_SERVICE_NAME,
+      );
   }
 
-  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    const response = await this.publicationGRPCService.createPlan(request);
-    if (response instanceof Observable) {
-      return firstValueFrom(response);
-    }
-    return response;
+  async getPlanById(
+    request: GetPlanByIdRequestDto,
+  ): Promise<GetPlanByIdResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.getPlanById(request),
+    );
+    return { success, error };
+  }
+
+  async createPlan(
+    request: CreatePlanRequestDto,
+  ): Promise<CreatePlanResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.createPlan(request),
+    );
+    return { success, error };
+  }
+
+  async getPlansByChannelId(
+    request: GetPlansByChannelIdRequestDto,
+  ): Promise<GetPlansByChannelIdResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.getPlansByChannelId(request),
+    );
+    return { success, error };
+  }
+
+  async updatePlanById(
+    request: UpdatePlanByIdRequest,
+  ): Promise<UpdatePlanByIdResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.updatePlanById(request),
+    );
+    return { success, error };
+  }
+
+  async deletePlanById(
+    request: DeletePlanByIdRequest,
+  ): Promise<DeletePlanByIdResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.deletePlanById(request),
+    );
+    return { success, error };
   }
 }

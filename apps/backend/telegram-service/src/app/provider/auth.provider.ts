@@ -59,9 +59,7 @@ export class TelegramLegacyAppAuthenticationProvider {
         }
         throw new Error('key does not exist in this.globalPhoneCodePromises');
       },
-      onError: (err: any) => {
-        console.error('error', err);
-      },
+      onError: (_err: any) => {},
     });
 
     const credentials = {

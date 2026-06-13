@@ -21,13 +21,11 @@ export class TelegramAuthenticationConsumer {
     }>,
   ) {
     const { id } = job.data;
-    console.log('id', id);
     if (id) {
       const { session } = await this.client.sendCodeByAppId({
         ...job.data,
         id,
       });
-      console.log('session', session);
       await this.database.updateTelegramAppById({
         id,
         password: '',
@@ -40,8 +38,6 @@ export class TelegramAuthenticationConsumer {
 
   @Process('verifyCodeByAppId')
   async verifyCode(job: Job<{ id: string; code: string }>) {
-    console.log('job', job);
-    console.log('job.data', job.data);
     await this.client.verifyCodeByAppId(job.data);
     return job;
   }

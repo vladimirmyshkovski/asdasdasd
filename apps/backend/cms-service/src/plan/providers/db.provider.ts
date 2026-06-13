@@ -1,5 +1,5 @@
+import { GelService } from '@kvads/gel-module';
 import { Injectable } from '@nestjs/common';
-import { EdgeDBService } from '@kvads/edgedb-module';
 import {
   createPlan,
   CreatePlanArgs,
@@ -7,6 +7,12 @@ import {
   getPlanById,
   GetPlanByIdArgs,
   GetPlanByIdReturns,
+  getPlansByChannelId,
+  GetPlansByChannelIdArgs,
+  GetPlansByChannelIdReturns,
+  getPlansByChannelIds,
+  GetPlansByChannelIdsArgs,
+  GetPlansByChannelIdsReturns,
   isPlanDeletedById,
   IsPlanDeletedByIdArgs,
   IsPlanDeletedByIdReturns,
@@ -16,31 +22,49 @@ import {
   updatePlanById,
   UpdatePlanByIdArgs,
   UpdatePlanByIdReturns,
-} from '../../../edgeql/queries';
+} from '@edgeql/queries';
+import { getLogger } from '../plan.logger';
 
 @Injectable()
 export class PlanDatabaseProvider {
-  constructor(private readonly $edgedb: EdgeDBService) {}
+  private readonly logger = getLogger('CmsPlanDatabaseProvider');
+  constructor(private readonly $gel: GelService) {}
+
+  async getPlansByChannelId(
+    args: GetPlansByChannelIdArgs,
+  ): Promise<GetPlansByChannelIdReturns> {
+    try {
+      return getPlansByChannelId(this.$gel.client, args);
+    } catch {
+      return [];
+    }
+  }
+
+  async getPlansByChannelIds(
+    args: GetPlansByChannelIdsArgs,
+  ): Promise<GetPlansByChannelIdsReturns> {
+    return getPlansByChannelIds(this.$gel.client, args);
+  }
 
   async createPlan(args: CreatePlanArgs): Promise<CreatePlanReturns> {
-    return createPlan(this.$edgedb.client, args);
+    return createPlan(this.$gel.client, args);
   }
 
   async getPlanById(args: GetPlanByIdArgs): Promise<GetPlanByIdReturns> {
-    return getPlanById(this.$edgedb.client, args);
+    return getPlanById(this.$gel.client, args);
   }
 
   async updatePlanById(
     args: UpdatePlanByIdArgs,
   ): Promise<UpdatePlanByIdReturns> {
-    return updatePlanById(this.$edgedb.client, args);
+    return updatePlanById(this.$gel.client, args);
   }
 
   async switchIsDeletedPlanById(
     input: SwitchIsDeletedPlanByIdArgs,
   ): Promise<SwitchIsDeletedPlanByIdReturns> {
     return await switchIsDeletedPlanById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       input,
@@ -51,7 +75,7 @@ export class PlanDatabaseProvider {
     input: IsPlanDeletedByIdArgs,
   ): Promise<IsPlanDeletedByIdReturns> {
     return await isPlanDeletedById(
-      this.$edgedb.client.withGlobals({
+      this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
       input,

@@ -1,0 +1,361 @@
+syntax = "proto3";
+
+package cms;
+
+service PublicationActionOrderService {
+  rpc CreatePublicationJoinsOrder (CreatePublicationJoinsOrderRequest) returns (CreatePublicationJoinsOrderResponse) {}
+  rpc CreatePublicationJoinsOrderExecution (CreatePublicationJoinsOrderExecutionRequest) returns (CreatePublicationJoinsOrderExecutionResponse) {}
+  rpc GetPublicationJoinsOrderById (GetPublicationJoinsOrderByIdRequest) returns (GetPublicationJoinsOrderByIdResponse) {}
+  rpc GetPublicationJoinsOrderExecutionById (GetPublicationJoinsOrderExecutionByIdRequest) returns (GetPublicationJoinsOrderExecutionByIdResponse) {}
+
+  rpc CreatePublicationViewsOrder (CreatePublicationViewsOrderRequest) returns (CreatePublicationViewsOrderResponse) {}
+  rpc CreatePublicationViewsOrderExecution (CreatePublicationViewsOrderExecutionRequest) returns (CreatePublicationViewsOrderExecutionResponse) {}
+  rpc GetPublicationViewsOrderById (GetPublicationViewsOrderByIdRequest) returns (GetPublicationViewsOrderByIdResponse) {}
+  rpc GetPublicationViewsOrderExecutionById (GetPublicationViewsOrderExecutionByIdRequest) returns (GetPublicationViewsOrderExecutionByIdResponse) {}
+
+  rpc CreatePublicationEmojisOrder (CreatePublicationEmojisOrderRequest) returns (CreatePublicationEmojisOrderResponse) {}
+  rpc CreatePublicationEmojisOrderExecution (CreatePublicationEmojisOrderExecutionRequest) returns (CreatePublicationEmojisOrderExecutionResponse) {}
+  rpc GetPublicationEmojisOrderById (GetPublicationEmojisOrderByIdRequest) returns (GetPublicationEmojisOrderByIdResponse) {}
+  rpc GetPublicationEmojisOrderExecutionById (GetPublicationEmojisOrderExecutionByIdRequest) returns (GetPublicationEmojisOrderExecutionByIdResponse) {}
+  rpc GetPublicationEmojisOrderExecutionsByTelegramAppId (GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest) returns (GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse) {}
+}
+
+
+enum PublicationActionOrderServiceErrorCode {
+  PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0;
+}
+
+message CreatePublicationJoinsOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  string amountId = 3;
+  string startDate = 4;
+  string endDate = 5;
+  optional string expireDate = 6;
+}
+
+message CreatePublicationJoinsOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationJoinsOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationJoinsOrderResponse {
+  oneof response {
+    CreatePublicationJoinsOrderSuccessResponse success = 1;
+    CreatePublicationJoinsOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationJoinsOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationJoinsOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationJoinsOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationJoinsOrderExecutionResponse {
+  oneof response {
+    CreatePublicationJoinsOrderExecutionSuccessResponse success = 1;
+    CreatePublicationJoinsOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPublicationJoinsOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationJoinsOrderByIdSuccessResponse {
+  string id = 1;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
+  optional string expireDate = 7;
+}
+
+message GetPublicationJoinsOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationJoinsOrderByIdResponse {
+  oneof response {
+    GetPublicationJoinsOrderByIdSuccessResponse success = 1;
+    GetPublicationJoinsOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationJoinsOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationJoinsOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationJoinsOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationJoinsOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationJoinsOrderExecutionByIdErrorResponse error = 2;
+  }
+}
+
+
+
+message CreatePublicationViewsOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  string amountId = 3;
+  string startDate = 4;
+  string endDate = 5;
+  optional string expireDate = 6;
+}
+
+message CreatePublicationViewsOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationViewsOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationViewsOrderResponse {
+  oneof response {
+    CreatePublicationViewsOrderSuccessResponse success = 1;
+    CreatePublicationViewsOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationViewsOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationViewsOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationViewsOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationViewsOrderExecutionResponse {
+  oneof response {
+    CreatePublicationViewsOrderExecutionSuccessResponse success = 1;
+    CreatePublicationViewsOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationViewsOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationViewsOrderByIdSuccessResponse {
+  string id = 1;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
+  optional string expireDate = 7;
+}
+
+message GetPublicationViewsOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationViewsOrderByIdResponse {
+  oneof response {
+    GetPublicationViewsOrderByIdSuccessResponse success = 1;
+    GetPublicationViewsOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationViewsOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationViewsOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationViewsOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationViewsOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationViewsOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationViewsOrderExecutionByIdErrorResponse error = 2;
+  }
+}
+
+
+message PublicationEmoji {
+  string emoji = 1;
+}
+
+message CreatePublicationEmojisOrderRequest {
+  string publicationId  = 1;
+  int32 count = 2;
+  string amountId = 3;
+  PublicationEmoji emoji = 4;
+  string startDate = 5;
+  string endDate = 6;
+  optional string expireDate = 7;
+}
+
+message CreatePublicationEmojisOrderSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationEmojisOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationEmojisOrderResponse {
+  oneof response {
+    CreatePublicationEmojisOrderSuccessResponse success = 1;
+    CreatePublicationEmojisOrderErrorResponse error = 2;
+  }
+}
+
+
+message CreatePublicationEmojisOrderExecutionRequest {
+  string orderId  = 1;
+  string telegramAppId = 2;
+  string startDate = 3;
+  string endDate = 4;
+}
+
+message CreatePublicationEmojisOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationEmojisOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationEmojisOrderExecutionResponse {
+  oneof response {
+    CreatePublicationEmojisOrderExecutionSuccessResponse success = 1;
+    CreatePublicationEmojisOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPublicationEmojisOrderByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationEmojisOrderByIdSuccessResponse {
+  string id = 1;
+  int32 count = 2;
+  string amountId = 3;
+  string publicationId  = 4;
+  string startDate = 5;
+  string endDate = 6;
+  optional string expireDate = 7;
+}
+
+message GetPublicationEmojisOrderByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationEmojisOrderByIdResponse {
+  oneof response {
+    GetPublicationEmojisOrderByIdSuccessResponse success = 1;
+    GetPublicationEmojisOrderByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetPublicationEmojisOrderExecutionByIdRequest {
+  string id  = 1;
+}
+
+message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
+  string id = 1;
+  string orderId  = 2;
+  string telegramAppId = 3;
+  string startDate = 4;
+  string endDate = 5;
+}
+
+message GetPublicationEmojisOrderExecutionByIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationEmojisOrderExecutionByIdResponse {
+  oneof response {
+    GetPublicationEmojisOrderExecutionByIdSuccessResponse success = 1;
+    GetPublicationEmojisOrderExecutionByIdErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest {
+  string telegramAppId  = 1;
+}
+
+message GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse {
+  repeated GetPublicationEmojisOrderExecutionByIdSuccessResponse executions = 1; 
+}
+
+message GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse {
+  oneof response {
+    GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse success = 1;
+    GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse error = 2;
+  }
+}

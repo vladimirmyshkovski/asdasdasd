@@ -1,32 +1,32 @@
 import { Api, TelegramClient } from 'telegram';
 import { Injectable } from '@nestjs/common';
-import {
-  GetClientInputDto,
-  GetMessagesInputDto,
-  GetMessagesViewsInputDto,
-  InviteToChannelInputDto,
-} from '../dto';
 import { TelegramAppClientParser } from '../parser/';
-import { GetAdminedPublicChannelsByAppIdInputDto } from '../dto/getAdminedPublicChannelsByAppId.dto';
-import { StringSession } from 'telegram/sessions/StringSession';
 
 @Injectable()
-export class TelegramClientProvider {
+export class TelegramAppClientProvider {
   constructor(private readonly parser: TelegramAppClientParser) {}
 
-  getClient({
-    stringSession,
-    apiId,
-    apiHash,
-    options,
-  }: GetClientInputDto): TelegramClient {
-    return new TelegramClient(
-      new StringSession(stringSession),
-      apiId,
-      apiHash,
-      options,
-    );
-  }
+  // async connect(client: TelegramClient) {
+  //   if (!client.connected) await client.connect();
+  // }
+
+  // async disconnect(client: TelegramClient) {
+  //   if (client.connected) await client.disconnect();
+  // }
+
+  // getClient({
+  //   stringSession,
+  //   apiId,
+  //   apiHash,
+  //   options,
+  // }: GetClientInputDto): TelegramClient {
+  //   return new TelegramClient(
+  //     new StringSession(stringSession),
+  //     apiId,
+  //     apiHash,
+  //     options,
+  //   );
+  // }
 
   private async sendCode({
     client,
@@ -93,83 +93,7 @@ export class TelegramClientProvider {
     );
   }
 
-  async inviteToChannel({ client, channel, users }: InviteToChannelInputDto) {
-    return await client.invoke(
-      new Api.channels.InviteToChannel({ channel, users }),
-    );
-  }
+  /////////////// Sending Media ///////////////
 
-  async getMessages({ client, channel, id }: GetMessagesInputDto) {
-    return await client.invoke(new Api.channels.GetMessages({ channel, id }));
-  }
-
-  async getMessagesViews({
-    client,
-    peer,
-    id,
-    increment,
-  }: GetMessagesViewsInputDto) {
-    return await client.invoke(
-      new Api.messages.GetMessagesViews({ peer, id, increment }),
-    );
-  }
-
-  async getAdminedPublicChannels(
-    payload: GetAdminedPublicChannelsByAppIdInputDto & {
-      client: TelegramClient;
-    },
-  ) {
-    try {
-      const { client, byLocation, checkLimit } = payload;
-      console.log('payload', payload);
-      console.log('client', client);
-      if (!client) {
-        throw Error('Client does not exist!');
-      }
-      await client.connect();
-      const channels = [];
-      const response = await client.invoke(
-        new Api.channels.GetAdminedPublicChannels({ byLocation, checkLimit }),
-      );
-
-      for (const chat of response.chats) {
-        const channel = this.parser.parseChat(chat);
-        if (channel) {
-          channels.push(channel);
-        }
-      }
-
-      await client.disconnect();
-      return channels;
-    } catch (error) {
-      console.error('error', error);
-      return { channels: [] };
-    }
-  }
-
-  async sendMessageInChannelByAppId({
-    client,
-    message,
-    channelId,
-    accessHash,
-  }: {
-    client: TelegramClient;
-    message: string;
-    channelId: bigInt.BigInteger;
-    accessHash: bigInt.BigInteger;
-  }): Promise<Api.TypeUpdates> {
-    const channel: Api.InputPeerChannel = new Api.InputPeerChannel({
-      channelId,
-      accessHash,
-    });
-    await client.connect();
-    const response = await client.invoke(
-      new Api.messages.SendMessage({
-        message,
-        peer: channel,
-      }),
-    );
-    await client.disconnect();
-    return response;
-  }
+  ////////////////////////////////////////
 }

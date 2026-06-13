@@ -1,0 +1,53 @@
+---
+import Layout from '../../../../../layouts/Dashboard.astro';
+import PublicationTable from '../../../../../components/cms/publications/PublicationTable.astro';
+import {
+  getPublicationsByPlanId,
+  getPlanById,
+} from '@kvads/gql/src';
+
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationsByPlanId>>>[number];
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const id = Astro.params.id as string;
+
+let publications: Publication[] = []; 
+let plan: Awaited<ReturnType<typeof getPlanById>>;
+
+try {
+  /*
+  const plan = await getPlanById(
+    { id },
+    { token, fetchPolicy }
+  );
+  */
+  publications = await getPublicationsByPlanId(
+    { planId: id },
+    { token, fetchPolicy }
+  ) || [];
+  console.log('publications', publications);
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="CMS plans">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/cms/publications/create"
+          class="btn btn-primary"
+      >
+          Create new Publication 
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <PublicationTable {publications} />
+    </div>
+  </div>
+</Layout>

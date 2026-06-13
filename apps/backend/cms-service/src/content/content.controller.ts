@@ -2,54 +2,62 @@ import { Controller } from '@nestjs/common';
 import {
   ContentServiceController,
   ContentServiceControllerMethods,
-  CreateContentRequest,
-  CreateContentResponse,
-  DeleteContentByIdRequest,
-  DeleteContentByIdResponse,
-  GetContentByIdRequest,
-  GetContentByIdResponse,
-  RestoreContentByIdRequest,
-  RestoreContentByIdResponse,
-  UpdateContentByIdRequest,
-  UpdateContentByIdResponse,
-} from './content.pb';
+} from '@kvads/proto/dist/target/cms/content/content.pb';
 import { ContentService } from './content.service';
-import { Observable } from 'rxjs';
+import {
+  CreateContentRequestDto,
+  CreateContentResponseDto,
+  DeleteContentByIdRequestDto,
+  DeleteContentByIdResponseDto,
+  GetContentByIdRequestDto,
+  RestoreContentByIdRequestDto,
+  RestoreContentByIdResponseDto,
+  UpdateContentByIdRequestDto,
+  UpdateContentByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/content/dto';
+import { GetContentByIdResponseDto } from './dto/getContentById.dto';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 
+@Logger()
 @Controller()
 @ContentServiceControllerMethods()
 export class ContentController implements ContentServiceController {
+  // eslint-disable-next-line prettier/prettier
+  private readonly logger = getLogger('ContentController');
   constructor(private readonly contentService: ContentService) {}
 
   async createContent(
-    request: CreateContentRequest,
-  ): Promise<CreateContentResponse> {
+    request: CreateContentRequestDto,
+  ): Promise<CreateContentResponseDto> {
     return await this.contentService.createContent(request);
   }
 
   async getContentById(
-    request: GetContentByIdRequest,
-  ): Promise<GetContentByIdResponse> {
+    request: GetContentByIdRequestDto,
+  ): Promise<GetContentByIdResponseDto> {
     return await this.contentService.getContentById(request);
   }
 
   async updateContentById(
-    request: UpdateContentByIdRequest,
-  ): Promise<UpdateContentByIdResponse> {
+    request: UpdateContentByIdRequestDto,
+  ): Promise<UpdateContentByIdResponseDto> {
     return await this.contentService.updateContentById(request);
   }
 
   async deleteContentById(
-    request: DeleteContentByIdRequest,
-  ): Promise<DeleteContentByIdResponse> {
+    request: DeleteContentByIdRequestDto,
+  ): Promise<DeleteContentByIdResponseDto> {
     return await this.contentService.deleteContentById({
       id: request.id,
       isDeleted: true,
     });
   }
   async restoreContentById(
-    request: RestoreContentByIdRequest,
-  ): Promise<RestoreContentByIdResponse> {
+    request: RestoreContentByIdRequestDto,
+  ): Promise<RestoreContentByIdResponseDto> {
     return await this.contentService.restoreContentById({
       id: request.id,
       isDeleted: false,

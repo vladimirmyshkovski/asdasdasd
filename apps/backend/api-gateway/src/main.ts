@@ -10,12 +10,32 @@ import { json, urlencoded } from 'body-parser';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { GraphQLSchemaHost } from '@nestjs/graphql';
+import { printSchema } from 'graphql';
+import { join } from 'path';
+import { writeFileSync } from 'fs';
+import { initSentry } from '@kvads/sentry-module';
 
-declare const module: any;
+// Initialize Sentry before bootstrap
+if (process.env.SENTRY_DSN) {
+  initSentry({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV,
+    tracesSampleRate: 0.1,
+  });
+}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
+
+  // const { schema } = app.get(GraphQLSchemaHost);
+  // const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+    }),
+  );
+  // app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
   const configService = app.get(ConfigService);
   const corsConfig = configService.get<CorsConfig>('cors') as CorsConfig;
   const swaggerConfig = configService.get<SwaggerConfig>(
@@ -68,7 +88,12 @@ async function bootstrap() {
     module.hot.accept();
     module.hot.dispose(() => app.close());
   }
-*/
+  */
+
+  if (process.env.NODE_ENV === 'production') {
+    const { schema } = app.get(GraphQLSchemaHost);
+    writeFileSync(join(process.cwd(), `/src/schema.gql`), printSchema(schema));
+  }
   app.use(helmet());
 }
 bootstrap();

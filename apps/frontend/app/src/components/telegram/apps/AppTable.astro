@@ -1,0 +1,71 @@
+---
+import AppTableRow from './AppTableRow.astro';
+import { getTelegramAppsByAccount } from '@kvads/gql/src';
+
+interface Props {
+  apps?: Awaited<ReturnType<typeof getTelegramAppsByAccount>> 
+}
+
+const apps = Astro.props.apps || [];
+---
+<script>
+  var generalCheckbox = document.getElementById("general-checkbox");
+  var checkboxes = document.getElementsByClassName("secondary-checkbox");
+  var controls = document.getElementById("public-channels-table-controls");
+
+  if (generalCheckbox) {
+    generalCheckbox.addEventListener("click", (event) => {
+      if (controls) {
+        if ((event.target as HTMLInputElement).checked) {
+          controls.style.display = "block";
+        } else {
+          controls.style.display = "none";
+        }
+      }
+      if (checkboxes) {
+        for (const checkbox of checkboxes) {
+          (checkbox as HTMLInputElement).checked = (
+            event.target as HTMLInputElement
+          ).checked;
+          checkbox.addEventListener("click", (event) => {
+            if (controls) {
+              if ((event.target as HTMLInputElement).checked) {
+                controls.style.display = "block";
+              } else {
+                controls.style.display = "none";
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+</script>
+<table class="table w-full">
+  <thead>
+    { apps.length > 0 ? () =>
+      <tr>
+        <th>
+          <label>
+            <input type="checkbox" id="general-checkbox" class="checkbox" />
+          </label>
+        </th>
+        <th>API ID</th>
+        <th>API Hash</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+      :
+      <div class="flex flex-column justify-center align-center p-10 text-center">
+        <div>
+          <p>You don't have a single application. </p>
+          <p>Create one new one.</p>
+          <a href="/telegram/apps/create" class="btn btn-primary mt-5">Create new App</a>
+        </div>
+      </div>
+    }
+  </thead>
+  <tbody>
+    {apps.map((app) => <AppTableRow app={app} /> )}
+  </tbody>
+</table>

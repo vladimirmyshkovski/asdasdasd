@@ -1,0 +1,62 @@
+---
+import Layout from '../../../../../../layouts/Dashboard.astro';
+import {
+  getPublicationById,
+  publishPublicationById
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const planId = Astro.params.id as string;
+const id = Astro.params.publicationId as string;
+let publication: {
+    id: string;
+} | undefined;
+
+try {
+  const publicationFromServer = await getPublicationById({ id }, { token , fetchPolicy });
+  if (publicationFromServer) publication = publicationFromServer;
+} catch (error) {
+  console.error('error', error);
+}
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const text = data.get("text") as string;
+    const versionId = '1';
+    const raw = JSON.stringify({
+      text
+    })
+    const response = await publishPublicationById({ id }, { token });
+    console.log('response after publishPublicationById', response);
+    if (response && response.id) {
+      return Astro.redirect(`/cms/plans/${planId}/publications/${id}`)
+    }
+  } catch (error) {
+    return Astro.redirect(`/cms/plans/${planId}/publications/${id}/publish`)
+  }
+}
+---
+<Layout title={`Publish publication ${id}`}>
+  <div class="flex flex-column justify-center align-center p-20">
+    <form method="POST">
+      <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
+        <div class="card-body">
+          <div class="form-control mt-6 text-center">
+            <span class="label-text pb-5 text-base">
+              The publication will be published immediately.
+            </span>
+            <span class="label-text pb-10 text-base">
+              Are you sure?
+            </span>
+            <button type="submit" class="btn btn-outline btn-success">
+              Publish
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</Layout>

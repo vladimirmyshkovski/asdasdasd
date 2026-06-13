@@ -1,0 +1,89 @@
+---
+import Layout from '../../../../layouts/Dashboard.astro';
+import {
+  getPlanById,
+  getPublicationsByPlanId,
+} from '@kvads/gql/src';
+import PublicationTable from '../../../../components/cms/publications/PublicationTable.astro';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'cache-first'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const page = Astro.url.searchParams.has('page') ? Number(Astro.url.searchParams.get('page')) : 1;
+const id = Astro.params.id as string;
+
+let plan: {
+    id: string | number;
+    name: string;
+} | undefined = undefined;;
+let publications: { id: string }[];
+let limit = 10;
+let offset = page * limit;
+let path = `/cms/plans/${id}/`
+
+try {
+  const plan = await getPlanById({ id }, { token , fetchPolicy});
+
+  publications  = await getPublicationsByPlanId(
+    { planId: id, offset, limit },
+    { token , fetchPolicy}
+  ) || [];
+
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="CMS plans">
+  <div class="card shadow-xl m-5">
+    <div class="card-body">
+      <div class="flex flex-column justify-end align-center">
+          <a
+            href="/cms/plans/create"
+            class="btn btn-sm btn-outline btn-primary"
+          >
+            Create new Plan
+          </a>
+          <a
+            href={`/cms/plans/${id}/update`}
+            class="btn btn-sm btn-outline btn-primary"
+          >
+            Edit
+          </a>
+          <a
+            href={`/cms/plans/${id}/delete`}
+            class="btn btn-sm btn-outline btn-error"
+          >
+            Delete
+          </a>
+          <a
+            href={`/cms/plans/${id}/publications/create`}
+            class="btn btn-sm btn-outline btn-primary"
+          >
+            Create new Publication
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center p-5">
+    <div class="card w-full shadow-xl">
+      <PublicationTable {publications} {offset} {limit} {path} />
+    </div>
+  </div>
+  <!-- div class="flex flex-column justify-center align-center p-5">
+    {plan ? plan.id  : ''}
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+        href={`/cms/plans/${id}/publications`}
+        class="btn btn-outline btn-primary"
+    >
+        View publications
+    </a>
+  </div -->
+</Layout>
+
+
+

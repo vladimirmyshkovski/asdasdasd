@@ -1,0 +1,67 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import PlanTable from '../../../components/cms/plans/PlanTable.astro';
+import {
+  getTelegramChannelsByAccount,
+  getPlansByChannelId,
+  getTelegramChannelById
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type Channel = NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>>[number];
+type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number];
+
+let channelId = Astro.url.searchParams.get('channelId') || '';
+let channels: Channel[] = [];
+let plans: Plan[] = []
+
+try {
+  if (channelId) {
+    const response = await getTelegramChannelById(
+      { id: channelId },
+      { token , fetchPolicy }
+    )
+    if (response) channelId = response.id
+  } else {
+    channels = await getTelegramChannelsByAccount(
+      { token, fetchPolicy }
+    ) || [];
+    channelId = channels.length > 0 ? channels[0].id : '';
+  }
+  if (channelId) {
+    plans = await getPlansByChannelId(
+      { channelId },
+      { token, fetchPolicy }
+    ) || [];
+  } else {
+    Astro.redirect('/404');
+  }
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title="CMS plans">
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href="/cms/plans/create"
+          class="btn btn-primary"
+      >
+          Create new Plan
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center px-5">
+    <div class="card w-full shadow-xl">
+      <PlanTable plans={plans} />
+    </div>
+  </div>
+</Layout>
+
+

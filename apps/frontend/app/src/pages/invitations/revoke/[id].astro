@@ -1,0 +1,21 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+// No revokeInvitation mutation available in GQL schema
+// Navigate back to invitations list
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+return Astro.redirect(orgId ? `/invitations?orgId=${orgId}` : '/invitations');
+---
+
+<!-- This page exists as a placeholder but revokeInvitation is not available in the GQL schema -->
+<Layout title="Revoke Invitation">
+  <div class="flex flex-col items-center justify-center p-20">
+    <p class="text-lg mb-4">Revoke functionality not available for Invitations</p>
+    <p class="text-sm text-gray-500 mb-4">
+      The <code>revokeInvitation</code> mutation is not exposed in the GraphQL schema.
+    </p>
+    <a href={orgId ? `/invitations?orgId=${orgId}` : '/invitations'} class="btn btn-primary">
+      Back to Invitations
+    </a>
+  </div>
+</Layout>

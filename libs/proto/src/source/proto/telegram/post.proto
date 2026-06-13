@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramPostService {
+  rpc CreateTelegramPost (CreateTelegramPostRequest) returns (CreateTelegramPostResponse) {}
+  rpc GetTelegramPostById (GetTelegramPostByIdRequest) returns (GetTelegramPostByIdResponse) {}
+  rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
+  rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) {}
+  rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) {}
+}
+
+enum TelegramPostServiceErrorCode {
+  CHANNEL_DOES_NOT_EXIST = 0;
+  POST_DOES_NOT_EXIST = 1;
+ }
+
+message CreateTelegramPostRequest {
+    string channel = 1;
+    string raw = 2;
+    string url = 3;
+    optional string groupedId = 4;
+  }
+
+  message CreateTelegramPostSuccessResponse {
+    string id = 1;
+  }
+
+  message CreateTelegramPostErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message CreateTelegramPostResponse {
+    oneof response {
+      CreateTelegramPostSuccessResponse success = 1;
+      CreateTelegramPostErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message TelegramMessage{
+    string id = 1;
+    string tgId = 2;
+    string messageContentId = 3;
+  }
+
+  message GetTelegramPostByIdRequest {
+    string id = 1;
+  }
+
+  message GetTelegramPostByIdSuccessResponse {
+    string channel = 1;
+    string url = 2;
+    repeated TelegramMessage messages = 3;
+    optional string groupedId = 4;
+  }
+
+  message GetTelegramPostByIdErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message GetTelegramPostByIdResponse {
+    oneof response {
+      GetTelegramPostByIdSuccessResponse success = 1;
+      GetTelegramPostByIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message GetTelegramPostsCountByChannelIdRequest {
+    string id = 1;
+  }
+
+  message GetTelegramPostsCountByChannelIdSuccessResponse {
+    int32 count = 1;
+  }
+
+  message GetTelegramPostsCountByChannelIdErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message GetTelegramPostsCountByChannelIdResponse {
+    oneof response {
+      GetTelegramPostsCountByChannelIdSuccessResponse success = 1;
+      GetTelegramPostsCountByChannelIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message UpdateTelegramPostByIdRequest {
+    string id = 1;
+    string channel = 2;
+    string raw = 3;
+    string url = 4;
+    optional string groupedId = 5;
+  }
+
+  message UpdateTelegramPostByIdSuccessResponse {
+    string id = 1;
+  }
+
+  message UpdateTelegramPostByIdErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message UpdateTelegramPostByIdResponse {
+    oneof response {
+      UpdateTelegramPostByIdSuccessResponse success = 1;
+      UpdateTelegramPostByIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////
+
+  message DeleteTelegramPostByIdRequest {
+    string id = 1;
+  }
+
+  message DeleteTelegramPostByIdSuccessResponse {
+    string id = 1;
+  }
+
+  message DeleteTelegramPostByIdErrorResponse {
+    TelegramPostServiceErrorCode code = 1;
+    string message = 2;
+  }
+
+  message DeleteTelegramPostByIdResponse {
+    oneof response {
+      DeleteTelegramPostByIdSuccessResponse success = 1;
+      DeleteTelegramPostByIdErrorResponse error = 2;
+    }
+  }
+
+  ////////////////////////////////////////////////

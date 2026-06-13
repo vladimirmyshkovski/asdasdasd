@@ -1,0 +1,63 @@
+syntax = "proto3";
+package billing;
+
+// ─── WalletService — resource buckets, escrow, payouts ────────
+service WalletService {
+  rpc GetWallet(WalletRequest) returns (WalletResponse);
+  rpc CheckAndConsumeResource(ResourceRequest) returns (ResourceResponse);
+  rpc LockEscrowFunds(EscrowRequest) returns (EscrowResponse);
+  rpc ReleaseEscrowFunds(PayoutRequest) returns (PayoutResponse);
+}
+
+message ResourceRequest {
+  string organization_id = 1;
+  string resource_type = 2;  // "CmsPosts", "SearchApiRequests", "USD", etc.
+  int32 amount = 3;
+}
+
+message ResourceResponse {
+  bool allowed = 1;
+  string charging_mode = 2;  // "PACKAGE", "PAY_AS_YOU_GO", "DENIED"
+  string reason = 3;
+}
+
+message EscrowRequest {
+  string organization_id = 1;
+  string task_id = 2;
+  string resource_type = 3;  // "USD" или ресурс
+  // NOTE: BILLING.md line 168 says "decimal total_amount" — protobuf doesn't have decimal, use string or int64 (cents)
+  int64 total_amount_cents = 4;
+}
+
+message EscrowResponse {
+  bool locked = 1;
+  string escrow_transaction_id = 2;
+}
+
+message PayoutRequest {
+  string task_id = 1;
+  string executor_id = 2;
+  int64 amount_cents = 3;
+  int64 platform_fee_cents = 4;
+}
+
+message PayoutResponse {
+  bool paid = 1;
+  string payout_transaction_id = 2;
+}
+
+message WalletRequest {
+  string organization_id = 1;
+  repeated string resource_types = 2;
+}
+
+message WalletResponse {
+  repeated WalletEntry entries = 1;
+}
+
+message WalletEntry {
+  string resource_type = 1;
+  int64 available_amount = 2;
+  int64 locked_amount = 3;
+  int64 expires_at_unix = 4;
+}

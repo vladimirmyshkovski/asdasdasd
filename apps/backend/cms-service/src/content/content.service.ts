@@ -1,136 +1,164 @@
 import { Injectable } from '@nestjs/common';
+import { ContentServiceErrorCode } from '@kvads/proto/dist/target/cms/content/content.pb';
+import { ContentDatabaseProvider } from './providers';
 import {
-  CreateContentErrorResponse_ErrorCode,
-  CreateContentRequest,
-  CreateContentResponse,
-  DeleteContentByIdErrorResponse_ErrorCode,
-  DeleteContentByIdResponse,
-  GetContentByIdErrorResponse_ErrorCode,
-  GetContentByIdRequest,
-  GetContentByIdResponse,
-  RestoreContentByIdErrorResponse_ErrorCode,
-  RestoreContentByIdResponse,
-  UpdateContentByIdErrorResponse_ErrorCode,
-  UpdateContentByIdRequest,
-  UpdateContentByIdResponse,
-} from './content.pb';
-import { ContentDatabaseProvider } from './providers/db.provider';
-import { DeleteContentByIdRequestDto } from './dto/deleteContentById.dto';
-import { RestoreContentByIdRequestDto } from './dto/restoreContentByIdRequest.dto';
+  CreateContentRequestDto,
+  CreateContentResponseDto,
+  DeleteContentByIdRequestDto,
+  DeleteContentByIdResponseDto,
+  GetContentByIdRequestDto,
+  RestoreContentByIdRequestDto,
+  RestoreContentByIdResponseDto,
+  UpdateContentByIdRequestDto,
+  UpdateContentByIdResponseDto,
+} from '@kvads/proto/dist/target/cms/content/dto';
+import {
+  GetContentByIdResponseDto,
+  GetContentByIdSuccessResponseDto,
+} from './dto/getContentById.dto';
+import { MessageContentDto } from './dto';
+import { getLogger } from '@kvads/common-module';
+import { handleContentServiceError } from './content.helper';
 
+// @Logger()
 @Injectable()
 export class ContentService {
+  // eslint-disable-next-line prettier/prettier
+
+  private readonly = getLogger('ContentService');
   constructor(private readonly database: ContentDatabaseProvider) {}
 
   async createContent(
-    request: CreateContentRequest,
-  ): Promise<CreateContentResponse> {
+    request: CreateContentRequestDto,
+  ): Promise<CreateContentResponseDto> {
     try {
-      const success = await this.database.createContent(request);
+      const raw = request.raw;
+      const success = await this.database.createContent({
+        raw,
+        versionId: '1',
+      });
+      const messageContent = JSON.parse(raw) as {
+        prevId: null;
+        files: { text: string; url: string }[];
+      };
+      for (let i = 0; i < messageContent.files.length; i++) {
+        await this.database.createMessageContent({
+          contentId: success.id,
+          prevId: messageContent.prevId,
+          text: messageContent.files[i].text,
+          url: messageContent.files[i].url,
+        });
+      }
       if (success) {
         return { success };
       }
-      console.log(success);
-      return {
-        error: {
-          code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
-          message: 'unknown error',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.errorMessage === 'INVALID_RAW')
-        return {
-          error: {
-            code: CreateContentErrorResponse_ErrorCode.INVALID_RAW,
-            message: 'invalid data',
-          },
-        };
-      else {
-        console.log(err);
-        return {
-          error: {
-            code: CreateContentErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
-      }
+      return handleContentServiceError(err);
     }
   }
 
   async getContentById(
-    request: GetContentByIdRequest,
-  ): Promise<GetContentByIdResponse> {
+    request: GetContentByIdRequestDto,
+  ): Promise<GetContentByIdResponseDto> {
     try {
       const success = await this.database.getContentById(request);
       if (success) {
-        return { success: { raw: success.raw as string } };
+        const messages: MessageContentDto[] = [];
+        const resp = await this.database.getMessageContentByContentId({
+          contentId: request.id,
+        });
+        for (const message of resp) {
+          messages.push(message as MessageContentDto);
+        }
+        const raw = JSON.stringify(messages);
+        return {
+          success: {
+            id: request.id,
+            raw,
+            versionId: success.versionId,
+            prev: success.prev != null ? success.prev : undefined,
+            next: success.next != null ? success.next : undefined,
+          },
+        };
       }
-      return {
-        error: {
-          code: GetContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.errorMessage === 'INVALID_ID')
-        return {
-          error: {
-            code: GetContentByIdErrorResponse_ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else
-        return {
-          error: {
-            code: GetContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 
+  handleGetContentErrors(
+    contentResponse: GetContentByIdResponseDto,
+  ): GetContentByIdSuccessResponseDto {
+    if (!contentResponse.success) {
+      if (contentResponse.error)
+        throw new Error('handleGetContentErrors::CONTENT_DOES_NOT_EXIST');
+      else throw new Error('handleGetContentErrors::UNRECOGNIZED');
+    }
+    return contentResponse.success;
+  }
+
   async updateContentById(
-    request: UpdateContentByIdRequest,
-  ): Promise<UpdateContentByIdResponse> {
+    request: UpdateContentByIdRequestDto,
+  ): Promise<UpdateContentByIdResponseDto> {
     try {
-      const success = await this.database.updateContentById(request);
-      if (success) {
-        return { success };
+      //request.raw = JSON.parse(request.raw);
+      const prevContent = await this.getContentById({ id: request.id });
+      if (!prevContent.success) {
+        if (prevContent.error) {
+          return handleContentServiceError({
+            code: prevContent.error.code,
+          });
+        }
+        return handleContentServiceError({
+          code: ContentServiceErrorCode.UNRECOGNIZED,
+        });
       }
-      return {
-        error: {
-          code: UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      const newVersionId = (
+        Number(prevContent.success.versionId) + 1
+      ).toString();
+      const nextContent = await this.database.createContent({
+        raw: request.raw,
+        versionId: newVersionId,
+        prevContentId: prevContent.success.id,
+      });
+
+      if (nextContent) {
+        const messageContent = JSON.parse(request.raw) as {
+          files: { text: string; url: string; prevId: string }[];
+        };
+        for (let i = 0; i < messageContent.files.length; i++) {
+          await this.database.createMessageContent({
+            contentId: nextContent.id,
+            prevId: messageContent.files[i].prevId,
+            text: messageContent.files[i].text,
+            url: messageContent.files[i].url,
+          });
+        }
+        await this.database.updateContentById({
+          id: prevContent.success.id,
+          raw: {},
+          prevContentId: prevContent.success.prev,
+          nextContentId: nextContent.id,
+        });
+        return { success: nextContent };
+      }
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.UNRECOGNIZED,
+      });
     } catch (err) {
-      if (err.message === 'DOES_NOT_EXIST')
-        return {
-          error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === 'INVALID_ROW')
-        return {
-          error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.INVALID_RAW,
-            message: 'invalid row',
-          },
-        };
-      else
-        return {
-          error: {
-            code: UpdateContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
-  ): Promise<DeleteContentByIdResponse> {
+  ): Promise<DeleteContentByIdResponseDto> {
     try {
       const result = await this.database.isContentDeletedById({
         id: request.id,
@@ -139,41 +167,17 @@ export class ContentService {
 
       const success = await this.database.switchIsDeletedContentById(request);
       if (success) return { success };
-      return {
-        error: {
-          code: DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
-        return {
-          error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === 'INVALID_ID')
-        return {
-          error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else
-        return {
-          error: {
-            code: DeleteContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 
   async restoreContentById(
     request: RestoreContentByIdRequestDto,
-  ): Promise<RestoreContentByIdResponse> {
+  ): Promise<RestoreContentByIdResponseDto> {
     try {
       const result = await this.database.isContentDeletedById({
         id: request.id,
@@ -182,42 +186,11 @@ export class ContentService {
 
       const success = await this.database.switchIsDeletedContentById(request);
       if (success) return { success };
-      return {
-        error: {
-          code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-          message: 'content does not exist',
-        },
-      };
+      return handleContentServiceError({
+        code: ContentServiceErrorCode.DOES_NOT_EXIST,
+      });
     } catch (err) {
-      console.log(err);
-      if (err.message === 'DOES_NOT_EXIST')
-        return {
-          error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.DOES_NOT_EXIST,
-            message: 'content does not exist',
-          },
-        };
-      else if (err.message === 'INVALID_ID')
-        return {
-          error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.INVALID_ID,
-            message: 'invalid id',
-          },
-        };
-      else if (err.message === 'IS_NOT_DELETED')
-        return {
-          error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.IS_NOT_DELETED,
-            message: 'content is not deleted',
-          },
-        };
-      else
-        return {
-          error: {
-            code: RestoreContentByIdErrorResponse_ErrorCode.UNRECOGNIZED,
-            message: 'unknown error',
-          },
-        };
+      return handleContentServiceError(err);
     }
   }
 }

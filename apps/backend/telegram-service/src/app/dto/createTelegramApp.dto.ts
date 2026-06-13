@@ -1,49 +1,73 @@
+import { IsString, IsUUID } from 'class-validator';
 import type {
   CreateTelegramAppArgs,
   CreateTelegramAppReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   CreateTelegramAppRequest,
   CreateTelegramAppResponse,
   CreateTelegramAppErrorResponse,
   CreateTelegramAppSuccessResponse,
-  CreateTelegramAppErrorResponse_ErrorCode,
-} from '../app.pb';
+  TelegramAppServiceErrorCode,
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
+  @IsUUID()
   account: string;
+
+  @IsString()
   phone: string;
-  name: string;
-  apiId: number;
+
+  // @IsString()
+  // name: string;
+
+  @IsString()
+  apiId: string;
+
+  @IsString()
   apiHash: string;
+
+  @IsString()
   password: string;
+
+  @IsString()
   sessionString: string;
+
+  @IsString()
   phoneCodeHash: string;
 }
 
 export class CreateTelegramAppOutputDto implements CreateTelegramAppReturns {
+  @IsUUID()
   id: string;
 }
 
 export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
+  @IsUUID()
   account: string;
+
+  @IsString()
   phone: string;
-  name: string;
-  apiId: number;
+
+  // @IsString()
+  // name: string;
+
+  @IsString()
+  apiId: string;
+
+  @IsString()
   apiHash: string;
+
+  @IsString()
   password: string;
 }
 
-export class CreateTelegramAppErrorResponseDto
-  implements CreateTelegramAppErrorResponse
-{
-  code: CreateTelegramAppErrorResponse_ErrorCode;
+export class CreateTelegramAppErrorResponseDto implements CreateTelegramAppErrorResponse {
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class CreateTelegramAppSuccessResponseDto
-  implements CreateTelegramAppSuccessResponse
-{
+export class CreateTelegramAppSuccessResponseDto implements CreateTelegramAppSuccessResponse {
   id: string;
 }
 

@@ -1,0 +1,78 @@
+---
+import Dashboard from '../../../../../layouts/Dashboard.astro';
+import { 
+  getTelegramAppById,
+  getTelegramAppAdminedPublicChannelsById,
+  createTelegramChannels
+} from '@kvads/gql/src';
+import PublicChanneslTable from '../../../../../components/telegram/channels/PublicChannelsTable.astro';
+
+interface Props {
+  id: string;
+}
+
+const id = Astro.params.id || '';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let app: Awaited<ReturnType<typeof getTelegramAppById>>; 
+let channels: NonNullable<Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>> = [];
+
+try {
+  app = await getTelegramAppById({ id }, { token });
+  if (!app) {
+    return Astro.redirect(`/telegram/apps`);
+  }
+  channels = await getTelegramAppAdminedPublicChannelsById({ id }, { token }) || []
+} catch (error) {
+  console.error('error', error);
+  return Astro.redirect(`/telegram/apps`);
+}
+
+console.log('app', app);
+
+if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
+  try {
+      const data = await Astro.request.formData();
+      console.log('data', data)
+      const appId = app.id;
+      const username = data.get("username") as string;
+      console.log('username', username);
+      let channelData = channels.find((channel) => channel.username === username)
+      let channel = Object.assign({}, channelData);
+      delete channel.__typename
+      // delete channel.date
+      console.log('channel', channel)
+      if (channel) {
+        const response = await createTelegramChannels(
+          {
+            createTelegramChannelsData: {
+              channels: [
+                {
+                  appId,
+                  username,
+                  selected: true,
+                  accessHash: channel.accessHash,
+                  raw: '',
+                  channelId: channel.channelId
+                }
+              ]
+            }
+          },
+          { token }
+        )
+        console.log('response', response);
+
+      }
+    } catch (error) {
+      console.error(`error`, error)
+  }
+}
+---
+<Dashboard title="Crete new Telegram Application">
+  <div class="p-5">
+    <PublicChanneslTable {channels} {app} />
+  </div>
+</Dashboard>

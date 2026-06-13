@@ -1,0 +1,23 @@
+
+---
+interface Props {
+  app: {
+    id: string;
+    apiId: string;
+    apiHash: string;
+    phone: string;
+  }
+}
+const app = Astro.props.app;
+---
+<div class="flex flex-column justify-center align-center m-20">
+  <div class="card w-full shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">{ app.id }</h2>
+      <p>{ app.phone }</p>
+      <div class="card-actions justify-end">
+        <button class="btn btn-primary">Learn now!</button>
+      </div>
+    </div>
+  </div>
+</div>

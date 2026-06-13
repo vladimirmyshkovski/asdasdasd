@@ -1,0 +1,111 @@
+---
+import Layout from '../../../../../../layouts/Dashboard.astro';
+import {
+  getPublicationById,
+} from '@kvads/gql/src';
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+const id = Astro.params.id as string;
+const publicationId = Astro.params.publicationId as string;
+let publication: {
+  __typename?: "PublicationModel" | undefined;
+  id: string;
+  postId?: string | null | undefined;
+  status: string;
+  channel?: {
+    __typename?: "TelegramChannelModel" | undefined;
+    id: string;
+  };
+  content?: {
+    __typename?: "ContentModel" | undefined;
+    id: string;
+    raw: string;
+    versionId: string;
+  } | null | undefined;
+  plan?: {
+    __typename?: "PlanModel" | undefined;
+    id: string;
+  } | null | undefined;
+} | undefined;
+
+let raw = { text: '', message: '' };
+const fetchPolicy = 'cache-first'
+
+try {
+  const publicationFromServer = await getPublicationById(
+    { id: publicationId },
+    { token , fetchPolicy }
+  );
+  if (publicationFromServer) publication = publicationFromServer;
+  raw = JSON.parse(publication?.content?.raw || '{}')
+} catch (error) {
+  console.error('error', error);
+}
+---
+<Layout title={`CMS publicationo #${publicationId}`}>
+  <div class="flex flex-column justify-end align-center p-5">
+    <div>
+      <a
+          href={`/cms/plans/${id}/publications/create`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+          Create new Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/update`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+          Edit Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/orders`}
+          class="btn btn-sm btn-outline btn-primary"
+      >
+         View Orders
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/publish`}
+          class="btn btn-sm btn-outline btn-success"
+      >
+          Publish Publication
+      </a>
+      <a
+          href={`/cms/plans/${id}/publications/${publicationId}/delete`}
+          class="btn btn-sm btn-outline btn-error"
+      >
+          Delete Publication
+      </a>
+    </div>
+  </div>
+  <div class="flex flex-column justify-center align-center" set:html={ raw.message || raw.text }>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    Status: { publication?.status }
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/cms/plans/${id}/publications/${publicationId}`}
+    >
+      Publication
+    </a>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/telegram/channels/${publication?.channel?.id}`}
+    >
+      Channel
+    </a>
+  </div>
+  <div class="flex flex-column justify-center align-center">
+    <a
+      class="link link-primary"
+      href={`/cms/plans/${id}`}
+    >
+      Plan
+    </a>
+  </div>
+</Layout>

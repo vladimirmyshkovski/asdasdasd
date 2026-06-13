@@ -1,0 +1,89 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import {
+  getInvitationByToken,
+  acceptInvitation,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const tokenStr = Astro.params.token as string;
+
+let invitation: any = undefined;
+let error = '';
+let success = false;
+let acceptedOrgId = '';
+
+try {
+  const result = await getInvitationByToken({ token: tokenStr }, { token, fetchPolicy });
+  if (result) invitation = result as any;
+} catch (e) {
+  error = 'Failed to find invitation';
+  console.error('Error fetching invitation by token', e);
+}
+
+if (Astro.request.method === "POST" && invitation) {
+  try {
+    const response = await acceptInvitation({ token: tokenStr }, { token });
+    if (response && response.id) {
+      success = true;
+      acceptedOrgId = response.organizationId || '';
+    } else {
+      error = 'Failed to accept invitation';
+    }
+  } catch (e) {
+    error = 'Error accepting invitation';
+    console.error('Error in accept/[token]', e);
+  }
+}
+---
+
+<Layout title="Accept Invitation">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Invitation Accepted!</h2>
+          <p class="mb-4">You have successfully joined the organization.</p>
+          {acceptedOrgId && (
+            <a href={`/organizations/${acceptedOrgId}`} class="btn btn-primary">
+              View Organization
+            </a>
+          )}
+        </div>
+      </div>
+    ) : (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          {invitation ? (
+            <>
+              <h2 class="card-title text-2xl mb-4">Accept Invitation</h2>
+              <p class="mb-4">
+                You have been invited to join <strong>Organization ID</strong>:<br />
+                <code>{invitation.organizationId}</code>
+              </p>
+              {invitation.email && (
+                <p class="mb-4">Email: {invitation.email}</p>
+              )}
+              <form method="POST">
+                <button type="submit" class="btn btn-primary w-full">Accept Invitation</button>
+              </form>
+            </>
+          ) : !error ? (
+            <p class="text-center py-4">Looking up invitation...</p>
+          ) : null}
+        </div>
+      </div>
+    )}
+  </div>
+</Layout>

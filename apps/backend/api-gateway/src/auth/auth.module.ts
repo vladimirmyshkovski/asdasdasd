@@ -1,35 +1,33 @@
 import { Module } from '@nestjs/common';
-import { PassportModule } from '@nestjs/passport';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { getGRPCOptions } from '../common';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { JwtStrategy, LocalStrategy } from './strategies';
-import { USER_SERVICE_NAME } from './user.pb';
-
-const options = getGRPCOptions(USER_SERVICE_NAME, '../../../proto');
+import { ClientsModule } from '@nestjs/microservices';
+import { AUTH_SERVICE_CLIENT_OPTIONS } from '../common/options';
+import { JwtService } from '@nestjs/jwt';
+import { AccountModule } from './account/account.module';
+import { OrganizationModule } from './organization/organization.module';
+import { TeamModule } from './team/team.module';
+import { MemberModule } from './member/member.module';
+import { CustomRoleModule } from './customrole/customrole.module';
+import { InvitationModule } from './invitation/invitation.module';
 
 @Module({
   imports: [
-    ClientsModule.register([
-      {
-        name: USER_SERVICE_NAME,
-        transport: Transport.GRPC,
-        options,
-      },
-    ]),
-
-    PassportModule,
-    /*
-    JwtModule.register({
-      global: true,
-      secret: 'jwtConstants.secret',
-      signOptions: { expiresIn: '60s' },
-    }),
-    */
+    ClientsModule.register([AUTH_SERVICE_CLIENT_OPTIONS]),
+    AccountModule,
+    OrganizationModule,
+    TeamModule,
+    MemberModule,
+    CustomRoleModule,
+    InvitationModule,
   ],
-  exports: [AuthService],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, LocalStrategy],
+  providers: [JwtService],
+  exports: [
+    JwtService,
+    AccountModule,
+    OrganizationModule,
+    TeamModule,
+    MemberModule,
+    CustomRoleModule,
+    InvitationModule,
+  ],
 })
 export class AuthModule {}

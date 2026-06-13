@@ -1,0 +1,261 @@
+syntax = "proto3";
+
+package telegram;
+
+service TelegramAppService {
+  rpc CreateTelegramApp (CreateTelegramAppRequest) returns (CreateTelegramAppResponse) {}
+  rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
+  rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
+  rpc DeleteTelegramAppById (DeleteTelegramAppByIdRequest) returns (DeleteTelegramAppByIdResponse) {}
+  rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
+  rpc GetTelegramAppsCountByAccount (GetTelegramAppsCountByAccountRequest) returns (GetTelegramAppsCountByAccountResponse) {}
+
+  rpc SendCodeById(SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
+  rpc VerifyCodeById (VerifyCodeByIdRequest) returns (VerifyCodeByIdResponse) {}
+  rpc GetAllTelegramAppIds (GetAllTelegramAppIdsRequest) returns (GetAllTelegramAppIdsResponse) {}
+}
+
+enum TelegramAppServiceErrorCode {
+  TELEGRAM_APP_DOES_NOT_EXIST = 0;
+  TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS = 1;
+  TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS = 2;
+  TELEGRAM_APP_INVALID_SESSION = 3;
+  TELEGRAM_APP_INVALID_PASSWORD = 4;
+  TELEGRAM_APP_INVALID_CODE = 5;
+  TELEGRAM_APP_ALREADY_EXISTS = 6;
+  TELEGRAM_APP_ALREADY_ACTIVATED = 7;
+  TELEGRAM_APP_ALREADY_DEACTIVATED = 8;
+
+  TELEGRAM_CHANNEL_DOES_NOT_EXISTS = 9;
+  TELEGRAM_CHANNELS_DOES_NOT_EXISTS = 10;
+
+  ACCOUNT_DOES_NOT_EXISTS = 11;
+  FILES_ARE_NOT_LOADING_NOW = 12;
+  USER_DOES_NOT_EXISTS = 13;
+  USER_IS_NOT_PARTICIPANT = 14;
+  CHAT_ADMIN_REQUIRED = 15;
+  MESSAGE_IS_NOT_EXISTS = 16;
+  MESSAGE_IS_NOT_MODIFIED = 17;
+  CAN_NOT_CHANGE_ON_THIS_FILE = 18;
+  WRONG_FILE_URL = 19;
+  POST_IS_NOT_EXISTS = 20;
+  MESSAGE_ID_INVALID = 21;
+  MESSAGE_DELETE_FORBIDDEN = 22;
+  FILE_IS_TOO_BIG = 23;
+  CAN_NOT_GROUP_DIFFERENT_FILES = 24;
+  CAN_NOT_SEND_EMPTY_FILE = 25;
+}
+
+
+message CreateTelegramAppRequest {
+  string account = 1;
+  string phone = 2;
+  string apiId = 4;
+  string apiHash = 5;
+  string password = 6;
+}
+
+message CreateTelegramAppSuccessResponse {
+  string id = 1;
+}
+
+message CreateTelegramAppErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateTelegramAppResponse {
+  oneof response {
+    CreateTelegramAppSuccessResponse success = 1;
+    CreateTelegramAppErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramAppByIdRequest {
+  string id = 1;
+}
+
+message GetTelegramAppByIdSuccessResponse {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  optional string password = 8;
+}
+
+message GetTelegramAppByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppByIdResponse {
+  oneof response {
+    GetTelegramAppByIdSuccessResponse success = 1;
+    GetTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+message UpdateTelegramAppByIdRequest {
+  string id = 1;
+  optional string sessionString = 2;
+  optional string password = 3;
+  optional bool active = 4;
+}
+
+message UpdateTelegramAppByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramAppByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramAppByIdResponse {
+  oneof response {
+    UpdateTelegramAppByIdSuccessResponse success = 1;
+    UpdateTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+message GetTelegramAppsByAccountRequest {
+  string account = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetTelegramAppsByAccountApp {
+  string id = 1;
+  string account = 2;
+  string phone = 3;
+  string apiId = 5;
+  string apiHash = 6;
+  bool active = 7;
+  string password = 8;
+}
+
+message GetTelegramAppsByAccountSuccessResponse {
+  repeated GetTelegramAppsByAccountApp apps = 1;
+}
+
+message GetTelegramAppsByAccountErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsByAccountResponse {
+  oneof response {
+    GetTelegramAppsByAccountSuccessResponse success = 1;
+    GetTelegramAppsByAccountErrorResponse error  = 2;
+  }
+}
+
+
+message GetTelegramAppsCountByAccountRequest {
+  string account = 1;
+}
+
+message GetTelegramAppsCountByAccountSuccessResponse {
+  int32 count = 1;
+}
+
+message GetTelegramAppsCountByAccountErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetTelegramAppsCountByAccountResponse {
+  oneof response {
+    GetTelegramAppsCountByAccountSuccessResponse success = 1;
+    GetTelegramAppsCountByAccountErrorResponse error  = 2;
+  }
+}
+
+
+message DeleteTelegramAppByIdRequest {
+  string id = 1;
+}
+
+message DeleteTelegramAppByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTelegramAppByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTelegramAppByIdResponse {
+  oneof response {
+    DeleteTelegramAppByIdSuccessResponse success = 1;
+    DeleteTelegramAppByIdErrorResponse error  = 2;
+  }
+}
+
+
+message SendCodeByIdRequest {
+  string id = 1;
+}
+
+message SendCodeByIdSuccessResponse {
+  bool sent = 1;
+}
+
+message SendCodeByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SendCodeByIdResponse {
+  oneof response {
+    SendCodeByIdSuccessResponse success = 1;
+    SendCodeByIdErrorResponse error = 2;
+  }
+}
+
+message VerifyCodeByIdRequest {
+  string id = 1;
+  string code = 2;
+}
+
+message VerifyCodeByIdSuccessResponse {
+  bool verified = 1;
+}
+
+message VerifyCodeByIdErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message VerifyCodeByIdResponse {
+  oneof response {
+    VerifyCodeByIdSuccessResponse success = 1;
+    VerifyCodeByIdErrorResponse error = 2;
+  }
+}
+
+message GetAllTelegramAppIdsRequest {
+  optional int32 offset = 1;
+  optional int32 limit = 2;
+}
+
+message GetAllTelegramAppIdsSuccessResponse {
+  repeated string appIds = 1;
+}
+
+message GetAllTelegramAppIdsErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAllTelegramAppIdsResponse {
+  oneof response {
+    GetAllTelegramAppIdsSuccessResponse success = 1;
+    GetAllTelegramAppIdsErrorResponse error = 2;
+  }
+}

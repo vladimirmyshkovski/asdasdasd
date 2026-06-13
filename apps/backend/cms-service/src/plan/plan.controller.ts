@@ -12,26 +12,46 @@ import {
   DeletePlanByIdResponse,
   RestorePlanByIdRequest,
   RestorePlanByIdResponse,
-} from './plan.pb';
+  GetPlansByChannelIdRequest,
+  GetPlansByChannelIdResponse,
+  GetPlansByChannelIdsRequest,
+  GetPlansByChannelIdsResponse,
+} from '@kvads/proto/dist/target/cms/plan.pb';
 import { PlanService } from './plan.service';
+import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { getLogger } from './plan.logger';
 
+@Logger()
 @Controller()
 @PlanServiceControllerMethods()
 export class PlanController implements PlanServiceController {
+  private readonly logger = getLogger('CmsPlanController');
   constructor(private readonly planService: PlanService) {}
 
+  async getPlansByChannelId(
+    request: GetPlansByChannelIdRequest,
+  ): Promise<GetPlansByChannelIdResponse> {
+    return await this.planService.getPlansByChannelId(request);
+  }
+
+  async getPlansByChannelIds(
+    request: GetPlansByChannelIdsRequest,
+  ): Promise<GetPlansByChannelIdsResponse> {
+    return await this.planService.getPlansByChannelIds(request);
+  }
+
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    return this.planService.createPlan(request);
+    return await this.planService.createPlan(request);
   }
 
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
-    return this.planService.getPlanById(request);
+    return await this.planService.getPlanById(request);
   }
 
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    return this.planService.updatePlanById(request);
+    return await this.planService.updatePlanById(request);
   }
 
   async deletePlanById(

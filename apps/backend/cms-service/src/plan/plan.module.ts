@@ -1,14 +1,21 @@
 import { Module } from '@nestjs/common';
-import { EdgeDBModule } from '@kvads/edgedb-module';
+import { GelModule } from '@kvads/gel-module';
 import { PlanService } from './plan.service';
-import { edgedbClient as client } from './clients';
 import { PlanController } from './plan.controller';
 import { PlanDatabaseProvider } from './providers/db.provider';
+import { PlanConsumer } from './plan.consumer';
+import { BullModule } from '@nestjs/bull';
+import { gelClient as client } from '../common';
 
 @Module({
-  imports: [EdgeDBModule.register(client)],
+  imports: [
+    GelModule.register(client),
+    BullModule.registerQueue({
+      name: 'cms:plan',
+    }),
+  ],
   controllers: [PlanController],
-  providers: [PlanService, PlanDatabaseProvider],
+  providers: [PlanService, PlanDatabaseProvider, PlanConsumer],
   exports: [PlanService, PlanDatabaseProvider],
 })
 export class PlanModule {}

@@ -1,0 +1,86 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import { createInvitation } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+let error = '';
+let success = false;
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const organizationId = data.get("orgId") as string;
+    const email = data.get("email") as string || undefined;
+
+    if (!organizationId) {
+      error = "Organization ID is required";
+    } else {
+      const response = await createInvitation({
+        createInvitationData: { organizationId, email }
+      }, { token });
+
+      if (response && response.id) {
+        success = true;
+      } else {
+        error = 'Failed to create invitation';
+      }
+    }
+  } catch (e) {
+    error = 'Error creating invitation';
+    console.error('Error in invitations/create', e);
+  }
+}
+---
+
+<Layout title="Create Invitation">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Invitation Created!</h2>
+          <p class="mb-4">Share the invitation link with the user.</p>
+          <a href={orgId ? `/invitations?orgId=${orgId}` : '/invitations'} class="btn btn-primary">View Invitations</a>
+        </div>
+      </div>
+    ) : (
+      <form method="POST" class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">Create Invitation</h2>
+
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Organization ID</span>
+            </label>
+            <input type="text" name="orgId" value={orgId} class="input input-bordered" required />
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Email (optional)</span>
+            </label>
+            <input type="email" name="email" placeholder="user@example.com" class="input input-bordered" />
+          </div>
+
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">Create Invitation</button>
+          </div>
+
+          <div class="form-control mt-2">
+            <a href={orgId ? `/invitations?orgId=${orgId}` : '/invitations'} class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    )}
+  </div>
+</Layout>

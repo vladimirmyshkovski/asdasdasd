@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package payment;
+
+service PaymentAmountService {
+  rpc CreatePaymentAmount(CreatePaymentAmountRequest) returns (CreatePaymentAmountResponse) {}
+  rpc GetPaymentAmountById(GetPaymentAmountByIdRequest) returns (GetPaymentAmountByIdResponse) {}
+}
+
+
+enum PaymentAmountServiceErrorCode {
+  CURRENCY_DOES_NOT_EXIST = 0;
+}
+
+
+message CreatePaymentAmountRequest {
+  string currencyId = 1;
+  int32 value = 2;
+}
+
+message CreatePaymentAmountSuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentAmountErrorResponse {
+  PaymentAmountServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentAmountResponse {
+  oneof response {
+    CreatePaymentAmountSuccessResponse success = 1;
+    CreatePaymentAmountErrorResponse error = 2;
+  }
+}
+
+
+message GetPaymentAmountByIdRequest {
+  string id = 1;
+}
+
+
+message GetPaymentAmountByIdSuccessResponse {
+  string id = 1;
+  string currencyId = 2;
+  int32 value = 3;
+}
+
+message GetPaymentAmountByIdErrorResponse {
+  PaymentAmountServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentAmountByIdResponse {
+  oneof response {
+    GetPaymentAmountByIdSuccessResponse success = 1;
+    GetPaymentAmountByIdErrorResponse error = 2;
+  }
+}

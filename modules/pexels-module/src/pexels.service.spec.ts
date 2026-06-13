@@ -72,12 +72,6 @@ describe('ImageService', () => {
     it('should return "id"', async () => {
       const { photos } = await pexelsService.searchImage(pexelsRequest);
       const photo = photos[0];
-      //console.log('photo', photo);
-      //console.log('response', response);
-      // console.log('photos', response.photos);
-      // console.log('next_page', response.next_page);
-      // console.log('prev_page', response.prev_page);
-      // console.log('total_results', response.total_results);
       expect(isNumber(photo.id)).toBe(true);
     });
 

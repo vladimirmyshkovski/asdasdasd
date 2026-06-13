@@ -1,25 +1,23 @@
 import type {
   GetTelegramAppByIdArgs,
   GetTelegramAppByIdReturns,
-} from '../../../edgeql/queries';
+} from '@apps/backend/telegram-service/edgeql/queries';
 import type {
   GetTelegramAppByIdErrorResponse,
-  GetTelegramAppByIdErrorResponse_ErrorCode,
   GetTelegramAppByIdRequest,
   GetTelegramAppByIdResponse,
   GetTelegramAppByIdSuccessResponse,
-} from '../app.pb';
+  TelegramAppServiceErrorCode,
+} from '@kvads/proto/src/target/telegram/app.pb';
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
   id: string;
 }
 
-export class GetTelegramAppByIdOutputDto
-  implements NonNullable<GetTelegramAppByIdReturns>
-{
+export class GetTelegramAppByIdOutputDto implements NonNullable<GetTelegramAppByIdReturns> {
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   sessionString: string;
   phone: string;
@@ -30,29 +28,23 @@ export class GetTelegramAppByIdRequestDto implements GetTelegramAppByIdRequest {
   id: string;
 }
 
-export class GetTelegramAppByIdSuccessResponseDto
-  implements GetTelegramAppByIdSuccessResponse
-{
+export class GetTelegramAppByIdSuccessResponseDto implements GetTelegramAppByIdSuccessResponse {
   id: string;
   account: string;
   apiHash: string;
-  apiId: number;
+  apiId: string;
   password: string;
   sessionString: string;
   phone: string;
   active: boolean;
 }
 
-export class GetTelegramAppByIdErrorResponseDto
-  implements GetTelegramAppByIdErrorResponse
-{
-  code: GetTelegramAppByIdErrorResponse_ErrorCode;
+export class GetTelegramAppByIdErrorResponseDto implements GetTelegramAppByIdErrorResponse {
+  code: TelegramAppServiceErrorCode;
   message: string;
 }
 
-export class GetTelegramAppByIdResponseDto
-  implements GetTelegramAppByIdResponse
-{
+export class GetTelegramAppByIdResponseDto implements GetTelegramAppByIdResponse {
   success?: GetTelegramAppByIdSuccessResponseDto;
   error?: GetTelegramAppByIdErrorResponseDto;
 }

@@ -1,0 +1,85 @@
+
+syntax = "proto3";
+
+package payment;
+
+service PaymentPlanService {
+  rpc CreatePaymentPlan (CreatePaymentPlanRequest) returns (CreatePaymentPlanResponse) {}
+  rpc GetPaymentPlanById (GetPaymentPlanByIdRequest) returns (GetPaymentPlanByIdResponse) {}
+  rpc GetPaymentPlans (GetPaymentPlansRequest) returns (GetPaymentPlansResponse) {}
+}
+
+
+
+enum PaymentPlanServiceErrorCode {
+  PAYMENT_PLAN_ALREADY_EXISTS = 0;
+  PAYMENT_PLAM_DOES_NOT_EXISTS = 1;
+}
+
+message CreatePaymentPlanRequest {
+  string name = 1;
+  string period = 2;
+}
+
+message CreatePaymentPlanSuccessResponse {
+  string id = 1;
+}
+
+message CreatePaymentPlanErrorResponse {
+  PaymentPlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePaymentPlanResponse {
+  oneof response {
+    CreatePaymentPlanSuccessResponse success = 1;
+    CreatePaymentPlanErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPaymentPlanByIdRequest {
+  string id = 1;
+}
+
+message GetPaymentPlanByIdSuccessResponse {
+  string id = 1;
+  string name = 2;
+  string period = 3;
+}
+
+message GetPaymentPlanByIdErrorResponse {
+  PaymentPlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentPlanByIdResponse {
+  oneof response {
+    GetPaymentPlanByIdSuccessResponse success = 1;
+    GetPaymentPlanByIdErrorResponse error = 2;
+  }
+}
+
+
+
+message GetPaymentPlansRequest {
+  optional int32 offset = 1;
+  optional int32 limit = 2;
+}
+
+message GetPaymentPlansSuccessResponse {
+  repeated GetPaymentPlanByIdSuccessResponse plans = 1;
+}
+
+message GetPaymentPlansErrorResponse {
+  PaymentPlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPaymentPlansResponse {
+  oneof response {
+    GetPaymentPlansSuccessResponse success = 1;
+    GetPaymentPlansErrorResponse error = 2;
+  }
+}

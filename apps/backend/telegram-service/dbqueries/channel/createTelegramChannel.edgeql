@@ -1,8 +1,12 @@
 insert TelegramChannel {
-  account := <uuid>$account,
+  app := (
+    select TelegramApp {
+      id
+    } filter .id = <uuid>$appId
+  ),
   username := <str>$username,
   raw := <json>$raw,
   selected := <bool>$selected,
-  channelId := <int64>$channelId,
+  channelId := <str>$channelId,
   accessHash := <str>$accessHash,
 }

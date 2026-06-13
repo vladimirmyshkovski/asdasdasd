@@ -1,0 +1,372 @@
+syntax = "proto3";
+
+package cms;
+
+service PublicationService {
+  rpc CreatePublication (CreatePublicationRequest) returns (CreatePublicationResponse) {}
+  rpc GetPublicationById (GetPublicationByIdRequest) returns (GetPublicationByIdResponse) {}
+  rpc GetPublicationsByPlanId (GetPublicationsByPlanIdRequest) returns (GetPublicationsByPlanIdResponse) {}
+  rpc GetPublicationsByChannelId (GetPublicationsByChannelIdRequest) returns (GetPublicationsByChannelIdResponse) {}
+  rpc UpdatePublicationById (UpdatePublicationByIdRequest) returns (UpdatePublicationByIdResponse) {}
+  rpc DeletePublicationById(DeletePublicationByIdRequest) returns (DeletePublicationByIdResponse) {}
+  rpc RestorePublicationById(RestorePublicationByIdRequest) returns (RestorePublicationByIdResponse) {}
+  rpc PublishPublicationById(PublishPublicationByIdRequest) returns (PublishPublicationByIdResponse) {}
+  rpc UnpublishPublicationById(UnpublishPublicationByIdRequest) returns (UnpublishPublicationByIdResponse) {}
+  rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
+  rpc FromTgMessagesToPublication (FromTgMessagesToPublicationRequest) returns (FromTgMessagesToPublicationResponse) {}
+  rpc UpdatePublicatedPostByPublicationId (UpdatePublicatedPostByPublicationIdRequest) returns (UpdatePublicatedPostByPublicationIdResponse) {}
+  
+}
+
+enum PublicationStatus {
+  ARCHIVED = 0;
+  CREATED = 1;
+  PLANED = 2;
+  PUBLISHED = 3;
+}
+
+////////////////////////////////////////////////
+enum PublicationServiceErrorCode {
+  PUBLICATION_DOES_NOT_EXIST = 0;
+  PLAN_DOES_NOT_EXIST = 1;
+  CONTENT_DOES_NOT_EXIST = 2;
+  CHANNEL_DOES_NOT_EXIST = 3;
+  POST_DOES_NOT_EXIST = 4;
+  INVALID_START_DATE = 5;
+  INVALID_END_DATE = 6;
+  INVALID_ID = 7;
+  IS_NOT_DELETED = 8;
+  PUBLICATION_IS_ALREADY_PUBLISHED = 9;
+  PUBLICATION_NOT_HAS_CONTENT = 10;
+  PUBLICATION_NOT_POSTED = 11;
+  PASSED_OLD_CONTENT = 12;
+}
+
+message Plan {
+  string id = 1;
+}
+
+message Content {
+  string id = 1;
+}
+
+message PublicationActionOrderExecution {
+  string id = 1;
+  string telegramAppId = 2;
+  string status = 3;
+}
+
+message PublicationActionOrder {
+  string id = 1;
+  string status = 2;
+  int32 count = 3;
+
+  bool completed = 4;
+  int32 totalExecutionsCount = 5;
+  int32 archivedExecutionsCount = 6;
+  int32 createdExecutionsCount = 7;
+  int32 processedExecutionsCount = 8;
+  int32 completedExecutionsCount = 9;
+  int32 canceledExecutionsCount = 10;
+
+  repeated PublicationActionOrderExecution executions = 11;
+}
+
+message UpdatePublicationByIdRequest {
+  string id = 1;
+  string planId = 2;
+  optional string channelId = 3;
+  optional string postId = 4;
+  string contentId = 5;
+  optional string startDate = 6;
+  optional string endDate = 7;
+  optional string status = 8;
+}
+
+////////////////////////////////////////////////
+message UpdatePublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message UpdatePublicationByIdResponse {
+  oneof response {
+    UpdatePublicationByIdSuccessResponse success = 1;
+    UpdatePublicationByIdErrorResponse error = 2;
+  }
+}
+
+
+////////////////////////////////////////////////
+message CreatePublicationRequest {
+  string planId = 1;
+  optional string contentId = 2;
+  optional string channelId = 3;
+  optional string postId = 4;
+  optional string startDate = 5;
+  optional string endDate = 6;
+  optional string status = 7;
+}
+
+message CreatePublicationErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreatePublicationSuccessResponse {
+  string id = 1;
+}
+
+message CreatePublicationResponse {
+  oneof response {
+    CreatePublicationSuccessResponse success = 1;
+    CreatePublicationErrorResponse error = 2;
+  }
+}
+
+
+////////////////////////////////////////////////
+message GetPublicationByIdRequest {
+  string id = 1;
+}
+
+message GetPublicationByIdSuccessResponse {
+  string id = 1;
+  optional Content content = 2;
+  optional string postId = 3;
+  optional string channelId = 4;
+  Plan plan = 5;
+  string startDate = 6;
+  string endDate = 7;
+  string status = 8;
+
+  optional int32 totalOrdersCount = 9;
+  optional int32 archivedOrdersCount = 10;
+  optional int32 createdOrdersCount = 11;
+  optional int32 processedOrdersCount = 12;
+  optional int32 completedOrdersCount = 13;
+  optional int32 canceledOrdersCount = 14;
+
+  repeated PublicationActionOrder orders = 15;
+}
+
+message GetPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationByIdResponse {
+  oneof response {
+    GetPublicationByIdSuccessResponse success = 1;
+    GetPublicationByIdErrorResponse error = 2;
+  }
+}
+
+
+////////////////////////////////////////////////
+message GetPublicationsByPlanIdRequest {
+  string planId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPublicationsByPlanIdSuccessResponse {
+  repeated GetPublicationByIdSuccessResponse publications = 1;
+}
+
+
+////////////////////////////////////////////////
+message GetPublicationsByPlanIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationsByPlanIdResponse {
+  oneof response {
+    GetPublicationsByPlanIdSuccessResponse success = 1;
+    GetPublicationsByPlanIdErrorResponse error = 2;
+  }
+}
+
+
+message DeletePublicationByIdRequest {
+  string id = 1;
+}
+
+message DeletePublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message DeletePublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message DeletePublicationByIdResponse {
+  oneof response {
+    DeletePublicationByIdSuccessResponse success = 1;
+    DeletePublicationByIdErrorResponse error = 2;
+  }
+}
+
+
+
+////////////////////////////////////////////////
+message GetPublicationsByChannelIdRequest {
+  string channelId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPublicationsByChannelIdSuccessResponse {
+  repeated GetPublicationByIdSuccessResponse publications = 1;
+}
+
+message GetPublicationsByChannelIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationsByChannelIdResponse {
+  oneof response {
+    GetPublicationsByChannelIdSuccessResponse success = 1;
+    GetPublicationsByChannelIdErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message RestorePublicationByIdRequest {
+  string id = 1;
+}
+
+message RestorePublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message RestorePublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RestorePublicationByIdResponse {
+  oneof response {
+    RestorePublicationByIdSuccessResponse success = 1;
+    RestorePublicationByIdErrorResponse error = 2;
+  }
+}
+
+
+///////////////////////////////////////////
+message PublishPublicationByIdRequest {
+  string id = 1;
+}
+
+message PublishPublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message PublishPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message PublishPublicationByIdResponse {
+  oneof response {
+    PublishPublicationByIdSuccessResponse success = 1;
+    PublishPublicationByIdErrorResponse error = 2;
+  }
+}
+///////////////////////////////////////////
+
+message UnpublishPublicationByIdRequest {
+  string id = 1;
+}
+
+message UnpublishPublicationByIdSuccessResponse {
+  int64 deletedMessagesAmount = 1;
+}
+
+message UnpublishPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UnpublishPublicationByIdResponse {
+  oneof response {
+    UnpublishPublicationByIdSuccessResponse success = 1;
+    UnpublishPublicationByIdErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message GetPublicationsByPlanChannelIdRequest {
+  string channelId = 1;
+  optional int32 offset = 2;
+  optional int32 limit = 3;
+}
+
+message GetPublicationsByPlanChannelIdSuccessResponse {
+  repeated GetPublicationByIdSuccessResponse publications = 1;
+}
+
+message GetPublicationsByPlanChannelIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationsByPlanChannelIdResponse {
+  oneof response {
+    GetPublicationsByPlanChannelIdSuccessResponse success = 1;
+    GetPublicationsByPlanChannelIdErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message FromTgMessagesToPublicationRequest {
+  string channelId = 1;
+  optional string groupedId = 2;
+  repeated string messageIds = 3;
+  string planName = 4;
+}
+
+message FromTgMessagesToPublicationSuccessResponse {
+  string publicationId = 1;
+}
+
+message FromTgMessagesToPublicationErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message FromTgMessagesToPublicationResponse {
+  oneof response {
+    FromTgMessagesToPublicationSuccessResponse success = 1;
+    FromTgMessagesToPublicationErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message UpdatePublicatedPostByPublicationIdRequest {
+  string publicationId = 1;
+  string newContentId = 2;
+}
+
+message UpdatePublicatedPostByPublicationIdSuccessResponse {
+  string postId = 1;
+}
+
+message UpdatePublicatedPostByPublicationIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePublicatedPostByPublicationIdResponse {
+  oneof response {
+    UpdatePublicatedPostByPublicationIdSuccessResponse success = 1;
+    UpdatePublicatedPostByPublicationIdErrorResponse error = 2;
+  }
+}

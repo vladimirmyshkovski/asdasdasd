@@ -2,8 +2,17 @@
   "language": "ts",
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
+  "entryFile": "main",
   "compilerOptions": {
-    "plugins": ["@nestjs/swagger/plugin"],
+    "plugins": [
+      "@nestjs/swagger/plugin",
+      {
+        "name": "@nestjs/graphql/plugin",
+        "options": {
+          "typeFileNameSuffix": [".input.ts", ".model.ts"]
+        }
+      }
+    ],
     "watchAssets": true
   }
 }

@@ -1,13 +1,53 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
+import { GelModule } from '@kvads/gel-module';
+import { MinioClientModule } from '@kvads/minio-client-module';
+
+import { TelegramAppModule } from '../app';
+import { TelegramClientProvider } from '../common/provider/client.provider';
+import { TelegramPostModule } from '../post';
+
 import { TelegramChannelController } from './channel.controller';
-import { EdgeDBModule } from 'modules/edgedb-module/dist';
-import { edgedbClient } from './clients';
+import { TelegramChannelHelper } from './channel.helper';
 import { TelegramChannelService } from './channel.service';
-import { TelegramChannelDatabaseProvider } from './provider/db.provider';
+import { gelClient } from './clients';
+import { TelegramChannelClientParser } from './parser';
+import {
+  TelegramChannelClientProvider,
+  TelegramChannelDatabaseProvider,
+} from './provider';
+import {
+  BaseTelegramChannelService,
+  ChannelTelegramChannelService,
+  MessageTelegramChannelService,
+  PostTelegramChannelService,
+  ReactionTelegramChannelService,
+  ProxyTelegramChannelService,
+  FileTelegramChannelService,
+} from './service';
 
 @Module({
-  imports: [EdgeDBModule.register(edgedbClient)],
+  imports: [
+    MinioClientModule,
+    GelModule.register(gelClient),
+    forwardRef(() => TelegramAppModule),
+    forwardRef(() => TelegramPostModule),
+  ],
   controllers: [TelegramChannelController],
-  providers: [TelegramChannelService, TelegramChannelDatabaseProvider],
+  providers: [
+    BaseTelegramChannelService,
+    FileTelegramChannelService,
+    MessageTelegramChannelService,
+    PostTelegramChannelService,
+    ChannelTelegramChannelService,
+    ReactionTelegramChannelService,
+    TelegramChannelHelper,
+    TelegramChannelService,
+    TelegramChannelDatabaseProvider,
+    TelegramClientProvider,
+    TelegramChannelClientProvider,
+    TelegramChannelClientParser,
+    ProxyTelegramChannelService,
+  ],
+  exports: [TelegramChannelService, TelegramChannelDatabaseProvider],
 })
 export class TelegramChannelModule {}

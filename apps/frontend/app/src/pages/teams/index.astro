@@ -1,0 +1,98 @@
+---
+import Layout from '../../layouts/Dashboard.astro';
+import {
+  getTeamsByOrgId,
+  getOrganization,
+} from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+const fetchPolicy = 'network-only'
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orgId = Astro.url.searchParams.get('orgId') || '';
+
+type Team = NonNullable<Awaited<ReturnType<typeof getTeamsByOrgId>>>[number];
+
+let organization: { id: string; name: string } | undefined;
+let teams: Team[] = [];
+let error = '';
+
+try {
+  if (orgId) {
+    const orgResult = await getOrganization({ id: orgId }, { token, fetchPolicy });
+    if (orgResult) organization = orgResult as any;
+
+    const result = await getTeamsByOrgId({ organizationId: orgId }, { token, fetchPolicy });
+    if (result) teams = result as Team[];
+  }
+} catch (e) {
+  error = 'Failed to load teams';
+  console.error('Error in teams/index', e);
+}
+---
+
+<Layout title={organization ? `Teams - ${organization.name}` : 'Teams'}>
+  <div class="flex flex-column justify-end align-center p-5">
+    <div class="flex gap-2">
+      {orgId && (
+        <a href={`/teams/create?orgId=${orgId}`} class="btn btn-primary">
+          Create Team
+        </a>
+      )}
+      {orgId && (
+        <a href={`/organizations/${orgId}`} class="btn btn-outline">
+          Back to Organization
+        </a>
+      )}
+    </div>
+  </div>
+
+  {error && (
+    <div class="alert alert-error mx-5 mb-5">
+      <span>{error}</span>
+    </div>
+  )}
+
+  <div class="overflow-x-auto px-5">
+    {!orgId ? (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">Select an organization to view teams</p>
+        <p class="text-sm text-gray-500 mb-4">
+          Pass <code>?orgId=ORGANIZATION_ID</code> as a query parameter.
+        </p>
+      </div>
+    ) : teams.length > 0 ? (
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Public</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((team: any) => (
+            <tr>
+              <td>{team.name}</td>
+              <td>{team.slug || '-'}</td>
+              <td>{team.isPublic ? 'Yes' : 'No'}</td>
+              <td>
+                <a href={`/teams/${team.id}`} class="btn btn-sm btn-outline btn-info">View</a>
+                <a href={`/teams/${team.id}/update`} class="btn btn-sm btn-outline btn-warning ml-2">Edit</a>
+                <a href={`/teams/${team.id}/delete`} class="btn btn-sm btn-outline btn-error ml-2">Delete</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <div class="flex flex-col items-center justify-center p-20">
+        <p class="text-lg mb-4">No teams in this organization yet</p>
+        <a href={`/teams/create?orgId=${orgId}`} class="btn btn-primary">Create your first Team</a>
+      </div>
+    )}
+  </div>
+</Layout>

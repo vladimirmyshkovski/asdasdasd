@@ -6,7 +6,7 @@
     "datasources",
     "dbml",
     "dind",
-    "edgedb",
+    "gel",
     "edgeql",
     "fieldname",
     "firstname",

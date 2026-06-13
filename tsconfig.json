@@ -11,13 +11,18 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@api/*": ["./apps/api-gateway/src/*"],
-      "@auth/*": ["./apps/auth-service/src/*"],
-      "@tag/*": ["./apps/tag-service/src/*"],
-      "@telegram/*": ["./apps/telegram-service/src/*"],
-      "@publication/*": ["./apps/publication-service/src/*"],
-      "@edgedb-module/*": ["./modules/edgedb-module/lib/*"],
-      "@apps/*": ["./apps/*"]
+      "@api/*": ["./apps/backend/api-gateway/src/*"],
+      "@auth/*": ["./apps/backend/auth-service/src/*"],
+      "@gel-module/*": ["./modules/gel-module/lib/*"],
+      "@apps/*": ["./apps/*"],
+      "@kvads/proto/src/target/*": ["./libs/proto/dist/target/*"],
+      "@kvads/gel-module": ["./modules/gel-module/lib/index"],
+      "@kvads/common-module": ["./modules/common-module/lib/index"],
+      "@kvads/logger-module": ["./modules/logger-module/lib/index"],
+      "@kvads/minio-client-module": ["./modules/minio-client-module/lib/index"],
+      "@kvads/tgstat-module": ["./modules/tgstat-module/lib/index"],
+      "@kvads/yandex-kassa-module": ["./modules/yandex-kassa-module/lib/index"],
+      "@kvads/pexels-module": ["./modules/pexels-module/lib/index"]
     }
   }
 }

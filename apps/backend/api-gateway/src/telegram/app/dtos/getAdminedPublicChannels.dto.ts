@@ -1,20 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import {
-  GetAdminedPublicChannelByAppIdSuccessResponse,
-  GetAdminedPublicChannelsByAppIdPhoto,
-  GetAdminedPublicChannelsByAppIdRequest,
-  GetAdminedPublicChannelsByAppIdSuccessResponse,
-} from '../app.pb';
+  GetAdminedPublicChannelByIdSuccessResponse,
+  GetAdminedPublicChannelsByIdRequest,
+  GetAdminedPublicChannelsByIdSuccessResponse,
+} from '@proto/telegram/channel.pb';
 
-class PhotoDto implements GetAdminedPublicChannelsByAppIdPhoto {
-  @ApiProperty({ example: '' })
-  id: string;
-  @ApiProperty({ example: '' })
-  buffer: string;
-}
-
-class ChannelDto implements GetAdminedPublicChannelByAppIdSuccessResponse {
+class ChannelDto implements GetAdminedPublicChannelByIdSuccessResponse {
   @ApiProperty({ example: '' })
   title: string;
 
@@ -25,29 +17,31 @@ class ChannelDto implements GetAdminedPublicChannelByAppIdSuccessResponse {
   creator: boolean;
 
   @ApiProperty({ example: '' })
-  photo: PhotoDto | undefined;
+  photo?: string | undefined;
 
   @ApiProperty({ example: '' })
   date: string;
 
   @ApiProperty({ example: 0 })
   participantsCount: number;
+
+  @ApiProperty({ example: '' })
+  channelId: string;
+
+  @ApiProperty({ example: '' })
+  accessHash: string;
 }
 
-export class GetAdminedPublicChannelsByAppIdInputDto
-  implements GetAdminedPublicChannelsByAppIdRequest
-{
+export class GetAdminedPublicChannelsByIdInputDto implements GetAdminedPublicChannelsByIdRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
 }
 
-export class GetAdminedPublicChannelsByAppIdRequestDto extends GetAdminedPublicChannelsByAppIdInputDto {}
+export class GetAdminedPublicChannelsByIdRequestDto extends GetAdminedPublicChannelsByIdInputDto {}
 
-export class GetAdminedPublicChannelsByAppIdOutputDto
-  implements GetAdminedPublicChannelsByAppIdSuccessResponse
-{
+export class GetAdminedPublicChannelsByIdOutputDto implements GetAdminedPublicChannelsByIdSuccessResponse {
   channels: ChannelDto[];
 }
 
-export class GetAdminedPublicChannelsByAppIdResponseDto extends GetAdminedPublicChannelsByAppIdOutputDto {}
+export class GetAdminedPublicChannelsByIdResponseDto extends GetAdminedPublicChannelsByIdOutputDto {}

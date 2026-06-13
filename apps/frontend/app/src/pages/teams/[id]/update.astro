@@ -1,0 +1,78 @@
+---
+import Layout from '../../../layouts/Dashboard.astro';
+import { updateTeam } from '@kvads/gql/src';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const teamId = Astro.params.id as string;
+const orgId = Astro.url.searchParams.get('orgId') || '';
+let error = '';
+let success = false;
+
+if (Astro.request.method === "POST") {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get("name") as string;
+
+    if (typeof name !== "string" || name.length < 1) {
+      error = "Team name is required";
+    } else {
+      const response = await updateTeam({
+        updateTeamData: { id: teamId, name }
+      }, { token });
+
+      if (response && response.id) {
+        success = true;
+      } else {
+        error = 'Failed to update team';
+      }
+    }
+  } catch (e) {
+    error = 'Error updating team';
+    console.error('Error in teams/[id]/update', e);
+  }
+}
+---
+
+<Layout title="Update Team">
+  <div class="flex flex-col items-center justify-center p-10">
+    {success ? (
+      <div class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body text-center">
+          <h2 class="text-2xl font-bold text-success mb-4">Team Updated!</h2>
+          <a href={`/teams/${teamId}?orgId=${orgId}`} class="btn btn-primary">View Team</a>
+        </div>
+      </div>
+    ) : (
+      <form method="POST" class="card flex-shrink-0 w-full max-w-md shadow-2xl bg-base-100">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-4">Update Team</h2>
+
+          {error && (
+            <div class="alert alert-error mb-4">
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Team Name *</span>
+            </label>
+            <input type="text" name="name" placeholder="Team name" class="input input-bordered" required />
+          </div>
+
+          <div class="form-control mt-6">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+
+          <div class="form-control mt-2">
+            <a href={`/teams/${teamId}?orgId=${orgId}`} class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    )}
+  </div>
+</Layout>
