@@ -1,0 +1,72 @@
+import { Injectable } from '@nestjs/common';
+import { EdgeDBService } from '@kvads/edgedb-module';
+import {
+  GetPublicationByIdArgs,
+  GetPublicationByIdReturns,
+  IsPublicationDeletedByIdArgs,
+  IsPublicationDeletedByIdReturns,
+  SwitchIsDeletedPublicationByIdArgs,
+  SwitchIsDeletedPublicationByIdReturns,
+  UpdatePublicationByIdReturns,
+  createPublication,
+  getPublicationById,
+  isPublicationDeletedById,
+  switchIsDeletedPublicationById,
+  updatePublicationById,
+} from '@edgeql/queries';
+import { CreatePublicationInputDto, CreatePublicationOutputDto } from '../dto';
+import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationById';
+
+@Injectable()
+export class ProviderDatabaseProvider {
+  constructor(private readonly $edgedb: EdgeDBService) {}
+
+  async createPublication(
+    request: CreatePublicationInputDto,
+  ): Promise<CreatePublicationOutputDto> {
+    const { contentId, planId, postId, startAt, endAt } = request;
+
+    const { id } = await createPublication(this.$edgedb.client, {
+      contentId,
+      planId,
+      postId,
+      startAt,
+      endAt,
+    });
+    return { id };
+  }
+
+  async getPublicationById(
+    request: GetPublicationByIdArgs,
+  ): Promise<GetPublicationByIdReturns | null> {
+    return await getPublicationById(this.$edgedb.client, request);
+  }
+
+  async updatePublicationById(
+    request: UpdatePublicationByIdInputDto,
+  ): Promise<UpdatePublicationByIdReturns> {
+    return await updatePublicationById(this.$edgedb.client, request);
+  }
+
+  async switchIsDeletedPublicationById(
+    input: SwitchIsDeletedPublicationByIdArgs,
+  ): Promise<SwitchIsDeletedPublicationByIdReturns> {
+    return await switchIsDeletedPublicationById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+
+  async isPublicationDeletedById(
+    input: IsPublicationDeletedByIdArgs,
+  ): Promise<IsPublicationDeletedByIdReturns> {
+    return await isPublicationDeletedById(
+      this.$edgedb.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
+  }
+}
