@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   HttpException,
   Param,
   Post,
@@ -152,6 +153,7 @@ export class InvitationController {
    * Accept invitation
    */
   @Post('accept')
+  @HttpCode(200)
   @ApiOkResponse({
     description: 'Accept invitation',
     type: AcceptInvitationResponseDto,
