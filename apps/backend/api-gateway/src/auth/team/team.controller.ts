@@ -14,15 +14,15 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard, Public } from '../guards/jwt.guard';
 import { JwtUser } from '../decorators/jwt.decorator';
 import {
-  CreateTeamRequest,
-  CreateTeamResponse,
-  DeleteTeamResponse,
-  GetTeamResponse,
-  ListTeamsByOrgIdResponse,
-  TeamServiceErrorCode,
-  UpdateTeamRequest,
-  UpdateTeamResponse,
-} from '@proto/auth/team.pb';
+  CreateTeamRequestDto,
+  CreateTeamResponseDto,
+  DeleteTeamResponseDto,
+  GetTeamResponseDto,
+  ListTeamsByOrgIdResponseDto,
+  UpdateTeamRequestDto,
+  UpdateTeamResponseDto,
+} from './dto';
+import { TeamServiceErrorCode } from '@proto/auth/team.pb';
 import { TeamService } from './team.service';
 import { getTeamServiceError } from './team.helper';
 
@@ -49,11 +49,12 @@ export class TeamController {
   @Post()
   @ApiCreatedResponse({
     description: 'Team created',
+    type: CreateTeamResponseDto,
   })
   async createTeam(
     @JwtUser() user: { token: string; account: string },
-    @Body() body: Omit<CreateTeamRequest, 'authToken'>,
-  ): Promise<CreateTeamResponse> {
+    @Body() body: Omit<CreateTeamRequestDto, 'authToken'>,
+  ): Promise<CreateTeamResponseDto> {
     try {
       const { success, error } = await this.teamService.createTeam(
         body.organizationId,
@@ -81,8 +82,9 @@ export class TeamController {
   @Public()
   @ApiOkResponse({
     description: 'Team retrieved by id',
+    type: GetTeamResponseDto,
   })
-  async getTeam(@Param('id') id: string): Promise<GetTeamResponse> {
+  async getTeam(@Param('id') id: string): Promise<GetTeamResponseDto> {
     try {
       const { success, error } = await this.teamService.getTeam(id);
       if (success) return { success };
@@ -103,11 +105,12 @@ export class TeamController {
   @Get()
   @ApiOkResponse({
     description: 'Teams listed for organization',
+    type: ListTeamsByOrgIdResponseDto,
   })
   async listTeamsByOrgId(
     @JwtUser() user: { token: string; account: string },
     @Query('organizationId') organizationId: string,
-  ): Promise<ListTeamsByOrgIdResponse> {
+  ): Promise<ListTeamsByOrgIdResponseDto> {
     try {
       const { success, error } = await this.teamService.listTeamsByOrgId(
         organizationId,
@@ -131,12 +134,13 @@ export class TeamController {
   @Patch(':id')
   @ApiOkResponse({
     description: 'Team updated',
+    type: UpdateTeamResponseDto,
   })
   async updateTeam(
     @JwtUser() user: { token: string; account: string },
     @Param('id') id: string,
-    @Body() body: Omit<UpdateTeamRequest, 'id' | 'authToken'>,
-  ): Promise<UpdateTeamResponse> {
+    @Body() body: Omit<UpdateTeamRequestDto, 'id' | 'authToken'>,
+  ): Promise<UpdateTeamResponseDto> {
     try {
       const { success, error } = await this.teamService.updateTeam(
         id,
@@ -163,11 +167,12 @@ export class TeamController {
   @Delete(':id')
   @ApiOkResponse({
     description: 'Team deleted',
+    type: DeleteTeamResponseDto,
   })
   async deleteTeam(
     @JwtUser() user: { token: string; account: string },
     @Param('id') id: string,
-  ): Promise<DeleteTeamResponse> {
+  ): Promise<DeleteTeamResponseDto> {
     try {
       const { success, error } = await this.teamService.deleteTeam(
         id,

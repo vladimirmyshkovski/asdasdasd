@@ -1,0 +1,76 @@
+# E2E test infrastructure: minimal stack for auth API gateway tests.
+#
+# Usage:
+#   docker compose -f test/docker-compose.e2e.yaml build
+#   docker compose -f test/docker-compose.e2e.yaml up -d
+#   pnpm run test:e2e
+#   docker compose -f test/docker-compose.e2e.yaml down
+#
+# Services:
+#   api   — api-gateway (NestJS HTTP server on :4000)
+#   auth  — auth gRPC service (:4001)
+#   edgedb, redis — shared dependencies
+name: api-gateway-e2e
+
+services:
+  edgedb:
+    image: edgedb/edgedb:latest
+    container_name: api-gateway-e2e-edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+    ports:
+      - '5656:5656'
+    healthcheck:
+      test: ['CMD', 'edgedb', 'ping', '--port', '5656']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - edgedb-data:/var/lib/edgedb/data
+
+  redis:
+    image: redis/redis-stack-server:7.2.0-v6
+    container_name: api-gateway-e2e-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', '--raw', 'incr', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth:
+    build:
+      context: ../../..
+      dockerfile: apps/backend/auth-service/Dockerfile
+    image: api-gateway-e2e-auth
+    container_name: api-gateway-e2e-auth
+    environment:
+      PORT: 4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    ports:
+      - '4001:4001'
+    depends_on:
+      edgedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ../../..
+      dockerfile: apps/backend/api-gateway/Dockerfile
+    image: api-gateway-e2e-api
+    container_name: api-gateway-e2e-api
+    environment:
+      PORT: 4000
+    ports:
+      - '4000:4000'
+    depends_on:
+      - auth
+      - redis
+
+volumes:
+  edgedb-data:

@@ -15,20 +15,18 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt.guard';
 import { JwtUser } from '../decorators/jwt.decorator';
 import {
-  CheckPermissionResponse,
-  DeleteOrganizationResponse,
-  GetOrganizationResponse,
-  ListOrganizationsResponse,
-  OrganizationServiceErrorCode,
-  UpdateOrganizationRequest,
-  UpdateOrganizationResponse,
-} from '@proto/auth/organization.pb';
-import { OrganizationService } from './organization.service';
-import { getOrganizationServiceError } from './organization.helper';
-import {
+  CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
   CreateOrganizationResponseDto,
-} from './dto/createOrganization.dto';
+  DeleteOrganizationResponseDto,
+  GetOrganizationResponseDto,
+  ListOrganizationsResponseDto,
+  UpdateOrganizationRequestDto,
+  UpdateOrganizationResponseDto,
+} from './dto';
+import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
+import { OrganizationService } from './organization.service';
+import { getOrganizationServiceError } from './organization.helper';
 
 /**
  * REST controller for the Organization sub-resource.
@@ -85,12 +83,13 @@ export class OrganizationController {
   @Get('check-permission')
   @ApiOkResponse({
     description: 'Check whether an account has a permission in an organization',
+    type: CheckPermissionResponseDto,
   })
   async checkPermission(
     @Query('accountId') accountId: string,
     @Query('organizationId') organizationId: string,
     @Query('permission') permission: string,
-  ): Promise<CheckPermissionResponse> {
+  ): Promise<CheckPermissionResponseDto> {
     try {
       const { success, error } = await this.organizationService.checkPermission(
         { accountId, organizationId, permission },
@@ -113,10 +112,11 @@ export class OrganizationController {
   @Get(':id')
   @ApiOkResponse({
     description: 'Organization retrieved by id',
+    type: GetOrganizationResponseDto,
   })
   async getOrganization(
     @Param('id') id: string,
-  ): Promise<GetOrganizationResponse> {
+  ): Promise<GetOrganizationResponseDto> {
     try {
       const { success, error } = await this.organizationService.getOrganization(
         { id },
@@ -139,10 +139,11 @@ export class OrganizationController {
   @Get()
   @ApiOkResponse({
     description: 'Organizations listed for account',
+    type: ListOrganizationsResponseDto,
   })
   async listOrganizations(
     @Query('accountId') accountId: string,
-  ): Promise<ListOrganizationsResponse> {
+  ): Promise<ListOrganizationsResponseDto> {
     try {
       const { success, error } =
         await this.organizationService.listOrganizations({ accountId });
@@ -164,11 +165,12 @@ export class OrganizationController {
   @Patch(':id')
   @ApiOkResponse({
     description: 'Organization updated',
+    type: UpdateOrganizationResponseDto,
   })
   async updateOrganization(
     @Param('id') id: string,
-    @Body() body: Omit<UpdateOrganizationRequest, 'id'>,
-  ): Promise<UpdateOrganizationResponse> {
+    @Body() body: Omit<UpdateOrganizationRequestDto, 'id'>,
+  ): Promise<UpdateOrganizationResponseDto> {
     try {
       const { success, error } =
         await this.organizationService.updateOrganization({
@@ -194,11 +196,12 @@ export class OrganizationController {
   @Delete(':id')
   @ApiOkResponse({
     description: 'Organization deleted',
+    type: DeleteOrganizationResponseDto,
   })
   async deleteOrganization(
     @JwtUser() user: { token: string; account: string },
     @Param('id') id: string,
-  ): Promise<DeleteOrganizationResponse> {
+  ): Promise<DeleteOrganizationResponseDto> {
     try {
       const { success, error } =
         await this.organizationService.deleteOrganization({
