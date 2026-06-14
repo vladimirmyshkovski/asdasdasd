@@ -83,11 +83,7 @@ export class RoleService {
         };
       }
 
-      const roles = await this.roleDatabaseProvider.listCustomRolesByOrgId({
-        org_id: request.id,
-      });
-
-      const role = roles.find((r) => r.id === request.id);
+      const role = await this.roleDatabaseProvider.getCustomRoleById(request.id);
       if (!role) {
         return {
           error: {
@@ -100,7 +96,7 @@ export class RoleService {
       return {
         success: {
           id: role.id,
-          organizationId: request.id,
+          organizationId: '',
           name: role.name,
           permissions: [...role.permissions],
         },

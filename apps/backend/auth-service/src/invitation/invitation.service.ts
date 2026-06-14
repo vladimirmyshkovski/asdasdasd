@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   InvitationServiceErrorCode,
   CreateInvitationRequest,
@@ -18,6 +18,8 @@ import { InvitationDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class InvitationService {
+  private readonly logger = new Logger(InvitationService.name);
+
   constructor(
     private readonly invitationDatabaseProvider: InvitationDatabaseProvider,
   ) {}
@@ -35,10 +37,25 @@ export class InvitationService {
         };
       }
 
+      const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const validRoleId =
+        request.roleId && UUID_REGEX.test(request.roleId)
+          ? request.roleId
+          : null;
+      if (!validRoleId) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Valid role ID is required',
+          },
+        };
+      }
+
       const result = await this.invitationDatabaseProvider.createInvitation({
         email: request.email,
         org_id: request.organizationId,
-        role_id: request.roleId || 'Member',
+        role_id: validRoleId,
       });
 
       if (result && result.id) {
@@ -47,8 +64,8 @@ export class InvitationService {
             id: result.id,
             email: request.email,
             organizationId: request.organizationId,
-            roleId: request.roleId || 'Member',
-            token: result.id,
+            roleId: validRoleId,
+            token: result.token ?? result.id,
             expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
             accepted: false,
           },
@@ -61,7 +78,9 @@ export class InvitationService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      console.error('[InvitationService] createInvitation error:', error);
+      this.logger.error('createInvitation error', error instanceof Error ? error.stack : String(error));
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -84,12 +103,8 @@ export class InvitationService {
         };
       }
 
-      const invitations =
-        await this.invitationDatabaseProvider.listInvitationsByOrgId({
-          org_id: request.id,
-        });
-
-      const invitation = invitations.find((inv) => inv.id === request.id);
+      const invitation =
+        await this.invitationDatabaseProvider.getInvitationById(request.id);
       if (!invitation) {
         return {
           error: {
@@ -103,13 +118,17 @@ export class InvitationService {
         success: {
           id: invitation.id,
           email: invitation.email,
-          organizationId: request.id,
+          organizationId: '',
           roleId: invitation.role?.id || '',
-          expiresAt: invitation.expires_at?.getTime() || 0,
+          expiresAt: invitation.expires_at
+            ? new Date(invitation.expires_at).getTime()
+            : 0,
           accepted: invitation.accepted,
         },
       };
-    } catch {
+    } catch (error) {
+      console.error('[InvitationService] getInvitation error:', error);
+      this.logger.error('getInvitation error', error instanceof Error ? error.stack : String(error));
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -201,7 +220,9 @@ export class InvitationService {
           total: invitations.length,
         },
       };
-    } catch {
+    } catch (error) {
+      console.error('[InvitationService] listInvitationsByOrgId error:', error);
+      this.logger.error('listInvitationsByOrgId error', error instanceof Error ? error.stack : String(error));
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -257,14 +278,13 @@ export class InvitationService {
       }
 
       const result = await this.invitationDatabaseProvider.acceptInvitation({
-        account_id: '',
         token: request.token,
       });
 
-      if (result && result.id) {
+      if (result) {
         return {
           success: {
-            id: result.id,
+            id: invitation.id,
             email: invitation.email,
             organizationId: invitation.organization?.id || '',
             roleId: invitation.role?.id || '',
@@ -274,12 +294,14 @@ export class InvitationService {
       } else {
         return {
           error: {
-            code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-            message: 'Failed to accept invitation',
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
+            message: 'Invitation not found, expired, or already accepted',
           },
         };
       }
-    } catch {
+    } catch (error) {
+      console.error('[InvitationService] acceptInvitation error:', error);
+      this.logger.error('acceptInvitation error', error instanceof Error ? error.stack : String(error));
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,

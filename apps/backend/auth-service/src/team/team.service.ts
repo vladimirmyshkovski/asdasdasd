@@ -29,12 +29,25 @@ export class TeamService {
         };
       }
 
+      // Find a valid member for this organization to use as creator
+      const member = await this.teamDatabaseProvider.findFirstMemberByOrgId(
+        request.organizationId,
+      );
+      if (!member) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
+            message: 'No member found for this organization',
+          },
+        };
+      }
+
       const result = await this.teamDatabaseProvider.createTeam({
         organization_id: request.organizationId,
         team_slug:
           request.slug || request.name.toLowerCase().replace(/\s+/g, '-'),
         team_name: request.name,
-        creator_member_id: '',
+        creator_member_id: member.id,
         is_public: request.isPublic ?? false,
       });
 
@@ -78,11 +91,7 @@ export class TeamService {
         };
       }
 
-      const teams = await this.teamDatabaseProvider.getTeamsByOrgId({
-        organization_id: request.id, // Using id as orgId for single team lookup
-      });
-
-      const team = teams.find((t) => t.slug === request.id);
+      const team = await this.teamDatabaseProvider.getTeamById(request.id);
       if (!team) {
         return {
           error: {
@@ -94,10 +103,10 @@ export class TeamService {
 
       return {
         success: {
-          id: team.slug,
+          id: team.id,
           slug: team.slug,
           name: team.name,
-          organizationId: request.id,
+          organizationId: '',
           isPublic: team.is_public,
           createdAt: Date.now(),
         },
