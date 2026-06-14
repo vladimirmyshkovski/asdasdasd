@@ -11,7 +11,8 @@
     "lint:fix": "pnpm run --parallel lint:fix",
     "format": "pnpm run --parallel format",
     "generate": "pnpm run --parallel generate",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "test:e2e": "pnpm --filter @kvads/e2e-tests test:e2e"
   },
   "keywords": [],
   "author": "",

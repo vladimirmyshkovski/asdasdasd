@@ -13,8 +13,12 @@ packages:
   - 'proto/**/*'
   # all packages in subdirs of proto/
   - 'tests/**/*'
+  # e2e test suite
+  - 'infra/test'
   # exclude packages that are inside test directories
-  - '!**/test/**'
+  - '!apps/**/test/**'
+  - '!libs/**/test/**'
+  - '!modules/**/test/**'
 
 allowBuilds:
   '@apollo/protobufjs': set this to true or false
