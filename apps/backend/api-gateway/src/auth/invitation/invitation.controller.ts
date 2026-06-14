@@ -14,10 +14,16 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt.guard';
 import { JwtUser, Public } from '../decorators/jwt.decorator';
 import {
-  AcceptInvitationRequest,
-  CreateInvitationRequest,
-  InvitationServiceErrorCode,
-} from '@proto/auth/invitation.pb';
+  AcceptInvitationRequestDto,
+  AcceptInvitationResponseDto,
+  CreateInvitationRequestDto,
+  CreateInvitationResponseDto,
+  GetInvitationByTokenResponseDto,
+  GetInvitationResponseDto,
+  ListInvitationsByOrgIdResponseDto,
+  RevokeInvitationResponseDto,
+} from './dto';
+import { InvitationServiceErrorCode } from '@proto/auth/invitation.pb';
 import { InvitationService } from './invitation.service';
 import { getInvitationServiceError } from './invitation.helper';
 
@@ -33,11 +39,12 @@ export class InvitationController {
   @Post()
   @ApiCreatedResponse({
     description: 'Create invitation',
+    type: CreateInvitationResponseDto,
   })
   async createInvitation(
-    @Body() body: Omit<CreateInvitationRequest, 'authToken'>,
+    @Body() body: Omit<CreateInvitationRequestDto, 'authToken'>,
     @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
+  ): Promise<CreateInvitationResponseDto> {
     try {
       const { organizationId, email, roleId } = body;
       const { success, error } = await this.invitationService.createInvitation(
@@ -65,8 +72,11 @@ export class InvitationController {
   @Public()
   @ApiOkResponse({
     description: 'Get invitation by token',
+    type: GetInvitationByTokenResponseDto,
   })
-  async getInvitationByToken(@Param('token') token: string): Promise<unknown> {
+  async getInvitationByToken(
+    @Param('token') token: string,
+  ): Promise<GetInvitationByTokenResponseDto> {
     try {
       const { success, error } =
         await this.invitationService.getInvitationByToken(token);
@@ -89,8 +99,11 @@ export class InvitationController {
   @Public()
   @ApiOkResponse({
     description: 'Get invitation by id',
+    type: GetInvitationResponseDto,
   })
-  async getInvitation(@Param('id') id: string): Promise<unknown> {
+  async getInvitation(
+    @Param('id') id: string,
+  ): Promise<GetInvitationResponseDto> {
     try {
       const { success, error } = await this.invitationService.getInvitation(id);
       if (success) return { success };
@@ -111,11 +124,12 @@ export class InvitationController {
   @Get()
   @ApiOkResponse({
     description: 'List invitations by organization id',
+    type: ListInvitationsByOrgIdResponseDto,
   })
   async listInvitationsByOrgId(
     @Query('organizationId') organizationId: string,
     @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
+  ): Promise<ListInvitationsByOrgIdResponseDto> {
     try {
       const { success, error } =
         await this.invitationService.listInvitationsByOrgId(
@@ -140,11 +154,12 @@ export class InvitationController {
   @Post('accept')
   @ApiOkResponse({
     description: 'Accept invitation',
+    type: AcceptInvitationResponseDto,
   })
   async acceptInvitation(
-    @Body() body: Omit<AcceptInvitationRequest, 'authToken'>,
+    @Body() body: Omit<AcceptInvitationRequestDto, 'authToken'>,
     @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
+  ): Promise<AcceptInvitationResponseDto> {
     try {
       const { token } = body;
       const { success, error } = await this.invitationService.acceptInvitation(
@@ -169,11 +184,12 @@ export class InvitationController {
   @Delete(':id')
   @ApiOkResponse({
     description: 'Revoke invitation by id',
+    type: RevokeInvitationResponseDto,
   })
   async revokeInvitation(
     @Param('id') id: string,
     @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
+  ): Promise<RevokeInvitationResponseDto> {
     try {
       const { success, error } = await this.invitationService.revokeInvitation(
         id,

@@ -14,14 +14,14 @@ import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard, Public } from '../guards/jwt.guard';
 import { JwtUser } from '../decorators/jwt.decorator';
 import {
-  CreateCustomRoleRequest,
-  CreateCustomRoleResponse,
-  DeleteCustomRoleResponse,
-  GetCustomRoleResponse,
-  ListCustomRolesByOrgIdResponse,
-  UpdateCustomRoleRequest,
-  UpdateCustomRoleResponse,
-} from '@proto/auth/customrole.pb';
+  CreateCustomRoleRequestDto,
+  CreateCustomRoleResponseDto,
+  DeleteCustomRoleResponseDto,
+  GetCustomRoleResponseDto,
+  ListCustomRolesByOrgIdResponseDto,
+  UpdateCustomRoleRequestDto,
+  UpdateCustomRoleResponseDto,
+} from './dto';
 import { CustomRoleService } from './customrole.service';
 import { getCustomRoleServiceError } from './customrole.helper';
 
@@ -48,11 +48,12 @@ export class CustomRoleController {
   @Post()
   @ApiCreatedResponse({
     description: 'Custom role created',
+    type: CreateCustomRoleResponseDto,
   })
   async createCustomRole(
     @JwtUser() user: { token: string; account: string },
-    @Body() body: Omit<CreateCustomRoleRequest, 'authToken'>,
-  ): Promise<CreateCustomRoleResponse> {
+    @Body() body: Omit<CreateCustomRoleRequestDto, 'authToken'>,
+  ): Promise<CreateCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.createCustomRole(
       body.organizationId,
       body.name,
@@ -71,8 +72,11 @@ export class CustomRoleController {
   @Public()
   @ApiOkResponse({
     description: 'Custom role retrieved by id',
+    type: GetCustomRoleResponseDto,
   })
-  async getCustomRole(@Param('id') id: string): Promise<GetCustomRoleResponse> {
+  async getCustomRole(
+    @Param('id') id: string,
+  ): Promise<GetCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.getCustomRole(id);
     if (success) return { success };
     if (error) throw getCustomRoleServiceError(error);
@@ -85,11 +89,12 @@ export class CustomRoleController {
   @Get()
   @ApiOkResponse({
     description: 'Custom roles listed for organization',
+    type: ListCustomRolesByOrgIdResponseDto,
   })
   async listCustomRolesByOrgId(
     @JwtUser() user: { token: string; account: string },
     @Query('organizationId') organizationId: string,
-  ): Promise<ListCustomRolesByOrgIdResponse> {
+  ): Promise<ListCustomRolesByOrgIdResponseDto> {
     const { success, error } =
       await this.customRoleService.listCustomRolesByOrgId(
         organizationId,
@@ -106,12 +111,13 @@ export class CustomRoleController {
   @Patch(':id')
   @ApiOkResponse({
     description: 'Custom role updated',
+    type: UpdateCustomRoleResponseDto,
   })
   async updateCustomRole(
     @JwtUser() user: { token: string; account: string },
     @Param('id') id: string,
-    @Body() body: Omit<UpdateCustomRoleRequest, 'id' | 'authToken'>,
-  ): Promise<UpdateCustomRoleResponse> {
+    @Body() body: Omit<UpdateCustomRoleRequestDto, 'id' | 'authToken'>,
+  ): Promise<UpdateCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.updateCustomRole(
       id,
       body.name ?? '',
@@ -129,11 +135,12 @@ export class CustomRoleController {
   @Delete(':id')
   @ApiOkResponse({
     description: 'Custom role deleted',
+    type: DeleteCustomRoleResponseDto,
   })
   async deleteCustomRole(
     @JwtUser() user: { token: string; account: string },
     @Param('id') id: string,
-  ): Promise<DeleteCustomRoleResponse> {
+  ): Promise<DeleteCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.deleteCustomRole(
       id,
       user.token,
