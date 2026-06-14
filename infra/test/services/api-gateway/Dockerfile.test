@@ -1,0 +1,14 @@
+FROM kvads-local-base:latest
+WORKDIR /workspace/apps/backend/api-gateway
+
+# Copy modified source files (uncommitted changes not in base image)
+# client.options.ts: AUTH_SERVICE_URL env var for bridge networking
+COPY apps/backend/api-gateway/src/common/options/client.options.ts ./src/common/options/client.options.ts
+# DTO files: missing imports, createdAt non-optional
+COPY apps/backend/api-gateway/src/auth/customrole/dto/ ./src/auth/customrole/dto/
+COPY apps/backend/api-gateway/src/auth/invitation/dto/ ./src/auth/invitation/dto/
+COPY apps/backend/api-gateway/src/auth/invitation/invitation.controller.ts ./src/auth/invitation/invitation.controller.ts
+COPY apps/backend/api-gateway/src/auth/organization/dto/ ./src/auth/organization/dto/
+COPY apps/backend/api-gateway/src/auth/team/dto/ ./src/auth/team/dto/
+
+CMD ["pnpm", "start:dev"]

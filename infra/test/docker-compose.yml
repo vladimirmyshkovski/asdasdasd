@@ -1,0 +1,116 @@
+services:
+  edgedb:
+    image: edgedb/edgedb
+    container_name: edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+      EDGEDB_SERVER_TLS_CERT_MODE: generate_self_signed
+    volumes:
+      - edgedb_data:/var/lib/edgedb/data
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+    ports:
+      - '127.0.0.1:5656:5656'
+    networks:
+      - db
+    healthcheck:
+      test: ['CMD-SHELL', 'gel --dsn "gel://edgedb:secret@localhost:5656/main?tls_security=insecure" query "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    networks:
+      - cache
+
+  init-edgedb:
+    image: edgedb/edgedb
+    container_name: init-edgedb
+    depends_on:
+      edgedb:
+        condition: service_healthy
+    volumes:
+      - ./init-edgedb.sh:/init-edgedb.sh:ro
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+    command: ['bash', '/init-edgedb.sh']
+    networks:
+      - db
+    restart: 'no'
+    environment:
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure
+
+  auth:
+    build:
+      context: ../../
+      dockerfile: infra/test/services/auth-service/Dockerfile.test
+    hostname: auth
+    container_name: auth
+    environment:
+      PORT: 4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth
+      GEL_CLIENT_TLS_SECURITY: insecure
+      JWT_ACCESS_SECRET: local-test-secret
+      NOVU_API_KEY: test-api-key-for-dev
+    ports:
+      - '127.0.0.1:4001:4001'
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+    networks:
+      - grpc
+      - cache
+      - db
+
+  api:
+    build:
+      context: ../../
+      dockerfile: infra/test/services/api-gateway/Dockerfile.test
+    hostname: api
+    container_name: api
+    environment:
+      PORT: 4000
+      JWT_ACCESS_SECRET: local-test-secret
+      AUTH_SERVICE_URL: auth:4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure
+      GEL_CLIENT_TLS_SECURITY: insecure
+    ports:
+      - '127.0.0.1:4000:4000'
+    networks:
+      - grpc
+      - cache
+      - db
+    depends_on:
+      redis:
+        condition: service_started
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
+volumes:
+  edgedb_data:
+  redis_data:
+
+networks:
+  grpc:
+    driver: bridge
+  cache:
+    driver: bridge
+  db:
+    driver: bridge
