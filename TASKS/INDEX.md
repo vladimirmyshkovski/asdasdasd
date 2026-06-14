@@ -65,6 +65,7 @@ kanban-plugin: board
 ## In Progress
 
 - [ ] **64.** Сделать DTO для всего в API Gateway
+- [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
 
 
 ## Done

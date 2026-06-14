@@ -27,4 +27,26 @@ export class TeamDatabaseProvider {
   }) {
     return addMemberToTeam(this.$gel.client, request);
   }
+
+  async findFirstMemberByOrgId(
+    orgId: string,
+  ): Promise<{ id: string } | null> {
+    const result = await this.$gel.client.queryJSON(
+      `SELECT auth::Member { id } FILTER .organization.id = <uuid>$0 LIMIT 1`,
+      [orgId],
+    );
+    const members = JSON.parse(result);
+    return members.length > 0 ? { id: members[0].id } : null;
+  }
+
+  async getTeamById(
+    id: string,
+  ): Promise<{ id: string; slug: string; name: string; is_public: boolean } | null> {
+    const result = await this.$gel.client.queryJSON(
+      `SELECT auth::Team { id, slug, name, is_public } FILTER .id = <uuid>$0 LIMIT 1`,
+      [id],
+    );
+    const teams = JSON.parse(result);
+    return teams.length > 0 ? teams[0] : null;
+  }
 }

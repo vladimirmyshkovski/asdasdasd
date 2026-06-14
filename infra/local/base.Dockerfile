@@ -14,7 +14,7 @@ RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 WORKDIR /workspace
 
 # Copy root manifests for pnpm to resolve workspace
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.json ./
 
 # Copy all workspace package.jsons (needed for pnpm install --frozen-lockfile)
 COPY apps/ ./apps/
@@ -26,10 +26,19 @@ COPY modules/ ./modules/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
-# EXPLICITLY generate proto files (BLOCKER 2 fix)
-# pnpm prebuild = rimraf dist only, NOT proto generation
-# Correct command: pnpm --filter @kvads/proto generate
-RUN pnpm --filter @kvads/proto generate
+# Build proto: generate .pb.ts + compile .d.ts/.pb.js (BLOCKER 2 fix)
+# Was: pnpm --filter @kvads/proto generate  (only .pb.ts files, missing .d.ts for TS resolution)
+# Build chain: generate → tsc → compile:pb:js  → produces dist/ with .d.ts files
+RUN pnpm --filter @kvads/proto build
+
+# Build novu-module: creates modules/novu-module/dist/ for downstream consumers
+RUN pnpm --filter @kvads/novu-module build
+
+# Build minio-client-module: creates modules/minio-client-module/dist/ for downstream consumers
+RUN pnpm --filter @kvads/minio-client-module build
+
+# Build common-module: creates modules/common-module/dist/ (needed by api-gateway at runtime)
+RUN pnpm --filter @kvads/common-module build
 
 # edgeql files are already generated and present in the source tree
 # (they exist in apps/backend/*/edgeql/ — gitignored but present on disk)

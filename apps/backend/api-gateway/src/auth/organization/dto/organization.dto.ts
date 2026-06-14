@@ -34,5 +34,5 @@ export class OrganizationDto implements Organization {
     example: 1749600000000,
     required: false,
   })
-  createdAt?: number;
+  createdAt: number;
 }

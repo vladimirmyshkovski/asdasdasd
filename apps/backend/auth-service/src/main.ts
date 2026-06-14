@@ -46,7 +46,7 @@ async function bootstrap() {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: AUTH_PROTO_PATHS,
-      url: 'localhost:4001',
+      url: '0.0.0.0:4001',
     },
   });
   await app.listen();
