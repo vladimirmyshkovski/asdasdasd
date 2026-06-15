@@ -1,0 +1,15 @@
+{
+  "branches": ["master"],
+  "npmPublish": false,
+  "tagFormat": "v${version}",
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    "@semantic-release/github"
+  ],
+  "releaseRules": [
+    { "type": "wip", "release": false },
+    { "type": "chore", "scope": "release", "release": false },
+    { "type": "style", "release": "patch" }
+  ]
+}

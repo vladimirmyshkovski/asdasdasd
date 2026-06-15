@@ -18,7 +18,11 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "husky": "^9.1.7"
+    "@commitlint/cli": "latest",
+    "@commitlint/config-conventional": "latest",
+    "@semantic-release/github": "latest",
+    "husky": "^9.1.7",
+    "semantic-release": "latest"
   },
   "engines": {
     "node": "22.9.0",

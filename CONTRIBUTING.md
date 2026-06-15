@@ -168,4 +168,158 @@ We use **Conventional Commits** for all commits.
 
 ---
 
-**Last updated:** 2026-06-13
+## 8. Commit Message Hook
+
+Проект использует `commitlint` для проверки коммитов на соответствие Conventional Commits.
+
+**Проверяется:**
+- Формат: `type(scope): #N description`
+- Type: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+- Scope: необязательный
+- `#N`: номер задачи (например #27)
+
+**Обойти проверку (только для hotfix):**
+```bash
+git commit --no-verify -m "fix: critical hotfix"
+```
+
+---
+
+## 9. Quality Gate
+
+При Pull Request в ветку `develop` автоматически запускается workflow **Quality Gate**:
+
+1. `pnpm run --parallel lint` — линтинг всех пакетов
+2. `pnpm build:sequential` — последовательная сборка всех пакетов
+
+**Required status check** для merge: `lint-and-build`
+
+---
+
+## 10. Docker Build & Registry
+
+При push в `develop` (тег `latest`) или `master` (тег `stable`) запускается **Docker Build & Push**:
+
+- Образы пушатся в GitHub Container Registry: `ghcr.io/{owner}/{service}:{latest,stable}`
+- 6 сервисов: api-gateway, auth-service, cms-service, telegram-service, app, site
+- Исключены: payment-service, publications, billing-service (WIP)
+
+---
+
+## 11. Deploy Pipeline
+
+После успешного Docker build запускается **Deploy workflow**:
+
+- **dev**: `ghcr.io/...:latest` → `docker compose up -d`
+- **preprod**: `ghcr.io/...:stable` → staging VPS
+- **prod**: `ghcr.io/...:stable` → production VPS (только после успешного preprod E2E)
+
+**Trigger**: `workflow_run` от docker-publish, либо вручную через `workflow_dispatch`
+
+**VPS не готовы**: deploy workflow создан, но не запускается до настройки серверов.
+
+---
+
+## 12. E2E Testing
+
+После деплоя запускаются **E2E тесты**:
+
+- `e2e-rest`: supertest (REST API) — `pnpm --filter @kvads/e2e-tests test:e2e`
+- `e2e-gql`: Playwright (GraphQL через frontend) — `pnpm exec playwright test`
+
+**Trigger**: `workflow_run` от deploy, либо вручную.
+
+---
+
+## 13. Release Process
+
+После успешных E2E на `master` запускается **semantic-release**:
+
+- Создаёт GitHub Release с changelog
+- Тег формата: `v{version}`
+- Типы коммитов влияют на версию:
+  - `feat` → minor
+  - `fix` → patch
+  - `docs`, `style`, `refactor`, `perf` → patch
+  - `wip`, `chore(release)` → skip
+
+**Trigger**: `workflow_run` от e2e на master, либо вручную.
+
+---
+
+## 14. Squash-Merge Commit Message
+
+**CRITICAL**: При squash-merge PR в `master`, commit message ДОЛЖЕН быть в conventional commit формате.
+
+GitHub по умолчанию берёт title PR. Убедитесь что title PR:
+- Начинается с type: `feat`, `fix`, и т.д.
+- Содержит `#N` номер задачи
+- Не содержит `WIP`
+
+Пример: `feat(auth): #27 add OAuth login`
+
+Если squash-merge коммит не в формате — релиз не выйдет.
+
+---
+
+## 15. Branch Protection
+
+**Настройка в GitHub UI** (Settings → Branches → Add rule):
+
+**Для `develop`:**
+- Branch name pattern: `develop`
+- Require pull request reviews before merging
+- Dismiss stale pull request approvals
+- Require status checks to pass before merging: `lint-and-build`
+- Do not allow force pushes
+
+**Для `master`:**
+- Branch name pattern: `master`
+- Require pull request reviews before merging
+- Require linear history
+- Require squash merging
+- Require status checks to pass before merging: `lint-and-build`
+- Do not allow force pushes
+- Do not allow deletion
+
+**Важно**: настраивать branch protection ТОЛЬКО после первого успешного запуска workflow (через workflow_dispatch).
+
+---
+
+## 16. Required GitHub Secrets
+
+Для работы CI/CD требуются следующие Secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Description | Required For |
+|--------|-------------|--------------|
+| `GHCR_PAT` | PAT с `read:packages`, `write:packages` | docker-publish, deploy |
+| `RELEASE_PAT` | PAT с `repo` scope | release (semantic-release) |
+| `SSH_PRIVATE_KEY` | Приватный ключ для VPS | deploy |
+| `SSH_HOST` | IP или домен VPS | deploy |
+| `SSH_USER` | Пользователь для SSH | deploy |
+| `SSH_PORT` | Порт SSH (обычно 22) | deploy |
+
+**workflow_run token issue**: Все workflow, запущенные через `workflow_run`, получают read-only `GITHUB_TOKEN`. Для операций записи (docker push, semantic-release) используются PAT.
+
+---
+
+## 17. GitHub Container Registry
+
+**Registry**: `ghcr.io`
+
+**Авторизация**:
+```bash
+echo $GHCR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+```
+
+**Image naming**:
+- Backend: `ghcr.io/{owner}/api-gateway`, `ghcr.io/{owner}/auth-service`, etc.
+- Frontend: `ghcr.io/{owner}/app`, `ghcr.io/{owner}/site`
+
+**Tags**:
+- `develop` push → `:{latest}`
+- `master` push → `:{stable}`
+
+---
+
+**Last updated:** 2026-06-15

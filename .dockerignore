@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.git/
+.gitignore
+*.env
+.omo/
+.sisyphus/
+coverage/
+*.tsbuildinfo
+proto/
+.github/
+TASKS/
+docs/
+infra/
+test-results/
