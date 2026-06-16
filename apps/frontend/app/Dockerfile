@@ -8,7 +8,7 @@ WORKDIR /usr/src/app
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 
 # Copy workspace config and lock file
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.json ./
 COPY apps/ ./apps/
 COPY modules/ ./modules/
 COPY libs/ ./libs/

@@ -18,7 +18,8 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Pre-build workspace dependencies so they have dist/ available
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
-RUN pnpm --filter @kvads/common-module build && \
+RUN pnpm --filter @kvads/proto build && \
+    pnpm --filter @kvads/common-module build && \
     pnpm --filter @kvads/gel-module build && \
     pnpm --filter @kvads/logger-module build && \
     pnpm --filter @kvads/minio-client-module build && \
