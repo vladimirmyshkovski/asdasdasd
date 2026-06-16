@@ -4,7 +4,7 @@ This document is the starting point for anyone working on this codebase — huma
 
 1. **TL;DR** — condensed scenarios from the Agent Implementation Guide for quick reference
 2. **Getting Started** — project overview, directory structure, and how to run things
-3. **Agent Quick Reference** — required reading, GitFlow, and the "no trash" rule
+3. **Agent Quick Reference** — required reading, GitFlow, and the "no trash" rule (see `docs/AGENT_RULES.md`)
 
 For full implementation details, see `docs/AGENT_IMPLEMENTATION_GUIDE.md`.
 
@@ -394,7 +394,7 @@ Start with `docs/INDEX.md` — it is the navigator for all documentation.
 
 Before starting any task, read these three files:
 
-1. **`AGENTS.md`** — agent workflow and conventions. Covers documentation rules, dependency management, and the "no trash" rule.
+1. **`AGENTS.md`** — agent workflow and conventions (quick-start). For detailed rules (documentation workflow, dependency management, trash cleanup), see **`docs/AGENT_RULES.md`**.
 2. **`CONTRIBUTING.md`** — git workflow, branch naming, commit conventions, and PR process.
 3. **`TASKS/_WORKFLOW.md`** — how to create tasks, branch rules, task numbering, and LLM-agent governance.
 
