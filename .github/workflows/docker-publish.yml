@@ -2,9 +2,7 @@ name: Docker Build & Push
 
 on:
   push:
-    branches: [develop]
-  push:
-    branches: [master]
+    branches: [develop, master]
 
 permissions:
   contents: read
