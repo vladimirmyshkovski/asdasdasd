@@ -13,9 +13,6 @@ COPY apps/ ./apps/
 COPY modules/ ./modules/
 COPY libs/ ./libs/
 
-# Service-specific edgeql (compiled gel queries, not in dist/)
-COPY apps/backend/auth-service/edgeql/ ./apps/backend/auth-service/edgeql/
-
 # Install all deps (incl. devDependencies for compilation)
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
