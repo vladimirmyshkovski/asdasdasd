@@ -35,6 +35,7 @@ $ pnpm install
 ## For AI agents
 
 - [AGENTS.md](./AGENTS.md) — agent workflow and conventions
+- [docs/AGENT_RULES.md](./docs/AGENT_RULES.md) — detailed agent rules (docs priority, trash cleanup, dependencies)
 - [TASKS/_WORKFLOW.md](./TASKS/_WORKFLOW.md) — task creation and branch rules
 - [docs/ONBOARDING.md](./docs/ONBOARDING.md) — project onboarding guide
 
