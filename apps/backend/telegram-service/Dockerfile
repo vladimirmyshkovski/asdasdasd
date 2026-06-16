@@ -14,14 +14,11 @@ COPY modules/ ./modules/
 COPY libs/ ./libs/
 
 # Install all deps (incl. devDependencies for compilation)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
 
 # Pre-build workspace dependencies so they have dist/ available
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
-RUN pnpm --filter @kvads/gel-module build 2>/dev/null || true
-RUN pnpm --filter @kvads/common-module build 2>/dev/null || true
-RUN pnpm --filter @kvads/logger-module build 2>/dev/null || true
-RUN pnpm --filter @kvads/minio-client-module build 2>/dev/null || true
+RUN pnpm --filter './modules/**' build
 
 # Build the service
 RUN pnpm --filter telegram-service build

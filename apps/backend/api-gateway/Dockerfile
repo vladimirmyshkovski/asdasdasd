@@ -14,10 +14,10 @@ COPY modules/ ./modules/
 COPY libs/ ./libs/
 
 # Install all deps (incl. devDependencies for compilation)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
 
 # Pre-build workspace dependencies so they have dist/ available
-RUN pnpm --filter @kvads/gel-module build
+RUN pnpm --filter './modules/**' build
 
 # Build the service
 RUN pnpm --filter api-gateway build
@@ -25,7 +25,6 @@ RUN pnpm --filter api-gateway build
 # Deploy prod-only deps + dist + edgeql to /prod (self-contained)
 RUN pnpm --filter api-gateway --prod deploy /prod && \
     cp -r apps/backend/api-gateway/dist/ /prod/dist/ && \
-    cp -r apps/backend/api-gateway/edgeql/ /prod/edgeql/ && \
     # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
     for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
         pkg_name=${mod#@kvads/}; \
@@ -48,7 +47,6 @@ ENV NODE_ENV=production
 COPY --from=builder /prod/node_modules ./node_modules
 COPY --from=builder /prod/dist ./dist
 COPY --from=builder /prod/package.json ./package.json
-COPY --from=builder /prod/edgeql ./edgeql
 
 EXPOSE 4000
 CMD ["node", "dist/main.js"]
