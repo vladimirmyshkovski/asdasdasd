@@ -17,7 +17,8 @@ COPY libs/ ./libs/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Pre-build workspace dependencies so they have dist/ available
-RUN pnpm --filter @kvads/common-module build && \
+RUN pnpm --filter @kvads/proto build && \
+    pnpm --filter @kvads/common-module build && \
     pnpm --filter @kvads/minio-client-module build && \
     pnpm --filter @kvads/posthog-module build && \
     pnpm --filter @kvads/sentry-module build
