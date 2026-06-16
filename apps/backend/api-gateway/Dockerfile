@@ -14,10 +14,13 @@ COPY modules/ ./modules/
 COPY libs/ ./libs/
 
 # Install all deps (incl. devDependencies for compilation)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Pre-build workspace dependencies so they have dist/ available
-RUN pnpm --filter './modules/**' build
+RUN pnpm --filter @kvads/common-module build && \
+    pnpm --filter @kvads/minio-client-module build && \
+    pnpm --filter @kvads/posthog-module build && \
+    pnpm --filter @kvads/sentry-module build
 
 # Build the service
 RUN pnpm --filter api-gateway build
