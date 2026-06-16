@@ -23,17 +23,17 @@ jobs:
       matrix:
         include:
           - service: api-gateway
-            dockerfile: apps/backend/api-gateway/Dockerfile
+            file: apps/backend/api-gateway/Dockerfile
           - service: auth-service
-            dockerfile: apps/backend/auth-service/Dockerfile
+            file: apps/backend/auth-service/Dockerfile
           - service: cms-service
-            dockerfile: apps/backend/cms-service/Dockerfile
+            file: apps/backend/cms-service/Dockerfile
           - service: telegram-service
-            dockerfile: apps/backend/telegram-service/Dockerfile
+            file: apps/backend/telegram-service/Dockerfile
           - service: app
-            dockerfile: apps/frontend/app/Dockerfile
+            file: apps/frontend/app/Dockerfile
           - service: site
-            dockerfile: apps/frontend/site/Dockerfile
+            file: apps/frontend/site/Dockerfile
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,7 +61,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          dockerfile: ${{ matrix.dockerfile }}
+          file: ${{ matrix.file }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
