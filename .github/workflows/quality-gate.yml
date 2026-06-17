@@ -1,14 +1,13 @@
 name: Quality Gate
 
 on:
-  pull_request:
-    branches: [develop]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-gate-${{ github.ref }}
+  group: atomic-quality-gate-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

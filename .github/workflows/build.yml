@@ -1,8 +1,13 @@
-name: Docker Build & Push
+name: Docker Build
 
 on:
-  push:
-    branches: [develop, master]
+  workflow_call:
+    inputs:
+      push-images:
+        description: 'Push built images to container registry'
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
@@ -12,7 +17,7 @@ env:
   HUSKY: 0
 
 concurrency:
-  group: docker-publish-${{ github.ref }}
+  group: atomic-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -42,6 +47,7 @@ jobs:
         with:
           version: 9
       - name: Login to GitHub Container Registry
+        if: ${{ inputs.push-images == true }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -62,7 +68,7 @@ jobs:
         with:
           context: .
           file: ${{ matrix.file }}
-          push: true
+          push: ${{ inputs.push-images == true }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ github.workflow }}-${{ matrix.service }}
