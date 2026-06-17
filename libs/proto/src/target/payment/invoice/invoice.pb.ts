@@ -17,7 +17,7 @@ export enum PaymentEvmInvoiceServiceErrorCode {
 }
 
 export interface CreatePaymentEvmInvoiceRequest {
-  account: string;
+  organizationId: string;
   currencyId: string;
   value: number;
 }
@@ -42,7 +42,7 @@ export interface GetPaymentEvmInvoiceByIdRequest {
 
 export interface GetPaymentEvmInvoiceByIdSuccessResponse {
   id: string;
-  account: string;
+  organizationId: string;
   amountId: string;
   address: string;
   transactionHash: string;
@@ -63,7 +63,7 @@ export interface GetPaymentEvmInvoiceByIdResponse {
 }
 
 export interface GetPaymentEvmInvoicesByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export interface GetPaymentEvmInvoicesByAccountSuccessResponse {

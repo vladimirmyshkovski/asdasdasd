@@ -16,12 +16,12 @@ type GetTelegramAppsByAccountReturnsApp =
   GetTelegramAppsByAccountReturns[number];
 export class GetTelegramAppsByAccountIntputDto implements GetTelegramAppsByAccountArgs {
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsByAccountOutputDto implements GetTelegramAppsByAccountReturnsApp {
   id: string;
-  account: string;
+  organizationId: string;
   apiHash: string;
   apiId: string;
   password: string;
@@ -31,7 +31,7 @@ export class GetTelegramAppsByAccountOutputDto implements GetTelegramAppsByAccou
 
 export class GetTelegramAppsByAccountAppDto implements GetTelegramAppsByAccountApp {
   id: string;
-  account: string;
+  organizationId: string;
   apiHash: string;
   apiId: string;
   password: string;
@@ -40,7 +40,7 @@ export class GetTelegramAppsByAccountAppDto implements GetTelegramAppsByAccountA
 }
 
 export class GetTelegramAppsByAccountRequestDto implements GetTelegramAppsByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsByAccountSuccessResponseDto implements GetTelegramAppsByAccountSuccessResponse {

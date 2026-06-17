@@ -183,11 +183,11 @@ export class PublicationActionOrderService {
   }
 
   private async getBalanceByAccount(request: {
-    account: string;
+    organizationId: string;
   }): Promise<GetBalanceByAccountSuccessResponse> {
-    const { account } = request;
+    const { organizationId } = request;
     const response = this.paymentOperationGRPCService.getBalanceByAccount({
-      account,
+      organizationId,
     });
     if (response instanceof Observable) {
       const { success } = await firstValueFrom(response);
@@ -269,13 +269,13 @@ export class PublicationActionOrderService {
     });
 
     // accountData.
-    const { account } = await this.getTelegramChannelById({
+    const { organizationId } = await this.getTelegramChannelById({
       id: channelId || '',
     });
 
     // Get Balance
     const { balance } = await this.getBalanceByAccount({
-      account,
+      organizationId,
     });
     // const balance = paymentBalanceData.balance;
 
@@ -292,8 +292,8 @@ export class PublicationActionOrderService {
             const amountId = amountData.success.id;
             const operation = await this.createPaymentOperation({
               amountId,
-              from: account,
-              to: account,
+              from: organizationId,
+              to: organizationId,
             });
             if (operation.id) {
               return this.database.createPublicationJoinsOrder(request);
@@ -378,13 +378,13 @@ export class PublicationActionOrderService {
     });
 
     // accountData.
-    const { account } = await this.getTelegramChannelById({
+    const { organizationId } = await this.getTelegramChannelById({
       id: channelId || '',
     });
 
     // Get Balance
     const { balance } = await this.getBalanceByAccount({
-      account,
+      organizationId,
     });
     // const balance = paymentBalanceData.balance;
 
@@ -401,8 +401,8 @@ export class PublicationActionOrderService {
             const amountId = amountData.success.id;
             const operation = await this.createPaymentOperation({
               amountId,
-              from: account,
-              to: account,
+              from: organizationId,
+              to: organizationId,
             });
             if (operation.id) {
               return this.database.createPublicationEmojisOrder(request);
@@ -449,10 +449,10 @@ export class PublicationActionOrderService {
       }
 
       // Get Telegram Channel By `channelId`
-      const { account } = await this.getTelegramChannelById({
+      const { organizationId } = await this.getTelegramChannelById({
         id: channelId || '',
       });
-      console.log('account', account);
+      console.log('organizationId', organizationId);
 
       // Get Telegram App By `id`
       console.log('request', request);
@@ -461,7 +461,7 @@ export class PublicationActionOrderService {
 
       // Get Balance
       const { balance } = await this.getBalanceByAccount({
-        account,
+        organizationId,
       });
       // const balance = paymentBalanceData.balance;
       console.log('balance', balance);
@@ -487,13 +487,13 @@ export class PublicationActionOrderService {
               const amountId = amountData.success.id;
               const outcomeOperation = await this.createPaymentOperation({
                 amountId,
-                from: account,
-                to: account,
+                from: organizationId,
+                to: organizationId,
               });
               const incomeOperation = await this.createPaymentOperation({
                 amountId,
-                from: app.account,
-                to: app.account,
+                from: app.organizationId,
+                to: app.organizationId,
               });
               if (outcomeOperation.id && incomeOperation.id) {
                 return this.database.createPublicationEmojisOrderExecution(

@@ -25,7 +25,7 @@ export class GetTelegramChannelsByAppIdOutputDto implements GetTelegramChannelsB
   id: string;
   app: { id: string };
   username: string;
-  account: string;
+  organizationId: string;
   selected: boolean;
   channelId: string;
   accessHash: string;
@@ -36,7 +36,7 @@ export class GetTelegramChannelsByAppIdSuccessResponseDto implements GetTelegram
     id: string;
     app: { id: string };
     username: string;
-    account: string;
+    organizationId: string;
     selected: boolean;
     channelId: string;
     accessHash: string;

@@ -3,7 +3,7 @@ module default {
   scalar type Platform extending enum<Telegram>;
 
   type TelegramApp extending base::Timestamp, base::SoftDeleteble {
-		required account: uuid;
+		required organizationId: uuid;
 		required phone: str;
     required phoneCodeHash: str;
 		required apiId: str {
@@ -19,20 +19,20 @@ module default {
     }
     multi link channels := .<app[is TelegramChannel];
 
-    index on (.account);
+    index on (.organizationId);
   }
 
 	type TelegramBot extending base::Timestamp, base::SoftDeleteble {
-		required account: uuid;
+		required organizationId: uuid;
 		required name: str;
 		required token: str;
 
-    index on (.account);
+    index on (.organizationId);
 	}
 
   type TelegramChannel extending base::Timestamp, base::SoftDeleteble {
     required app: TelegramApp;
-    required account := .app.account;
+    required organizationId := .app.organizationId;
 
 		required username: str {
       constraint exclusive;

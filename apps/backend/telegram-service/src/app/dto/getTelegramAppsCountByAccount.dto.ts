@@ -15,11 +15,11 @@ export class GetTelegramAppsCountByAccountOutputDto {
 
 export class GetTelegramAppsCountByAccountIntputDto implements GetTelegramAppsCountByAccountArgs {
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsCountByAccountRequestDto implements GetTelegramAppsCountByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsCountByAccountSuccessResponseDto implements GetTelegramAppsCountByAccountSuccessResponse {

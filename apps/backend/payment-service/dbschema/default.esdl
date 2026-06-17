@@ -62,13 +62,13 @@ module default {
     required amount: PaymentAmount;
     required privateKey: str;
     required address: str; 
-		required account: uuid;
+		required organizationId: uuid;
     
     payedAt: datetime;
 
     index on (.status);
     index on (.address);
-    index on (.account);
+    index on (.organizationId);
     index on (.payedAt);
   }
 
@@ -92,4 +92,3 @@ module default {
     index on (.to);
   }
 }
-

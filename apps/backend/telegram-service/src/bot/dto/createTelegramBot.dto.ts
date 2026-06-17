@@ -11,7 +11,7 @@ import type {
 } from '@kvads/proto/src/target/telegram/bot.pb';
 
 export class CreateTelegramBotInputDto implements CreateTelegramBotArgs {
-  account: string;
+  organizationId: string;
   name: string;
   token: string;
 }
@@ -21,7 +21,7 @@ export class CreateTelegramBotOutputDto implements CreateTelegramBotReturns {
 }
 
 export class CreateTelegramBotRequestDto implements CreateTelegramBotRequest {
-  account: string;
+  organizationId: string;
   name: string;
   password: string;
   token: string;

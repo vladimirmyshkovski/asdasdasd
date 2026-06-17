@@ -11,7 +11,7 @@ export class PaymentOperationModel implements PaymentOperation {
   income: boolean;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String, { nullable: true })
   contentId: string;

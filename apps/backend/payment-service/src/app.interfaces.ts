@@ -119,7 +119,7 @@ export namespace $default {
     "decimalPlaces": number;
   }
   export interface PaymentInvoice extends base.Timestamp, base.Event {
-    "account": string;
+    "organizationId": string;
     "address": string;
     "payedAt"?: Date | null;
     "privateKey": string;

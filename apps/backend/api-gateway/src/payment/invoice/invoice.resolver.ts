@@ -40,10 +40,10 @@ export class PaymentEvmInvoiceResolver {
     @GqlUser() user: { token: string; account: string },
     @Args('createPaymentEvmInvoiceData') args: CreatePaymentEvmInvoiceInput,
   ): Promise<GetPaymentEvmInvoiceByIdSuccessResponse> {
-    const { account } = user;
+    const { account: organizationId } = user;
     const created = await this.invoiceService.createPaymentEvmInvoice({
       ...args,
-      account,
+      organizationId,
     });
     if (created.success) {
       const { id } = created.success;
@@ -80,10 +80,10 @@ export class PaymentEvmInvoiceResolver {
   async getPaymentEvmInvoicesByAccount(
     @GqlUser() user: { token: string; account: string },
   ): Promise<GetPaymentEvmInvoiceByIdSuccessResponse[]> {
-    const { account } = user;
+    const { account: organizationId } = user;
     const { success } =
       await this.invoiceService.getPaymentEvmInvoicesByAccount({
-        account,
+        organizationId,
       });
     if (success) {
       return success.invoices || [];

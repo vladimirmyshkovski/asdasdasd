@@ -16,7 +16,7 @@ enum PaymentEvmInvoiceServiceErrorCode {
 }
 
 message CreatePaymentEvmInvoiceRequest {
-  string account = 1;
+  string organization_id = 1;
   string currencyId = 2;
   int32 value = 3;
 }
@@ -44,7 +44,7 @@ message GetPaymentEvmInvoiceByIdRequest {
 
 message GetPaymentEvmInvoiceByIdSuccessResponse {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string amountId = 3;
   string address = 4;
   string transactionHash = 5;
@@ -68,7 +68,7 @@ message GetPaymentEvmInvoiceByIdResponse {
 
 
 message GetPaymentEvmInvoicesByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
 }
 
 message GetPaymentEvmInvoicesByAccountSuccessResponse {

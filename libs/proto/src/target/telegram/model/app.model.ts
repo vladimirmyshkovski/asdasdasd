@@ -8,7 +8,7 @@ export class TelegramAppModel implements TelegramApp {
   id: string;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String)
   apiHash: string;

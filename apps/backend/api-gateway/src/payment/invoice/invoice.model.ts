@@ -8,7 +8,7 @@ export class PaymentInvoiceModel {
   id: string;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String)
   chainId: string;
@@ -41,7 +41,7 @@ export class PaymentEvmInvoiceModel {
   id: string;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String)
   chainId: string;
