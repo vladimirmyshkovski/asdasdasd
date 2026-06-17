@@ -20,9 +20,9 @@ export class PaymentOperationResolver {
   async getBalanceByAccount(
     @GqlUser() user: { token: string; account: string },
   ): Promise<GetBalanceByAccountSuccessResponse> {
-    const { account } = user;
+    const { account: organizationId } = user;
     const { success } = await this.operationService.getBalanceByAccount({
-      account,
+      organizationId,
     });
     if (success) {
       return {

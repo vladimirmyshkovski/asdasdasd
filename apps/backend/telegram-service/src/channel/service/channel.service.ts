@@ -203,9 +203,9 @@ export class ChannelTelegramChannelService {
   async getTelegramChannelsCountByAccount(
     input: GetTelegramChannelsCountByAccountRequestDto,
   ): Promise<GetTelegramChannelsCountByAccountResponseDto> {
-    const { account } = input;
+    const { organizationId } = input;
     const success = await this.database.getTelegramChannelsCountByAccount({
-      account,
+      organizationId,
     });
     if (success) {
       return {
@@ -218,9 +218,9 @@ export class ChannelTelegramChannelService {
   async getTelegramChannelsByAccount(
     input: GetTelegramChannelsByAccountRequestDto,
   ): Promise<GetTelegramChannelsByAccountResponseDto> {
-    const { account } = input;
+    const { organizationId } = input;
     const channels = await this.database.getTelegramChannelsByAccount({
-      account,
+      organizationId,
     });
     if (channels) {
       return {

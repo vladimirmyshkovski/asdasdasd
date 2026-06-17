@@ -10,12 +10,12 @@ import { IsNumber, IsUUID } from 'class-validator';
 
 export class GetTelegramChannelsCountByAccountRequestDto implements GetTelegramChannelsCountByAccountRequest {
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsCountByAccountInputDto implements GetTelegramChannelsCountByAccountArgs {
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsCountByAccountOutputDto {

@@ -1,6 +1,6 @@
 select TelegramChannel {
   id,
-  account,
+  organizationId,
   app: {
     id
   },
@@ -8,6 +8,6 @@ select TelegramChannel {
   selected,
   channelId,
   accessHash
-} filter .account = <uuid>$account
+} filter .organizationId = <uuid>$account
 offset <optional int64>$offset
 limit <optional int64>$limit

@@ -41,7 +41,7 @@ export enum TelegramAppServiceErrorCode {
 }
 
 export interface CreateTelegramAppRequest {
-  account: string;
+  organizationId: string;
   phone: string;
   apiId: string;
   apiHash: string;
@@ -68,7 +68,7 @@ export interface GetTelegramAppByIdRequest {
 
 export interface GetTelegramAppByIdSuccessResponse {
   id: string;
-  account: string;
+  organizationId: string;
   phone: string;
   apiId: string;
   apiHash: string;
@@ -108,14 +108,14 @@ export interface UpdateTelegramAppByIdResponse {
 }
 
 export interface GetTelegramAppsByAccountRequest {
-  account: string;
+  organizationId: string;
   offset?: number | undefined;
   limit?: number | undefined;
 }
 
 export interface GetTelegramAppsByAccountApp {
   id: string;
-  account: string;
+  organizationId: string;
   phone: string;
   apiId: string;
   apiHash: string;
@@ -138,7 +138,7 @@ export interface GetTelegramAppsByAccountResponse {
 }
 
 export interface GetTelegramAppsCountByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export interface GetTelegramAppsCountByAccountSuccessResponse {

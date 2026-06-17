@@ -42,9 +42,9 @@ export class PaymentEvmInvoiceService {
   async createPaymentEvmInvoice(
     args: CreatePaymentEvmInvoiceRequest,
   ): Promise<CreatePaymentEvmInvoiceSuccessResponse> {
-    const { account } = args;
+    const { organizationId } = args;
     const invoices = await this.getPaymentEvmInvoicesByAccount({
-      account,
+      organizationId,
     });
     const { currencyId, value } = args;
     const amount = await this.amountService.createPaymentAmount({
@@ -56,7 +56,7 @@ export class PaymentEvmInvoiceService {
       const invoice = invoices[0];
       const { address, privateKey } = invoice;
       return await this.database.createPaymentEvmInvoice({
-        account,
+        organizationId,
         amountId,
         address,
         privateKey,
@@ -68,7 +68,7 @@ export class PaymentEvmInvoiceService {
     try {
       const { address, privateKey } = await this.crypto.generateKeypair();
       return await this.database.createPaymentEvmInvoice({
-        account,
+        organizationId,
         amountId,
         address,
         privateKey,

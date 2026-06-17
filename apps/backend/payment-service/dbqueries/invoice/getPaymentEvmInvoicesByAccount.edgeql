@@ -1,6 +1,6 @@
 select PaymentEvmInvoice {
   id,
-  account,
+  organizationId,
   amount: {
     id,
     value,
@@ -20,6 +20,6 @@ select PaymentEvmInvoice {
   updatedDate := to_str(.updatedAt),
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
-} filter .account = <uuid>$account
+} filter .organizationId = <uuid>$account
 offset <optional int32>$offset
 limit <optional int32>$limit

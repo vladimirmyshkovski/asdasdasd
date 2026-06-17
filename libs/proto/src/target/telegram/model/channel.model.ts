@@ -22,7 +22,7 @@ export class TelegramChannelModel implements TelegramChannel {
   channel: TelegramChannelModel;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String)
   username: string;
@@ -52,7 +52,7 @@ export class TelegramChannelModel implements TelegramChannel {
 @InputType()
 export class CreateTelegramChannelsInput {
   @HideField()
-  account: string;
+  organizationId: string;
 
   @Field(() => [CreateTelegramChannelByIdInput])
   channels: CreateTelegramChannelByIdInput[];
@@ -73,7 +73,7 @@ export class GetTelegramChannelsCountByAccountOutput {
 @InputType()
 export class CreateTelegramChannelByIdInput {
   @Field(() => String)
-  appId: string;
+  organizationId: string;
 
   @Field(() => String)
   username: string;
@@ -109,7 +109,7 @@ export class UpdateTelegramChannelByIdInput implements UpdateTelegramChannelById
   appId: string;
 
   @Field(() => String)
-  account: string;
+  organizationId: string;
 
   @Field(() => String)
   username: string;

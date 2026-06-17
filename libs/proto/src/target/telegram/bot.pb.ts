@@ -26,7 +26,7 @@ export enum GetTelegramBotByIdErrorCode {
 }
 
 export interface CreateTelegramBotRequest {
-  account: string;
+  organizationId: string;
   name: string;
   token: string;
 }
@@ -46,7 +46,7 @@ export interface CreateTelegramBotResponse {
 }
 
 export interface GetTelegramBotsCountByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export interface GetTelegramBotsCountByAccountSuccessResponse {
@@ -69,13 +69,13 @@ export interface GetTelegramBotsCountByAccountResponse {
 }
 
 export interface GetTelegramBotsByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export interface GetTelegramBotsByAccountBot {
   id: string;
   name: string;
-  account: string;
+  organizationId: string;
 }
 
 export interface GetTelegramBotsByAccountSuccessResponse {
@@ -99,7 +99,7 @@ export interface GetTelegramBotByIdRequest {
 export interface GetTelegramBotByIdSuccessResponse {
   id: string;
   name: string;
-  account: string;
+  organizationId: string;
   token: string;
 }
 

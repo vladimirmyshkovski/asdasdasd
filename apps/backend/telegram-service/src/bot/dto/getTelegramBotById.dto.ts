@@ -15,7 +15,7 @@ export class GetTelegramBotByIdInputDto implements GetTelegramBotByIdArgs {
 }
 
 export class GetTelegramBotByIdOutputDto implements NonNullable<GetTelegramBotByIdReturns> {
-  account: string;
+  organizationId: string;
   name: string;
   token: string;
 }
@@ -26,7 +26,7 @@ export class GetTelegramBotByIdRequestDto implements GetTelegramBotByIdRequest {
 
 export class GetTelegramBotByIdSuccessResponseDto implements GetTelegramBotByIdSuccessResponse {
   id: string;
-  account: string;
+  organizationId: string;
   name: string;
   token: string;
 }

@@ -50,9 +50,9 @@ export class TelegramAppController {
     @Param() request: GetTelegramAppsByAccountRequestDto,
     @JwtUser() user: { token: string; account: string },
   ) {
-    const { account } = user;
+    const { account: organizationId } = user;
     const success = await this.telegramAppService.getTelegramAppsByAccount({
-      account,
+      organizationId,
     });
     return { success };
   }
@@ -122,8 +122,8 @@ export class TelegramAppController {
   async getTelegramAppsCountByAccount(
     @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
-    const { account } = user;
-    const request: GetTelegramAppsByAccountRequest = { account };
+    const { account: organizationId } = user;
+    const request: GetTelegramAppsByAccountRequest = { organizationId };
     return await this.telegramAppService.getTelegramAppsCountByAccount(
       request as GetTelegramAppsCountByAccountRequest,
     );

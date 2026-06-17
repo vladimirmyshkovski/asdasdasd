@@ -58,7 +58,7 @@ export interface GetPaymentOperationByIdResponse {
 }
 
 export interface GetPaymentOperationsByAccountAndCurrencyIdRequest {
-  account: string;
+  organizationId: string;
   currencyId: string;
   offset?: number | undefined;
   limit?: number | undefined;
@@ -86,7 +86,7 @@ export interface GetPaymentOperationsByAccountAndCurrencyIdResponse {
 }
 
 export interface GetPaymentOperationsByAccountRequest {
-  account: string;
+  organizationId: string;
   offset?: number | undefined;
   limit?: number | undefined;
 }

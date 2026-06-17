@@ -51,7 +51,7 @@ export class PaymentEvmInvoiceController implements PaymentEvmInvoiceServiceCont
   ): Promise<GetPaymentEvmInvoicesByAccountResponse> {
     const success = await this.evmInvoiceService.getPaymentEvmInvoicesByAccount(
       {
-        account: request.account,
+        organizationId: request.organizationId,
       },
     );
     if (success) {

@@ -15,7 +15,7 @@ enum CreateTelegramBotErrorCode {
 }
 
 message CreateTelegramBotRequest {
-  string account = 1;
+  string organization_id = 1;
   string name = 2;
   string token = 3;
 }
@@ -38,7 +38,7 @@ message CreateTelegramBotResponse {
 
 
 message GetTelegramBotsCountByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
 }
 
 message GetTelegramBotsCountByAccountSuccessResponse {
@@ -66,13 +66,13 @@ enum GetTelegramBotsByAccountErrorCode  {
 }
 
 message GetTelegramBotsByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
 }
 
 message GetTelegramBotsByAccountBot {
   string id = 1;
   string name = 2;
-  string account = 3;
+  string organization_id = 3;
 }
 
 message GetTelegramBotsByAccountSuccessResponse {
@@ -103,7 +103,7 @@ message GetTelegramBotByIdRequest {
 message GetTelegramBotByIdSuccessResponse {
   string id = 1;
   string name = 2;
-  string account = 3;
+  string organization_id = 3;
   string token = 4;
 }
 
