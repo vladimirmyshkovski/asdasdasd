@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build base image for tests
+        if: ${{ inputs.setup-infra == true }}
+        run: docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
       - name: Setup test infrastructure
         if: ${{ inputs.setup-infra == true }}
         run: make -C infra/test up
@@ -45,6 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build base image for tests
+        if: ${{ inputs.setup-infra == true }}
+        run: docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
       - name: Setup test infrastructure
         if: ${{ inputs.setup-infra == true }}
         run: make -C infra/test up
