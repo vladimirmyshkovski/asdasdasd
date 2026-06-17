@@ -16,8 +16,8 @@ COPY libs/ ./libs/
 # Install all deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# Pre-build workspace dependencies
-RUN pnpm --filter @kvads/gql build 2>/dev/null || true
+# Pre-build workspace dependencies (codegen + compile)
+RUN pnpm --filter @kvads/gql generate && pnpm --filter @kvads/gql build
 
 # Build the app
 RUN pnpm --filter app build
