@@ -37,9 +37,7 @@ export class InvitationDatabaseProvider {
     });
   }
 
-  async getInvitationById(
-    id: string,
-  ): Promise<{
+  async getInvitationById(id: string): Promise<{
     id: string;
     email: string;
     accepted: boolean;
