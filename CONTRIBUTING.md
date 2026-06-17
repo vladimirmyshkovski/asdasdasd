@@ -187,7 +187,9 @@ git commit --no-verify -m "fix: critical hotfix"
 
 ## 9. Quality Gate
 
-При Pull Request в ветку `develop` автоматически запускается workflow **Quality Gate**:
+CI built with **atomic workflows** called via `on: workflow_call` only. A single **orchestrator** (`dev.yml`) is the entry point for PR validation.
+
+Quality Gate runs as part of the `dev.yml` orchestrator on every PR to `develop`. It calls `quality-gate.yml` (atomic, no direct trigger):
 
 1. `pnpm run --parallel lint` — линтинг всех пакетов
 2. `pnpm build:sequential` — последовательная сборка всех пакетов
@@ -198,40 +200,42 @@ git commit --no-verify -m "fix: critical hotfix"
 
 ## 10. Docker Build & Registry
 
-При push в `develop` (тег `latest`) или `master` (тег `stable`) запускается **Docker Build & Push**:
+`build.yml` — atomic workflow (renamed from `docker-publish.yml`), has `on: workflow_call:` with `inputs.push-images` (bool, default false).
 
 - Образы пушатся в GitHub Container Registry: `ghcr.io/{owner}/{service}:{latest,stable}`
 - 6 сервисов: api-gateway, auth-service, cms-service, telegram-service, app, site
 - Исключены: payment-service, publications, billing-service (WIP)
 
+**Not called by `dev.yml` yet** — reserved for future preprod/prod orchestrators (phase 2).
+
 ---
 
 ## 11. Deploy Pipeline
 
-После успешного Docker build запускается **Deploy workflow**:
+`deploy.yml` — atomic workflow with `inputs.environment` (string, default 'dev').
 
 - **dev**: `ghcr.io/...:latest` → `docker compose up -d`
 - **preprod**: `ghcr.io/...:stable` → staging VPS
 - **prod**: `ghcr.io/...:stable` → production VPS (только после успешного preprod E2E)
 
-**Trigger**: `workflow_run` от docker-publish, либо вручную через `workflow_dispatch`
-
-**VPS не готовы**: deploy workflow создан, но не запускается до настройки серверов.
+Called by `dev.yml` with `if: ${{ false }}` (disabled for now — VPS not ready). Prepared for future preprod/prod orchestrators.
 
 ---
 
 ## 12. E2E Testing
 
-После деплоя запускаются **E2E тесты**:
+`e2e.yml` — atomic workflow with `inputs.setup-infra` (bool, default false) and `inputs.run-gql` (bool, default true).
 
 - `e2e-rest`: supertest (REST API) — `pnpm --filter @kvads/e2e-tests test:e2e`
 - `e2e-gql`: Playwright (GraphQL через frontend) — `pnpm exec playwright test`
 
-**Trigger**: `workflow_run` от deploy, либо вручную.
+Called by `dev.yml` with `setup-infra: true` — infra (DB, MinIO) spins up fresh for test isolation.
 
 ---
 
 ## 13. Release Process
+
+`release.yml` — **not part of the atomic refactoring** (out of scope). Uses `on: workflow_run` from e2e on `master`, or manual `workflow_dispatch`.
 
 После успешных E2E на `master` запускается **semantic-release**:
 
@@ -242,8 +246,6 @@ git commit --no-verify -m "fix: critical hotfix"
   - `fix` → patch
   - `docs`, `style`, `refactor`, `perf` → patch
   - `wip`, `chore(release)` → skip
-
-**Trigger**: `workflow_run` от e2e на master, либо вручную.
 
 ---
 

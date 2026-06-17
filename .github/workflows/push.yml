@@ -1,0 +1,33 @@
+name: Push Images
+
+on:
+  workflow_call:
+    inputs:
+      image-tags:
+        description: 'JSON array of image tags to push'
+        type: string
+        required: false
+      registry:
+        description: 'Container registry'
+        type: string
+        default: ghcr.io
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  HUSKY: 0
+
+concurrency:
+  group: atomic-push-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      # Placeholder — push implementation in phase 2 (preprod/prod orchestrators)
+      - name: Placeholder
+        run: echo "Push workflow — not yet configured. Skipping."
