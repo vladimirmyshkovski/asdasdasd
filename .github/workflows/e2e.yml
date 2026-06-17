@@ -1,24 +1,24 @@
 name: E2E Tests
 
 on:
-  workflow_run:
-    workflows: ["Deploy"]
-    types: [completed]
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      environment:
-        description: 'Test environment'
-        required: true
-        type: choice
-        options:
-          - dev
-          - preprod
+      setup-infra:
+        description: 'Start test infra via make up before tests'
+        type: boolean
+        default: false
+        required: false
+      run-gql:
+        description: 'Run GraphQL/Playwright tests'
+        type: boolean
+        default: true
+        required: false
 
 env:
   HUSKY: 0
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: atomic-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Setup test infrastructure
+        if: ${{ inputs.setup-infra == true }}
+        run: make -C infra/test up
       - uses: pnpm/action-setup@v4
         with:
           version: 9
@@ -38,9 +41,13 @@ jobs:
         run: pnpm --filter @kvads/e2e-tests test:e2e
 
   e2e-gql:
+    if: ${{ inputs.run-gql == true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Setup test infrastructure
+        if: ${{ inputs.setup-infra == true }}
+        run: make -C infra/test up
       - uses: pnpm/action-setup@v4
         with:
           version: 9
