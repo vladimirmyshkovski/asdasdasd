@@ -1,19 +1,13 @@
 name: Deploy
 
 on:
-  workflow_run:
-    workflows: ["Docker Build & Push"]
-    types: [completed]
-  workflow_dispatch:
+  workflow_call:
     inputs:
       environment:
-        description: 'Environment'
-        required: true
-        type: choice
-        options:
-          - dev
-          - preprod
-          - prod
+        description: 'Deployment environment'
+        type: string
+        default: 'dev'
+        required: false
 
 permissions:
   contents: read
@@ -22,7 +16,7 @@ env:
   HUSKY: 0
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: atomic-deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -47,7 +41,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           envs: ENVIRONMENT
           script: |
-            export ENVIRONMENT=${{ inputs.environment || 'dev' }}
+            export ENVIRONMENT=${{ inputs.environment }}
             if [ "$ENVIRONMENT" = "dev" ]; then
               tag="latest"
             else
