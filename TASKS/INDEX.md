@@ -67,10 +67,11 @@ kanban-plugin: board
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
-- [ ] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
 
 ## Done
+
+- [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
 - [ ] [[66. Устранить все warnings и написать в VALIDATION.md, что их допускать нельзя]]
 - [ ] **61.** Разбить auth proto на подмодули, под каждую инстанцию.
