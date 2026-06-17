@@ -33,7 +33,9 @@ export class PaymentOperationService {
   async createPaymentOperation(
     args: CreatePaymentOperationArgs,
   ): Promise<CreatePaymentOperationReturns> {
-    const balance = await this.getBalanceByAccount({ account: args.from });
+    const balance = await this.getBalanceByAccount({
+      organizationId: args.from,
+    });
     const id = args.amountId;
     const amount = await this.amountService.getPaymentAmountById({ id });
     if (amount) {

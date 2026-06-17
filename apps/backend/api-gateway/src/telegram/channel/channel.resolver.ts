@@ -107,10 +107,10 @@ export class TelegramChannelResolver {
   async getTelegramChannelsByAccount(
     @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = user;
+    const { account: organizationId } = user;
     const { success, error } =
       await this.telegramChannelService.getTelegramChannelsByAccount({
-        account,
+        organizationId,
       });
     if (success) {
       return success.channels || [];
@@ -126,10 +126,10 @@ export class TelegramChannelResolver {
   async getTelegramChannelsCountByAccount(
     @GqlUser() user: { token: string; account: string },
   ): Promise<GetTelegramChannelsCountByAccountOutput> {
-    const { account } = user;
+    const { account: organizationId } = user;
     const { success, error } =
       await this.telegramChannelService.getTelegramChannelsCountByAccount({
-        account,
+        organizationId,
       });
     if (success) {
       return { count: success.count };

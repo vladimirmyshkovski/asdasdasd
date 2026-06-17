@@ -15,23 +15,23 @@ type GetTelegramBotsByAccountReturnsItem =
   GetTelegramBotsByAccountReturns[number];
 
 export class GetTelegramBotsByAccountIntputDto implements GetTelegramBotsByAccountArgs {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramBotsByAccountOutputDto implements GetTelegramBotsByAccountReturnsItem {
   id: string;
-  account: string;
+  organizationId: string;
   name: string;
 }
 
 export class GetTelegramBotsByAccountBotDto implements GetTelegramBotsByAccountBot {
   id: string;
-  account: string;
+  organizationId: string;
   name: string;
 }
 
 export class GetTelegramBotsByAccountRequestDto implements GetTelegramBotsByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramBotsByAccountSuccessResponseDto implements GetTelegramBotsByAccountSuccessResponse {

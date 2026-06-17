@@ -13,7 +13,7 @@ import type {
 
 export class CreateTelegramAppInputDto implements CreateTelegramAppArgs {
   @IsUUID()
-  account: string;
+  organizationId: string;
 
   @IsString()
   phone: string;
@@ -44,7 +44,7 @@ export class CreateTelegramAppOutputDto implements CreateTelegramAppReturns {
 
 export class CreateTelegramAppRequestDto implements CreateTelegramAppRequest {
   @IsUUID()
-  account: string;
+  organizationId: string;
 
   @IsString()
   phone: string;

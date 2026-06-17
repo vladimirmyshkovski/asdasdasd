@@ -1,3 +1,3 @@
 select count (TelegramChannel)
-filter TelegramChannel.account = <uuid>$account
+filter TelegramChannel.organizationId = <uuid>$account
 

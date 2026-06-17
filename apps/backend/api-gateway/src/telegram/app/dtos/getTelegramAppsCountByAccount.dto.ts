@@ -8,13 +8,13 @@ import {
 export class GetTelegramAppsCountByAccountInputDto implements GetTelegramAppsCountByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsCountByAccountRequestDto implements GetTelegramAppsCountByAccountRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppsCountByAccountOutputDto implements GetTelegramAppsCountByAccountSuccessResponse {

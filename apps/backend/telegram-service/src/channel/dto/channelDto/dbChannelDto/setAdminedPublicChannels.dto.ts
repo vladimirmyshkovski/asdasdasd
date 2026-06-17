@@ -13,7 +13,7 @@ import {
 } from '@kvads/proto/src/target/telegram/channel.pb';
 
 export class SetAdminedPublicChannelsRequestDto implements SetAdminedPublicChannelsRequest {
-  account: string;
+  organizationId: string;
   channels: ChannelDto[];
 }
 

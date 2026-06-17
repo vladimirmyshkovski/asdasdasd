@@ -48,7 +48,7 @@ enum TelegramAppServiceErrorCode {
 
 
 message CreateTelegramAppRequest {
-  string account = 1;
+  string organization_id = 1;
   string phone = 2;
   string apiId = 4;
   string apiHash = 5;
@@ -78,7 +78,7 @@ message GetTelegramAppByIdRequest {
 
 message GetTelegramAppByIdSuccessResponse {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string phone = 3;
   string apiId = 5;
   string apiHash = 6;
@@ -124,14 +124,14 @@ message UpdateTelegramAppByIdResponse {
 
 
 message GetTelegramAppsByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
 }
 
 message GetTelegramAppsByAccountApp {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string phone = 3;
   string apiId = 5;
   string apiHash = 6;
@@ -157,7 +157,7 @@ message GetTelegramAppsByAccountResponse {
 
 
 message GetTelegramAppsCountByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
 }
 
 message GetTelegramAppsCountByAccountSuccessResponse {

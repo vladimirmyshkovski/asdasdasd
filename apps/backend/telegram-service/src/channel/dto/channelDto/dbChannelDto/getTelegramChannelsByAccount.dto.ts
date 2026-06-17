@@ -18,18 +18,18 @@ type GetTelegramChannelsByAccountChannel =
   GetTelegramChannelsByAccountReturns[number];
 
 export class GetTelegramChannelsByAccountRequestDto implements GetTelegramChannelsByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsByAccountInputDto implements GetTelegramChannelsByAccountArgs {
-  account: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsByAccountOutputDto implements GetTelegramChannelsByAccountChannel {
   id: string;
   app: AppDto;
   username: string;
-  account: string;
+  organizationId: string;
   selected: boolean;
   channelId: string;
   accessHash: string;
@@ -40,7 +40,7 @@ export class GetTelegramChannelsByAccountSuccessResponseDto implements GetTelegr
     id: string;
     app: AppDto;
     username: string;
-    account: string;
+    organizationId: string;
     selected: boolean;
     channelId: string;
     accessHash: string;

@@ -5,7 +5,7 @@
 import type {Executor} from "gel";
 
 export type CheckTelegramAppExistArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "apiHash": string;
   readonly "apiId": string;
 };
@@ -17,13 +17,13 @@ export type CheckTelegramAppExistReturns = {
 export function checkTelegramAppExist(client: Executor, args: CheckTelegramAppExistArgs): Promise<CheckTelegramAppExistReturns>;
 
 export type GetTelegramAppsByAccountArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "limit"?: number | null;
   readonly "offset"?: number | null;
 };
 
 export type GetTelegramAppsByAccountReturns = Array<{
-  "account": string;
+  "organizationId": string;
   "active": boolean;
   "apiHash": string;
   "apiId": string;
@@ -35,7 +35,7 @@ export type GetTelegramAppsByAccountReturns = Array<{
 export function getTelegramAppsByAccount(client: Executor, args: GetTelegramAppsByAccountArgs): Promise<GetTelegramAppsByAccountReturns>;
 
 export type GetTelegramAppsCountByAccountArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
 };
 
 export type GetTelegramAppsCountByAccountReturns = number | null;
@@ -108,7 +108,7 @@ export type UpdateTelegramAppSessionByIdReturns = {
 export function updateTelegramAppSessionById(client: Executor, args: UpdateTelegramAppSessionByIdArgs): Promise<UpdateTelegramAppSessionByIdReturns>;
 
 export type CreateTelegramBotArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "name": string;
   readonly "token": string;
 };
@@ -124,7 +124,7 @@ export type GetTelegramBotByIdArgs = {
 };
 
 export type GetTelegramBotByIdReturns = {
-  "account": string;
+  "organizationId": string;
   "name": string;
   "token": string;
 } | null;
@@ -132,13 +132,13 @@ export type GetTelegramBotByIdReturns = {
 export function getTelegramBotById(client: Executor, args: GetTelegramBotByIdArgs): Promise<GetTelegramBotByIdReturns>;
 
 export type GetTelegramBotsByAccountArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "limit"?: number | null;
   readonly "offset"?: number | null;
 };
 
 export type GetTelegramBotsByAccountReturns = Array<{
-  "account": string;
+  "organizationId": string;
   "id": string;
 }>;
 
@@ -180,7 +180,7 @@ export type CreateTelegramChannelReturns = {
 export function createTelegramChannel(client: Executor, args: CreateTelegramChannelArgs): Promise<CreateTelegramChannelReturns>;
 
 export type CreateTelegramAppArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "apiHash": string;
   readonly "apiId": string;
   readonly "password": string;
@@ -244,7 +244,7 @@ export type GetTelegramAppByIdArgs = {
 };
 
 export type GetTelegramAppByIdReturns = {
-  "account": string;
+  "organizationId": string;
   "active": boolean;
   "apiHash": string;
   "apiId": string;
@@ -261,7 +261,7 @@ export type GetTelegramChannelByIdArgs = {
 
 export type GetTelegramChannelByIdReturns = {
   "accessHash": string;
-  "account": string;
+  "organizationId": string;
   "channelId": string;
   "id": string;
   "raw": unknown;
@@ -280,7 +280,7 @@ export type GetTelegramChannelByUsernameArgs = {
 
 export type GetTelegramChannelByUsernameReturns = {
   "accessHash": string;
-  "account": string;
+  "organizationId": string;
   "channelId": string;
   "id": string;
   "raw": unknown;
@@ -335,7 +335,7 @@ export type GetTelegramChannelsByAppIdArgs = {
 
 export type GetTelegramChannelsByAppIdReturns = Array<{
   "accessHash": string;
-  "account": string;
+  "organizationId": string;
   "channelId": string;
   "id": string;
   "selected": boolean;
@@ -348,7 +348,7 @@ export type GetTelegramChannelsByAppIdReturns = Array<{
 export function getTelegramChannelsByAppId(client: Executor, args: GetTelegramChannelsByAppIdArgs): Promise<GetTelegramChannelsByAppIdReturns>;
 
 export type GetTelegramChannelsCountByAccountArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
 };
 
 export type GetTelegramChannelsCountByAccountReturns = number | null;
@@ -368,14 +368,14 @@ export type CreateTelegramMessageReturns = {
 export function createTelegramMessage(client: Executor, args: CreateTelegramMessageArgs): Promise<CreateTelegramMessageReturns>;
 
 export type GetTelegramChannelsByAccountArgs = {
-  readonly "account": string;
+  readonly "organizationId": string;
   readonly "limit"?: number | null;
   readonly "offset"?: number | null;
 };
 
 export type GetTelegramChannelsByAccountReturns = Array<{
   "accessHash": string;
-  "account": string;
+  "organizationId": string;
   "channelId": string;
   "id": string;
   "selected": boolean;

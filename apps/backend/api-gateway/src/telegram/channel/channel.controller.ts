@@ -90,8 +90,8 @@ export class TelegramChannelController {
   async getTelegramChannelsByAccount(
     @GqlUser() user: { token: string; account: string },
   ): Promise<unknown> {
-    const { account } = user;
-    const request: GetTelegramChannelsByAccountRequest = { account };
+    const { account: organizationId } = user;
+    const request: GetTelegramChannelsByAccountRequest = { organizationId };
     return await this.telegramChannelService.getTelegramChannelsByAccount(
       request,
     );
@@ -107,8 +107,10 @@ export class TelegramChannelController {
   async getTelegramChannelsCountByAccount(
     @GqlUser() user: { token: string; account: string },
   ): Promise<unknown> {
-    const { account } = user;
-    const request: GetTelegramChannelsCountByAccountRequest = { account };
+    const { account: organizationId } = user;
+    const request: GetTelegramChannelsCountByAccountRequest = {
+      organizationId,
+    };
     return await this.telegramChannelService.getTelegramChannelsCountByAccount(
       request,
     );

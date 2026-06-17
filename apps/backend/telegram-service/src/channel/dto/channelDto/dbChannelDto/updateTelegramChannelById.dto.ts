@@ -14,7 +14,7 @@ export class UpdateTelegramChannelByIdInputDto implements UpdateTelegramChannelB
   id: string;
   appId: string;
   username: string;
-  account: string;
+  organizationId: string;
   raw: string;
   selected: boolean;
   channelId: string;
@@ -28,7 +28,7 @@ export class UpdateTelegramChannelByIdOutputDto implements NonNullable<UpdateTel
 export class UpdateTelegramChannelByIdRequestDto implements UpdateTelegramChannelByIdRequest {
   id: string;
   appId: string;
-  account: string;
+  organizationId: string;
   username: string;
   raw: string;
   selected: boolean;

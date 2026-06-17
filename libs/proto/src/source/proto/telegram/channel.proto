@@ -92,7 +92,7 @@ enum EmoticonEnum {
 }
 
 message SetAdminedPublicChannelsRequest {
-  string account = 1;
+  string organization_id = 1;
   repeated Channel channels = 2;
 }
 
@@ -136,7 +136,7 @@ message SetAdminedPublicChannelsResponse {
 
 
 message GetTelegramChannelsCountByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
 }
 
 message GetTelegramChannelsCountByAccountSuccessResponse {
@@ -157,7 +157,7 @@ message GetTelegramChannelsCountByAccountResponse {
 
 
 message GetTelegramChannelsByAccountRequest {
-  string account = 1;
+  string organization_id = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
 }
@@ -169,7 +169,7 @@ message GetTelegramChannelsByAccountChannelApp {
 
 message GetTelegramChannelsByAccountChannel {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string username = 3;
   bool selected = 4;
   string channelId = 5;
@@ -202,7 +202,7 @@ message GetTelegramChannelsByAppIdRequest {
 
 message GetTelegramChannelsByAppIdChannel {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string username = 3;
   bool selected = 4;
   string channelId = 5;
@@ -233,7 +233,7 @@ message GetTelegramChannelByIdRequest {
 
 message GetTelegramChannelByIdSuccessResponse {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string username = 3;
   bool selected = 4;
   string channelId = 5;
@@ -257,7 +257,7 @@ message GetTelegramChannelByIdResponse {
 //////////////////////////////
 message UpdateTelegramChannelByIdRequest {
   string id = 1;
-  string account = 2;
+  string organization_id = 2;
   string username = 3;
   string raw = 4;
   bool selected = 5;
@@ -1002,4 +1002,3 @@ message GetAllPinnedMessagesErrorResponse{
 message GetAllPinnedMessagesSuccessResponse{
   repeated MessageOfChannel pinnedMessages = 1;
 }
-

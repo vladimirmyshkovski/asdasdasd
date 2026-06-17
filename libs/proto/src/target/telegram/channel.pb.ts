@@ -62,7 +62,7 @@ export enum EmoticonEnum {
 }
 
 export interface SetAdminedPublicChannelsRequest {
-  account: string;
+  organizationId: string;
   channels: Channel[];
 }
 
@@ -101,7 +101,7 @@ export interface SetAdminedPublicChannelsResponse {
 }
 
 export interface GetTelegramChannelsCountByAccountRequest {
-  account: string;
+  organizationId: string;
 }
 
 export interface GetTelegramChannelsCountByAccountSuccessResponse {
@@ -119,7 +119,7 @@ export interface GetTelegramChannelsCountByAccountResponse {
 }
 
 export interface GetTelegramChannelsByAccountRequest {
-  account: string;
+  organizationId: string;
   offset?: number | undefined;
   limit?: number | undefined;
 }
@@ -130,7 +130,7 @@ export interface GetTelegramChannelsByAccountChannelApp {
 
 export interface GetTelegramChannelsByAccountChannel {
   id: string;
-  account: string;
+  organizationId: string;
   username: string;
   selected: boolean;
   channelId: string;
@@ -160,7 +160,7 @@ export interface GetTelegramChannelsByAppIdRequest {
 
 export interface GetTelegramChannelsByAppIdChannel {
   id: string;
-  account: string;
+  organizationId: string;
   username: string;
   selected: boolean;
   channelId: string;
@@ -188,7 +188,7 @@ export interface GetTelegramChannelByIdRequest {
 
 export interface GetTelegramChannelByIdSuccessResponse {
   id: string;
-  account: string;
+  organizationId: string;
   username: string;
   selected: boolean;
   channelId: string;
@@ -209,7 +209,7 @@ export interface GetTelegramChannelByIdResponse {
 /** //////////////////////////// */
 export interface UpdateTelegramChannelByIdRequest {
   id: string;
-  account: string;
+  organizationId: string;
   username: string;
   raw: string;
   selected: boolean;

@@ -82,21 +82,23 @@ export class PaymentGatewayScheduler implements OnModuleInit {
       offset: 0,
       limit: 100,
     });
-    invoices.forEach(async ({ id, transactionHash, account, amountId }) => {
-      const hash = transactionHash as `0x${string}`;
-      const confirmationsCount = await this.getTransactionConfirmations({
-        hash,
-      });
-      if (Number(confirmationsCount) >= CONFIRMATIONS_COUNT) {
-        await this.invoiceService.updatePaymentEvmInvoiceConfirmedAtById({
-          id,
+    invoices.forEach(
+      async ({ id, transactionHash, organizationId, amountId }) => {
+        const hash = transactionHash as `0x${string}`;
+        const confirmationsCount = await this.getTransactionConfirmations({
+          hash,
         });
-        await this.operationService.createPaymentOperation({
-          from: account,
-          to: account,
-          amountId,
-        });
-      }
-    });
+        if (Number(confirmationsCount) >= CONFIRMATIONS_COUNT) {
+          await this.invoiceService.updatePaymentEvmInvoiceConfirmedAtById({
+            id,
+          });
+          await this.operationService.createPaymentOperation({
+            from: organizationId,
+            to: organizationId,
+            amountId,
+          });
+        }
+      },
+    );
   }
 }

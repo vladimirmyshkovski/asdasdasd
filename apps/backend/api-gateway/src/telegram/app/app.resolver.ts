@@ -46,10 +46,10 @@ export class TelegramAppResolver {
   ) {
     this.logger.log('input', input);
     this.logger.log('user', user);
-    const { account } = user;
+    const { account: organizationId } = user;
     const success = await this.telegramAppService.createTelegramApp({
       ...input,
-      account,
+      organizationId,
     });
     this.logger.log('successss', success);
     return { ...success };
@@ -125,9 +125,9 @@ export class TelegramAppResolver {
   async getTelegramAppsByAccount(
     @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = user;
+    const { account: organizationId } = user;
     const response = await this.telegramAppService.getTelegramAppsByAccount({
-      account,
+      organizationId,
     });
     return response.apps || [];
   }
@@ -137,11 +137,11 @@ export class TelegramAppResolver {
   async getTelegramAppsCountByAccount(
     @GqlUser() user: { token: string; account: string },
   ) {
-    const { account } = user;
+    const { account: organizationId } = user;
     try {
       const response =
         await this.telegramAppService.getTelegramAppsCountByAccount({
-          account,
+          organizationId,
         });
       const count = response.count || 0;
       return { count };

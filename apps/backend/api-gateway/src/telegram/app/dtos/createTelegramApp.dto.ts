@@ -8,7 +8,7 @@ import {
 export class CreateTelegramAppInputDto implements CreateTelegramAppRequest {
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
-  account: string;
+  organizationId: string;
 
   @ApiProperty({ example: 'Admin Channel' })
   @IsString()
