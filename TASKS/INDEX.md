@@ -58,6 +58,7 @@ kanban-plugin: board
 - [ ] **59.** Agent Service — нейросетевой ассистент платформы с иерархией агентов (Оркестратор, Маркетолог, Копирайтер, Аналитик, Фин. Менеджер) и системой скиллов через MCP (Scalar). → [[Устройство проекта/Архитектура/Микросервисы/Agent Service]]
 - [ ] **62.** Написать интеграционные тесты для gRPC микросервисов
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
+- [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 - [ ] **65.** Наладить HealthCheck для API Gateway
 
 
@@ -66,6 +67,7 @@ kanban-plugin: board
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
+- [ ] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
 
 ## Done

@@ -1,6 +1,6 @@
 # Validation Checklist
 
-> **Last updated:** 2026-06-13 — добавлены секции 0 (pre-task) и 7 (post-task gate)
+> **Last updated:** 2026-06-17 — добавлены §8 Done Criteria + cross-link на новый §2.5 в CONTRIBUTING.md
 >
 > **См. также:** [PROJECT.md](./PROJECT.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEPENDENCIES.md](./DEPENDENCIES.md)
 
@@ -335,6 +335,25 @@ git push origin feature/{N}-{slug}
 
 ---
 
+## §8. Done Criteria — когда задача считается завершённой
+
+После прохождения post-task gate (§7) задача может считаться **завершённой** только при выполнении **3 правил** ниже. Это финальный gate перед переходом задачи в `## Done` в `TASKS/INDEX.md`.
+
+**Правило 1 — Workflow зелёный:** `gh pr checks X` показывает `lint-and-build` passed. Если CI упал — STOP. Fix → push → wait CI → resume.
+
+**Правило 2 — User confirms OK:** Sisyphus спрашивает в чате: "Всё готово? Можно мержить?" → пользователь отвечает "да". **Если пользователь не отвечает — STOP**, не мержить. Чат — это human-in-the-loop gate.
+
+**Правило 3 — PR merged → on develop → pull:**
+   (a) `gh pr merge --merge --delete-branch` (после явного "да")
+   (b) `git checkout develop && git pull --ff-only origin develop`
+   (c) **Failure mode:** если PR имеет merge conflicts или CI упал → STOP, информировать пользователя, `git fetch && git rebase origin/develop && git push --force-with-lease`, ждать CI, повторить шаг (a).
+
+Полный цикл задачи: `../CONTRIBUTING.md` → "§2.5. Task Lifecycle".
+
+После успешного завершения всех 3 правил: перевести задачу в `## Done` в `TASKS/INDEX.md` (см. `TASKS/_WORKFLOW.md` trigger #5).
+
+---
+
 ## Порядок выполнения — чеклист
 
 | # | Шаг | Команда | Когда пропустить |
@@ -347,6 +366,7 @@ git push origin feature/{N}-{slug}
 | 5 | Docker infra | `cd infra/local && docker compose up --build -d` | Не менял инфру/схемы |
 | 6 | Tests (точечно) | `pnpm --filter <pkg> test` | Не менял логику |
 | 7 | Post-task gate | `git status --porcelain + git push` | **Никогда** — это gate |
+| 8 | Done Criteria | (проверить §8) | **Никогда** — это gate |
 
 ---
 
