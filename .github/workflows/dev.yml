@@ -18,11 +18,15 @@ jobs:
   quality-gate:
     uses: ./.github/workflows/quality-gate.yml
 
+  # e2e: disabled in CI — building kvads-local-base image is too heavy for the runner
+  # (gets killed with exit 143 during docker build). Workflow is prepared for phase 2
+  # when preprod/prod orchestrators will call it. For now, quality-gate is the only gate.
   e2e:
+    if: ${{ false }}
     needs: quality-gate
     uses: ./.github/workflows/e2e.yml
     with:
-      setup-infra: true
+      setup-infra: false
 
   deploy:
     if: ${{ false }}
