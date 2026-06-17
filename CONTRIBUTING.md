@@ -45,6 +45,43 @@ This rule is checked **BEFORE** and **AFTER** every task. If an agent cannot exp
 
 ---
 
+## 2.5. Task Lifecycle (Полный цикл задачи)
+
+Полный цикл работы с задачей состоит из 6 шагов, от создания задачи до фиксации её завершения. Этот lifecycle применяется к задачам, отслеживаемым через `TASKS/`. Ad-hoc docs-only изменения (типографические правки, мелкие улучшения) могут оставаться на `develop` напрямую, согласно §2.
+
+**Step 1 — Task creation:** Найди или создай задачу в `TASKS/INDEX.md` → см. `TASKS/_WORKFLOW.md` → "Adding a New Task".
+
+**Step 2 — Branch from develop:** Создай ветку от актуального `develop`:
+```bash
+git checkout develop && git pull --ff-only origin develop && git checkout -b feature/{N}-{slug}
+```
+
+**Step 3 — Pre-start-work sync check:** Перед началом работы убедись, что develop не ушёл вперёд:
+   (a) `git fetch origin develop && git status --porcelain` (clean tree) + `git pull --ff-only origin develop`
+   (b) `git rev-list --left-right --count origin/develop...HEAD` → `0\t0` или только `0\t<num>` (не diverged). Если diverged → `git rebase origin/develop` и повторная проверка.
+
+**Step 4 — Push to task branch:** После завершения плана:
+```bash
+git push origin feature/{N}-{slug}
+```
+
+**Step 5 — Create PR:** После push:
+```bash
+gh pr create --base develop --title '{N}: {title}' --body 'Closes #{N}. {description}'
+```
+→ см. §4 PR Conventions.
+
+**Step 6 — Done criteria:** Задача считается завершённой когда выполнены 3 правила из `docs/VALIDATION.md` → "§8. Done Criteria":
+   - Workflow зелёный: `gh pr checks X` → lint-and-build passed
+   - User confirms OK: Sisyphus спрашивает "Всё готово? Можно мержить?" → пользователь "да"
+   - PR merged to develop → `git checkout develop && git pull --ff-only origin develop`
+
+**Этот lifecycle не покрывает `hotfix/*` — см. `docs/HOTFIX_PROCEDURE.md`**
+
+> **Done Criteria (Task Lifecycle):** `docs/VALIDATION.md` → §8
+
+---
+
 ## 3. Commit Conventions (Conventional Commits)
 
 We use **Conventional Commits** for all commits.
@@ -100,6 +137,8 @@ We use **Conventional Commits** for all commits.
 - Screenshots / logs (if applicable)
 
 **Reviewers:** Minimum 1 approval required. The reviewer should be a human (no AI self-merge).
+
+> **Exception:** After explicit user authorization in chat (Sisyphus asks 'Всё готово? Можно мержить?' → user replies 'да'), Sisyphus may merge on the user's behalf via `gh pr merge --merge --delete-branch`. The chat confirmation is the human-in-the-loop gate.
 
 ---
 
@@ -324,4 +363,4 @@ echo $GHCR_PAT | docker login ghcr.io -u USERNAME --password-stdin
 
 ---
 
-**Last updated:** 2026-06-15
+**Last updated:** 2026-06-17

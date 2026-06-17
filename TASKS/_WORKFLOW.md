@@ -158,6 +158,8 @@ git add TASKS/INDEX.md && git commit -m "{N}: update task description"
 3. Add to `INDEX.md` under appropriate section: `- [ ] **{N}.** Task Title`
 4. Commit: `git add TASKS/ && git commit -m "feat: add task #{N}"`
 
+> **Полный цикл задачи (после создания):** см. `CONTRIBUTING.md` → "§2.5. Task Lifecycle".
+
 ---
 
 ## LLM-Agent Workflow
@@ -305,6 +307,8 @@ git add TASKS/INDEX.md && git commit -m "{N}: update task description"
     - Никогда не пропускай шаг 2 (git pull) — иначе номер может конфликтовать
     - Description должен быть заполнен — пустые задачи запрещены
     - Если пользователь не дал описание — задай уточняющие вопросы
+
+> **Полный цикл задачи (после создания):** см. `CONTRIBUTING.md` → "§2.5. Task Lifecycle".
 
 ---
 
