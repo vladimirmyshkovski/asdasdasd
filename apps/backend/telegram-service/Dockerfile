@@ -16,6 +16,9 @@ COPY libs/ ./libs/
 # Install all deps (incl. devDependencies for compilation)
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
+# Install tools needed for workspace dependency builds
+RUN apk add --no-cache protobuf
+
 # Pre-build workspace dependencies so they have dist/ available
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
 RUN pnpm --filter @kvads/proto build && \
