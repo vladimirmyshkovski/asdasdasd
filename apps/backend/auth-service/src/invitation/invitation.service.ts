@@ -80,7 +80,10 @@ export class InvitationService {
       }
     } catch (error) {
       console.error('[InvitationService] createInvitation error:', error);
-      this.logger.error('createInvitation error', error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        'createInvitation error',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -128,7 +131,10 @@ export class InvitationService {
       };
     } catch (error) {
       console.error('[InvitationService] getInvitation error:', error);
-      this.logger.error('getInvitation error', error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        'getInvitation error',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -222,7 +228,10 @@ export class InvitationService {
       };
     } catch (error) {
       console.error('[InvitationService] listInvitationsByOrgId error:', error);
-      this.logger.error('listInvitationsByOrgId error', error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        'listInvitationsByOrgId error',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -301,7 +310,10 @@ export class InvitationService {
       }
     } catch (error) {
       console.error('[InvitationService] acceptInvitation error:', error);
-      this.logger.error('acceptInvitation error', error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        'acceptInvitation error',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,

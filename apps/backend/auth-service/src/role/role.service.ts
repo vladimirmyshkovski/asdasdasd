@@ -83,7 +83,9 @@ export class RoleService {
         };
       }
 
-      const role = await this.roleDatabaseProvider.getCustomRoleById(request.id);
+      const role = await this.roleDatabaseProvider.getCustomRoleById(
+        request.id,
+      );
       if (!role) {
         return {
           error: {
