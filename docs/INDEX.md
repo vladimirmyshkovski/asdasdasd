@@ -13,6 +13,7 @@
 | Понять архитектуру и data flow | [`ARCHITECTURE.md`](./ARCHITECTURE.md) |
 | Узнать правила работы с репозиторием | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Понять правила для AI-агентов | [`AGENTS.md`](../AGENTS.md) |
+| Узнать детальные правила для AI-агентов | [`AGENT_RULES.md`](../AGENT_RULES.md) |
 | Посмотреть workflow задач | [`TASKS/_WORKFLOW.md`](../TASKS/_WORKFLOW.md) |
 | Добавить новую фичу (AI guide) | [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) |
 
@@ -24,6 +25,7 @@
 Корень репозитория
 ├── CONTRIBUTING.md                      ← Правила работы с репозиторием
 ├── AGENTS.md                             ← Правила для AI-агентов
+├── AGENT_RULES.md                        ← Детальные правила для AI-агентов
 ├── TASKS/
 │   └── _WORKFLOW.md                     ← Workflow задач
 │

@@ -1,239 +1,109 @@
 # AGENTS.md
 
-## Цель
+High-signal reference for AI agents. Every line exists because an agent would likely miss it otherwise.
 
-Минимизировать вопросы, повторное изучение кодовой базы, и ускорить context building через документацию.
+## Quick-start commands
 
----
-
-## Правило 1: Читай документацию ПЕРЕД началом работы
-
-### Если ты работаешь с сервисом или библиотекой:
-
-**Где искать документацию:**
-```
-docs/
-├── services/           # Backend сервисы
-│   ├── AUTH.md         # auth-service
-│   ├── CMS.md          # cms-service
-│   ├── TELEGRAM.md     # telegram-service
-│   └── PAYMENT.md      # payment-service
-├── libs/               # Библиотеки
-│   ├── GQL.md          # @kvads/gql
-│   ├── PROTO.md        # @kvads/proto
-│   └── COMMON.md      # @kvads/common-module
-├── frontend/           # Frontend apps
-│   ├── APP.md          # @kvads/app
-│   ├── PUBLICATIONS.md # @kvads/publications
-│   └── SITE.md         # @kvads/site
-├── PROJECT.md          # Общий overview
-├── APPS.md             # Все приложения
-└── DATABASE.md         # Схема БД
+```bash
+pnpm install                        # install all workspace deps
+pnpm lint                           # eslint across ALL packages
+pnpm build:sequential               # build in dependency order (parallel WILL fail on clean)
+pnpm start:dev                      # run ALL dev servers concurrently
+pnpm generate                       # regen proto + edgeql + gql codegen
+pnpm --filter @kvads/proto build    # build a single package
+pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwright GQL)
 ```
 
-**Как проверять:**
+**`pnpm build:sequential` order:** `@kvads/proto` → `@kvads/content-parser` → `@kvads/*-module` + `server` → `@kvads/*-service`. `pnpm build` (parallel) only works for incremental builds after a sequential one.
+
+## Detailed rules
+
+For full agent rules covering: auto-generated file detection, trash categories, dependency update format with the DEPENDENCIES.md workflow, trivial task criteria (≤1 file, no API change, no new deps, no architecture understanding), and the "code > documentation" priority principle — see `docs/AGENT_RULES.md`.
+
+## Known issues
+
+| Symptom | Cause | Action |
+|---------|-------|--------|
+| `pnpm lint` fails (env mismatch) | CI enforces Node 22.9.0, local may differ | `git commit --no-verify` for docs-only changes |
+| `payment-service` build fails | WIP service, pre-existing | Skip with `--filter` or pass `|| true` |
+| `start:dev` crashes on `NOVU_API_KEY` | Missing env var, pre-existing | Ignore, not from your change |
+| `Cannot find module './xxx.pb.js'` | Proto JS artifacts not compiled | `pnpm --filter @kvads/proto build` |
+| `Cannot find module '@kvads/XXX'` | Dependent package not built | `pnpm build:sequential`, find first failure |
+
+## Auto-generated files
+
+| Pattern | Source | Committed? |
+|---------|--------|------------|
+| `*.pb.ts` | `protoc-gen-ts_proto` from `.proto` | yes |
+| `*.pb.js` | `tsc` compiles `.pb.ts` for Node runtime | **YES** (not in `.gitignore`!) |
+| `**/cms.interfaces.ts` | `@gel/generate` from `.edgeql` | yes (needed for CI) |
+| `apps/frontend/site/.astro/` | Astro build | no (`.gitignore`'d) |
+| `**/__generated__/` | graphql-codegen | no (`.gitignore`'d) |
+| `*.tsbuildinfo` | TypeScript incremental build | no (`.gitignore`'d) |
+
+**Critical exception:** `*.pb.js` is committed to the repo. `tsc` compiles `.pb.ts` → `.pb.js` at build time and Node needs it at runtime. Do NOT add to `.gitignore`.
+
+## Validation order
+
+1. Pre-task: `git status --porcelain` must be empty
+2. Lint: `pnpm lint`
+3. Generate: `pnpm generate` (if `.proto` / `.edgeql` / GraphQL changed)
+4. Build: `pnpm build:sequential`
+5. Post-task: `git status --porcelain` empty → commit → push
+
+If time is short: `pnpm lint` + `pnpm build:sequential` gives ~95% confidence.
+
+## Git workflow
+
+- **Branch:** `feature/{N}-{slug}` from `develop`; `hotfix/*` from `master`
+- **Commit:** `<type>(<scope>): #{N} {title}` — enforced by commitlint + husky
+  Types: `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`
+- **PR target:** feature → `develop`; hotfix → `master` AND `develop`
+- **Pre-commit hook** blocks commits to `master` and `develop` (except `TASKS/` in develop);
+  also runs `pnpm lint` on every commit
+- `TASKS/` changes should go directly on `develop`, not in feature branches
+- **Squash-merge** to `master` requires a conventional commit title (affects `semantic-release`)
+
+## Clean working tree (no trash)
+
+Before and after every task: `git status --porcelain` must be empty or fully explainable. Every untracked or changed file must have a known fate: **commit / stash / `.gitignore` / left intentionally**. If you cannot explain it, stop and ask. No exceptions.
+
+## Architecture
+
 ```
-1. Перед задачей: "Я работаю с [сервис/библиотека]. Есть ли docs/[category]/[name].md?"
-2. Если файл существует и не пустой → прочитать полностью
-3. Если файл пустой или отсутствует → документировать в процессе
-```
-
----
-
-## Правило 2: Обновляй документацию ПОСЛЕ завершения работы
-
-### После завершения задачи над сервисом/библиотекой:
-
-**Что должно быть обновлено:**
-- Структура файлов (если изменилась)
-- API endpoints (если добавились/изменились)
-- Dependencies (если добавились)
-- Модули и их назначение
-- любые architectural decisions
-
-**Формат обновления:**
-```markdown
-## Last Updated
-[YEAR-MO-DA] - [Ваши initials]
-
-## Changes
-- [Что изменилось]
-```
-
----
-
-## Правило 3: Если документация противоречит коду
-
-**Приоритет:** Код > Документация
-
-```
-1. Если в процессе работы видишь расхождение с документацией
-2. Обнови документацию according to actual implementation
-3. Это нормально - документация должна отражать реальность
-```
-
----
-
-## Правило 4: Минимальный workflow для любой задачи
-
-```
-1. Определи сервис/библиотеку по пути файла или по контексту
-2. Найди docs/[category]/[name].md
-3. Прочитай документацию (даже если "знаешь" - проверь)
-4. Выполни задачу
-5. Обнови документацию если что-то изменилось
-6. Документируй НОВЫЕ компоненты если их не было
-```
-
----
-
-## Исключения
-
-- **Тривиальные задачи** (typo fix, rename variable, single-line change) - можно не обновлять docs
-- **Быстрые hotfixes** - обнови документацию потом, если есть время
-- **Когда точно знаешь что делаешь** - пропусти чтение, но обнови docs после
-
-**Как определить тривиальность:**
-- Задача затрагивает ≤1 файл
-- Не меняет API/структуру
-- Не добавляет новых зависимостей
-- Не требует понимания архитектуры
-
----
-
-## Troubleshooting
-
-**Q: Документация устарела и сбивает с толку**  
-A: Просто исправь её - это часть твоей работы
-
-**Q: Нет документации на сервис**  
-A: Создай docs/services/[name].md по аналогии с существующими
-
-**Q: Сервис настолько изменился что документация бесполезна**  
-A: Перепиши документацию с нуля на основе того что узнал
-
----
-
-## Правило 5: Работа с зависимостями
-
-### Перед обновлением/добавлением/удалением пакетов:
-
-**Обязательно сверяться с документацией:**
-```
-docs/
-└── DEPENDENCIES.md    # Актуальный статус всех зависимостей
+apps/backend/        # NestJS microservices (6)
+  api-gateway/       #   HTTP/GQL on :3001; gRPC to services on :4001-4005
+  auth-service/      #   gRPC :4001
+  cms-service/       #   gRPC :4002
+  telegram-service/  #   gRPC :4003
+  payment-service/   #   gRPC :4004 (WIP)
+  billing-service/   #   gRPC :4005 (WIP)
+apps/frontend/       # Astro apps (3): app/, publications/, site/
+modules/             # 11 shared NestJS modules (gel, common, logger, minio, tgstat,
+                     #   yandex-kassa, pexels, novu, posthog, sentry, edgedb)
+libs/                # 3 shared libs: proto/, gql/, content-parser/
+tests/e2e/           # E2E test suite
+docs/                # Service/lib/frontend docs — read before touching unfamiliar area
+TASKS/               # Task tracking (Obsidian kanban, INDEX.md + per-task files)
 ```
 
-**Workflow для работы с зависимостями:**
-```
-1. Перед началом: прочитать docs/DEPENDENCIES.md
-2. Найти пакет в секции [Technology] → [Backend/Frontend Dependencies]
-3. Проверить текущую версию и备注
-4. После изменения зависимости:
-   - Обновить версию в DEPENDENCIES.md
-   - Добавить запись в секции "Changes" с датой
-   - Если удалён — переместить в секцию "Removed" или удалить
-```
+- **API gateway** is the only entry point for HTTP and GraphQL. All inter-service communication is gRPC via `@kvads/proto`.
+- **Database:** Gel (EdgeDB, PostgreSQL-backed). Each service has its own `dbschema/` directory.
+- **Shared graphql models** live in `@kvads/gql`; shared protobuf definitions in `@kvads/proto`.
 
-**Что отражать в DEPENDENCIES.md:**
-- Название пакета
-- Текущая версия
-- Новая версия (если обновлён)
-- Где используется (список сервисов/библиотек)
-- Дата изменения
-- Примечания (breaking changes, миграция и т.д.)
+## Docs before modification
 
-**Формат записи при изменении:**
-```markdown
-### [Package Name]
-- **Version:** X.Y.Z → W.V.U
-- **Updated:** YYYY-MM-DD
-- **Services:** @kvads/service1, @kvads/service2
-- **Notes:** [Breaking changes / Migration required / Safe update]
-```
+Check `docs/` for the domain before changing any service or library. If stale, fix it — don't leave misleading docs behind.
 
----
-
-## Правило 6: Не оставляй за собой мусор
-
-### Золотое правило
-
-> **Видишь какие-то файлы в `git status`? Они автогенерируются? → в `.gitignore`.**
-> **Видишь свои правки? → коммить. Видишь чужие? → спроси владельца, не трогай.**
-
-Это правило проверяется **ДО** и **ПОСЛЕ** каждой задачи. Если агент
-не может объяснить, откуда каждый файл в `git status` — это FAIL.
-
-### Главное правило
-
-После завершения задачи (или при передаче работы другому агенту)
-рабочая копия должна быть чистой. Это значит:
-
-- `git status --porcelain` возвращает пустую строку
-- Нет "не моих" файлов, на которые все закрывают глаза
-- Нет сгенерированных артефактов, ожидающих коммита
-- Нет трекнутых auto-generated файлов, которые ДОЛЖНЫ быть в `.gitignore`
-
-### Почему это важно
-
-- **Раздражение пользователя** — каждый раз приходится разбираться
-  что тут твоё, что чужое
-- **Потеря контекста** — следующий агент не знает историю файлов
-- **Regressions** — незакоммиченные правки могут пропасть при `git stash`
-- **Мусор в репо** — если auto-generated файл попал в commit, его потом
-  сложно вычистить (нужен `git rm --cached` + amend/revert)
-
-### Что считается "мусором"
-
-1. **Мои правки в задаче, которые я не закоммитил** — FAIL, должен быть коммит
-2. **Сгенерированные файлы, не покрытые .gitignore** — ДОБАВЬ в `.gitignore`
-   (золотое правило). Если файл уже трекнут — `git rm --cached` (НЕ удаляй с диска!)
-3. **Чужие правки (другого агента)** — НЕ ТРОГАТЬ, спроси владельца
-4. **Артефакты сборки (.pb.js, .interfaces.ts)** — обычно в .gitignore, проверить
-5. **Drafts, заметки, temp-файлы** — `git stash --include-untracked` или удалить
-
-### Workflow
-
-- **До начала задачи** → см. `docs/VALIDATION.md` → "0. Pre-task checklist"
-- **После задачи** → см. `docs/VALIDATION.md` → "7. Post-task gate"
-- **Если не понимаешь откуда файл** → `git stash --include-untracked`, спроси пользователя
-- **Если файл нужен в репо** → закоммить в своей ветке с правильным message
-- **Если файл auto-generated** → проверь `.gitignore`, добавь паттерн, `git rm --cached`
-
-### Как распознать auto-generated файл
-
-- В имени есть `.generated.`, `.auto.`, `__generated__`
-- Заканчивается на `.pb.ts`, `.pb.js`, `.interfaces.ts` (gel/proto)
-- Содержит header вроде `// AUTO-GENERATED`, `// DO NOT EDIT`
-- Появился после `pnpm install`, `pnpm generate`, `pnpm build`
-- Массово изменился без твоего вмешательства (>100 строк diff)
-
-Если 2+ признака совпадают — это auto-generated, в `.gitignore` его.
-
-### Исключения
-
-- **WIP / draft** → можно держать в `git stash`, но явно упомянуть в финальном отчёте
-- **Hotfix** — коммить немедленно в `hotfix/*` ветку, потом создай задачу с пометкой "hotfix"
-- **`*.pb.js`** — НЕ auto-generated в нашем setup, собирается через tsc,
-  коммитится в репо (см. `docs/VALIDATION.md` "Частые ошибки")
-
----
-
-## Troubleshooting
-
-**Q: Документация устарела и сбивает с толку**  
-A: Просто исправь её - это часть твоей работы
-
-**Q: Нет документации на сервис**  
-A: Создай docs/services/[name].md по аналогии с существующими
-
-**Q: Сервис настолько изменился что документация бесполезна**  
-A: Перепиши документацию с нуля на основе того что узнал
-
----
+Update `docs/DEPENDENCIES.md` when adding, removing, or updating packages.
 
 ## References
 
-- `TASKS/_WORKFLOW.md` — workflow for adding new tasks, branch rules, task numbering, LLM-agent governance. Если нужно добавить задачу — читай этот файл.
-- `CONTRIBUTING.md` — git workflow, branch protection, commit conventions, PR conventions. Главный файл о том, как работать с репозиторием. Включает "золотое правило" про auto-generated → `.gitignore`.
-- `docs/VALIDATION.md` — pre-task и post-task gates. Что проверять до и после задачи (включая "0. Pre-task checklist" и "7. Post-task gate").
+| File | Purpose |
+|------|---------|
+| `CONTRIBUTING.md` | Full git workflow, branch protection, PR conventions, CI/CD pipeline |
+| `TASKS/_WORKFLOW.md` | Task creation, branch naming rules, LLM-agent governance |
+| `docs/VALIDATION.md` | Pre-task and post-task gates with detailed troubleshooting |
+| `docs/ONBOARDING.md` | Project onboarding (Gel setup, env vars, local development) |
+| `docs/AGENT_IMPLEMENTATION_GUIDE.md` | Code patterns, implementation conventions |
+| `docs/AGENT_RULES.md` | Expanded agent rules — docs priority, trash cleanup, dependency updates, exceptions |
