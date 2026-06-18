@@ -61,6 +61,7 @@ kanban-plugin: board
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 - [ ] **65.** Наладить HealthCheck для API Gateway
 - [ ] **71.** Document Git Worktree workflow for multi-session development
+- [ ] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 
 
 ## In Progress
