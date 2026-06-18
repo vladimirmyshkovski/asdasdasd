@@ -25,15 +25,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: "§2.5 Step 1 — PR body not empty"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          if [ -z "${{ github.event.pull_request.body }}" ]; then
+          if [ -z "$PR_BODY" ]; then
             echo "❌ PR body is empty. §2.5 Step 1 requires a meaningful description."
             exit 1
           fi
           echo "✅ PR body is not empty"
       - name: "§2.5 Step 1 — Task reference"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
         run: |
-          BODY="${{ github.event.pull_request.body }}"
           if echo "$BODY" | grep -Eq '(Closes #[0-9]+|TASKS/[A-Za-z0-9_-]+\.md)'; then
             echo "✅ PR references a task (Closes #N or TASKS/*.md)"
           else
@@ -41,8 +44,9 @@ jobs:
             exit 1
           fi
       - name: "§2.5 Steps 2-6 — Lifecycle checkboxes"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
         run: |
-          BODY="${{ github.event.pull_request.body }}"
           for STEP in "Step 1" "Step 2" "Step 3" "Step 4" "Step 5" "Step 6"; do
             if echo "$BODY" | grep -q "\[ \].*${STEP}"; then
               echo "❌ Found unchecked checkbox for ${STEP}. All §2.5 steps must be checked."
@@ -51,8 +55,9 @@ jobs:
           done
           echo "✅ All §2.5 lifecycle checkboxes are filled"
       - name: "§8 Done Criteria checkboxes"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
         run: |
-          BODY="${{ github.event.pull_request.body }}"
           UNCHECKED=$(echo "$BODY" | grep -c '\[ \]')
           if [ "$UNCHECKED" -ne 0 ]; then
             echo "❌ Found $UNCHECKED unchecked checkboxes. All §8 Done Criteria must be checked."
@@ -60,8 +65,9 @@ jobs:
           fi
           echo "✅ All Done Criteria checkboxes are filled"
       - name: "§8 Chat-confirm rule"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
         run: |
-          BODY="${{ github.event.pull_request.body }}"
           if echo "$BODY" | grep -qi 'chat-confirm\|✅ Chat-Confirm\|chat confirm'; then
             echo "✅ Chat-confirm was obtained (§8 rule)"
           else
