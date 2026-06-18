@@ -10,9 +10,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard, Public } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Public } from '../guards/jwt.guard';
+import { ApiKeyGuard } from '../guards/apikey.guard';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   CreateTeamRequestDto,
   CreateTeamResponseDto,
@@ -39,7 +45,8 @@ import { getTeamServiceError } from './team.helper';
  */
 @Controller('auth/teams')
 @ApiTags('auth/teams')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
@@ -52,7 +59,8 @@ export class TeamController {
     type: CreateTeamResponseDto,
   })
   async createTeam(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Body() body: Omit<CreateTeamRequestDto, 'authToken'>,
   ): Promise<CreateTeamResponseDto> {
     try {
@@ -61,7 +69,7 @@ export class TeamController {
         body.name,
         body.slug ?? '',
         body.isPublic ?? false,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getTeamServiceError(error);
@@ -108,13 +116,14 @@ export class TeamController {
     type: ListTeamsByOrgIdResponseDto,
   })
   async listTeamsByOrgId(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Query('organizationId') organizationId: string,
   ): Promise<ListTeamsByOrgIdResponseDto> {
     try {
       const { success, error } = await this.teamService.listTeamsByOrgId(
         organizationId,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getTeamServiceError(error);
@@ -137,7 +146,8 @@ export class TeamController {
     type: UpdateTeamResponseDto,
   })
   async updateTeam(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
     @Body() body: Omit<UpdateTeamRequestDto, 'id' | 'authToken'>,
   ): Promise<UpdateTeamResponseDto> {
@@ -145,7 +155,7 @@ export class TeamController {
       const { success, error } = await this.teamService.updateTeam(
         id,
         body.name ?? '',
-        user.token,
+        user.accountId,
         body.slug,
         body.isPublic,
       );
@@ -170,13 +180,14 @@ export class TeamController {
     type: DeleteTeamResponseDto,
   })
   async deleteTeam(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteTeamResponseDto> {
     try {
       const { success, error } = await this.teamService.deleteTeam(
         id,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getTeamServiceError(error);

@@ -11,9 +11,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../guards/jwt.guard';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '../guards/apikey.guard';
 import { JwtUser } from '../decorators/jwt.decorator';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
@@ -40,7 +46,8 @@ import { getOrganizationServiceError } from './organization.helper';
  */
 @Controller('auth/organizations')
 @ApiTags('auth/organizations')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class OrganizationController {
   constructor(private readonly organizationService: OrganizationService) {}
 
@@ -53,7 +60,8 @@ export class OrganizationController {
     description: 'Organization created',
   })
   async createOrganization(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Body() body: Omit<CreateOrganizationRequestDto, 'accountId'>,
   ): Promise<CreateOrganizationResponseDto> {
     try {
@@ -62,7 +70,7 @@ export class OrganizationController {
         await this.organizationService.createOrganization({
           name: name ?? '',
           description: description ?? '',
-          accountId: user.account,
+          accountId: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);

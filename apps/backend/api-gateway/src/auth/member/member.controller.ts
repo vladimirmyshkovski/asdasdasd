@@ -10,9 +10,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard, Public } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Public } from '../guards/jwt.guard';
+import { ApiKeyGuard } from '../guards/apikey.guard';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
 import {
@@ -39,7 +45,8 @@ import {
  */
 @Controller('auth/members')
 @ApiTags('auth/members')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class MemberController {
   constructor(private readonly memberService: MemberService) {}
 
@@ -52,14 +59,15 @@ export class MemberController {
     type: CreateMemberResponseDto,
   })
   async createMember(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Body() body: Omit<CreateMemberRequestDto, 'authToken'>,
   ): Promise<CreateMemberResponseDto> {
     const { success, error } = await this.memberService.createMember(
       body.organizationId,
       body.accountId,
       body.roleId,
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
@@ -91,12 +99,13 @@ export class MemberController {
     type: ListMembersByOrgIdResponseDto,
   })
   async listMembersByOrgId(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Query('organizationId') organizationId: string,
   ): Promise<ListMembersByOrgIdResponseDto> {
     const { success, error } = await this.memberService.listMembersByOrgId(
       organizationId,
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
@@ -112,14 +121,15 @@ export class MemberController {
     type: UpdateMemberResponseDto,
   })
   async updateMember(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
     @Body() body: Omit<UpdateMemberRequestDto, 'id' | 'authToken'>,
   ): Promise<UpdateMemberResponseDto> {
     const { success, error } = await this.memberService.updateMember(
       id,
       body.roleId,
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
@@ -135,12 +145,13 @@ export class MemberController {
     type: DeleteMemberResponseDto,
   })
   async deleteMember(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
     const { success, error } = await this.memberService.deleteMember(
       id,
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
