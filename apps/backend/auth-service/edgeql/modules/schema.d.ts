@@ -753,6 +753,7 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is auth::Invitation]": $.LinkDesc<_auth.$Invitation, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is auth::Team]": $.LinkDesc<_auth.$Team, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is auth::TeamMember]": $.LinkDesc<_auth.$TeamMember, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is auth::ApiKey]": $.LinkDesc<_auth.$ApiKey, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<intersection_of": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<subject": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
