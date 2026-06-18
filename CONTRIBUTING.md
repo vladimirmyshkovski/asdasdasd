@@ -204,6 +204,7 @@ We use **Conventional Commits** for all commits.
 | `.gitignore` | Exhaustive list of ignored patterns |
 | `.omo/boulder.json` | Active work session state (auto-managed) |
 | `.husky/pre-commit` | Pre-commit hook (lint + TASKS/ branch warning) |
+| `docs/WORKTREE_WORKFLOW.md` | Multi-session Git Worktree setup |
 
 ---
 

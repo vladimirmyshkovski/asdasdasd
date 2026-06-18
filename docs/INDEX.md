@@ -16,6 +16,7 @@
 | Узнать детальные правила для AI-агентов | [`AGENT_RULES.md`](../AGENT_RULES.md) |
 | Посмотреть workflow задач | [`TASKS/_WORKFLOW.md`](../TASKS/_WORKFLOW.md) |
 | Добавить новую фичу (AI guide) | [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) |
+| Узнать про Git Worktree | [`WORKTREE_WORKFLOW.md`](./WORKTREE_WORKFLOW.md) |
 
 ---
 
