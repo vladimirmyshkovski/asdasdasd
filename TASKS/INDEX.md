@@ -60,7 +60,7 @@ kanban-plugin: board
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 - [ ] **65.** Наладить HealthCheck для API Gateway
-- [ ] **70.** Усилить adoption §2.5 — PR template + CI check
+- [x] **70.** Усилить adoption §2.5 — PR template + CI check
 - [ ] **71.** Document Git Worktree workflow for multi-session development
 
 
@@ -73,6 +73,7 @@ kanban-plugin: board
 
 ## Done
 
+- [x] **70.** Усилить adoption §2.5 — PR template + CI check
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
 - [ ] [[66. Устранить все warnings и написать в VALIDATION.md, что их допускать нельзя]]
