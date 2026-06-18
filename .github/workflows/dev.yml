@@ -59,8 +59,8 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          UNCHECKED=$(echo "$BODY" | grep -c '\[ \]')
-          if [ "$UNCHECKED" -ne 0 ]; then
+          if echo "$BODY" | grep -q '\[ \]'; then
+            UNCHECKED=$(echo "$BODY" | grep -c '\[ \]')
             echo "❌ Found $UNCHECKED unchecked checkboxes. All §8 Done Criteria must be checked."
             exit 1
           fi
