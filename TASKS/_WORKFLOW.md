@@ -310,6 +310,8 @@ git add TASKS/INDEX.md && git commit -m "{N}: update task description"
 
 > **Полный цикл задачи (после создания):** см. `CONTRIBUTING.md` → "§2.5. Task Lifecycle".
 
+> **Multi-session work** (каждая сессия в своей worktree): см. `docs/WORKTREE_WORKFLOW.md`.
+
 ---
 
 ## Rule Against Empty Tasks
