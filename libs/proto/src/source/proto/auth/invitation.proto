@@ -63,6 +63,7 @@ message CreateInvitationResponse {
 
 message GetInvitationRequest {
   string id = 1;
+  optional string organization_id = 2;
 }
 
 message GetInvitationSuccessResponse {
@@ -89,6 +90,7 @@ message GetInvitationResponse {
 
 message GetInvitationByTokenRequest {
   string token = 1;
+  optional string organization_id = 2;
 }
 
 message GetInvitationByTokenSuccessResponse {
@@ -138,6 +140,7 @@ message ListInvitationsByOrgIdResponse {
 message AcceptInvitationRequest {
   string token = 1;
   string auth_token = 2;
+  optional string organization_id = 3;
 }
 
 message AcceptInvitationSuccessResponse {
@@ -163,6 +166,7 @@ message AcceptInvitationResponse {
 message RevokeInvitationRequest {
   string id = 1;
   string auth_token = 2;
+  optional string organization_id = 3;
 }
 
 message RevokeInvitationSuccessResponse {

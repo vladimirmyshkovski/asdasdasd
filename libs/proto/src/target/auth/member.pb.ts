@@ -98,6 +98,7 @@ export interface UpdateMemberRequest {
   id: string;
   roleId: string;
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface UpdateMemberSuccessResponse {
@@ -121,6 +122,7 @@ export interface UpdateMemberResponse {
 export interface DeleteMemberRequest {
   id: string;
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface DeleteMemberSuccessResponse {

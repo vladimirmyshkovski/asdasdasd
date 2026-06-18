@@ -104,6 +104,7 @@ export interface UpdateTeamRequest {
   slug?: string | undefined;
   isPublic?: boolean | undefined;
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface UpdateTeamSuccessResponse {
@@ -128,6 +129,7 @@ export interface UpdateTeamResponse {
 export interface DeleteTeamRequest {
   id: string;
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface DeleteTeamSuccessResponse {
