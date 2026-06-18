@@ -16,6 +16,11 @@ pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwrigh
 
 **`pnpm build:sequential` order:** `@kvads/proto` → `@kvads/content-parser` → `@kvads/*-module` + `server` → `@kvads/*-service`. `pnpm build` (parallel) only works for incremental builds after a sequential one.
 
+## Обязательно перед началом работы
+
+- Прочитай `CONTRIBUTING.md` → §2.5 Task Lifecycle
+- Прочитай `docs/VALIDATION.md` → §8 Done Criteria
+
 ## Detailed rules
 
 For full agent rules covering: auto-generated file detection, trash categories, dependency update format with the DEPENDENCIES.md workflow, trivial task criteria (≤1 file, no API change, no new deps, no architecture understanding), and the "code > documentation" priority principle — see `docs/AGENT_RULES.md`.
