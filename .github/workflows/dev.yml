@@ -18,6 +18,57 @@ jobs:
   quality-gate:
     uses: ./.github/workflows/quality-gate.yml
 
+  task-lifecycle-check:
+    name: "Task Lifecycle Check (§2.5)"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - name: "§2.5 Step 1 — PR body not empty"
+        run: |
+          if [ -z "${{ github.event.pull_request.body }}" ]; then
+            echo "❌ PR body is empty. §2.5 Step 1 requires a meaningful description."
+            exit 1
+          fi
+          echo "✅ PR body is not empty"
+      - name: "§2.5 Step 1 — Task reference"
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          if echo "$BODY" | grep -Eq '(Closes #[0-9]+|TASKS/[A-Za-z0-9_-]+\.md)'; then
+            echo "✅ PR references a task (Closes #N or TASKS/*.md)"
+          else
+            echo "❌ PR does not reference any task. Add 'Closes #N' or link a TASKS/*.md file."
+            exit 1
+          fi
+      - name: "§2.5 Steps 2-6 — Lifecycle checkboxes"
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          for STEP in "Step 1" "Step 2" "Step 3" "Step 4" "Step 5" "Step 6"; do
+            if echo "$BODY" | grep -q "\[ \].*${STEP}"; then
+              echo "❌ Found unchecked checkbox for ${STEP}. All §2.5 steps must be checked."
+              exit 1
+            fi
+          done
+          echo "✅ All §2.5 lifecycle checkboxes are filled"
+      - name: "§8 Done Criteria checkboxes"
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          UNCHECKED=$(echo "$BODY" | grep -c '\[ \]')
+          if [ "$UNCHECKED" -ne 0 ]; then
+            echo "❌ Found $UNCHECKED unchecked checkboxes. All §8 Done Criteria must be checked."
+            exit 1
+          fi
+          echo "✅ All Done Criteria checkboxes are filled"
+      - name: "§8 Chat-confirm rule"
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          if echo "$BODY" | grep -qi 'chat-confirm\|✅ Chat-Confirm\|chat confirm'; then
+            echo "✅ Chat-confirm was obtained (§8 rule)"
+          else
+            echo "❌ No evidence of chat-confirm in PR body. §8 requires human chat-confirm before merge."
+            exit 1
+          fi
+
   # --- e2e — закомментирован до готовности инфраструктуры ---
   # Нужно: оптимизировать kvads-local-base (слишком тяжёлый для GitHub runner),
   # либо перейти на прямой pnpm test без Docker.
