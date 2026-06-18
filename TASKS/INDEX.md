@@ -72,6 +72,7 @@ kanban-plugin: board
 
 ## Done
 
+- [x] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 - [x] **70.** Усилить adoption §2.5 — PR template + CI check
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
