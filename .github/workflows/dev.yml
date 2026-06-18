@@ -16,6 +16,7 @@ env:
 
 jobs:
   quality-gate:
+    name: Quality Gate
     uses: ./.github/workflows/quality-gate.yml
 
   task-lifecycle-check:
