@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { GelService } from '@kvads/gel-module';
-import { createTeam, getTeamsByOrgId, addMemberToTeam } from '@edgeql/queries';
+import {
+  createTeam,
+  getTeamsByOrgId,
+  addMemberToTeam,
+  findFirstMemberByOrgId,
+  getTeamById,
+} from '@edgeql/queries';
 
 @Injectable()
 export class TeamDatabaseProvider {
@@ -29,12 +35,10 @@ export class TeamDatabaseProvider {
   }
 
   async findFirstMemberByOrgId(orgId: string): Promise<{ id: string } | null> {
-    const result = await this.$gel.client.queryJSON(
-      `SELECT auth::Member { id } FILTER .organization.id = <uuid>$0 LIMIT 1`,
-      [orgId],
-    );
-    const members = JSON.parse(result);
-    return members.length > 0 ? { id: members[0].id } : null;
+    const member = await findFirstMemberByOrgId(this.$gel.client, {
+      organization_id: orgId,
+    });
+    return member ?? null;
   }
 
   async getTeamById(id: string): Promise<{
@@ -43,11 +47,7 @@ export class TeamDatabaseProvider {
     name: string;
     is_public: boolean;
   } | null> {
-    const result = await this.$gel.client.queryJSON(
-      `SELECT auth::Team { id, slug, name, is_public } FILTER .id = <uuid>$0 LIMIT 1`,
-      [id],
-    );
-    const teams = JSON.parse(result);
-    return teams.length > 0 ? teams[0] : null;
+    const team = await getTeamById(this.$gel.client, { id });
+    return team ?? null;
   }
 }
