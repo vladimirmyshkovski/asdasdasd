@@ -5,6 +5,7 @@ import {
   getInvitationByToken,
   acceptInvitation,
   listInvitationsByOrgId,
+  getInvitationById,
 } from '@edgeql/queries';
 
 @Injectable()
@@ -41,14 +42,10 @@ export class InvitationDatabaseProvider {
     id: string;
     email: string;
     accepted: boolean;
-    expires_at: string;
+    expires_at: Date;
     role: { id: string; name: string } | null;
   } | null> {
-    const result = await this.$gel.client.queryJSON(
-      `SELECT auth::Invitation { id, email, accepted, expires_at, role: { id, name } } FILTER .id = <uuid>$0 LIMIT 1`,
-      [id],
-    );
-    const invitations = JSON.parse(result);
-    return invitations.length > 0 ? invitations[0] : null;
+    const invitation = await getInvitationById(this.$gel.client, { id });
+    return invitation ?? null;
   }
 }

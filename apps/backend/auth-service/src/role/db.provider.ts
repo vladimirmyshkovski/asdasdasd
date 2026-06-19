@@ -4,6 +4,7 @@ import {
   createCustomRole,
   listCustomRolesByOrgId,
   updateCustomRoleById,
+  getCustomRoleById,
 } from '@edgeql/queries';
 
 @Injectable()
@@ -32,11 +33,7 @@ export class RoleDatabaseProvider {
   async getCustomRoleById(
     id: string,
   ): Promise<{ id: string; name: string; permissions: string[] } | null> {
-    const result = await this.$gel.client.queryJSON(
-      `SELECT auth::CustomRole { id, name, permissions } FILTER .id = <uuid>$0 LIMIT 1`,
-      [id],
-    );
-    const roles = JSON.parse(result);
-    return roles.length > 0 ? roles[0] : null;
+    const result = await getCustomRoleById(this.$gel.client, { id });
+    return result ?? null;
   }
 }
