@@ -135,11 +135,154 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Persist ACCOUNT_ID for other containers/tests
+# 4.5 Seed second Identity + Account (test-user-2)
 # ---------------------------------------------------------------------------
-CURRENT_STEP="Persist ACCOUNT_ID"
+CURRENT_STEP="Seed second Identity + Account"
+step "Seeding second Identity + Account..."
+
+RESULT2=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+  WITH
+    idn := (INSERT ext::auth::Identity {
+      issuer := 'test-issuer',
+      subject := 'test-user-2'
+    }),
+    acc := (INSERT auth::Account {
+      identity := idn
+    })
+  SELECT acc { id }
+" -F json 2>/dev/null) || RESULT2=""
+
+ACCOUNT2_ID=$(echo "$RESULT2" | jq -r '.[0].id // empty' 2>/dev/null || echo "")
+
+if [ -n "$ACCOUNT2_ID" ]; then
+  pass "Second account seeded with ID: $ACCOUNT2_ID"
+else
+  # Account may already exist — find it by issuer/subject
+  EXISTING2=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+    SELECT auth::Account { id }
+    FILTER .identity.issuer = 'test-issuer'
+      AND .identity.subject = 'test-user-2'
+    LIMIT 1
+  " -F json 2>/dev/null)
+  ACCOUNT2_ID=$(echo "$EXISTING2" | jq -r '.[0].id // empty' 2>/dev/null || echo "")
+  if [ -n "$ACCOUNT2_ID" ]; then
+    pass "Found existing second account: $ACCOUNT2_ID"
+  else
+    fail "Failed to seed or find second test account!"
+    exit 1
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# 5. Seed Organization + CustomRoles + Members + ApiKeys
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Seed Organization + ApiKeys"
+step "Seeding Organization, Members, and ApiKeys..."
+
+ORG_RESULT=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+  SELECT auth::Organization { id } FILTER .name = 'Test Organization' LIMIT 1
+" -F json 2>/dev/null)
+ORG_ID=$(echo "$ORG_RESULT" | jq -r '.[0].id // empty' 2>/dev/null || echo "")
+
+if [ -z "$ORG_ID" ]; then
+  # Create Organization, CustomRoles, Members, and ApiKeys in one transaction
+  SEED_RESULT=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+    WITH
+      org := (INSERT auth::Organization { name := 'Test Organization' }),
+      owner_role := (INSERT auth::CustomRole {
+        organization := org,
+        name := 'Owner',
+        permissions := [auth::Permission.Owner]
+      }),
+      member_role := (INSERT auth::CustomRole {
+        organization := org,
+        name := 'Manager',
+        permissions := [auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles]
+      }),
+      m1 := (INSERT auth::Member {
+        organization := org,
+        account := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-1' LIMIT 1),
+        role := owner_role
+      }),
+      m2 := (INSERT auth::Member {
+        organization := org,
+        account := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-2' LIMIT 1),
+        role := member_role
+      })
+    SELECT org { id }
+  " -F json 2>/dev/null)
+  ORG_ID=$(echo "$SEED_RESULT" | jq -r '.[0].id // empty' 2>/dev/null || echo "")
+  if [ -n "$ORG_ID" ]; then
+    pass "Organization seeded with ID: $ORG_ID"
+  else
+    fail "Failed to seed organization!"
+    exit 1
+  fi
+else
+  pass "Organization already exists: $ORG_ID"
+fi
+
+# Create ApiKeys (UNLESS CONFLICT ensures idempotency)
+CURRENT_STEP="Seed ApiKeys"
+step "Seeding Owner and User ApiKeys..."
+
+APIKEY_RESULT=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+  WITH
+    org := (SELECT auth::Organization FILTER .name = 'Test Organization' LIMIT 1),
+    acct1 := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-1' LIMIT 1),
+    acct2 := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-2' LIMIT 1),
+    owner_key := (INSERT auth::ApiKey {
+      organization := org,
+      key_hash := 'd34025d152f609c33b91ecb6d190d72eb2f3caef2a26c1d837b282bb821c7302',
+      key_prefix := 'kvads_f1e623',
+      name := 'Owner API Key',
+      created_by := acct1
+    } UNLESS CONFLICT ON .key_hash),
+    user_key := (INSERT auth::ApiKey {
+      organization := org,
+      key_hash := 'cf405dbd4772b13d6ab8745cbac2ae8f49a2c5b3866af4c4a522374908565aa1',
+      key_prefix := 'kvads_1a5505',
+      name := 'User API Key',
+      created_by := acct2
+    } UNLESS CONFLICT ON .key_hash)
+  SELECT {
+    org_id := org.id,
+    owner_key_id := owner_key.id,
+    user_key_id := user_key.id
+  }
+" -F json 2>/dev/null)
+APIKEY_ORG_ID=$(echo "$APIKEY_RESULT" | jq -r '.[0].org_id // empty' 2>/dev/null || echo "")
+if [ -n "$APIKEY_ORG_ID" ]; then
+  pass "ApiKeys seeded successfully (org: $APIKEY_ORG_ID)"
+else
+  fail "Failed to seed ApiKeys!"
+  exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# 6. Persist IDs for other containers/tests
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Persist IDs"
 echo -n "$ACCOUNT_ID" > /tmp/account_id
+echo -n "$ORG_ID" > /tmp/organization_id
 pass "ACCOUNT_ID written to /tmp/account_id"
+pass "ORGANIZATION_ID written to /tmp/organization_id"
+
+# ---------------------------------------------------------------------------
+# 7. Verify seed
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Verify seed"
+step "Verifying seed data..."
+
+gel --no-cli-update-check --dsn "$AUTH_DSN" query "
+  SELECT {
+    account_count := count(auth::Account),
+    org_count := count(auth::Organization),
+    member_count := count(auth::Member),
+    apikey_count := count(auth::ApiKey)
+  }
+" -F json 2>/dev/null
+pass "Seed verification query executed."
 
 # ---------------------------------------------------------------------------
 # Done

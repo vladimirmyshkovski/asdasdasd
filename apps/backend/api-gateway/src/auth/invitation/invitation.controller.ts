@@ -11,9 +11,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../guards/jwt.guard';
-import { JwtUser, Public } from '../decorators/jwt.decorator';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Public } from '../guards/jwt.guard';
+import { ApiKeyGuard } from '../guards/apikey.guard';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   AcceptInvitationRequestDto,
   AcceptInvitationResponseDto,
@@ -30,7 +36,8 @@ import { getInvitationServiceError } from './invitation.helper';
 
 @Controller('auth/invitations')
 @ApiTags('auth/invitations')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class InvitationController {
   constructor(private readonly invitationService: InvitationService) {}
 
@@ -44,7 +51,8 @@ export class InvitationController {
   })
   async createInvitation(
     @Body() body: Omit<CreateInvitationRequestDto, 'authToken'>,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<CreateInvitationResponseDto> {
     try {
       const { organizationId, email, roleId } = body;
@@ -52,7 +60,7 @@ export class InvitationController {
         organizationId,
         email,
         roleId,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);
@@ -129,13 +137,14 @@ export class InvitationController {
   })
   async listInvitationsByOrgId(
     @Query('organizationId') organizationId: string,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<ListInvitationsByOrgIdResponseDto> {
     try {
       const { success, error } =
         await this.invitationService.listInvitationsByOrgId(
           organizationId,
-          user.token,
+          user.accountId,
         );
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);
@@ -160,13 +169,14 @@ export class InvitationController {
   })
   async acceptInvitation(
     @Body() body: Omit<AcceptInvitationRequestDto, 'authToken'>,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<AcceptInvitationResponseDto> {
     try {
       const { token } = body;
       const { success, error } = await this.invitationService.acceptInvitation(
         token,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);
@@ -190,12 +200,13 @@ export class InvitationController {
   })
   async revokeInvitation(
     @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<RevokeInvitationResponseDto> {
     try {
       const { success, error } = await this.invitationService.revokeInvitation(
         id,
-        user.token,
+        user.accountId,
       );
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);

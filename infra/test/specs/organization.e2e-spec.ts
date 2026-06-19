@@ -1,23 +1,17 @@
 import request from 'supertest';
-import { signAs, uniqueId, resolveTestAccountId } from './helpers';
+import { apiKeyAuth, uniqueId } from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
 describe('Organization (e2e)', () => {
-  let auth: string;
-  let accountId: string;
-
-  beforeAll(async () => {
-    accountId = await resolveTestAccountId();
-    auth = signAs(accountId);
-  });
+  beforeAll(async () => {});
 
   describe('POST /auth/organizations', () => {
     it('creates an organization and returns 201', async () => {
       const name = uniqueId('org');
       const response = await request(BASE_URL)
         .post('/auth/organizations')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name, description: 'Test organization' });
 
       expect(response.status).toBe(201);
@@ -30,7 +24,7 @@ describe('Organization (e2e)', () => {
       const name = uniqueId('org');
       const createResponse = await request(BASE_URL)
         .post('/auth/organizations')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name, description: 'Test organization' });
 
       expect(createResponse.status).toBe(201);
@@ -39,7 +33,7 @@ describe('Organization (e2e)', () => {
 
       const response = await request(BASE_URL)
         .get(`/auth/organizations/${orgId}`)
-        .set('Authorization', auth);
+        .set('X-API-KEY', apiKeyAuth());
 
       expect(response.status).toBe(200);
     });
@@ -50,7 +44,7 @@ describe('Organization (e2e)', () => {
       const name = uniqueId('org');
       const createResponse = await request(BASE_URL)
         .post('/auth/organizations')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name, description: 'Test organization' });
 
       expect(createResponse.status).toBe(201);
@@ -59,7 +53,7 @@ describe('Organization (e2e)', () => {
 
       const response = await request(BASE_URL)
         .patch(`/auth/organizations/${orgId}`)
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name: `${name}-updated`, description: 'Updated description' });
 
       expect(response.status).toBe(200);
@@ -70,8 +64,7 @@ describe('Organization (e2e)', () => {
     it('lists organizations and returns 200', async () => {
       const response = await request(BASE_URL)
         .get('/auth/organizations')
-        .set('Authorization', auth)
-        .query({ accountId });
+        .set('X-API-KEY', apiKeyAuth());
 
       expect(response.status).toBe(200);
     });
@@ -82,7 +75,7 @@ describe('Organization (e2e)', () => {
       const name = uniqueId('org');
       const createResponse = await request(BASE_URL)
         .post('/auth/organizations')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name, description: 'Test organization' });
 
       expect(createResponse.status).toBe(201);
@@ -91,7 +84,7 @@ describe('Organization (e2e)', () => {
 
       const response = await request(BASE_URL)
         .delete(`/auth/organizations/${orgId}`)
-        .set('Authorization', auth);
+        .set('X-API-KEY', apiKeyAuth());
 
       expect(response.status).toBe(200);
     });

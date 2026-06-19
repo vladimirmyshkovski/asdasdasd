@@ -11,9 +11,14 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '../guards/apikey.guard';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
@@ -36,24 +41,26 @@ import { getOrganizationServiceError } from './organization.helper';
  * in try/catch and routes known error codes through
  * `getOrganizationServiceError`.
  *
- * All routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
+ * All routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  */
 @Controller('auth/organizations')
 @ApiTags('auth/organizations')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class OrganizationController {
   constructor(private readonly organizationService: OrganizationService) {}
 
   /**
    * Create a new organization.
-   * `accountId` is injected from the JWT payload (hidden from Swagger).
+   * `accountId` is injected from the API key context (hidden from Swagger).
    */
   @Post()
   @ApiCreatedResponse({
     description: 'Organization created',
   })
   async createOrganization(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Body() body: Omit<CreateOrganizationRequestDto, 'accountId'>,
   ): Promise<CreateOrganizationResponseDto> {
     try {
@@ -62,7 +69,7 @@ export class OrganizationController {
         await this.organizationService.createOrganization({
           name: name ?? '',
           description: description ?? '',
-          accountId: user.account,
+          accountId: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
@@ -199,14 +206,15 @@ export class OrganizationController {
     type: DeleteOrganizationResponseDto,
   })
   async deleteOrganization(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
     try {
       const { success, error } =
         await this.organizationService.deleteOrganization({
           id,
-          authToken: user.token,
+          authToken: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);

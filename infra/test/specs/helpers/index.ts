@@ -5,6 +5,9 @@ const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000001';
 const SECRET = process.env.JWT_ACCESS_SECRET || 'local-test-secret';
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
+const OWNER_API_KEY = 'kvads_f1e62311-187c-4e60-910e-cf0d13a1aaf2';
+const USER_API_KEY = 'kvads_1a5505db-9049-4883-bd13-6a6bdd2bbf47';
+
 let cachedTestAccountId: string | null = null;
 
 function base64urlEncode(buffer: Buffer): string {
@@ -67,4 +70,8 @@ async function resolveTestAccountId(): Promise<string> {
   return cachedTestAccountId;
 }
 
-export { signAs, uniqueId, waitForStack, resolveTestAccountId };
+function apiKeyAuth(account: 'owner' | 'user' = 'owner'): string {
+  return account === 'owner' ? OWNER_API_KEY : USER_API_KEY;
+}
+
+export { signAs, uniqueId, waitForStack, resolveTestAccountId, apiKeyAuth };

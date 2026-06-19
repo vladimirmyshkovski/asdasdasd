@@ -36,7 +36,9 @@ export declare type $AccountλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4
   "identity": $.LinkDesc<_extauth.$Identity, $.Cardinality.One, {}, false, false,  false, false>;
   "memberships": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, true,  false, false>;
   "<account[is auth::Member]": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<created_by[is auth::ApiKey]": $.LinkDesc<$ApiKey, $.Cardinality.Many, {}, false, false,  false, false>;
   "<account": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<created_by": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $Account = $.ObjectType<"auth::Account", $AccountλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
@@ -44,6 +46,23 @@ declare type $Account = $.ObjectType<"auth::Account", $AccountλShape, null, [
 declare const $Account: $Account
 
 declare const Account: $.$expr_PathNode<$.TypeSet<$Account, $.Cardinality.Many>, null> 
+
+export declare type $ApiKeyλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "key_hash": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "created_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "is_active": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
+  "key_prefix": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
+  "created_by": $.LinkDesc<$Account, $.Cardinality.One, {}, false, false,  false, false>;
+}>;
+declare type $ApiKey = $.ObjectType<"auth::ApiKey", $ApiKeyλShape, null, [
+  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+  {organization: {__element__: $Organization, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+], "auth::ApiKey">;
+declare const $ApiKey: $ApiKey
+
+declare const ApiKey: $.$expr_PathNode<$.TypeSet<$ApiKey, $.Cardinality.Many>, null> 
 
 export declare type $CustomRoleλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "permissions": $.PropertyDesc<$.ArrayType<$Permission>, $.Cardinality.One, false, false, false, false>;
@@ -104,7 +123,6 @@ declare const Member: $.$expr_PathNode<$.TypeSet<$Member, $.Cardinality.Many>, n
 export declare type $OrganizationλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "created_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "deleted": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "custom_roles": $.LinkDesc<$CustomRole, $.Cardinality.Many, {}, false, true,  false, false>;
   "invitations": $.LinkDesc<$Invitation, $.Cardinality.Many, {}, false, true,  false, false>;
   "members": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, true,  false, false>;
@@ -113,6 +131,7 @@ export declare type $OrganizationλShape = $.typeutil.flatten<_std.$Object_8ce8c
   "<organization[is auth::Invitation]": $.LinkDesc<$Invitation, $.Cardinality.Many, {}, false, false,  false, false>;
   "<organization[is auth::Member]": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, false,  false, false>;
   "<organization[is auth::Team]": $.LinkDesc<$Team, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<organization[is auth::ApiKey]": $.LinkDesc<$ApiKey, $.Cardinality.Many, {}, false, false,  false, false>;
   "<organization": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $Organization = $.ObjectType<"auth::Organization", $OrganizationλShape, null, [
@@ -203,12 +222,13 @@ declare function create_owner_role<
 
 
 
-export { Permission, TeamRole, $Account, Account, $CustomRole, CustomRole, $Invitation, Invitation, $Member, Member, $Organization, Organization, $Team, Team, $TeamMember, TeamMember };
+export { Permission, TeamRole, $Account, Account, $ApiKey, ApiKey, $CustomRole, CustomRole, $Invitation, Invitation, $Member, Member, $Organization, Organization, $Team, Team, $TeamMember, TeamMember };
 
 declare type __defaultExports = {
   "Permission": typeof Permission;
   "TeamRole": typeof TeamRole;
   "Account": typeof Account;
+  "ApiKey": typeof ApiKey;
   "CustomRole": typeof CustomRole;
   "Invitation": typeof Invitation;
   "Member": typeof Member;

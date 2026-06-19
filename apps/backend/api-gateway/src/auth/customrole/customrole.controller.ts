@@ -10,9 +10,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard, Public } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Public } from '../guards/jwt.guard';
+import { ApiKeyGuard } from '../guards/apikey.guard';
+import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   CreateCustomRoleRequestDto,
   CreateCustomRoleResponseDto,
@@ -32,13 +38,14 @@ import { getCustomRoleServiceError } from './customrole.helper';
  * per-service `customrole.helper.ts` that maps gRPC error codes to
  * NestJS HTTP exceptions.
  *
- * Most routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
+ * Most routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  * `getCustomRole` is intentionally `@Public()` -- custom roles are referenced
  * by id from non-authenticated contexts (e.g. invitation acceptance flows).
  */
 @Controller('auth/customroles')
 @ApiTags('auth/customroles')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class CustomRoleController {
   constructor(private readonly customRoleService: CustomRoleService) {}
 
@@ -51,14 +58,15 @@ export class CustomRoleController {
     type: CreateCustomRoleResponseDto,
   })
   async createCustomRole(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Body() body: Omit<CreateCustomRoleRequestDto, 'authToken'>,
   ): Promise<CreateCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.createCustomRole(
       body.organizationId,
       body.name,
       body.permissions ?? [],
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getCustomRoleServiceError(error);
@@ -92,13 +100,14 @@ export class CustomRoleController {
     type: ListCustomRolesByOrgIdResponseDto,
   })
   async listCustomRolesByOrgId(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Query('organizationId') organizationId: string,
   ): Promise<ListCustomRolesByOrgIdResponseDto> {
     const { success, error } =
       await this.customRoleService.listCustomRolesByOrgId(
         organizationId,
-        user.token,
+        user.accountId,
       );
     if (success) return { success };
     if (error) throw getCustomRoleServiceError(error);
@@ -114,14 +123,15 @@ export class CustomRoleController {
     type: UpdateCustomRoleResponseDto,
   })
   async updateCustomRole(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
     @Body() body: Omit<UpdateCustomRoleRequestDto, 'id' | 'authToken'>,
   ): Promise<UpdateCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.updateCustomRole(
       id,
       body.name ?? '',
-      user.token,
+      user.accountId,
       body.permissions,
     );
     if (success) return { success };
@@ -138,12 +148,13 @@ export class CustomRoleController {
     type: DeleteCustomRoleResponseDto,
   })
   async deleteCustomRole(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteCustomRoleResponseDto> {
     const { success, error } = await this.customRoleService.deleteCustomRole(
       id,
-      user.token,
+      user.accountId,
     );
     if (success) return { success };
     if (error) throw getCustomRoleServiceError(error);

@@ -8,9 +8,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../auth';
-import { GqlUser } from '../../auth';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiSecurity,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '../../auth';
+import { ApiKeyUser } from '../../auth';
 import {
   CreateTelegramChannelRequest,
   DeleteTelegramChannelByIdRequest,
@@ -24,7 +29,8 @@ import { TelegramChannelService } from './channel.service';
 
 @Controller('telegram/channels')
 @ApiTags('telegram/channels')
-@UseGuards(JwtAuthGuard)
+@ApiSecurity('api-key')
+@UseGuards(ApiKeyGuard)
 export class TelegramChannelController {
   constructor(
     private readonly telegramChannelService: TelegramChannelService,
@@ -88,9 +94,14 @@ export class TelegramChannelController {
     description: 'Get telegram channels by account',
   })
   async getTelegramChannelsByAccount(
-    @GqlUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: {
+      organizationId: string;
+      accountId: string;
+      keyId: string;
+    },
   ): Promise<unknown> {
-    const { account: organizationId } = user;
+    const { organizationId } = user;
     const request: GetTelegramChannelsByAccountRequest = { organizationId };
     return await this.telegramChannelService.getTelegramChannelsByAccount(
       request,
@@ -105,9 +116,14 @@ export class TelegramChannelController {
     description: 'Get telegram channels count by account',
   })
   async getTelegramChannelsCountByAccount(
-    @GqlUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: {
+      organizationId: string;
+      accountId: string;
+      keyId: string;
+    },
   ): Promise<unknown> {
-    const { account: organizationId } = user;
+    const { organizationId } = user;
     const request: GetTelegramChannelsCountByAccountRequest = {
       organizationId,
     };

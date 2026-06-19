@@ -38,6 +38,10 @@ const AUTH_PROTO_PATHS = [
     __dirname,
     '../node_modules/@kvads/proto/src/source/proto/auth/invitation.proto',
   ),
+  join(
+    __dirname,
+    '../node_modules/@kvads/proto/src/source/proto/auth/apikey.proto',
+  ),
 ];
 
 async function bootstrap() {

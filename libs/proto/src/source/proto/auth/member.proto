@@ -104,6 +104,7 @@ message UpdateMemberRequest {
   string id = 1;
   string role_id = 2;
   string auth_token = 3;
+  optional string organization_id = 4;
 }
 
 message UpdateMemberSuccessResponse {
@@ -129,6 +130,7 @@ message UpdateMemberResponse {
 message DeleteMemberRequest {
   string id = 1;
   string auth_token = 2;
+  optional string organization_id = 3;
 }
 
 message DeleteMemberSuccessResponse {

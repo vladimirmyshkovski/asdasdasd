@@ -10,6 +10,7 @@ import { TeamModule } from './team';
 import { MemberModule } from './member';
 import { RoleModule } from './role';
 import { InvitationModule } from './invitation';
+import { ApikeyModule } from './apikey';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 import { NovuModule } from '@kvads/novu-module';
@@ -41,6 +42,7 @@ import { NovuModule } from '@kvads/novu-module';
     MemberModule,
     RoleModule,
     InvitationModule,
+    ApikeyModule,
   ],
   providers: [
     {

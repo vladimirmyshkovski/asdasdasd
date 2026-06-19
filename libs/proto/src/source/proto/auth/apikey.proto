@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package auth;
+
+service ApiKeyService {
+  rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse) {}
+  rpc ValidateApiKey(ValidateApiKeyRequest) returns (ValidateApiKeyResponse) {}
+  rpc RevokeApiKey(RevokeApiKeyRequest) returns (RevokeApiKeyResponse) {}
+  rpc ListApiKeys(ListApiKeysRequest) returns (ListApiKeysResponse) {}
+}
+
+enum ApiKeyServiceErrorCode {
+  INVALID_ARGUMENT = 0;
+  NOT_FOUND = 1;
+  UNAUTHORIZED = 2;
+  INTERNAL = 3;
+  ALREADY_EXISTS = 4;
+  UNRECOGNIZED = -1;
+}
+
+message CreateApiKeyRequest {
+  string name = 1;
+  string organization_id = 2;
+  string account_id = 3;
+}
+
+message CreateApiKeySuccessResponse {
+  string id = 1;
+  string name = 2;
+  string plaintext_key = 3;
+  string key_prefix = 4;
+  string organization_id = 5;
+  bool is_active = 6;
+  int64 created_at = 7;
+}
+
+message CreateApiKeyErrorResponse {
+  ApiKeyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CreateApiKeyResponse {
+  oneof response {
+    CreateApiKeySuccessResponse success = 1;
+    CreateApiKeyErrorResponse error = 2;
+  }
+}
+
+message ValidateApiKeyRequest {
+  string plaintext_key = 1;
+}
+
+message ValidateApiKeySuccessResponse {
+  string organization_id = 1;
+  string account_id = 2;
+  string key_id = 3;
+}
+
+message ValidateApiKeyErrorResponse {
+  ApiKeyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ValidateApiKeyResponse {
+  oneof response {
+    ValidateApiKeySuccessResponse success = 1;
+    ValidateApiKeyErrorResponse error = 2;
+  }
+}
+
+message RevokeApiKeyRequest {
+  string id = 1;
+  string organization_id = 2;
+}
+
+message RevokeApiKeySuccessResponse {
+  string id = 1;
+}
+
+message RevokeApiKeyErrorResponse {
+  ApiKeyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message RevokeApiKeyResponse {
+  oneof response {
+    RevokeApiKeySuccessResponse success = 1;
+    RevokeApiKeyErrorResponse error = 2;
+  }
+}
+
+message ListApiKeysRequest {
+  string organization_id = 1;
+}
+
+message ApiKeyItem {
+  string id = 1;
+  string name = 2;
+  string key_prefix = 3;
+  bool is_active = 4;
+  int64 created_at = 5;
+}
+
+message ListApiKeysSuccessResponse {
+  repeated ApiKeyItem keys = 1;
+}
+
+message ListApiKeysErrorResponse {
+  ApiKeyServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListApiKeysResponse {
+  oneof response {
+    ListApiKeysSuccessResponse success = 1;
+    ListApiKeysErrorResponse error = 2;
+  }
+}
