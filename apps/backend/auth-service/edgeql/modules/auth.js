@@ -33,6 +33,10 @@ const $Account = $.makeType(_.spec, "14ad8c6c-810f-11ef-ba0a-0b612b48d8f9", _.sy
 
 const Account= _.syntax.$PathNode($.$toSet($Account, $.Cardinality.Many), null);
 
+const $ApiKey = $.makeType(_.spec, "8ff72f2c-6b46-11f1-8ccc-2f7f96baf320", _.syntax.literal);
+
+const ApiKey= _.syntax.$PathNode($.$toSet($ApiKey, $.Cardinality.Many), null);
+
 const $CustomRole = $.makeType(_.spec, "2d62fb0e-5c04-11f1-9a7b-c5e82b92dbd9", _.syntax.literal);
 
 const CustomRole= _.syntax.$PathNode($.$toSet($CustomRole, $.Cardinality.Many), null);
@@ -115,12 +119,13 @@ function create_owner_role(...args) {
 
 
 
-Object.assign(exports, { Permission: Permission, TeamRole: TeamRole, $Account: $Account, Account: Account, $CustomRole: $CustomRole, CustomRole: CustomRole, $Invitation: $Invitation, Invitation: Invitation, $Member: $Member, Member: Member, $Organization: $Organization, Organization: Organization, $Team: $Team, Team: Team, $TeamMember: $TeamMember, TeamMember: TeamMember });
+Object.assign(exports, { Permission: Permission, TeamRole: TeamRole, $Account: $Account, Account: Account, $ApiKey: $ApiKey, ApiKey: ApiKey, $CustomRole: $CustomRole, CustomRole: CustomRole, $Invitation: $Invitation, Invitation: Invitation, $Member: $Member, Member: Member, $Organization: $Organization, Organization: Organization, $Team: $Team, Team: Team, $TeamMember: $TeamMember, TeamMember: TeamMember });
 
 const __defaultExports = {
   "Permission": Permission,
   "TeamRole": TeamRole,
   "Account": Account,
+  "ApiKey": ApiKey,
   "CustomRole": CustomRole,
   "Invitation": Invitation,
   "Member": Member,

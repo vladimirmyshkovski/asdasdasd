@@ -1,20 +1,16 @@
 import request from 'supertest';
-import { signAs, uniqueId, resolveTestAccountId } from './helpers';
+import { apiKeyAuth, uniqueId } from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
 describe('Team (e2e)', () => {
-  let auth: string;
   let orgId: string;
 
   beforeAll(async () => {
-    const accountId = await resolveTestAccountId();
-    auth = signAs(accountId);
-
     const orgName = uniqueId('org');
     const orgResponse = await request(BASE_URL)
       .post('/auth/organizations')
-      .set('Authorization', auth)
+      .set('X-API-KEY', apiKeyAuth())
       .send({ name: orgName, description: 'Test organization for team tests' });
 
     expect(orgResponse.status).toBe(201);
@@ -27,7 +23,7 @@ describe('Team (e2e)', () => {
       const teamName = uniqueId('team');
       const response = await request(BASE_URL)
         .post('/auth/teams')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ organizationId: orgId, name: teamName });
 
       expect(response.status).toBe(201);
@@ -40,7 +36,7 @@ describe('Team (e2e)', () => {
       const teamName = uniqueId('team');
       const createResponse = await request(BASE_URL)
         .post('/auth/teams')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ organizationId: orgId, name: teamName });
 
       expect(createResponse.status).toBe(201);
@@ -49,7 +45,7 @@ describe('Team (e2e)', () => {
 
       const response = await request(BASE_URL)
         .get(`/auth/teams/${teamId}`)
-        .set('Authorization', auth);
+        .set('X-API-KEY', apiKeyAuth());
 
       expect(response.status).toBe(200);
     });
@@ -60,7 +56,7 @@ describe('Team (e2e)', () => {
       const teamName = uniqueId('team');
       const createResponse = await request(BASE_URL)
         .post('/auth/teams')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ organizationId: orgId, name: teamName });
 
       expect(createResponse.status).toBe(201);
@@ -69,7 +65,7 @@ describe('Team (e2e)', () => {
 
       const response = await request(BASE_URL)
         .patch(`/auth/teams/${teamId}`)
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ name: `${teamName}-updated` });
 
       expect(response.status).toBe(200);
@@ -80,7 +76,7 @@ describe('Team (e2e)', () => {
     it('lists teams for organization and returns 200', async () => {
       const response = await request(BASE_URL)
         .get('/auth/teams')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .query({ organizationId: orgId });
 
       expect(response.status).toBe(200);
@@ -92,7 +88,7 @@ describe('Team (e2e)', () => {
       const teamName = uniqueId('team');
       const createResponse = await request(BASE_URL)
         .post('/auth/teams')
-        .set('Authorization', auth)
+        .set('X-API-KEY', apiKeyAuth())
         .send({ organizationId: orgId, name: teamName });
 
       expect(createResponse.status).toBe(201);
@@ -101,7 +97,7 @@ describe('Team (e2e)', () => {
 
       const response = await request(BASE_URL)
         .delete(`/auth/teams/${teamId}`)
-        .set('Authorization', auth);
+        .set('X-API-KEY', apiKeyAuth());
 
       expect(response.status).toBe(200);
     });

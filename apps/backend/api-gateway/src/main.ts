@@ -60,6 +60,16 @@ async function bootstrap() {
         },
         'JWT-auth',
       )
+      .addApiKey(
+        {
+          type: 'apiKey',
+          name: 'X-API-KEY',
+          in: 'header',
+          description:
+            'Enter API key (e.g. kvads_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)',
+        },
+        'api-key',
+      )
       .build();
     const document = SwaggerModule.createDocument(app, options);
 

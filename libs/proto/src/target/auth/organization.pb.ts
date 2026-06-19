@@ -77,6 +77,7 @@ export interface GetOrganizationResponse {
 
 export interface ListOrganizationsRequest {
   accountId: string;
+  organizationId?: string | undefined;
 }
 
 export interface ListOrganizationsSuccessResponse {

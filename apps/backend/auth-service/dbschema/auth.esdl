@@ -84,6 +84,19 @@ module auth {
 		required property accepted -> bool { default := false; };
 	}
 
+	type ApiKey {
+		required link organization -> Organization;
+		required property key_hash -> str;
+		required property key_prefix -> str;
+		required property name -> str;
+		required property is_active -> bool { default := true; };
+		required property created_at -> datetime { default := datetime_current(); };
+		required link created_by -> Account;
+
+		constraint exclusive on (.key_hash);
+		constraint exclusive on ((.organization, .name));
+	}
+
 	function create_owner_role(organization: Organization) -> tuple<str, array<Permission>>
 		using (('Owner', [Permission.Owner]));
 

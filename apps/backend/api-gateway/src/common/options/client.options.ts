@@ -27,6 +27,7 @@ import { TEAM_SERVICE_NAME } from '@proto/auth/team.pb';
 import { MEMBER_SERVICE_NAME } from '@proto/auth/member.pb';
 import { CUSTOM_ROLE_SERVICE_NAME } from '@proto/auth/customrole.pb';
 import { INVITATION_SERVICE_NAME } from '@proto/auth/invitation.pb';
+import { API_KEY_SERVICE_NAME } from '@proto/auth/apikey.pb';
 
 const ORGANIZATION_PACKAGE_NAME = AUTH_PACKAGE_NAME;
 import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from '@proto/cms/order/order.pb';
@@ -243,6 +244,15 @@ export const options = {
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
     },
   } as const,
+  [API_KEY_SERVICE_NAME]: {
+    name: API_KEY_SERVICE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      package: AUTH_PACKAGE_NAME,
+      protoPath: baseProtoPath + '/auth/apikey.proto',
+      url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+    },
+  } as const,
   [WALLET_SERVICE_NAME]: {
     name: WALLET_SERVICE_NAME,
     transport: Transport.GRPC,
@@ -321,3 +331,4 @@ export const LEDGER_SERVICE_CLIENT_OPTIONS = options[LEDGER_SERVICE_NAME];
 export const BILLING_PLAN_SERVICE_CLIENT_OPTIONS =
   options[BILLING_PLAN_SERVICE_NAME];
 export const INVOICE_SERVICE_CLIENT_OPTIONS = options[INVOICE_SERVICE_NAME];
+export const APIKEY_SERVICE_CLIENT_OPTIONS = options[API_KEY_SERVICE_NAME];

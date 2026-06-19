@@ -82,6 +82,7 @@ message GetOrganizationResponse {
 
 message ListOrganizationsRequest {
   string account_id = 1;
+  optional string organization_id = 2;
 }
 
 message ListOrganizationsSuccessResponse {

@@ -52,6 +52,7 @@ export interface CreateCustomRoleResponse {
 
 export interface GetCustomRoleRequest {
   id: string;
+  organizationId?: string | undefined;
 }
 
 export interface GetCustomRoleSuccessResponse {
@@ -96,6 +97,7 @@ export interface UpdateCustomRoleRequest {
   name?: string | undefined;
   permissions: string[];
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface UpdateCustomRoleSuccessResponse {
@@ -118,6 +120,7 @@ export interface UpdateCustomRoleResponse {
 export interface DeleteCustomRoleRequest {
   id: string;
   authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface DeleteCustomRoleSuccessResponse {

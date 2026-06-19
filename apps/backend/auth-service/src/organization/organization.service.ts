@@ -243,25 +243,15 @@ export class OrganizationService {
         };
       }
 
-      const result =
-        await this.organizationDatabaseProvider.deleteOrganizationById({
-          id: request.id,
-        });
+      await this.organizationDatabaseProvider.deleteOrganizationById({
+        id: request.id,
+      });
 
-      if (result && result.id) {
-        return {
-          success: {
-            id: result.id,
-          },
-        };
-      } else {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.ORG_NOT_FOUND,
-            message: 'Organization not found',
-          },
-        };
-      }
+      return {
+        success: {
+          id: request.id,
+        },
+      };
     } catch {
       return {
         error: {
