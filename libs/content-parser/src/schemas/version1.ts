@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ContentSchemaVersion1 = z.object({
+export const contentSchemaVersion1 = z.object({
   files: z.array(
     z.object({
       messageId: z.string(),
@@ -9,4 +9,4 @@ export const ContentSchemaVersion1 = z.object({
   groopId: z.string(),
 });
 
-export type IContentSchemaVersion1 = z.infer<typeof ContentSchemaVersion1>;
+export type IContentSchemaVersion1 = z.infer<typeof contentSchemaVersion1>;
