@@ -16,6 +16,17 @@ module.exports = {
         extraFileExtensions: ['.astro']
       },
       rules: {
+    '@typescript-eslint/naming-convention': [
+      'error',
+      { selector: 'default',      format: ['camelCase'] },
+      { selector: 'typeLike',     format: ['PascalCase'] },
+      { selector: 'variable',     format: ['camelCase', 'UPPER_CASE'] },
+      { selector: 'function',     format: ['camelCase'] },
+      { selector: 'property',     format: ['camelCase'] },
+      { selector: 'method',       format: ['camelCase'] },
+      { selector: 'parameter',    format: ['camelCase'] },
+      { selector: 'enumMember',   format: ['PascalCase'] },
+    ],
         // override/add rules settings here, such as:
         // "astro/no-set-html-directive": "error"
       }

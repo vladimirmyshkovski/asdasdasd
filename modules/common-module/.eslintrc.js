@@ -15,6 +15,17 @@ module.exports = {
     jest: true,
   },
   rules: {
+    '@typescript-eslint/naming-convention': [
+      'error',
+      { selector: 'default',      format: ['camelCase'] },
+      { selector: 'typeLike',     format: ['PascalCase'] },
+      { selector: 'variable',     format: ['camelCase', 'UPPER_CASE'] },
+      { selector: 'function',     format: ['camelCase'] },
+      { selector: 'property',     format: ['camelCase'] },
+      { selector: 'method',       format: ['camelCase'] },
+      { selector: 'parameter',    format: ['camelCase'] },
+      { selector: 'enumMember',   format: ['PascalCase'] },
+    ],
     '@typescript-eslint/interface-name-prefix': 'off',
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
