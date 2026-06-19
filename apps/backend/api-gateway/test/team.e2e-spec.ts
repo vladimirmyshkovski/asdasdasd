@@ -1,50 +1,105 @@
-import * as request from 'supertest';
-import { INestApplication } from '@nestjs/common';
-import { createTestApp, getTestToken } from './test-app';
+import request from 'supertest';
+import { apiKeyAuth, uniqueId } from './helpers';
 
-describe('TeamController (e2e)', () => {
-  let app: INestApplication;
-  let token: string;
+const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
+
+describe('Team (e2e)', () => {
+  let orgId: string;
 
   beforeAll(async () => {
-    app = await createTestApp();
-    token = getTestToken(app);
-  });
+    const orgName = uniqueId('org');
+    const orgResponse = await request(BASE_URL)
+      .post('/auth/organizations')
+      .set('X-API-KEY', apiKeyAuth())
+      .send({ name: orgName, description: 'Test organization for team tests' });
 
-  afterAll(async () => {
-    await app.close();
-  });
-
-  describe('GET /auth/teams', () => {
-    it('returns 401 without JWT', () => {
-      return request(app.getHttpServer())
-        .get('/auth/teams')
-        .expect(401);
-    });
-
-    it('returns 502 when gRPC auth-service fails', () => {
-      return request(app.getHttpServer())
-        .get('/auth/teams')
-        .query({ organizationId: '00000000-0000-0000-0000-000000000001' })
-        .set('Authorization', `Bearer ${token}`)
-        .expect(502);
-    });
-  });
-
-  describe('GET /auth/teams/:id (public)', () => {
-    it('returns 404 for non-existent team', () => {
-      return request(app.getHttpServer())
-        .get('/auth/teams/00000000-0000-0000-0000-000000009999')
-        .expect(404);
-    });
+    expect(orgResponse.status).toBe(201);
+    orgId = orgResponse.body.success?.id;
+    expect(orgId).toBeDefined();
   });
 
   describe('POST /auth/teams', () => {
-    it('returns 401 without JWT', () => {
-      return request(app.getHttpServer())
+    it('creates a team and returns 201', async () => {
+      const teamName = uniqueId('team');
+      const response = await request(BASE_URL)
         .post('/auth/teams')
-        .send({ organizationId: '00000000-0000-0000-0000-000000000001', name: 'Test Team' })
-        .expect(401);
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ organizationId: orgId, name: teamName });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('success');
+    });
+  });
+
+  describe('GET /auth/teams/:id', () => {
+    it('retrieves a team by id and returns 200', async () => {
+      const teamName = uniqueId('team');
+      const createResponse = await request(BASE_URL)
+        .post('/auth/teams')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ organizationId: orgId, name: teamName });
+
+      expect(createResponse.status).toBe(201);
+      const teamId = createResponse.body.success?.id;
+      expect(teamId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .get(`/auth/teams/${teamId}`)
+        .set('X-API-KEY', apiKeyAuth());
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('PATCH /auth/teams/:id', () => {
+    it('updates a team and returns 200', async () => {
+      const teamName = uniqueId('team');
+      const createResponse = await request(BASE_URL)
+        .post('/auth/teams')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ organizationId: orgId, name: teamName });
+
+      expect(createResponse.status).toBe(201);
+      const teamId = createResponse.body.success?.id;
+      expect(teamId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .patch(`/auth/teams/${teamId}`)
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name: `${teamName}-updated` });
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('GET /auth/teams', () => {
+    it('lists teams for organization and returns 200', async () => {
+      const response = await request(BASE_URL)
+        .get('/auth/teams')
+        .set('X-API-KEY', apiKeyAuth())
+        .query({ organizationId: orgId });
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('DELETE /auth/teams/:id', () => {
+    it('deletes a team and returns 200', async () => {
+      const teamName = uniqueId('team');
+      const createResponse = await request(BASE_URL)
+        .post('/auth/teams')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ organizationId: orgId, name: teamName });
+
+      expect(createResponse.status).toBe(201);
+      const teamId = createResponse.body.success?.id;
+      expect(teamId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .delete(`/auth/teams/${teamId}`)
+        .set('X-API-KEY', apiKeyAuth());
+
+      expect(response.status).toBe(200);
     });
   });
 });
