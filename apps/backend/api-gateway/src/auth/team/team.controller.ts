@@ -39,7 +39,7 @@ import { getTeamServiceError } from './team.helper';
  * per-service `team.helper.ts` that maps gRPC error codes to NestJS
  * HTTP exceptions.
  *
- * Most routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
+ * Most routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  * `getTeam` is intentionally `@Public()` -- team metadata is referenced
  * by id from non-authenticated contexts.
  */

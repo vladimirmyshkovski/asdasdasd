@@ -38,7 +38,7 @@ import { getCustomRoleServiceError } from './customrole.helper';
  * per-service `customrole.helper.ts` that maps gRPC error codes to
  * NestJS HTTP exceptions.
  *
- * Most routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
+ * Most routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  * `getCustomRole` is intentionally `@Public()` -- custom roles are referenced
  * by id from non-authenticated contexts (e.g. invitation acceptance flows).
  */

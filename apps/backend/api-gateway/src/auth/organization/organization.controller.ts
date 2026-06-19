@@ -18,7 +18,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard } from '../guards/apikey.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
 import { ApiKeyUser } from '../decorators/apikey.decorator';
 import {
   CheckPermissionResponseDto,
@@ -42,7 +41,7 @@ import { getOrganizationServiceError } from './organization.helper';
  * in try/catch and routes known error codes through
  * `getOrganizationServiceError`.
  *
- * All routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
+ * All routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  */
 @Controller('auth/organizations')
 @ApiTags('auth/organizations')
@@ -53,7 +52,7 @@ export class OrganizationController {
 
   /**
    * Create a new organization.
-   * `accountId` is injected from the JWT payload (hidden from Swagger).
+   * `accountId` is injected from the API key context (hidden from Swagger).
    */
   @Post()
   @ApiCreatedResponse({
@@ -207,14 +206,15 @@ export class OrganizationController {
     type: DeleteOrganizationResponseDto,
   })
   async deleteOrganization(
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser()
+    user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
     try {
       const { success, error } =
         await this.organizationService.deleteOrganization({
           id,
-          authToken: user.token,
+          authToken: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
