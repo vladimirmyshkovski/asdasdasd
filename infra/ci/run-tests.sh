@@ -1,29 +1,27 @@
 #!/usr/bin/env bash
 #
-# run-tests.sh — Bring up test stack and run e2e tests
+# run-tests.sh — Bring up the CI stack and run e2e tests against it.
 #
 # Usage:
-#   ./run-tests.sh          Run full test suite (up + test + leave running)
-#   ./run-tests.sh --help   Show this help
-#
-# Options:
-#   --teardown              Tear down stack after tests complete
-#   --help                  Show this help message
+#   ./run-tests.sh              Run full test suite (up + test + leave running)
+#   ./run-tests.sh --teardown   Run tests, then tear down the stack
+#   ./run-tests.sh --help       Show this help
 #
 # Environment:
-#   CI=true                 Disables interactive prompts (useful in CI)
+#   CI=true                    Disables interactive prompts (CI mode)
+#   REGISTRY, AUTH_TAG, API_TAG  Image registry + tags (see .env.example)
 #
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEST_DIR="${TEST_DIR:-$SCRIPT_DIR/../../apps/backend/api-gateway}"
 TEARDOWN=false
 
 show_help() {
   cat <<'EOF'
 Usage: ./run-tests.sh [options]
 
-Bring up the test stack and run e2e tests.
+Bring up the CI stack and run e2e tests.
 
 Options:
   --teardown   Tear down the stack after tests complete
@@ -36,11 +34,11 @@ Examples:
 Requirements:
   - docker compose plugin
   - pnpm
-  - infra/test/docker-compose.yml
+  - infra/ci/docker-compose.yml
+  - apps/backend/api-gateway (test:e2e script)
 EOF
 }
 
-# Parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --teardown)
@@ -52,7 +50,7 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     *)
-      echo "Unknown option: $1"
+      echo "Unknown option: $1" >&2
       show_help
       exit 1
       ;;
@@ -61,12 +59,12 @@ done
 
 cd "$SCRIPT_DIR"
 
-echo "==> Bringing up test stack..."
+echo "==> Bringing up CI stack..."
 make up
 
-echo "==> Running e2e tests..."
-if ! pnpm test:e2e; then
-  echo "==> Tests FAILED"
+echo "==> Running e2e tests from $TEST_DIR ..."
+if ! (cd "$TEST_DIR" && pnpm test:e2e); then
+  echo "==> Tests FAILED" >&2
   if $TEARDOWN; then
     echo "==> Tearing down stack..."
     make down
