@@ -14,7 +14,7 @@ module.exports = {
     node: true,
     jest: true,
   },
-  ignorePatterns: ['.eslintrc.js', '*.d.ts', '*.pb.ts', '*.interfaces.ts'],
+  ignorePatterns: ['.eslintrc.js', '*.d.ts', '*.pb.ts', '*.interfaces.ts', '**/*.pb.ts', '**/cms.interfaces.ts'],
   rules: {
     '@typescript-eslint/naming-convention': [
       'error',
