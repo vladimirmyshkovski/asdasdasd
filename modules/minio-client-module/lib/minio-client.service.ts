@@ -49,6 +49,7 @@ export class MinioClientService {
         reject(error);
       };
 
+      // eslint-disable-next-line @typescript-eslint/naming-convention
       const metadata: ItemBucketMetadata = { 'Content-Type': contentType };
 
       return this.minioService.client.putObject(

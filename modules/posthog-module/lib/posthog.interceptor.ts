@@ -81,9 +81,11 @@ export class PostHogInterceptor implements NestInterceptor {
         distinctId: payload.distinctId,
         event: "$performance_event",
         properties: {
+          // eslint-disable-next-line @typescript-eslint/naming-convention
           $performance_event_type: "network",
           route: payload.route,
           method: payload.method,
+          // eslint-disable-next-line @typescript-eslint/naming-convention
           duration_ms: payload.duration,
           status: payload.status,
           error: payload.error,

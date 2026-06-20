@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { ContentSchemaVersion1, IContentSchemaVersion1 } from "./schemas";
+import { contentSchemaVersion1, IContentSchemaVersion1 } from "./schemas";
 
 export interface ParseRawInput {
   raw: string;
@@ -16,7 +16,7 @@ export class ContentParser {
     const { raw, versionId } = input;
     if (versionId === "1") {
       try {
-        return ContentSchemaVersion1.parse(raw);
+        return contentSchemaVersion1.parse(raw);
       } catch (error) {
         if (error instanceof ZodError) {
         }
@@ -30,7 +30,7 @@ export class ContentParser {
     if (versionId === "1") {
       try {
         const raw = JSON.stringify(data);
-        const isValid = ContentSchemaVersion1.parse(raw);
+        const isValid = contentSchemaVersion1.parse(raw);
         if (isValid) {
           return {
             raw,

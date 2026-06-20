@@ -23,7 +23,7 @@ pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwrigh
 
 ## Detailed rules
 
-For full agent rules covering: auto-generated file detection, trash categories, dependency update format with the DEPENDENCIES.md workflow, trivial task criteria (≤1 file, no API change, no new deps, no architecture understanding), and the "code > documentation" priority principle — see `docs/AGENT_RULES.md`.
+For full agent rules covering: auto-generated file detection, trash categories, dependency update format with the DEPENDENCIES.md workflow, trivial task criteria (≤1 file, no API change, no new deps, no architecture understanding), naming conventions (camelCase only for TypeScript), file limits (4-5 per pass), and the "code > documentation" priority principle — see `docs/AGENT_RULES.md`.
 
 ## Known issues
 

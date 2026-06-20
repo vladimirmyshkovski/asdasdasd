@@ -207,6 +207,118 @@ docs/
 
 ---
 
+## Правило 7: Не читай/прави больше 4-5 файлов за раз
+
+### Проблема
+
+Агенты, которые пытаются редактировать 15+ файлов за один проход, сталкиваются с:
+- **OOM (Out of Memory)** — контекст накапливается, сессия зависает
+- **Session hang** — агент перестаёт отвечать, не может завершить работу
+- **Сломанные изменения** — при таком объёме легко пропустить ошибки
+
+### Решение: Лимит 4-5 файлов за раз
+
+**Максимум за один проход:**
+- 4-5 файлов на чтение (read)
+- 4-5 файлов на запись (write)
+- Считаются реальные файловые операции, не абстрактные "шаги"
+
+### Sandwich rule (сэндвич-правило)
+
+Для задач с 6+ файлами:
+
+```
+1. Возьми 1-2 файла → закоммить
+2. Возьми следующие 1-2 файла → закоммить
+3. Повторяй, пока не сделаешь всё
+```
+
+**Почему коммиты между батчами:**
+- Каждый коммит = точка восстановления
+- Если сессия зависнет, можно продолжить с последнего коммита
+- Меньше контекста = меньше шанс на ошибку
+
+### Когда можно больше 5
+
+- **Тривиальные правки** (typo, rename) — до 10 файлов допустимо
+- **Автогенерируемые файлы** — mass-fixes через `replaceAll` не считаются
+- **Чистый рефакторинг** — переименование переменной через LSP в 20 файлах
+
+### Как считать
+
+```
+❌ "Я прочитал docs/VALIDATION.md" — это 1 файл
+❌ "Я написал в 3 сервиса" — это 3 файла (каждый .ts = 1)
+✅ "Я прочитал docs/VALIDATION.md и обновил auth-service/users.ts" = 2
+```
+
+---
+
+## Правило 8: TypeScript — только camelCase
+
+### Золотое правило
+
+> **Все идентификаторы TypeScript должны быть в camelCase. snake_case запрещён.**
+
+### Таблица именования
+
+| Категория | Формат | Пример |
+|-----------|--------|--------|
+| Переменная | camelCase | `userData`, `isActive` |
+| Функция | camelCase | `getUserById()`, `handleClick()` |
+| Свойство объекта | camelCase | `config.firstName` |
+| Параметр функции | camelCase | `(userId: string)` |
+| Тип / Интерфейс | PascalCase | `UserResponse`, `CreateUserDto` |
+| Enum member | PascalCase | `UserStatus.Active` |
+| Константа уровня модуля | UPPER_CASE | `MAX_RETRY_COUNT` |
+| Env variable | UPPER_CASE | `DATABASE_URL` |
+
+### Почему
+
+- **Согласованность** — вся кодовая база использует один стиль
+- **Читаемость** — `snake_case` выглядит чужеродно в TypeScript/JS
+- **Инструменты** — автодополнение, рефакторинг, LSP работают лучше
+
+### Запрещено
+
+```typescript
+// ❌ snake_case — НЕ используй
+const user_name: string = "Vasya";
+const max_retry_count: number = 3;
+function get_user_by_id(user_id: string) { ... }
+
+// ✅ camelCase — правильно
+const userName: string = "Vasya";
+const maxRetryCount: number = 3;
+function getUserById(userId: string) { ... }
+```
+
+### Исключения (можно snake_case)
+
+1. **Автогенерируемые файлы:**
+   - `.pb.ts` — protobuf generated
+   - `__generated__/` — GraphQL codegen
+   - `.interfaces.ts` — Gel EdgeQL generated
+
+2. **GraphQL data:**
+   - Response fields от сервера
+   - Variables в GraphQL queries
+
+3. **EdgeQL queries:**
+   - Нативный EdgeDB синтаксис использует snake_case
+
+4. **Тесты (на усмотрение):**
+   - `describe('my_test_suite')` допустимо
+   - Но `userName` в test data — правильно
+
+### ESLint enforcement
+
+Правило `@typescript-eslint/naming-convention` (T14) автоматизирует проверку.
+
+См. `apps/backend/.eslintrc.js` конфиг после мержей T14.
+
+---
+
 ## Troubleshooting
 
 **Q: Документация устарела и сбивает с толку**  
