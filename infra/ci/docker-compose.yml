@@ -71,7 +71,7 @@ services:
     hostname: auth
     environment:
       PORT: 4001
-      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure
       GEL_CLIENT_TLS_SECURITY: insecure
       JWT_ACCESS_SECRET: ci-test-secret
       NOVU_API_KEY: test-api-key-for-ci
