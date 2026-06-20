@@ -17,6 +17,8 @@
 | Посмотреть workflow задач | [`TASKS/_WORKFLOW.md`](../TASKS/_WORKFLOW.md) |
 | Добавить новую фичу (AI guide) | [`AGENT_IMPLEMENTATION_GUIDE.md`](./AGENT_IMPLEMENTATION_GUIDE.md) |
 | Узнать про Git Worktree | [`WORKTREE_WORKFLOW.md`](./WORKTREE_WORKFLOW.md) |
+| Быстро начать (онбординг) | [`ONBOARDING.md`](./ONBOARDING.md) |
+| Hotfix процедура | [`HOTFIX_PROCEDURE.md`](./HOTFIX_PROCEDURE.md) |
 
 ---
 
@@ -44,7 +46,9 @@ docs/
 ├── PATTERNS.md                           ← Архитектурные паттерны
 │
 ├── DEPENDENCIES.md                       ← Актуальный статус зависимостей
-├── DEPENDENDENCIES_AUDIT.md              ← Аудит зависимостей
+├── DEPENDENCIES_AUDIT.md              ← Аудит зависимостей
+├── ONBOARDING.md                        ← Онбординг новых разработчиков
+├── HOTFIX_PROCEDURE.md                  ← Процедура hotfix
 │
 ├── INVESTIGATION.md                      ← Результаты глубоких исследований
 ├── VALIDATION.md                         ← Чеклист валидации перед деплоем

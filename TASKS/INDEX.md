@@ -60,7 +60,7 @@ kanban-plugin: board
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 - [ ] **65.** Наладить HealthCheck для API Gateway
-- [ ] **71.** Document Git Worktree workflow for multi-session development
+
 - [ ] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 
 
@@ -77,6 +77,8 @@ kanban-plugin: board
 
 - [x] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 - [x] **70.** Усилить adoption §2.5 — PR template + CI check
+- [x] **71.** Document Git Worktree workflow for multi-session development
+- [x] **69.** Auth API Gateway Consistency Fixes
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
 - [ ] [[66. Устранить все warnings и написать в VALIDATION.md, что их допускать нельзя]]
