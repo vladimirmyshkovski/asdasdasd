@@ -13,8 +13,6 @@ packages:
   - 'proto/**/*'
   # all packages in subdirs of proto/
   - 'tests/**/*'
-  # e2e test suite
-  - 'infra/test'
   # exclude packages that are inside test directories
   - '!apps/**/test/**'
   - '!libs/**/test/**'

@@ -1,0 +1,111 @@
+# infra/ci/docker-compose.yml
+# ----------------------------------------------------------------------------
+# Lightweight CI test stack.
+#
+# CI pulls pre-built images from a registry (no `build:` context for app
+# services). Only `init-edgedb` is built locally because it embeds the
+# dbschema seed script and the test fixtures.
+#
+# Required environment:
+#   REGISTRY   - image registry prefix (default: ghcr.io/kvads)
+#   AUTH_TAG   - auth-service image tag (default: latest)
+#   API_TAG    - api-gateway image tag   (default: latest)
+#   EDGEDB_TAG - edgedb image tag        (default: latest)
+#
+# Usage:
+#   docker compose -f infra/ci/docker-compose.yml up -d
+# ----------------------------------------------------------------------------
+
+name: kvads-ci-e2e
+
+services:
+  edgedb:
+    image: ${REGISTRY:-ghcr.io/kvads}/edgedb:${EDGEDB_TAG:-latest}
+    container_name: kvads-ci-edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+    healthcheck:
+      test: ['CMD', 'edgedb', 'ping', '--port', '5656']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - '5656:5656'
+
+  redis:
+    image: redis/redis-stack-server:7.2.0-v6
+    container_name: kvads-ci-redis
+    healthcheck:
+      test: ['CMD', 'redis-cli', '--raw', 'incr', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - '6379:6379'
+
+  init-edgedb:
+    build:
+      context: .
+      dockerfile: Dockerfile.init-edgedb
+      args:
+        EDGEDB_TAG: ${EDGEDB_TAG:-latest}
+    container_name: kvads-ci-init-edgedb
+    depends_on:
+      edgedb:
+        condition: service_healthy
+    volumes:
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+    environment:
+      EDGEDB_HOST: edgedb
+      EDGEDB_PORT: '5656'
+      EDGEDB_PASSWORD: secret
+    restart: 'no'
+    networks:
+      - default
+
+  auth:
+    image: ${REGISTRY:-ghcr.io/kvads}/auth-service:${AUTH_TAG:-latest}
+    container_name: kvads-ci-auth
+    hostname: auth
+    environment:
+      PORT: 4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+      JWT_ACCESS_SECRET: ci-test-secret
+      NOVU_API_KEY: test-api-key-for-ci
+    ports:
+      - '4001:4001'
+    depends_on:
+      edgedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
+  api:
+    image: ${REGISTRY:-ghcr.io/kvads}/api-gateway:${API_TAG:-latest}
+    container_name: kvads-ci-api
+    hostname: api
+    environment:
+      PORT: 4000
+      JWT_ACCESS_SECRET: ci-test-secret
+      AUTH_SERVICE_URL: auth:4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_CLIENT_TLS_SECURITY: insecure
+    ports:
+      - '4000:4000'
+    depends_on:
+      auth:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
+networks:
+  default:
+    name: kvads-ci-e2e
+    driver: bridge

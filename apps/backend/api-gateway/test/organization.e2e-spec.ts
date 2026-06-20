@@ -1,57 +1,92 @@
-import * as request from 'supertest';
-import { INestApplication } from '@nestjs/common';
-import { createTestApp, getTestToken } from './test-app';
+import request from 'supertest';
+import { apiKeyAuth, uniqueId } from './helpers';
 
-describe('OrganizationController (e2e)', () => {
-  let app: INestApplication;
-  let token: string;
+const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
-  beforeAll(async () => {
-    app = await createTestApp();
-    token = getTestToken(app);
-  });
+describe('Organization (e2e)', () => {
+  beforeAll(async () => {});
 
-  afterAll(async () => {
-    await app.close();
-  });
+  describe('POST /auth/organizations', () => {
+    it('creates an organization and returns 201', async () => {
+      const name = uniqueId('org');
+      const response = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name, description: 'Test organization' });
 
-  describe('GET /auth/organizations', () => {
-    it('returns 502 when gRPC auth-service fails', () => {
-      return request(app.getHttpServer())
-        .get('/auth/organizations')
-        .query({ accountId: '00000000-0000-0000-0000-000000000001' })
-        .expect(502);
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('success');
     });
   });
 
   describe('GET /auth/organizations/:id', () => {
-    it('returns 404 for non-existent organization', () => {
-      return request(app.getHttpServer())
-        .get('/auth/organizations/00000000-0000-0000-0000-000000009999')
-        .expect(404);
-    });
-  });
-
-  describe('GET /auth/organizations/check-permission', () => {
-    it('returns 502 when service fails', () => {
-      return request(app.getHttpServer())
-        .get('/auth/organizations/check-permission')
-        .query({
-          accountId: '00000000-0000-0000-0000-000000000001',
-          organizationId: '00000000-0000-0000-0000-000000000001',
-          permission: 'read',
-        })
-        .expect(502);
-    });
-  });
-
-  describe('POST /auth/organizations', () => {
-    it('returns 502 when gRPC auth-service fails', () => {
-      return request(app.getHttpServer())
+    it('retrieves an organization by id and returns 200', async () => {
+      const name = uniqueId('org');
+      const createResponse = await request(BASE_URL)
         .post('/auth/organizations')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ name: 'Test Org' })
-        .expect(502);
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name, description: 'Test organization' });
+
+      expect(createResponse.status).toBe(201);
+      const orgId = createResponse.body.success?.id;
+      expect(orgId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .get(`/auth/organizations/${orgId}`)
+        .set('X-API-KEY', apiKeyAuth());
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('PATCH /auth/organizations/:id', () => {
+    it('updates an organization and returns 200', async () => {
+      const name = uniqueId('org');
+      const createResponse = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name, description: 'Test organization' });
+
+      expect(createResponse.status).toBe(201);
+      const orgId = createResponse.body.success?.id;
+      expect(orgId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .patch(`/auth/organizations/${orgId}`)
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name: `${name}-updated`, description: 'Updated description' });
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('GET /auth/organizations', () => {
+    it('lists organizations and returns 200', async () => {
+      const response = await request(BASE_URL)
+        .get('/auth/organizations')
+        .set('X-API-KEY', apiKeyAuth());
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('DELETE /auth/organizations/:id', () => {
+    it('deletes an organization and returns 200', async () => {
+      const name = uniqueId('org');
+      const createResponse = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ name, description: 'Test organization' });
+
+      expect(createResponse.status).toBe(201);
+      const orgId = createResponse.body.success?.id;
+      expect(orgId).toBeDefined();
+
+      const response = await request(BASE_URL)
+        .delete(`/auth/organizations/${orgId}`)
+        .set('X-API-KEY', apiKeyAuth());
+
+      expect(response.status).toBe(200);
     });
   });
 });
