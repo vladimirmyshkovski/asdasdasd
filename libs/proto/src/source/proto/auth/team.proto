@@ -33,7 +33,6 @@ message CreateTeamRequest {
   string slug = 2;
   string organization_id = 3;
   bool is_public = 4;
-  string auth_token = 5;
 }
 
 message CreateTeamSuccessResponse {
@@ -84,7 +83,6 @@ message GetTeamResponse {
 
 message ListTeamsByOrgIdRequest {
   string organization_id = 1;
-  string auth_token = 2;
 }
 
 message ListTeamsByOrgIdSuccessResponse {
@@ -109,7 +107,6 @@ message UpdateTeamRequest {
   string name = 2;
   optional string slug = 3;
   optional bool is_public = 4;
-  string auth_token = 5;
   optional string organization_id = 6;
 }
 
@@ -136,7 +133,6 @@ message UpdateTeamResponse {
 
 message DeleteTeamRequest {
   string id = 1;
-  string auth_token = 2;
   optional string organization_id = 3;
 }
 

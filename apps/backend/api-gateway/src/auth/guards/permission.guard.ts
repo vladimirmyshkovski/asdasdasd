@@ -11,11 +11,12 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { Reflector } from '@nestjs/core';
 import {
   CheckPermissionRequest,
+  CheckPermissionResponse,
   ORGANIZATION_SERVICE_NAME,
   OrganizationServiceClient,
 } from '@proto/auth/organization.pb';
-import { firstValueFrom } from 'rxjs';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { parseGRPCResponse } from '../../common/helpers';
 import { logger } from '../auth.logger';
 
 export const PERMISSIONS_KEY = 'permissions';
@@ -91,7 +92,7 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
         permission,
       };
 
-      const response = await firstValueFrom(
+      const response = await parseGRPCResponse<CheckPermissionResponse>(
         this.organizationService.checkPermission(request),
       );
 

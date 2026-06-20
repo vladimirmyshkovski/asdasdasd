@@ -16,9 +16,6 @@ export class DeleteMemberRequestDto implements DeleteMemberRequest {
     required: true,
   })
   id: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class DeleteMemberSuccessResponseDto implements DeleteMemberSuccessResponse {

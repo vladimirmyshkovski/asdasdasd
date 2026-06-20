@@ -30,7 +30,6 @@ export interface CreateCustomRoleRequest {
   organizationId: string;
   name: string;
   permissions: string[];
-  authToken: string;
 }
 
 export interface CreateCustomRoleSuccessResponse {
@@ -74,7 +73,6 @@ export interface GetCustomRoleResponse {
 
 export interface ListCustomRolesByOrgIdRequest {
   organizationId: string;
-  authToken: string;
 }
 
 export interface ListCustomRolesByOrgIdSuccessResponse {
@@ -96,7 +94,6 @@ export interface UpdateCustomRoleRequest {
   id: string;
   name?: string | undefined;
   permissions: string[];
-  authToken: string;
   organizationId?: string | undefined;
 }
 
@@ -119,7 +116,6 @@ export interface UpdateCustomRoleResponse {
 
 export interface DeleteCustomRoleRequest {
   id: string;
-  authToken: string;
   organizationId?: string | undefined;
 }
 

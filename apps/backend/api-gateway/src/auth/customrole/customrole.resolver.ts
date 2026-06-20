@@ -31,7 +31,6 @@ export class CustomRoleResolver {
         input.organizationId,
         input.name,
         input.permissions ?? [],
-        user.token,
       );
 
       if (success) {
@@ -66,10 +65,7 @@ export class CustomRoleResolver {
 
     try {
       const { success, error } =
-        await this.customRoleService.listCustomRolesByOrgId(
-          organizationId,
-          user.token,
-        );
+        await this.customRoleService.listCustomRolesByOrgId(organizationId);
 
       if (success && success.customRoles) {
         return success.customRoles.map((r: any) => ({
@@ -104,7 +100,6 @@ export class CustomRoleResolver {
       const { success, error } = await this.customRoleService.updateCustomRole(
         input.id,
         input.name ?? '',
-        user.token,
         input.permissions,
       );
 

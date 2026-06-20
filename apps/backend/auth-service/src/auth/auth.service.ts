@@ -67,7 +67,7 @@ export class AuthService {
       success: {
         account: '',
         name: request.name,
-        email: request.authToken,
+        email: '',
         avatarUrl: request.avatarUrl,
       },
     };

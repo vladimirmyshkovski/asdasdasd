@@ -16,9 +16,6 @@ export class RevokeInvitationRequestDto implements RevokeInvitationRequest {
     required: true,
   })
   id: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class RevokeInvitationSuccessResponseDto implements RevokeInvitationSuccessResponse {

@@ -24,9 +24,6 @@ export class ListCustomRolesByOrgIdRequestDto implements ListCustomRolesByOrgIdR
     required: true,
   })
   organizationId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class ListCustomRolesByOrgIdSuccessResponseDto implements ListCustomRolesByOrgIdSuccessResponse {

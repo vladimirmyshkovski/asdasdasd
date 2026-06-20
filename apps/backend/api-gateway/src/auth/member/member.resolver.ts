@@ -57,10 +57,8 @@ export class MemberResolver {
     });
 
     try {
-      const { success, error } = await this.memberService.listMembersByOrgId(
-        organizationId,
-        user.token,
-      );
+      const { success, error } =
+        await this.memberService.listMembersByOrgId(organizationId);
 
       if (success && success.members) {
         return success.members.map((m) => ({
@@ -97,7 +95,6 @@ export class MemberResolver {
       const { success, error } = await this.memberService.updateMember(
         id,
         roleId,
-        user.token,
       );
 
       if (success) {
@@ -129,10 +126,7 @@ export class MemberResolver {
     this.logger.log('deleteMember', { id, account: user.account });
 
     try {
-      const { success, error } = await this.memberService.deleteMember(
-        id,
-        user.token,
-      );
+      const { success, error } = await this.memberService.deleteMember(id);
 
       if (success) {
         return true;

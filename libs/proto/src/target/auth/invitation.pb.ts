@@ -35,7 +35,6 @@ export interface CreateInvitationRequest {
   email: string;
   organizationId: string;
   roleId: string;
-  authToken: string;
 }
 
 export interface CreateInvitationSuccessResponse {
@@ -110,7 +109,6 @@ export interface GetInvitationByTokenResponse {
 
 export interface ListInvitationsByOrgIdRequest {
   organizationId: string;
-  authToken: string;
 }
 
 export interface ListInvitationsByOrgIdSuccessResponse {
@@ -130,7 +128,6 @@ export interface ListInvitationsByOrgIdResponse {
 
 export interface AcceptInvitationRequest {
   token: string;
-  authToken: string;
   organizationId?: string | undefined;
 }
 
@@ -154,7 +151,6 @@ export interface AcceptInvitationResponse {
 
 export interface RevokeInvitationRequest {
   id: string;
-  authToken: string;
   organizationId?: string | undefined;
 }
 

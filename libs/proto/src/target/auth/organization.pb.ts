@@ -140,7 +140,6 @@ export interface CheckPermissionResponse {
 
 export interface DeleteOrganizationRequest {
   id: string;
-  authToken: string;
 }
 
 export interface DeleteOrganizationSuccessResponse {

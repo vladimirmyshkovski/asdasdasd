@@ -16,9 +16,6 @@ export class DeleteCustomRoleRequestDto implements DeleteCustomRoleRequest {
     required: true,
   })
   id: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class DeleteCustomRoleSuccessResponseDto implements DeleteCustomRoleSuccessResponse {

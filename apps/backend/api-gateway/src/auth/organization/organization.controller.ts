@@ -214,7 +214,6 @@ export class OrganizationController {
       const { success, error } =
         await this.organizationService.deleteOrganization({
           id,
-          authToken: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);

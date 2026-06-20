@@ -38,9 +38,6 @@ export class CreateMemberRequestDto implements CreateMemberRequest {
     required: true,
   })
   roleId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class CreateMemberSuccessResponseDto implements CreateMemberSuccessResponse {

@@ -67,9 +67,6 @@ export class ListMembersByOrgIdRequestDto implements ListMembersByOrgIdRequest {
     required: true,
   })
   organizationId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class ListMembersByOrgIdSuccessResponseDto implements ListMembersByOrgIdSuccessResponse {

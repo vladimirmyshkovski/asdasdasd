@@ -35,9 +35,6 @@ export class UpdateCustomRoleRequestDto implements UpdateCustomRoleRequest {
     required: true,
   })
   permissions: string[];
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class UpdateCustomRoleSuccessResponseDto implements UpdateCustomRoleSuccessResponse {

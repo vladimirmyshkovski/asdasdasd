@@ -30,9 +30,6 @@ export class UpdateMemberRequestDto implements UpdateMemberRequest {
     required: true,
   })
   roleId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class UpdateMemberSuccessResponseDto implements UpdateMemberSuccessResponse {
