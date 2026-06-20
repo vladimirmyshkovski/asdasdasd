@@ -1,0 +1,26 @@
+# infra/ci/Dockerfile.init-edgedb
+# ----------------------------------------------------------------------------
+# Wraps the edgedb image with the init-edgedb.sh seed script baked in.
+#
+# The dbschema dirs (apps/backend/{auth-service,api-gateway}/dbschema) are
+# mounted at runtime by docker-compose as read-only volumes — same path
+# (`/dbschema/auth`) the script expects.
+#
+# Build context: infra/ci/
+# ----------------------------------------------------------------------------
+
+ARG EDGEDB_TAG=latest
+FROM edgedb/edgedb:${EDGEDB_TAG}
+
+USER root
+
+# gel CLI is shipped with the edgedb image; install jq for JSON parsing.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends jq ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# Bake in the seed script. Mark executable so `bash` invocation is optional.
+COPY init-edgedb.sh /init-edgedb.sh
+RUN chmod +x /init-edgedb.sh
+
+CMD ["bash", "/init-edgedb.sh"]
