@@ -20,7 +20,7 @@ module.exports = {
       { selector: 'default',      format: ['camelCase'] },
       { selector: 'typeLike',     format: ['PascalCase'] },
       { selector: 'variable',     format: ['camelCase', 'UPPER_CASE'], leadingUnderscore: 'allow' },
-      { selector: 'variable',     format: ['PascalCase'],        modifiers: ['const'], filter: { regex: '^[A-Z]', match: true } },
+      { selector: 'variable',     format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
       { selector: 'function',     format: ['camelCase', 'PascalCase'] },
       { selector: 'property',     format: ['camelCase'] },
       { selector: 'method',       format: ['camelCase'] },
