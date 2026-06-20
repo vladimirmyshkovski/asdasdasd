@@ -47,9 +47,6 @@ export class CreateTeamRequestDto implements CreateTeamRequest {
     required: true,
   })
   isPublic: boolean;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class CreateTeamSuccessResponseDto implements CreateTeamSuccessResponse {

@@ -61,16 +61,15 @@ export class MemberController {
   async createMember(
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
-    @Body() body: Omit<CreateMemberRequestDto, 'authToken'>,
+    @Body() body: CreateMemberRequestDto,
   ): Promise<CreateMemberResponseDto> {
-    const { success, error } = await this.memberService.createMember(
+    const response = await this.memberService.createMember(
       body.organizationId,
       body.accountId,
       body.roleId,
-      user.accountId,
     );
-    if (success) return { success };
-    if (error) throw getMemberServiceError(error);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -103,12 +102,10 @@ export class MemberController {
     user: { organizationId: string; accountId: string; keyId: string },
     @Query('organizationId') organizationId: string,
   ): Promise<ListMembersByOrgIdResponseDto> {
-    const { success, error } = await this.memberService.listMembersByOrgId(
-      organizationId,
-      user.accountId,
-    );
-    if (success) return { success };
-    if (error) throw getMemberServiceError(error);
+    const response =
+      await this.memberService.listMembersByOrgId(organizationId);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -124,15 +121,11 @@ export class MemberController {
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
-    @Body() body: Omit<UpdateMemberRequestDto, 'id' | 'authToken'>,
+    @Body() body: Omit<UpdateMemberRequestDto, 'id'>,
   ): Promise<UpdateMemberResponseDto> {
-    const { success, error } = await this.memberService.updateMember(
-      id,
-      body.roleId,
-      user.accountId,
-    );
-    if (success) return { success };
-    if (error) throw getMemberServiceError(error);
+    const response = await this.memberService.updateMember(id, body.roleId);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -149,12 +142,9 @@ export class MemberController {
     user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
-    const { success, error } = await this.memberService.deleteMember(
-      id,
-      user.accountId,
-    );
-    if (success) return { success };
-    if (error) throw getMemberServiceError(error);
+    const response = await this.memberService.deleteMember(id);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 }

@@ -35,7 +35,6 @@ export interface GetCurrentAccountResponse {
 }
 
 export interface UpdateAccountRequest {
-  authToken: string;
   name: string;
   avatarUrl?: string | undefined;
 }

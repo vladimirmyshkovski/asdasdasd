@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
+import { parseGRPCResponse } from '../../common/helpers';
 import {
   CreateMemberResponse,
   DeleteMemberResponse,
@@ -48,16 +48,14 @@ export class MemberService implements OnModuleInit {
     organizationId: string,
     accountId: string,
     roleId: string,
-    authToken: string,
   ): Promise<CreateMemberResponse> {
     try {
       const response = this.memberService.createMember({
         organizationId,
         accountId,
         roleId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<CreateMemberResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -75,7 +73,7 @@ export class MemberService implements OnModuleInit {
   async getMember(id: string): Promise<GetMemberResponse> {
     try {
       const response = this.memberService.getMember({ id });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<GetMemberResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -92,14 +90,13 @@ export class MemberService implements OnModuleInit {
 
   async listMembersByOrgId(
     organizationId: string,
-    authToken = '',
   ): Promise<ListMembersByOrgIdResponse> {
     try {
       const response = this.memberService.listMembersByOrgId({
         organizationId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<ListMembersByOrgIdResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -117,15 +114,13 @@ export class MemberService implements OnModuleInit {
   async updateMember(
     id: string,
     roleId: string,
-    authToken: string,
   ): Promise<UpdateMemberResponse> {
     try {
       const response = this.memberService.updateMember({
         id,
         roleId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<UpdateMemberResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -140,13 +135,10 @@ export class MemberService implements OnModuleInit {
     }
   }
 
-  async deleteMember(
-    id: string,
-    authToken: string,
-  ): Promise<DeleteMemberResponse> {
+  async deleteMember(id: string): Promise<DeleteMemberResponse> {
     try {
-      const response = this.memberService.deleteMember({ id, authToken });
-      const result = await firstValueFrom(response);
+      const response = this.memberService.deleteMember({ id });
+      const result = await parseGRPCResponse<DeleteMemberResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {

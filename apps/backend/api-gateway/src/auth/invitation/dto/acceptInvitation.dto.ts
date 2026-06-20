@@ -22,9 +22,6 @@ export class AcceptInvitationRequestDto implements AcceptInvitationRequest {
     required: true,
   })
   token: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class AcceptInvitationSuccessResponseDto implements AcceptInvitationSuccessResponse {

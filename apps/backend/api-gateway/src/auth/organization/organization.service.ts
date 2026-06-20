@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
+import { parseGRPCResponse } from '../../common/helpers';
 import {
   CheckPermissionRequest,
   CheckPermissionResponse,
@@ -66,7 +66,8 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<CreateOrganizationResponse> {
     try {
       const response = this.organizationGRPCService.createOrganization(request);
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<CreateOrganizationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -86,7 +87,7 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<GetOrganizationResponse> {
     try {
       const response = this.organizationGRPCService.getOrganization(request);
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<GetOrganizationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -106,7 +107,8 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<ListOrganizationsResponse> {
     try {
       const response = this.organizationGRPCService.listOrganizations(request);
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<ListOrganizationsResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -126,7 +128,8 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<UpdateOrganizationResponse> {
     try {
       const response = this.organizationGRPCService.updateOrganization(request);
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<UpdateOrganizationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -146,7 +149,8 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<DeleteOrganizationResponse> {
     try {
       const response = this.organizationGRPCService.deleteOrganization(request);
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<DeleteOrganizationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -166,7 +170,7 @@ export class OrganizationService implements OnModuleInit {
   ): Promise<CheckPermissionResponse> {
     try {
       const response = this.organizationGRPCService.checkPermission(request);
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<CheckPermissionResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {

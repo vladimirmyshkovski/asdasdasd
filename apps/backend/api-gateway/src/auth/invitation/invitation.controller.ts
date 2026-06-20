@@ -50,20 +50,19 @@ export class InvitationController {
     type: CreateInvitationResponseDto,
   })
   async createInvitation(
-    @Body() body: Omit<CreateInvitationRequestDto, 'authToken'>,
+    @Body() body: CreateInvitationRequestDto,
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<CreateInvitationResponseDto> {
     try {
       const { organizationId, email, roleId } = body;
-      const { success, error } = await this.invitationService.createInvitation(
+      const response = await this.invitationService.createInvitation(
         organizationId,
         email,
         roleId,
-        user.accountId,
       );
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getInvitationServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -141,13 +140,10 @@ export class InvitationController {
     user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<ListInvitationsByOrgIdResponseDto> {
     try {
-      const { success, error } =
-        await this.invitationService.listInvitationsByOrgId(
-          organizationId,
-          user.accountId,
-        );
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
+      const response =
+        await this.invitationService.listInvitationsByOrgId(organizationId);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getInvitationServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -168,18 +164,15 @@ export class InvitationController {
     type: AcceptInvitationResponseDto,
   })
   async acceptInvitation(
-    @Body() body: Omit<AcceptInvitationRequestDto, 'authToken'>,
+    @Body() body: AcceptInvitationRequestDto,
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<AcceptInvitationResponseDto> {
     try {
       const { token } = body;
-      const { success, error } = await this.invitationService.acceptInvitation(
-        token,
-        user.accountId,
-      );
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
+      const response = await this.invitationService.acceptInvitation(token);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getInvitationServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -204,12 +197,9 @@ export class InvitationController {
     user: { organizationId: string; accountId: string; keyId: string },
   ): Promise<RevokeInvitationResponseDto> {
     try {
-      const { success, error } = await this.invitationService.revokeInvitation(
-        id,
-        user.accountId,
-      );
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
+      const response = await this.invitationService.revokeInvitation(id);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getInvitationServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof HttpException) throw err;

@@ -9,9 +9,6 @@ import {
 } from '@proto/auth/account.pb';
 
 export class UpdateAccountRequestDto implements UpdateAccountRequest {
-  /** populated by auth guard from JWT */
-  authToken!: string;
-
   @IsString()
   @ApiProperty({
     description: 'New display name for the account',

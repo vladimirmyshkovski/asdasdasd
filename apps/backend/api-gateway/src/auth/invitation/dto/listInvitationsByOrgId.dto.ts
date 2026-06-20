@@ -24,9 +24,6 @@ export class ListInvitationsByOrgIdRequestDto implements ListInvitationsByOrgIdR
     required: true,
   })
   organizationId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class ListInvitationsByOrgIdSuccessResponseDto implements ListInvitationsByOrgIdSuccessResponse {

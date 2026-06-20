@@ -32,9 +32,6 @@ export class CreateInvitationRequestDto implements CreateInvitationRequest {
     required: true,
   })
   roleId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class CreateInvitationSuccessResponseDto implements CreateInvitationSuccessResponse {
