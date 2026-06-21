@@ -99,6 +99,32 @@ pnpm --filter @kvads/app start:dev &
 ### Где добавлять
 `apps/backend/cms-service/dbschema/default.esdl`
 
+### Конвенция именования (ОБЯЗАТЕЛЬНО)
+
+**Все имена полей в ESDL — camelCase.** Никогда не используй snake_case в определении полей, типов, скаляров, вычисляемых свойств.
+
+Правильно ❌ (snake_case, НЕЛЬЗЯ):
+```sql
+# НЕПРАВИЛЬНО
+type Organization {
+  account_id: uuid;
+  created_at: datetime;
+  org_name: str;
+}
+```
+
+Правильно ✅ (camelCase, ОБЯЗАТЕЛЬНО):
+```sql
+# ПРАВИЛЬНО
+type Organization {
+  accountId: uuid;
+  createdAt: datetime;
+  orgName: str;
+}
+```
+
+**Почему:** Gel/EdgeDB генерирует из ESDL TypeScript-типы и EdgeQL-функции. Если поле `account_id` — TypeScript получит `account_id`, и цепочка snake_case пойдёт во все слои (EdgeQL запросы → TypeScript код → proto → GraphQL). camelCase в схеме = camelCase везде.
+
 ### Синтаксис
 
 **Тип с полем:**
@@ -149,6 +175,34 @@ completedOrders := (( select .orders filter .status = PublicationActionOrderStat
 
 ### Где создавать
 `apps/backend/cms-service/dbqueries/{entity}/`
+
+### Конвенция именования (ОБЯЗАТЕЛЬНО)
+
+**Все имена параметров EdgeQL запросов — camelCase.** Это прямое следствие конвенции из Layer 1: если поле в ESDL названо `channelId`, то `$channelId` — единственно правильное имя параметра.
+
+Правильно ❌ (snake_case, НЕЛЬЗЯ):
+```edgeql
+# НЕПРАВИЛЬНО — параметры в snake_case
+with
+  org := (select Organization filter .id = <uuid>$organization_id)
+insert Member {
+  organization := org,
+  account := (select Account filter .id = <uuid>$account_id)
+}
+```
+
+Правильно ✅ (camelCase, ОБЯЗАТЕЛЬНО):
+```edgeql
+# ПРАВИЛЬНО — параметры в camelCase
+with
+  org := (select Organization filter .id = <uuid>$organizationId)
+insert Member {
+  organization := org,
+  account := (select Account filter .id = <uuid>$accountId)
+}
+```
+
+**Rule of thumb:** имена параметров EdgeQL-запроса должны совпадать с именами полей в ESDL-схеме. Если в ESDL поле `channelId` — в запросе `$channelId`. Если `createdAt` — `$createdAt`.
 
 ### Синтаксис из реального файла
 

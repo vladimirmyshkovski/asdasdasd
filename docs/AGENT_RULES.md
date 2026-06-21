@@ -214,53 +214,33 @@ docs/
 Агенты, которые пытаются редактировать 15+ файлов за один проход, сталкиваются с:
 - **OOM (Out of Memory)** — контекст накапливается, сессия зависает
 - **Session hang** — агент перестаёт отвечать, не может завершить работу
-- **Сломанные изменения** — при таком объёме легко пропустить ошибки
+- **Частичный результат** — половина файлов обновлена, половина нет, конфликт при коммите
 
-### Решение: Лимит 4-5 файлов за раз
+### Правило
 
-**Максимум за один проход:**
-- 4-5 файлов на чтение (read)
-- 4-5 файлов на запись (write)
-- Считаются реальные файловые операции, не абстрактные "шаги"
+> **Один проход = 4-5 файлов максимум.** Если задача затрагивает больше — разбить на подзадачи через `task()` или TODO-список.
 
-### Sandwich rule (сэндвич-правило)
+### Как соблюдать
 
-Для задач с 6+ файлами:
+- Перед началом работы: `git status --porcelain` + `git diff --stat` → посчитать количество изменённых файлов
+- Если >5 файлов → создать подзадачи, делегировать через `task()`
+- Если задача «на грани» (5-7 файлов) — допустимо, но с осторожностью: проверять `git status` после каждого коммита
 
-```
-1. Возьми 1-2 файла → закоммить
-2. Возьми следующие 1-2 файла → закоммить
-3. Повторяй, пока не сделаешь всё
-```
+### Связанные правила
 
-**Почему коммиты между батчами:**
-- Каждый коммит = точка восстановления
-- Если сессия зависнет, можно продолжить с последнего коммита
-- Меньше контекста = меньше шанс на ошибку
-
-### Когда можно больше 5
-
-- **Тривиальные правки** (typo, rename) — до 10 файлов допустимо
-- **Автогенерируемые файлы** — mass-fixes через `replaceAll` не считаются
-- **Чистый рефакторинг** — переименование переменной через LSP в 20 файлах
-
-### Как считать
-
-```
-❌ "Я прочитал docs/VALIDATION.md" — это 1 файл
-❌ "Я написал в 3 сервиса" — это 3 файла (каждый .ts = 1)
-✅ "Я прочитал docs/VALIDATION.md и обновил auth-service/users.ts" = 2
-```
+- `docs/AGENT_RULES.md` §Правило 4 — минимальный workflow
+- AGENTS.md "Clean working tree" — не оставляй мусор
 
 ---
 
-## Правило 8: TypeScript — только camelCase
+## Правило 8: TypeScript — только camelCase + EdgeQL/ESDL конвенция
 
 ### Золотое правило
 
 > **Все идентификаторы TypeScript должны быть в camelCase. snake_case запрещён.**
+> **Все ESDL поля и EdgeQL параметры — camelCase.** snake_case в БД-слое = баг, не convention.
 
-### Таблица именования
+### Таблица именования (TypeScript)
 
 | Категория | Формат | Пример |
 |-----------|--------|--------|
@@ -273,11 +253,21 @@ docs/
 | Константа уровня модуля | UPPER_CASE | `MAX_RETRY_COUNT` |
 | Env variable | UPPER_CASE | `DATABASE_URL` |
 
+### Таблица именования (ESDL + EdgeQL)
+
+| Категория | Формат | Пример |
+|-----------|--------|--------|
+| ESDL поле (в `dbschema/*.esdl`) | camelCase | `accountId`, `createdAt`, `orgName` |
+| EdgeQL параметр (в `dbqueries/*.edgeql`) | camelCase | `$accountId`, `$orgId`, `$keyHash` |
+| ESDL тип / скаляр | PascalCase | `Organization`, `PublicationStatus` |
+| Computed property | camelCase | `totalOrdersCount := count(.orders)` |
+
 ### Почему
 
 - **Согласованность** — вся кодовая база использует один стиль
 - **Читаемость** — `snake_case` выглядит чужеродно в TypeScript/JS
 - **Инструменты** — автодополнение, рефакторинг, LSP работают лучше
+- **Gel/EdgeDB chain** — ESDL → TypeScript-типы → EdgeQL-функции → TypeScript-call-sites. snake_case в схеме = snake_case во всех слоях.
 
 ### Запрещено
 
@@ -286,14 +276,52 @@ docs/
 const user_name: string = "Vasya";
 const max_retry_count: number = 3;
 function get_user_by_id(user_id: string) { ... }
+```
 
-// ✅ camelCase — правильно
+```sql
+-- ❌ snake_case в ESDL — НЕЛЬЗЯ
+type Organization {
+  account_id: uuid;
+  created_at: datetime;
+}
+```
+
+```edgeql
+-- ❌ snake_case в EdgeQL параметрах — НЕЛЬЗЯ
+with
+  org := (select Organization filter .id = <uuid>$organization_id)
+insert Member {
+  account := (select Account filter .id = <uuid>$account_id)
+}
+```
+
+### Правильно
+
+```typescript
+// ✅ camelCase
 const userName: string = "Vasya";
 const maxRetryCount: number = 3;
 function getUserById(userId: string) { ... }
 ```
 
-### Исключения (можно snake_case)
+```sql
+-- ✅ camelCase в ESDL
+type Organization {
+  accountId: uuid;
+  createdAt: datetime;
+}
+```
+
+```edgeql
+-- ✅ camelCase в EdgeQL параметрах
+with
+  org := (select Organization filter .id = <uuid>$organizationId)
+insert Member {
+  account := (select Account filter .id = <uuid>$accountId)
+}
+```
+
+### Исключения (можно snake_case в TypeScript)
 
 1. **Автогенерируемые файлы:**
    - `.pb.ts` — protobuf generated
@@ -304,18 +332,21 @@ function getUserById(userId: string) { ... }
    - Response fields от сервера
    - Variables в GraphQL queries
 
-3. **EdgeQL queries:**
-   - Нативный EdgeDB синтаксис использует snake_case
+3. **Внешние API contracts:**
+   - Поля ответов Pexels API, Telegram Bot API, Yandex Kassa и т.д.
+   - Пакеты с такими полями имеют `naming-convention: 'off'` в `.eslintrc.js`
 
 4. **Тесты (на усмотрение):**
    - `describe('my_test_suite')` допустимо
    - Но `userName` в test data — правильно
 
+> **⚠️ EdgeQL — это camelCase, не snake_case.** Параметры в `.edgeql` файлах и поля в `.esdl` схеме — **camelCase**. Исторически `auth-service/dbqueries/*` имел snake_case (LLM-сгенерировано) — это BUG, не convention. Полные правила и контрпримеры см. в `docs/AGENT_IMPLEMENTATION_GUIDE.md` → §Layer 1 (Gel Schema) + §Layer 2 (EdgeQL Query). Tracked in TASKS/76 (auth-service cleanup).
+
 ### ESLint enforcement
 
-Правило `@typescript-eslint/naming-convention` (T14) автоматизирует проверку.
+Правило `@typescript-eslint/naming-convention` (T14 docs-cleanup-expansion) автоматизирует проверку в 10 пакетах с чистым TypeScript. Пакеты с external API snake_case (pexels, tgstat, yandex-kassa, logger, libs/gql) и пакеты с own-code snake_case (auth-service, см. TASKS/76) — rule выключен через `overrides` до завершения cleanup.
 
-См. `apps/backend/.eslintrc.js` конфиг после мержей T14.
+См. `apps/backend/.eslintrc.js` конфиг.
 
 ---
 
