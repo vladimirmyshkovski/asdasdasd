@@ -1,9 +1,9 @@
 select auth::ApiKey {
   id,
   name,
-  key_prefix,
+  keyPrefix,
   is_active,
-  created_at
+  createdAt
 }
-filter .organization.id = <uuid>$organization_id
-order by .created_at desc;
+filter .organization.id = <uuid>$organizationId
+order by .createdAt desc;

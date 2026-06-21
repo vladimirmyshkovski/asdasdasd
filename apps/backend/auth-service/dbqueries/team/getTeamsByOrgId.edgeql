@@ -1,7 +1,7 @@
 select auth::Team {
   slug,
   name,
-  is_public,
+  isPublic,
   member_count := count(.members)
 }
-filter .organization.id = <uuid>$organization_id;
+filter .organization.id = <uuid>$organizationId;

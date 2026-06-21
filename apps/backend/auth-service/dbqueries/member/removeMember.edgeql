@@ -1,3 +1,3 @@
 delete auth::Member
-filter .organization.id = <uuid>$org_id
-  and .account.id = <uuid>$account_id;
+filter .organization.id = <uuid>$orgId
+  and .account.id = <uuid>$accountId;

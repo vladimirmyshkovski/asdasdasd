@@ -3,7 +3,7 @@ select auth::Invitation {
   email,
   organization: { id, name },
   role: { id, name },
-  expires_at,
+  expiresAt,
   accepted
 }
 filter .token = <str>$token;

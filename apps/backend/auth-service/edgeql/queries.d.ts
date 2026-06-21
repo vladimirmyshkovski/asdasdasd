@@ -12,22 +12,22 @@ export type CreateAccountReturns = {
 export function createAccount(client: Executor): Promise<CreateAccountReturns>;
 
 export type ValidateApiKeyArgs = {
-  readonly "key_hash": string;
+  readonly "keyHash": string;
 };
 
 export type ValidateApiKeyReturns = {
-  "account_id": string;
+  "accountId": string;
   "id": string;
   "is_active": boolean;
-  "key_hash": string;
-  "organization_id": string;
+  "keyHash": string;
+  "organizationId": string;
 } | null;
 
 export function validateApiKey(client: Executor, args: ValidateApiKeyArgs): Promise<ValidateApiKeyReturns>;
 
 export type CreateCustomRoleArgs = {
   readonly "name": string;
-  readonly "org_id": string;
+  readonly "orgId": string;
   readonly "permissions": string;
 };
 
@@ -37,8 +37,16 @@ export type CreateCustomRoleReturns = {
 
 export function createCustomRole(client: Executor, args: CreateCustomRoleArgs): Promise<CreateCustomRoleReturns>;
 
+
+export type GetCurrentAccountReturns = {
+  "id": string;
+  "email": string | null;
+} | null;
+
+export function getCurrentAccount(client: Executor): Promise<GetCurrentAccountReturns>;
+
 export type ListCustomRolesByOrgIdArgs = {
-  readonly "org_id": string;
+  readonly "orgId": string;
 };
 
 export type ListCustomRolesByOrgIdReturns = Array<{
@@ -51,7 +59,7 @@ export function listCustomRolesByOrgId(client: Executor, args: ListCustomRolesBy
 
 export type UpdateCustomRoleArgs = {
   readonly "permissions": string;
-  readonly "role_id": string;
+  readonly "roleId": string;
 };
 
 export type UpdateCustomRoleReturns = {
@@ -60,42 +68,9 @@ export type UpdateCustomRoleReturns = {
 
 export function updateCustomRole(client: Executor, args: UpdateCustomRoleArgs): Promise<UpdateCustomRoleReturns>;
 
-export type ListApiKeysArgs = {
-  readonly "organization_id": string;
-};
-
-export type ListApiKeysReturns = Array<{
-  "created_at": Date;
-  "id": string;
-  "is_active": boolean;
-  "key_prefix": string;
-  "name": string;
-}>;
-
-export function listApiKeys(client: Executor, args: ListApiKeysArgs): Promise<ListApiKeysReturns>;
-
-export type CreateApiKeyArgs = {
-  readonly "account_id": string;
-  readonly "key_hash": string;
-  readonly "key_prefix": string;
-  readonly "name": string;
-  readonly "organization_id": string;
-};
-
-export type CreateApiKeyReturns = {
-  "created_at": Date;
-  "id": string;
-  "is_active": boolean;
-  "key_prefix": string;
-  "name": string;
-  "organization_id": string;
-};
-
-export function createApiKey(client: Executor, args: CreateApiKeyArgs): Promise<CreateApiKeyReturns>;
-
 export type UpdateCustomRoleByIdArgs = {
   readonly "permissions": string;
-  readonly "role_id": string;
+  readonly "roleId": string;
 };
 
 export type UpdateCustomRoleByIdReturns = {
@@ -116,8 +91,8 @@ export function acceptInvitation(client: Executor, args: AcceptInvitationArgs): 
 
 export type CreateInvitationArgs = {
   readonly "email": string;
-  readonly "org_id": string;
-  readonly "role_id": string;
+  readonly "orgId": string;
+  readonly "roleId": string;
 };
 
 export type CreateInvitationReturns = {
@@ -127,6 +102,23 @@ export type CreateInvitationReturns = {
 
 export function createInvitation(client: Executor, args: CreateInvitationArgs): Promise<CreateInvitationReturns>;
 
+export type GetInvitationByIdArgs = {
+  readonly "id": string;
+};
+
+export type GetInvitationByIdReturns = {
+  "accepted": boolean;
+  "email": string;
+  "expiresAt": Date;
+  "id": string;
+  "role": {
+    "id": string;
+    "name": string;
+  };
+} | null;
+
+export function getInvitationById(client: Executor, args: GetInvitationByIdArgs): Promise<GetInvitationByIdReturns>;
+
 export type GetInvitationByTokenArgs = {
   readonly "token": string;
 };
@@ -134,7 +126,7 @@ export type GetInvitationByTokenArgs = {
 export type GetInvitationByTokenReturns = {
   "accepted": boolean;
   "email": string;
-  "expires_at": Date;
+  "expiresAt": Date;
   "id": string;
   "organization": {
     "id": string;
@@ -150,9 +142,9 @@ export function getInvitationByToken(client: Executor, args: GetInvitationByToke
 
 export type InviteToOrganizationArgs = {
   readonly "email": string;
-  readonly "expires_at": Date;
-  readonly "org_id": string;
-  readonly "role_id": string;
+  readonly "expiresAt": Date;
+  readonly "orgId": string;
+  readonly "roleId": string;
   readonly "token": string;
 };
 
@@ -164,13 +156,13 @@ export function inviteToOrganization(client: Executor, args: InviteToOrganizatio
 
 export type ListInvitationsByOrgIdArgs = {
   readonly "accepted": boolean;
-  readonly "org_id": string;
+  readonly "orgId": string;
 };
 
 export type ListInvitationsByOrgIdReturns = Array<{
   "accepted": boolean;
   "email": string;
-  "expires_at": Date;
+  "expiresAt": Date;
   "id": string;
   "role": {
     "id": string;
@@ -180,18 +172,10 @@ export type ListInvitationsByOrgIdReturns = Array<{
 
 export function listInvitationsByOrgId(client: Executor, args: ListInvitationsByOrgIdArgs): Promise<ListInvitationsByOrgIdReturns>;
 
-
-export type GetCurrentAccountReturns = {
-  "id": string;
-  "email": string | null;
-} | null;
-
-export function getCurrentAccount(client: Executor): Promise<GetCurrentAccountReturns>;
-
 export type AddMemberArgs = {
-  readonly "account_id": string;
-  readonly "org_id": string;
-  readonly "role_id": string;
+  readonly "accountId": string;
+  readonly "orgId": string;
+  readonly "roleId": string;
 };
 
 export type AddMemberReturns = {
@@ -201,9 +185,9 @@ export type AddMemberReturns = {
 export function addMember(client: Executor, args: AddMemberArgs): Promise<AddMemberReturns>;
 
 export type CreateMemberArgs = {
-  readonly "account_id": string;
-  readonly "org_id": string;
-  readonly "role_id": string;
+  readonly "accountId": string;
+  readonly "orgId": string;
+  readonly "roleId": string;
 };
 
 export type CreateMemberReturns = {
@@ -212,23 +196,22 @@ export type CreateMemberReturns = {
 
 export function createMember(client: Executor, args: CreateMemberArgs): Promise<CreateMemberReturns>;
 
-export type RevokeApiKeyArgs = {
-  readonly "id": string;
-  readonly "organization_id": string;
+export type FindFirstMemberByOrgIdArgs = {
+  readonly "organizationId": string;
 };
 
-export type RevokeApiKeyReturns = {
+export type FindFirstMemberByOrgIdReturns = {
   "id": string;
 } | null;
 
-export function revokeApiKey(client: Executor, args: RevokeApiKeyArgs): Promise<RevokeApiKeyReturns>;
+export function findFirstMemberByOrgId(client: Executor, args: FindFirstMemberByOrgIdArgs): Promise<FindFirstMemberByOrgIdReturns>;
 
 export type GetMemberByIdArgs = {
-  readonly "member_id": string;
+  readonly "memberId": string;
 };
 
 export type GetMemberByIdReturns = {
-  "joined_at": Date;
+  "joinedAt": Date;
   "account": {
     "id": string;
     "email": string | null;
@@ -246,12 +229,23 @@ export type GetMemberByIdReturns = {
 
 export function getMemberById(client: Executor, args: GetMemberByIdArgs): Promise<GetMemberByIdReturns>;
 
+export type RemoveMemberArgs = {
+  readonly "accountId": string;
+  readonly "orgId": string;
+};
+
+export type RemoveMemberReturns = {
+  "id": string;
+} | null;
+
+export function removeMember(client: Executor, args: RemoveMemberArgs): Promise<RemoveMemberReturns>;
+
 export type ListMembersByOrgIdArgs = {
-  readonly "org_id": string;
+  readonly "orgId": string;
 };
 
 export type ListMembersByOrgIdReturns = Array<{
-  "joined_at": Date;
+  "joinedAt": Date;
   "account": {
     "id": string;
     "email": string | null;
@@ -266,8 +260,8 @@ export type ListMembersByOrgIdReturns = Array<{
 export function listMembersByOrgId(client: Executor, args: ListMembersByOrgIdArgs): Promise<ListMembersByOrgIdReturns>;
 
 export type CheckPermissionArgs = {
-  readonly "account_id": string;
-  readonly "org_id": string;
+  readonly "accountId": string;
+  readonly "orgId": string;
   readonly "permission": ("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostDelete" | "TaskCreate" | "TaskCancel" | "TaskModerate");
 };
 
@@ -275,19 +269,8 @@ export type CheckPermissionReturns = boolean;
 
 export function checkPermission(client: Executor, args: CheckPermissionArgs): Promise<CheckPermissionReturns>;
 
-export type RemoveMemberArgs = {
-  readonly "account_id": string;
-  readonly "org_id": string;
-};
-
-export type RemoveMemberReturns = {
-  "id": string;
-} | null;
-
-export function removeMember(client: Executor, args: RemoveMemberArgs): Promise<RemoveMemberReturns>;
-
 export type CreateOrganizationArgs = {
-  readonly "account_id": string;
+  readonly "accountId": string;
   readonly "name": string;
 };
 
@@ -297,12 +280,22 @@ export type CreateOrganizationReturns = {
 
 export function createOrganization(client: Executor, args: CreateOrganizationArgs): Promise<CreateOrganizationReturns>;
 
+export type DeleteOrganizationByIdArgs = {
+  readonly "id": string;
+};
+
+export type DeleteOrganizationByIdReturns = {
+  "id": string;
+} | null;
+
+export function deleteOrganizationById(client: Executor, args: DeleteOrganizationByIdArgs): Promise<DeleteOrganizationByIdReturns>;
+
 export type GetOrganizationByIdArgs = {
   readonly "id": string;
 };
 
 export type GetOrganizationByIdReturns = {
-  "created_at": Date;
+  "createdAt": Date;
   "id": string;
   "members_count": number;
   "name": string;
@@ -313,11 +306,11 @@ export type GetOrganizationByIdReturns = {
 export function getOrganizationById(client: Executor, args: GetOrganizationByIdArgs): Promise<GetOrganizationByIdReturns>;
 
 export type GetOrganizationMembersArgs = {
-  readonly "org_id": string;
+  readonly "orgId": string;
 };
 
 export type GetOrganizationMembersReturns = Array<{
-  "joined_at": Date;
+  "joinedAt": Date;
   "account": {
     "id": string;
     "email": string | null;
@@ -330,11 +323,11 @@ export type GetOrganizationMembersReturns = Array<{
 export function getOrganizationMembers(client: Executor, args: GetOrganizationMembersArgs): Promise<GetOrganizationMembersReturns>;
 
 export type GetOrganizationsByAccountArgs = {
-  readonly "account_id": string;
+  readonly "accountId": string;
 };
 
 export type GetOrganizationsByAccountReturns = Array<{
-  "created_at": Date;
+  "createdAt": Date;
   "id": string;
   "members_count": number;
   "name": string;
@@ -355,10 +348,22 @@ export type UpdateOrganizationByIdReturns = {
 
 export function updateOrganizationById(client: Executor, args: UpdateOrganizationByIdArgs): Promise<UpdateOrganizationByIdReturns>;
 
+export type GetCustomRoleByIdArgs = {
+  readonly "id": string;
+};
+
+export type GetCustomRoleByIdReturns = {
+  "id": string;
+  "name": string;
+  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostDelete" | "TaskCreate" | "TaskCancel" | "TaskModerate")>;
+} | null;
+
+export function getCustomRoleById(client: Executor, args: GetCustomRoleByIdArgs): Promise<GetCustomRoleByIdReturns>;
+
 export type AddMemberToTeamArgs = {
-  readonly "member_id": string;
-  readonly "team_id": string;
-  readonly "team_role": ("Maintainer" | "Contributor" | "Viewer");
+  readonly "memberId": string;
+  readonly "teamId": string;
+  readonly "teamRole": ("Maintainer" | "Contributor" | "Viewer");
 };
 
 export type AddMemberToTeamReturns = {
@@ -368,11 +373,11 @@ export type AddMemberToTeamReturns = {
 export function addMemberToTeam(client: Executor, args: AddMemberToTeamArgs): Promise<AddMemberToTeamReturns>;
 
 export type CreateTeamArgs = {
-  readonly "creator_member_id": string;
-  readonly "is_public": boolean;
-  readonly "organization_id": string;
-  readonly "team_name": string;
-  readonly "team_slug": string;
+  readonly "creatorMemberId": string;
+  readonly "isPublic": boolean;
+  readonly "organizationId": string;
+  readonly "teamName": string;
+  readonly "teamSlug": string;
 };
 
 export type CreateTeamReturns = {
@@ -387,29 +392,25 @@ export type CreateTeamReturns = {
 
 export function createTeam(client: Executor, args: CreateTeamArgs): Promise<CreateTeamReturns>;
 
-export type GetInvitationByIdArgs = {
+export type GetTeamByIdArgs = {
   readonly "id": string;
 };
 
-export type GetInvitationByIdReturns = {
-  "accepted": boolean;
-  "email": string;
-  "expires_at": Date;
+export type GetTeamByIdReturns = {
   "id": string;
-  "role": {
-    "id": string;
-    "name": string;
-  };
+  "isPublic": boolean;
+  "name": string;
+  "slug": string;
 } | null;
 
-export function getInvitationById(client: Executor, args: GetInvitationByIdArgs): Promise<GetInvitationByIdReturns>;
+export function getTeamById(client: Executor, args: GetTeamByIdArgs): Promise<GetTeamByIdReturns>;
 
 export type GetTeamsByOrgIdArgs = {
-  readonly "organization_id": string;
+  readonly "organizationId": string;
 };
 
 export type GetTeamsByOrgIdReturns = Array<{
-  "is_public": boolean;
+  "isPublic": boolean;
   "member_count": number;
   "name": string;
   "slug": string;
@@ -417,47 +418,46 @@ export type GetTeamsByOrgIdReturns = Array<{
 
 export function getTeamsByOrgId(client: Executor, args: GetTeamsByOrgIdArgs): Promise<GetTeamsByOrgIdReturns>;
 
-export type FindFirstMemberByOrgIdArgs = {
-  readonly "organization_id": string;
+export type CreateApiKeyArgs = {
+  readonly "accountId": string;
+  readonly "keyHash": string;
+  readonly "keyPrefix": string;
+  readonly "name": string;
+  readonly "organizationId": string;
 };
 
-export type FindFirstMemberByOrgIdReturns = {
+export type CreateApiKeyReturns = {
+  "createdAt": Date;
   "id": string;
-} | null;
-
-export function findFirstMemberByOrgId(client: Executor, args: FindFirstMemberByOrgIdArgs): Promise<FindFirstMemberByOrgIdReturns>;
-
-export type DeleteOrganizationByIdArgs = {
-  readonly "id": string;
-};
-
-export type DeleteOrganizationByIdReturns = {
-  "id": string;
-} | null;
-
-export function deleteOrganizationById(client: Executor, args: DeleteOrganizationByIdArgs): Promise<DeleteOrganizationByIdReturns>;
-
-export type GetCustomRoleByIdArgs = {
-  readonly "id": string;
-};
-
-export type GetCustomRoleByIdReturns = {
-  "id": string;
+  "is_active": boolean;
+  "keyPrefix": string;
   "name": string;
-  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostDelete" | "TaskCreate" | "TaskCancel" | "TaskModerate")>;
-} | null;
-
-export function getCustomRoleById(client: Executor, args: GetCustomRoleByIdArgs): Promise<GetCustomRoleByIdReturns>;
-
-export type GetTeamByIdArgs = {
-  readonly "id": string;
+  "organizationId": string;
 };
 
-export type GetTeamByIdReturns = {
+export function createApiKey(client: Executor, args: CreateApiKeyArgs): Promise<CreateApiKeyReturns>;
+
+export type RevokeApiKeyArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type RevokeApiKeyReturns = {
   "id": string;
-  "is_public": boolean;
-  "name": string;
-  "slug": string;
 } | null;
 
-export function getTeamById(client: Executor, args: GetTeamByIdArgs): Promise<GetTeamByIdReturns>;
+export function revokeApiKey(client: Executor, args: RevokeApiKeyArgs): Promise<RevokeApiKeyReturns>;
+
+export type ListApiKeysArgs = {
+  readonly "organizationId": string;
+};
+
+export type ListApiKeysReturns = Array<{
+  "createdAt": Date;
+  "id": string;
+  "is_active": boolean;
+  "keyPrefix": string;
+  "name": string;
+}>;
+
+export function listApiKeys(client: Executor, args: ListApiKeysArgs): Promise<ListApiKeysReturns>;
