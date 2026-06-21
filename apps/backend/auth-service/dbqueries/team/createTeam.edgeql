@@ -1,13 +1,13 @@
 with
-  org := (select auth::Organization filter .id = <uuid>$organization_id),
-  creator_member := (select auth::Member filter .id = <uuid>$creator_member_id),
+  org := (select auth::Organization filter .id = <uuid>$organizationId),
+  creator_member := (select auth::Member filter .id = <uuid>$creatorMemberId),
 
 team := (
   insert auth::Team {
-    slug := <str>$team_slug,
-    name := <str>$team_name,
+    slug := <str>$teamSlug,
+    name := <str>$teamName,
     organization := org,
-    is_public := <bool>$is_public ?? false
+    isPublic := <bool>$isPublic ?? false
   }
 ),
 
@@ -15,7 +15,7 @@ team_member := (
   insert auth::TeamMember {
     team := team,
     member := creator_member,
-    team_role := auth::TeamRole.Maintainer
+    teamRole := auth::TeamRole.Maintainer
   }
 )
 

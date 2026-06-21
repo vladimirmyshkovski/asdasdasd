@@ -3,4 +3,4 @@ select auth::CustomRole {
   name,
   permissions
 }
-filter .organization.id = <uuid>$org_id;
+filter .organization.id = <uuid>$orgId;

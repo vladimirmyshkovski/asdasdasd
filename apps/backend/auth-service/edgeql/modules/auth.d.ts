@@ -49,10 +49,10 @@ declare const Account: $.$expr_PathNode<$.TypeSet<$Account, $.Cardinality.Many>,
 
 export declare type $ApiKeyλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "key_hash": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "created_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "is_active": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
-  "key_prefix": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "keyHash": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "keyPrefix": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
   "created_by": $.LinkDesc<$Account, $.Cardinality.One, {}, false, false,  false, false>;
 }>;
@@ -83,9 +83,9 @@ declare const $CustomRole: $CustomRole
 declare const CustomRole: $.$expr_PathNode<$.TypeSet<$CustomRole, $.Cardinality.Many>, null> 
 
 export declare type $InvitationλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "expiresAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, false>;
   "accepted": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "email": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "expires_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, false>;
   "token": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "role": $.LinkDesc<$CustomRole, $.Cardinality.One, {}, false, false,  false, false>;
   "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
@@ -101,7 +101,7 @@ declare const $Invitation: $Invitation
 declare const Invitation: $.$expr_PathNode<$.TypeSet<$Invitation, $.Cardinality.Many>, null> 
 
 export declare type $MemberλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "joined_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "joinedAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "account": $.LinkDesc<$Account, $.Cardinality.One, {}, false, false,  false, false>;
   "role": $.LinkDesc<$CustomRole, $.Cardinality.One, {}, false, false,  false, false>;
   "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
@@ -121,7 +121,7 @@ declare const $Member: $Member
 declare const Member: $.$expr_PathNode<$.TypeSet<$Member, $.Cardinality.Many>, null> 
 
 export declare type $OrganizationλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "created_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "custom_roles": $.LinkDesc<$CustomRole, $.Cardinality.Many, {}, false, true,  false, false>;
   "invitations": $.LinkDesc<$Invitation, $.Cardinality.Many, {}, false, true,  false, false>;
@@ -143,8 +143,8 @@ declare const Organization: $.$expr_PathNode<$.TypeSet<$Organization, $.Cardinal
 
 export declare type $TeamλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "slug": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "is_public": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "isPublic": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
   "members": $.LinkDesc<$TeamMember, $.Cardinality.Many, {}, false, true,  false, false>;
   "<teams[is auth::Organization]": $.LinkDesc<$Organization, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -161,8 +161,8 @@ declare const $Team: $Team
 declare const Team: $.$expr_PathNode<$.TypeSet<$Team, $.Cardinality.Many>, null> 
 
 export declare type $TeamMemberλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "joined_at": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
-  "team_role": $.PropertyDesc<$TeamRole, $.Cardinality.One, false, false, false, false>;
+  "joinedAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "teamRole": $.PropertyDesc<$TeamRole, $.Cardinality.One, false, false, false, false>;
   "team": $.LinkDesc<$Team, $.Cardinality.One, {}, false, false,  false, false>;
   "member": $.LinkDesc<$Member, $.Cardinality.One, {}, false, false,  false, false>;
   "<members[is auth::Team]": $.LinkDesc<$Team, $.Cardinality.Many, {}, false, false,  false, false>;
