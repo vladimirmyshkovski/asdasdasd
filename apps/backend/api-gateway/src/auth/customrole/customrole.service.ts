@@ -52,16 +52,16 @@ export class CustomRoleService implements OnModuleInit {
     organizationId: string,
     name: string,
     permissions: string[],
-    authToken: string,
   ): Promise<CreateCustomRoleResponse> {
     try {
       const response = this.customRoleService.createCustomRole({
         organizationId,
         name,
         permissions,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = (await firstValueFrom(
+        response,
+      )) as CreateCustomRoleResponse;
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -79,7 +79,7 @@ export class CustomRoleService implements OnModuleInit {
   async getCustomRole(id: string): Promise<GetCustomRoleResponse> {
     try {
       const response = this.customRoleService.getCustomRole({ id });
-      const result = await firstValueFrom(response);
+      const result = (await firstValueFrom(response)) as GetCustomRoleResponse;
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -96,14 +96,14 @@ export class CustomRoleService implements OnModuleInit {
 
   async listCustomRolesByOrgId(
     organizationId: string,
-    authToken = '',
   ): Promise<ListCustomRolesByOrgIdResponse> {
     try {
       const response = this.customRoleService.listCustomRolesByOrgId({
         organizationId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = (await firstValueFrom(
+        response,
+      )) as ListCustomRolesByOrgIdResponse;
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -121,17 +121,17 @@ export class CustomRoleService implements OnModuleInit {
   async updateCustomRole(
     id: string,
     name: string,
-    authToken: string,
     permissions?: string[],
   ): Promise<UpdateCustomRoleResponse> {
     try {
       const response = this.customRoleService.updateCustomRole({
         id,
         name,
-        authToken,
         permissions: permissions ?? [],
       });
-      const result = await firstValueFrom(response);
+      const result = (await firstValueFrom(
+        response,
+      )) as UpdateCustomRoleResponse;
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -146,16 +146,14 @@ export class CustomRoleService implements OnModuleInit {
     }
   }
 
-  async deleteCustomRole(
-    id: string,
-    authToken: string,
-  ): Promise<DeleteCustomRoleResponse> {
+  async deleteCustomRole(id: string): Promise<DeleteCustomRoleResponse> {
     try {
       const response = this.customRoleService.deleteCustomRole({
         id,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = (await firstValueFrom(
+        response,
+      )) as DeleteCustomRoleResponse;
       if (result.success) {
         return result;
       } else if (result.error) {

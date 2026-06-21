@@ -16,9 +16,6 @@ export class DeleteTeamRequestDto implements DeleteTeamRequest {
     required: true,
   })
   id: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class DeleteTeamSuccessResponseDto implements DeleteTeamSuccessResponse {

@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
+import { parseGRPCResponse } from '../../common/helpers';
 import {
   AcceptInvitationResponse,
   CreateInvitationResponse,
@@ -60,16 +60,15 @@ export class InvitationService implements OnModuleInit {
     organizationId: string,
     email: string,
     roleId: string,
-    authToken: string,
   ): Promise<CreateInvitationResponse> {
     try {
       const response = this.invitationService.createInvitation({
         organizationId,
         email,
         roleId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<CreateInvitationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -87,7 +86,7 @@ export class InvitationService implements OnModuleInit {
   async getInvitation(id: string): Promise<GetInvitationResponse> {
     try {
       const response = this.invitationService.getInvitation({ id });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<GetInvitationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -107,7 +106,8 @@ export class InvitationService implements OnModuleInit {
   ): Promise<GetInvitationByTokenResponse> {
     try {
       const response = this.invitationService.getInvitationByToken({ token });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<GetInvitationByTokenResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -124,14 +124,13 @@ export class InvitationService implements OnModuleInit {
 
   async listInvitationsByOrgId(
     organizationId: string,
-    authToken = '',
   ): Promise<ListInvitationsByOrgIdResponse> {
     try {
       const response = this.invitationService.listInvitationsByOrgId({
         organizationId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<ListInvitationsByOrgIdResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -146,16 +145,13 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async acceptInvitation(
-    token: string,
-    authToken: string,
-  ): Promise<AcceptInvitationResponse> {
+  async acceptInvitation(token: string): Promise<AcceptInvitationResponse> {
     try {
       const response = this.invitationService.acceptInvitation({
         token,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<AcceptInvitationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -170,16 +166,13 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async revokeInvitation(
-    id: string,
-    authToken: string,
-  ): Promise<RevokeInvitationResponse> {
+  async revokeInvitation(id: string): Promise<RevokeInvitationResponse> {
     try {
       const response = this.invitationService.revokeInvitation({
         id,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<RevokeInvitationResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {

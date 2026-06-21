@@ -30,7 +30,6 @@ export class InvitationResolver {
         input.organizationId,
         input.email,
         input.roleId ?? '',
-        user.token,
       );
 
       if (success) {
@@ -100,10 +99,8 @@ export class InvitationResolver {
     this.logger.log('acceptInvitation', { token, account: user.account });
 
     try {
-      const { success, error } = await this.invitationService.acceptInvitation(
-        token,
-        user.token,
-      );
+      const { success, error } =
+        await this.invitationService.acceptInvitation(token);
 
       if (success) {
         return success.organizationId;
@@ -132,10 +129,7 @@ export class InvitationResolver {
 
     try {
       const { success, error } =
-        await this.invitationService.listInvitationsByOrgId(
-          organizationId,
-          user.token,
-        );
+        await this.invitationService.listInvitationsByOrgId(organizationId);
 
       if (success && success.invitations) {
         return success.invitations.map((inv) => ({

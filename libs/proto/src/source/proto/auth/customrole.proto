@@ -30,7 +30,6 @@ message CreateCustomRoleRequest {
   string organization_id = 1;
   string name = 2;
   repeated string permissions = 3;
-  string auth_token = 4;
 }
 
 message CreateCustomRoleSuccessResponse {
@@ -78,7 +77,6 @@ message GetCustomRoleResponse {
 
 message ListCustomRolesByOrgIdRequest {
   string organization_id = 1;
-  string auth_token = 2;
 }
 
 message ListCustomRolesByOrgIdSuccessResponse {
@@ -102,7 +100,6 @@ message UpdateCustomRoleRequest {
   string id = 1;
   optional string name = 2;
   repeated string permissions = 3;
-  string auth_token = 4;
   optional string organization_id = 5;
 }
 
@@ -127,7 +124,6 @@ message UpdateCustomRoleResponse {
 
 message DeleteCustomRoleRequest {
   string id = 1;
-  string auth_token = 2;
   optional string organization_id = 3;
 }
 

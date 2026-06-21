@@ -151,7 +151,6 @@ message CheckPermissionResponse {
 
 message DeleteOrganizationRequest {
   string id = 1;
-  string auth_token = 2;
 }
 
 message DeleteOrganizationSuccessResponse {
