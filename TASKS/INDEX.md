@@ -77,6 +77,7 @@ kanban-plugin: board
 
 - [x] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 - [x] **70.** Усилить adoption §2.5 — PR template + CI check
+- [x] **75.** Remove authToken Vestige from Proto and Services → [[75-remove-auth-token-vestige]] (PR #22 merged)
 - [x] **71.** Document Git Worktree workflow for multi-session development
 - [x] **69.** Auth API Gateway Consistency Fixes
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
