@@ -14,8 +14,8 @@ export class InvitationDatabaseProvider {
 
   async createInvitation(request: {
     email: string;
-    org_id: string;
-    role_id: string;
+    orgId: string;
+    roleId: string;
   }) {
     return createInvitation(this.$gel.client, request);
   }
@@ -28,12 +28,9 @@ export class InvitationDatabaseProvider {
     return acceptInvitation(this.$gel.client, request);
   }
 
-  async listInvitationsByOrgId(request: {
-    org_id: string;
-    accepted?: boolean;
-  }) {
+  async listInvitationsByOrgId(request: { orgId: string; accepted?: boolean }) {
     return listInvitationsByOrgId(this.$gel.client, {
-      org_id: request.org_id,
+      orgId: request.orgId,
       accepted: request.accepted ?? false,
     });
   }
@@ -42,7 +39,7 @@ export class InvitationDatabaseProvider {
     id: string;
     email: string;
     accepted: boolean;
-    expires_at: Date;
+    expiresAt: Date;
     role: { id: string; name: string } | null;
   } | null> {
     const invitation = await getInvitationById(this.$gel.client, { id });

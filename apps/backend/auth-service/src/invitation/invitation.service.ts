@@ -54,8 +54,8 @@ export class InvitationService {
 
       const result = await this.invitationDatabaseProvider.createInvitation({
         email: request.email,
-        org_id: request.organizationId,
-        role_id: validRoleId,
+        orgId: request.organizationId,
+        roleId: validRoleId,
       });
 
       if (result && result.id) {
@@ -123,8 +123,8 @@ export class InvitationService {
           email: invitation.email,
           organizationId: '',
           roleId: invitation.role?.id || '',
-          expiresAt: invitation.expires_at
-            ? new Date(invitation.expires_at).getTime()
+          expiresAt: invitation.expiresAt
+            ? new Date(invitation.expiresAt).getTime()
             : 0,
           accepted: invitation.accepted,
         },
@@ -178,7 +178,7 @@ export class InvitationService {
           organizationId: invitation.organization?.id || '',
           roleId: invitation.role?.id || '',
           token: request.token,
-          expiresAt: invitation.expires_at?.getTime() || 0,
+          expiresAt: invitation.expiresAt?.getTime() || 0,
           accepted: invitation.accepted,
         },
       };
@@ -207,7 +207,7 @@ export class InvitationService {
 
       const result =
         await this.invitationDatabaseProvider.listInvitationsByOrgId({
-          org_id: request.organizationId,
+          orgId: request.organizationId,
         });
 
       const invitations = result.map((inv) => ({
@@ -216,7 +216,7 @@ export class InvitationService {
         organizationId: request.organizationId,
         roleId: inv.role?.id || '',
         token: inv.id,
-        expiresAt: inv.expires_at?.getTime() || 0,
+        expiresAt: inv.expiresAt?.getTime() || 0,
         accepted: inv.accepted,
       }));
 
@@ -277,7 +277,7 @@ export class InvitationService {
         };
       }
 
-      if (invitation.expires_at && invitation.expires_at < new Date()) {
+      if (invitation.expiresAt && invitation.expiresAt < new Date()) {
         return {
           error: {
             code: InvitationServiceErrorCode.INVITATION_EXPIRED_STATUS,

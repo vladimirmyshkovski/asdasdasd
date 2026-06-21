@@ -37,7 +37,7 @@ export class RoleService {
 
       const result = await this.roleDatabaseProvider.createCustomRole({
         name: request.name,
-        org_id: request.organizationId,
+        orgId: request.organizationId,
         permissions: permissionsStr,
       });
 
@@ -127,7 +127,7 @@ export class RoleService {
       }
 
       const result = await this.roleDatabaseProvider.listCustomRolesByOrgId({
-        org_id: request.organizationId,
+        orgId: request.organizationId,
       });
 
       const customRoles = result.map((r) => ({
@@ -171,7 +171,7 @@ export class RoleService {
         : (request.permissions ?? '');
 
       const result = await this.roleDatabaseProvider.updateCustomRoleById({
-        role_id: request.id,
+        roleId: request.id,
         permissions: permissionsStr,
       });
 
