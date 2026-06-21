@@ -1,6 +1,6 @@
 # Task #75: Remove authToken Vestige
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `worktree/api`
 
 ---
