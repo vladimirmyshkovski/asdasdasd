@@ -21,24 +21,24 @@ enum MemberServiceErrorCode {
 
 message Member {
   string id = 1;
-  string organization_id = 2;
-  string account_id = 3;
-  string role_id = 4;
-  int64 joined_at = 5;
+  string organizationId = 2;
+  string accountId = 3;
+  string roleId = 4;
+  int64 joinedAt = 5;
 }
 
 message CreateMemberRequest {
-  string organization_id = 1;
-  string account_id = 2;
-  string role_id = 3;
+  string organizationId = 1;
+  string accountId = 2;
+  string roleId = 3;
 }
 
 message CreateMemberSuccessResponse {
   string id = 1;
-  string organization_id = 2;
-  string account_id = 3;
-  string role_id = 4;
-  optional int64 joined_at = 5;
+  string organizationId = 2;
+  string accountId = 3;
+  string roleId = 4;
+  optional int64 joinedAt = 5;
 }
 
 message CreateMemberErrorResponse {
@@ -59,10 +59,10 @@ message GetMemberRequest {
 
 message GetMemberSuccessResponse {
   string id = 1;
-  string organization_id = 2;
-  string account_id = 3;
-  string role_id = 4;
-  optional int64 joined_at = 5;
+  string organizationId = 2;
+  string accountId = 3;
+  string roleId = 4;
+  optional int64 joinedAt = 5;
 }
 
 message GetMemberErrorResponse {
@@ -78,7 +78,7 @@ message GetMemberResponse {
 }
 
 message ListMembersByOrgIdRequest {
-  string organization_id = 1;
+  string organizationId = 1;
 }
 
 message ListMembersByOrgIdSuccessResponse {
@@ -100,16 +100,16 @@ message ListMembersByOrgIdResponse {
 
 message UpdateMemberRequest {
   string id = 1;
-  string role_id = 2;
-  optional string organization_id = 4;
+  string roleId = 2;
+  optional string organizationId = 4;
 }
 
 message UpdateMemberSuccessResponse {
   string id = 1;
-  string organization_id = 2;
-  string account_id = 3;
-  string role_id = 4;
-  optional int64 joined_at = 5;
+  string organizationId = 2;
+  string accountId = 3;
+  string roleId = 4;
+  optional int64 joinedAt = 5;
 }
 
 message UpdateMemberErrorResponse {
@@ -126,7 +126,7 @@ message UpdateMemberResponse {
 
 message DeleteMemberRequest {
   string id = 1;
-  optional string organization_id = 3;
+  optional string organizationId = 3;
 }
 
 message DeleteMemberSuccessResponse {

@@ -12,7 +12,7 @@ enum AuthServiceErrorCode {
 }
 
 message GetCurrentAccountRequest {
-  string auth_token = 1;
+  string authToken = 1;
 }
 
 message GetCurrentAccountSuccessResponse {
@@ -34,14 +34,14 @@ message GetCurrentAccountResponse {
 
 message UpdateAccountRequest {
   string name = 2;
-  optional string avatar_url = 3;
+  optional string avatarUrl = 3;
 }
 
 message UpdateAccountSuccessResponse {
   string account = 1;
   string name = 2;
   optional string email = 3;
-  optional string avatar_url = 4;
+  optional string avatarUrl = 4;
 }
 
 message UpdateAccountErrorResponse {
