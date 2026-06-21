@@ -102,6 +102,8 @@ Check `docs/` for the domain before changing any service or library. If stale, f
 
 Update `docs/DEPENDENCIES.md` when adding, removing, or updating packages.
 
+**Перед изменением `.edgeql` или `.esdl` файлов** — прочитай `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 1 (Gel Schema) + §Layer 2 (EdgeQL Query). camelCase для ESDL полей и EdgeQL параметров обязателен (см. также `docs/AGENT_RULES.md` Правило 8).
+
 ## References
 
 | File | Purpose |
@@ -110,5 +112,5 @@ Update `docs/DEPENDENCIES.md` when adding, removing, or updating packages.
 | `TASKS/_WORKFLOW.md` | Task creation, branch naming rules, LLM-agent governance |
 | `docs/VALIDATION.md` | Pre-task and post-task gates with detailed troubleshooting |
 | `docs/ONBOARDING.md` | Project onboarding (Gel setup, env vars, local development) |
-| `docs/AGENT_IMPLEMENTATION_GUIDE.md` | Code patterns, implementation conventions |
-| `docs/AGENT_RULES.md` | Expanded agent rules — docs priority, trash cleanup, dependency updates, exceptions |
+| `docs/AGENT_IMPLEMENTATION_GUIDE.md` | Code patterns, implementation conventions. **Layer 1 + Layer 2 — naming convention для ESDL и EdgeQL (camelCase).** |
+| `docs/AGENT_RULES.md` | Expanded agent rules — docs priority, trash cleanup, dependency updates, exceptions. **Правило 8 — TypeScript camelCase + EdgeQL/ESDL правила.** |
