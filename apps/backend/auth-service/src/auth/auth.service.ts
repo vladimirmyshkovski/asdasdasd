@@ -17,14 +17,14 @@ export class AuthService {
   ): Promise<GetCurrentAccountResponse> {
     try {
       let success = await this.authDatabaseProvider.getCurrentAccount({
-        auth_token: request.authToken,
+        authToken: request.authToken,
       });
       if (!success) {
         const user = await this.authDatabaseProvider.createAccount({
-          auth_token: request.authToken,
+          authToken: request.authToken,
         });
         success = await this.authDatabaseProvider.getCurrentAccount({
-          auth_token: request.authToken,
+          authToken: request.authToken,
         });
         if (user) {
           return {

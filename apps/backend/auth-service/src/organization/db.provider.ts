@@ -20,12 +20,12 @@ export class OrganizationDatabaseProvider {
   constructor(private readonly $gel: GelService) {}
 
   async createOrganization(request: {
-    account_id?: string;
+    accountId?: string;
     name: string;
     description?: string;
   }): Promise<CreateOrganizationReturns> {
     return createOrganization(this.$gel.client, {
-      account_id: request.account_id ?? '',
+      accountId: request.accountId ?? '',
       name: request.name,
     });
   }
@@ -37,7 +37,7 @@ export class OrganizationDatabaseProvider {
   }
 
   async getOrganizationsByAccount(request: {
-    account_id: string;
+    accountId: string;
   }): Promise<GetOrganizationsByAccountReturns> {
     return getOrganizationsByAccount(this.$gel.client, request);
   }

@@ -13,20 +13,17 @@ export class RoleDatabaseProvider {
 
   async createCustomRole(request: {
     name: string;
-    org_id: string;
+    orgId: string;
     permissions: string;
   }) {
     return createCustomRole(this.$gel.client, request);
   }
 
-  async listCustomRolesByOrgId(request: { org_id: string }) {
+  async listCustomRolesByOrgId(request: { orgId: string }) {
     return listCustomRolesByOrgId(this.$gel.client, request);
   }
 
-  async updateCustomRoleById(request: {
-    role_id: string;
-    permissions: string;
-  }) {
+  async updateCustomRoleById(request: { roleId: string; permissions: string }) {
     return updateCustomRoleById(this.$gel.client, request);
   }
 
