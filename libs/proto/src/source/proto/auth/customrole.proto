@@ -80,7 +80,7 @@ message ListCustomRolesByOrgIdRequest {
 }
 
 message ListCustomRolesByOrgIdSuccessResponse {
-  repeated CustomRole custom_roles = 1;
+  repeated CustomRole customRoles = 1;
   int32 total = 2;
 }
 
