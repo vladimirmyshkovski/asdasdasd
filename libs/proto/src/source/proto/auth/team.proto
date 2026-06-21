@@ -23,25 +23,25 @@ message Team {
   string id = 1;
   string slug = 2;
   string name = 3;
-  string organization_id = 4;
-  bool is_public = 5;
-  int64 created_at = 6;
+  string organizationId = 4;
+  bool isPublic = 5;
+  int64 createdAt = 6;
 }
 
 message CreateTeamRequest {
   string name = 1;
   string slug = 2;
-  string organization_id = 3;
-  bool is_public = 4;
+  string organizationId = 3;
+  bool isPublic = 4;
 }
 
 message CreateTeamSuccessResponse {
   string id = 1;
   string slug = 2;
   string name = 3;
-  string organization_id = 4;
-  bool is_public = 5;
-  optional int64 created_at = 6;
+  string organizationId = 4;
+  bool isPublic = 5;
+  optional int64 createdAt = 6;
 }
 
 message CreateTeamErrorResponse {
@@ -64,9 +64,9 @@ message GetTeamSuccessResponse {
   string id = 1;
   string slug = 2;
   string name = 3;
-  string organization_id = 4;
-  bool is_public = 5;
-  optional int64 created_at = 6;
+  string organizationId = 4;
+  bool isPublic = 5;
+  optional int64 createdAt = 6;
 }
 
 message GetTeamErrorResponse {
@@ -82,7 +82,7 @@ message GetTeamResponse {
 }
 
 message ListTeamsByOrgIdRequest {
-  string organization_id = 1;
+  string organizationId = 1;
 }
 
 message ListTeamsByOrgIdSuccessResponse {
@@ -106,17 +106,17 @@ message UpdateTeamRequest {
   string id = 1;
   string name = 2;
   optional string slug = 3;
-  optional bool is_public = 4;
-  optional string organization_id = 6;
+  optional bool isPublic = 4;
+  optional string organizationId = 6;
 }
 
 message UpdateTeamSuccessResponse {
   string id = 1;
   string slug = 2;
   string name = 3;
-  string organization_id = 4;
-  bool is_public = 5;
-  optional int64 created_at = 6;
+  string organizationId = 4;
+  bool isPublic = 5;
+  optional int64 createdAt = 6;
 }
 
 message UpdateTeamErrorResponse {
@@ -133,7 +133,7 @@ message UpdateTeamResponse {
 
 message DeleteTeamRequest {
   string id = 1;
-  optional string organization_id = 3;
+  optional string organizationId = 3;
 }
 
 message DeleteTeamSuccessResponse {

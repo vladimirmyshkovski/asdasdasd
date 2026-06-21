@@ -20,18 +20,18 @@ enum ApiKeyServiceErrorCode {
 
 message CreateApiKeyRequest {
   string name = 1;
-  string organization_id = 2;
-  string account_id = 3;
+  string organizationId = 2;
+  string accountId = 3;
 }
 
 message CreateApiKeySuccessResponse {
   string id = 1;
   string name = 2;
-  string plaintext_key = 3;
-  string key_prefix = 4;
-  string organization_id = 5;
-  bool is_active = 6;
-  int64 created_at = 7;
+  string plaintextKey = 3;
+  string keyPrefix = 4;
+  string organizationId = 5;
+  bool isActive = 6;
+  int64 createdAt = 7;
 }
 
 message CreateApiKeyErrorResponse {
@@ -47,13 +47,13 @@ message CreateApiKeyResponse {
 }
 
 message ValidateApiKeyRequest {
-  string plaintext_key = 1;
+  string plaintextKey = 1;
 }
 
 message ValidateApiKeySuccessResponse {
-  string organization_id = 1;
-  string account_id = 2;
-  string key_id = 3;
+  string organizationId = 1;
+  string accountId = 2;
+  string keyId = 3;
 }
 
 message ValidateApiKeyErrorResponse {
@@ -70,7 +70,7 @@ message ValidateApiKeyResponse {
 
 message RevokeApiKeyRequest {
   string id = 1;
-  string organization_id = 2;
+  string organizationId = 2;
 }
 
 message RevokeApiKeySuccessResponse {
@@ -90,15 +90,15 @@ message RevokeApiKeyResponse {
 }
 
 message ListApiKeysRequest {
-  string organization_id = 1;
+  string organizationId = 1;
 }
 
 message ApiKeyItem {
   string id = 1;
   string name = 2;
-  string key_prefix = 3;
-  bool is_active = 4;
-  int64 created_at = 5;
+  string keyPrefix = 3;
+  bool isActive = 4;
+  int64 createdAt = 5;
 }
 
 message ListApiKeysSuccessResponse {
