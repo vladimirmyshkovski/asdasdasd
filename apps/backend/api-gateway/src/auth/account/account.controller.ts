@@ -46,14 +46,9 @@ export class AccountController {
     type: UpdateAccountResponseDto,
   })
   async updateAccount(
-    @JwtUser() user: { token: string; account: string },
-    @Body() body: Omit<UpdateAccountRequestDto, 'authToken'>,
+    @Body() body: UpdateAccountRequestDto,
   ): Promise<UpdateAccountResponseDto> {
-    const request: UpdateAccountRequestDto = {
-      ...body,
-      authToken: user.token,
-    };
-    const { success, error } = await this.accountService.updateAccount(request);
+    const { success, error } = await this.accountService.updateAccount(body);
     if (success) return { success };
     if (error) throw getAccountServiceError(error);
     throw new BadGatewayException('Unrecognized error!');

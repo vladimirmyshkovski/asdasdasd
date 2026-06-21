@@ -61,18 +61,17 @@ export class TeamController {
   async createTeam(
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
-    @Body() body: Omit<CreateTeamRequestDto, 'authToken'>,
+    @Body() body: CreateTeamRequestDto,
   ): Promise<CreateTeamResponseDto> {
     try {
-      const { success, error } = await this.teamService.createTeam(
+      const response = await this.teamService.createTeam(
         body.organizationId,
         body.name,
         body.slug ?? '',
         body.isPublic ?? false,
-        user.accountId,
       );
-      if (success) return { success };
-      if (error) throw getTeamServiceError(error);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getTeamServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
@@ -121,12 +120,9 @@ export class TeamController {
     @Query('organizationId') organizationId: string,
   ): Promise<ListTeamsByOrgIdResponseDto> {
     try {
-      const { success, error } = await this.teamService.listTeamsByOrgId(
-        organizationId,
-        user.accountId,
-      );
-      if (success) return { success };
-      if (error) throw getTeamServiceError(error);
+      const response = await this.teamService.listTeamsByOrgId(organizationId);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getTeamServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
@@ -149,18 +145,17 @@ export class TeamController {
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
-    @Body() body: Omit<UpdateTeamRequestDto, 'id' | 'authToken'>,
+    @Body() body: Omit<UpdateTeamRequestDto, 'id'>,
   ): Promise<UpdateTeamResponseDto> {
     try {
-      const { success, error } = await this.teamService.updateTeam(
+      const response = await this.teamService.updateTeam(
         id,
         body.name ?? '',
-        user.accountId,
         body.slug,
         body.isPublic,
       );
-      if (success) return { success };
-      if (error) throw getTeamServiceError(error);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getTeamServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
@@ -185,12 +180,9 @@ export class TeamController {
     @Param('id') id: string,
   ): Promise<DeleteTeamResponseDto> {
     try {
-      const { success, error } = await this.teamService.deleteTeam(
-        id,
-        user.accountId,
-      );
-      if (success) return { success };
-      if (error) throw getTeamServiceError(error);
+      const response = await this.teamService.deleteTeam(id);
+      if (response.success) return { success: response.success };
+      if (response.error) throw getTeamServiceError(response.error);
       throw new BadGatewayException('Unrecognized error!');
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;

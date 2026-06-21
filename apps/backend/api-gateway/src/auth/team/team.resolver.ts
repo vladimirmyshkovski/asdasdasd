@@ -32,7 +32,6 @@ export class TeamResolver {
         input.name,
         input.slug ?? '',
         input.isPublic ?? false,
-        user.token,
       );
 
       if (success) {
@@ -72,10 +71,8 @@ export class TeamResolver {
     });
 
     try {
-      const { success, error } = await this.teamService.listTeamsByOrgId(
-        organizationId,
-        user.token,
-      );
+      const { success, error } =
+        await this.teamService.listTeamsByOrgId(organizationId);
 
       if (success && success.teams) {
         return success.teams.map((t) => ({
@@ -114,7 +111,6 @@ export class TeamResolver {
       const { success, error } = await this.teamService.updateTeam(
         input.id,
         input.name ?? '',
-        user.token,
         input.slug,
         input.isPublic,
       );
@@ -153,10 +149,7 @@ export class TeamResolver {
     this.logger.log('deleteTeam', { id, account: user.account });
 
     try {
-      const { success, error } = await this.teamService.deleteTeam(
-        id,
-        user.token,
-      );
+      const { success, error } = await this.teamService.deleteTeam(id);
 
       if (success) {
         return true;

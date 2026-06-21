@@ -24,9 +24,6 @@ export class ListTeamsByOrgIdRequestDto implements ListTeamsByOrgIdRequest {
     required: true,
   })
   organizationId: string;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class ListTeamsByOrgIdSuccessResponseDto implements ListTeamsByOrgIdSuccessResponse {

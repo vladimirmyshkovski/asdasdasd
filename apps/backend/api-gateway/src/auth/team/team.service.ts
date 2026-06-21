@@ -1,8 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 
 import { getLogger } from '@kvads/common-module';
+import { parseGRPCResponse } from '../../common/helpers';
 import {
   CreateTeamResponse,
   DeleteTeamResponse,
@@ -49,7 +49,6 @@ export class TeamService implements OnModuleInit {
     name: string,
     slug: string,
     isPublic = false,
-    authToken = '',
   ): Promise<CreateTeamResponse> {
     try {
       const response = this.teamService.createTeam({
@@ -57,9 +56,8 @@ export class TeamService implements OnModuleInit {
         slug,
         organizationId,
         isPublic,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<CreateTeamResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -77,7 +75,7 @@ export class TeamService implements OnModuleInit {
   async getTeam(id: string): Promise<GetTeamResponse> {
     try {
       const response = this.teamService.getTeam({ id });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<GetTeamResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -94,14 +92,13 @@ export class TeamService implements OnModuleInit {
 
   async listTeamsByOrgId(
     organizationId: string,
-    authToken = '',
   ): Promise<ListTeamsByOrgIdResponse> {
     try {
       const response = this.teamService.listTeamsByOrgId({
         organizationId,
-        authToken,
       });
-      const result = await firstValueFrom(response);
+      const result =
+        await parseGRPCResponse<ListTeamsByOrgIdResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -119,7 +116,6 @@ export class TeamService implements OnModuleInit {
   async updateTeam(
     id: string,
     name: string,
-    authToken: string,
     slug?: string,
     isPublic?: boolean,
   ): Promise<UpdateTeamResponse> {
@@ -127,11 +123,10 @@ export class TeamService implements OnModuleInit {
       const response = this.teamService.updateTeam({
         id,
         name,
-        authToken,
         slug,
         isPublic,
       });
-      const result = await firstValueFrom(response);
+      const result = await parseGRPCResponse<UpdateTeamResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {
@@ -146,10 +141,10 @@ export class TeamService implements OnModuleInit {
     }
   }
 
-  async deleteTeam(id: string, authToken: string): Promise<DeleteTeamResponse> {
+  async deleteTeam(id: string): Promise<DeleteTeamResponse> {
     try {
-      const response = this.teamService.deleteTeam({ id, authToken });
-      const result = await firstValueFrom(response);
+      const response = this.teamService.deleteTeam({ id });
+      const result = await parseGRPCResponse<DeleteTeamResponse>(response);
       if (result.success) {
         return result;
       } else if (result.error) {

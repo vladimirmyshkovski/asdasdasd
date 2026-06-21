@@ -33,7 +33,6 @@ export interface CreateTeamRequest {
   slug: string;
   organizationId: string;
   isPublic: boolean;
-  authToken: string;
 }
 
 export interface CreateTeamSuccessResponse {
@@ -80,7 +79,6 @@ export interface GetTeamResponse {
 
 export interface ListTeamsByOrgIdRequest {
   organizationId: string;
-  authToken: string;
 }
 
 export interface ListTeamsByOrgIdSuccessResponse {
@@ -103,7 +101,7 @@ export interface UpdateTeamRequest {
   name: string;
   slug?: string | undefined;
   isPublic?: boolean | undefined;
-  authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface UpdateTeamSuccessResponse {
@@ -127,7 +125,7 @@ export interface UpdateTeamResponse {
 
 export interface DeleteTeamRequest {
   id: string;
-  authToken: string;
+  organizationId?: string | undefined;
 }
 
 export interface DeleteTeamSuccessResponse {

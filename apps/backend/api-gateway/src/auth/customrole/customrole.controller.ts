@@ -60,16 +60,15 @@ export class CustomRoleController {
   async createCustomRole(
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
-    @Body() body: Omit<CreateCustomRoleRequestDto, 'authToken'>,
+    @Body() body: CreateCustomRoleRequestDto,
   ): Promise<CreateCustomRoleResponseDto> {
-    const { success, error } = await this.customRoleService.createCustomRole(
+    const response = await this.customRoleService.createCustomRole(
       body.organizationId,
       body.name,
       body.permissions ?? [],
-      user.accountId,
     );
-    if (success) return { success };
-    if (error) throw getCustomRoleServiceError(error);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -85,9 +84,9 @@ export class CustomRoleController {
   async getCustomRole(
     @Param('id') id: string,
   ): Promise<GetCustomRoleResponseDto> {
-    const { success, error } = await this.customRoleService.getCustomRole(id);
-    if (success) return { success };
-    if (error) throw getCustomRoleServiceError(error);
+    const response = await this.customRoleService.getCustomRole(id);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -104,13 +103,10 @@ export class CustomRoleController {
     user: { organizationId: string; accountId: string; keyId: string },
     @Query('organizationId') organizationId: string,
   ): Promise<ListCustomRolesByOrgIdResponseDto> {
-    const { success, error } =
-      await this.customRoleService.listCustomRolesByOrgId(
-        organizationId,
-        user.accountId,
-      );
-    if (success) return { success };
-    if (error) throw getCustomRoleServiceError(error);
+    const response =
+      await this.customRoleService.listCustomRolesByOrgId(organizationId);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -126,16 +122,15 @@ export class CustomRoleController {
     @ApiKeyUser()
     user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
-    @Body() body: Omit<UpdateCustomRoleRequestDto, 'id' | 'authToken'>,
+    @Body() body: Omit<UpdateCustomRoleRequestDto, 'id'>,
   ): Promise<UpdateCustomRoleResponseDto> {
-    const { success, error } = await this.customRoleService.updateCustomRole(
+    const response = await this.customRoleService.updateCustomRole(
       id,
       body.name ?? '',
-      user.accountId,
       body.permissions,
     );
-    if (success) return { success };
-    if (error) throw getCustomRoleServiceError(error);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 
@@ -152,12 +147,9 @@ export class CustomRoleController {
     user: { organizationId: string; accountId: string; keyId: string },
     @Param('id') id: string,
   ): Promise<DeleteCustomRoleResponseDto> {
-    const { success, error } = await this.customRoleService.deleteCustomRole(
-      id,
-      user.accountId,
-    );
-    if (success) return { success };
-    if (error) throw getCustomRoleServiceError(error);
+    const response = await this.customRoleService.deleteCustomRole(id);
+    if (response.success) return { success: response.success };
+    if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException('Unrecognized error!');
   }
 }

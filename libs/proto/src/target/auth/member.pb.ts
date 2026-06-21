@@ -31,7 +31,6 @@ export interface CreateMemberRequest {
   organizationId: string;
   accountId: string;
   roleId: string;
-  authToken: string;
 }
 
 export interface CreateMemberSuccessResponse {
@@ -76,7 +75,6 @@ export interface GetMemberResponse {
 
 export interface ListMembersByOrgIdRequest {
   organizationId: string;
-  authToken: string;
 }
 
 export interface ListMembersByOrgIdSuccessResponse {
@@ -97,7 +95,6 @@ export interface ListMembersByOrgIdResponse {
 export interface UpdateMemberRequest {
   id: string;
   roleId: string;
-  authToken: string;
   organizationId?: string | undefined;
 }
 
@@ -121,7 +118,6 @@ export interface UpdateMemberResponse {
 
 export interface DeleteMemberRequest {
   id: string;
-  authToken: string;
   organizationId?: string | undefined;
 }
 

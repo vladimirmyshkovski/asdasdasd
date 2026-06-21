@@ -44,9 +44,6 @@ export class UpdateTeamRequestDto implements UpdateTeamRequest {
     required: false,
   })
   isPublic?: boolean;
-
-  /** populated by auth guard from JWT */
-  authToken!: string;
 }
 
 export class UpdateTeamSuccessResponseDto implements UpdateTeamSuccessResponse {

@@ -34,6 +34,7 @@ export interface Organization {
 export interface CreateOrganizationRequest {
   name: string;
   description: string;
+  accountId: string;
 }
 
 export interface CreateOrganizationSuccessResponse {
@@ -76,6 +77,7 @@ export interface GetOrganizationResponse {
 
 export interface ListOrganizationsRequest {
   accountId: string;
+  organizationId?: string | undefined;
 }
 
 export interface ListOrganizationsSuccessResponse {
@@ -138,7 +140,6 @@ export interface CheckPermissionResponse {
 
 export interface DeleteOrganizationRequest {
   id: string;
-  authToken: string;
 }
 
 export interface DeleteOrganizationSuccessResponse {

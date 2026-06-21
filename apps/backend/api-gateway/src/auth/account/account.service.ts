@@ -51,7 +51,6 @@ export class AccountService implements OnModuleInit {
   }
 
   async updateAccount(request: {
-    authToken: string;
     name: string;
     avatarUrl?: string;
   }): Promise<UpdateAccountResponse> {
