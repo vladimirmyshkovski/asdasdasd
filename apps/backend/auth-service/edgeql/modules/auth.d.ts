@@ -36,9 +36,9 @@ export declare type $AccountλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4
   "identity": $.LinkDesc<_extauth.$Identity, $.Cardinality.One, {}, false, false,  false, false>;
   "memberships": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, true,  false, false>;
   "<account[is auth::Member]": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<created_by[is auth::ApiKey]": $.LinkDesc<$ApiKey, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<createdBy[is auth::ApiKey]": $.LinkDesc<$ApiKey, $.Cardinality.Many, {}, false, false,  false, false>;
   "<account": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<created_by": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<createdBy": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $Account = $.ObjectType<"auth::Account", $AccountλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
@@ -49,12 +49,12 @@ declare const Account: $.$expr_PathNode<$.TypeSet<$Account, $.Cardinality.Many>,
 
 export declare type $ApiKeyλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "is_active": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "keyHash": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "keyPrefix": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "isActive": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "organization": $.LinkDesc<$Organization, $.Cardinality.One, {}, false, false,  false, false>;
-  "created_by": $.LinkDesc<$Account, $.Cardinality.One, {}, false, false,  false, false>;
+  "createdBy": $.LinkDesc<$Account, $.Cardinality.One, {}, false, false,  false, false>;
 }>;
 declare type $ApiKey = $.ObjectType<"auth::ApiKey", $ApiKeyλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
