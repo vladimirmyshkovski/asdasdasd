@@ -11,7 +11,6 @@ kanban-plugin: board
 - [ ] **16.** Написать строгий `eslint.config.ts` в котором мы укажем всякие `no-console`, `no-unusage-imports` и т.д
 - [/] **17.2.** Переписать старые связи с account на organization
 - [ ] **75.** [[./75-centralize-eslintrc.md|Централизовать ESLint конфиги]]
-- [ ] **76.** [[./76-fix-auth-service-edgeql-snake-case.md|Починить snake_case в auth-service EdgeQL]]
 - [ ] **18.** Реализовать балансы
 	- Описать архитектуру — [[Балансы]] ✅
 - [ ] **19.** Описать шаблон как генерировать StateLess микросервис, например, сервис генерации и поиска изображений, сервис генерации и поиска постов для социальных сетей. Задача иметь шаблон, при помощи которого можно по команде реализовать микросервис, от сервиса с 3-5 провайдеров, например, в случае по поиску изображений для постов, до GraphQL API и REST API в API Gateway, чтобы дальше можно было либо пользоваться API, либо самостоятельно подключаться frontend'ом (app) по graphql.
@@ -113,6 +112,7 @@ kanban-plugin: board
 - [x] **20.** Доделать `docker-compose.yml` чтобы проект легко было разворачивать с нуля
 - [x] **23.** Реализовать запуск `EdgeDB` в `docker-compose.yml` и взаимодействие сервисов с БД в рамках `docker-compose.yml`.
 - [x] **31.** Подключить `Meilisearch` в `docker-compose.yml`.
+- [x] **76.** [[./76-fix-auth-service-edgeql-snake-case.md|Починить snake_case в auth-service EdgeQL]]
 
 
 

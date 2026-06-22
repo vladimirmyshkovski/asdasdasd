@@ -1,6 +1,6 @@
 # Task #76: Починить snake_case в auth-service EdgeQL
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `76-fix-auth-service-edgeql-snake-case`
 
 ---
