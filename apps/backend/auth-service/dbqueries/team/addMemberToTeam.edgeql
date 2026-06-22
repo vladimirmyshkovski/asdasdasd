@@ -1,6 +1,6 @@
 with
-  team := (select auth::Team filter .id = <uuid>$team_id),
-  member := (select auth::Member filter .id = <uuid>$member_id),
+  team := (select auth::Team filter .id = <uuid>$teamId),
+  member := (select auth::Member filter .id = <uuid>$memberId),
 
   # Validate member belongs to same organization as team
   _ := assert(
@@ -17,5 +17,5 @@ with
 insert auth::TeamMember {
   team := team,
   member := member,
-  team_role := <auth::TeamRole>$team_role
+  teamRole := <auth::TeamRole>$teamRole
 };

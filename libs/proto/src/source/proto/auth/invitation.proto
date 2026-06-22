@@ -25,26 +25,26 @@ enum InvitationServiceErrorCode {
 message Invitation {
   string id = 1;
   string email = 2;
-  string organization_id = 3;
-  string role_id = 4;
+  string organizationId = 3;
+  string roleId = 4;
   string token = 5;
-  int64 expires_at = 6;
+  int64 expiresAt = 6;
   bool accepted = 7;
 }
 
 message CreateInvitationRequest {
   string email = 1;
-  string organization_id = 2;
-  string role_id = 3;
+  string organizationId = 2;
+  string roleId = 3;
 }
 
 message CreateInvitationSuccessResponse {
   string id = 1;
   string email = 2;
-  string organization_id = 3;
-  string role_id = 4;
+  string organizationId = 3;
+  string roleId = 4;
   string token = 5;
-  int64 expires_at = 6;
+  int64 expiresAt = 6;
   bool accepted = 7;
 }
 
@@ -62,16 +62,16 @@ message CreateInvitationResponse {
 
 message GetInvitationRequest {
   string id = 1;
-  optional string organization_id = 2;
+  optional string organizationId = 2;
 }
 
 message GetInvitationSuccessResponse {
   string id = 1;
   string email = 2;
-  string organization_id = 3;
-  string role_id = 4;
+  string organizationId = 3;
+  string roleId = 4;
   optional string token = 5;
-  optional int64 expires_at = 6;
+  optional int64 expiresAt = 6;
   optional bool accepted = 7;
 }
 
@@ -89,16 +89,16 @@ message GetInvitationResponse {
 
 message GetInvitationByTokenRequest {
   string token = 1;
-  optional string organization_id = 2;
+  optional string organizationId = 2;
 }
 
 message GetInvitationByTokenSuccessResponse {
   string id = 1;
   string email = 2;
-  string organization_id = 3;
-  string role_id = 4;
+  string organizationId = 3;
+  string roleId = 4;
   string token = 5;
-  int64 expires_at = 6;
+  int64 expiresAt = 6;
   bool accepted = 7;
 }
 
@@ -115,7 +115,7 @@ message GetInvitationByTokenResponse {
 }
 
 message ListInvitationsByOrgIdRequest {
-  string organization_id = 1;
+  string organizationId = 1;
 }
 
 message ListInvitationsByOrgIdSuccessResponse {
@@ -137,15 +137,15 @@ message ListInvitationsByOrgIdResponse {
 
 message AcceptInvitationRequest {
   string token = 1;
-  optional string organization_id = 3;
+  optional string organizationId = 3;
 }
 
 message AcceptInvitationSuccessResponse {
   string id = 1;
   string email = 2;
-  string organization_id = 3;
-  string role_id = 4;
-  optional int64 joined_at = 5;
+  string organizationId = 3;
+  string roleId = 4;
+  optional int64 joinedAt = 5;
 }
 
 message AcceptInvitationErrorResponse {
@@ -162,7 +162,7 @@ message AcceptInvitationResponse {
 
 message RevokeInvitationRequest {
   string id = 1;
-  optional string organization_id = 3;
+  optional string organizationId = 3;
 }
 
 message RevokeInvitationSuccessResponse {

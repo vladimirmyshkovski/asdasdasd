@@ -43,12 +43,12 @@ export class TeamService {
       }
 
       const result = await this.teamDatabaseProvider.createTeam({
-        organization_id: request.organizationId,
-        team_slug:
+        organizationId: request.organizationId,
+        teamSlug:
           request.slug || request.name.toLowerCase().replace(/\s+/g, '-'),
-        team_name: request.name,
-        creator_member_id: member.id,
-        is_public: request.isPublic ?? false,
+        teamName: request.name,
+        creatorMemberId: member.id,
+        isPublic: request.isPublic ?? false,
       });
 
       if (result && result.id) {
@@ -107,7 +107,7 @@ export class TeamService {
           slug: team.slug,
           name: team.name,
           organizationId: '',
-          isPublic: team.is_public,
+          isPublic: team.isPublic,
           createdAt: Date.now(),
         },
       };
@@ -135,7 +135,7 @@ export class TeamService {
       }
 
       const result = await this.teamDatabaseProvider.getTeamsByOrgId({
-        organization_id: request.organizationId,
+        organizationId: request.organizationId,
       });
 
       const teams = result.map((t) => ({
@@ -143,7 +143,7 @@ export class TeamService {
         slug: t.slug,
         name: t.name,
         organizationId: request.organizationId,
-        isPublic: t.is_public,
+        isPublic: t.isPublic,
         createdAt: Date.now(),
       }));
 

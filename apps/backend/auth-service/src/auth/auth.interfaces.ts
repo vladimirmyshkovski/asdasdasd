@@ -21,29 +21,37 @@ export namespace auth {
     "identity": ext.auth.Identity;
     "memberships": Member[];
   }
+  export interface ApiKey extends std.$Object {
+    "name": string;
+    "keyHash": string;
+    "createdAt": Date;
+    "keyPrefix": string;
+    "isActive": boolean;
+    "organization": Organization;
+    "createdBy": Account;
+  }
   export interface CustomRole extends std.$Object {
     "permissions": Permission[];
     "name": string;
     "organization": Organization;
   }
   export interface Invitation extends std.$Object {
+    "expiresAt": Date;
     "accepted": boolean;
     "email": string;
-    "expires_at": Date;
     "token": string;
     "role": CustomRole;
     "organization": Organization;
   }
   export interface Member extends std.$Object {
-    "joined_at": Date;
+    "joinedAt": Date;
     "account": Account;
     "role": CustomRole;
     "organization": Organization;
   }
   export interface Organization extends std.$Object {
-    "created_at": Date;
+    "createdAt": Date;
     "name": string;
-    "deleted": boolean;
     "custom_roles": CustomRole[];
     "invitations": Invitation[];
     "members": Member[];
@@ -52,14 +60,14 @@ export namespace auth {
   export type Permission = "Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostDelete" | "TaskCreate" | "TaskCancel" | "TaskModerate";
   export interface Team extends std.$Object {
     "slug": string;
-    "is_public": boolean;
     "name": string;
+    "isPublic": boolean;
     "organization": Organization;
     "members": TeamMember[];
   }
   export interface TeamMember extends std.$Object {
-    "joined_at": Date;
-    "team_role": TeamRole;
+    "joinedAt": Date;
+    "teamRole": TeamRole;
     "team": Team;
     "member": Member;
   }
@@ -569,6 +577,7 @@ export interface types {
   };
   "auth": {
     "Account": auth.Account;
+    "ApiKey": auth.ApiKey;
     "CustomRole": auth.CustomRole;
     "Invitation": auth.Invitation;
     "Member": auth.Member;

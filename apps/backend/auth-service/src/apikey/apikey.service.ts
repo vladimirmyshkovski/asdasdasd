@@ -61,10 +61,10 @@ export class ApikeyService {
       const { plaintext, hash, prefix } = generateApiKey();
 
       const result = await this.apikeyDatabaseProvider.createApiKey({
-        organization_id: request.organizationId,
-        account_id: request.accountId,
-        key_hash: hash,
-        key_prefix: prefix,
+        organizationId: request.organizationId,
+        accountId: request.accountId,
+        keyHash: hash,
+        keyPrefix: prefix,
         name: request.name,
       });
 
@@ -73,10 +73,10 @@ export class ApikeyService {
           id: result.id,
           name: result.name,
           plaintextKey: plaintext,
-          keyPrefix: result.key_prefix,
-          organizationId: result.organization_id,
-          isActive: result.is_active,
-          createdAt: result.created_at.getTime(),
+          keyPrefix: result.keyPrefix,
+          organizationId: result.organizationId,
+          isActive: result.isActive,
+          createdAt: result.createdAt.getTime(),
         },
       };
     } catch {
@@ -104,7 +104,7 @@ export class ApikeyService {
 
       const inputHash = hashKey(request.plaintextKey);
       const result = await this.apikeyDatabaseProvider.validateApiKey({
-        key_hash: inputHash,
+        keyHash: inputHash,
       });
 
       if (!result) {
@@ -116,7 +116,7 @@ export class ApikeyService {
         };
       }
 
-      if (!result.is_active) {
+      if (!result.isActive) {
         return {
           error: {
             code: ApiKeyServiceErrorCode.UNAUTHORIZED,
@@ -126,7 +126,7 @@ export class ApikeyService {
       }
 
       // Constant-time comparison of hashes
-      if (!constantTimeEqual(inputHash, result.key_hash)) {
+      if (!constantTimeEqual(inputHash, result.keyHash)) {
         return {
           error: {
             code: ApiKeyServiceErrorCode.UNAUTHORIZED,
@@ -137,8 +137,8 @@ export class ApikeyService {
 
       return {
         success: {
-          organizationId: result.organization_id,
-          accountId: result.account_id,
+          organizationId: result.organizationId,
+          accountId: result.accountId,
           keyId: result.id,
         },
       };
@@ -165,7 +165,7 @@ export class ApikeyService {
 
       const result = await this.apikeyDatabaseProvider.revokeApiKey({
         id: request.id,
-        organization_id: request.organizationId,
+        organizationId: request.organizationId,
       });
 
       if (!result) {
@@ -204,7 +204,7 @@ export class ApikeyService {
       }
 
       const keys = await this.apikeyDatabaseProvider.listApiKeys({
-        organization_id: request.organizationId,
+        organizationId: request.organizationId,
       });
 
       return {
@@ -212,9 +212,9 @@ export class ApikeyService {
           keys: keys.map((key) => ({
             id: key.id,
             name: key.name,
-            keyPrefix: key.key_prefix,
-            isActive: key.is_active,
-            createdAt: key.created_at.getTime(),
+            keyPrefix: key.keyPrefix,
+            isActive: key.isActive,
+            createdAt: key.createdAt.getTime(),
           })),
         },
       };

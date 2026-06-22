@@ -1,0 +1,131 @@
+# infra/test/docker-compose.yml
+# ----------------------------------------------------------------------------
+# Minimal LOCAL e2e test stack. Built from source — no ghcr.io dependency.
+#
+# 5 services only (vs 10 in infra/local/):
+#   - edgedb      : public image, working healthcheck (gel query, not edgedb ping)
+#   - redis       : public image
+#   - init-edgedb : reuses infra/ci/Dockerfile.init-edgedb + init-edgedb.sh seed script
+#   - auth        : built from infra/local/services/auth-service/Dockerfile.dev
+#   - api         : built from infra/local/services/api-gateway/Dockerfile.dev
+#
+# Why NOT infra/ci/docker-compose.yml:
+#   - infra/ci/ pulls pre-built images from ghcr.io/kvads (private registry, no auth locally)
+#   - infra/ci/ uses `edgedb ping` healthcheck which is REMOVED in Gel 7.x
+#
+# Usage:
+#   make -C infra/test run          # build, up, test, leave running
+#   make -C infra/test teardown     # same but tear down at the end
+#   make -C infra/test up           # just start
+#   make -C infra/test down         # just stop
+# ----------------------------------------------------------------------------
+
+name: kvads-e2e-local
+
+services:
+  edgedb:
+    image: edgedb/edgedb
+    container_name: kvads-e2e-edgedb
+    environment:
+      EDGEDB_SERVER_SECURITY: insecure_dev_mode
+      EDGEDB_SERVER_PASSWORD: secret
+    healthcheck:
+      # Modern Gel uses `gel` CLI; `edgedb ping` is GONE since Gel 7.x
+      test: ['CMD-SHELL', 'gel --no-cli-update-check --dsn "gel://edgedb:secret@localhost:5656/main?tls_security=insecure" query "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    ports:
+      - '127.0.0.1:5656:5656'
+
+  redis:
+    image: redis:7-alpine
+    container_name: kvads-e2e-redis
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    ports:
+      - '127.0.0.1:6379:6379'
+
+  init-edgedb:
+    # Build context is infra/test/ (not infra/ci/) because the LOCAL
+    # init-edgedb.sh has fixed camelCase fields matching current schema.
+    build:
+      context: .
+      dockerfile: Dockerfile.init-edgedb
+    container_name: kvads-e2e-init-edgedb
+    depends_on:
+      edgedb:
+        condition: service_healthy
+    volumes:
+      - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+    environment:
+      EDGEDB_HOST: edgedb
+      EDGEDB_PORT: '5656'
+      EDGEDB_PASSWORD: secret
+    restart: 'no'
+
+  auth:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/auth-service/Dockerfile.dev
+    container_name: kvads-e2e-auth
+    hostname: auth
+    environment:
+      PORT: 4001
+      # Use `auth` database (NOT `main`) — seed data lives in auth, not main
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure
+      GEL_CLIENT_TLS_SECURITY: insecure
+      JWT_ACCESS_SECRET: ci-test-secret
+      NOVU_API_KEY: test-api-key-for-ci
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      # Mount source for live reload (matches infra/local/ pattern).
+      # This avoids rebuilding the 2.4GB base image on every code change.
+      - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    ports:
+      - '127.0.0.1:4001:4001'
+    depends_on:
+      edgedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/api-gateway/Dockerfile.dev
+    container_name: kvads-e2e-api
+    hostname: api
+    environment:
+      PORT: 4000
+      JWT_ACCESS_SECRET: ci-test-secret
+      AUTH_SERVICE_URL: auth:4001
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/main?tls_security=insecure
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    ports:
+      - '127.0.0.1:4000:4000'
+    depends_on:
+      auth:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully

@@ -34,9 +34,9 @@ export class MemberService {
       }
 
       const result = await this.memberDatabaseProvider.addMember({
-        account_id: request.accountId,
-        org_id: request.organizationId,
-        role_id: request.roleId || 'Member',
+        accountId: request.accountId,
+        orgId: request.organizationId,
+        roleId: request.roleId || 'Member',
       });
 
       if (result && result.id) {
@@ -79,7 +79,7 @@ export class MemberService {
       }
 
       const result = await this.memberDatabaseProvider.getMemberById({
-        member_id: request.id,
+        memberId: request.id,
       });
 
       if (result && result.account) {
@@ -89,7 +89,7 @@ export class MemberService {
             organizationId: result.organization?.id || '',
             accountId: result.account.id,
             roleId: result.role?.id || '',
-            joinedAt: result.joined_at?.getTime() || Date.now(),
+            joinedAt: result.joinedAt?.getTime() || Date.now(),
           },
         };
       } else {
@@ -124,7 +124,7 @@ export class MemberService {
       }
 
       const result = await this.memberDatabaseProvider.listMembersByOrgId({
-        org_id: request.organizationId,
+        orgId: request.organizationId,
       });
 
       const members = result.map((m) => ({
@@ -132,7 +132,7 @@ export class MemberService {
         organizationId: request.organizationId,
         accountId: m.account.id,
         roleId: m.role?.id || '',
-        joinedAt: m.joined_at?.getTime() || Date.now(),
+        joinedAt: m.joinedAt?.getTime() || Date.now(),
       }));
 
       return {

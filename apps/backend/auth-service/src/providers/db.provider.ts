@@ -11,23 +11,25 @@ export class AuthDatabaseProvider {
   constructor(private readonly $gel: GelService) {}
 
   async getCurrentAccount(request: {
-    auth_token: string;
+    authToken: string;
   }): Promise<GetCurrentAccountReturns> {
-    const { auth_token } = request;
+    const { authToken } = request;
     return await getCurrentAccount(
       this.$gel.client.withGlobals({
-        'ext::auth::client_token': auth_token,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'ext::auth::client_token': authToken,
       }),
     );
   }
 
   async createAccount(request: {
-    auth_token: string;
+    authToken: string;
   }): Promise<CreateAccountReturns> {
-    const { auth_token } = request;
+    const { authToken } = request;
     return createAccount(
       this.$gel.client.withGlobals({
-        'ext::auth::client_token': auth_token,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'ext::auth::client_token': authToken,
       }),
     );
   }

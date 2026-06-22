@@ -1,3 +1,3 @@
 select auth::Member { id }
-filter .organization.id = <uuid>$organization_id
+filter .organization.id = <uuid>$organizationId
 limit 1;

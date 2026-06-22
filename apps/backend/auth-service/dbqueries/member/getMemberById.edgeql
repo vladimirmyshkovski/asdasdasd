@@ -2,6 +2,6 @@ select auth::Member {
   account: { id, email },
   role: { id, name, permissions },
   organization: { id, name },
-  joined_at
+  joinedAt
 }
-filter .id = <uuid>$member_id;
+filter .id = <uuid>$memberId;

@@ -13,30 +13,30 @@ export class TeamDatabaseProvider {
   constructor(private readonly $gel: GelService) {}
 
   async createTeam(request: {
-    organization_id: string;
-    team_slug: string;
-    team_name: string;
-    creator_member_id: string;
-    is_public: boolean;
+    organizationId: string;
+    teamSlug: string;
+    teamName: string;
+    creatorMemberId: string;
+    isPublic: boolean;
   }) {
     return createTeam(this.$gel.client, request);
   }
 
-  async getTeamsByOrgId(request: { organization_id: string }) {
+  async getTeamsByOrgId(request: { organizationId: string }) {
     return getTeamsByOrgId(this.$gel.client, request);
   }
 
   async addMemberToTeam(request: {
-    team_id: string;
-    member_id: string;
-    team_role: 'Maintainer' | 'Contributor' | 'Viewer';
+    teamId: string;
+    memberId: string;
+    teamRole: 'Maintainer' | 'Contributor' | 'Viewer';
   }) {
     return addMemberToTeam(this.$gel.client, request);
   }
 
   async findFirstMemberByOrgId(orgId: string): Promise<{ id: string } | null> {
     const member = await findFirstMemberByOrgId(this.$gel.client, {
-      organization_id: orgId,
+      organizationId: orgId,
     });
     return member ?? null;
   }
@@ -45,7 +45,7 @@ export class TeamDatabaseProvider {
     id: string;
     slug: string;
     name: string;
-    is_public: boolean;
+    isPublic: boolean;
   } | null> {
     const team = await getTeamById(this.$gel.client, { id });
     return team ?? null;
