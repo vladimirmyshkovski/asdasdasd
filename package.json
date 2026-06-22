@@ -12,7 +12,9 @@
     "format": "pnpm run --parallel format",
     "generate": "pnpm run --parallel generate",
     "prepare": "husky install",
-    "test:e2e": "pnpm --filter @kvads/e2e-tests test:e2e"
+    "test:e2e": "pnpm --filter @kvads/e2e-tests test:e2e",
+    "test:e2e:local": "bash infra/test/run.sh",
+    "test:e2e:local:teardown": "bash infra/test/run.sh --teardown"
   },
   "keywords": [],
   "author": "",
