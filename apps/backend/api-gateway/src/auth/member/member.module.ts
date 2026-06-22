@@ -2,7 +2,9 @@ import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { JwtService } from '@nestjs/jwt';
 import { AccountService } from '../account/account.service';
+import { ApikeyGrpcService } from '../apikey/apikey.client';
 import {
+  APIKEY_SERVICE_CLIENT_OPTIONS,
   AUTH_SERVICE_CLIENT_OPTIONS,
   MEMBER_SERVICE_CLIENT_OPTIONS,
 } from '../../common/options';
@@ -13,12 +15,19 @@ import { MemberController } from './member.controller';
 @Module({
   imports: [
     ClientsModule.register([
+      APIKEY_SERVICE_CLIENT_OPTIONS,
       AUTH_SERVICE_CLIENT_OPTIONS,
       MEMBER_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [MemberController],
-  providers: [MemberResolver, MemberService, AccountService, JwtService],
+  providers: [
+    MemberResolver,
+    MemberService,
+    AccountService,
+    JwtService,
+    ApikeyGrpcService,
+  ],
   exports: [MemberResolver, MemberService],
 })
 export class MemberModule {}
