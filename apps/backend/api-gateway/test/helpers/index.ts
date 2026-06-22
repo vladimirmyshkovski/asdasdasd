@@ -38,6 +38,10 @@ function uniqueId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function uniqueUuid(): string {
+  return crypto.randomUUID();
+}
+
 async function waitForStack(maxRetries: number = 30, delayMs: number = 2000): Promise<void> {
   for (let i = 0; i < maxRetries; i++) {
     try {
@@ -74,4 +78,4 @@ function apiKeyAuth(account: 'owner' | 'user' = 'owner'): string {
   return account === 'owner' ? OWNER_API_KEY : USER_API_KEY;
 }
 
-export { signAs, uniqueId, waitForStack, resolveTestAccountId, apiKeyAuth };
+export { signAs, uniqueId, uniqueUuid, waitForStack, resolveTestAccountId, apiKeyAuth };
