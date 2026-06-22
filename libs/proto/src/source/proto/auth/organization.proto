@@ -29,7 +29,7 @@ message Organization {
   string id = 1;
   string name = 2;
   string description = 3;
-  int64 created_at = 4;
+  int64 createdAt = 4;
 }
 
 message CreateOrganizationRequest {
@@ -42,7 +42,7 @@ message CreateOrganizationSuccessResponse {
   string id = 1;
   string name = 2;
   string description = 3;
-  optional int64 created_at = 4;
+  optional int64 createdAt = 4;
 }
 
 message CreateOrganizationErrorResponse {
@@ -65,7 +65,7 @@ message GetOrganizationSuccessResponse {
   string id = 1;
   string name = 2;
   string description = 3;
-  optional int64 created_at = 4;
+  optional int64 createdAt = 4;
 }
 
 message GetOrganizationErrorResponse {
@@ -81,8 +81,8 @@ message GetOrganizationResponse {
 }
 
 message ListOrganizationsRequest {
-  string account_id = 1;
-  optional string organization_id = 2;
+  string accountId = 1;
+  optional string organizationId = 2;
 }
 
 message ListOrganizationsSuccessResponse {
@@ -112,7 +112,7 @@ message UpdateOrganizationSuccessResponse {
   string id = 1;
   string name = 2;
   string description = 3;
-  optional int64 created_at = 4;
+  optional int64 createdAt = 4;
 }
 
 message UpdateOrganizationErrorResponse {
@@ -128,13 +128,13 @@ message UpdateOrganizationResponse {
 }
 
 message CheckPermissionRequest {
-  string account_id = 1;
-  string organization_id = 2;
+  string accountId = 1;
+  string organizationId = 2;
   string permission = 3;
 }
 
 message CheckPermissionSuccessResponse {
-  bool has_permission = 1;
+  bool hasPermission = 1;
 }
 
 message CheckPermissionErrorResponse {

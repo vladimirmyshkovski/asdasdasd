@@ -27,7 +27,7 @@ module auth {
 
 	type Organization {
 		required property name -> str;
-		required property created_at -> datetime {
+		required property createdAt -> datetime {
 			default := datetime_current();
 		};
 
@@ -41,7 +41,7 @@ module auth {
 		required property slug -> str;
 		required property name -> str;
 		required link organization -> Organization;
-		required property is_public -> bool { default := false };
+		required property isPublic -> bool { default := false };
 		multi link members := .<team[is TeamMember];
 
 		constraint exclusive on ((.organization, .slug));
@@ -50,8 +50,8 @@ module auth {
 	type TeamMember {
 		required link team -> Team;
 		required link member -> Member;
-		required property team_role -> TeamRole;
-		required property joined_at -> datetime { default := datetime_current(); };
+		required property teamRole -> TeamRole;
+		required property joinedAt -> datetime { default := datetime_current(); };
 
 		constraint exclusive on ((.team, .member));
 	}
@@ -68,7 +68,7 @@ module auth {
 		required link organization -> Organization;
 		required link account -> Account;
 		required link role -> CustomRole;
-		required property joined_at -> datetime {
+		required property joinedAt -> datetime {
 			default := datetime_current();
 		};
 
@@ -80,20 +80,20 @@ module auth {
 		required link organization -> Organization;
 		required link role -> CustomRole;
 		required property token -> str { constraint exclusive; };
-		required property expires_at -> datetime;
+		required property expiresAt -> datetime;
 		required property accepted -> bool { default := false; };
 	}
 
 	type ApiKey {
 		required link organization -> Organization;
-		required property key_hash -> str;
-		required property key_prefix -> str;
+		required property keyHash -> str;
+		required property keyPrefix -> str;
 		required property name -> str;
-		required property is_active -> bool { default := true; };
-		required property created_at -> datetime { default := datetime_current(); };
-		required link created_by -> Account;
+		required property isActive -> bool { default := true; };
+		required property createdAt -> datetime { default := datetime_current(); };
+		required link createdBy -> Account;
 
-		constraint exclusive on (.key_hash);
+		constraint exclusive on (.keyHash);
 		constraint exclusive on ((.organization, .name));
 	}
 

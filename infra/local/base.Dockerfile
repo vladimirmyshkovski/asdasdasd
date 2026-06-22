@@ -40,6 +40,10 @@ RUN pnpm --filter @kvads/minio-client-module build
 # Build common-module: creates modules/common-module/dist/ (needed by api-gateway at runtime)
 RUN pnpm --filter @kvads/common-module build
 
+# Build posthog-module and sentry-module (consumed by api-gateway at runtime)
+RUN pnpm --filter @kvads/posthog-module build
+RUN pnpm --filter @kvads/sentry-module build
+
 # edgeql files are already generated and present in the source tree
 # (they exist in apps/backend/*/edgeql/ — gitignored but present on disk)
 # They are copied into the image via the COPY apps/ step above

@@ -49,7 +49,7 @@ export class OrganizationService {
 
       const result = await this.organizationDatabaseProvider.createOrganization(
         {
-          account_id: request.accountId,
+          accountId: request.accountId,
           name: request.name,
           description: request.description,
         },
@@ -105,7 +105,7 @@ export class OrganizationService {
             id: result.id,
             name: result.name,
             description: '', // Not available in query result
-            createdAt: result.created_at ? result.created_at.getTime() : 0,
+            createdAt: result.createdAt ? result.createdAt.getTime() : 0,
           },
         };
       } else {
@@ -130,7 +130,7 @@ export class OrganizationService {
     _request: ListOrganizationsRequest,
   ): Promise<ListOrganizationsResponse> {
     try {
-      // listOrganizations doesn't have account_id in proto - would need context
+      // listOrganizations doesn't have accountId in proto - would need context
       return {
         success: {
           organizations: [],
@@ -210,8 +210,8 @@ export class OrganizationService {
       }
 
       const hasPermission = await checkPermission(this.$gel.client, {
-        account_id: request.accountId,
-        org_id: request.organizationId,
+        accountId: request.accountId,
+        orgId: request.organizationId,
         permission: request.permission as any,
       });
 

@@ -21,20 +21,20 @@ enum CustomRoleServiceErrorCode {
 
 message CustomRole {
   string id = 1;
-  string organization_id = 2;
+  string organizationId = 2;
   string name = 3;
   repeated string permissions = 4;
 }
 
 message CreateCustomRoleRequest {
-  string organization_id = 1;
+  string organizationId = 1;
   string name = 2;
   repeated string permissions = 3;
 }
 
 message CreateCustomRoleSuccessResponse {
   string id = 1;
-  string organization_id = 2;
+  string organizationId = 2;
   string name = 3;
   repeated string permissions = 4;
 }
@@ -53,12 +53,12 @@ message CreateCustomRoleResponse {
 
 message GetCustomRoleRequest {
   string id = 1;
-  optional string organization_id = 2;
+  optional string organizationId = 2;
 }
 
 message GetCustomRoleSuccessResponse {
   string id = 1;
-  string organization_id = 2;
+  string organizationId = 2;
   string name = 3;
   repeated string permissions = 4;
 }
@@ -76,11 +76,11 @@ message GetCustomRoleResponse {
 }
 
 message ListCustomRolesByOrgIdRequest {
-  string organization_id = 1;
+  string organizationId = 1;
 }
 
 message ListCustomRolesByOrgIdSuccessResponse {
-  repeated CustomRole custom_roles = 1;
+  repeated CustomRole customRoles = 1;
   int32 total = 2;
 }
 
@@ -100,12 +100,12 @@ message UpdateCustomRoleRequest {
   string id = 1;
   optional string name = 2;
   repeated string permissions = 3;
-  optional string organization_id = 5;
+  optional string organizationId = 5;
 }
 
 message UpdateCustomRoleSuccessResponse {
   string id = 1;
-  string organization_id = 2;
+  string organizationId = 2;
   string name = 3;
   repeated string permissions = 4;
 }
@@ -124,7 +124,7 @@ message UpdateCustomRoleResponse {
 
 message DeleteCustomRoleRequest {
   string id = 1;
-  optional string organization_id = 3;
+  optional string organizationId = 3;
 }
 
 message DeleteCustomRoleSuccessResponse {

@@ -9,13 +9,12 @@ import {
 } from 'class-validator';
 import {
   CreateTeamErrorResponse,
-  CreateTeamRequest,
   CreateTeamResponse,
   CreateTeamSuccessResponse,
   TeamServiceErrorCode,
 } from '@proto/auth/team.pb';
 
-export class CreateTeamRequestDto implements CreateTeamRequest {
+export class CreateTeamRequestDto {
   @IsString()
   @ApiProperty({
     description: 'Name of the team',
@@ -24,13 +23,14 @@ export class CreateTeamRequestDto implements CreateTeamRequest {
   })
   name: string;
 
+  @IsOptional()
   @IsString()
   @ApiProperty({
     description: 'Unique slug for the team',
     example: 'engineering',
-    required: true,
+    required: false,
   })
-  slug: string;
+  slug?: string;
 
   @IsUUID()
   @ApiProperty({
@@ -40,13 +40,14 @@ export class CreateTeamRequestDto implements CreateTeamRequest {
   })
   organizationId: string;
 
+  @IsOptional()
   @IsBoolean()
   @ApiProperty({
-    description: 'Whether the team is publicly visible',
+    description: 'Whether the team is publicly visible (defaults to false)',
     example: false,
-    required: true,
+    required: false,
   })
-  isPublic: boolean;
+  isPublic?: boolean;
 }
 
 export class CreateTeamSuccessResponseDto implements CreateTeamSuccessResponse {

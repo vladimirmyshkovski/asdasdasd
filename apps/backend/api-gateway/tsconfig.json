@@ -5,6 +5,7 @@
     "declaration": false,
     "removeComments": true,
     "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
     "target": "es2021",
     "lib": ["es2021", "dom"],
     "sourceMap": true,

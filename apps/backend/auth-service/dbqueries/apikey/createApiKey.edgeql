@@ -1,19 +1,19 @@
 with
-  org := (select auth::Organization filter .id = <uuid>$organization_id),
-  account := (select auth::Account filter .id = <uuid>$account_id),
+  org := (select auth::Organization filter .id = <uuid>$organizationId),
+  account := (select auth::Account filter .id = <uuid>$accountId),
   key := (insert auth::ApiKey {
     organization := org,
-    key_hash := <str>$key_hash,
-    key_prefix := <str>$key_prefix,
+    keyHash := <str>$keyHash,
+    keyPrefix := <str>$keyPrefix,
     name := <str>$name,
-    is_active := true,
-    created_by := account
+    isActive := true,
+    createdBy := account
   })
 select key {
   id,
   name,
-  key_prefix,
-  is_active,
-  created_at,
-  organization_id := .organization.id
+  keyPrefix,
+  isActive,
+  createdAt,
+  organizationId := .organization.id
 };

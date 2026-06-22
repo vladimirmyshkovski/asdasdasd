@@ -2,8 +2,8 @@ select auth::Invitation {
   id,
   email,
   role: { id, name },
-  expires_at,
+  expiresAt,
   accepted
 }
-filter .organization.id = <uuid>$org_id
+filter .organization.id = <uuid>$orgId
   and .accepted = <bool>$accepted;

@@ -1,4 +1,4 @@
-with account := (select auth::Account filter .id = <uuid>$account_id),
+with account := (select auth::Account filter .id = <uuid>$accountId),
 org := (
   insert auth::Organization {
     name := <str>$name
