@@ -1,0 +1,28 @@
+# infra/test/Dockerfile.init-edgedb
+# ----------------------------------------------------------------------------
+# Wraps the edgedb image with the LOCAL init-edgedb.sh seed script baked in.
+#
+# This is a copy of infra/ci/Dockerfile.init-edgedb, but pointing at
+# infra/test/init-edgedb.sh (which has the fixed camelCase field names).
+# We don't reuse infra/ci/Dockerfile.init-edgedb because it expects the
+# seed script in the build context root, which would require copying the
+# (still-broken) infra/ci/init-edgedb.sh.
+#
+# Build context: infra/test/
+# ----------------------------------------------------------------------------
+
+ARG EDGEDB_TAG=latest
+FROM edgedb/edgedb:${EDGEDB_TAG}
+
+USER root
+
+# gel CLI is shipped with the edgedb image; install jq for JSON parsing.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends jq ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# Bake in the LOCAL seed script. Mark executable so `bash` invocation is optional.
+COPY init-edgedb.sh /init-edgedb.sh
+RUN chmod +x /init-edgedb.sh
+
+CMD ["bash", "/init-edgedb.sh"]
