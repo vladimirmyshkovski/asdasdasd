@@ -89,9 +89,9 @@ module auth {
 		required property keyHash -> str;
 		required property keyPrefix -> str;
 		required property name -> str;
-		required property is_active -> bool { default := true; };
+		required property isActive -> bool { default := true; };
 		required property createdAt -> datetime { default := datetime_current(); };
-		required link created_by -> Account;
+		required link createdBy -> Account;
 
 		constraint exclusive on (.keyHash);
 		constraint exclusive on ((.organization, .name));

@@ -6,14 +6,14 @@ with
     keyHash := <str>$keyHash,
     keyPrefix := <str>$keyPrefix,
     name := <str>$name,
-    is_active := true,
-    created_by := account
+    isActive := true,
+    createdBy := account
   })
 select key {
   id,
   name,
   keyPrefix,
-  is_active,
+  isActive,
   createdAt,
   organizationId := .organization.id
 };

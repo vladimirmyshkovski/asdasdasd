@@ -75,7 +75,7 @@ export class ApikeyService {
           plaintextKey: plaintext,
           keyPrefix: result.keyPrefix,
           organizationId: result.organizationId,
-          isActive: result.is_active,
+          isActive: result.isActive,
           createdAt: result.createdAt.getTime(),
         },
       };
@@ -116,7 +116,7 @@ export class ApikeyService {
         };
       }
 
-      if (!result.is_active) {
+      if (!result.isActive) {
         return {
           error: {
             code: ApiKeyServiceErrorCode.UNAUTHORIZED,
@@ -213,7 +213,7 @@ export class ApikeyService {
             id: key.id,
             name: key.name,
             keyPrefix: key.keyPrefix,
-            isActive: key.is_active,
+            isActive: key.isActive,
             createdAt: key.createdAt.getTime(),
           })),
         },

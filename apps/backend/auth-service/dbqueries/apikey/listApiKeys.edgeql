@@ -2,7 +2,7 @@ select auth::ApiKey {
   id,
   name,
   keyPrefix,
-  is_active,
+  isActive,
   createdAt
 }
 filter .organization.id = <uuid>$organizationId

@@ -1,9 +1,9 @@
 select auth::ApiKey {
   id,
-  is_active,
+  isActive,
   keyHash,
   organizationId := .organization.id,
-  accountId := .created_by.id
+  accountId := .createdBy.id
 }
 filter .keyHash = <str>$keyHash
 limit 1;
