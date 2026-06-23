@@ -15,16 +15,18 @@ import {
   ORGANIZATION_SERVICE_NAME,
   OrganizationServiceClient,
 } from '@proto/auth/organization.pb';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 import { parseGRPCResponse } from '../../common/helpers';
-import { logger } from '../auth.logger';
 
 export const PERMISSIONS_KEY = 'permissions';
 
 @Logger()
 @Injectable()
 export class PermissionGuard implements CanActivate, OnModuleInit {
-  private readonly logger = logger;
+  private readonly logger = getLogger('PermissionGuard');
   private organizationService: OrganizationServiceClient;
 
   constructor(
