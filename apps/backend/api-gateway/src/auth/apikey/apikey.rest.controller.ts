@@ -1,10 +1,8 @@
 import {
-  BadGatewayException,
   Body,
   Controller,
   Get,
   HttpCode,
-  HttpException,
   Param,
   Post,
   Query,
@@ -13,8 +11,7 @@ import {
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt.guard';
 import { JwtUser } from '../decorators/jwt.decorator';
-import { ApikeyGrpcService } from './apikey.client';
-import { ApiKeyServiceErrorCode } from '@proto/auth/apikey.pb';
+import { ApikeyService } from './apikey.service';
 
 export interface CreateApiKeyRequestBody {
   name: string;
@@ -43,7 +40,7 @@ export interface ListApiKeysResponse {
 @Controller('api-keys')
 @ApiTags('api-keys')
 export class ApikeyRestController {
-  constructor(private readonly apikeyGrpcService: ApikeyGrpcService) {}
+  constructor(private readonly apikeyService: ApikeyService) {}
 
   @Post()
   @HttpCode(201)
@@ -54,29 +51,12 @@ export class ApikeyRestController {
     @JwtUser() user: { token: string; account: string },
     @Body() body: CreateApiKeyRequestBody,
   ): Promise<{ success: ApiKeyResponse }> {
-    try {
-      const result = await this.apikeyGrpcService.createKey(
-        body.name,
-        body.organizationId,
-        user.account,
-      );
-      return {
-        success: {
-          id: result.id,
-          name: result.name,
-          plaintextKey: result.plaintextKey,
-          keyPrefix: result.keyPrefix,
-          organizationId: result.organizationId,
-          isActive: result.isActive,
-          createdAt: result.createdAt,
-        },
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new BadGatewayException(
-        err instanceof Error ? err.message : 'CreateApiKey failed',
-      );
-    }
+    const result = await this.apikeyService.createKey(
+      body.name,
+      body.organizationId,
+      user.account,
+    );
+    return { success: result };
   }
 
   @Get()
@@ -86,24 +66,8 @@ export class ApikeyRestController {
   async listKeys(
     @Query('organizationId') organizationId: string,
   ): Promise<ListApiKeysResponse> {
-    try {
-      const keys = await this.apikeyGrpcService.listKeys(organizationId);
-      return {
-        keys: keys.map((k) => ({
-          id: k.id,
-          name: k.name,
-          keyPrefix: k.keyPrefix,
-          organizationId,
-          isActive: k.isActive,
-          createdAt: k.createdAt,
-        })),
-      };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new BadGatewayException(
-        err instanceof Error ? err.message : 'ListApiKeys failed',
-      );
-    }
+    const keys = await this.apikeyService.listKeys(organizationId);
+    return { keys };
   }
 
   @Post(':id/revoke')
@@ -115,20 +79,7 @@ export class ApikeyRestController {
     @Param('id') id: string,
     @Body() body: RevokeApiKeyRequestBody,
   ): Promise<{ success: { id: string } }> {
-    try {
-      const result = await this.apikeyGrpcService.revokeKey(
-        id,
-        body.organizationId,
-      );
-      return { success: result };
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw new BadGatewayException(
-        err instanceof Error ? err.message : 'RevokeApiKey failed',
-      );
-    }
+    const result = await this.apikeyService.revokeKey(id, body.organizationId);
+    return { success: result };
   }
 }
-
-// Suppress unused import warning - imported for side-effect (type re-export)
-export type { ApiKeyServiceErrorCode };
