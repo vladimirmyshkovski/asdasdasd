@@ -12,7 +12,11 @@ pnpm start:dev                      # run ALL dev servers concurrently
 pnpm generate                       # regen proto + edgeql + gql codegen
 pnpm --filter @kvads/proto build    # build a single package
 pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwright GQL)
+pnpm test:e2e:local                       # local e2e: docker compose up + suite + auto-teardown
+pnpm test:e2e:local:teardown             # tear down local e2e containers without running tests
 ```
+
+**Local e2e в одну команду:** `pnpm test:e2e:local` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`.
 
 **`pnpm build:sequential` order:** `@kvads/proto` → `@kvads/content-parser` → `@kvads/*-module` + `server` → `@kvads/*-service`. `pnpm build` (parallel) only works for incremental builds after a sequential one.
 
@@ -103,6 +107,32 @@ Check `docs/` for the domain before changing any service or library. If stale, f
 Update `docs/DEPENDENCIES.md` when adding, removing, or updating packages.
 
 **Перед изменением `.edgeql` или `.esdl` файлов** — прочитай `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 1 (Gel Schema) + §Layer 2 (EdgeQL Query). camelCase для ESDL полей и EdgeQL параметров обязателен (см. также `docs/AGENT_RULES.md` Правило 8).
+
+## Subdirectory AGENTS.md
+
+Service-/module-specific AGENTS.md live in each high-complexity directory (per `/init-deep` scoring matrix, ≥12). Each file is 30-80 lines, telegraphic style, references (does NOT duplicate) this root + `docs/AGENT_RULES.md`.
+
+| Directory | Purpose |
+|-----------|---------|
+| `apps/backend/api-gateway/AGENTS.md` | HTTP/GQL entry point; Apollo autoSchemaFile; Swagger; gRPC client to all services |
+| `apps/backend/auth-service/AGENTS.md` | gRPC microservice :4001; 7 proto domains; auth.esdl |
+| `apps/backend/telegram-service/AGENTS.md` | gRPC microservice :4003; 5 proto domains; 186 src files |
+| `apps/backend/cms-service/AGENTS.md` | gRPC microservice :4002; Schedule + Bull/Redis queue |
+| `apps/backend/payment-service/AGENTS.md` | gRPC microservice :4004 (**WIP**); 5 proto domains; standalone build |
+| `apps/backend/billing-service/AGENTS.md` | Hybrid HTTP+gRPC :4005 (**WIP**); NowPayments crypto |
+| `apps/frontend/app/AGENTS.md` | Astro main app (Telegram Web Client); 226 files; PWA; Flowbite |
+| `apps/frontend/site/AGENTS.md` | Public site; SSR :2999 \|\| Netlify; i18n (en/ru) |
+| `apps/frontend/publications/AGENTS.md` | Publications viewer; minimal layout |
+| `modules/common-module/AGENTS.md` | `parseGRPCResponse()` + client.options mega-map; imported 88x in api-gateway |
+| `modules/logger-module/AGENTS.md` | Structured logger; ESLint naming-convention off |
+| `modules/gel-module/AGENTS.md` | Gel DB provider; top-3 imported module |
+| `modules/yandex-kassa-module/AGENTS.md` | YooKassa payments; ESLint naming-convention off |
+| `modules/tgstat-module/AGENTS.md` | TGStat API; seed.ts for tests; naming-convention off |
+| `modules/pexels-module/AGENTS.md` | Pexels stock photos; naming-convention off |
+| `libs/proto/AGENTS.md` | Protobuf source of truth; top-1 imported (155 refs); `pnpm generate` |
+| `libs/gql/AGENTS.md` | Shared GraphQL models; codegen after api-gateway build |
+| `tests/e2e/AGENTS.md` | Playwright E2E; 3 browsers; needs TEST_USER_EMAIL/PASSWORD |
+| `docs/AGENTS.md` | Documentation index for agents; uses docs/INDEX.md |
 
 ## References
 
