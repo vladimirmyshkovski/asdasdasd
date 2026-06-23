@@ -5,6 +5,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { AuthModule, HealthModule, TelegramModule, config } from './';
 import { MediaModule } from './media/media.module';
 import { CmsModule } from './cms/cms.module';
+import { ApikeyModule } from './auth/apikey/apikey.module';
 import { GraphQLFormattedError } from 'graphql';
 import { PaymentModule } from './payment';
 import { BillingModule } from './billing';
@@ -29,6 +30,7 @@ import { SentryModule } from '@kvads/sentry-module';
         TelegramModule,
         PaymentModule,
         BillingModule,
+        ApikeyModule,
       ],
       playground: process.env.NODE_ENV?.startsWith('dev'),
       autoSchemaFile: true,

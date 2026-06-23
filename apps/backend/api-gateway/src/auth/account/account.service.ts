@@ -14,13 +14,15 @@ import {
   UpdateAccountResponse,
 } from '@proto/auth/account.pb';
 import { parseGRPCResponse } from '../../common/helpers';
-import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { logger } from '../auth.logger';
+import {
+  ClassLoggerDecorator as Logger,
+  getLogger,
+} from '@kvads/common-module';
 
 @Logger()
 @Injectable()
 export class AccountService implements OnModuleInit {
-  private readonly logger = logger;
+  private readonly logger = getLogger('AccountService');
   private authGRPCService: AccountServiceClient;
   constructor(@Inject(ACCOUNT_SERVICE_NAME) private authClient: ClientGrpc) {}
 
