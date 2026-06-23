@@ -1,7 +1,7 @@
-# Task #75: Централизовать ESLint конфиги
+# Task #77: Централизовать ESLint конфиги
 
 **Status**: Backlog
-**Branch**: `75-centralize-eslintrc`
+**Branch**: `77-centralize-eslintrc`
 
 **Зависимости**:
 - ⚠️ **Блокируется TASKS/76** (auth-service EdgeQL snake_case → camelCase). До завершения #76 нельзя включить `naming-convention` в auth-service — сломаем CI.
@@ -39,7 +39,7 @@
 
 ## Draft Plan
 
-1. **Pre-flight:** `git status --porcelain` — clean tree. Создать ветку `75-centralize-eslintrc` от develop. `pnpm install`.
+1. **Pre-flight:** `git status --porcelain` — clean tree. Создать ветку `77-centralize-eslintrc` от develop. `pnpm install`.
 
 2. **Investigation-фаза (КЛЮЧЕВОЙ ШАГ):** для каждого из 5 пакетов с пометкой «нужно исследовать» (auth-service, api-gateway, billing-service, cms-service, telegram-service):
    - Временно включить `naming-convention` через `--rules '{...}'` в CLI
@@ -59,7 +59,7 @@
 
 7. **`pnpm lint` — 0 errors** (включая те пакеты, где были внешние API snake_case — там rule выключен через overrides).
 
-8. **Коммит:** `chore(lint): #75 centralize ESLint configs + add naming-convention overrides`.
+8. **Коммит:** `chore(lint): #77 centralize ESLint configs + add naming-convention overrides`.
 
 9. **PR → develop.** CI должен пройти.
 
@@ -69,4 +69,4 @@
 - `root: true` в каждом пакете останется (чтобы eslint не всплывал выше в монорепе).
 - Некоторые пакеты могут иметь уникальные правила (например, `'@typescript-eslint/no-namespace': 'off'` только в proto).
 - После централизации: изменить правило в одном месте → применяется везде.
-- Если investigation находит пакет с LLM-сгенерированным snake_case (помимо auth-service), это НЕ блокирует #75 — просто создаём отдельную задачу и оставляем naming-convention выключенным в этом пакете до завершения той задачи.
+- Если investigation находит пакет с LLM-сгенерированным snake_case (помимо auth-service), это НЕ блокирует #77 — просто создаём отдельную задачу и оставляем naming-convention выключенным в этом пакете до завершения той задачи.
