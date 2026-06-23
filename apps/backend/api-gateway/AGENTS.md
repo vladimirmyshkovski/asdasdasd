@@ -30,7 +30,9 @@ src/
 | GraphQL | 4000 | `/graphql` | Apollo GraphQL endpoint (playground in dev) |
 | gRPC client | n/a | :4001-:4005 | Outbound to backend services via `@kvads/proto` |
 
-Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `PaymentModule`, `BillingModule`. `AuthModule` and `HealthModule` are REST-only (controllers, not resolvers).
+Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `PaymentModule`, `BillingModule`, `ApikeyModule`. `HealthModule` is REST-only.
+
+**Dual-channel auth:** `AuthModule` is split — REST endpoints (Swagger/Postman/3rd-party scripts) use `Authorization: X-API-KEY <key>` against `ApikeyRestController` (handled by `ApiKeyGuard`), while GraphQL requests from the Astro frontend use `Authorization: Bearer <jwt>` validated by `GqlAuthGuard`. `ApikeyResolver` is registered in Apollo `include` so users can create/manage API keys via the UI; `ApikeyModule` provides both `ApikeyRestController` (REST) and `ApikeyResolver` (GQL).
 
 ## WHERE TO LOOK
 

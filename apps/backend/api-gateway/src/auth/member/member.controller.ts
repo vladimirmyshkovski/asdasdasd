@@ -16,7 +16,7 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../guards/jwt.guard';
+import { Public } from '../decorators';
 import { ApiKeyGuard } from '../guards/apikey.guard';
 import { ApiKeyUser } from '../decorators/apikey.decorator';
 import { MemberService } from './member.service';
