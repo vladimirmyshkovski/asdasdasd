@@ -54,6 +54,7 @@ kanban-plugin: board
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
 - [ ] **65.** Наладить HealthCheck для API Gateway
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
+- [ ] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
 
 ## In Progress
 
