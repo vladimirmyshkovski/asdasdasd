@@ -6,13 +6,9 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] **8.** Подключить DependaBot к репозиторию
 - [ ] **15.** Сделать более строгим `tsconfig.json`
 - [ ] **16.** Написать строгий `eslint.config.ts` в котором мы укажем всякие `no-console`, `no-unusage-imports` и т.д
-- [/] **17.2.** Переписать старые связи с account на organization
 - [ ] **75.** [[./75-centralize-eslintrc.md|Централизовать ESLint конфиги]]
-- [ ] **18.** Реализовать балансы
-	- Описать архитектуру — [[Балансы]] ✅
 - [ ] **19.** Описать шаблон как генерировать StateLess микросервис, например, сервис генерации и поиска изображений, сервис генерации и поиска постов для социальных сетей. Задача иметь шаблон, при помощи которого можно по команде реализовать микросервис, от сервиса с 3-5 провайдеров, например, в случае по поиску изображений для постов, до GraphQL API и REST API в API Gateway, чтобы дальше можно было либо пользоваться API, либо самостоятельно подключаться frontend'ом (app) по graphql.
 - [ ] **21.** Реализовать ряд seed скриптов для инициализации БД и заполнения её нужными данными. Одни скрипты нужны для инициализации проекта (различные настройки в `EdgeDB`/`Gel`), другие скрипты для генерации запросов, клиентов `ProtoBuf` и т.д.
 - [ ] **22.** Подготовить всё для развёртывания в dev среде.
@@ -59,23 +55,23 @@ kanban-plugin: board
 - [ ] **59.** Agent Service — нейросетевой ассистент платформы с иерархией агентов (Оркестратор, Маркетолог, Копирайтер, Аналитик, Фин. Менеджер) и системой скиллов через MCP (Scalar). → [[Устройство проекта/Архитектура/Микросервисы/Agent Service]]
 - [ ] **62.** Написать интеграционные тесты для gRPC микросервисов
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
-- [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 - [ ] **65.** Наладить HealthCheck для API Gateway
-
-- [ ] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
-
 
 ## In Progress
 
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
-- [ ] **73.** Move inline EdgeQL queries to dbqueries/ convention
-- [ ] **74.** E2E Test Restructuring
 
 
 ## Done
 
+- [x] **8.** Подключить DependaBot к репозиторию
+- [x] **17.2.** Переписать старые связи с account на organization
+- [x] **18.** Реализовать балансы
+	- Описать архитектуру — [[Балансы]] ✅
+- [x] **73.** Move inline EdgeQL queries to dbqueries/ convention
+- [x] **74.** E2E Test Restructuring
 - [x] **72.** Split quality-gate.yml into Lint and Build jobs (capitalized display names)
 - [x] **70.** Усилить adoption §2.5 — PR template + CI check
 - [x] **75.** Remove authToken Vestige from Proto and Services → [[75-remove-auth-token-vestige]] (PR #22 merged)
@@ -83,15 +79,15 @@ kanban-plugin: board
 - [x] **69.** Auth API Gateway Consistency Fixes
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
-- [ ] [[66. Устранить все warnings и написать в VALIDATION.md, что их допускать нельзя]]
-- [ ] **61.** Разбить auth proto на подмодули, под каждую инстанцию.
+- [x] [[66. Устранить все warnings и написать в VALIDATION.md, что их допускать нельзя]]
+- [x] **61.** Разбить auth proto на подмодули, под каждую инстанцию.
 - [x] **14.** Расширить REST всеми методами, которые есть в каждом сервисе
-- [ ] **14.1.** Сделать описание, составить план (подзадача расширения REST)
-- [ ] **40.** Подключить [Sentry](sentry.io).
-- [ ] **39.** Подключить [Novu Documentation](https://docs.novu.co/)
-- [ ] **35.** Подключить **PostHog**.
-- [ ] **60.** Подготовить `local` инфраструктуру.
-- [ ] **51. ** Реализовать middleware в frontend/app
+- [x] **14.1.** Сделать описание, составить план (подзадача расширения REST)
+- [x] **40.** Подключить [Sentry](sentry.io).
+- [x] **39.** Подключить [Novu Documentation](https://docs.novu.co/)
+- [x] **35.** Подключить **PostHog**.
+- [x] **60.** Подготовить `local` инфраструктуру.
+- [x] **51.** Реализовать middleware в frontend/app
 - [x] **1.** Добавление документации (`/docs`)
 - [x] **2.** Добавление AGENTS.md для работы с документацией
 - [x] **3.** Обновить версии библиотек и сервисов
