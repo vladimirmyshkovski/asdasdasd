@@ -1,7 +1,8 @@
 # Task #78: Align auth-gateway module structure
 
-**Status**: In Progress
-**Branch**: `78-auth-gateway-alignment`
+**Status**: Done
+**Branch**: `feature/78-auth-gateway-alignment`
+**PR**: #27 (squash-merged to develop as 9a3f48b0)
 
 ---
 
