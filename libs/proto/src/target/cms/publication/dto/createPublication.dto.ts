@@ -5,7 +5,7 @@ import {
   CreatePublicationResponse,
   CreatePublicationSuccessResponse,
 } from "../publication.pb";
-import { IsNumber, IsString, IsUUID } from "class-validator";
+import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsUUID()
@@ -14,15 +14,19 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsUUID()
   contentId: string;
 
+  @IsOptional()
   @IsUUID()
-  channelId: string | undefined;
+  channelId?: string;
 
+  @IsOptional()
   @IsUUID()
-  postId: string | undefined;
+  postId?: string;
 
+  @IsOptional()
   @IsString()
   startDate?: string;
 
+  @IsOptional()
   @IsString()
   endDate?: string;
   /*

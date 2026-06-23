@@ -11,7 +11,12 @@ describe('CMS Content (e2e)', () => {
       const response = await request(BASE_URL)
         .post('/cms/content')
         .set('X-API-KEY', apiKeyAuth())
-        .send({ raw: uniqueId('content-raw') });
+        .send({
+          raw: JSON.stringify({
+            prevId: null,
+            files: [{ text: uniqueId('content-text'), url: 'https://example.com/file' }],
+          }),
+        });
 
       expect(response.status).toBe(201);
       expect(response.body).toHaveProperty('success');
@@ -41,7 +46,11 @@ describe('CMS Content (e2e)', () => {
       const response = await request(BASE_URL)
         .patch(`/cms/content/${contentId}`)
         .set('X-API-KEY', apiKeyAuth())
-        .send({ raw: uniqueId('content-updated') });
+        .send({
+          raw: JSON.stringify({
+            files: [{ text: uniqueId('content-updated-text'), url: 'https://example.com/updated', prevId: contentId }],
+          }),
+        });
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('success');

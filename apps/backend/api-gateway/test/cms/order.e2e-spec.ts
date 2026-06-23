@@ -23,7 +23,12 @@ describe('CMS Order (e2e)', () => {
     const contentResponse = await request(BASE_URL)
       .post('/cms/content')
       .set('X-API-KEY', apiKeyAuth())
-      .send({ raw: uniqueId('order-content') });
+      .send({
+        raw: JSON.stringify({
+          prevId: null,
+          files: [{ text: uniqueId('order-content-text'), url: 'https://example.com/order' }],
+        }),
+      });
     expect(contentResponse.status).toBe(201);
     contentId = contentResponse.body.success?.id;
     expect(contentId).toBeDefined();

@@ -94,6 +94,36 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 3.5 Create cms database + run migrations
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Create cms database"
+step "Creating cms database..."
+if retry 3 2 gel --no-cli-update-check --dsn "$MAIN_DSN" database create cms 2>/dev/null; then
+  pass "CMS database created."
+else
+  pass "CMS database already exists."
+fi
+
+CMS_DSN="gel://edgedb:${EDGEDB_PASSWORD}@${EDGEDB_HOST}:${EDGEDB_PORT}/cms?tls_security=insecure"
+
+CURRENT_STEP="Run migrations for cms"
+step "Running migrations for cms (schema-dir=/dbschema/cms)..."
+CMS_MIGRATION_COUNT=$(retry 3 2 gel --no-cli-update-check --dsn "$CMS_DSN" query "SELECT count(schema::Migration)" -F json 2>/dev/null | jq -r '.[0]' 2>/dev/null || echo "0")
+CMS_MIGRATION_COUNT=${CMS_MIGRATION_COUNT:-0}
+
+if [ "$CMS_MIGRATION_COUNT" -gt 0 ]; then
+  pass "CMS migrations already applied ($CMS_MIGRATION_COUNT migration(s) found). Skipping gel migrate."
+else
+  step "No CMS migrations found -- running gel migrate..."
+  if retry 3 5 gel --no-cli-update-check migrate --schema-dir /dbschema/cms --dsn "$CMS_DSN"; then
+    pass "CMS migrations applied successfully."
+  else
+    fail "CMS migrations failed."
+    exit 1
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 # 4. Seed test Identity + Account
 # ---------------------------------------------------------------------------
 CURRENT_STEP="Seed test Identity + Account"

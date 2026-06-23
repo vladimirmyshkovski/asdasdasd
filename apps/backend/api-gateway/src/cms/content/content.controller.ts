@@ -62,9 +62,13 @@ export class ContentController {
     type: UpdateContentByIdResponseDto,
   })
   async updateContentById(
-    @Body() request: UpdateContentByIdRequestDto,
+    @Param('id') id: string,
+    @Body() body: { raw: string },
   ): Promise<UpdateContentByIdResponseDto> {
-    return await this.contentService.updateContentById(request);
+    return await this.contentService.updateContentById({
+      id,
+      raw: body.raw,
+    } as UpdateContentByIdRequestDto);
   }
 
   /**
@@ -76,8 +80,10 @@ export class ContentController {
     type: DeleteContentByIdResponseDto,
   })
   async deleteContentById(
-    @Body() request: DeleteContentByIdRequestDto,
+    @Param('id') id: string,
   ): Promise<DeleteContentByIdResponseDto> {
-    return await this.contentService.deleteContentById(request);
+    return await this.contentService.deleteContentById({
+      id,
+    } as DeleteContentByIdRequestDto);
   }
 }

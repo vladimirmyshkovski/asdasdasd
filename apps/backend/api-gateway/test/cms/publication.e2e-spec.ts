@@ -23,7 +23,12 @@ describe('CMS Publication (e2e)', () => {
     const contentResponse = await request(BASE_URL)
       .post('/cms/content')
       .set('X-API-KEY', apiKeyAuth())
-      .send({ raw: uniqueId('pub-content') });
+      .send({
+        raw: JSON.stringify({
+          prevId: null,
+          files: [{ text: uniqueId('pub-content-text'), url: 'https://example.com/pub' }],
+        }),
+      });
     expect(contentResponse.status).toBe(201);
     contentId = contentResponse.body.success?.id;
     expect(contentId).toBeDefined();
