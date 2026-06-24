@@ -37,5 +37,20 @@
     "glob": "^13.0.6",
     "package-json-from-dist": "^1.0.1",
     "ts-proto-descriptors": "^2.1.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@apollo/protobufjs",
+      "@compodoc/compodoc",
+      "@nestjs/core",
+      "@swc/core",
+      "esbuild",
+      "protobufjs",
+      "bcrypt",
+      "keccak",
+      "sharp",
+      "@ffprobe-installer/linux-x64",
+      "@gel/generate"
+    ]
   }
 }
