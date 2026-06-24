@@ -67,6 +67,7 @@ kanban-plugin: board
 
 ## Done
 
+- [x] **79.** Update dev dependencies (merge Dependabot PRs #2, #3, #4) → [[./79-update-dev-types.md]] (PR #30)
 - [x] **8.** Подключить DependaBot к репозиторию
 - [x] **17.2.** Переписать старые связи с account на organization
 - [x] **18.** Реализовать балансы
