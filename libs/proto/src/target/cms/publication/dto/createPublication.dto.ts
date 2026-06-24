@@ -29,6 +29,10 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsOptional()
   @IsString()
   endDate?: string;
+
+  @IsOptional()
+  @IsString()
+  status?: string;
   /*
   @IsString()
   content: string;
