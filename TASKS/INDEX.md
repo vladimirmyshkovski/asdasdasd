@@ -55,6 +55,7 @@ kanban-plugin: board
 - [ ] **65.** Наладить HealthCheck для API Gateway
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
 - [x] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
+- [x] **80.** Add CMS service to local e2e test stack: add `cms` container to `infra/test/docker-compose.yml`, init cms EdgeDB, use `CMS_SERVICE_URL` env, run 4 cms e2e suites alongside auth e2e via `pnpm test:e2e:local:teardown` → [[80-cms-e2e-test-stack]] (PR #25 merged)
 
 ## In Progress
 
