@@ -1,4 +1,4 @@
-import { IsUUID } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 import {
   CreatePlanErrorResponse,
   CreatePlanRequest,
@@ -11,8 +11,17 @@ export class CreatePlanRequestDto implements CreatePlanRequest {
   @IsUUID()
   channelId: string;
 
-  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   name: string;
+
+  @IsOptional()
+  @IsString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsString()
+  endDate?: string;
 }
 export class CreatePlanSuccessResponseDto implements CreatePlanSuccessResponse {
   @IsUUID()

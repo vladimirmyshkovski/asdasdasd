@@ -50,7 +50,6 @@ import {
 } from '@kvads/proto/dist/target/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
-import { toEdgedbDate } from '../../common/helpers';
 import { CreatePublicationInputDto } from '../dto/createPublicationInputDto';
 
 @Injectable()
@@ -63,13 +62,19 @@ export class PublicationDatabaseProvider {
     const { contentId, planId, channelId, startDate, endDate, postId, status } =
       request;
 
+    const now = new Date();
+    const effectiveStartDate = startDate ? startDate : now.toISOString();
+    const effectiveEndDate = endDate
+      ? endDate
+      : new Date(now.getTime() + 3_600_000).toISOString();
+
     const { id } = await createPublication(this.$gel.client, {
       contentId,
       channelId,
       planId,
       postId,
-      startDate: startDate ? startDate : toEdgedbDate(new Date(Date.now())),
-      endDate: endDate ? endDate : toEdgedbDate(new Date(Date.now())),
+      startDate: effectiveStartDate,
+      endDate: effectiveEndDate,
       status: status == undefined ? 'Created' : (status as PublicationStatus),
     });
     return { id };

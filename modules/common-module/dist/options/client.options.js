@@ -85,7 +85,7 @@ exports.options = {
         options: {
             package: publication_pb_1.CMS_PACKAGE_NAME,
             protoPath: baseProtoPath + "/cms/plan.proto",
-            url: "localhost:4002",
+            url: process.env.CMS_SERVICE_URL || "localhost:4002",
         },
     },
     [content_pb_1.CONTENT_SERVICE_NAME]: {
@@ -93,7 +93,7 @@ exports.options = {
         transport: microservices_1.Transport.GRPC,
         options: {
             protoPath: baseProtoPath + "/cms/content.proto",
-            url: "localhost:4002",
+            url: process.env.CMS_SERVICE_URL || "localhost:4002",
             package: publication_pb_1.CMS_PACKAGE_NAME,
         },
     },
@@ -102,7 +102,7 @@ exports.options = {
         transport: microservices_1.Transport.GRPC,
         options: {
             protoPath: baseProtoPath + "/cms/publication.proto",
-            url: "localhost:4002",
+            url: process.env.CMS_SERVICE_URL || "localhost:4002",
             package: publication_pb_1.CMS_PACKAGE_NAME,
         },
     },
@@ -111,7 +111,7 @@ exports.options = {
         transport: microservices_1.Transport.GRPC,
         options: {
             protoPath: baseProtoPath + "/cms/order.proto",
-            url: "localhost:4002",
+            url: process.env.CMS_SERVICE_URL || "localhost:4002",
             package: publication_pb_1.CMS_PACKAGE_NAME,
         },
     },
