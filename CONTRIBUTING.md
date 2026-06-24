@@ -80,6 +80,36 @@ gh pr create --base develop --title '{N}: {title}' --body 'Closes #{N}. {descrip
 
 > **Done Criteria (Task Lifecycle):** `docs/VALIDATION.md` → §8
 
+### Common Pitfall: Lifecycle Check always fails on first push
+
+> The `Task Lifecycle Check` workflow reads `github.event.pull_request.body` — a **snapshot captured at event time** (when PR was opened or a commit was pushed). Editing the PR body afterwards does NOT re-trigger the workflow, and `gh run rerun` uses the SAME cached body that failed.
+>
+> **What does NOT work** (silently fails or reruns with cached body):
+> - `gh pr edit --body "..."`
+> - `gh pr edit --body-file <file>`
+> - `gh api PATCH .../pulls/$N -F body=@file`
+> - `gh run rerun <run-id> --failed`
+> - `gh pr close $N && gh pr reopen $N`
+>
+> **What WORKS**: Push a new commit. This creates a new `pull_request` event with the CURRENT body.
+>
+> ```bash
+> git commit --allow-empty -m "chore: trigger CI with updated body"
+> git push origin <branch>
+> ```
+>
+> **Fix from the start** (preferred): Always include `Closes #N` or `TASKS/<file>.md` in your initial `gh pr create --body "..."`:
+>
+> ```bash
+> gh pr create --base develop \
+>   --title "feat(scope): #78 {title}" \
+>   --body "Closes #78
+
+{short description}"
+> ```
+>
+> See `.omo/notepads/task-lifecycle-check-gotchas/issue.md` for the full failure timeline (PR #28 took 8 attempts to pass).
+
 ---
 
 ## 3. Commit Conventions (Conventional Commits)
