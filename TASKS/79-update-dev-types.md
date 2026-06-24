@@ -1,6 +1,6 @@
 # Task #79: Update dev dependencies (merge Dependabot PRs #2, #3, #4)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `79-update-dev-types`
 
 ---

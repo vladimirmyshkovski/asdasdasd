@@ -61,11 +61,11 @@ kanban-plugin: board
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
-- [ ] **79.** Update dev dependencies (merge Dependabot PRs #2, #3, #4) → [[./79-update-dev-types.md]]
 
 
 ## Done
 
+- [x] **79.** Update dev dependencies (merge Dependabot PRs #2, #3, #4) → [[./79-update-dev-types.md]] (PR #30)
 - [x] **8.** Подключить DependaBot к репозиторию
 - [x] **17.2.** Переписать старые связи с account на organization
 - [x] **18.** Реализовать балансы
