@@ -56,13 +56,13 @@ kanban-plugin: board
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
 - [x] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
 - [x] **80.** Add CMS service to local e2e test stack: add `cms` container to `infra/test/docker-compose.yml`, init cms EdgeDB, use `CMS_SERVICE_URL` env, run 4 cms e2e suites alongside auth e2e via `pnpm test:e2e:local:teardown` → [[80-cms-e2e-test-stack]] (PR #25 merged)
+- [x] **81.** Prevent Task Lifecycle Check first-push failure → [[81-lifecycle-check-docs-fix]] (PR #29 merged)
 
 ## In Progress
 
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
-- [/] **81.** Prevent Task Lifecycle Check first-push failure → [[81-lifecycle-check-docs-fix]]
 
 
 ## Done
