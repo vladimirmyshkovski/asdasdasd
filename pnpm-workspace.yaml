@@ -41,3 +41,21 @@ minimumReleaseAgeExclude:
   - '@posthog/types@1.383.0'
   - posthog-js@1.383.0
   - posthog-node@5.36.5
+
+onlyBuiltDependencies:
+  - '@apollo/protobufjs'
+  - '@compodoc/compodoc'
+  - '@ffprobe-installer/linux-x64'
+  - '@gel/generate'
+  - '@nestjs/core'
+  - '@scarf/scarf'
+  - '@swc/core'
+  - bcrypt
+  - bufferutil
+  - es5-ext
+  - esbuild
+  - keccak
+  - msgpackr-extract
+  - protobufjs
+  - sharp
+  - utf-8-validate
