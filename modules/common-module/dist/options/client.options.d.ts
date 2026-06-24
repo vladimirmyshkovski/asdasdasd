@@ -60,7 +60,7 @@ export declare const options: {
         readonly options: {
             readonly package: "cms";
             readonly protoPath: string;
-            readonly url: "localhost:4002";
+            readonly url: string;
         };
     };
     readonly ContentService: {
@@ -68,7 +68,7 @@ export declare const options: {
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
-            readonly url: "localhost:4002";
+            readonly url: string;
             readonly package: "cms";
         };
     };
@@ -77,7 +77,7 @@ export declare const options: {
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
-            readonly url: "localhost:4002";
+            readonly url: string;
             readonly package: "cms";
         };
     };
@@ -86,7 +86,7 @@ export declare const options: {
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
-            readonly url: "localhost:4002";
+            readonly url: string;
             readonly package: "cms";
         };
     };
@@ -241,7 +241,7 @@ export declare const PLAN_SERVICE_CLIENT_OPTIONS: {
     readonly options: {
         readonly package: "cms";
         readonly protoPath: string;
-        readonly url: "localhost:4002";
+        readonly url: string;
     };
 };
 export declare const CONTENT_SERVICE_CLIENT_OPTIONS: {
@@ -249,7 +249,7 @@ export declare const CONTENT_SERVICE_CLIENT_OPTIONS: {
     readonly transport: Transport.GRPC;
     readonly options: {
         readonly protoPath: string;
-        readonly url: "localhost:4002";
+        readonly url: string;
         readonly package: "cms";
     };
 };
@@ -258,7 +258,7 @@ export declare const PUBLICATION_SERVICE_CLIENT_OPTIONS: {
     readonly transport: Transport.GRPC;
     readonly options: {
         readonly protoPath: string;
-        readonly url: "localhost:4002";
+        readonly url: string;
         readonly package: "cms";
     };
 };
@@ -267,7 +267,7 @@ export declare const PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS: {
     readonly transport: Transport.GRPC;
     readonly options: {
         readonly protoPath: string;
-        readonly url: "localhost:4002";
+        readonly url: string;
         readonly package: "cms";
     };
 };

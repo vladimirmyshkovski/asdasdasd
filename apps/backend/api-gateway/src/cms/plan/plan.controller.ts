@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreatePlanRequest,
@@ -22,8 +22,22 @@ export class PlanController {
   @ApiOkResponse({
     description: 'Get plan by id',
   })
-  async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
+  async getPlanById(@Param('id') id: string): Promise<GetPlanByIdResponse> {
+    const request: GetPlanByIdRequest = { id };
     return await this.planService.getPlanById(request);
+  }
+
+  /**
+   * Create plan
+   */
+  @Post('create')
+  @ApiCreatedResponse({
+    description: 'Create plan',
+  })
+  async createPlan(
+    @Body() request: CreatePlanRequest,
+  ): Promise<CreatePlanResponse> {
+    return await this.planService.createPlan(request);
   }
 
   /**
@@ -34,19 +48,8 @@ export class PlanController {
     description: 'Get plans',
   })
   async getPlansByChannelId(
-    request: GetPlansByChannelIdRequest,
+    @Body() request: GetPlansByChannelIdRequest,
   ): Promise<GetPlansByChannelIdResponse> {
     return await this.planService.getPlansByChannelId(request);
-  }
-
-  /**
-   * Create plan
-   */
-  @Post('create')
-  @ApiCreatedResponse({
-    description: 'Create plan',
-  })
-  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    return await this.planService.createPlan(request);
   }
 }

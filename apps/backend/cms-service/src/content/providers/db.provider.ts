@@ -57,13 +57,23 @@ export class ContentDatabaseProvider implements ContentProvider {
   async getContentById(
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
-    return await getContentById(gelClient, input);
+    return await getContentById(
+      gelClient.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 
   async getMessageContentByContentId(
     input: GetMessageContentByContentIdArgs,
   ): Promise<GetMessageContentByContentIdReturns> {
-    return await getMessageContentByContentId(gelClient, input);
+    return await getMessageContentByContentId(
+      gelClient.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      input,
+    );
   }
 
   async switchIsDeletedContentById(

@@ -2,12 +2,13 @@
 # ----------------------------------------------------------------------------
 # Minimal LOCAL e2e test stack. Built from source — no ghcr.io dependency.
 #
-# 5 services only (vs 10 in infra/local/):
+# 6 services only (vs 10 in infra/local/):
 #   - edgedb      : public image, working healthcheck (gel query, not edgedb ping)
 #   - redis       : public image
 #   - init-edgedb : reuses infra/ci/Dockerfile.init-edgedb + init-edgedb.sh seed script
 #   - auth        : built from infra/local/services/auth-service/Dockerfile.dev
 #   - api         : built from infra/local/services/api-gateway/Dockerfile.dev
+#   - cms         : built from infra/local/services/cms-service/Dockerfile.dev
 #
 # Why NOT infra/ci/docker-compose.yml:
 #   - infra/ci/ pulls pre-built images from ghcr.io/kvads (private registry, no auth locally)
@@ -48,7 +49,7 @@ services:
       timeout: 3s
       retries: 5
     ports:
-      - '127.0.0.1:6379:6379'
+      - '127.0.0.1:6380:6379'
 
   init-edgedb:
     # Build context is infra/test/ (not infra/ci/) because the LOCAL
@@ -63,6 +64,7 @@ services:
     volumes:
       - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
       - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+      - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
     environment:
       EDGEDB_HOST: edgedb
       EDGEDB_PORT: '5656'
@@ -101,6 +103,40 @@ services:
       init-edgedb:
         condition: service_completed_successfully
 
+  cms:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/cms-service/Dockerfile.dev
+    container_name: kvads-e2e-cms
+    hostname: cms
+    environment:
+      PORT: 4002
+      NOVU_API_KEY: test-api-key-for-ci
+      NOVU_SECRET_KEY: test-secret-key-for-ci
+      QUEUE_HOST: redis
+      QUEUE_PORT: "6379"
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/cms?tls_security=insecure
+      GEL_CLIENT_TLS_SECURITY: insecure
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/backend/cms-service/src:/workspace/apps/backend/cms-service/src:ro
+      - ../../apps/backend/cms-service/dbqueries:/workspace/apps/backend/cms-service/dbqueries:ro
+      - ../../apps/backend/cms-service/edgeql:/workspace/apps/backend/cms-service/edgeql
+      - ../../apps/backend/cms-service/package.json:/workspace/apps/backend/cms-service/package.json:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+      - ../../proto:/workspace/proto:ro
+    ports:
+      - '127.0.0.1:4002:4002'
+    depends_on:
+      redis:
+        condition: service_healthy
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
   api:
     build:
       context: ../../
@@ -111,6 +147,7 @@ services:
       PORT: 4000
       JWT_ACCESS_SECRET: ci-test-secret
       AUTH_SERVICE_URL: auth:4001
+      CMS_SERVICE_URL: cms:4002
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main?tls_security=insecure
       GEL_CLIENT_TLS_SECURITY: insecure
       CHOKIDAR_USEPOLLING: 'true'

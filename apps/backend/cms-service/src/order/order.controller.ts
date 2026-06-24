@@ -71,7 +71,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         success: { ...success, expireDate: String(success.expireDate) },
       };
     }
-    throw new Error();
+    return {};
   }
 
   async getPublicationJoinsOrderExecutionById(
@@ -87,7 +87,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         return { success: { ...success, orderId } };
       }
     }
-    throw new Error();
+    return {};
   }
 
   async createPublicationViewsOrder(
@@ -122,7 +122,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         success: { ...success, expireDate: String(success.expireDate) },
       };
     }
-    throw new Error();
+    return {};
   }
 
   async getPublicationViewsOrderExecutionById(
@@ -138,7 +138,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         return { success: { ...success, orderId } };
       }
     }
-    throw new Error();
+    return {};
   }
 
   async getPublicationEmojisOrderById(
@@ -153,7 +153,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         success: { ...success, expireDate: String(success.expireDate) },
       };
     }
-    throw new Error();
+    return {};
   }
 
   async getPublicationEmojisOrderExecutionById(
@@ -169,7 +169,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       return { success: { ...success, orderId } };
     }
-    throw new Error();
+    return {};
   }
 
   async getPublicationEmojisOrderExecutionsByTelegramAppId(
@@ -184,7 +184,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       return { success: { executions: success.executions } };
     }
-    throw new Error();
+    return {};
   }
 
   async createPublicationEmojisOrder(

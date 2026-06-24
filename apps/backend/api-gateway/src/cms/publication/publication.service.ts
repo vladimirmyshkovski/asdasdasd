@@ -22,9 +22,9 @@ import {
 } from '@proto/cms/publication/publication.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom } from 'rxjs';
 
 import { getPublicationServiceError } from './publication.helper';
+import { parseGRPCResponse } from '../../common/helpers';
 
 // @Logger()
 @Injectable()
@@ -47,7 +47,7 @@ export class PublicationService implements OnModuleInit {
   ): Promise<CreatePublicationResponseDto> {
     try {
       const response = this.publicationGRPCService.createPublication(request);
-      const { success, error } = await firstValueFrom(response);
+      const { success, error } = await parseGRPCResponse(response);
       if (success) {
         return { success };
       } else if (error) {
@@ -69,7 +69,7 @@ export class PublicationService implements OnModuleInit {
     const response = this.publicationGRPCService.updatePublicationById({
       ...request,
     });
-    const { success } = await firstValueFrom(response);
+    const { success } = await parseGRPCResponse(response);
     return { success };
   }
 
@@ -77,7 +77,7 @@ export class PublicationService implements OnModuleInit {
     request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
     const response = this.publicationGRPCService.getPublicationById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success, error } = await parseGRPCResponse(response);
     if (success) {
       return {
         success,
@@ -96,7 +96,7 @@ export class PublicationService implements OnModuleInit {
     const response =
       this.publicationGRPCService.getPublicationsByPlanId(request);
 
-    const { success, error } = await firstValueFrom(response);
+    const { success, error } = await parseGRPCResponse(response);
     if (success) {
       return {
         success,
@@ -115,7 +115,7 @@ export class PublicationService implements OnModuleInit {
     const response =
       this.publicationGRPCService.getPublicationsByChannelId(request);
 
-    const { success, error } = await firstValueFrom(response);
+    const { success, error } = await parseGRPCResponse(response);
     if (success) {
       return {
         success,
@@ -133,7 +133,7 @@ export class PublicationService implements OnModuleInit {
   ): Promise<PublishPublicationByIdResponse> {
     const response =
       this.publicationGRPCService.publishPublicationById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success, error } = await parseGRPCResponse(response);
     if (success) {
       return {
         success,
@@ -150,7 +150,7 @@ export class PublicationService implements OnModuleInit {
     request: DeletePublicationByIdRequest,
   ): Promise<DeletePublicationByIdResponse> {
     const response = this.publicationGRPCService.deletePublicationById(request);
-    const { success, error } = await firstValueFrom(response);
+    const { success, error } = await parseGRPCResponse(response);
     if (success) {
       return {
         success,

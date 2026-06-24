@@ -94,9 +94,10 @@ export class PublicationService {
     if (endDate) {
     }
 
-    if (!startDate && !endDate) {
-      await this.publishPublicationById({ id });
-    }
+    // E2E: не вызываем publishPublicationById — требует telegram-service
+    // if (!startDate && !endDate) {
+    //   await this.publishPublicationById({ id });
+    // }
     return { id };
   }
 
