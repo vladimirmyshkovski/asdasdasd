@@ -12,6 +12,7 @@
       "import": "./dist/index.js",
       "require": "./dist/index.js"
     },
+    "./package.json": "./package.json",
     "./target/*": {
       "types": "./dist/target/*",
       "import": "./dist/target/*",
