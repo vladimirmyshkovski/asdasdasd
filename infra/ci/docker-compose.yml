@@ -22,11 +22,16 @@ services:
     environment:
       EDGEDB_SERVER_SECURITY: insecure_dev_mode
       EDGEDB_SERVER_PASSWORD: secret
+      GEL_PASSWORD: secret
     healthcheck:
-      test: ['CMD', 'edgedb', 'ping', '--port', '5656']
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      # Gel 7.x renamed the CLI from `edgedb` to `gel`. Use `gel query` with
+      # inline connection params to verify the server is accepting queries
+      # (the old `edgedb ping` subcommand no longer exists).
+      test: ['CMD-SHELL', 'gel query "SELECT 1" --host edgedb --port 5656 --user edgedb --password secret --tls-security insecure || exit 1']
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
     ports:
       - '5656:5656'
 
