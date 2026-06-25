@@ -39,6 +39,7 @@ concurrency:
 
 jobs:
   e2e-rest:
+    name: "E2E REST"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,42 +77,45 @@ jobs:
       - name: Run REST E2E tests
         run: cd apps/backend/api-gateway && pnpm test:e2e --config ./test/jest-e2e.config.ts
 
-  e2e-gql:
-    if: ${{ inputs.run-gql == true }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Login to GitHub Container Registry
-        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PAT }}
-      - name: Pull pre-built images
-        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
-        env:
-          TAG: ${{ inputs.tag || 'latest' }}
-        run: |
-          set -e
-          for svc in api-gateway auth-service cms-service; do
-            docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
-          done
-          docker pull ghcr.io/vladimirmyshkovski/kvads-local-base:${TAG}
-          docker pull ghcr.io/vladimirmyshkovski/init-edgedb:${TAG}
-      - name: Setup test infrastructure
-        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
-        env:
-          TAG: ${{ inputs.tag || 'latest' }}
-        run: TAG=${TAG} make -C infra/ci up
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.9.0
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps
-      - name: Run GraphQL/Playwright tests
-        run: cd apps/backend/api-gateway && pnpm exec playwright test
+  # e2e-gql: disabled — no Playwright/GraphQL tests exist on this stage.
+  # Re-enable when tests are actually written (separate task).
+  #
+  # e2e-gql:
+  #   if: ${{ inputs.run-gql == true }}
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Login to GitHub Container Registry
+  #       if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+  #       uses: docker/login-action@v3
+  #       with:
+  #         registry: ghcr.io
+  #         username: ${{ github.actor }}
+  #         password: ${{ secrets.GHCR_PAT }}
+  #     - name: Pull pre-built images
+  #       if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+  #       env:
+  #         TAG: ${{ inputs.tag || 'latest' }}
+  #       run: |
+  #         set -e
+  #         for svc in api-gateway auth-service cms-service; do
+  #           docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
+  #         done
+  #         docker pull ghcr.io/vladimirmyshkovski/kvads-local-base:${TAG}
+  #         docker pull ghcr.io/vladimirmyshkovski/init-edgedb:${TAG}
+  #     - name: Setup test infrastructure
+  #       if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+  #       env:
+  #         TAG: ${{ inputs.tag || 'latest' }}
+  #       run: TAG=${TAG} make -C infra/ci up
+  #     - uses: pnpm/action-setup@v4
+  #       with:
+  #         version: 9
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22.9.0
+  #         cache: pnpm
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm exec playwright install --with-deps
+  #     - name: Run GraphQL/Playwright tests
+  #       run: cd apps/backend/api-gateway && pnpm exec playwright test
