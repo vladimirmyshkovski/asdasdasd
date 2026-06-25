@@ -57,6 +57,7 @@ kanban-plugin: board
 - [x] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
 - [x] **80.** Add CMS service to local e2e test stack: add `cms` container to `infra/test/docker-compose.yml`, init cms EdgeDB, use `CMS_SERVICE_URL` env, run 4 cms e2e suites alongside auth e2e via `pnpm test:e2e:local:teardown` → [[80-cms-e2e-test-stack]] (PR #25 merged)
 - [x] **81.** Prevent Task Lifecycle Check first-push failure → [[81-lifecycle-check-docs-fix]] (PR #29 merged)
+- [x] **82.** Fix libs/proto build pipeline: drop `compile:pb:js` source pollution, add `exports` map with `"./target/*"` wildcard, rewrite 155 imports across 120 files from `@kvads/proto/{src,dist}/target/...` → `@kvads/proto/target/...`, add `paths` to 8 tsconfigs, verify with e2e (8 suites passed, 25 tests, 4 skipped) → [[82-proto-build-imports-fix]] (PR #31 + PR #35 merged)
 
 ## In Progress
 
