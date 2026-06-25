@@ -14,7 +14,7 @@ import {
   AcceptInvitationResponse,
   RevokeInvitationRequest,
   RevokeInvitationResponse,
-} from '@kvads/proto/src/target/auth/invitation.pb';
+} from '@kvads/proto/target/auth/invitation.pb';
 import { InvitationService } from './invitation.service';
 
 @Controller()

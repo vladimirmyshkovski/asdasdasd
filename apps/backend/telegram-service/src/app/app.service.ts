@@ -32,7 +32,7 @@ import {
   GetAllTelegramAppIdsRequest,
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@kvads/proto/target/telegram/app.pb';
 import { ConstraintViolationError } from 'gel';
 
 @Injectable()

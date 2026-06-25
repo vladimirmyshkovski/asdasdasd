@@ -9,8 +9,8 @@ import type {
   RevokeApiKeyResponse,
   ListApiKeysRequest,
   ListApiKeysResponse,
-} from '@kvads/proto/src/target/auth/apikey.pb';
-import { ApiKeyServiceControllerMethods } from '@kvads/proto/src/target/auth/apikey.pb';
+} from '@kvads/proto/target/auth/apikey.pb';
+import { ApiKeyServiceControllerMethods } from '@kvads/proto/target/auth/apikey.pb';
 
 @Controller()
 @ApiKeyServiceControllerMethods()

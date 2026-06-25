@@ -5,7 +5,7 @@ import {
   GetContentByIdResponse,
   MessageContent,
   GetContentByIdSuccessResponse,
-} from '@kvads/proto/dist/target/cms/content/content.pb';
+} from '@kvads/proto/target/cms/content/content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
 export class GetContentByIdRequestDto implements GetContentByIdRequest {

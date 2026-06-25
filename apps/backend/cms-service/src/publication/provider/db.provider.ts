@@ -47,7 +47,7 @@ import {
   CreateJobOutputDto,
   GetJobByIdInputDto,
   GetJobByIdOutputDto,
-} from '@kvads/proto/dist/target/cms/publication/dto';
+} from '@kvads/proto/target/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
 import { CreatePublicationInputDto } from '../dto/createPublicationInputDto';
