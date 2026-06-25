@@ -3,35 +3,35 @@ import { Transport } from "@nestjs/microservices";
 import {
   TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
   TELEGRAM_PACKAGE_NAME,
-} from "@kvads/proto/src/target/telegram/legacyauth.pb";
-import { TELEGRAM_AUTH_SERVICE_NAME } from "@kvads/proto/src/target/telegram/auth.pb";
-import { TELEGRAM_APP_SERVICE_NAME } from "@kvads/proto/src/target/telegram/app.pb";
-import { TELEGRAM_CHANNEL_SERVICE_NAME } from "@kvads/proto/src/target/telegram/channel.pb";
+} from "@kvads/proto/target/telegram/legacyauth.pb";
+import { TELEGRAM_AUTH_SERVICE_NAME } from "@kvads/proto/target/telegram/auth.pb";
+import { TELEGRAM_APP_SERVICE_NAME } from "@kvads/proto/target/telegram/app.pb";
+import { TELEGRAM_CHANNEL_SERVICE_NAME } from "@kvads/proto/target/telegram/channel.pb";
 import {
   PAYMENT_EVM_INVOICE_SERVICE_NAME,
   PAYMENT_PACKAGE_NAME,
-} from "@kvads/proto/src/target/payment/invoice/invoice.pb";
-import { PAYMENT_PLAN_SERVICE_NAME } from "@kvads/proto/src/target/payment/plan/plan.pb";
-import { PLAN_SERVICE_NAME } from "@kvads/proto/src/target/cms/plan.pb";
+} from "@kvads/proto/target/payment/invoice/invoice.pb";
+import { PAYMENT_PLAN_SERVICE_NAME } from "@kvads/proto/target/payment/plan/plan.pb";
+import { PLAN_SERVICE_NAME } from "@kvads/proto/target/cms/plan.pb";
 import {
   CMS_PACKAGE_NAME,
   PUBLICATION_SERVICE_NAME,
-} from "@kvads/proto/src/target/cms/publication/publication.pb";
-import { CONTENT_SERVICE_NAME } from "@kvads/proto/src/target/cms/content/content.pb";
+} from "@kvads/proto/target/cms/publication/publication.pb";
+import { CONTENT_SERVICE_NAME } from "@kvads/proto/target/cms/content/content.pb";
 import {
   AUTH_PACKAGE_NAME,
   ACCOUNT_SERVICE_NAME,
-} from "@kvads/proto/src/target/auth/account.pb";
-import { ORGANIZATION_SERVICE_NAME } from "@kvads/proto/src/target/auth/organization.pb";
-import { TEAM_SERVICE_NAME } from "@kvads/proto/src/target/auth/team.pb";
-import { MEMBER_SERVICE_NAME } from "@kvads/proto/src/target/auth/member.pb";
-import { CUSTOM_ROLE_SERVICE_NAME } from "@kvads/proto/src/target/auth/customrole.pb";
-import { INVITATION_SERVICE_NAME } from "@kvads/proto/src/target/auth/invitation.pb";
-import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/src/target/cms/order/order.pb";
-import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/src/target/payment/currency/currency.pb";
-import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/src/target/payment/amount/amount.pb";
-import { PAYMENT_OPERATION_SERVICE_NAME } from "@kvads/proto/src/target/payment/operation/operation.pb";
-import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/src/target/telegram/bot.pb";
+} from "@kvads/proto/target/auth/account.pb";
+import { ORGANIZATION_SERVICE_NAME } from "@kvads/proto/target/auth/organization.pb";
+import { TEAM_SERVICE_NAME } from "@kvads/proto/target/auth/team.pb";
+import { MEMBER_SERVICE_NAME } from "@kvads/proto/target/auth/member.pb";
+import { CUSTOM_ROLE_SERVICE_NAME } from "@kvads/proto/target/auth/customrole.pb";
+import { INVITATION_SERVICE_NAME } from "@kvads/proto/target/auth/invitation.pb";
+import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/target/cms/order/order.pb";
+import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/target/payment/currency/currency.pb";
+import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/target/payment/amount/amount.pb";
+import { PAYMENT_OPERATION_SERVICE_NAME } from "@kvads/proto/target/payment/operation/operation.pb";
+import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/target/telegram/bot.pb";
 
 const baseProtoPath = join(
   __dirname,

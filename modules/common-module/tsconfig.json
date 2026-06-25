@@ -13,10 +13,29 @@
     "target": "es2020",
     "sourceMap": false,
     "outDir": "./dist",
-    "lib": ["es2020", "DOM"],
+    "lib": [
+      "es2020",
+      "DOM"
+    ],
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "baseUrl": "../..",
+    "paths": {
+      "@kvads/proto": [
+        "libs/proto/dist/index"
+      ],
+      "@kvads/proto/target/*": [
+        "libs/proto/dist/target/*"
+      ]
+    }
   },
-  "include": ["lib/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts"]
+  "include": [
+    "lib/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/*.spec.ts"
+  ]
 }

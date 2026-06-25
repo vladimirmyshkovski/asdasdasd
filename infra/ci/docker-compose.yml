@@ -7,10 +7,7 @@
 # dbschema seed script and the test fixtures.
 #
 # Required environment:
-#   REGISTRY   - image registry prefix (default: ghcr.io/kvads)
-#   AUTH_TAG   - auth-service image tag (default: latest)
-#   API_TAG    - api-gateway image tag   (default: latest)
-#   EDGEDB_TAG - edgedb image tag        (default: latest)
+#   TAG - image tag for all services (default: latest)
 #
 # Usage:
 #   docker compose -f infra/ci/docker-compose.yml up -d
@@ -20,7 +17,7 @@ name: kvads-ci-e2e
 
 services:
   edgedb:
-    image: ${REGISTRY:-ghcr.io/kvads}/edgedb:${EDGEDB_TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/edgedb:${TAG:-latest}
     container_name: kvads-ci-edgedb
     environment:
       EDGEDB_SERVER_SECURITY: insecure_dev_mode
@@ -49,7 +46,7 @@ services:
       context: .
       dockerfile: Dockerfile.init-edgedb
       args:
-        EDGEDB_TAG: ${EDGEDB_TAG:-latest}
+        TAG: ${TAG:-latest}
     container_name: kvads-ci-init-edgedb
     depends_on:
       edgedb:
@@ -66,7 +63,7 @@ services:
       - default
 
   auth:
-    image: ${REGISTRY:-ghcr.io/kvads}/auth-service:${AUTH_TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/auth-service:${TAG:-latest}
     container_name: kvads-ci-auth
     hostname: auth
     environment:
@@ -86,7 +83,7 @@ services:
         condition: service_completed_successfully
 
   api:
-    image: ${REGISTRY:-ghcr.io/kvads}/api-gateway:${API_TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/api-gateway:${TAG:-latest}
     container_name: kvads-ci-api
     hostname: api
     environment:

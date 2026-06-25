@@ -19,6 +19,7 @@
 | Узнать про Git Worktree | [`WORKTREE_WORKFLOW.md`](./WORKTREE_WORKFLOW.md) |
 | Быстро начать (онбординг) | [`ONBOARDING.md`](./ONBOARDING.md) |
 | Hotfix процедура | [`HOTFIX_PROCEDURE.md`](./HOTFIX_PROCEDURE.md) |
+| Настроить push Docker-образов | [`CI_PUSH_SETUP.md`](./CI_PUSH_SETUP.md) |
 
 ---
 
@@ -52,6 +53,8 @@ docs/
 │
 ├── INVESTIGATION.md                      ← Результаты глубоких исследований
 ├── VALIDATION.md                         ← Чеклист валидации перед деплоем
+├── CI-CD.md                              ← CI/CD pipeline workflows
+├── CI_PUSH_SETUP.md                      ← PAT + tag policy + push workflow
 │
 ├── services/                             ← Backend сервисы
 │   ├── SERVICES.md                       ← Обзор сервисов (начать отсюда)

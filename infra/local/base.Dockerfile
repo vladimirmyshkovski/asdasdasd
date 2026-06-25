@@ -26,9 +26,10 @@ COPY modules/ ./modules/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
-# Build proto: generate .pb.ts + compile .d.ts/.pb.js (BLOCKER 2 fix)
+# Build proto: generate .pb.ts + compile to dist/ with .d.ts (BLOCKER 2 fix)
 # Was: pnpm --filter @kvads/proto generate  (only .pb.ts files, missing .d.ts for TS resolution)
-# Build chain: generate → tsc → compile:pb:js  → produces dist/ with .d.ts files
+# Build chain: protoc → tsc → produces dist/target/<domain>/*.pb.{js,d.ts}
+# (post-#81 refactor: outputs to dist/target/, accessible via @kvads/proto/target/* exports map)
 RUN pnpm --filter @kvads/proto build
 
 # Build novu-module: creates modules/novu-module/dist/ for downstream consumers
@@ -54,9 +55,9 @@ RUN pnpm --version
 # Verify protoc is installed
 RUN protoc --version
 
-# Verify generated proto files exist
-RUN ls /workspace/libs/proto/src/target/auth/*.pb.ts || echo "auth proto files missing"
-RUN ls /workspace/libs/proto/src/target/cms/*.pb.ts || echo "cms proto files missing"
+# Verify generated proto files exist (dist/target/ post-#81 refactor)
+RUN ls /workspace/libs/proto/dist/target/auth/*.pb.js || echo "auth proto .pb.js missing"
+RUN ls /workspace/libs/proto/dist/target/cms/*.pb.js || echo "cms proto .pb.js missing"
 
 # Verify edgeql files were generated
 RUN ls /workspace/apps/backend/auth-service/edgeql/ || echo "auth edgeql missing"
