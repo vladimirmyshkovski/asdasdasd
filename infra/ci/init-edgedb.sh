@@ -233,18 +233,18 @@ APIKEY_RESULT=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
     acct2 := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-2' LIMIT 1),
     owner_key := (INSERT auth::ApiKey {
       organization := org,
-      key_hash := 'd34025d152f609c33b91ecb6d190d72eb2f3caef2a26c1d837b282bb821c7302',
-      key_prefix := 'kvads_f1e623',
+      keyHash := 'd34025d152f609c33b91ecb6d190d72eb2f3caef2a26c1d837b282bb821c7302',
+      keyPrefix := 'kvads_f1e623',
       name := 'Owner API Key',
-      created_by := acct1
-    } UNLESS CONFLICT ON .key_hash),
+      createdBy := acct1
+    } UNLESS CONFLICT ON .keyHash),
     user_key := (INSERT auth::ApiKey {
       organization := org,
-      key_hash := 'cf405dbd4772b13d6ab8745cbac2ae8f49a2c5b3866af4c4a522374908565aa1',
-      key_prefix := 'kvads_1a5505',
+      keyHash := 'cf405dbd4772b13d6ab8745cbac2ae8f49a2c5b3866af4c4a522374908565aa1',
+      keyPrefix := 'kvads_1a5505',
       name := 'User API Key',
-      created_by := acct2
-    } UNLESS CONFLICT ON .key_hash)
+      createdBy := acct2
+    } UNLESS CONFLICT ON .keyHash)
   SELECT {
     org_id := org.id,
     owner_key_id := owner_key.id,
