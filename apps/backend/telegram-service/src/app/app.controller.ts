@@ -20,7 +20,7 @@ import {
   UpdateTelegramAppByIdResponse,
   VerifyCodeByIdRequest,
   VerifyCodeByIdResponse,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@kvads/proto/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 

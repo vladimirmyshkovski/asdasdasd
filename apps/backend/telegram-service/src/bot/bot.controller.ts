@@ -10,7 +10,7 @@ import {
   GetTelegramBotByIdErrorCode,
   HandleWebhookByBotIdRequest,
   HandleWebhookByBotIdResponse,
-} from '@kvads/proto/src/target/telegram/bot.pb';
+} from '@kvads/proto/target/telegram/bot.pb';
 import { TelegramBotService } from './bot.service';
 
 @Controller()

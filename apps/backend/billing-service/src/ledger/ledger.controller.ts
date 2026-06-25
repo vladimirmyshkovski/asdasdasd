@@ -4,7 +4,7 @@ import {
   LedgerServiceControllerMethods,
   type LedgerRequest,
   type LedgerResponse,
-} from '@kvads/proto/src/target/billing/ledger.pb';
+} from '@kvads/proto/target/billing/ledger.pb';
 import { LedgerService } from './ledger.service';
 
 /**

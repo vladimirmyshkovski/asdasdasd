@@ -4,7 +4,7 @@ import {
   BillingPlanServiceControllerMethods,
   type ActivationRequest,
   type ActivationResponse,
-} from '@kvads/proto/src/target/billing/plan.pb';
+} from '@kvads/proto/target/billing/plan.pb';
 import { PlanService } from './plan.service';
 
 /**

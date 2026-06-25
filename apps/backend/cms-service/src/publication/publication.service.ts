@@ -1,4 +1,4 @@
-import { PublicationStatus } from '@kvads/proto/dist/target/cms/cms.interfaces';
+import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,
@@ -10,7 +10,7 @@ import {
   GetPublicationsByPlanChannelIdSuccessResponseDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
-} from '@kvads/proto/dist/target/cms/publication/dto';
+} from '@kvads/proto/target/cms/publication/dto';
 import type {
   DeletePublicationByIdResponse,
   FromTgMessagesToPublicationRequest,
@@ -20,14 +20,14 @@ import type {
   RestorePublicationByIdResponse,
   UnpublishPublicationByIdRequest,
   UnpublishPublicationByIdResponse,
-} from '@kvads/proto/dist/target/cms/publication/publication.pb';
-import { PublicationServiceErrorCode } from '@kvads/proto/dist/target/cms/publication/publication.pb';
+} from '@kvads/proto/target/cms/publication/publication.pb';
+import { PublicationServiceErrorCode } from '@kvads/proto/target/cms/publication/publication.pb';
 import type {
   DeletePostByIdRequest,
   DeletePostByIdSuccessResponse,
   FileRequest,
   SendMessageInChannelByChannelIdSuccessResponse,
-} from '@kvads/proto/dist/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';

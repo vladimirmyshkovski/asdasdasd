@@ -8,7 +8,7 @@ import {
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
   UpdateTelegramChannelByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 export class UpdateTelegramChannelByIdInputDto implements UpdateTelegramChannelByIdArgs {
   id: string;

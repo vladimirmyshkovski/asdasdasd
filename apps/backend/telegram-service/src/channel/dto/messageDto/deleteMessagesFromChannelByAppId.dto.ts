@@ -4,7 +4,7 @@ import {
   DeleteMessagesFromChannelByAppIdErrorResponse,
   DeleteMessagesFromChannelByAppIdSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 export class DeleteMessagesFromChannelByAppIdRequestDto implements DeleteMessagesFromChannelByAppIdRequest {
   channelId: string;

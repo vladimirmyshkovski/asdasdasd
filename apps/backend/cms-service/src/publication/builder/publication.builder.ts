@@ -1,4 +1,4 @@
-import { CreatePublicationRequestDto } from '@kvads/proto/dist/target/cms/publication/dto';
+import { CreatePublicationRequestDto } from '@kvads/proto/target/cms/publication/dto';
 
 export default interface PublicationBuilder {
   reset(): void;

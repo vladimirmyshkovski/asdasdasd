@@ -7,16 +7,34 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "target": "es2021",
-    "lib": ["es2021", "dom"],
+    "lib": [
+      "es2021",
+      "dom"
+    ],
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": ".",
     "useDefineForClassFields": false,
     "paths": {
-      "@api/*": ["./src/*"],
-      "@proto/*": ["../../../libs/proto/dist/target/*"]
+      "@api/*": [
+        "./src/*"
+      ],
+      "@proto/*": [
+        "../../../libs/proto/dist/target/*"
+      ],
+      "@kvads/proto": [
+        "../../../libs/proto/dist/index"
+      ],
+      "@kvads/proto/target/*": [
+        "../../../libs/proto/dist/target/*"
+      ]
     }
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

@@ -5,7 +5,7 @@ import {
     GetTelegramPostsCountByChannelIdRequest,
     GetTelegramPostsCountByChannelIdResponse,
     GetTelegramPostsCountByChannelIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/post.pb';
+} from '@kvads/proto/target/telegram/post.pb';
 import {
     GetTelegramPostCountByChannelIdArgs,
     GetTelegramPostCountByChannelIdReturns,

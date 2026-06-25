@@ -8,7 +8,7 @@ import {
   GetTelegramChannelsByAccountResponse,
   GetTelegramChannelsByAccountSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 class AppDto {
   id: string;

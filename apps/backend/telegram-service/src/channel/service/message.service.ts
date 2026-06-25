@@ -32,7 +32,7 @@ import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/me
 import {
   GetMessageHistoryOfChannelByChannelIdRequest,
   MessageOfChannel_MessageType,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
   MessageOfChannelDto,

@@ -11,7 +11,7 @@ import {
   UpdateMemberResponse,
   DeleteMemberRequest,
   DeleteMemberResponse,
-} from '@kvads/proto/src/target/auth/member.pb';
+} from '@kvads/proto/target/auth/member.pb';
 import { MemberDatabaseProvider } from './db.provider';
 
 @Injectable()

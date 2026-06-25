@@ -12,7 +12,7 @@ import {
   UpdateMemberResponse,
   DeleteMemberRequest,
   DeleteMemberResponse,
-} from '@kvads/proto/src/target/auth/member.pb';
+} from '@kvads/proto/target/auth/member.pb';
 import { MemberService } from './member.service';
 
 @Controller()

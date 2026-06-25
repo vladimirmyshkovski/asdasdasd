@@ -10,7 +10,7 @@ import {
   type PayoutResponse,
   type WalletRequest,
   type WalletResponse,
-} from '@kvads/proto/src/target/billing/wallet.pb';
+} from '@kvads/proto/target/billing/wallet.pb';
 import { WalletService } from './wallet.service';
 
 /**

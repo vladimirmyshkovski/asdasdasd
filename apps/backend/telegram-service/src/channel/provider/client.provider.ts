@@ -1,4 +1,4 @@
-import { ReactionEmoji_ReactionTypes } from '@kvads/proto/src/target/telegram/channel.pb';
+import { ReactionEmoji_ReactionTypes } from '@kvads/proto/target/telegram/channel.pb';
 import { Injectable } from '@nestjs/common';
 import * as bigInt from 'big-integer';
 import { Api, TelegramClient } from 'telegram';

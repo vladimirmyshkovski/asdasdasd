@@ -55,7 +55,7 @@ import {
   UpdatePostByIdResponse,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 import { Controller } from '@nestjs/common';
 import {
   GetMessageHistoryOfChannelByChannelIdResponseDto,

@@ -4,7 +4,7 @@ import {
   UpdateTelegramPostByIdRequest,
   UpdateTelegramPostByIdResponse,
   UpdateTelegramPostByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/post.pb';
+} from '@kvads/proto/target/telegram/post.pb';
 import {
   UpdateTelegramPostByIdArgs,
   UpdateTelegramPostByIdReturns,

@@ -4,7 +4,7 @@ import {
   VerifyCodeByIdRequest,
   VerifyCodeByIdResponse,
   VerifyCodeByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@kvads/proto/target/telegram/app.pb';
 
 export class VerifyCodeByIdRequestDto implements VerifyCodeByIdRequest {
   id: string;
