@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: dev-${{ github.ref }}
@@ -80,6 +81,7 @@ jobs:
     name: E2E Tests
     needs: quality-gate
     uses: ./.github/workflows/e2e.yml
+    secrets: inherit
     with:
       setup-infra: true
       run-gql: false
