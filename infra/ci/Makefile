@@ -1,4 +1,4 @@
-REGISTRY  ?= ghcr.io/kvads
+REGISTRY  ?= ghcr.io/vladimirmyshkovski
 AUTH_TAG  ?= latest
 API_TAG   ?= latest
 EDGEDB_TAG ?= latest
