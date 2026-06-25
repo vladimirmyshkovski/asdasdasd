@@ -39,6 +39,7 @@ concurrency:
 
 jobs:
   e2e-rest:
+    name: "E2E REST"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
