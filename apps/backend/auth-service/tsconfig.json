@@ -29,6 +29,18 @@
       ],
       "@kvads/proto/target/*": [
         "../../../libs/proto/dist/target/*"
+      ],
+      "@kvads/gel-module": [
+        "../../../modules/gel-module/dist"
+      ],
+      "@kvads/novu-module": [
+        "../../../modules/novu-module/dist"
+      ],
+      "@kvads/posthog-module": [
+        "../../../modules/posthog-module/dist"
+      ],
+      "@kvads/sentry-module": [
+        "../../../modules/sentry-module/dist"
       ]
     }
   },
