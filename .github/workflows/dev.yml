@@ -76,16 +76,14 @@ jobs:
             exit 1
           fi
 
-  # --- e2e — закомментирован до готовности инфраструктуры ---
-  # Нужно: оптимизировать kvads-local-base (слишком тяжёлый для GitHub runner),
-  # либо перейти на прямой pnpm test без Docker.
-  #
-  # e2e:
-  #   needs: quality-gate
-  #   uses: ./.github/workflows/e2e.yml
-  #   with:
-  #     setup-infra: true
-  #
+  e2e:
+    name: E2E Tests
+    needs: quality-gate
+    uses: ./.github/workflows/e2e.yml
+    with:
+      setup-infra: true
+      run-gql: false
+
   # --- deploy — закомментирован до готовности e2e + preprod ---
   #
   # deploy:

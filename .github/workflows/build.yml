@@ -8,6 +8,18 @@ on:
         type: boolean
         default: false
         required: false
+      tag:
+        description: 'Explicit image tag (overrides auto-generated tags)'
+        type: string
+        default: ''
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Explicit image tag (overrides auto-generated tags)'
+        type: string
+        default: ''
+        required: false
 
 permissions:
   contents: read
@@ -52,17 +64,31 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_PAT }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Prepare Docker Tags
+        id: prep
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            echo "tags=type=raw,value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo 'tags<<TAGSEOF'
+              echo 'type=ref,event=branch'
+              echo 'type=sha,prefix={{branch}}-'
+              echo 'type=semver,pattern={{version}}'
+              echo 'type=raw,value=latest,enable={{is_default_branch}}'
+              echo 'type=raw,value=stable,enable={{is_default_branch}}'
+              echo 'TAGSEOF'
+            } >> "$GITHUB_OUTPUT"
+          fi
       - name: Docker Metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.service }}
-          tags: |
-            type=ref,event=branch
-            type=sha,prefix={{branch}}-
+          tags: ${{ steps.prep.outputs.tags }}
       - name: Build and Push
         uses: docker/build-push-action@v5
         with:

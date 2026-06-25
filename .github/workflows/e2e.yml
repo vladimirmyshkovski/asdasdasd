@@ -4,21 +4,37 @@ on:
   workflow_call:
     inputs:
       setup-infra:
-        description: 'Start test infra via make up before tests'
+        description: 'Start test infra before tests'
         type: boolean
-        default: false
+        default: true
         required: false
       run-gql:
         description: 'Run GraphQL/Playwright tests'
         type: boolean
-        default: true
+        default: false
         required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to test (default: latest)'
+        type: string
+        default: 'latest'
+        required: false
+      run-gql:
+        description: 'Run GraphQL/Playwright tests'
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+  packages: read
 
 env:
   HUSKY: 0
 
 concurrency:
-  group: atomic-e2e-${{ github.ref }}
+  group: atomic-e2e-${{ github.ref }}-${{ inputs.tag || 'latest' }}
   cancel-in-progress: true
 
 jobs:
@@ -26,12 +42,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build base image for tests
-        if: ${{ inputs.setup-infra == true }}
-        run: docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+      - name: Login to GitHub Container Registry
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_PAT }}
+      - name: Pull pre-built images
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        env:
+          TAG: ${{ inputs.tag || 'latest' }}
+        run: |
+          set -e
+          for svc in api-gateway auth-service cms-service; do
+            docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
+          done
+          docker pull ghcr.io/vladimirmyshkovski/kvads-local-base:${TAG}
+          docker pull ghcr.io/vladimirmyshkovski/init-edgedb:${TAG}
       - name: Setup test infrastructure
-        if: ${{ inputs.setup-infra == true }}
-        run: make -C infra/ci up
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        env:
+          TAG: ${{ inputs.tag || 'latest' }}
+        run: TAG=${TAG} make -C infra/ci up
       - uses: pnpm/action-setup@v4
         with:
           version: 9
@@ -48,12 +81,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build base image for tests
-        if: ${{ inputs.setup-infra == true }}
-        run: docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+      - name: Login to GitHub Container Registry
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_PAT }}
+      - name: Pull pre-built images
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        env:
+          TAG: ${{ inputs.tag || 'latest' }}
+        run: |
+          set -e
+          for svc in api-gateway auth-service cms-service; do
+            docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
+          done
+          docker pull ghcr.io/vladimirmyshkovski/kvads-local-base:${TAG}
+          docker pull ghcr.io/vladimirmyshkovski/init-edgedb:${TAG}
       - name: Setup test infrastructure
-        if: ${{ inputs.setup-infra == true }}
-        run: make -C infra/ci up
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
+        env:
+          TAG: ${{ inputs.tag || 'latest' }}
+        run: TAG=${TAG} make -C infra/ci up
       - uses: pnpm/action-setup@v4
         with:
           version: 9
