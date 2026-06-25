@@ -8,7 +8,7 @@ import type {
   GetTelegramAppByIdResponse,
   GetTelegramAppByIdSuccessResponse,
   TelegramAppServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/app.pb';
+} from '@kvads/proto/target/telegram/app.pb';
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
   id: string;

@@ -8,7 +8,7 @@ import type {
   GetTelegramBotByIdRequest,
   GetTelegramBotByIdResponse,
   GetTelegramBotByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/bot.pb';
+} from '@kvads/proto/target/telegram/bot.pb';
 
 export class GetTelegramBotByIdInputDto implements GetTelegramBotByIdArgs {
   id: string;

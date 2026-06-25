@@ -11,7 +11,7 @@ import {
   UpdateTeamResponse,
   DeleteTeamRequest,
   DeleteTeamResponse,
-} from '@kvads/proto/src/target/auth/team.pb';
+} from '@kvads/proto/target/auth/team.pb';
 import { TeamDatabaseProvider } from './db.provider';
 
 @Injectable()

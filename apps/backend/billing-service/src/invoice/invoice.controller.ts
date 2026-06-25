@@ -6,7 +6,7 @@ import {
   type InvoiceResponse,
   type NowPaymentsWebhookRequest,
   type NowPaymentsWebhookResponse,
-} from '@kvads/proto/src/target/billing/invoice.pb';
+} from '@kvads/proto/target/billing/invoice.pb';
 import { InvoiceService } from './invoice.service';
 
 /**

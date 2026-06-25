@@ -5,7 +5,7 @@ import type {
   GetAdminedPublicChannelsByIdSuccessResponse,
   GetAdminedPublicChannelByIdSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 export class GetAdminedPublicChannelsByIdRequestDto implements GetAdminedPublicChannelsByIdRequest {
   id: string;

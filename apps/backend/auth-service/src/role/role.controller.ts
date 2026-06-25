@@ -12,7 +12,7 @@ import {
   UpdateCustomRoleResponse,
   DeleteCustomRoleRequest,
   DeleteCustomRoleResponse,
-} from '@kvads/proto/src/target/auth/customrole.pb';
+} from '@kvads/proto/target/auth/customrole.pb';
 import { RoleService } from './role.service';
 
 @Controller()

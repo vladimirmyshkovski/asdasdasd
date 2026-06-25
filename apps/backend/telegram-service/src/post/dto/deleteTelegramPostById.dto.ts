@@ -4,7 +4,7 @@ import {
   DeleteTelegramPostByIdRequest,
   DeleteTelegramPostByIdResponse,
   DeleteTelegramPostByIdSuccessResponse,
-} from '@kvads/proto/src/target/telegram/post.pb';
+} from '@kvads/proto/target/telegram/post.pb';
 
 export class DeleteTelegramPostByIdRequestDto implements DeleteTelegramPostByIdRequest {
   id: string;

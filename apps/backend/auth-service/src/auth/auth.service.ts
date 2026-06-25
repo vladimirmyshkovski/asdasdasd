@@ -6,7 +6,7 @@ import {
   GetCurrentAccountResponse,
   UpdateAccountRequest,
   UpdateAccountResponse,
-} from '@kvads/proto/src/target/auth/account.pb';
+} from '@kvads/proto/target/auth/account.pb';
 
 @Injectable()
 export class AuthService {

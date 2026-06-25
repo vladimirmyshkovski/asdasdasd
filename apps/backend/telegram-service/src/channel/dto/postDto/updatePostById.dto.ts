@@ -5,7 +5,7 @@ import {
   UpdatePostByIdSuccessResponse,
   Content,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 import { FileRequestDto } from '../messageDto/sendMessageToChannelsByChannelId.dto';
 import { ContentAdapter } from '../../adapters/contentAdapter';
 

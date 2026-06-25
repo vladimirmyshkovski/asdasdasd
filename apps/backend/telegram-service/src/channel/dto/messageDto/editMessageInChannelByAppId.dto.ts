@@ -1,4 +1,4 @@
-import { TelegramChannelServiceErrorCode } from '@kvads/proto/src/target/telegram/channel.pb';
+import { TelegramChannelServiceErrorCode } from '@kvads/proto/target/telegram/channel.pb';
 import { FileMetadata } from '../filesDto/sendMedia.dto';
 
 export class EditMessageInChannelByAppIdRequestDto {

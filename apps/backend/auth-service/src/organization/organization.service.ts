@@ -15,7 +15,7 @@ import {
   DeleteOrganizationResponse,
   CheckPermissionRequest,
   CheckPermissionResponse,
-} from '@kvads/proto/src/target/auth/organization.pb';
+} from '@kvads/proto/target/auth/organization.pb';
 import { GelService } from '@kvads/gel-module';
 
 @Injectable()

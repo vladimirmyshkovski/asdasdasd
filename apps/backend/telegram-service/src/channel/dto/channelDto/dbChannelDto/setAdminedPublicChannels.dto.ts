@@ -10,7 +10,7 @@ import {
   TelegramChannelServiceErrorCode,
   Channel,
   TelegramChannelResponse,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 export class SetAdminedPublicChannelsRequestDto implements SetAdminedPublicChannelsRequest {
   organizationId: string;

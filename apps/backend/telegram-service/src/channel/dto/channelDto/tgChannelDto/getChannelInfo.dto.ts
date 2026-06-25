@@ -6,7 +6,7 @@ import {
   GetChannelInfoResponse,
   GetChannelInfoSuccessResponse,
   TelegramChannelServiceErrorCode,
-} from '@kvads/proto/src/target/telegram/channel.pb';
+} from '@kvads/proto/target/telegram/channel.pb';
 
 export class GetChannelInfoRequestDto implements GetChannelInfoRequest {
   channelId: string;
