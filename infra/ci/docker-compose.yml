@@ -53,6 +53,7 @@ services:
         condition: service_healthy
     volumes:
       - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
+      - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
       - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
     environment:
       EDGEDB_HOST: edgedb
@@ -68,12 +69,33 @@ services:
     hostname: auth
     environment:
       PORT: 4001
-      GEL_DSN: gel://edgedb:secret@edgedb:5656/main
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/auth
       GEL_CLIENT_TLS_SECURITY: insecure
       JWT_ACCESS_SECRET: ci-test-secret
       NOVU_API_KEY: test-api-key-for-ci
     ports:
       - '4001:4001'
+    depends_on:
+      edgedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
+  cms:
+    image: ghcr.io/vladimirmyshkovski/cms-service:${TAG:-latest}
+    container_name: kvads-ci-cms
+    hostname: cms
+    environment:
+      PORT: 4002
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/cms
+      GEL_CLIENT_TLS_SECURITY: insecure
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      NOVU_API_KEY: test-api-key-for-ci
+    ports:
+      - '4002:4002'
     depends_on:
       edgedb:
         condition: service_healthy
@@ -90,12 +112,15 @@ services:
       PORT: 4000
       JWT_ACCESS_SECRET: ci-test-secret
       AUTH_SERVICE_URL: auth:4001
+      CMS_SERVICE_URL: cms:4002
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main
       GEL_CLIENT_TLS_SECURITY: insecure
     ports:
       - '4000:4000'
     depends_on:
       auth:
+        condition: service_started
+      cms:
         condition: service_started
       redis:
         condition: service_healthy

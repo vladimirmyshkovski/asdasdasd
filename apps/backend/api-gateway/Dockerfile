@@ -54,6 +54,20 @@ ENV NODE_ENV=production
 COPY --from=builder /prod/node_modules ./node_modules
 COPY --from=builder /prod/dist ./dist
 COPY --from=builder /prod/package.json ./package.json
+COPY --from=builder /prod/node_modules/@kvads/proto /libs/proto
+RUN ln -s /usr/src/app/node_modules /libs/node_modules
+RUN for pkg_dir in /usr/src/app/node_modules/.pnpm/@kvads+*; do \
+    if [ -d "$pkg_dir/node_modules" ]; then \
+        mkdir -p "$pkg_dir/node_modules/libs" && ln -sfn /libs/proto "$pkg_dir/node_modules/libs/proto" 2>/dev/null || true; \
+        for sub_pkg in "$pkg_dir/node_modules/@kvads/"*/; do \
+            sub_pkg="${sub_pkg%/}"; \
+            if [ -d "$sub_pkg/node_modules" ]; then \
+                mkdir -p "$sub_pkg/node_modules/@kvads" && ln -sfn /libs/proto "$sub_pkg/node_modules/@kvads/proto" 2>/dev/null || true; \
+            fi; \
+        done; \
+    fi; \
+done
 
 EXPOSE 4000
+RUN mkdir -p src
 CMD ["node", "dist/main.js"]
