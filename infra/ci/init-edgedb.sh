@@ -60,7 +60,37 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 2. Create auth database if it doesn't exist
+# 2. Create cms database + run migrations
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Create cms database"
+step "Creating cms database..."
+if retry 3 2 gel --no-cli-update-check --dsn "$MAIN_DSN" database create cms 2>/dev/null; then
+  pass "CMS database created."
+else
+  pass "CMS database already exists."
+fi
+
+CMS_DSN="gel://edgedb:${EDGEDB_PASSWORD}@${EDGEDB_HOST}:${EDGEDB_PORT}/cms?tls_security=insecure"
+
+CURRENT_STEP="Run migrations for cms"
+step "Running migrations for cms (schema-dir=/dbschema/cms)..."
+CMS_MIGRATION_COUNT=$(retry 3 2 gel --no-cli-update-check --dsn "$CMS_DSN" query "SELECT count(schema::Migration)" -F json 2>/dev/null | jq -r '.[0]' 2>/dev/null || echo "0")
+CMS_MIGRATION_COUNT=${CMS_MIGRATION_COUNT:-0}
+
+if [ "$CMS_MIGRATION_COUNT" -gt 0 ]; then
+  pass "CMS migrations already applied ($CMS_MIGRATION_COUNT migration(s) found). Skipping gel migrate."
+else
+  step "No CMS migrations found — running gel migrate..."
+  if retry 3 5 gel --no-cli-update-check migrate --schema-dir /dbschema/cms --dsn "$CMS_DSN"; then
+    pass "CMS migrations applied successfully."
+  else
+    fail "CMS migrations failed."
+    exit 1
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# 3. Create auth database if it doesn't exist
 # ---------------------------------------------------------------------------
 CURRENT_STEP="Create auth database"
 step "Creating auth database..."
@@ -233,18 +263,18 @@ APIKEY_RESULT=$(gel --no-cli-update-check --dsn "$AUTH_DSN" query "
     acct2 := (SELECT auth::Account FILTER .identity.issuer = 'test-issuer' AND .identity.subject = 'test-user-2' LIMIT 1),
     owner_key := (INSERT auth::ApiKey {
       organization := org,
-      key_hash := 'd34025d152f609c33b91ecb6d190d72eb2f3caef2a26c1d837b282bb821c7302',
-      key_prefix := 'kvads_f1e623',
+      keyHash := 'd34025d152f609c33b91ecb6d190d72eb2f3caef2a26c1d837b282bb821c7302',
+      keyPrefix := 'kvads_f1e623',
       name := 'Owner API Key',
-      created_by := acct1
-    } UNLESS CONFLICT ON .key_hash),
+      createdBy := acct1
+    } UNLESS CONFLICT ON .keyHash),
     user_key := (INSERT auth::ApiKey {
       organization := org,
-      key_hash := 'cf405dbd4772b13d6ab8745cbac2ae8f49a2c5b3866af4c4a522374908565aa1',
-      key_prefix := 'kvads_1a5505',
+      keyHash := 'cf405dbd4772b13d6ab8745cbac2ae8f49a2c5b3866af4c4a522374908565aa1',
+      keyPrefix := 'kvads_1a5505',
       name := 'User API Key',
-      created_by := acct2
-    } UNLESS CONFLICT ON .key_hash)
+      createdBy := acct2
+    } UNLESS CONFLICT ON .keyHash)
   SELECT {
     org_id := org.id,
     owner_key_id := owner_key.id,
