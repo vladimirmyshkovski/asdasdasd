@@ -12,15 +12,27 @@ up:
 	@echo "==> Pulling base CI images..."
 	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
 		docker compose -f $(COMPOSE_FILE) pull edgedb redis 2>/dev/null || true
-	@echo "==> Starting edgedb + redis..."
+	@echo "==> Starting CI stack..."
 	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
-		docker compose -f $(COMPOSE_FILE) up -d edgedb redis
-	@echo "==> Running init-edgedb in foreground (stdout/stderr visible in CI logs)..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
-		docker compose -f $(COMPOSE_FILE) up init-edgedb
-	@echo "==> init-edgedb completed. Starting app services..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
-		docker compose -f $(COMPOSE_FILE) up -d auth cms api
+		docker compose -f $(COMPOSE_FILE) up -d
+	@echo "==> Waiting for init-edgedb to complete (stderr surfaces on failure)..."
+	@INIT_EXIT=$$(docker wait kvads-ci-init-edgedb 2>/dev/null || echo -1); \
+	if [ "$$INIT_EXIT" != "0" ]; then \
+		echo ""; \
+		echo "============================================================"; \
+		echo "  init-edgedb FAILED with exit code $$INIT_EXIT"; \
+		echo "============================================================"; \
+		echo ""; \
+		echo "==> init-edgedb logs:"; \
+		docker compose -f $(COMPOSE_FILE) logs --no-color init-edgedb; \
+		echo ""; \
+		echo "============================================================"; \
+		echo "  Tearing down stack. Fix init-edgedb and re-run."; \
+		echo "============================================================"; \
+		docker compose -f $(COMPOSE_FILE) down -v; \
+		exit 1; \
+	fi
+	@echo "==> init-edgedb completed successfully."
 	@echo "==> Waiting for stack to be ready..."
 	@./scripts/wait-ready.sh
 
