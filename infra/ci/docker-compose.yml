@@ -84,7 +84,7 @@ services:
         condition: service_completed_successfully
 
   cms:
-    image: cms-service:local
+    image: ghcr.io/vladimirmyshkovski/cms-service:${TAG:-latest}
     container_name: kvads-ci-cms
     hostname: cms
     environment:
