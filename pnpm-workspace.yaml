@@ -1,23 +1,14 @@
 packages:
-  # all packages in direct subdirs of apps/
-  - 'apps/**/*'
-  # all packages in direct subdirs of packages/
-  - 'packages/**/*'
-  # all packages in direct subdirs of modules/
-  - 'modules/**/*'
-  # all packages in direct subdirs of libs/
-  - 'libs/**/*'
-  # all packages in subdirs of components/
-  - 'components/**/*'
-  # all packages in subdirs of proto/
-  - 'proto/**/*'
-  # all packages in subdirs of proto/
-  - 'tests/**/*'
-  # exclude packages that are inside test directories
-  - '!apps/**/test/**'
-  - '!libs/**/test/**'
-  - '!modules/**/test/**'
-
+- apps/**/*
+- packages/**/*
+- modules/**/*
+- libs/**/*
+- components/**/*
+- proto/**/*
+- tests/**/*
+- '!apps/**/test/**'
+- '!libs/**/test/**'
+- '!modules/**/test/**'
 allowBuilds:
   '@apollo/protobufjs': set this to true or false
   '@compodoc/compodoc': set this to true or false
@@ -36,26 +27,34 @@ allowBuilds:
   sharp: set this to true or false
   utf-8-validate: set this to true or false
 minimumReleaseAgeExclude:
-  - ox@0.14.29
-  - '@posthog/core@1.30.11'
-  - '@posthog/types@1.383.0'
-  - posthog-js@1.383.0
-  - posthog-node@5.36.5
+- ox@0.14.29
+- '@posthog/core@1.30.11'
+- '@posthog/types@1.383.0'
+- posthog-js@1.383.0
+- posthog-node@5.36.5
+publicHoistPattern:
+- ts-proto*
+- ts-proto-descriptors
+- '@nestjs/*'
+- rxjs
+- class-validator
+- class-transformer
+- gel
+allowedBuildDependencies:
+- '@apollo/protobufjs'
+- '@compodoc/compodoc'
+- '@ffprobe-installer/linux-x64'
+- '@gel/generate'
+- '@nestjs/core'
+- '@scarf/scarf'
+- '@swc/core'
+- bcrypt
+- bufferutil
+- es5-ext
+- esbuild
+- keccak
+- msgpackr-extract
+- protobufjs
+- sharp
+- utf-8-validate
 
-onlyBuiltDependencies:
-  - '@apollo/protobufjs'
-  - '@compodoc/compodoc'
-  - '@ffprobe-installer/linux-x64'
-  - '@gel/generate'
-  - '@nestjs/core'
-  - '@scarf/scarf'
-  - '@swc/core'
-  - bcrypt
-  - bufferutil
-  - es5-ext
-  - esbuild
-  - keccak
-  - msgpackr-extract
-  - protobufjs
-  - sharp
-  - utf-8-validate

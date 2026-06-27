@@ -80,7 +80,7 @@ module default {
     index on (.language);
   }
 
-  type Content extending base::Timestamp, base::SoftDeleteble{
+  type Content extending base::Timestamp, base::SoftDeleteble {
     required versionId: str {
       default := '1';
       annotation title := 'Version Id';
@@ -105,7 +105,7 @@ module default {
     index on (.raw);
   }
 
-  type MessageContent extending base::Timestamp, base::SoftDeleteble{
+  type MessageContent extending base::Timestamp, base::SoftDeleteble {
     required content: Content{
       annotation title := 'Content';
       annotation description := "Content of post which consist this message";
