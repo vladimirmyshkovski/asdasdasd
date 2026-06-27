@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { MinioService } from 'nestjs-minio-client';
-import { UploadedObjectInfo, ItemBucketMetadata } from 'minio';
+import { ItemBucketMetadata } from 'minio';
+
+/** Mirrors the internal minio type removed from the public API in minio@7 */
+interface UploadedObjectInfo {
+  etag: string;
+  versionId: string | null;
+}
 
 @Injectable()
 export class MinioClientService {
@@ -11,24 +17,13 @@ export class MinioClientService {
     bucketName: string;
     objectName: string;
   }): Promise<string> {
-    return new Promise(async (resolve, reject) => {
-      const { bucketName, objectName } = request;
-      const expiry = await this.getExpiry();
-      const callback = (error: Error | null, url: string) => {
-        if (!error) {
-          return resolve(url);
-        }
-        console.error('error', error);
-        reject(error);
-      };
-
-      return this.minioService.client.presignedPutObject(
-        bucketName,
-        objectName,
-        expiry,
-        callback,
-      );
-    });
+    const { bucketName, objectName } = request;
+    const expiry = await this.getExpiry();
+    return this.minioService.client.presignedPutObject(
+      bucketName,
+      objectName,
+      expiry,
+    );
   }
 
   async putObject(request: {
@@ -39,28 +34,18 @@ export class MinioClientService {
     size: number;
     contentType: string;
   }): Promise<UploadedObjectInfo> {
-    return new Promise(async (resolve, reject) => {
-      const { bucketName, objectName, buffer, size, contentType } = request;
-      const callback = (error: Error | null, objInfo: UploadedObjectInfo) => {
-        if (!error) {
-          return resolve(objInfo);
-        }
-        console.error('error', error);
-        reject(error);
-      };
+    const { bucketName, objectName, buffer, size, contentType } = request;
 
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      const metadata: ItemBucketMetadata = { 'Content-Type': contentType };
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const metadata: ItemBucketMetadata = { 'Content-Type': contentType };
 
-      return this.minioService.client.putObject(
-        bucketName,
-        objectName,
-        buffer,
-        size,
-        metadata,
-        callback,
-      );
-    });
+    return this.minioService.client.putObject(
+      bucketName,
+      objectName,
+      buffer,
+      size,
+      metadata,
+    );
   }
 
   async presignedGetObject(request: {
@@ -68,24 +53,13 @@ export class MinioClientService {
     bucketName: string;
     objectName: string;
   }): Promise<string> {
-    return new Promise(async (resolve, reject) => {
-      const { bucketName, objectName } = request;
-      const expiry = await this.getExpiry();
-      const callback = (error: Error | null, url: string) => {
-        if (!error) {
-          return resolve(url);
-        }
-        console.error('error', error);
-        reject(error);
-      };
-
-      return this.minioService.client.presignedGetObject(
-        bucketName,
-        objectName,
-        expiry,
-        callback,
-      );
-    });
+    const { bucketName, objectName } = request;
+    const expiry = await this.getExpiry();
+    return this.minioService.client.presignedGetObject(
+      bucketName,
+      objectName,
+      expiry,
+    );
   }
 
   private async getExpiry(): Promise<number> {
