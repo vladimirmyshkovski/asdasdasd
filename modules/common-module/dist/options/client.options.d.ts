@@ -1,363 +1,383 @@
 import { Transport } from "@nestjs/microservices";
+import { TELEGRAM_LEGACY_AUTH_SERVICE_NAME } from "@kvads/proto/target/telegram/legacyauth.pb";
+import { TELEGRAM_AUTH_SERVICE_NAME } from "@kvads/proto/target/telegram/auth.pb";
+import { TELEGRAM_APP_SERVICE_NAME } from "@kvads/proto/target/telegram/app.pb";
+import { TELEGRAM_CHANNEL_SERVICE_NAME } from "@kvads/proto/target/telegram/channel.pb";
+import { PAYMENT_EVM_INVOICE_SERVICE_NAME } from "@kvads/proto/target/payment/invoice/invoice.pb";
+import { PAYMENT_PLAN_SERVICE_NAME } from "@kvads/proto/target/payment/plan/plan.pb";
+import { PLAN_SERVICE_NAME } from "@kvads/proto/target/cms/plan.pb";
+import { PUBLICATION_SERVICE_NAME } from "@kvads/proto/target/cms/publication/publication.pb";
+import { CONTENT_SERVICE_NAME } from "@kvads/proto/target/cms/content/content.pb";
+import { ACCOUNT_SERVICE_NAME } from "@kvads/proto/target/auth/account.pb";
+import { ORGANIZATION_SERVICE_NAME } from "@kvads/proto/target/auth/organization.pb";
+import { TEAM_SERVICE_NAME } from "@kvads/proto/target/auth/team.pb";
+import { MEMBER_SERVICE_NAME } from "@kvads/proto/target/auth/member.pb";
+import { CUSTOM_ROLE_SERVICE_NAME } from "@kvads/proto/target/auth/customrole.pb";
+import { INVITATION_SERVICE_NAME } from "@kvads/proto/target/auth/invitation.pb";
+import { PUBLICATION_ACTION_ORDER_SERVICE_NAME } from "@kvads/proto/target/cms/order/order.pb";
+import { PAYMENT_CURRENCY_SERVICE_NAME } from "@kvads/proto/target/payment/currency/currency.pb";
+import { PAYMENT_AMOUNT_SERVICE_NAME } from "@kvads/proto/target/payment/amount/amount.pb";
+import { PAYMENT_OPERATION_SERVICE_NAME } from "@kvads/proto/target/payment/operation/operation.pb";
+import { TELEGRAM_BOT_SERVICE_NAME } from "@kvads/proto/target/telegram/bot.pb";
 export declare const options: {
-    readonly AccountService: {
-        readonly name: "AccountService";
+    readonly [ACCOUNT_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly OrganizationService: {
-        readonly name: "OrganizationService";
+    readonly [ORGANIZATION_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly TeamService: {
-        readonly name: "TeamService";
+    readonly [TEAM_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly MemberService: {
-        readonly name: "MemberService";
+    readonly [MEMBER_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly CustomRoleService: {
-        readonly name: "CustomRoleService";
+    readonly [CUSTOM_ROLE_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly InvitationService: {
-        readonly name: "InvitationService";
+    readonly [INVITATION_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "auth";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: "localhost:4001";
         };
     };
-    readonly PlanService: {
-        readonly name: "PlanService";
+    readonly [PLAN_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
-            readonly package: "cms";
+            readonly package: any;
             readonly protoPath: string;
             readonly url: string;
         };
     };
-    readonly ContentService: {
-        readonly name: "ContentService";
+    readonly [CONTENT_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
             readonly url: string;
-            readonly package: "cms";
+            readonly package: any;
         };
     };
-    readonly PublicationService: {
-        readonly name: "PublicationService";
+    readonly [PUBLICATION_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
             readonly url: string;
-            readonly package: "cms";
+            readonly package: any;
         };
     };
-    readonly PublicationActionOrderService: {
-        readonly name: "PublicationActionOrderService";
+    readonly [PUBLICATION_ACTION_ORDER_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly protoPath: string;
             readonly url: string;
-            readonly package: "cms";
+            readonly package: any;
         };
     };
-    readonly TelegramAuthService: {
-        readonly name: "TelegramAuthService";
+    readonly [TELEGRAM_AUTH_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4003";
-            readonly package: "telegram";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly TelegramLegacyAuthService: {
-        readonly name: "TelegramLegacyAuthService";
+    readonly [TELEGRAM_LEGACY_AUTH_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4003";
-            readonly package: "telegram";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly TelegramAppService: {
-        readonly name: "TelegramAppService";
+    readonly [TELEGRAM_APP_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4003";
-            readonly package: "telegram";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly TelegramBotService: {
-        readonly name: "TelegramBotService";
+    readonly [TELEGRAM_BOT_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4003";
-            readonly package: "telegram";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly TelegramChannelService: {
-        readonly name: "TelegramChannelService";
+    readonly [TELEGRAM_CHANNEL_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4003";
-            readonly package: "telegram";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly PaymentEvmInvoiceService: {
-        readonly name: "PaymentEvmInvoiceService";
+    readonly [PAYMENT_EVM_INVOICE_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4004";
-            readonly package: "payment";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly PaymentPlanService: {
-        readonly name: "PaymentPlanService";
+    readonly [PAYMENT_PLAN_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4004";
-            readonly package: "payment";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly PaymentCurrencyService: {
-        readonly name: "PaymentCurrencyService";
+    readonly [PAYMENT_CURRENCY_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4004";
-            readonly package: "payment";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly PaymentAmountService: {
-        readonly name: "PaymentAmountService";
+    readonly [PAYMENT_AMOUNT_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4004";
-            readonly package: "payment";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
-    readonly PaymentOperationService: {
-        readonly name: "PaymentOperationService";
+    readonly [PAYMENT_OPERATION_SERVICE_NAME]: {
+        readonly name: any;
         readonly transport: Transport.GRPC;
         readonly options: {
             readonly url: "localhost:4004";
-            readonly package: "payment";
+            readonly package: any;
             readonly protoPath: string;
         };
     };
 };
 export declare const AUTH_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "AccountService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const ORGANIZATION_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "OrganizationService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const TEAM_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TeamService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const MEMBER_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "MemberService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "CustomRoleService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const INVITATION_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "InvitationService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "auth";
+        readonly package: any;
         readonly protoPath: string;
-        readonly url: "localhost:4001";
+        readonly url: string;
     };
 };
 export declare const PLAN_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PlanService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly package: "cms";
+        readonly package: any;
         readonly protoPath: string;
         readonly url: string;
     };
 };
 export declare const CONTENT_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "ContentService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
+        readonly package: any;
         readonly protoPath: string;
         readonly url: string;
-        readonly package: "cms";
     };
 };
 export declare const PUBLICATION_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PublicationService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
+        readonly package: any;
         readonly protoPath: string;
         readonly url: string;
-        readonly package: "cms";
     };
 };
 export declare const PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PublicationActionOrderService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
+        readonly package: any;
         readonly protoPath: string;
         readonly url: string;
-        readonly package: "cms";
     };
 };
 export declare const TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TelegramAuthService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4003";
-        readonly package: "telegram";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TelegramLegacyAuthService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4003";
-        readonly package: "telegram";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const TELEGRAM_APP_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TelegramAppService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4003";
-        readonly package: "telegram";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TelegramBotService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4003";
-        readonly package: "telegram";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "TelegramChannelService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4003";
-        readonly package: "telegram";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const PAYMENT_EVM_INVOICE_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PaymentEvmInvoiceService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4004";
-        readonly package: "payment";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PaymentPlanService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4004";
-        readonly package: "payment";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const PAYMENT_CURRENCY_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PaymentCurrencyService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4004";
-        readonly package: "payment";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PaymentAmountService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4004";
-        readonly package: "payment";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };
 export declare const PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS: {
-    readonly name: "PaymentOperationService";
+    readonly name: any;
     readonly transport: Transport.GRPC;
     readonly options: {
-        readonly url: "localhost:4004";
-        readonly package: "payment";
+        readonly package: any;
         readonly protoPath: string;
+        readonly url: string;
     };
 };

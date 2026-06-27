@@ -89,7 +89,8 @@ services:
     volumes:
       # Mount source for live reload (matches infra/local/ pattern).
       # This avoids rebuilding the 2.4GB base image on every code change.
-      - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
+      - ../../apps/backend/auth-service:/workspace/apps/backend/auth-service:ro
+      - ../../tsconfig.json:/workspace/tsconfig.json:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
       - ../../proto:/workspace/proto:ro
@@ -124,6 +125,8 @@ services:
       - ../../apps/backend/cms-service/dbqueries:/workspace/apps/backend/cms-service/dbqueries:ro
       - ../../apps/backend/cms-service/edgeql:/workspace/apps/backend/cms-service/edgeql
       - ../../apps/backend/cms-service/package.json:/workspace/apps/backend/cms-service/package.json:ro
+      - ../../apps/backend/cms-service/tsconfig.json:/workspace/apps/backend/cms-service/tsconfig.json:ro
+      - ../../tsconfig.json:/workspace/tsconfig.json:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
       - ../../proto:/workspace/proto:ro
@@ -153,7 +156,8 @@ services:
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
-      - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
+      - ../../apps/backend/api-gateway:/workspace/apps/backend/api-gateway:ro
+      - ../../tsconfig.json:/workspace/tsconfig.json:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
       - ../../proto:/workspace/proto:ro
