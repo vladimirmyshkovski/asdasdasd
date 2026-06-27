@@ -47,7 +47,6 @@ jobs:
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
         uses: docker/login-action@v3
         with:
-          version: 11
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GHCR_PAT }}
@@ -71,10 +70,8 @@ jobs:
         with:
           version: 11
         version: 11
-          version: 11
       - uses: actions/setup-node@v4
         with:
-          version: 11
           node-version: 22.9.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -93,7 +90,6 @@ jobs:
   #       if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
   #       uses: docker/login-action@v3
   #       with:
-          version: 11
   #         registry: ghcr.io
   #         username: ${{ github.actor }}
   #         password: ${{ secrets.GHCR_PAT }}
@@ -115,12 +111,10 @@ jobs:
   #       run: TAG=${TAG} make -C infra/ci up
   #     - uses: pnpm/action-setup@v5
   #       with:
-          version: 11
         version: 11
   #         version: 11
   #     - uses: actions/setup-node@v4
   #       with:
-          version: 11
   #         node-version: 22.9.0
   #         cache: pnpm
   #     - run: pnpm install --frozen-lockfile
