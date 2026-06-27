@@ -44,6 +44,21 @@
       ],
       "@kvads/sentry-module": [
         "../../../modules/sentry-module/dist"
+      ],
+      "@kvads/logger-module": [
+        "../../../modules/logger-module/dist"
+      ],
+      "@kvads/minio-client-module": [
+        "../../../modules/minio-client-module/dist"
+      ],
+      "@kvads/pexels-module": [
+        "../../../modules/pexels-module/dist"
+      ],
+      "@kvads/tgstat-module": [
+        "../../../modules/tgstat-module/dist"
+      ],
+      "@kvads/yandex-kassa-module": [
+        "../../../modules/yandex-kassa-module/dist"
       ]
     }
   },

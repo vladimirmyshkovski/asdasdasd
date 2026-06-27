@@ -32,6 +32,36 @@
       ],
       "@kvads/proto/target/*": [
         "../../../libs/proto/dist/target/*"
+      ],
+      "@kvads/common-module": [
+        "../../../modules/common-module/dist"
+      ],
+      "@kvads/gel-module": [
+        "../../../modules/gel-module/dist"
+      ],
+      "@kvads/logger-module": [
+        "../../../modules/logger-module/dist"
+      ],
+      "@kvads/minio-client-module": [
+        "../../../modules/minio-client-module/dist"
+      ],
+      "@kvads/novu-module": [
+        "../../../modules/novu-module/dist"
+      ],
+      "@kvads/posthog-module": [
+        "../../../modules/posthog-module/dist"
+      ],
+      "@kvads/sentry-module": [
+        "../../../modules/sentry-module/dist"
+      ],
+      "@kvads/pexels-module": [
+        "../../../modules/pexels-module/dist"
+      ],
+      "@kvads/tgstat-module": [
+        "../../../modules/tgstat-module/dist"
+      ],
+      "@kvads/yandex-kassa-module": [
+        "../../../modules/yandex-kassa-module/dist"
       ]
     }
   },
