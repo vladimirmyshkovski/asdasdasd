@@ -23,14 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          version: 11
           fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@v5
         with:
+          version: 11
         version: 11
           version: 9
       - uses: actions/setup-node@v4
         with:
+          version: 11
           node-version: 22.9.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
