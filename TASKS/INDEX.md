@@ -53,11 +53,15 @@ kanban-plugin: board
 - [ ] **62.** Написать интеграционные тесты для gRPC микросервисов
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
 - [ ] **65.** Наладить HealthCheck для API Gateway
+- [ ] **84.** [[./84-cms-service-audit-refactoring.md|CMS Service audit + refactoring plan]] — глубокий аудит `apps/backend/cms-service`: 25 findings (схема, сервисы, консьюмеры, platform-coupling), Q1=audit-only, Q2=hybrid Channel ownership, Q3=durable queue (БД = source of truth), Q4=`Platform = <Telegram, YouTube>` для подготовки к YouTube Service. План: `.omo/plans/cms-service-audit.md`
+- [ ] **85.** [[./85-cms-w1-schema-refactor.md|W1 Schema refactor]] — `Platform = <Telegram, YouTube>`, добавить `Channel { platform, platformChannelId }`, заменить `telegramAppId` → polymorphic `actor`, удалить дубликат `channelId`, добавить аннотации. Зависит от #84. → [[84-cms-service-audit-refactoring]]
+- [ ] **86.** [[./86-cms-w2-service-split.md|W2 Service split]] — разбить `PublicationService` (689 строк) и `OrderService` (673 строки) на меньшие сервисы, вынести `fromTgMessagesToPublication` в `PublicationImporter`. Зависит от #84. → [[84-cms-service-audit-refactoring]]
+- [ ] **87.** [[./87-cms-w3-queue-consumer.md|W3 Queue/Consumer refactor]] — `PublicationJob` = source of truth, реализовать stub-handlers (`update`/`unpublish`), решить судьбу `PlanConsumer`/`OrderConsumer`, заменить unbounded `addResender`. Зависит от #84 (координация с #85 по `PublicationJob.status`). → [[84-cms-service-audit-refactoring]]
+- [ ] **88.** [[./88-cms-w4-bugfixes.md|W4 Cross-cutting bug fixes]] — `Content.raw` через `libs/content-parser`, fix logger F17, fix typos F20, remove debug log F21b, **F21 вынесено в #91**. Зависит от #84. → [[84-cms-service-audit-refactoring]]
+- [ ] **89.** [[./89-cms-w5-cache-decision.md|W5 ContentCacheProvider decision]] — implement или delete (planned-but-not-implemented cache-first layer). Зависит от #84. → [[84-cms-service-audit-refactoring]]
+- [ ] **90.** [[./90-api-gateway-channel-aggregation.md|W6 API Gateway channel aggregation]] — GraphQL field resolver `channelMetadata` → RPC в platform-service (telegram/youtube). Зависит от #85 (Channel type должен существовать в cms-service). → [[84-cms-service-audit-refactoring]]
+- [ ] **91.** [[./91-cms-payment-self-loop-investigation.md|Payment self-loop investigation (F21)]] — research: payment-service contract + business model. `from === to === organizationId` в 3 местах (order.service.ts:295-296, 404-405, 490-491). Возможен bug с финансовыми последствиями или audit-log pattern. **Не фиксить без подтверждения от product.** → [[84-cms-service-audit-refactoring]]
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
-- [x] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
-- [x] **80.** Add CMS service to local e2e test stack: add `cms` container to `infra/test/docker-compose.yml`, init cms EdgeDB, use `CMS_SERVICE_URL` env, run 4 cms e2e suites alongside auth e2e via `pnpm test:e2e:local:teardown` → [[80-cms-e2e-test-stack]] (PR #25 merged)
-- [x] **81.** Prevent Task Lifecycle Check first-push failure → [[81-lifecycle-check-docs-fix]] (PR #29 merged)
-- [x] **82.** Fix libs/proto build pipeline: drop `compile:pb:js` source pollution, add `exports` map with `"./target/*"` wildcard, rewrite 155 imports across 120 files from `@kvads/proto/{src,dist}/target/...` → `@kvads/proto/target/...`, add `paths` to 8 tsconfigs, verify with e2e (8 suites passed, 25 tests, 4 skipped) → [[82-proto-build-imports-fix]] (PR #31 + PR #35 merged)
 
 ## In Progress
 
@@ -68,6 +72,10 @@ kanban-plugin: board
 
 ## Done
 
+- [x] **82.** Fix libs/proto build pipeline: drop `compile:pb:js` source pollution, add `exports` map with `"./target/*"` wildcard, rewrite 155 imports across 120 files from `@kvads/proto/{src,dist}/target/...` → `@kvads/proto/target/...`, add `paths` to 8 tsconfigs, verify with e2e (8 suites passed, 25 tests, 4 skipped) → [[82-proto-build-imports-fix]] (PR #31 + PR #35 merged)
+- [x] **81.** Prevent Task Lifecycle Check first-push failure → [[81-lifecycle-check-docs-fix]] (PR #29 merged)
+- [x] **80.** Add CMS service to local e2e test stack: add `cms` container to `infra/test/docker-compose.yml`, init cms EdgeDB, use `CMS_SERVICE_URL` env, run 4 cms e2e suites alongside auth e2e via `pnpm test:e2e:local:teardown` → [[80-cms-e2e-test-stack]] (PR #25 merged)
+- [x] **78.** Align auth-gateway module structure: extract ApikeyModule/Service/Resolver, centralize `IS_PUBLIC_KEY`, switch to per-module loggers, remove hard-coded JWT secret → [[78-auth-gateway-alignment]]
 - [x] **79.** Update dev dependencies (merge Dependabot PRs #2, #3, #4) → [[./79-update-dev-types.md]] (PR #30)
 - [x] **8.** Подключить DependaBot к репозиторию
 - [x] **17.2.** Переписать старые связи с account на organization
