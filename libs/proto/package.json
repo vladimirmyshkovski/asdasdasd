@@ -10,13 +10,15 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./dist/index.js"
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
     "./target/*": {
       "types": "./dist/target/*",
-      "import": "./dist/target/*",
-      "require": "./dist/target/*"
+      "import": "./dist/target/*.js",
+      "require": "./dist/target/*.js",
+      "default": "./dist/target/*.js"
     }
   },
   "scripts": {
