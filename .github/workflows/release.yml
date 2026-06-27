@@ -25,16 +25,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.9.0
       - name: Setup pnpm via corepack
         run: |
           corepack enable
           corepack prepare pnpm@11.9.0 --activate
           pnpm --version
-          version: 9
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.9.0
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Release
         env:
