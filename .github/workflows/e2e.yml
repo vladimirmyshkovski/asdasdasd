@@ -69,7 +69,6 @@ jobs:
       - uses: pnpm/action-setup@v5
         with:
           version: 11
-        version: 11
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
@@ -111,7 +110,6 @@ jobs:
   #       run: TAG=${TAG} make -C infra/ci up
   #     - uses: pnpm/action-setup@v5
   #       with:
-        version: 11
   #         version: 11
   #     - uses: actions/setup-node@v4
   #       with:
