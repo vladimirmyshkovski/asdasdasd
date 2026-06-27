@@ -60,7 +60,7 @@ jobs:
           node-version: 22.9.0
       - uses: pnpm/action-setup@v5
         with:
-          version: 11
+          version: 11.9.0
       - name: Login to GitHub Container Registry
         if: ${{ inputs.push-images == true }}
         uses: docker/login-action@v3
