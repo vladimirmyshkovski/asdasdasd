@@ -61,6 +61,7 @@ kanban-plugin: board
 - [ ] **89.** [[./89-cms-w5-cache-decision.md|W5 ContentCacheProvider decision]] — implement или delete (planned-but-not-implemented cache-first layer). Зависит от #84. → [[84-cms-service-audit-refactoring]]
 - [ ] **90.** [[./90-api-gateway-channel-aggregation.md|W6 API Gateway channel aggregation]] — GraphQL field resolver `channelMetadata` → RPC в platform-service (telegram/youtube). Зависит от #85 (Channel type должен существовать в cms-service). → [[84-cms-service-audit-refactoring]]
 - [ ] **91.** [[./91-cms-payment-self-loop-investigation.md|Payment self-loop investigation (F21)]] — research: payment-service contract + business model. `from === to === organizationId` в 3 местах (order.service.ts:295-296, 404-405, 490-491). Возможен bug с финансовыми последствиями или audit-log pattern. **Не фиксить без подтверждения от product.** → [[84-cms-service-audit-refactoring]]
+- [ ] **92.** [[./92-cms-w7-channel-settings.md|W7 ChannelSettings new feature]] — настройки канала для контроля количества incoming forwarded постов (max per day/week/month). Новая фича, не рефакторинг. **Зависит от #85** (Channel type должен существовать). Параллельно с W2/W3/W4/W5/W6.
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
 
 ## In Progress
