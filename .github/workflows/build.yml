@@ -58,10 +58,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-      - name: Setup pnpm 11
-        run: |
-          npm install -g pnpm@11.9.0
-          pnpm --version
       - name: Login to GitHub Container Registry
         if: ${{ inputs.push-images == true }}
         uses: docker/login-action@v3
