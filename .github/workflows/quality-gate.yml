@@ -21,10 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 11
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-      - run: npx pnpm@11.9.0 install --frozen-lockfile
-      - run: npx pnpm@11.9.0 run --parallel lint
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run --parallel lint
 
   build:
     name: Build
@@ -39,5 +42,5 @@ jobs:
           node-version: 22.9.0
       - name: Install protoc
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-      - run: npx pnpm@11.9.0 install --frozen-lockfile
-      - run: npx pnpm@11.9.0 build:sequential
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:sequential

@@ -28,8 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-      - run: npx pnpm@11.9.0 install --frozen-lockfile
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 11
+      - run: pnpm install --frozen-lockfile
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_PAT }}
-        run: npx pnpm@11.9.0 exec semantic-release
+        run: pnpm exec semantic-release

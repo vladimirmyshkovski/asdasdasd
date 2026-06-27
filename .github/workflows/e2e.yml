@@ -69,9 +69,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-      - run: npx pnpm@11.9.0 install --frozen-lockfile
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 11
+      - run: pnpm install --frozen-lockfile
       - name: Run REST E2E tests
-        run: cd apps/backend/api-gateway && npx pnpm@11.9.0 test:e2e
+        run: cd apps/backend/api-gateway && pnpm test:e2e
 
   # e2e-gql: disabled — no Playwright/GraphQL tests exist on this stage.
   # Re-enable when tests are actually written (separate task).
@@ -111,7 +114,7 @@ jobs:
   #       with:
   #         node-version: 22.9.0
   #         cache: pnpm
-  #     - run: npx pnpm@11.9.0 install --frozen-lockfile
+  #     - run: pnpm install --frozen-lockfile
   #     - run: pnpm exec playwright install --with-deps
   #     - name: Run GraphQL/Playwright tests
   #       run: cd apps/backend/api-gateway && pnpm exec playwright test
