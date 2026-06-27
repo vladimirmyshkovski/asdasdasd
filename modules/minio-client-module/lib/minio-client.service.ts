@@ -17,11 +17,7 @@ export class MinioClientService {
   }): Promise<string> {
     const { bucketName, objectName } = request;
     const expiry = await this.getExpiry();
-    return this.client.presignedPutObject(
-      bucketName,
-      objectName,
-      expiry,
-    );
+    return this.client.presignedPutObject(bucketName, objectName, expiry);
   }
 
   async putObject(request: {
