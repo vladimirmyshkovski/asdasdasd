@@ -22,20 +22,17 @@ jobs:
         with:
           version: 11
         version: 11
-          version: 11
       - name: Get pnpm store path
         id: pnpm-cache
         shell: bash
         run: echo "store-path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
-          version: 11
           node-version: 22.9.0
           cache: pnpm
       - name: Restore pnpm store cache
         uses: actions/cache@v4
         with:
-          version: 11
           path: ${{ steps.pnpm-cache.outputs.store-path }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
@@ -57,20 +54,17 @@ jobs:
         with:
           version: 11
         version: 11
-          version: 11
       - name: Get pnpm store path
         id: pnpm-cache
         shell: bash
         run: echo "store-path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
-          version: 11
           node-version: 22.9.0
           cache: pnpm
       - name: Restore pnpm store cache
         uses: actions/cache@v4
         with:
-          version: 11
           path: ${{ steps.pnpm-cache.outputs.store-path }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
