@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -47,17 +46,7 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
-    try {
-      const result = await this.publicationService.getPublicationById(request);
-      return result;
-    } catch (err) {
-      // TEMP DEBUG #85: log to stderr to surface in CI logs
-      process.stderr.write(
-        `[DEBUG-#85] getPublicationById FAILED: ${err instanceof Error ? err.stack : String(err)}\n`,
-      );
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new BadRequestException(msg);
-    }
+    return await this.publicationService.getPublicationById(request);
   }
 
   /**
