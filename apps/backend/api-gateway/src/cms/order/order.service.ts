@@ -16,8 +16,8 @@ import {
   GetPublicationEmojisOrderByIdResponse,
   GetPublicationEmojisOrderExecutionByIdRequest,
   GetPublicationEmojisOrderExecutionByIdResponse,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
+  GetPublicationEmojisOrderExecutionsByActorRequest,
+  GetPublicationEmojisOrderExecutionsByActorResponse,
   GetPublicationJoinsOrderByIdRequest,
   GetPublicationJoinsOrderByIdResponse,
   GetPublicationJoinsOrderExecutionByIdRequest,
@@ -192,11 +192,11 @@ export class PublicationActionOrderService implements OnModuleInit {
     return { success };
   }
 
-  async getPublicationEmojisOrderExecutionsByTelegramAppId(
-    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+  async getPublicationEmojisOrderExecutionsByActor(
+    request: GetPublicationEmojisOrderExecutionsByActorRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionsByActorResponse> {
     const response =
-      this.orderGRPCService.getPublicationEmojisOrderExecutionsByTelegramAppId(
+      this.orderGRPCService.getPublicationEmojisOrderExecutionsByActor(
         request,
       );
     const { success } = await firstValueFrom(response);

@@ -1,5 +1,6 @@
 import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
+  Platform,
   Publication,
   PublicationActionOrder,
   PublicationActionOrderExecution,
@@ -210,8 +211,8 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
   @Field(() => ID)
   id: string;
 
-  @Field(() => String)
-  telegramAppId: string;
+  @Field(() => String, { nullable: true })
+  actor: { platform: Platform; actorId: string } | null;
 
   @Field(() => String, { nullable: true })
   status: PublicationActionOrderStatus;
