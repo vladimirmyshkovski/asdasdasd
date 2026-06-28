@@ -18,7 +18,7 @@ select Plan {
       count,
       executions: {
         id,
-        telegramAppId,
+        actor,
         status
       } offset <optional int32>$executionsOffset
       limit <optional int32>$executionsLimit,

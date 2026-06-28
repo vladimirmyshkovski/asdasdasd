@@ -18,6 +18,13 @@ export enum PublicationStatus {
   UNRECOGNIZED = -1,
 }
 
+export enum Platform {
+  PLATFORM_UNSPECIFIED = 0,
+  PLATFORM_TELEGRAM = 1,
+  PLATFORM_YOUTUBE = 2,
+  UNRECOGNIZED = -1,
+}
+
 /** ////////////////////////////////////////////// */
 export enum PublicationServiceErrorCode {
   PUBLICATION_DOES_NOT_EXIST = 0,
@@ -36,6 +43,11 @@ export enum PublicationServiceErrorCode {
   UNRECOGNIZED = -1,
 }
 
+export interface Actor {
+  platform: Platform;
+  actorId: string;
+}
+
 export interface Plan {
   id: string;
 }
@@ -46,7 +58,7 @@ export interface Content {
 
 export interface PublicationActionOrderExecution {
   id: string;
-  telegramAppId: string;
+  actor?: Actor | undefined;
   status: string;
 }
 
