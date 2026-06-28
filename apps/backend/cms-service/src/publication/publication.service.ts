@@ -306,26 +306,8 @@ export class PublicationService {
     //   'from_tg_messages_plan',
     // );
 
-    if (!publication) {
-      console.error(
-        '[DEBUG] getPublicationById: publication is null for id:',
-        request.id,
-      );
-      throw new Error('getPublicationById::response was null');
-    }
-    try {
-      return nullToUndefined(publication) as GetPublicationByIdOutputDto;
-    } catch (err) {
-      console.error(
-        '[DEBUG] getPublicationById nullToUndefined FAILED:',
-        err instanceof Error ? err.stack : err,
-      );
-      console.error(
-        '[DEBUG] publication keys:',
-        Object.keys(publication || {}),
-      );
-      throw err;
-    }
+    if (!publication) throw new Error('getPublicationById::response was null');
+    return nullToUndefined(publication) as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
