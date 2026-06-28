@@ -47,12 +47,7 @@ export class PublicationController {
   async getPublicationById(
     @Param() request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
-    const { success, error } =
-      await this.publicationService.getPublicationById(request);
-    if (success) {
-      return { success };
-    }
-    throw new BadRequestException(error);
+    return await this.publicationService.getPublicationById(request);
   }
 
   /**
