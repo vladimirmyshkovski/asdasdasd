@@ -60,6 +60,10 @@ describe('CMS Publication (e2e)', () => {
         .get(`/cms/publications/${publicationId}`)
         .set('X-API-KEY', apiKeyAuth());
 
+      // TEMP DEBUG #85: log full body to surface real error
+      console.log('DEBUG-#85 response status:', response.status);
+      console.log('DEBUG-#85 response body:', JSON.stringify(response.body));
+
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('success');
     });
