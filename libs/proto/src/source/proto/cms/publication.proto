@@ -32,7 +32,7 @@ enum Platform {
 }
 
 message Actor {
-  Platform platform = 1;
+  string platform = 1;
   string actorId = 2;
 }
 

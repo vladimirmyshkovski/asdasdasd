@@ -1,8 +1,4 @@
 import {
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
-} from '@kvads/proto/target/cms/order/order.pb';
-import {
   GetPaymentAmountByIdSuccessResponse,
   PAYMENT_AMOUNT_SERVICE_NAME,
   PaymentAmountServiceController,
@@ -31,6 +27,16 @@ import {
   TelegramPostServiceController,
 } from '@kvads/proto/target/telegram/post.pb';
 import { Inject, Injectable } from '@nestjs/common';
+import {
+  GetPublicationEmojisOrderExecutionByIdSuccessResponse,
+  GetPublicationEmojisOrderExecutionsByActorResponse,
+} from '@kvads/proto/target/cms/order/order.pb';
+
+function nullToUndefined<T>(obj: T): T {
+  return JSON.parse(
+    JSON.stringify(obj, (_k, v) => (v === null ? undefined : v)),
+  );
+}
 import { ClientGrpc } from '@nestjs/microservices';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { firstValueFrom, Observable } from 'rxjs';
@@ -63,6 +69,7 @@ import type {
   GetPublicationViewsOrderExecutionByIdReturns,
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
+  GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
 } from '@edgeql/queries';
 import { PublicationService } from '../publication';
 
@@ -567,13 +574,19 @@ export class PublicationActionOrderService {
   }
 
   async getPublicationEmojisOrderExecutionsByTelegramAppId(
-    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
+  ): Promise<GetPublicationEmojisOrderExecutionsByActorResponse> {
     const executions =
       await this.database.getPublicationEmojisOrderExecutionsByTelegramAppId(
         request,
       );
-    return { success: { executions } };
+    return {
+      success: {
+        executions: nullToUndefined(
+          executions,
+        ) as GetPublicationEmojisOrderExecutionByIdSuccessResponse[],
+      },
+    };
   }
   async hasUserExecutedOrder(
     request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
