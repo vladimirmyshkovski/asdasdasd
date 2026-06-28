@@ -50,6 +50,15 @@ export class PublicationEmojiInput {
 }
 
 @InputType()
+export class ActorInput {
+  @Field(() => String)
+  platform: 'Telegram' | 'YouTube';
+
+  @Field(() => String)
+  actorId: string;
+}
+
+@InputType()
 export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsOrderRequest {
   @Field(() => ID)
   publicationId: string;
@@ -74,12 +83,14 @@ export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsO
 }
 
 @InputType()
-export class CreatePublicationJoinsOrderExecutionInput implements CreatePublicationJoinsOrderExecutionRequest {
+export class CreatePublicationJoinsOrderExecutionInput
+  implements CreatePublicationJoinsOrderExecutionRequest
+{
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;
@@ -113,12 +124,14 @@ export class CreatePublicationViewsOrderInput implements CreatePublicationViewsO
 }
 
 @InputType()
-export class CreatePublicationViewsOrderExecutionInput implements CreatePublicationViewsOrderExecutionRequest {
+export class CreatePublicationViewsOrderExecutionInput
+  implements CreatePublicationViewsOrderExecutionRequest
+{
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;
@@ -155,12 +168,14 @@ export class CreatePublicationEmojisOrderInput implements CreatePublicationEmoji
 }
 
 @InputType()
-export class CreatePublicationEmojisOrderExecutionInput implements CreatePublicationEmojisOrderExecutionRequest {
+export class CreatePublicationEmojisOrderExecutionInput
+  implements CreatePublicationEmojisOrderExecutionRequest
+{
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;
