@@ -83,9 +83,7 @@ export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsO
 }
 
 @InputType()
-export class CreatePublicationJoinsOrderExecutionInput
-  implements CreatePublicationJoinsOrderExecutionRequest
-{
+export class CreatePublicationJoinsOrderExecutionInput implements CreatePublicationJoinsOrderExecutionRequest {
   @Field(() => ID)
   orderId: string;
 
@@ -124,9 +122,7 @@ export class CreatePublicationViewsOrderInput implements CreatePublicationViewsO
 }
 
 @InputType()
-export class CreatePublicationViewsOrderExecutionInput
-  implements CreatePublicationViewsOrderExecutionRequest
-{
+export class CreatePublicationViewsOrderExecutionInput implements CreatePublicationViewsOrderExecutionRequest {
   @Field(() => ID)
   orderId: string;
 
@@ -168,9 +164,7 @@ export class CreatePublicationEmojisOrderInput implements CreatePublicationEmoji
 }
 
 @InputType()
-export class CreatePublicationEmojisOrderExecutionInput
-  implements CreatePublicationEmojisOrderExecutionRequest
-{
+export class CreatePublicationEmojisOrderExecutionInput implements CreatePublicationEmojisOrderExecutionRequest {
   @Field(() => ID)
   orderId: string;
 
