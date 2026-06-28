@@ -15,6 +15,15 @@ import { TelegramChannelModel } from '../../../telegram/channel/models';
 import { PaymentAmountModel } from '../../../payment/amount';
 
 @ObjectType()
+export class ActorGraphQLModel {
+  @Field(() => String)
+  platform: string;
+
+  @Field(() => String)
+  actorId: string;
+}
+
+@ObjectType()
 export class PublicationModel implements Publication {
   @Field(() => ID)
   id: string;
@@ -211,7 +220,7 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
   @Field(() => ID)
   id: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => ActorGraphQLModel, { nullable: true })
   actor: { platform: Platform; actorId: string } | null;
 
   @Field(() => String, { nullable: true })
