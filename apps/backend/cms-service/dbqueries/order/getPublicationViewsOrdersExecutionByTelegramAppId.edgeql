@@ -3,11 +3,11 @@ select PublicationActionOrderExecution {
   order: {
     id
   },
-  telegramAppId,
+  actor,
   orderId := .order.id,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
 }
-filter .telegramAppId = <uuid>$telegramAppId
+filter .actor.actorId = <uuid>$telegramAppId
 offset <optional int32>$offset
 limit <optional int32>$limit

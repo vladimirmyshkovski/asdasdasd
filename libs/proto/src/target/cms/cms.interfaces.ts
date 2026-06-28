@@ -28,8 +28,8 @@ export namespace base {
     "creator": string;
   }
   export interface Currency extends std.$Object {
-    "symbol": string;
     "name": string;
+    "symbol": string;
   }
   export interface Enabled extends std.$Object {
     "enabled": boolean;
@@ -111,6 +111,10 @@ export namespace cfg {
   }
 }
 export namespace $default {
+  export interface Channel extends std.$Object {
+    "channelId": string;
+    "platform": Platform;
+  }
   export interface Content extends base.Timestamp, base.SoftDeleteble {
     "versionId": string;
     "raw": unknown;
@@ -141,7 +145,7 @@ export namespace $default {
     "publishedPublications": Publication[];
     "plannedPublications": Publication[];
   }
-  export type Platform = "Telegram";
+  export type Platform = "Telegram" | "YouTube";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationStatus;
     "postId"?: string | null;
@@ -166,36 +170,28 @@ export namespace $default {
     "amountId": string;
     "count": number;
     "status": PublicationActionOrderStatus;
-    "processedExecutionsCount": number;
-    "completed": boolean;
-    "archivedExecutionsCount": number;
-    "canceledExecutionsCount": number;
-    "completedExecutionsCount": number;
-    "totalExecutionsCount": number;
     "createdExecutionsCount": number;
+    "completed": boolean;
+    "canceledExecutionsCount": number;
+    "archivedExecutionsCount": number;
+    "totalExecutionsCount": number;
+    "completedExecutionsCount": number;
+    "processedExecutionsCount": number;
     "expireAt"?: Date | null;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];
-    "processedExecutions": PublicationActionOrderExecution[];
-    "completedExecutions": PublicationActionOrderExecution[];
-    "archivedExecutions": PublicationActionOrderExecution[];
-    "createdExecutions": PublicationActionOrderExecution[];
     "canceledExecutions": PublicationActionOrderExecution[];
+    "completedExecutions": PublicationActionOrderExecution[];
+    "createdExecutions": PublicationActionOrderExecution[];
+    "processedExecutions": PublicationActionOrderExecution[];
+    "archivedExecutions": PublicationActionOrderExecution[];
   }
   export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationActionOrderStatus;
-    "telegramAppId": string;
+    "actor"?: {platform: Platform, actorId: string} | null;
     "order": PublicationActionOrder;
   }
   export type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
-  export interface PublicationChannel extends std.$Object {
-    "channel": string;
-    "settings": PublicationChannelSetting[];
-    "tags": Tag[];
-  }
-  export interface PublicationChannelSetting extends base.Event {
-    "verifiable": boolean;
-  }
   export interface PublicationEmoji extends base.Timestamp, base.SoftDeleteble {
     "emoji": string;
   }
@@ -215,6 +211,7 @@ export namespace $default {
     "language": Language;
   }
 }
+export type Channel = $default.Channel;
 export type Content = $default.Content;
 export type Language = $default.Language;
 export type MessageContent = $default.MessageContent;
@@ -224,8 +221,6 @@ export type Publication = $default.Publication;
 export type PublicationActionOrder = $default.PublicationActionOrder;
 export type PublicationActionOrderExecution = $default.PublicationActionOrderExecution;
 export type PublicationActionOrderStatus = $default.PublicationActionOrderStatus;
-export type PublicationChannel = $default.PublicationChannel;
-export type PublicationChannelSetting = $default.PublicationChannelSetting;
 export type PublicationEmoji = $default.PublicationEmoji;
 export type PublicationEmojisOrder = $default.PublicationEmojisOrder;
 export type PublicationJob = $default.PublicationJob;
@@ -506,6 +501,7 @@ export interface types {
     "mTLS": cfg.mTLS;
   };
   "default": {
+    "Channel": $default.Channel;
     "Content": $default.Content;
     "Language": $default.Language;
     "MessageContent": $default.MessageContent;
@@ -515,8 +511,6 @@ export interface types {
     "PublicationActionOrder": $default.PublicationActionOrder;
     "PublicationActionOrderExecution": $default.PublicationActionOrderExecution;
     "PublicationActionOrderStatus": $default.PublicationActionOrderStatus;
-    "PublicationChannel": $default.PublicationChannel;
-    "PublicationChannelSetting": $default.PublicationChannelSetting;
     "PublicationEmoji": $default.PublicationEmoji;
     "PublicationEmojisOrder": $default.PublicationEmojisOrder;
     "PublicationJob": $default.PublicationJob;
