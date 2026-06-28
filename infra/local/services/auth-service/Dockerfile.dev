@@ -1,3 +1,6 @@
 FROM kvads-local-base:latest
+WORKDIR /workspace
+RUN pnpm --filter @kvads/proto build
 WORKDIR /workspace/apps/backend/auth-service
-CMD ["pnpm", "start:dev"]
+RUN pnpm build
+CMD ["node", "dist/main.js"]

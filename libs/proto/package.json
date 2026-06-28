@@ -7,17 +7,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.js"
-    },
+    ".": "./dist/index.js",
     "./package.json": "./package.json",
-    "./target/*": {
-      "types": "./dist/target/*",
-      "import": "./dist/target/*",
-      "require": "./dist/target/*"
-    }
+    "./target/*": "./dist/target/*",
+    "./dist/target/*": "./dist/target/*"
   },
   "scripts": {
     "build": "pnpm run generate && pnpm exec tsc",
