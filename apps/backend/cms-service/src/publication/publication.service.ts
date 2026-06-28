@@ -307,7 +307,7 @@ export class PublicationService {
     // );
 
     if (!publication) throw new Error('getPublicationById::response was null');
-    return nullToUndefined(publication) as GetPublicationByIdOutputDto;
+    return publication as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
