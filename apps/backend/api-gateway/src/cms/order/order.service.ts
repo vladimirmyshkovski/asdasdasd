@@ -196,9 +196,7 @@ export class PublicationActionOrderService implements OnModuleInit {
     request: GetPublicationEmojisOrderExecutionsByActorRequest,
   ): Promise<GetPublicationEmojisOrderExecutionsByActorResponse> {
     const response =
-      this.orderGRPCService.getPublicationEmojisOrderExecutionsByActor(
-        request,
-      );
+      this.orderGRPCService.getPublicationEmojisOrderExecutionsByActor(request);
     const { success } = await firstValueFrom(response);
     return { success };
   }
