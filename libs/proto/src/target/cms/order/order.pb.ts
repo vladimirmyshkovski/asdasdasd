@@ -23,7 +23,7 @@ export enum Platform {
 }
 
 export interface Actor {
-  platform: Platform;
+  platform: string;
   actorId: string;
 }
 

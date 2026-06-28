@@ -1,4 +1,10 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
+
+function nullToUndefined<T>(obj: T): T {
+  return JSON.parse(
+    JSON.stringify(obj, (_k, v) => (v === null ? undefined : v)),
+  );
+}
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,
@@ -301,9 +307,7 @@ export class PublicationService {
     // );
 
     if (!publication) throw new Error('getPublicationById::response was null');
-    return {
-      ...publication,
-    };
+    return nullToUndefined(publication) as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
