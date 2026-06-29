@@ -92,7 +92,7 @@ jobs:
             echo ""
             echo "### init-edgedb logs"
             docker logs kvads-ci-init-edgedb 2>&1 || echo "(init-edgedb logs unavailable)"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
   # e2e-gql: disabled — no Playwright/GraphQL tests exist on this stage.
   # Re-enable when tests are actually written (separate task).
