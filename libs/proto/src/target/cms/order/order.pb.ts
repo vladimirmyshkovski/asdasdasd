@@ -15,14 +15,7 @@ export enum PublicationActionOrderServiceErrorCode {
   UNRECOGNIZED = -1,
 }
 
-export enum Platform {
-  PLATFORM_UNSPECIFIED = 0,
-  PLATFORM_TELEGRAM = 1,
-  PLATFORM_YOUTUBE = 2,
-  UNRECOGNIZED = -1,
-}
-
-export interface Actor {
+export interface OrderActor {
   platform: string;
   actorId: string;
 }
@@ -52,7 +45,7 @@ export interface CreatePublicationJoinsOrderResponse {
 
 export interface CreatePublicationJoinsOrderExecutionRequest {
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -102,7 +95,7 @@ export interface GetPublicationJoinsOrderExecutionByIdRequest {
 export interface GetPublicationJoinsOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -142,7 +135,7 @@ export interface CreatePublicationViewsOrderResponse {
 
 export interface CreatePublicationViewsOrderExecutionRequest {
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -192,7 +185,7 @@ export interface GetPublicationViewsOrderExecutionByIdRequest {
 export interface GetPublicationViewsOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -237,7 +230,7 @@ export interface CreatePublicationEmojisOrderResponse {
 
 export interface CreatePublicationEmojisOrderExecutionRequest {
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -287,7 +280,7 @@ export interface GetPublicationEmojisOrderExecutionByIdRequest {
 export interface GetPublicationEmojisOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -303,7 +296,7 @@ export interface GetPublicationEmojisOrderExecutionByIdResponse {
 }
 
 export interface GetPublicationEmojisOrderExecutionsByActorRequest {
-  actor: Actor | undefined;
+  actor: OrderActor | undefined;
 }
 
 export interface GetPublicationEmojisOrderExecutionsByActorSuccessResponse {

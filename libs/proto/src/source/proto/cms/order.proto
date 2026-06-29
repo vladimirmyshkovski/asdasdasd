@@ -25,13 +25,7 @@ enum PublicationActionOrderServiceErrorCode {
   PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0;
 }
 
-enum Platform {
-  PLATFORM_UNSPECIFIED = 0;
-  PLATFORM_TELEGRAM = 1;
-  PLATFORM_YOUTUBE = 2;
-}
-
-message Actor {
+message OrderActor {
   string platform = 1;
   string actorId = 2;
 }
@@ -64,7 +58,7 @@ message CreatePublicationJoinsOrderResponse {
 
 message CreatePublicationJoinsOrderExecutionRequest {
   string orderId  = 1;
-  Actor actor = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -122,7 +116,7 @@ message GetPublicationJoinsOrderExecutionByIdRequest {
 message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  Actor actor = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -169,7 +163,7 @@ message CreatePublicationViewsOrderResponse {
 
 message CreatePublicationViewsOrderExecutionRequest {
   string orderId  = 1;
-  Actor actor = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -227,7 +221,7 @@ message GetPublicationViewsOrderExecutionByIdRequest {
 message GetPublicationViewsOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  Actor actor = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -279,7 +273,7 @@ message CreatePublicationEmojisOrderResponse {
 
 message CreatePublicationEmojisOrderExecutionRequest {
   string orderId  = 1;
-  Actor actor = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -337,7 +331,7 @@ message GetPublicationEmojisOrderExecutionByIdRequest {
 message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  Actor actor = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -357,7 +351,7 @@ message GetPublicationEmojisOrderExecutionByIdResponse {
 
 
 message GetPublicationEmojisOrderExecutionsByActorRequest {
-  Actor actor = 1;
+  OrderActor actor = 1;
 }
 
 message GetPublicationEmojisOrderExecutionsByActorSuccessResponse {
