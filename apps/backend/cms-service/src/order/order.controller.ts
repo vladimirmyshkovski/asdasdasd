@@ -1,7 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { PublicationActionOrderService } from './order.service';
 import {
-  Actor,
+  OrderActor,
   PublicationActionOrderServiceControllerMethods,
   PublicationActionOrderServiceController,
   CreatePublicationJoinsOrderRequest,
@@ -32,7 +32,7 @@ import {
   GetPublicationEmojisOrderExecutionsByActorResponse,
 } from '@kvads/proto/target/cms/order/order.pb';
 
-function actorToTelegramAppId(actor: Actor | undefined): string {
+function actorToTelegramAppId(actor: OrderActor | undefined): string {
   if (!actor?.actorId) {
     throw new Error('actor.actorId is required for telegramAppId conversion');
   }
@@ -41,7 +41,7 @@ function actorToTelegramAppId(actor: Actor | undefined): string {
 
 function telegramAppIdToActor(
   telegramAppId: string | null | undefined,
-): Actor | undefined {
+): OrderActor | undefined {
   if (!telegramAppId) return undefined;
   return { platform: 'Telegram', actorId: telegramAppId };
 }
