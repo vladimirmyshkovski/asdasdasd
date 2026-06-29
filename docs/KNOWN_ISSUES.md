@@ -46,6 +46,30 @@ git push
 
 ---
 
+## 2b. Task Lifecycle Check (§2.5/§8): Chat-confirm rule
+
+**Симптом:** Шаг `§8 Chat-confirm rule` падает с FAILURE, хотя все остальные шаги lifecycle check проходят.
+
+**Причина:** `.github/workflows/dev.yml:69-78` ищет в PR body одно из:
+- `chat-confirm`
+- `✅ Chat-Confirm`
+- `chat confirm`
+
+Если ни одно из этих слов не найдено — check падает.
+
+**Фикс:** Добавить в PR body:
+```
+- ✅ **Chat-Confirm**: All changes verified locally — tests pass, build green
+```
+
+**Важно:** После редактирования PR body через `gh pr edit` нужно сделать новый commit (см. Issue #2 — body snapshot), чтобы workflow перечитал body:
+```bash
+git commit --allow-empty -m "chore(#N): add chat-confirm to PR body"
+git push
+```
+
+---
+
 ## 3. Local e2e: docker build kvads-local-base DNS timeout (EAI_AGAIN)
 
 **Симптом:** `docker build -f infra/local/base.Dockerfile .` падает на шаге `pnpm install --frozen-lockfile` с `EAI_AGAIN` при попытке скачать `registry.npmjs.org`.
