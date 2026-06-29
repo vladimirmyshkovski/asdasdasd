@@ -4,7 +4,6 @@ import {
   CreatePublicationResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
-  GetPublicationByIdSuccessResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
   UpdatePublicationByIdRequestDto,
@@ -78,10 +77,17 @@ export class PublicationService implements OnModuleInit {
     request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
     const response = this.publicationGRPCService.getPublicationById(request);
-    const publication = await parseGRPCResponse(response);
-    return {
-      success: publication as GetPublicationByIdSuccessResponseDto,
-    };
+    const { success, error } = await parseGRPCResponse(response);
+    if (success) {
+      return {
+        success,
+      };
+    } else if (error) {
+      throw getPublicationServiceError(error);
+    }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async getPublicationsByPlanId(
