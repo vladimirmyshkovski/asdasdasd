@@ -273,3 +273,97 @@ pnpm test:e2e:local
 ```
 
 Если шаги 1-5 проходят — изменения корректны. CI E2E (шаг 6) будет красным на feature branch и это **нормально** (см. issue #1).
+
+## 14. parseGRPCResponse — это НЕ проблема, проблема — wrapper destructuring вокруг него
+
+### Симптом
+```
+expect(received).toBe(expected)
+Expected: 200
+Received: 500
+```
+на gRPC endpoint после рефакторинга return shape.
+
+### Ловушка, в которую попадают агенты
+`parseGRPCResponse(response)` в `modules/common-module/lib/helpers/index.ts` (15 строк) — это просто Observable/Promise unwrap. **Не делает** JSON round-trip, **не делает** destructuring, **не выкидывает** ошибок. Innocuous helper.
+
+Когда обёртка `{success, error}` отсутствует в gRPC response (после W2-style рефакторинга cms-service на direct return), **ручной код в caller'е**:
+
+```typescript
+const { success, error } = await parseGRPCResponse(response);
+if (success) return { success };
+else if (error) throw getPublicationServiceError(error);
+throw getPublicationServiceError({ code: UNRECOGNIZED });  // ← 500 lives here
+```
+
+→ `success: undefined, error: undefined` → throws `UNRECOGNIZED` → 500.
+
+### Почему легко перепутать
+Название "parseGRPCResponse" подразумевает парсинг → агенты думают что он и делает wrapper destructuring. На самом деле parsится только Observable, а wrapper destructuring — ручной код caller'а вокруг него.
+
+### Правильный фикс (вариант A, минимальный)
+Заменить ручной wrapper handling на прямой return:
+```typescript
+const publication = await parseGRPCResponse(response);
+return { success: publication as GetPublicationByIdSuccessResponseDto };
+```
+`parseGRPCResponse` оставить — он всё ещё нужен для Observable/Promise unwrap.
+
+### Урок
+- **Investigate helpers before blaming them**. Всегда читать тело утилиты (15 строк!), прежде чем её винить.
+- **Cross-layer refactors require ALL touch points**. Если cms-service возвращает publication directly, то api-gateway service И controller И resolver — все три слоя должны быть обновлены. Мой предыдущий fix (b9ebdc566) обновил только controller — отсюда 500.
+- **Verify CI after each layer**. Поверхность (REST controller) могла ловить старый service layer handling даже после фикса в cms-service.
+- **Grep ALL callers of parseGRPCResponse в api-gateway** — в `publication.service.ts` 7 мест + в `publication.resolver.ts` 10 мест с одинаковым pattern. Если рефакторишь ОДИН cms-service метод на direct return, обнови ВСЕ соответствующие call sites одновременно.
+
+## 15. cms-service production image was missing /libs/proto symlink + class-transformer peer dep
+
+### Symptom
+CI E2E: `Tests: 10 failed, 4 skipped, 15 passed, 29 total`. All 4 POST endpoints (plan/content/order/publication create) return 500.
+
+### Root cause (two bugs in cms-service production image)
+1. **`apps/backend/cms-service/Dockerfile` runner stage was missing symlink block.** Compare to `apps/backend/api-gateway/Dockerfile` line 57-71 which has:
+   ```dockerfile
+   COPY --from=builder /prod/node_modules/@kvads/proto /libs/proto
+   RUN ln -s /usr/src/app/node_modules /libs/node_modules
+   RUN for pkg_dir in /usr/src/app/node_modules/.pnpm/@kvads+*; do
+       ...ln -sfn /libs/proto "$pkg_dir/node_modules/libs/proto"...
+   done
+   ```
+   cms-service Dockerfile was missing all of this. Compiled JS does `require('../../../../../libs/proto/dist/target/cms/plan.pb')` which resolves to `/libs/proto/dist/...` from `/usr/src/app/dist/`. Without `/libs/proto` symlink, the file is unfindable → cms-service crashes at startup:
+   ```
+   Error: Cannot find module '../../../../../libs/proto/dist/target/cms/plan.pb'
+   ```
+2. **`class-transformer` missing from `dependencies`.** `class-validator` requires `class-transformer` as peer dep for `ValidationPipe`. Without it NestJS logs:
+   ```
+   ERROR [PackageLoader] The "class-transformer" package is missing.
+   ```
+   `pnpm --filter cms-service --prod deploy` strips dev deps but class-transformer wasn't in `dependencies`.
+
+### Why CI was passing before
+The pre-existing cms-service:latest image was OLDER (built before some agent added/removed Dockerfile changes). When the W7 image was rebuilt via build-and-push.sh the bugs became visible. Pre-existing image masked the bug — image-rebuild exposed it.
+
+### Why local was always passing
+Local uses `infra/test/docker-compose.yml` which builds FROM SOURCE with `infra/local/services/*/Dockerfile.dev` FROM `kvads-local-base:latest`. kvads-local-base has the full monorepo layout with `libs/proto/` at the expected relative path. Different Dockerfile, different layout, different failure mode.
+
+### Fix (commit `1658c6d9b`)
+1. Copy the symlink block from api-gateway/Dockerfile into cms-service/Dockerfile runner stage.
+2. Add `"class-transformer": "^0.5.1"` to `apps/backend/cms-service/package.json` `dependencies`.
+3. Regenerate `pnpm-lock.yaml` (was auto-updated by `pnpm install`).
+
+### Diagnostic technique
+**Add `docker logs <container>` to GitHub Actions step summary on failure** (commit `eef043d80`). Without this, `gh api jobs/:id/logs` only shows runner stdout (jest, pnpm) — never the actual container errors. The `tee` command sends output to BOTH stdout and `$GITHUB_STEP_SUMMARY`, making it visible via `gh api jobs/:id/logs`.
+
+```yaml
+- name: Capture service logs on failure
+  if: failure()
+  run: |
+    {
+      echo "### cms-service logs"
+      docker logs kvads-ci-cms 2>&1 || echo "(unavailable)"
+      ...
+    } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+```
+
+### Lesson
+- **Always compare similar Dockerfiles** when investigating CI issues — api-gateway worked, cms-service didn't, diff revealed the missing block.
+- **`tee -a "$GITHUB_STEP_SUMMARY"` is the right pattern** for capturing container logs to be accessible via CLI (the file itself is only visible in GitHub UI).
