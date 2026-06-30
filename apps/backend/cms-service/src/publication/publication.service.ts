@@ -257,7 +257,7 @@ export class PublicationService {
       });
     if (!success) {
       if (error) throw new Error(error.message);
-      throw new Error('UNRECOGNISED');
+      throw new Error('UNRECOGNIZED');
     }
     return success;
   }
@@ -276,9 +276,9 @@ export class PublicationService {
       if (success) {
         return success.raw;
       }
-      throw new Error('UNRECOGNISED');
+      throw new Error('UNRECOGNIZED');
     }
-    throw new Error('UNRECOGNISED');
+    throw new Error('UNRECOGNIZED');
   }
 
   private async addPublicationTask(opts: {
@@ -505,7 +505,7 @@ export class PublicationService {
       });
     if (!success) {
       if (error) throw new Error(error.message);
-      throw new Error('UNRECOGNISED');
+      throw new Error('UNRECOGNIZED');
     }
     return success;
   }
@@ -560,7 +560,7 @@ export class PublicationService {
       else
         return {
           error: {
-            message: 'UNRECOGNISED',
+            message: 'UNRECOGNIZED',
             code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
@@ -580,7 +580,7 @@ export class PublicationService {
       else
         return {
           error: {
-            message: 'UNRECOGNISED',
+            message: 'UNRECOGNIZED',
             code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
@@ -606,7 +606,7 @@ export class PublicationService {
       else
         return {
           error: {
-            message: 'UNRECOGNISED',
+            message: 'UNRECOGNIZED',
             code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
@@ -642,7 +642,7 @@ export class PublicationService {
       else
         return {
           error: {
-            message: 'UNRECOGNISED',
+            message: 'UNRECOGNIZED',
             code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
@@ -671,7 +671,7 @@ export class PublicationService {
       else
         return {
           error: {
-            message: 'UNRECOGNISED',
+            message: 'UNRECOGNIZED',
             code: PublicationServiceErrorCode.UNRECOGNIZED,
           },
         };
