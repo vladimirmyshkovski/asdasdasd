@@ -20,6 +20,8 @@
 | Быстро начать (онбординг) | [`ONBOARDING.md`](./ONBOARDING.md) |
 | Hotfix процедура | [`HOTFIX_PROCEDURE.md`](./HOTFIX_PROCEDURE.md) |
 | Настроить push Docker-образов | [`CI_PUSH_SETUP.md`](./CI_PUSH_SETUP.md) |
+| Посмотреть известные проблемы / workarounds | [`KNOWN_ISSUES.md`](./KNOWN_ISSUES.md) |
+| Искать предпочтения / факты в базе знаний агентов | [`user-context/README.md`](./user-context/README.md) |
 
 ---
 
@@ -32,6 +34,8 @@
 ├── AGENT_RULES.md                        ← Детальные правила для AI-агентов
 ├── TASKS/
 │   └── _WORKFLOW.md                     ← Workflow задач
+│
+├── KNOWN_ISSUES.md                       ← Известные проблемы и workarounds
 │
 docs/
 │
@@ -79,6 +83,16 @@ docs/
 │
 └── modules/                              ← Shared NestJS модули
     └── MODULES.md                        ← Обзор модулей (начать отсюда)
+│
+└── user-context/                          ← База знаний AI-агентов
+    ├── README.md                          ← Схема и протокол
+    ├── SYNTHESIS.md                       ← Процедура обслуживания
+    ├── preferences/                       ← Предпочтения пользователя
+    ├── project-facts/                     ← Факты о проекте
+    ├── decisions/                         ← Архитектурные решения
+    ├── workarounds/                       ← Workarounds (см. KNOWN_ISSUES.md)
+    ├── _archive/                          ← Архив устаревших записей
+    └── _needs-review/                     ← Конфликты, требующие ревью
 ```
 
 ---
