@@ -1,10 +1,4 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
-
-function nullToUndefined<T>(obj: T): T {
-  return JSON.parse(
-    JSON.stringify(obj, (_k, v) => (v === null ? undefined : v)),
-  );
-}
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,
@@ -13,7 +7,6 @@ import {
   GetPublicationByIdOutputDto,
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
-  GetPublicationsByPlanChannelIdSuccessResponseDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/target/cms/publication/dto';
@@ -62,7 +55,20 @@ import {
 } from './dto/updatePublicatedPostByPublicationId.dto';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 import { PublicationImporter } from './importer/publication.importer';
+import { PublicationCrudService } from './crud/publication.crud.service';
 
+/**
+ * PublicationService — orchestrator for the publication domain.
+ *
+ * After W2 Step 3: pure CRUD operations (getPublicationById, list queries,
+ * updatePublicationById) are delegated to PublicationCrudService. Methods
+ * that mix CRUD with publishing/telegram/scheduler stay here until
+ * Step 4 (PublicationPublisherService extraction).
+ *
+ * Public method signatures are PRESERVED so that cross-service callers
+ * (publication.controller, publication.consumer, order.service) keep
+ * working without changes.
+ */
 @Injectable()
 export class PublicationService {
   private logger = logger;
@@ -75,6 +81,7 @@ export class PublicationService {
     private readonly contentService: ContentService,
     private readonly planService: PlanService,
     private readonly publicationImporter: PublicationImporter,
+    private readonly publicationCrudService: PublicationCrudService,
   ) {}
 
   async createPublication(
@@ -295,57 +302,25 @@ export class PublicationService {
   async getPublicationById(
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
-    const publication =
-      await this.publicationDatabaseProvider.getPublicationById(request);
-
-    // await this.tgMessagesToPublication(
-    //   '19ed036e-541a-11ef-becf-dfe592cd67a0',
-    //   ['475', '474', '473'],
-    //   '13858235130042938',
-    //   'from_tg_messages_plan',
-    // );
-
-    if (!publication) throw new Error('getPublicationById::response was null');
-    return publication as GetPublicationByIdOutputDto;
+    return this.publicationCrudService.getPublicationById(request);
   }
 
   async getPublicationsByPlanChannelId(
     request: GetPublicationsByPlanChannelIdRequestDto,
   ): Promise<GetPublicationsByPlanChannelIdResponseDto> {
-    const publications =
-      await this.publicationDatabaseProvider.getPublicationsByPlanChannelId({
-        ...request,
-        offset: Number(request.offset),
-        limit: Number(request.limit),
-      });
-
-    const success = {
-      publications,
-    } as GetPublicationsByPlanChannelIdSuccessResponseDto;
-    if (publications) {
-      return {
-        success,
-      };
-    }
-    return handlePublicationServiceError({
-      code: PublicationServiceErrorCode.UNRECOGNIZED,
-    });
+    return this.publicationCrudService.getPublicationsByPlanChannelId(request);
   }
 
   async getPublicationsByPlanId(
     request: GetPublicationsByPlanIdArgs,
   ): Promise<GetPublicationsByPlanIdReturns> {
-    return await this.publicationDatabaseProvider.getPublicationsByPlanId(
-      request,
-    );
+    return this.publicationCrudService.getPublicationsByPlanId(request);
   }
 
   async getPublicationsByChannelId(
     request: GetPublicationsByChannelIdArgs,
   ): Promise<GetPublicationsByChannelIdReturns> {
-    return await this.publicationDatabaseProvider.getPublicationsByChannelId(
-      request,
-    );
+    return this.publicationCrudService.getPublicationsByChannelId(request);
   }
 
   async updatePublicatedPostByPublicationId(
@@ -414,57 +389,7 @@ export class PublicationService {
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdResponseDto> {
-    try {
-      const { id, contentId, channelId, planId, postId, startDate, endDate } =
-        request;
-      //const publication = await this.getPublicationById({ id });
-      // if (
-      //   publication.postId &&
-      //   postId &&
-      //   publication.content &&
-      //   publication.content.id !== contentId
-      // ) {
-      //   const oldContentResp = await this.contentService.getContentById({
-      //     id: publication.content.id,
-      //   });
-      //   const newContentResp = await this.contentService.getContentById({
-      //     id: contentId,
-      //   });
-
-      //   const oldContent = await this.contentService.handleGetContentErrors(
-      //     oldContentResp,
-      //   );
-      //   const newContent = await this.contentService.handleGetContentErrors(
-      //     newContentResp,
-      //   );
-
-      //   await this.telegramChannelGrcpServiseProvider.updatePost({
-      //     postId: postId,
-      //     oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
-      //     newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
-      //   });
-      // }
-      const status = request.status as unknown as PublicationStatus;
-      const response =
-        await this.publicationDatabaseProvider.updatePublicationById({
-          id,
-          contentId,
-          planId,
-          status,
-          postId, //publication.postId ? publication.postId : undefined,
-          channelId,
-          startDate,
-          endDate,
-        });
-      if (response) return { success: { id: response.id } };
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
-      });
-    } catch (err) {
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
-      });
-    }
+    return this.publicationCrudService.updatePublicationById(request);
   }
 
   async deletePublicationById(

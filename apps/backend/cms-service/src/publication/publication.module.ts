@@ -18,6 +18,7 @@ import {
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
 import { PublicationImporter } from './importer/publication.importer';
+import { PublicationCrudService } from './crud/publication.crud.service';
 import { gelClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
@@ -48,13 +49,13 @@ import { ScheduleModule } from '@nestjs/schedule';
     ContentDatabaseProvider,
     PublicationService,
     PublicationImporter,
+    PublicationCrudService,
     TelegramAppGrpcServiseProvider,
     TelegramPostGrpcServiseProvider,
     TelegramChannelGrpcServiseProvider,
     PublicationDatabaseProvider,
     PublicationJobDatabaseProvider,
     PublicationConsumer,
-    PublicationService,
   ],
   exports: [PublicationService],
 })
