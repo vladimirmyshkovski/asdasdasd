@@ -1,8 +1,14 @@
 # Task #85: W1 — Schema refactor (Platform enum, Channel, actor polymorphic, annotations)
 
-**Status**: Backlog
-**Branch**: `85-cms-schema-refactor`
+**Status**: Done (merged via PR #47 → develop, 2026-06-30)
+**Branch**: `85-cms-schema-refactor` (merged)
 **Parent**: [[./84-cms-service-audit-refactoring.md]]
+
+**What landed:**
+- W1: ESDL `actor: tuple<platform, actorId>` for PublicationActionOrderExecution, Platform enum extended to `<Telegram, YouTube>`, 5 migrations applied
+- W2: TS callers refactor in cms-service and api-gateway (parseGRPCResponse, conversion helpers)
+- F2 enforcement: validated against new channelId rules
+- W7: pre-existing cms-service Docker fix (missing /libs/proto symlinks + class-transformer peer dep) — discovered via CI docker logs capture
 
 ---
 
