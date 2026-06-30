@@ -67,9 +67,9 @@ git push origin feature/{N}-{slug}
 
 **Step 5 — Create PR:** После push:
 ```bash
-gh pr create --base develop --title '{N}: {title}' --body 'Closes #{N}. {description}'
+pnpm pr
 ```
-→ см. §4 PR Conventions.
+→ см. §4 PR Conventions. Использует `pnpm pr` для авто-вставки Closes #N.
 
 **Step 6 — Done criteria:** Задача считается завершённой когда выполнены 3 правила из `docs/VALIDATION.md` → "§8. Done Criteria":
    - Workflow зелёный: `gh pr checks X` → lint-and-build passed
@@ -98,17 +98,13 @@ gh pr create --base develop --title '{N}: {title}' --body 'Closes #{N}. {descrip
 > git push origin <branch>
 > ```
 >
-> **Fix from the start** (preferred): Always include `Closes #N` or `TASKS/<file>.md` in your initial `gh pr create --body "..."`:
+> **Fix from the start** (preferred): Use `pnpm pr` to create PRs — it auto-injects `Closes #N` and `TASKS/{N}-{slug}.md` from your branch name.
 >
 > ```bash
-> gh pr create --base develop \
->   --title "feat(scope): #78 {title}" \
->   --body "Closes #78
-
-{short description}"
+> pnpm pr
 > ```
 >
-> See `.omo/notepads/task-lifecycle-check-gotchas/issue.md` for the full failure timeline (PR #28 took 8 attempts to pass).
+> See `scripts/pr.sh` in the repo root for details. The wrapper validates task status, branch name, and ensures body has the required references.
 
 ---
 

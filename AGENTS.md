@@ -14,6 +14,7 @@ pnpm --filter @kvads/proto build    # build a single package
 pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwright GQL)
 pnpm test:e2e:local                       # local e2e: docker compose up + suite + auto-teardown
 pnpm test:e2e:local:teardown             # tear down local e2e containers without running tests
+pnpm pr                             # create PR with Closes #N auto-injected from branch
 ```
 
 **Local e2e в одну команду:** `pnpm test:e2e:local` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`.
@@ -39,6 +40,17 @@ For full agent rules covering: auto-generated file detection, trash categories, 
 | Task Lifecycle Check (§2.5) fails on first push | Workflow reads `github.event.pull_request.body` (snapshot at event time); body edits via `gh pr edit`/`gh api PATCH`/`gh run rerun` don't re-trigger CI — only a new commit does | Include `Closes #N` or `TASKS/*.md` in initial `gh pr create --body`; if missed, `git commit --allow-empty && git push` to force fresh workflow run; see `.omo/notepads/task-lifecycle-check-gotchas/issue.md` |
 | `Cannot find module './xxx.pb.js'` | Proto JS artifacts not compiled | `pnpm --filter @kvads/proto build` |
 | `Cannot find module '@kvads/XXX'` | Dependent package not built | `pnpm build:sequential`, find first failure |
+
+**→ Full list:** [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) (canonical source — append-only)
+
+### KNOWN_ISSUES.md Append-Only Protocol
+
+Agents MAY add entries to `docs/KNOWN_ISSUES.md` when:
+- Encountered a recurring issue (≥2 occurrences in different contexts)
+- Found root cause and/or workaround
+
+Agents MUST NOT modify existing entries created by other agents.
+Agents MUST append new issues inline in their current PR (no separate PR per issue).
 
 ## Auto-generated files
 
@@ -77,6 +89,27 @@ If time is short: `pnpm lint` + `pnpm build:sequential` gives ~95% confidence.
 ## Clean working tree (no trash)
 
 Before and after every task: `git status --porcelain` must be empty or fully explainable. Every untracked or changed file must have a known fate: **commit / stash / `.gitignore` / left intentionally**. If you cannot explain it, stop and ask. No exceptions.
+
+## Agent Self-Learning Protocol
+
+**BEFORE asking user** about preferences or project facts:
+```bash
+ls docs/user-context/preferences/ docs/user-context/project-facts/ docs/user-context/decisions/
+grep -ri "<topic>" docs/user-context/
+```
+
+**AFTER learning new info from user:**
+1. Create new file in appropriate subdir (NEVER modify others' files)
+2. Use YAML frontmatter with `confidence`, `discovered_at`, `discovered_by`
+3. If topic similar to existing: create with `-<aspect>` suffix, don't overwrite
+4. Inline commit in current PR (not separate PR)
+
+**EVERY task:**
+- Skip questions answered in `docs/user-context/`
+- Apply workarounds from `docs/user-context/workarounds/`
+- Reference decisions from `docs/user-context/decisions/`
+
+_See [`docs/user-context/README.md`](docs/user-context/README.md) for full schema and protocol._
 
 ## Architecture
 
