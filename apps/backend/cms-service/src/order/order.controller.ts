@@ -1,6 +1,7 @@
 import { Controller } from '@nestjs/common';
 import { PublicationActionOrderService } from './order.service';
 import {
+  OrderActor,
   PublicationActionOrderServiceControllerMethods,
   PublicationActionOrderServiceController,
   CreatePublicationJoinsOrderRequest,
@@ -27,9 +28,23 @@ import {
   GetPublicationJoinsOrderByIdResponse,
   GetPublicationJoinsOrderExecutionByIdRequest,
   GetPublicationJoinsOrderExecutionByIdResponse,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse,
+  GetPublicationEmojisOrderExecutionsByActorRequest,
+  GetPublicationEmojisOrderExecutionsByActorResponse,
 } from '@kvads/proto/target/cms/order/order.pb';
+
+function actorToTelegramAppId(actor: OrderActor | undefined): string {
+  if (!actor?.actorId) {
+    throw new Error('actor.actorId is required for telegramAppId conversion');
+  }
+  return actor.actorId;
+}
+
+function telegramAppIdToActor(
+  telegramAppId: string | null | undefined,
+): OrderActor | undefined {
+  if (!telegramAppId) return undefined;
+  return { platform: 'Telegram', actorId: telegramAppId };
+}
 
 @Controller()
 @PublicationActionOrderServiceControllerMethods()
@@ -53,8 +68,10 @@ export class PublicationActionOrderController implements PublicationActionOrderS
   ): Promise<CreatePublicationJoinsOrderExecutionResponse> {
     const success =
       await this.publicationOrderService.createPublicationJoinsOrderExecution({
-        ...request,
-        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
+        orderId: request.orderId,
+        telegramAppId: actorToTelegramAppId(request.actor),
+        startDate: request.startDate,
+        endDate: request.endDate,
       });
     return { success };
   }
@@ -84,7 +101,15 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       const orderId = success?.orderId?.toString() || '';
       if (success) {
-        return { success: { ...success, orderId } };
+        return {
+          success: {
+            id: success.id,
+            orderId,
+            actor: telegramAppIdToActor(success.actor?.actorId),
+            startDate: success.startDate,
+            endDate: success.endDate,
+          },
+        };
       }
     }
     return {};
@@ -105,7 +130,10 @@ export class PublicationActionOrderController implements PublicationActionOrderS
   ): Promise<CreatePublicationViewsOrderExecutionResponse> {
     const success =
       await this.publicationOrderService.createPublicationViewsOrderExecution({
-        ...request,
+        orderId: request.orderId,
+        telegramAppId: actorToTelegramAppId(request.actor),
+        startDate: request.startDate,
+        endDate: request.endDate,
       });
     return { success };
   }
@@ -135,7 +163,15 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       const orderId = success?.orderId?.toString() || '';
       if (success) {
-        return { success: { ...success, orderId } };
+        return {
+          success: {
+            id: success.id,
+            orderId,
+            actor: telegramAppIdToActor(success.actor?.actorId),
+            startDate: success.startDate,
+            endDate: success.endDate,
+          },
+        };
       }
     }
     return {};
@@ -167,22 +203,40 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       );
     const orderId = success?.orderId?.toString() || '';
     if (success) {
-      return { success: { ...success, orderId } };
+      return {
+        success: {
+          id: success.id,
+          orderId,
+          actor: telegramAppIdToActor(success.actor?.actorId),
+          startDate: success.startDate,
+          endDate: success.endDate,
+        },
+      };
     }
     return {};
   }
 
-  async getPublicationEmojisOrderExecutionsByTelegramAppId(
-    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  ): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse> {
+  async getPublicationEmojisOrderExecutionsByActor(
+    request: GetPublicationEmojisOrderExecutionsByActorRequest,
+  ): Promise<GetPublicationEmojisOrderExecutionsByActorResponse> {
     const { success } =
       await this.publicationOrderService.getPublicationEmojisOrderExecutionsByTelegramAppId(
         {
-          ...request,
+          telegramAppId: actorToTelegramAppId(request.actor),
         },
       );
     if (success) {
-      return { success: { executions: success.executions } };
+      return {
+        success: {
+          executions: success.executions.map((e) => ({
+            id: e.id,
+            orderId: e.orderId?.toString() || '',
+            actor: telegramAppIdToActor(e.actor?.actorId),
+            startDate: e.startDate,
+            endDate: e.endDate,
+          })),
+        },
+      };
     }
     return {};
   }
@@ -203,8 +257,10 @@ export class PublicationActionOrderController implements PublicationActionOrderS
   ): Promise<CreatePublicationEmojisOrderExecutionResponse> {
     const success =
       await this.publicationOrderService.createPublicationEmojisOrderExecution({
-        ...request,
-        // priceId: '9ec6c5e9-36a2-4c31-8e92-2474c43aa750', // заглушка для price
+        orderId: request.orderId,
+        telegramAppId: actorToTelegramAppId(request.actor),
+        startDate: request.startDate,
+        endDate: request.endDate,
       });
     return { success };
   }

@@ -15,6 +15,11 @@ export enum PublicationActionOrderServiceErrorCode {
   UNRECOGNIZED = -1,
 }
 
+export interface OrderActor {
+  platform: string;
+  actorId: string;
+}
+
 export interface CreatePublicationJoinsOrderRequest {
   publicationId: string;
   count: number;
@@ -40,7 +45,7 @@ export interface CreatePublicationJoinsOrderResponse {
 
 export interface CreatePublicationJoinsOrderExecutionRequest {
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -90,7 +95,7 @@ export interface GetPublicationJoinsOrderExecutionByIdRequest {
 export interface GetPublicationJoinsOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -130,7 +135,7 @@ export interface CreatePublicationViewsOrderResponse {
 
 export interface CreatePublicationViewsOrderExecutionRequest {
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -180,7 +185,7 @@ export interface GetPublicationViewsOrderExecutionByIdRequest {
 export interface GetPublicationViewsOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -225,7 +230,7 @@ export interface CreatePublicationEmojisOrderResponse {
 
 export interface CreatePublicationEmojisOrderExecutionRequest {
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -275,7 +280,7 @@ export interface GetPublicationEmojisOrderExecutionByIdRequest {
 export interface GetPublicationEmojisOrderExecutionByIdSuccessResponse {
   id: string;
   orderId: string;
-  telegramAppId: string;
+  actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
 }
@@ -290,22 +295,22 @@ export interface GetPublicationEmojisOrderExecutionByIdResponse {
   error?: GetPublicationEmojisOrderExecutionByIdErrorResponse | undefined;
 }
 
-export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest {
-  telegramAppId: string;
+export interface GetPublicationEmojisOrderExecutionsByActorRequest {
+  actor: OrderActor | undefined;
 }
 
-export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse {
+export interface GetPublicationEmojisOrderExecutionsByActorSuccessResponse {
   executions: GetPublicationEmojisOrderExecutionByIdSuccessResponse[];
 }
 
-export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse {
+export interface GetPublicationEmojisOrderExecutionsByActorErrorResponse {
   code: PublicationActionOrderServiceErrorCode;
   message: string;
 }
 
-export interface GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse {
-  success?: GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse | undefined;
-  error?: GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse | undefined;
+export interface GetPublicationEmojisOrderExecutionsByActorResponse {
+  success?: GetPublicationEmojisOrderExecutionsByActorSuccessResponse | undefined;
+  error?: GetPublicationEmojisOrderExecutionsByActorErrorResponse | undefined;
 }
 
 export const CMS_PACKAGE_NAME = "cms";
@@ -359,9 +364,9 @@ export interface PublicationActionOrderServiceClient {
     request: GetPublicationEmojisOrderExecutionByIdRequest,
   ): Observable<GetPublicationEmojisOrderExecutionByIdResponse>;
 
-  getPublicationEmojisOrderExecutionsByTelegramAppId(
-    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
-  ): Observable<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>;
+  getPublicationEmojisOrderExecutionsByActor(
+    request: GetPublicationEmojisOrderExecutionsByActorRequest,
+  ): Observable<GetPublicationEmojisOrderExecutionsByActorResponse>;
 }
 
 export interface PublicationActionOrderServiceController {
@@ -449,12 +454,12 @@ export interface PublicationActionOrderServiceController {
     | Observable<GetPublicationEmojisOrderExecutionByIdResponse>
     | GetPublicationEmojisOrderExecutionByIdResponse;
 
-  getPublicationEmojisOrderExecutionsByTelegramAppId(
-    request: GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest,
+  getPublicationEmojisOrderExecutionsByActor(
+    request: GetPublicationEmojisOrderExecutionsByActorRequest,
   ):
-    | Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>
-    | Observable<GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse>
-    | GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse;
+    | Promise<GetPublicationEmojisOrderExecutionsByActorResponse>
+    | Observable<GetPublicationEmojisOrderExecutionsByActorResponse>
+    | GetPublicationEmojisOrderExecutionsByActorResponse;
 }
 
 export function PublicationActionOrderServiceControllerMethods() {
@@ -472,7 +477,7 @@ export function PublicationActionOrderServiceControllerMethods() {
       "createPublicationEmojisOrderExecution",
       "getPublicationEmojisOrderById",
       "getPublicationEmojisOrderExecutionById",
-      "getPublicationEmojisOrderExecutionsByTelegramAppId",
+      "getPublicationEmojisOrderExecutionsByActor",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

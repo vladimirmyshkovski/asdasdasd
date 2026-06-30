@@ -50,6 +50,15 @@ export class PublicationEmojiInput {
 }
 
 @InputType()
+export class ActorInput {
+  @Field(() => String)
+  platform: 'Telegram' | 'YouTube';
+
+  @Field(() => String)
+  actorId: string;
+}
+
+@InputType()
 export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsOrderRequest {
   @Field(() => ID)
   publicationId: string;
@@ -78,8 +87,8 @@ export class CreatePublicationJoinsOrderExecutionInput implements CreatePublicat
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;
@@ -117,8 +126,8 @@ export class CreatePublicationViewsOrderExecutionInput implements CreatePublicat
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;
@@ -159,8 +168,8 @@ export class CreatePublicationEmojisOrderExecutionInput implements CreatePublica
   @Field(() => ID)
   orderId: string;
 
-  @Field(() => ID)
-  telegramAppId: string;
+  @Field(() => ActorInput)
+  actor: ActorInput;
 
   @Field(() => String)
   startDate: string;

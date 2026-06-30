@@ -12,11 +12,11 @@ pnpm start:dev                      # run ALL dev servers concurrently
 pnpm generate                       # regen proto + edgeql + gql codegen
 pnpm --filter @kvads/proto build    # build a single package
 pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwright GQL)
-pnpm test:e2e:local                       # local e2e: docker compose up + suite + auto-teardown
-pnpm test:e2e:local:teardown             # tear down local e2e containers without running tests
+pnpm test:e2e:local                       # local e2e: docker compose up + tests, leaves stack running
+pnpm test:e2e:local:teardown             # local e2e: up + tests + teardown — всё в одной команде
 ```
 
-**Local e2e в одну команду:** `pnpm test:e2e:local` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`.
+**Local e2e в одну команду:** `pnpm test:e2e:local:teardown` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`. Версия без `:teardown` оставляет стэк запущенным для отладки; чисто убить в одной команде нельзя — только через `docker compose -f infra/test/docker-compose.yml down -v`.
 
 **`pnpm build:sequential` order:** `@kvads/proto` → `@kvads/content-parser` → `@kvads/*-module` + `server` → `@kvads/*-service`. `pnpm build` (parallel) only works for incremental builds after a sequential one.
 

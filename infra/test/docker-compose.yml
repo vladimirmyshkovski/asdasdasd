@@ -92,7 +92,6 @@ services:
       - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
-      - ../../proto:/workspace/proto:ro
     ports:
       - '127.0.0.1:4001:4001'
     depends_on:
@@ -126,7 +125,6 @@ services:
       - ../../apps/backend/cms-service/package.json:/workspace/apps/backend/cms-service/package.json:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
-      - ../../proto:/workspace/proto:ro
     ports:
       - '127.0.0.1:4002:4002'
     depends_on:
@@ -156,7 +154,6 @@ services:
       - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
-      - ../../proto:/workspace/proto:ro
     ports:
       - '127.0.0.1:4000:4000'
     depends_on:
