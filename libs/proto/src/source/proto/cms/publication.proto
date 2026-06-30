@@ -25,6 +25,17 @@ enum PublicationStatus {
   PUBLISHED = 3;
 }
 
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_TELEGRAM = 1;
+  PLATFORM_YOUTUBE = 2;
+}
+
+message Actor {
+  string platform = 1;
+  string actorId = 2;
+}
+
 ////////////////////////////////////////////////
 enum PublicationServiceErrorCode {
   PUBLICATION_DOES_NOT_EXIST = 0;
@@ -52,7 +63,7 @@ message Content {
 
 message PublicationActionOrderExecution {
   string id = 1;
-  string telegramAppId = 2;
+  optional Actor actor = 2;
   string status = 3;
 }
 

@@ -1,5 +1,18 @@
 module default {
-  scalar type Platform extending enum<Telegram>;
+  scalar type Platform extending enum<Telegram, YouTube> {
+    annotation title := 'Content Platform';
+    annotation description := 'The platform this content is associated with (e.g. Telegram, YouTube)';
+  }
+
+
+  type Channel {
+    required platform: Platform;
+    required channelId: uuid;
+    constraint exclusive on ((.platform, .channelId));
+    annotation title := 'Channel';
+    annotation description := 'A platform-specific channel identified by platform type and channel ID';
+  }
+
   scalar type PublicationStatus extending enum<
     Archived,
     Created,
@@ -53,15 +66,13 @@ module default {
   }
 
   type PublicationActionOrderExecution extending base::Timestamp, base::Event, base::SoftDeleteble {
-    required telegramAppId: uuid;
+    annotation title := 'Publication Action Order Execution';
+    annotation description := 'An individual execution record for a publication action order. Each execution tracks which actor (platform + ID) performed or will perform the action.';
+    actor: tuple<platform: Platform, actorId: uuid>;
     required status: PublicationActionOrderStatus {
       default := PublicationActionOrderStatus.Created;
     }
-    required order: PublicationActionOrder {
-        default := (( 
-          select PublicationActionOrder filter .id = std::to_uuid(std::to_bytes("a5322cd5-b1e8-4dc6-97fc-7b9c3b99047f")) 
-        )); 
-    };
+    required order: PublicationActionOrder;
   }
 
   type PublicationEmoji extending base::Timestamp, base::SoftDeleteble {
@@ -81,6 +92,8 @@ module default {
   }
 
   type Content extending base::Timestamp, base::SoftDeleteble{
+    annotation title := 'Content';
+    annotation description := 'Canonical content entity. The raw JSON field holds the validated source data. MessageContent entries are read-only derived projections of Content.raw.';
     required versionId: str {
       default := '1';
       annotation title := 'Version Id';
@@ -106,6 +119,8 @@ module default {
   }
 
   type MessageContent extending base::Timestamp, base::SoftDeleteble{
+    annotation title := 'Message Content';
+    annotation description := 'Read-only derived projection of Content.raw. Entries are created from the canonical Content.raw field and should not be written to directly.';
     required content: Content{
       annotation title := 'Content';
       annotation description := "Content of post which consist this message";
@@ -124,29 +139,14 @@ module default {
     }
   }
 
-  type PublicationChannelSetting extending base::Event {
-    # required date: datetime;
-    required verifiable: bool {
-      default := false;
-    }
-  }
-
   type PublicationJob extending base::Timestamp, base::Event, base::SoftDeleteble {
+    annotation title := 'Publication Job';
+    annotation description := 'A scheduled or background job associated with a publication (e.g. publishing, archiving).';
     publication: Publication;
     required jobId: str;
 
     index on (.publication);
     index on (.jobId);
-  }
-
-  type PublicationChannel {
-    required channel: uuid;
-    multi settings: PublicationChannelSetting {
-        on target delete allow;
-    }
-    multi tags: Tag {
-        on target delete allow;
-    }
   }
 
   type PublicationJoinsOrder extending PublicationActionOrder {}
