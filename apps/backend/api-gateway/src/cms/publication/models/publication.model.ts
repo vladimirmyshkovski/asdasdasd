@@ -1,5 +1,6 @@
 import { Field, HideField, ID, InputType, ObjectType } from '@nestjs/graphql';
 import {
+  Platform,
   Publication,
   PublicationActionOrder,
   PublicationActionOrderExecution,
@@ -12,6 +13,15 @@ import { PlanModel } from '../../plan/models';
 import { ContentModel } from '../../content/models';
 import { TelegramChannelModel } from '../../../telegram/channel/models';
 import { PaymentAmountModel } from '../../../payment/amount';
+
+@ObjectType()
+export class ActorGraphQLModel {
+  @Field(() => String)
+  platform: string;
+
+  @Field(() => String)
+  actorId: string;
+}
 
 @ObjectType()
 export class PublicationModel implements Publication {
@@ -210,8 +220,8 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
   @Field(() => ID)
   id: string;
 
-  @Field(() => String)
-  telegramAppId: string;
+  @Field(() => ActorGraphQLModel, { nullable: true })
+  actor: { platform: Platform; actorId: string } | null;
 
   @Field(() => String, { nullable: true })
   status: PublicationActionOrderStatus;

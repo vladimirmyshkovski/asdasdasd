@@ -12,13 +12,14 @@ import {
 import {
   GetPublicationEmojisOrderByIdSuccessResponse,
   GetPublicationEmojisOrderExecutionByIdSuccessResponse,
-  GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse,
+  GetPublicationEmojisOrderExecutionsByActorSuccessResponse,
   GetPublicationJoinsOrderByIdSuccessResponse,
   GetPublicationJoinsOrderExecutionByIdSuccessResponse,
   GetPublicationViewsOrderByIdSuccessResponse,
   GetPublicationViewsOrderExecutionByIdSuccessResponse,
 } from '@proto/cms/order/order.pb';
 import {
+  ActorInput,
   CreatePublicationEmojisOrderExecutionInput,
   CreatePublicationEmojisOrderInput,
   CreatePublicationJoinsOrderExecutionInput,
@@ -290,22 +291,20 @@ export class PublicationActionOrderExecutionResolver {
 
   @Query(() => [PublicationActionOrderExecutionModel])
   @UseGuards(GqlAuthGuard)
-  async getPublicationEmojisOrderExecutionsByTelegramAppId(
-    @Args('telegramAppId', { type: () => String }) telegramAppId: string,
+  async getPublicationEmojisOrderExecutionsByActor(
+    @Args('actor', { type: () => ActorInput }) actor: ActorInput,
     @GqlUser() _user: { token: string; account: string },
   ): Promise<
-    GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse['executions']
+    GetPublicationEmojisOrderExecutionsByActorSuccessResponse['executions']
   > {
-    console.log('telegramAppId', telegramAppId);
     const execution =
-      await this.orderService.getPublicationEmojisOrderExecutionsByTelegramAppId(
-        {
-          telegramAppId,
+      await this.orderService.getPublicationEmojisOrderExecutionsByActor({
+        actor: {
+          platform: actor.platform,
+          actorId: actor.actorId,
         },
-      );
-    console.log('execution', execution);
+      });
     if (execution.success) {
-      console.log('execution.success', execution.success);
       return execution.success.executions || [];
     }
     throw new GraphQLError('Error');

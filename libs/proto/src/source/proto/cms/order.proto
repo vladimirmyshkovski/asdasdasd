@@ -17,12 +17,17 @@ service PublicationActionOrderService {
   rpc CreatePublicationEmojisOrderExecution (CreatePublicationEmojisOrderExecutionRequest) returns (CreatePublicationEmojisOrderExecutionResponse) {}
   rpc GetPublicationEmojisOrderById (GetPublicationEmojisOrderByIdRequest) returns (GetPublicationEmojisOrderByIdResponse) {}
   rpc GetPublicationEmojisOrderExecutionById (GetPublicationEmojisOrderExecutionByIdRequest) returns (GetPublicationEmojisOrderExecutionByIdResponse) {}
-  rpc GetPublicationEmojisOrderExecutionsByTelegramAppId (GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest) returns (GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse) {}
+  rpc GetPublicationEmojisOrderExecutionsByActor (GetPublicationEmojisOrderExecutionsByActorRequest) returns (GetPublicationEmojisOrderExecutionsByActorResponse) {}
 }
 
 
 enum PublicationActionOrderServiceErrorCode {
   PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0;
+}
+
+message OrderActor {
+  string platform = 1;
+  string actorId = 2;
 }
 
 message CreatePublicationJoinsOrderRequest {
@@ -53,7 +58,7 @@ message CreatePublicationJoinsOrderResponse {
 
 message CreatePublicationJoinsOrderExecutionRequest {
   string orderId  = 1;
-  string telegramAppId = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -103,6 +108,7 @@ message GetPublicationJoinsOrderByIdResponse {
 }
 
 
+
 message GetPublicationJoinsOrderExecutionByIdRequest {
   string id  = 1;
 }
@@ -110,7 +116,7 @@ message GetPublicationJoinsOrderExecutionByIdRequest {
 message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  string telegramAppId = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -157,7 +163,7 @@ message CreatePublicationViewsOrderResponse {
 
 message CreatePublicationViewsOrderExecutionRequest {
   string orderId  = 1;
-  string telegramAppId = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -177,6 +183,7 @@ message CreatePublicationViewsOrderExecutionResponse {
     CreatePublicationViewsOrderExecutionErrorResponse error = 2;
   }
 }
+
 
 
 message GetPublicationViewsOrderByIdRequest {
@@ -206,6 +213,7 @@ message GetPublicationViewsOrderByIdResponse {
 }
 
 
+
 message GetPublicationViewsOrderExecutionByIdRequest {
   string id  = 1;
 }
@@ -213,7 +221,7 @@ message GetPublicationViewsOrderExecutionByIdRequest {
 message GetPublicationViewsOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  string telegramAppId = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -229,6 +237,7 @@ message GetPublicationViewsOrderExecutionByIdResponse {
     GetPublicationViewsOrderExecutionByIdErrorResponse error = 2;
   }
 }
+
 
 
 message PublicationEmoji {
@@ -264,7 +273,7 @@ message CreatePublicationEmojisOrderResponse {
 
 message CreatePublicationEmojisOrderExecutionRequest {
   string orderId  = 1;
-  string telegramAppId = 2;
+  OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
 }
@@ -314,6 +323,7 @@ message GetPublicationEmojisOrderByIdResponse {
 }
 
 
+
 message GetPublicationEmojisOrderExecutionByIdRequest {
   string id  = 1;
 }
@@ -321,7 +331,7 @@ message GetPublicationEmojisOrderExecutionByIdRequest {
 message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
   string id = 1;
   string orderId  = 2;
-  string telegramAppId = 3;
+  OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
 }
@@ -340,22 +350,22 @@ message GetPublicationEmojisOrderExecutionByIdResponse {
 
 
 
-message GetPublicationEmojisOrderExecutionsByTelegramAppIdRequest {
-  string telegramAppId  = 1;
+message GetPublicationEmojisOrderExecutionsByActorRequest {
+  OrderActor actor = 1;
 }
 
-message GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse {
+message GetPublicationEmojisOrderExecutionsByActorSuccessResponse {
   repeated GetPublicationEmojisOrderExecutionByIdSuccessResponse executions = 1; 
 }
 
-message GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse {
+message GetPublicationEmojisOrderExecutionsByActorErrorResponse {
   PublicationActionOrderServiceErrorCode code = 1;
   string message = 2;
 }
 
-message GetPublicationEmojisOrderExecutionsByTelegramAppIdResponse {
+message GetPublicationEmojisOrderExecutionsByActorResponse {
   oneof response {
-    GetPublicationEmojisOrderExecutionsByTelegramAppIdSuccessResponse success = 1;
-    GetPublicationEmojisOrderExecutionsByTelegramAppIdErrorResponse error = 2;
+    GetPublicationEmojisOrderExecutionsByActorSuccessResponse success = 1;
+    GetPublicationEmojisOrderExecutionsByActorErrorResponse error = 2;
   }
 }

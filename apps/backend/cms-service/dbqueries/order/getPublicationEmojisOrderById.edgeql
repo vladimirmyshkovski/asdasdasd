@@ -14,7 +14,7 @@ select PublicationEmojisOrder {
   expireDate := to_str(.expireAt),
   executions: {
     id,
-    telegramAppId,
+    actor,
     status
   }
   offset <optional int32>$offset 

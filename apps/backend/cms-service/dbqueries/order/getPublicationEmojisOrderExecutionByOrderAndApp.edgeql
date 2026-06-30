@@ -4,9 +4,9 @@ select PublicationActionOrderExecution {
     id
   },
   orderId := .order.id,
-  telegramAppId,
+  actor,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
 }
-filter .telegramAppId = <uuid>$telegramAppId and .orderId = <uuid>$orderId
+filter .actor.actorId = <uuid>$telegramAppId and .orderId = <uuid>$orderId
 limit 1

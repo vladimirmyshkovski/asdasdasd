@@ -17,7 +17,7 @@ pnpm test:e2e:local:teardown             # tear down local e2e containers withou
 pnpm pr                             # create PR with Closes #N auto-injected from branch
 ```
 
-**Local e2e в одну команду:** `pnpm test:e2e:local` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`.
+**Local e2e в одну команду:** `pnpm test:e2e:local:teardown` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`. Версия без `:teardown` оставляет стэк запущенным для отладки; чисто убить в одной команде нельзя — только через `docker compose -f infra/test/docker-compose.yml down -v`.
 
 **`pnpm build:sequential` order:** `@kvads/proto` → `@kvads/content-parser` → `@kvads/*-module` + `server` → `@kvads/*-service`. `pnpm build` (parallel) only works for incremental builds after a sequential one.
 
