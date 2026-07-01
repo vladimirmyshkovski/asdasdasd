@@ -29,6 +29,7 @@ import {
   GetPublicationsByPlanChannelIdResponseDto,
 } from '@kvads/proto/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
+import { PublicationPublisherService } from './publisher/publication.publisher.service';
 import {
   PublicationServiceControllerMethods,
   PublicationServiceErrorCode,
@@ -38,7 +39,10 @@ import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 @Controller()
 @PublicationServiceControllerMethods()
 export class PublicationController implements PublicationServiceController {
-  constructor(private readonly publicationService: PublicationService) {}
+  constructor(
+    private readonly publicationService: PublicationService,
+    private readonly publicationPublisherService: PublicationPublisherService,
+  ) {}
 
   async createPublication(
     request: CreatePublicationRequestDto,
@@ -182,14 +186,16 @@ export class PublicationController implements PublicationServiceController {
     request: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
     const { success, error } =
-      await this.publicationService.publishPublicationById(request);
+      await this.publicationPublisherService.publishPublicationById(request);
     return { success, error };
   }
 
   async unpublishPublicationById(
     request: UnpublishPublicationByIdRequest,
   ): Promise<UnpublishPublicationByIdResponse> {
-    return await this.publicationService.unpublishPublicationById(request);
+    return await this.publicationPublisherService.unpublishPublicationById(
+      request,
+    );
   }
 
   async fromTgMessagesToPublication(

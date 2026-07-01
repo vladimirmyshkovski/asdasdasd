@@ -9,10 +9,14 @@ import {
 } from '@nestjs/bull';
 import type { Job } from 'bull';
 import { PublicationService } from '../publication.service';
+import { PublicationPublisherService } from '../publisher/publication.publisher.service';
 
 @Processor('cms:publication')
 export class PublicationConsumer {
-  constructor(private publicationService: PublicationService) {}
+  constructor(
+    private publicationService: PublicationService,
+    private publicationPublisherService: PublicationPublisherService,
+  ) {}
 
   @OnQueueCompleted()
   onCompleted(job: Job) {
@@ -47,7 +51,9 @@ export class PublicationConsumer {
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
-    const data = await this.publicationService.publishPublicationById(job.data);
+    const data = await this.publicationPublisherService.publishPublicationById(
+      job.data,
+    );
     return { ...data };
     // if (data.success) {
     //   return { ...data.success };
