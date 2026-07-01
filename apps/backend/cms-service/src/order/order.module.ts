@@ -1,10 +1,8 @@
 import { Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bull';
 import { GelModule } from '@kvads/gel-module';
 import { PublicationActionOrderDatabaseProvider } from './provider';
 import { PublicationActionOrderController } from './order.controller';
 import { PublicationActionOrderService } from './order.service';
-import { PublicationActionOrderConsumer } from './order.consumer';
 import { OrderPaymentService } from './payment/order.payment.service';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
@@ -23,9 +21,6 @@ import {
 @Module({
   imports: [
     GelModule.register(client),
-    BullModule.registerQueue({
-      name: 'cms:order',
-    }),
     PublicationModule,
     ClientsModule.register([
       TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
@@ -39,7 +34,6 @@ import {
   ],
   controllers: [PublicationActionOrderController],
   providers: [
-    PublicationActionOrderConsumer,
     PublicationActionOrderService,
     PublicationActionOrderDatabaseProvider,
     OrderPaymentService,
