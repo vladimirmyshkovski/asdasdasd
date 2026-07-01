@@ -367,3 +367,46 @@ Local uses `infra/test/docker-compose.yml` which builds FROM SOURCE with `infra/
 ### Lesson
 - **Always compare similar Dockerfiles** when investigating CI issues — api-gateway worked, cms-service didn't, diff revealed the missing block.
 - **`tee -a "$GITHUB_STEP_SUMMARY"` is the right pattern** for capturing container logs to be accessible via CLI (the file itself is only visible in GitHub UI).
+
+---
+
+## 16. Local e2e: `pnpm test:e2e:local:teardown` использует `kvads-local-base`, который надо собирать из ПРАВИЛЬНОГО Dockerfile
+
+**Симптом:** `pnpm test:e2e:local:teardown` (или `infra/test/run.sh`) падает при сборке сервис-контейнеров:
+
+```
+[auth 3/5] RUN pnpm --filter @kvads/proto build
+0.378 /bin/sh: pnpm: not found
+[auth 4/5] RUN pnpm build
+```
+
+То же на `cms` контейнере. Стек поднимается через `infra/test/docker-compose.yml`, который собирает `auth`/`cms` из `infra/local/services/*/Dockerfile.dev`. Каждый из этих `Dockerfile.dev` начинается с `FROM kvads-local-base:latest` и первой командой делает `RUN pnpm --filter @kvads/proto build`.
+
+**Причина:** `kvads-local-base:latest` собран из **неправильного** Dockerfile, у которого нет pnpm:
+- ❌ `docker build -t kvads-local-base -f apps/backend/cms-service/Dockerfile .` — это **runner stage** (только `pnpm install --prod deploy /prod` → prod node_modules, **без pnpm/corepack в PATH**). Стек никогда не стартанёт.
+- ✅ `docker build -t kvads-local-base -f infra/local/base.Dockerfile .` — это `node:22.9.0-alpine` + `corepack enable && corepack prepare pnpm@9.15.0 --activate` + предсобранные workspace deps через `pnpm install --frozen-lockfile`. Стек стартует и тесты проходят.
+
+**Сравнение двух баз:**
+
+| | `apps/backend/cms-service/Dockerfile` (для ghcr.io push, prod) | `infra/local/base.Dockerfile` (для локального e2e) |
+|---|---|---|
+| `node:22.9.0-alpine` | ✅ | ✅ |
+| `pnpm` через `corepack prepare` | ✅ только в `builder` stage | ✅ в финальном образе |
+| `pnpm install --frozen-lockfile` | ✅ только в `builder` stage | ✅ в финальном образе |
+| `pnpm deploy /prod` (prod-only deps) | ✅ в `runner` stage | ❌ (полная dev-среда) |
+| prebuilt `dist/` + `libs/proto/dist` | ✅ через COPY | ✅ через `pnpm ... build` |
+| Подходит как base для `infra/local/services/*/Dockerfile.dev` | ❌ (нет pnpm) | ✅ |
+
+**Правильная команда для локального e2e (из корня monorepo, НЕ из `infra/local`):**
+
+```bash
+docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+pnpm test:e2e:local:teardown
+```
+
+> ⚠️ Частая путаница: после Task #85/PR #93 миграции `kvads-local-base` инструкция жила только в `.omo/notepads/task-lifecycle-check-gotchas/learnings.md` как "infra finding", а не в канонических доках. Это позволяло агентам собирать base из неправильного Dockerfile и терять 100M+ токенов на отладку несуществующей инфры. **Сейчас зафиксировано здесь, в `docs/user-context/workarounds/kvads-local-base-build.md`, и в `docs/VALIDATION.md` §5.**
+
+**Cross-references:**
+- [Workaround file](../../user-context/workarounds/kvads-local-base-build.md) — пошаговая процедура
+- [VALIDATION.md §5 CRITICAL](../VALIDATION.md) — обязательно перед `pnpm test:e2e:local:teardown`
+
