@@ -7,6 +7,7 @@ import { PublicationActionOrderService } from './order.service';
 import { PublicationActionOrderConsumer } from './order.consumer';
 import { OrderPaymentService } from './payment/order.payment.service';
 import { OrderReactionService } from './reaction/order.reaction.service';
+import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
 import { gelClient as client } from '../common';
 import { PublicationModule } from '../publication';
 import { ClientsModule } from '@nestjs/microservices';
@@ -43,6 +44,7 @@ import {
     PublicationActionOrderDatabaseProvider,
     OrderPaymentService,
     OrderReactionService,
+    OrderLifecycleService,
   ],
   exports: [PublicationActionOrderService],
 })
