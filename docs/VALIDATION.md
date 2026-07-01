@@ -261,6 +261,40 @@ docker compose up --build -d
 
 **Симптом:** `Up` контейнер с 4+ TS-ошибками вида "Cannot find module" → точно base.
 
+### ⚠️ CRITICAL: НЕ путай Dockerfile при сборке base
+
+Частая ошибка агентов (включая Atlas на Task #86, 100M+ токенов впустую):
+собирать `kvads-local-base` из **`apps/backend/cms-service/Dockerfile`**. Это
+**runner stage** (`FROM node:22.9.0-alpine AS runner`), который делает только
+`pnpm install --prod deploy /prod`. В итоговом образе — только prod node_modules,
+**pnpm/corepack НЕТ в PATH** → `infra/local/services/*/Dockerfile.dev` падает на
+`/bin/sh: pnpm: not found`.
+
+**Правило:**
+
+- ✅ Хочешь собрать base для локального e2e → **`infra/local/base.Dockerfile`**
+- ❌ `apps/backend/cms-service/Dockerfile` — это **для `ghcr.io push` (prod-артефакт)**, НЕ для base-образа локального e2e
+- ❌ `apps/backend/auth-service/Dockerfile`, `apps/backend/api-gateway/Dockerfile` и т.п. — то же самое, runner-стадии без pnpm
+
+**Проверка перед стартом `pnpm test:e2e:local:teardown`:**
+
+```bash
+docker run --rm kvads-local-base:latest which pnpm
+# Ожидается: путь к pnpm (например /workspace/node_modules/.bin/pnpm)
+# Если "not found" → base собран из неправильного Dockerfile, пересобрать
+```
+
+**Если увидел `pnpm: not found` после `docker compose up`:**
+
+```bash
+docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .   # ~50–60s
+docker compose -f infra/test/docker-compose.yml down -v                     # убить старые контейнеры
+pnpm test:e2e:local:teardown                                                # запустить заново
+```
+
+См. также: [KNOWN_ISSUES.md §16](./KNOWN_ISSUES.md) ·
+[user-context/workarounds/kvads-local-base-build.md](./user-context/workarounds/kvads-local-base-build.md).
+
 ---
 
 ## 6. (Опционально) Тесты
