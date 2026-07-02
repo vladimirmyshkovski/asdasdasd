@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { gelClient } from '../clients/db.client';
 import type {
   CreateContentArgs,
   CreateContentReturns,
@@ -8,11 +7,12 @@ import type {
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
 } from '@edgeql/queries';
-import { getContentById, updateContentById } from '@edgeql/queries';
 import type { ContentProvider } from '../types';
 import { ContentDatabaseProvider } from './db.provider';
 import { Cache } from 'cache-manager';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+
+const CACHE_KEY_PREFIX = 'content';
 
 @Injectable()
 export class ContentCacheProvider implements ContentProvider {
@@ -20,29 +20,34 @@ export class ContentCacheProvider implements ContentProvider {
 
   constructor(private readonly database: ContentDatabaseProvider) {}
 
-  private generateCacheKey(args: { id: string }) {
-    return args.id;
+  private generateCacheKey(args: { id: string }): string {
+    return `${CACHE_KEY_PREFIX}:${args.id}`;
   }
 
   async createContent(
-    _input: CreateContentArgs,
+    input: CreateContentArgs,
   ): Promise<CreateContentReturns> {
-    try {
-      throw Error('');
-    } catch {
-      throw Error('');
-    }
+    return await this.database.createContent(input);
   }
 
   async updateContentById(
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
-    return await updateContentById(gelClient, input);
+    const result = await this.database.updateContentById(input);
+    await this.cacheManager.del(this.generateCacheKey({ id: input.id }));
+    return result;
   }
 
   async getContentById(
     input: GetContentByIdArgs,
   ): Promise<GetContentByIdReturns> {
-    return await getContentById(gelClient, input);
+    const key = this.generateCacheKey(input);
+    const cached = await this.cacheManager.get<GetContentByIdReturns>(key);
+    if (cached !== undefined && cached !== null) {
+      return cached;
+    }
+    const result = await this.database.getContentById(input);
+    await this.cacheManager.set(key, result);
+    return result;
   }
 }
