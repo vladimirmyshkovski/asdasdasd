@@ -25,7 +25,7 @@ import { handleContentServiceError } from './content.helper';
 export class ContentService {
   // eslint-disable-next-line prettier/prettier
 
-  private readonly = getLogger('ContentService');
+  private readonly logger = getLogger('ContentService');
   constructor(private readonly database: ContentDatabaseProvider) {}
 
   async createContent(
