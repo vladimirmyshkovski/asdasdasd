@@ -65,15 +65,15 @@ export class PublicationConsumer {
 
   @Process('update')
   async update(job: Job<{ id: string }>) {
-    return {
-      ...job,
-    };
+    const data = await this.publicationService.updatePublicationById(job.data);
+    return { ...data };
   }
 
   @Process('unpublish')
   async unpublish(job: Job<{ id: string }>) {
-    return {
-      ...job,
-    };
+    const data = await this.publicationService.unpublishPublicationById(
+      job.data,
+    );
+    return { ...data };
   }
 }
