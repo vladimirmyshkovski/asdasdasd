@@ -27,3 +27,8 @@ export function fromEdgedbDatetoUTC(datetimeStr: string): number {
   const day = Number(dateStr.substring(dateStr.lastIndexOf('-') + 1));
   return Date.UTC(year, month - 1, day);
 }
+
+export {
+  buildPlatformChannelUrl,
+  PlatformChannelRef,
+} from './platform-channel-url';
