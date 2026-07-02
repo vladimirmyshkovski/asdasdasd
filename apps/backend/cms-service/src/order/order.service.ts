@@ -93,9 +93,9 @@ export class PublicationActionOrderService {
           return this.database.createPublicationJoinsOrder(request);
         }
       }
-      throw new Error('Not enought balance');
+      throw new Error('Not enough balance');
     }
-    throw new Error('Not enought balance');
+    throw new Error('Not enough balance');
   }
 
   async createPublicationEmojisOrder(
@@ -138,9 +138,9 @@ export class PublicationActionOrderService {
           return this.database.createPublicationEmojisOrder(request);
         }
       }
-      throw new Error('Not enought balance');
+      throw new Error('Not enough balance');
     }
-    throw new Error('Not enought balance');
+    throw new Error('Not enough balance');
   }
 
   async createPublicationEmojisOrderExecution(
@@ -214,10 +214,55 @@ export class PublicationActionOrderService {
             return this.database.createPublicationEmojisOrderExecution(request);
           }
         }
-        throw new Error('Not enought balance');
+        throw new Error('Not enough balance');
       }
     }
-    throw new Error('Not enought balance');
+    throw new Error('Not enough balance');
+    // if (
+    //   await this.hasUserExecutedOrder({
+    //     telegramAppId: request.telegramAppId,
+    //     orderId: request.orderId,
+    //   })
+    // )
+    //   throw new Error(
+    //     'createPublicationEmojisOrderExecution::execution for this user exist',
+    //   );
+    /////////////////////////////////////////////////////////////////////////////////////
+    /*
+    const order = await this.getPublicationEmojisOrderById({
+      id: request.orderId,
+    });
+    if (!order) {
+      throw new Error('createPublicationEmojisOrderExecution::order not exist');
+    }
+    const publbication = await this.publicationService.getPublicationById({
+      id: order.publicationId,
+    });
+
+    const channelId = publbication.channelId;
+    if (!channelId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::channels not added',
+      );
+    }
+
+    const postId = publbication.postId;
+    if (!postId) {
+      throw new Error(
+        'createPublicationEmojisOrderExecution::publication has no posts',
+      );
+    }
+
+    const resp = await this.telegramChannelGRPCService.sendReaction({
+      postId,
+      emoji: order.emoji.emoji,
+    });
+    if (resp instanceof Observable) {
+      const respValue = await firstValueFrom(resp);
+      this.addResender(request.telegramAppId);
+      return this.database.createPublicationEmojisOrderExecution(request);
+    } else throw new Error('UNRECOGNIZED');
+    */
   }
 
   // ===== Joins CRUD (delegated) =====
