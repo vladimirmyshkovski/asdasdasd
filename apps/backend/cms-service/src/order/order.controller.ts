@@ -20,6 +20,7 @@ import {
   GetPublicationEmojisOrderByIdResponse,
   GetPublicationEmojisOrderExecutionByIdRequest,
   GetPublicationEmojisOrderExecutionByIdResponse,
+  GetPublicationEmojisOrderExecutionByIdSuccessResponse,
   GetPublicationViewsOrderByIdRequest,
   GetPublicationViewsOrderByIdResponse,
   GetPublicationViewsOrderExecutionByIdRequest,
@@ -228,7 +229,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       return {
         success: {
-          executions: success.executions.map((e) => ({
+          executions: success.executions.map((e: GetPublicationEmojisOrderExecutionByIdSuccessResponse) => ({
             id: e.id,
             orderId: e.orderId?.toString() || '',
             actor: telegramAppIdToActor(e.actor?.actorId),

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GetPublicationEmojisOrderExecutionsByActorResponse } from '@kvads/proto/target/cms/order/order.pb';
+import { GetPublicationEmojisOrderExecutionByIdResponse } from '@kvads/proto/target/cms/order/order.pb';
 
 import type {
   CreatePublicationEmojisOrderArgs,
@@ -353,7 +353,7 @@ export class PublicationActionOrderService {
 
   async getPublicationEmojisOrderExecutionsByTelegramAppId(
     request: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
-  ): Promise<GetPublicationEmojisOrderExecutionsByActorResponse> {
+  ) {
     return this.orderLifecycleService.getPublicationEmojisOrderExecutionsByTelegramAppId(
       request,
     );

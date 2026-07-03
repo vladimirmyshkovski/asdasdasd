@@ -44,7 +44,7 @@ export class PublicationCrudService {
     const publication =
       await this.publicationDatabaseProvider.getPublicationById(request);
     if (!publication) throw new Error('getPublicationById::response was null');
-    return publication as GetPublicationByIdOutputDto;
+    return publication as unknown as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
@@ -59,7 +59,7 @@ export class PublicationCrudService {
 
     const success = {
       publications,
-    } as GetPublicationsByPlanChannelIdSuccessResponseDto;
+    } as unknown as GetPublicationsByPlanChannelIdSuccessResponseDto;
     if (publications) {
       return {
         success,

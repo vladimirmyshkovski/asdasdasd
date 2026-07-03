@@ -308,7 +308,7 @@ export class PublicationService {
     // );
 
     if (!publication) throw new Error('getPublicationById::response was null');
-    return publication as GetPublicationByIdOutputDto;
+    return publication as unknown as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
@@ -323,7 +323,7 @@ export class PublicationService {
 
     const success = {
       publications,
-    } as GetPublicationsByPlanChannelIdSuccessResponseDto;
+    } as unknown as GetPublicationsByPlanChannelIdSuccessResponseDto;
     if (publications) {
       return {
         success,
