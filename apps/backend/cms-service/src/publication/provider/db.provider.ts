@@ -136,7 +136,7 @@ export class PublicationDatabaseProvider {
       ...request,
       planId: String(request.planId),
       contentId: String(request.contentId),
-      status: request.status as unknown as PublicationStatus,
+      status: request.status,
     });
     return publication;
   }

@@ -180,7 +180,7 @@ export class PublicationService {
       });
       const contentId = String(publication.content?.id);
       const planId = plan.id;
-      const status = 'Published' as unknown as PublicationStatus;
+      const status: PublicationStatus = 'Published';
 
       await this.publicationDatabaseProvider.updatePublicationById({
         id,
@@ -218,7 +218,7 @@ export class PublicationService {
           planId: plan.id,
           channelId: String(channelId),
           postId: undefined,
-          status: 'Created' as unknown as PublicationStatus,
+          status: 'Created' as PublicationStatus,
         });
         return {
           success: {
@@ -441,7 +441,7 @@ export class PublicationService {
       //     newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
       //   });
       // }
-      const status = request.status as unknown as PublicationStatus;
+      const status = request.status as PublicationStatus;
       const response =
         await this.publicationDatabaseProvider.updatePublicationById({
           id,
