@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { TelegramBotService } from './bot.service';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import { TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS } from '../..//common';
 
 @Module({

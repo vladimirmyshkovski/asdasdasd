@@ -8,7 +8,7 @@ import {
 } from './currency.model';
 import { getLogger } from './currency.logger';
 import { PaymentCurrencyService } from './currency.service';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()

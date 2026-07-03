@@ -12,7 +12,7 @@ import {
   ConsoleLogger,
   UseGuards,
 } from '@nestjs/common';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { TelegramChannelService } from '../channel';
 import {
   AdminedPublicChannelModel,

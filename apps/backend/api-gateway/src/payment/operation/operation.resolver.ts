@@ -3,7 +3,7 @@ import { UseGuards } from '@nestjs/common';
 import { Query, Resolver } from '@nestjs/graphql';
 import { GetBalanceByAccountSuccessResponse } from '@proto/payment/operation/operation.pb';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { logger } from './operation.logger';
 import { PaymentOperationService } from './operation.service';
 import { BalanceModel, PaymentOperationModel } from './operation.model';

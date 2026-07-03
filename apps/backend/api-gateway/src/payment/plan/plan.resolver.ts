@@ -1,7 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import { PaymentPlanService } from './plan.service';
 import { logger } from './plan.logger';
 import { CreatePaymentPlanInput, PaymentPlanModel } from './plan.model';

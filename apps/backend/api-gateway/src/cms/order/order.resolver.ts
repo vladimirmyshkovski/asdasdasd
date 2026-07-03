@@ -33,7 +33,7 @@ import {
   PublicationActionOrderExecutionModel,
   PublicationActionOrderModel,
 } from '../publication';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
 import { PlanModel } from '../plan/models';
