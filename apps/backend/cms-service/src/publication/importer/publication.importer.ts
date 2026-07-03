@@ -9,7 +9,7 @@ import { PlanService } from '../../plan/plan.service';
 import { TelegramChannelGrpcServiseProvider } from '../provider/grcp.channel.provider';
 import { TelegramPostGrpcServiseProvider } from '../provider/grpc.app.provider';
 import { PublicationDatabaseProvider } from '../provider/db.provider';
-import { toEdgedbDate } from '../../common/helpers';
+import { toEdgedbDate, buildPlatformChannelUrl } from '../../common/helpers';
 
 @Injectable()
 export class PublicationImporter {
@@ -105,7 +105,10 @@ export class PublicationImporter {
     }
 
     const postResp = await this.telegramPostGrcpServiseProvider.createPost({
-      url: `https://t.me/${channelResp.success.username}/${firstId}`,
+      url: buildPlatformChannelUrl(
+        { platform: 'Telegram', username: channelResp.success.username },
+        firstId,
+      ),
       groupedId,
       channel: channelId,
       raw: JSON.stringify(raw),

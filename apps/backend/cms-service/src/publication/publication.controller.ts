@@ -125,7 +125,7 @@ export class PublicationController implements PublicationServiceController {
     });
     const success = {
       publications: response?.publications,
-    } as GetPublicationsByPlanIdSuccessResponse;
+    } as unknown as GetPublicationsByPlanIdSuccessResponse;
     if (response?.publications) {
       return {
         success,
