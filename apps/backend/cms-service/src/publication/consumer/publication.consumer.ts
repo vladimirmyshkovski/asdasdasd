@@ -8,6 +8,7 @@ import {
   OnQueueFailed,
 } from '@nestjs/bull';
 import type { Job } from 'bull';
+import { UpdatePublicationByIdRequestDto } from '@kvads/proto/target/cms/publication/dto/updatePublicationById.dto';
 import { PublicationService } from '../publication.service';
 import { PublicationPublisherService } from '../publisher/publication.publisher.service';
 
@@ -64,16 +65,16 @@ export class PublicationConsumer {
   }
 
   @Process('update')
-  async update(job: Job<{ id: string }>) {
-    return {
-      ...job,
-    };
+  async update(job: Job<UpdatePublicationByIdRequestDto>) {
+    const data = await this.publicationService.updatePublicationById(job.data);
+    return { ...data };
   }
 
   @Process('unpublish')
   async unpublish(job: Job<{ id: string }>) {
-    return {
-      ...job,
-    };
+    const data = await this.publicationService.unpublishPublicationById(
+      job.data,
+    );
+    return { ...data };
   }
 }
