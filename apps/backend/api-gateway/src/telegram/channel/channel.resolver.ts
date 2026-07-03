@@ -18,7 +18,7 @@ import {
   UpdateTelegramChannelByIdInput,
 } from './models';
 import { TelegramChannelService } from './channel.service';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';

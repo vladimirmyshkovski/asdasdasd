@@ -4,7 +4,7 @@ import { TelegramAppController } from './app.controller';
 import { TelegramAppService } from './app.service';
 import { TelegramAppResolver } from './app.resolver';
 import { TelegramChannelModule } from '../channel';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,

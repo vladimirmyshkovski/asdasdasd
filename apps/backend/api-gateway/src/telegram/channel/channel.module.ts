@@ -3,7 +3,7 @@ import { ClientsModule } from '@nestjs/microservices';
 import { TelegramChannelService } from './channel.service';
 import { TelegramChannelController } from './channel.controller';
 import { TelegramChannelResolver } from './channel.resolver';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import {
   PLAN_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,

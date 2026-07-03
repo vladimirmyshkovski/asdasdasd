@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import { PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { PaymentAmountService } from './amount.service';
 import { PaymentAmountResolver } from './amount.resolver';

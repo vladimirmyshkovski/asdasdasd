@@ -5,7 +5,7 @@ import { PaymentPlanResolver } from './plan.resolver';
 import { PaymentEvmInvoiceModule } from '../invoice';
 import { ClientsModule } from '@nestjs/microservices';
 import { PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 
 @Module({
   imports: [
