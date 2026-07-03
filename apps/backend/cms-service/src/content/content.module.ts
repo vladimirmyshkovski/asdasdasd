@@ -17,15 +17,7 @@ const CONTENT_CACHE_TTL_MS = 60 * 1000;
     }),
   ],
   controllers: [ContentController],
-  providers: [
-    ContentService,
-    ContentDatabaseProvider,
-    ContentCacheProvider,
-  ],
-  exports: [
-    ContentService,
-    ContentDatabaseProvider,
-    ContentCacheProvider,
-  ],
+  providers: [ContentService, ContentDatabaseProvider, ContentCacheProvider],
+  exports: [ContentService, ContentDatabaseProvider, ContentCacheProvider],
 })
 export class ContentModule {}

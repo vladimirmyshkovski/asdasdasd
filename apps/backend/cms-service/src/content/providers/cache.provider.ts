@@ -24,9 +24,7 @@ export class ContentCacheProvider implements ContentProvider {
     return `${CACHE_KEY_PREFIX}:${args.id}`;
   }
 
-  async createContent(
-    input: CreateContentArgs,
-  ): Promise<CreateContentReturns> {
+  async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
     return await this.database.createContent(input);
   }
 
