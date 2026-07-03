@@ -1,11 +1,6 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import { buildPlatformChannelUrl } from '../common/helpers';
 
-function nullToUndefined<T>(obj: T): T {
-  return JSON.parse(
-    JSON.stringify(obj, (_k, v) => (v === null ? undefined : v)),
-  );
-}
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,

@@ -229,13 +229,15 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     if (success) {
       return {
         success: {
-          executions: success.executions.map((e: GetPublicationEmojisOrderExecutionByIdSuccessResponse) => ({
-            id: e.id,
-            orderId: e.orderId?.toString() || '',
-            actor: telegramAppIdToActor(e.actor?.actorId),
-            startDate: e.startDate,
-            endDate: e.endDate,
-          })),
+          executions: success.executions.map(
+            (e: GetPublicationEmojisOrderExecutionByIdSuccessResponse) => ({
+              id: e.id,
+              orderId: e.orderId?.toString() || '',
+              actor: telegramAppIdToActor(e.actor?.actorId),
+              startDate: e.startDate,
+              endDate: e.endDate,
+            }),
+          ),
         },
       };
     }

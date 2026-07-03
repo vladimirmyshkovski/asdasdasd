@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { GetPublicationEmojisOrderExecutionByIdResponse } from '@kvads/proto/target/cms/order/order.pb';
 
 import type {
   CreatePublicationEmojisOrderArgs,
