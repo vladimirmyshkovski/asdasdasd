@@ -92,7 +92,7 @@ export class PublicationCrudService {
     try {
       const { id, contentId, channelId, planId, postId, startDate, endDate } =
         request;
-      const status = request.status as unknown as PublicationStatus;
+      const status = request.status as PublicationStatus;
       const response =
         await this.publicationDatabaseProvider.updatePublicationById({
           id,

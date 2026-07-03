@@ -140,7 +140,7 @@ export class PublicationPublisherService {
       });
       const contentId = String(publication.content?.id);
       const planId = plan.id;
-      const status = 'Published' as unknown as PublicationStatus;
+      const status: PublicationStatus = 'Published';
 
       await this.publicationDatabaseProvider.updatePublicationById({
         id,
@@ -180,7 +180,7 @@ export class PublicationPublisherService {
           planId: plan.id,
           channelId: String(channelId),
           postId: undefined,
-          status: 'Created' as unknown as PublicationStatus,
+          status: 'Created' as PublicationStatus,
         });
         return {
           success: {
