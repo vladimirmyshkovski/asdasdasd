@@ -8,7 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';

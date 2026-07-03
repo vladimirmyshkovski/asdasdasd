@@ -1,6 +1,6 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import { TelegramChannelModule } from '../../telegram';
 import { PLAN_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { PublicationModule } from '../publication';

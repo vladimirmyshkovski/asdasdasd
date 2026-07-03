@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';

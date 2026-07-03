@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { TelegramAuthService } from './auth.service';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import {
   Logger as CommonLogger,
   ConsoleLogger,

@@ -18,7 +18,7 @@ import {
   PaymentEvmInvoiceModel,
 } from './invoice.model';
 import { PaymentEvmInvoiceService } from './invoice.service';
-import { GqlAuthGuard, GqlUser } from '../../auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import { PaymentAmountService } from '../amount';
 import { PaymentCurrencyService } from '../currency';
 

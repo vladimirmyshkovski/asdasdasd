@@ -19,6 +19,12 @@
       "@api/*": [
         "./src/*"
       ],
+      "@auth": [
+        "./src/auth/index.ts"
+      ],
+      "@auth/*": [
+        "./src/auth/*"
+      ],
       "@proto/*": [
         "../../../libs/proto/dist/target/*"
       ],

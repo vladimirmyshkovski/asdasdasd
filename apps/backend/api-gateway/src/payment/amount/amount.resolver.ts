@@ -3,7 +3,7 @@ import { UseGuards } from '@nestjs/common';
 import { logger } from './amount.logger';
 import { PaymentAmountService } from './amount.service';
 import { CreatePaymentAmountInput, PaymentAmountModel } from './amount.model';
-import { GqlAuthGuard } from '../../auth';
+import { GqlAuthGuard } from '@auth';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()

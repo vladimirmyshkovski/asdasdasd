@@ -1,6 +1,6 @@
 import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
-import { AuthModule } from '../../auth';
+import { AuthModule } from '@auth';
 import {
   PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
   PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,

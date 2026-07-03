@@ -17,7 +17,7 @@ import {
   SendCodeByIdResponse,
   VerifyCodeByIdRequest,
 } from '@proto/telegram/app.pb';
-import { JwtUser } from '../../auth';
+import { JwtUser } from '@auth';
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')

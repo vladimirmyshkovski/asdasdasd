@@ -14,8 +14,8 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '../../auth';
-import { ApiKeyUser } from '../../auth';
+import { ApiKeyGuard } from '@auth';
+import { ApiKeyUser } from '@auth';
 import {
   CreateTelegramChannelRequest,
   DeleteTelegramChannelByIdRequest,
