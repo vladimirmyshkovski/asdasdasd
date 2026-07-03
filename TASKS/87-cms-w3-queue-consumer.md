@@ -1,10 +1,38 @@
 # Task #87: W3 — Queue/Consumer refactor (durable queue, реализация handlers)
 
-**Status**: Backlog
-**Branch**: `87-cms-queue-consumer-refactor`
+**Status**: Done (Part 1 — F12, F13, F14, F17, F18, F19, F20 shipped in PR #52)
+**Branch**: ~~`87-cms-queue-consumer-refactor`~~ (deleted post-merge)
 **Parent**: [[./84-cms-service-audit-refactoring.md]]
+**PR**: #52 (squash-merged into develop as b2c06ba1e, 2026-07-03)
 
 ---
+
+## What shipped in Part 1 (PR #52)
+
+| Audit F# | Finding                                            | PR #52 commit   |
+|----------|-----------------------------------------------------|-----------------|
+| F12      | PublicationConsumer update/unpublish — stub handlers | 24114e3b2 + 34e8a5a9e |
+| F13      | PlanConsumer — 0 @Process handlers (dead queue)    | 65028d856      |
+| F14      | OrderConsumer — 0 @Process handlers (dead queue)   | 65028d856      |
+| F17      | ContentService logger field missing property name  | d3d38460b      |
+| F18      | ContentCacheProvider cache-aside implementation    | 53b9971ba + 40a3ffa6a |
+| F19      | Platform-aware URL builder (replaces hardcoded t.me)| 924858442 + b7a5b838d + 4deb824a6 |
+| F20      | "Not enought" → "Not enough" ×6 in order.service   | 329b88c54      |
+
+## What is NOT done in W3 (followup tasks)
+
+| Audit F# | Status     | Where it lives                                                   |
+|----------|------------|------------------------------------------------------------------|
+| F8       | Pending    | Needs schema migration design (status enum, backfill). Separate task or part of Phase 4. |
+| F9       | Out of W3 scope | Original W3 scope included F9 (`if (endDate) {}`), but this is downstream of F8 schema. Picks up when F8 lands. |
+| F11      | Pending    | Typed errors + Bull retry. Phase 5. |
+| F15      | Pending    | addResender — setInterval → SchedulerRegistry. Phase 7. |
+
+W1 cleanup (suppressions in PR #52): `as unknown as` casts in
+publication.{service,crud.service,controller}.ts and order.controller.ts
+suppress the W1 partial migration debt (`telegramAppId` → `actor` tuple).
+Real W1 fix is a separate task (proto schema additions + regen + remove
+suppressions).
 
 ## Description
 
