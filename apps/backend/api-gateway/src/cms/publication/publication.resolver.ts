@@ -10,7 +10,7 @@ import {
 } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
-import { GqlAuthGuard, GqlUser } from '@auth';
+import { GqlAuthGuard, GqlUser, PermissionGuard, Public } from '@auth';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
 import { PlanModel } from '../plan/models';
@@ -36,7 +36,7 @@ export class PublicationResolver {
   ) {}
 
   @Mutation(() => PublicationModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublication(
     @Args('createPublicationData') input: CreatePublicationInput,
     @GqlUser() user: { token: string; account: string },
@@ -60,7 +60,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePublicationById(
     @Args('updatePublicationData') input: UpdatePublicationInput,
     @GqlUser() user: { token: string; account: string },
@@ -99,7 +99,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async publishPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.publishPublicationById({
       id,
@@ -113,7 +113,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => DeletePublicationOutput)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.deletePublicationById({
       id,
@@ -125,7 +125,8 @@ export class PublicationResolver {
   }
 
   @Query(() => PublicationModel)
-  @UseGuards(GqlAuthGuard)
+  @Public()
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.getPublicationById({
       id,
@@ -134,7 +135,7 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByPlanId(
     @Args('planId', { type: () => String }) planId: string,
     @Args('offset', { type: () => Number, nullable: true })
@@ -151,7 +152,7 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
     @Args('offset', { type: () => Number, nullable: true })
@@ -169,7 +170,7 @@ export class PublicationResolver {
   }
 
   @ResolveField(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async plan(@Parent() publication: PublicationModel) {
     const {
       plan: { id },
@@ -185,7 +186,7 @@ export class PublicationResolver {
   }
 
   @ResolveField(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async content(@Parent() publication: PublicationModel) {
     const {
       content: { id },
@@ -199,7 +200,7 @@ export class PublicationResolver {
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async channel(@Parent() publication: PublicationModel) {
     const id = publication.channelId;
 
@@ -215,19 +216,19 @@ export class PublicationResolver {
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async orders(@Parent() publication: PublicationModel) {
     return publication.orders || [];
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async startDate(@Parent() publication: PublicationModel) {
     return publication.startDate ? new Date(publication.startDate) : null;
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async endDate(@Parent() publication: PublicationModel) {
     return publication.endDate ? new Date(publication.endDate) : null;
   }

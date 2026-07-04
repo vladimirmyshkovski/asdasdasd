@@ -8,7 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlAuthGuard } from '@auth';
+import { GqlAuthGuard, PermissionGuard } from '@auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
@@ -28,7 +28,7 @@ export class PlanResolver {
   ) {}
 
   @Mutation(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPlan(@Args('createPlanData') input: CreatePlanInput) {
     const { success } = await this.planService.createPlan({ ...input });
     if (success && success.id) {
@@ -40,7 +40,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePlanById(@Args('updatePlanData') input: UpdatePlanInput) {
     const { success } = await this.planService.updatePlanById({
       ...input,
@@ -54,7 +54,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePlanById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.planService.deletePlanById({
       id,
@@ -63,7 +63,7 @@ export class PlanResolver {
   }
 
   @Query(() => PlanModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlanById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.planService.getPlanById({
       id,
@@ -73,7 +73,7 @@ export class PlanResolver {
 
   /*
   @Query((returns) => [PlanModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlansByAccount(@GqlUser() user: { token: string; account: string }) {
     const { account } = user;
     const { success } =
@@ -100,7 +100,7 @@ export class PlanResolver {
   */
 
   @Query(() => [PlanModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlansByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
   ) {
@@ -113,7 +113,7 @@ export class PlanResolver {
   }
 
   @ResolveField(() => [PublicationModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async publications(
     @Parent() plan: PlanModel,
     @Args('offset', { type: () => Number, nullable: true }) offset: number,
@@ -129,7 +129,7 @@ export class PlanResolver {
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async channel(@Parent() plan: PlanModel) {
     const id = plan.channelId;
 
@@ -145,13 +145,13 @@ export class PlanResolver {
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async startDate(@Parent() plan: PlanModel) {
     return plan.startDate ? new Date(plan.startDate) : null;
   }
 
   @ResolveField()
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async endDate(@Parent() plan: PlanModel) {
     return plan.endDate ? new Date(plan.endDate) : null;
   }
