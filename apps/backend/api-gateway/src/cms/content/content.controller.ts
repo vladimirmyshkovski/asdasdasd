@@ -27,56 +27,32 @@ import { ContentService } from './content.service';
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
 
-  /**
-   * Get all contents (paginated)
-   */
   @Get()
-  @ApiOkResponse({
-    description: 'Get all contents',
-    type: ListContentsResponseDto,
-  })
+  @ApiOkResponse({ description: 'Get all contents' })
   async listContents(
     @Body() request: ListContentsRequestDto,
   ): Promise<ListContentsResponseDto> {
     return await this.contentService.listContents(request);
   }
 
-  /**
-   * Get content by id
-   */
   @Get(':id')
-  @ApiOkResponse({
-    description: 'Get content by id',
-    type: GetContentByIdResponseDto,
-  })
+  @ApiOkResponse({ description: 'Get content by id' })
   async getContentById(
     @Param() request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
     return await this.contentService.getContentById(request);
   }
 
-  /**
-   * Create content
-   */
   @Post()
-  @ApiCreatedResponse({
-    description: 'Create content',
-    type: CreateContentResponseDto,
-  })
+  @ApiCreatedResponse({ description: 'Create content' })
   async createContent(
     @Body() request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
     return await this.contentService.createContent(request);
   }
 
-  /**
-   * Update content by id
-   */
   @Patch(':id')
-  @ApiOkResponse({
-    description: 'Update content by id',
-    type: UpdateContentByIdResponseDto,
-  })
+  @ApiOkResponse({ description: 'Update content by id' })
   async updateContentById(
     @Param('id') id: string,
     @Body() body: { raw: string },
@@ -87,14 +63,8 @@ export class ContentController {
     } as UpdateContentByIdRequestDto);
   }
 
-  /**
-   * Delete content by id
-   */
   @Delete(':id')
-  @ApiOkResponse({
-    description: 'Delete content by id',
-    type: DeleteContentByIdResponseDto,
-  })
+  @ApiOkResponse({ description: 'Delete content by id' })
   async deleteContentById(
     @Param('id') id: string,
   ): Promise<DeleteContentByIdResponseDto> {
