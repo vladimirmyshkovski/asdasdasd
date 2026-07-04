@@ -131,3 +131,27 @@ message RestoreContentByIdResponse {
     RestoreContentByIdErrorResponse error = 2;
   }
 }
+
+  rpc ListContents(ListContentsRequest) returns (ListContentsResponse) {}
+}
+
+message ListContentsRequest {
+  int32 offset = 1;
+  int32 limit = 2;
+}
+
+message ListContentsSuccessResponse {
+  repeated GetContentByIdSuccessResponse contents = 1;
+}
+
+message ListContentsErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ListContentsResponse {
+  oneof response {
+    ListContentsSuccessResponse success = 1;
+    ListContentsErrorResponse error = 2;
+  }
+}
