@@ -36,18 +36,14 @@ export class PlanService implements OnModuleInit {
       );
   }
 
-  async getPlanById(
-    request: GetPlanByIdRequest,
-  ): Promise<GetPlanByIdResponse> {
+  async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlanById(request),
     );
     return { success, error };
   }
 
-  async createPlan(
-    request: CreatePlanRequest,
-  ): Promise<CreatePlanResponse> {
+  async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
     return await this.planServiceGrpcClient
       .getService<PlanServiceController>(PLAN_SERVICE_NAME)
       .createPlan(request);
@@ -77,9 +73,7 @@ export class PlanService implements OnModuleInit {
       .deletePlanById(request);
   }
 
-  async getAllPlans(
-    request: GetAllPlansRequest,
-  ): Promise<GetAllPlansResponse> {
+  async getAllPlans(request: GetAllPlansRequest): Promise<GetAllPlansResponse> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getAllPlans(request),
     );
