@@ -4,8 +4,8 @@ import {
   UpdateContentByIdRequest,
   UpdateContentByIdResponse,
   UpdateContentByIdSuccessResponse,
-} from '../content.pb';
-import { IsString, IsUUID } from 'class-validator';
+} from "../content.pb";
+import { IsString, IsUUID } from "class-validator";
 
 export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
   @IsUUID()
