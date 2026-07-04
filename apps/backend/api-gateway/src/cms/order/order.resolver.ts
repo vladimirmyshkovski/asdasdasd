@@ -33,7 +33,7 @@ import {
   PublicationActionOrderExecutionModel,
   PublicationActionOrderModel,
 } from '../publication';
-import { GqlAuthGuard, GqlUser } from '@auth';
+import { GqlAuthGuard, GqlUser, PermissionGuard } from '@auth';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
@@ -43,7 +43,7 @@ export class PublicationActionOrderResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrder(
     @Args('createPublicationJoinsOrderData')
     input: CreatePublicationJoinsOrderInput,
@@ -64,7 +64,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Query(() => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationJoinsOrderById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -79,7 +79,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrder(
     @Args('createPublicationViewsOrderData')
     input: CreatePublicationViewsOrderInput,
@@ -100,7 +100,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Query(() => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationViewsOrderById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -115,7 +115,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrder(
     @Args('createPublicationEmojisOrderData')
     input: CreatePublicationEmojisOrderInput,
@@ -145,7 +145,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Query(() => PublicationActionOrderModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -161,7 +161,7 @@ export class PublicationActionOrderResolver {
   }
 
   @ResolveField(() => [PublicationActionOrderModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async executions(
     @Parent() order: PublicationActionOrderModel,
     @GqlUser() _user: { token: string; account: string },
@@ -176,7 +176,7 @@ export class PublicationActionOrderExecutionResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrderExecution(
     @Args('createPublicationJoinsOrderExecutionData')
     input: CreatePublicationJoinsOrderExecutionInput,
@@ -198,7 +198,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Query(() => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationJoinsOrderExecutionById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -214,7 +214,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrderExecution(
     @Args('createPublicationViewsOrderExecutionData')
     input: CreatePublicationViewsOrderExecutionInput,
@@ -236,7 +236,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Query(() => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationViewsOrderExecutionById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -252,7 +252,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrderExecution(
     @Args('createPublicationEmojisOrderExecutionData')
     input: CreatePublicationEmojisOrderExecutionInput,
@@ -274,7 +274,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Query(() => PublicationActionOrderExecutionModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderExecutionById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() _user: { token: string; account: string },
@@ -290,7 +290,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Query(() => [PublicationActionOrderExecutionModel])
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderExecutionsByActor(
     @Args('actor', { type: () => ActorInput }) actor: ActorInput,
     @GqlUser() _user: { token: string; account: string },
