@@ -1,20 +1,18 @@
 import {
+  CreatePlanRequest,
+  CreatePlanResponse,
   DeletePlanByIdRequest,
   DeletePlanByIdResponse,
   GetAllPlansRequest,
-  GetAllPlansRequestDto,
   GetAllPlansResponse,
-  GetAllPlansResponseDto,
-  GetPlanByIdRequestDto,
-  GetPlanByIdResponseDto,
-  GetPlansByChannelIdRequestDto,
-  GetPlansByChannelIdResponseDto,
+  GetPlanByIdRequest,
+  GetPlanByIdResponse,
+  GetPlansByChannelIdRequest,
+  GetPlansByChannelIdResponse,
   PLAN_SERVICE_NAME,
   PlanServiceController,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
-  CreatePlanRequestDto,
-  CreatePlanResponseDto,
 } from '@proto/cms/plan.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -23,7 +21,6 @@ import { parseGRPCResponse } from '../../common/helpers';
 
 import { getLogger } from '@kvads/common-module';
 
-// @Logger()
 @Injectable()
 export class PlanService implements OnModuleInit {
   private readonly logger = getLogger('PlanService');
@@ -40,8 +37,8 @@ export class PlanService implements OnModuleInit {
   }
 
   async getPlanById(
-    request: GetPlanByIdRequestDto,
-  ): Promise<GetPlanByIdResponseDto> {
+    request: GetPlanByIdRequest,
+  ): Promise<GetPlanByIdResponse> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlanById(request),
     );
@@ -49,16 +46,16 @@ export class PlanService implements OnModuleInit {
   }
 
   async createPlan(
-    request: CreatePlanRequestDto,
-  ): Promise<CreatePlanResponseDto> {
+    request: CreatePlanRequest,
+  ): Promise<CreatePlanResponse> {
     return await this.planServiceGrpcClient
       .getService<PlanServiceController>(PLAN_SERVICE_NAME)
       .createPlan(request);
   }
 
   async getPlansByChannelId(
-    request: GetPlansByChannelIdRequestDto,
-  ): Promise<GetPlansByChannelIdResponseDto> {
+    request: GetPlansByChannelIdRequest,
+  ): Promise<GetPlansByChannelIdResponse> {
     return await this.planServiceGrpcClient
       .getService<PlanServiceController>(PLAN_SERVICE_NAME)
       .getPlansByChannelId(request);
@@ -81,8 +78,8 @@ export class PlanService implements OnModuleInit {
   }
 
   async getAllPlans(
-    request: GetAllPlansRequestDto,
-  ): Promise<GetAllPlansResponseDto> {
+    request: GetAllPlansRequest,
+  ): Promise<GetAllPlansResponse> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getAllPlans(request),
     );
