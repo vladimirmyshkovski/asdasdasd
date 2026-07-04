@@ -1,31 +1,34 @@
-import {
-  UpdateContentByIdErrorResponse,
-  UpdateContentByIdRequest,
-  UpdateContentByIdResponse,
-  ContentServiceErrorCode,
-} from "../content.pb";
-import { IsString, IsUUID } from "class-validator";
+import { UpdateContentByIdErrorResponse, UpdateContentByIdRequest, UpdateContentByIdResponse, UpdateContentByIdSuccessResponse, ContentServiceErrorCode } from '../content.pb';
+import { IsString, IsUUID } from 'class-validator';
 
 export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
   @IsUUID()
   id: string;
+
   raw: string;
 
   @IsString()
   versionId: string;
 }
 
-export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuccessResponseDto {
+export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuccessResponse {
   @IsUUID()
   id: string;
+
+  raw: string;
+
+  @IsString()
+  versionId: string;
 }
 
 export class UpdateContentByIdErrorResponseDto implements UpdateContentByIdErrorResponse {
   code: ContentServiceErrorCode;
+
   message: string;
 }
 
 export class UpdateContentByIdResponseDto implements UpdateContentByIdResponse {
   success?: UpdateContentByIdSuccessResponseDto;
+
   error?: UpdateContentByIdErrorResponseDto;
 }
