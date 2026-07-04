@@ -1,4 +1,10 @@
-import { UpdateContentByIdErrorResponse, UpdateContentByIdRequest, UpdateContentByIdResponse, UpdateContentByIdSuccessResponse, ContentServiceErrorCode } from '../content.pb';
+import {
+  ContentServiceErrorCode,
+  UpdateContentByIdErrorResponse,
+  UpdateContentByIdRequest,
+  UpdateContentByIdResponse,
+  UpdateContentByIdSuccessResponse,
+} from '../content.pb';
 import { IsString, IsUUID } from 'class-validator';
 
 export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
