@@ -15,6 +15,8 @@ import {
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
   GetContentByIdResponseDto,
+  ListContentsRequestDto,
+  ListContentsResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
@@ -24,6 +26,20 @@ import { ContentService } from './content.service';
 @ApiTags('cms/content')
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
+
+  /**
+   * Get all contents (paginated)
+   */
+  @Get()
+  @ApiOkResponse({
+    description: 'Get all contents',
+    type: ListContentsResponseDto,
+  })
+  async listContents(
+    @Body() request: ListContentsRequestDto,
+  ): Promise<ListContentsResponseDto> {
+    return await this.contentService.listContents(request);
+  }
 
   /**
    * Get content by id

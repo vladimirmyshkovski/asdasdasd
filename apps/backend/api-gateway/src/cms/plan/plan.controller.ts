@@ -1,14 +1,34 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreatePlanRequest,
   CreatePlanResponse,
+  DeletePlanByIdRequest,
+  DeletePlanByIdResponse,
+  GetAllPlansRequest,
+  GetAllPlansResponse,
   GetPlanByIdRequest,
   GetPlanByIdResponse,
   GetPlansByChannelIdRequest,
   GetPlansByChannelIdResponse,
+  UpdatePlanByIdRequest,
+  UpdatePlanByIdResponse,
 } from '@proto/cms/plan.pb';
 import { PlanService } from './plan.service';
+import {
+  CreatePlanRequestDto,
+  CreatePlanResponseDto,
+  DeletePlanByIdRequestDto,
+  DeletePlanByIdResponseDto,
+  GetAllPlansRequestDto,
+  GetAllPlansResponseDto,
+  GetPlanByIdRequestDto,
+  GetPlanByIdResponseDto,
+  GetPlansByChannelIdRequestDto,
+  GetPlansByChannelIdResponseDto,
+  UpdatePlanByIdRequestDto,
+  UpdatePlanByIdResponseDto,
+} from './dto';
 
 @Controller('plans')
 @ApiTags('plans')
@@ -51,5 +71,47 @@ export class PlanController {
     @Body() request: GetPlansByChannelIdRequest,
   ): Promise<GetPlansByChannelIdResponse> {
     return await this.planService.getPlansByChannelId(request);
+  }
+
+  /**
+   * Update plan by id
+   */
+  @Patch(':id')
+  @ApiOkResponse({
+    description: 'Update plan by id',
+  })
+  async updatePlanById(
+    @Param('id') id: string,
+    @Body() request: UpdatePlanByIdRequest,
+  ): Promise<UpdatePlanByIdResponse> {
+    return await this.planService.updatePlanById(request);
+  }
+
+  /**
+   * Delete plan by id
+   */
+  @Delete(':id')
+  @ApiOkResponse({
+    description: 'Delete plan by id',
+  })
+  async deletePlanById(
+    @Param('id') id: string,
+  ): Promise<DeletePlanByIdResponse> {
+    const request: DeletePlanByIdRequest = { id };
+    return await this.planService.deletePlanById(request);
+  }
+
+  /**
+   * Get all plans (paginated)
+   */
+  @Get()
+  @ApiOkResponse({
+    description: 'Get all plans',
+    type: GetAllPlansResponseDto,
+  })
+  async getAllPlans(
+    @Body() request: GetAllPlansRequestDto,
+  ): Promise<GetAllPlansResponse> {
+    return await this.planService.getAllPlans(request);
   }
 }

@@ -189,3 +189,26 @@ message RestorePlanByIdResponse {
     RestorePlanByIdErrorResponse error = 2;
   }
 }
+
+////////////////////////////////////////////////
+
+message GetAllPlansRequest {
+  int32 offset = 1;
+  int32 limit = 2;
+}
+
+message GetAllPlansSuccessResponse {
+  repeated GetPlanByIdSuccessResponse plans = 1;
+}
+
+message GetAllPlansErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetAllPlansResponse {
+  oneof response {
+    GetAllPlansSuccessResponse success = 1;
+    GetAllPlansErrorResponse error = 2;
+  }
+}

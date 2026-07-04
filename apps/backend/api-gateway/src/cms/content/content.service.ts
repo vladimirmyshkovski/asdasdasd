@@ -4,6 +4,8 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
+  ListContentsRequest,
+  ListContentsResponse,
 } from '@proto/cms/content/content.pb';
 import {
   CreateContentRequestDto,
@@ -12,6 +14,10 @@ import {
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
   GetContentByIdResponseDto,
+  ListContentsRequestDto,
+  ListContentsResponseDto,
+  RestoreContentByIdRequestDto,
+  RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
@@ -74,6 +80,26 @@ export class ContentService {
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
     const response = await this.contentGRPCService.deleteContentById(request);
+    if (response instanceof Observable) {
+      return firstValueFrom(response);
+    }
+    throw new Error();
+  }
+
+  async restoreContentById(
+    request: RestoreContentByIdRequestDto,
+  ): Promise<RestoreContentByIdResponseDto> {
+    const response = await this.contentGRPCService.restoreContentById(request);
+    if (response instanceof Observable) {
+      return firstValueFrom(response);
+    }
+    throw new Error();
+  }
+
+  async listContents(
+    request: ListContentsRequestDto,
+  ): Promise<ListContentsResponseDto> {
+    const response = await this.contentGRPCService.listContents(request);
     if (response instanceof Observable) {
       return firstValueFrom(response);
     }
