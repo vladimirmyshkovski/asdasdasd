@@ -10,6 +10,7 @@ service PlanService {
   rpc UpdatePlanById(UpdatePlanByIdRequest) returns (UpdatePlanByIdResponse) {}
   rpc DeletePlanById(DeletePlanByIdRequest) returns (DeletePlanByIdResponse) {}
   rpc RestorePlanById(RestorePlanByIdRequest) returns (RestorePlanByIdResponse) {}
+  rpc GetAllPlans(GetAllPlansRequest) returns (GetAllPlansResponse) {}
 }
 
 enum PlanServiceErrorCode {
@@ -44,12 +45,8 @@ message CreatePlanResponse {
   }
 }
 
-////////////////////////////////////////////////
-
 message GetPlansByChannelIdRequest {
   string channelId = 1;
-  optional int64 offset = 2;
-  optional int64 limit = 3;
 }
 
 message GetPlansByChannelIdSuccessResponse {
@@ -70,8 +67,6 @@ message GetPlansByChannelIdResponse {
 
 message GetPlansByChannelIdsRequest {
   repeated string channelIds = 1;
-  optional int64 offset = 2;
-  optional int64 limit = 3;
 }
 
 message GetPlansByChannelIdsSuccessResponse {
@@ -90,8 +85,6 @@ message GetPlansByChannelIdsResponse {
   }
 }
 
-////////////////////////////////////////////////
-
 message GetPlanByIdRequest {
   string id = 1;
 }
@@ -104,11 +97,11 @@ message GetPlanByIdSuccessResponse {
   string endDate = 5;
   string createdDate = 6;
   string updatedDate = 7;
-  int32 totalPublicationsCount = 8; 
-  int32 archivedPublicationsCount = 9; 
-  int32 createdPublicationsCount = 10; 
-  int32 plannedPublicationsCount = 11; 
-  int32 publishedPublicationsCount = 12; 
+  int32 totalPublicationsCount = 8;
+  int32 archivedPublicationsCount = 9;
+  int32 createdPublicationsCount = 10;
+  int32 plannedPublicationsCount = 11;
+  int32 publishedPublicationsCount = 12;
 }
 
 message GetPlanByIdErrorResponse {
@@ -123,8 +116,6 @@ message GetPlanByIdResponse {
   }
 }
 
-////////////////////////////////////////////////
-
 message UpdatePlanByIdRequest {
   string id = 1;
   string channelId = 2;
@@ -135,8 +126,11 @@ message UpdatePlanByIdRequest {
 
 message UpdatePlanByIdSuccessResponse {
   string id = 1;
+  string channelId = 2;
+  string name = 3;
+  string startDate = 4;
+  string endDate = 5;
 }
-
 
 message UpdatePlanByIdErrorResponse {
   PlanServiceErrorCode code = 1;
@@ -189,8 +183,6 @@ message RestorePlanByIdResponse {
     RestorePlanByIdErrorResponse error = 2;
   }
 }
-
-////////////////////////////////////////////////
 
 message GetAllPlansRequest {
   int32 offset = 1;
