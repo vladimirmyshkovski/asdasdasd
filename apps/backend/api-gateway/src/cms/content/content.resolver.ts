@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { GqlAuthGuard } from '@auth';
+import { GqlAuthGuard, PermissionGuard } from '@auth';
 import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';
@@ -11,7 +11,7 @@ export class ContentResolver {
   constructor(private readonly contentService: ContentService) {}
 
   @Mutation(() => ContentModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createContent(
     @Args('createContentData') input: CreateContentInput,
   ): Promise<ContentModel> {
@@ -34,7 +34,7 @@ export class ContentResolver {
   }
 
   @Query(() => ContentModel)
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getContentById(@Args('id', { type: () => String }) id: string) {
     return await this.contentService.getContentById({
       id,
