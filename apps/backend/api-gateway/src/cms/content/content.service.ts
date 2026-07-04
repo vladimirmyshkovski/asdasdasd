@@ -4,8 +4,6 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
-  ListContentsRequest,
-  ListContentsResponse,
 } from '@proto/cms/content/content.pb';
 import {
   CreateContentRequestDto,
