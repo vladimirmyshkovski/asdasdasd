@@ -34,6 +34,10 @@ async function bootstrap() {
   // const { schema } = app.get(GraphQLSchemaHost);
   // const { httpAdapter } = app.get(HttpAdapterHost);
 
+  // Security headers — must be first so response headers are set even
+  // for malformed-request rejections thrown by body parsers below.
+  app.use(helmet());
+
   // Per-request correlation ID — must be first so every other middleware/
   // filter/guard can read the value from `req.correlationId` or
   // `req.headers['x-request-id']`.
@@ -122,6 +126,5 @@ async function bootstrap() {
     const { schema } = app.get(GraphQLSchemaHost);
     writeFileSync(join(process.cwd(), `/src/schema.gql`), printSchema(schema));
   }
-  app.use(helmet());
 }
 bootstrap();

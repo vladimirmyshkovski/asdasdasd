@@ -11,6 +11,8 @@ import { PaymentModule } from './payment';
 import { BillingModule } from './billing';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -52,6 +54,19 @@ import { SentryModule } from '@kvads/sentry-module';
     PaymentModule,
     BillingModule,
     HealthModule,
+    // Global rate limit: 100 requests per minute per IP. Per-endpoint
+    // overrides via @Throttle({...}) decorator (e.g. on auth endpoints
+    // where we want stricter limits: 10/hour for sensitive ops).
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: 60_000,
+        limit: 100,
+      },
+    ]),
   ],
+  // Global rate-limit guard — applied to every HTTP request unless
+  // individually skipped via @SkipThrottle({...}).
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
