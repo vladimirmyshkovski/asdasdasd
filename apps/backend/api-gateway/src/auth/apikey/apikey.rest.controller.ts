@@ -8,7 +8,12 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
@@ -32,6 +37,7 @@ import {
 @UseGuards(JwtAuthGuard)
 @Controller('api-keys')
 @ApiTags('api-keys')
+@ApiBearerAuth('JWT-auth')
 export class ApikeyRestController {
   constructor(private readonly apikeyService: ApikeyService) {}
 

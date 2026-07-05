@@ -6,7 +6,7 @@ import {
   Patch,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
@@ -22,6 +22,7 @@ import { getAccountServiceError } from './account.helper';
 
 @Controller('auth/account')
 @ApiTags('auth/account')
+@ApiBearerAuth('JWT-auth')
 @UseGuards(JwtAuthGuard)
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
