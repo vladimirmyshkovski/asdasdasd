@@ -22,6 +22,7 @@ import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
+  CheckPermissionRequestDto,
   CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
   CreateOrganizationResponseDto,
@@ -86,23 +87,24 @@ export class OrganizationController {
   }
 
   /**
-   * Check permission — must be declared BEFORE `:id` route so the
-   * literal path takes precedence over the param route.
+   * Check permission — implemented as POST because the input is a
+   * structured body (accountId + organizationId + permission) and the
+   * operation is a non-cacheable read that may produce variable
+   * results based on current membership state.
+   *
+   * Declared BEFORE `:id` route so the literal path takes precedence.
    */
-  @Get('check-permission')
-  @ApiOkResponse({
+  @Post('check-permission')
+  @ApiCreatedResponse({
     description: 'Check whether an account has a permission in an organization',
     type: CheckPermissionResponseDto,
   })
   async checkPermission(
-    @Query('accountId') accountId: string,
-    @Query('organizationId') organizationId: string,
-    @Query('permission') permission: string,
+    @Body() body: CheckPermissionRequestDto,
   ): Promise<CheckPermissionResponseDto> {
     try {
-      const { success, error } = await this.organizationService.checkPermission(
-        { accountId, organizationId, permission },
-      );
+      const { success, error } =
+        await this.organizationService.checkPermission(body);
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
       throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
