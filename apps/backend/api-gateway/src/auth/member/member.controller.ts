@@ -16,9 +16,11 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
 import {
@@ -60,7 +62,7 @@ export class MemberController {
   })
   async createMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: CreateMemberRequestDto,
   ): Promise<CreateMemberResponseDto> {
     const response = await this.memberService.createMember(
@@ -70,7 +72,7 @@ export class MemberController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -86,7 +88,7 @@ export class MemberController {
     const { success, error } = await this.memberService.getMember(id);
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -99,14 +101,14 @@ export class MemberController {
   })
   async listMembersByOrgId(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Query('organizationId') organizationId: string,
   ): Promise<ListMembersByOrgIdResponseDto> {
     const response =
       await this.memberService.listMembersByOrgId(organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -119,14 +121,14 @@ export class MemberController {
   })
   async updateMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: Omit<UpdateMemberRequestDto, 'id'>,
   ): Promise<UpdateMemberResponseDto> {
     const response = await this.memberService.updateMember(id, body.roleId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -139,12 +141,12 @@ export class MemberController {
   })
   async deleteMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
     const response = await this.memberService.deleteMember(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 }

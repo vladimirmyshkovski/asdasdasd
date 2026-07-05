@@ -16,9 +16,11 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CreateCustomRoleRequestDto,
   CreateCustomRoleResponseDto,
@@ -59,7 +61,7 @@ export class CustomRoleController {
   })
   async createCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: CreateCustomRoleRequestDto,
   ): Promise<CreateCustomRoleResponseDto> {
     const response = await this.customRoleService.createCustomRole(
@@ -69,7 +71,7 @@ export class CustomRoleController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -87,7 +89,7 @@ export class CustomRoleController {
     const response = await this.customRoleService.getCustomRole(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -100,14 +102,14 @@ export class CustomRoleController {
   })
   async listCustomRolesByOrgId(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Query('organizationId') organizationId: string,
   ): Promise<ListCustomRolesByOrgIdResponseDto> {
     const response =
       await this.customRoleService.listCustomRolesByOrgId(organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -120,7 +122,7 @@ export class CustomRoleController {
   })
   async updateCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: Omit<UpdateCustomRoleRequestDto, 'id'>,
   ): Promise<UpdateCustomRoleResponseDto> {
@@ -131,7 +133,7 @@ export class CustomRoleController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -144,12 +146,12 @@ export class CustomRoleController {
   })
   async deleteCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteCustomRoleResponseDto> {
     const response = await this.customRoleService.deleteCustomRole(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 }

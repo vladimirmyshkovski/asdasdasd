@@ -9,8 +9,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUser } from '@auth/decorators/jwt.decorator';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { ApikeyService } from './apikey.service';
 
 export interface CreateApiKeyRequestBody {
@@ -48,7 +49,7 @@ export class ApikeyRestController {
     description: 'Create API key (returns plaintext ONCE)',
   })
   async createKey(
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
     @Body() body: CreateApiKeyRequestBody,
   ): Promise<{ success: ApiKeyResponse }> {
     const result = await this.apikeyService.createKey(

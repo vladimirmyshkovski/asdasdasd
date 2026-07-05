@@ -17,8 +17,10 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
@@ -60,7 +62,7 @@ export class OrganizationController {
   })
   async createOrganization(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: Omit<CreateOrganizationRequestDto, 'accountId'>,
   ): Promise<CreateOrganizationResponseDto> {
     try {
@@ -73,7 +75,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -103,7 +105,7 @@ export class OrganizationController {
       );
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -130,7 +132,7 @@ export class OrganizationController {
       );
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -156,7 +158,7 @@ export class OrganizationController {
         await this.organizationService.listOrganizations({ accountId });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -187,7 +189,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -207,7 +209,7 @@ export class OrganizationController {
   })
   async deleteOrganization(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
     try {
@@ -217,7 +219,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({

@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { MemberServiceErrorCode } from '@proto/auth/member.pb';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
 /**
  * Map a MemberService gRPC error code to the appropriate NestJS HTTP exception.
@@ -49,5 +50,5 @@ export const getMemberServiceError = (error: {
       error.message || 'Unrecognized member service error',
     );
   }
-  return new BadRequestException(error.message || 'Unrecognized error');
+  return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
 };

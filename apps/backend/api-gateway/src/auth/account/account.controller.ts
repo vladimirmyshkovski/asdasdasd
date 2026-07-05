@@ -7,8 +7,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../guards/jwt.guard';
-import { JwtUser } from '../decorators/jwt.decorator';
+import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUser } from '@auth/decorators/jwt.decorator';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { AccountService } from './account.service';
 import {
   GetCurrentAccountRequestDto,
@@ -30,14 +32,14 @@ export class AccountController {
     type: GetCurrentAccountResponseDto,
   })
   async getCurrentAccount(
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<GetCurrentAccountResponseDto> {
     const request: GetCurrentAccountRequestDto = { authToken: user.token };
     const { success, error } =
       await this.accountService.getCurrentAccount(request);
     if (success) return { success };
     if (error) throw getAccountServiceError(error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   @Patch()
@@ -51,6 +53,6 @@ export class AccountController {
     const { success, error } = await this.accountService.updateAccount(body);
     if (success) return { success };
     if (error) throw getAccountServiceError(error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 }

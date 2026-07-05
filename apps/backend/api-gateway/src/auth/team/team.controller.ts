@@ -16,9 +16,11 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CreateTeamRequestDto,
   CreateTeamResponseDto,
@@ -60,7 +62,7 @@ export class TeamController {
   })
   async createTeam(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: CreateTeamRequestDto,
   ): Promise<CreateTeamResponseDto> {
     try {
@@ -72,7 +74,7 @@ export class TeamController {
       );
       if (response.success) return { success: response.success };
       if (response.error) throw getTeamServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
       throw getTeamServiceError({
@@ -96,7 +98,7 @@ export class TeamController {
       const { success, error } = await this.teamService.getTeam(id);
       if (success) return { success };
       if (error) throw getTeamServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
       throw getTeamServiceError({
@@ -116,14 +118,14 @@ export class TeamController {
   })
   async listTeamsByOrgId(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Query('organizationId') organizationId: string,
   ): Promise<ListTeamsByOrgIdResponseDto> {
     try {
       const response = await this.teamService.listTeamsByOrgId(organizationId);
       if (response.success) return { success: response.success };
       if (response.error) throw getTeamServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
       throw getTeamServiceError({
@@ -143,7 +145,7 @@ export class TeamController {
   })
   async updateTeam(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: Omit<UpdateTeamRequestDto, 'id'>,
   ): Promise<UpdateTeamResponseDto> {
@@ -156,7 +158,7 @@ export class TeamController {
       );
       if (response.success) return { success: response.success };
       if (response.error) throw getTeamServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
       throw getTeamServiceError({
@@ -176,14 +178,14 @@ export class TeamController {
   })
   async deleteTeam(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteTeamResponseDto> {
     try {
       const response = await this.teamService.deleteTeam(id);
       if (response.success) return { success: response.success };
       if (response.error) throw getTeamServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof BadGatewayException) throw err;
       throw getTeamServiceError({

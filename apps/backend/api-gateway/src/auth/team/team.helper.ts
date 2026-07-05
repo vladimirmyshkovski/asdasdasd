@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { TeamServiceErrorCode } from '@proto/auth/team.pb';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
 /**
  * Map a TeamService gRPC error code to the appropriate NestJS HTTP exception.
@@ -50,5 +51,5 @@ export const getTeamServiceError = (error: {
       error.message || 'Unrecognized team service error',
     );
   }
-  return new BadRequestException(error.message || 'Unrecognized error');
+  return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
 };
