@@ -1,19 +1,19 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
-  CreatePublicationEmojisOrderRequest,
-  CreatePublicationEmojisOrderResponse,
-  CreatePublicationJoinsOrderRequest,
-  CreatePublicationJoinsOrderResponse,
-  CreatePublicationViewsOrderRequest,
-  CreatePublicationViewsOrderResponse,
-  GetPublicationEmojisOrderByIdRequest,
-  GetPublicationEmojisOrderByIdResponse,
-  GetPublicationJoinsOrderByIdRequest,
-  GetPublicationJoinsOrderByIdResponse,
-  GetPublicationViewsOrderByIdRequest,
-  GetPublicationViewsOrderByIdResponse,
-} from '@proto/cms/order/order.pb';
+  CreatePublicationEmojisOrderRequestDto,
+  CreatePublicationEmojisOrderResponseDto,
+  CreatePublicationJoinsOrderRequestDto,
+  CreatePublicationJoinsOrderResponseDto,
+  CreatePublicationViewsOrderRequestDto,
+  CreatePublicationViewsOrderResponseDto,
+  GetPublicationEmojisOrderByIdRequestDto,
+  GetPublicationEmojisOrderByIdResponseDto,
+  GetPublicationJoinsOrderByIdRequestDto,
+  GetPublicationJoinsOrderByIdResponseDto,
+  GetPublicationViewsOrderByIdRequestDto,
+  GetPublicationViewsOrderByIdResponseDto,
+} from './dto';
 import { PublicationActionOrderService } from './order.service';
 
 @Controller('cms/orders')
@@ -27,16 +27,12 @@ export class PublicationActionOrderController {
   @Post('joins')
   @ApiCreatedResponse({
     description: 'Create publication joins order',
+    type: CreatePublicationJoinsOrderResponseDto,
   })
   async createPublicationJoinsOrder(
-    @Body() request: CreatePublicationJoinsOrderRequest,
-  ): Promise<CreatePublicationJoinsOrderResponse> {
-    return await this.orderService.createPublicationJoinsOrder(
-      request as CreatePublicationJoinsOrderRequest & {
-        paymentAmountValue: number;
-        paymentCurrencyId: string;
-      },
-    );
+    @Body() request: CreatePublicationJoinsOrderRequestDto,
+  ): Promise<CreatePublicationJoinsOrderResponseDto> {
+    return await this.orderService.createPublicationJoinsOrder(request);
   }
 
   /**
@@ -45,11 +41,11 @@ export class PublicationActionOrderController {
   @Get('joins/:id')
   @ApiOkResponse({
     description: 'Get publication joins order by id',
+    type: GetPublicationJoinsOrderByIdResponseDto,
   })
   async getPublicationJoinsOrderById(
-    @Param('id') id: string,
-  ): Promise<GetPublicationJoinsOrderByIdResponse> {
-    const request: GetPublicationJoinsOrderByIdRequest = { id };
+    @Param() request: GetPublicationJoinsOrderByIdRequestDto,
+  ): Promise<GetPublicationJoinsOrderByIdResponseDto> {
     return await this.orderService.getPublicationJoinsOrderById(request);
   }
 
@@ -59,10 +55,11 @@ export class PublicationActionOrderController {
   @Post('views')
   @ApiCreatedResponse({
     description: 'Create publication views order',
+    type: CreatePublicationViewsOrderResponseDto,
   })
   async createPublicationViewsOrder(
-    @Body() request: CreatePublicationViewsOrderRequest,
-  ): Promise<CreatePublicationViewsOrderResponse> {
+    @Body() request: CreatePublicationViewsOrderRequestDto,
+  ): Promise<CreatePublicationViewsOrderResponseDto> {
     return await this.orderService.createPublicationViewsOrder(request);
   }
 
@@ -72,11 +69,11 @@ export class PublicationActionOrderController {
   @Get('views/:id')
   @ApiOkResponse({
     description: 'Get publication views order by id',
+    type: GetPublicationViewsOrderByIdResponseDto,
   })
   async getPublicationViewsOrderById(
-    @Param('id') id: string,
-  ): Promise<GetPublicationViewsOrderByIdResponse> {
-    const request: GetPublicationViewsOrderByIdRequest = { id };
+    @Param() request: GetPublicationViewsOrderByIdRequestDto,
+  ): Promise<GetPublicationViewsOrderByIdResponseDto> {
     return await this.orderService.getPublicationViewsOrderById(request);
   }
 
@@ -86,16 +83,12 @@ export class PublicationActionOrderController {
   @Post('emojis')
   @ApiCreatedResponse({
     description: 'Create publication emojis order',
+    type: CreatePublicationEmojisOrderResponseDto,
   })
   async createPublicationEmojisOrder(
-    @Body() request: CreatePublicationEmojisOrderRequest,
-  ): Promise<CreatePublicationEmojisOrderResponse> {
-    return await this.orderService.createPublicationEmojisOrder(
-      request as CreatePublicationEmojisOrderRequest & {
-        paymentAmountValue: number;
-        paymentCurrencyId: string;
-      },
-    );
+    @Body() request: CreatePublicationEmojisOrderRequestDto,
+  ): Promise<CreatePublicationEmojisOrderResponseDto> {
+    return await this.orderService.createPublicationEmojisOrder(request);
   }
 
   /**
@@ -104,11 +97,11 @@ export class PublicationActionOrderController {
   @Get('emojis/:id')
   @ApiOkResponse({
     description: 'Get publication emojis order by id',
+    type: GetPublicationEmojisOrderByIdResponseDto,
   })
   async getPublicationEmojisOrderById(
-    @Param('id') id: string,
-  ): Promise<GetPublicationEmojisOrderByIdResponse> {
-    const request: GetPublicationEmojisOrderByIdRequest = { id };
+    @Param() request: GetPublicationEmojisOrderByIdRequestDto,
+  ): Promise<GetPublicationEmojisOrderByIdResponseDto> {
     return await this.orderService.getPublicationEmojisOrderById(request);
   }
 }
