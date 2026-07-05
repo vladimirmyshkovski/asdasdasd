@@ -21,6 +21,8 @@ import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   AcceptInvitationRequestDto,
@@ -186,9 +188,14 @@ export class InvitationController {
   }
 
   /**
-   * Revoke invitation by id
+   * Revoke invitation by id.
+   *
+   * Requires `OrgInvite` permission (same level that grants creating
+   * invitations — symmetric for revocation).
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgInvite')
   @ApiOkResponse({
     description: 'Revoke invitation by id',
     type: RevokeInvitationResponseDto,

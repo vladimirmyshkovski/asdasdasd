@@ -20,6 +20,8 @@ import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
@@ -40,10 +42,10 @@ import {
  * per-service `member.helper.ts` that maps gRPC error codes to
  * NestJS HTTP exceptions.
  *
- * Most routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
- * `getMember` is intentionally `@Public()` -- member lookups by id are
- * referenced from non-authenticated contexts (e.g. invitation acceptance
- * flows, public profile rendering).
+ * All routes are API-key-guarded via the class-level
+ * `@UseGuards(ApiKeyGuard)`. `getMember` is additionally `@Public()`
+ * -- member lookups by id are referenced from non-authenticated
+ * contexts (e.g. invitation acceptance flows, public profile rendering).
  */
 @Controller('auth/members')
 @ApiTags('auth/members')
@@ -133,8 +135,12 @@ export class MemberController {
 
   /**
    * Delete a member by id.
+   *
+   * Requires `OrgRemoveMember` permission (org admin / owner equivalent).
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgRemoveMember')
   @ApiOkResponse({
     description: 'Member deleted',
     type: DeleteMemberResponseDto,

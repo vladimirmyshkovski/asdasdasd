@@ -20,6 +20,8 @@ import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CreateCustomRoleRequestDto,
@@ -114,8 +116,12 @@ export class CustomRoleController {
 
   /**
    * Update a custom role's name and/or permissions.
+   *
+   * Requires `OrgChangeRoles` permission.
    */
   @Patch(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
   @ApiOkResponse({
     description: 'Custom role updated',
     type: UpdateCustomRoleResponseDto,
@@ -138,8 +144,12 @@ export class CustomRoleController {
 
   /**
    * Delete a custom role by id.
+   *
+   * Requires `OrgChangeRoles` permission.
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
   @ApiOkResponse({
     description: 'Custom role deleted',
     type: DeleteCustomRoleResponseDto,
