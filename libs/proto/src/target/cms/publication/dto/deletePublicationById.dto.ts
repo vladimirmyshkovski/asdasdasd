@@ -1,14 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsString, IsUUID } from "class-validator";
+import { IsBoolean, IsString, IsUUID } from "class-validator";
 import {
   DeletePublicationByIdErrorResponse,
-  DeletePublicationByIdRequest,
   DeletePublicationByIdResponse,
   DeletePublicationByIdSuccessResponse,
   PublicationServiceErrorCode,
 } from "../publication.pb";
 
-export class DeletePublicationByIdRequestDto implements DeletePublicationByIdRequest {
+// Inherits `id: string` from the proto DeletePublicationByIdRequest and adds
+// an optional `isDeleted` toggle (cms-service uses it to switch between
+// soft-delete and hard-delete flows). Intentionally not `implements
+// DeletePublicationByIdRequest` because proto's request type only has `id`.
+export class DeletePublicationByIdRequestDto {
   @ApiProperty({
     description: "Publication ID (UUID4)",
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",
@@ -18,6 +21,16 @@ export class DeletePublicationByIdRequestDto implements DeletePublicationByIdReq
   })
   @IsUUID()
   id: string;
+
+  @ApiProperty({
+    description:
+      "If true, performs soft-delete (sets archivedAt). If false, hard-delete. Defaults to true.",
+    example: true,
+    type: Boolean,
+    required: false,
+  })
+  @IsBoolean()
+  isDeleted = true;
 }
 
 export class DeletePublicationByIdOutputDto {
