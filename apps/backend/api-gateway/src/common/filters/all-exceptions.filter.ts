@@ -6,6 +6,33 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import type { Request } from 'express';
+import {
+  CORRELATION_ID_HEADER,
+  CORRELATION_ID_REQUEST_KEY,
+} from '../middleware/correlation-id.middleware';
+
+/**
+ * Normalized JSON error envelope:
+ *
+ *   {
+ *     "statusCode":    400,
+ *     "timestamp":     "2026-07-03T21:55:16.123Z",
+ *     "path":          "/auth/members/550e...-...-...",
+ *     "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+ *   }
+ *
+ * The `correlationId` field is populated from the `x-request-id` header
+ * (or the value stashed on `req.correlationId` by `correlationIdMiddleware`)
+ * so clients can include it in bug reports and operators can grep server
+ * logs to reconstruct the full request timeline.
+ */
+export interface NormalizedErrorResponseBody {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  correlationId: string;
+}
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -17,16 +44,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const { httpAdapter } = this.httpAdapterHost;
 
     const ctx = host.switchToHttp();
+    const request = ctx.getRequest<Request>();
 
     const httpStatus =
       exception instanceof HttpException
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const responseBody = {
+    const correlationId =
+      (request as Request & { [CORRELATION_ID_REQUEST_KEY]?: string })[
+        CORRELATION_ID_REQUEST_KEY
+      ] ??
+      (typeof request.headers[CORRELATION_ID_HEADER] === 'string'
+        ? (request.headers[CORRELATION_ID_HEADER] as string)
+        : undefined) ??
+      'unavailable';
+
+    const responseBody: NormalizedErrorResponseBody = {
       statusCode: httpStatus,
       timestamp: new Date().toISOString(),
-      path: httpAdapter.getRequestUrl(ctx.getRequest()),
+      path: httpAdapter.getRequestUrl(request),
+      correlationId,
     };
 
     httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
