@@ -13,45 +13,45 @@ import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { ApikeyService } from './apikey.service';
+import {
+  CreateApiKeyRequestDto,
+  CreateApiKeyResponseDto,
+  ListApiKeysRequestDto,
+  ListApiKeysResponseDto,
+  RevokeApiKeyRequestDto,
+  RevokeApiKeyResponseDto,
+} from './dto';
 
-export interface CreateApiKeyRequestBody {
-  name: string;
-  organizationId: string;
-}
-
-export interface RevokeApiKeyRequestBody {
-  organizationId: string;
-}
-
-export interface ApiKeyResponse {
-  id: string;
-  name: string;
-  plaintextKey?: string;
-  keyPrefix: string;
-  organizationId: string;
-  isActive: boolean;
-  createdAt: number;
-}
-
-export interface ListApiKeysResponse {
-  keys: ApiKeyResponse[];
-}
-
+/**
+ * REST API for managing API keys. Endpoints are auth API-key-related but
+ * the controlling auth model uses the user's own JWT (admin creating
+ * keys for their org). For a request that itself uses an API key (e.g.
+ * an automated system listing its own siblings), a separate endpoint
+ * guarded by `ApiKeyGuard` would be required.
+ */
 @UseGuards(JwtAuthGuard)
 @Controller('api-keys')
 @ApiTags('api-keys')
 export class ApikeyRestController {
   constructor(private readonly apikeyService: ApikeyService) {}
 
+  /**
+   * Create an API key for a given organization.
+   *
+   * The plaintext key is returned ONCE in `success.plaintextKey` —
+   * subsequent calls (list, get) exclude it. Store immediately; it
+   * cannot be recovered.
+   */
   @Post()
   @HttpCode(201)
   @ApiCreatedResponse({
     description: 'Create API key (returns plaintext ONCE)',
+    type: CreateApiKeyResponseDto,
   })
   async createKey(
     @JwtUser() user: JwtUserPayload,
-    @Body() body: CreateApiKeyRequestBody,
-  ): Promise<{ success: ApiKeyResponse }> {
+    @Body() body: CreateApiKeyRequestDto,
+  ): Promise<CreateApiKeyResponseDto> {
     const result = await this.apikeyService.createKey(
       body.name,
       body.organizationId,
@@ -60,26 +60,39 @@ export class ApikeyRestController {
     return { success: result };
   }
 
+  /**
+   * List API keys for an organization. Excludes the plaintext key (use
+   * `keyPrefix` to identify the key in logs / UI).
+   */
   @Get()
   @ApiOkResponse({
     description: 'List API keys for organization (no plaintext)',
+    type: ListApiKeysResponseDto,
   })
   async listKeys(
-    @Query('organizationId') organizationId: string,
-  ): Promise<ListApiKeysResponse> {
-    const keys = await this.apikeyService.listKeys(organizationId);
-    return { keys };
+    @Query() query: ListApiKeysRequestDto,
+  ): Promise<ListApiKeysResponseDto> {
+    const keys = await this.apikeyService.listKeys(query.organizationId);
+    return { success: { keys } };
   }
 
+  /**
+   * Revoke (soft-delete) an API key.
+   *
+   * `organizationId` is required in the body as a tamper guard — the
+   * path's `:id` alone isn't sufficient to verify the caller is
+   * authorized to revoke a key in that org.
+   */
   @Post(':id/revoke')
   @HttpCode(200)
   @ApiOkResponse({
     description: 'Revoke API key (soft delete via is_active = false)',
+    type: RevokeApiKeyResponseDto,
   })
   async revokeKey(
     @Param('id') id: string,
-    @Body() body: RevokeApiKeyRequestBody,
-  ): Promise<{ success: { id: string } }> {
+    @Body() body: RevokeApiKeyRequestDto,
+  ): Promise<RevokeApiKeyResponseDto> {
     const result = await this.apikeyService.revokeKey(id, body.organizationId);
     return { success: result };
   }
