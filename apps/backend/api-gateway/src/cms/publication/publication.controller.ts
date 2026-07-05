@@ -16,18 +16,19 @@ import {
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
+  DeletePublicationByIdRequestDto,
+  DeletePublicationByIdResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  GetPublicationsByChannelIdRequestDto,
+  GetPublicationsByChannelIdResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
+  PublishPublicationByIdRequestDto,
+  PublishPublicationByIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@proto/cms/publication/dto';
-import {
-  DeletePublicationByIdRequest,
-  GetPublicationsByChannelIdRequest,
-  PublishPublicationByIdRequest,
-} from '@proto/cms/publication/publication.pb';
 import { PublicationService } from './publication.service';
 
 @Controller('cms/publications')
@@ -83,9 +84,11 @@ export class PublicationController {
   @Post(':id/publish')
   @ApiOkResponse({
     description: 'Publish publication by id',
+    type: PublishPublicationByIdResponseDto,
   })
-  async publishPublicationById(@Param('id') id: string): Promise<unknown> {
-    const request: PublishPublicationByIdRequest = { id };
+  async publishPublicationById(
+    @Param() request: PublishPublicationByIdRequestDto,
+  ): Promise<PublishPublicationByIdResponseDto> {
     return await this.publicationService.publishPublicationById(request);
   }
 
@@ -95,9 +98,11 @@ export class PublicationController {
   @Delete(':id')
   @ApiOkResponse({
     description: 'Delete publication by id',
+    type: DeletePublicationByIdResponseDto,
   })
-  async deletePublicationById(@Param('id') id: string): Promise<unknown> {
-    const request: DeletePublicationByIdRequest = { id };
+  async deletePublicationById(
+    @Param() request: DeletePublicationByIdRequestDto,
+  ): Promise<DeletePublicationByIdResponseDto> {
     return await this.publicationService.deletePublicationById(request);
   }
 
@@ -123,11 +128,12 @@ export class PublicationController {
   @Get('byChannel/:channelId')
   @ApiOkResponse({
     description: 'Get publications by channel id',
+    type: GetPublicationsByChannelIdResponseDto,
   })
   async getPublicationsByChannelId(
     @Param('channelId') channelId: string,
-    @Body() request: GetPublicationsByChannelIdRequest,
-  ): Promise<unknown> {
+    @Body() request: GetPublicationsByChannelIdRequestDto,
+  ): Promise<GetPublicationsByChannelIdResponseDto> {
     const fullRequest = { ...request, channelId };
     return await this.publicationService.getPublicationsByChannelId(
       fullRequest,

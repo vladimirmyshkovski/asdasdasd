@@ -117,6 +117,7 @@ export class PublicationResolver {
   async deletePublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.deletePublicationById({
       id,
+      isDeleted: true,
     });
     if (success) {
       const { id } = success;

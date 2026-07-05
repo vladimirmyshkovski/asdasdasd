@@ -2,23 +2,23 @@ import { getLogger } from '@kvads/common-module';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
+  DeletePublicationByIdRequestDto,
+  DeletePublicationByIdResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  GetPublicationsByChannelIdRequestDto,
+  GetPublicationsByChannelIdResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
+  PublishPublicationByIdRequestDto,
+  PublishPublicationByIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@proto/cms/publication/dto';
 import {
-  DeletePublicationByIdRequest,
-  DeletePublicationByIdResponse,
-  GetPublicationsByChannelIdRequest,
-  GetPublicationsByChannelIdResponse,
   PUBLICATION_SERVICE_NAME,
   PublicationServiceClient,
   PublicationServiceErrorCode,
-  PublishPublicationByIdRequest,
-  PublishPublicationByIdResponse,
 } from '@proto/cms/publication/publication.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -110,8 +110,8 @@ export class PublicationService implements OnModuleInit {
   }
 
   async getPublicationsByChannelId(
-    request: GetPublicationsByChannelIdRequest,
-  ): Promise<GetPublicationsByChannelIdResponse> {
+    request: GetPublicationsByChannelIdRequestDto,
+  ): Promise<GetPublicationsByChannelIdResponseDto> {
     const response =
       this.publicationGRPCService.getPublicationsByChannelId(request);
 
@@ -121,7 +121,7 @@ export class PublicationService implements OnModuleInit {
         success,
       };
     } else if (error) {
-      throw getPublicationServiceError(error);
+      return { error };
     }
     throw getPublicationServiceError({
       code: PublicationServiceErrorCode.UNRECOGNIZED,
@@ -129,8 +129,8 @@ export class PublicationService implements OnModuleInit {
   }
 
   async publishPublicationById(
-    request: PublishPublicationByIdRequest,
-  ): Promise<PublishPublicationByIdResponse> {
+    request: PublishPublicationByIdRequestDto,
+  ): Promise<PublishPublicationByIdResponseDto> {
     const response =
       this.publicationGRPCService.publishPublicationById(request);
     const { success, error } = await parseGRPCResponse(response);
@@ -147,8 +147,8 @@ export class PublicationService implements OnModuleInit {
   }
 
   async deletePublicationById(
-    request: DeletePublicationByIdRequest,
-  ): Promise<DeletePublicationByIdResponse> {
+    request: DeletePublicationByIdRequestDto,
+  ): Promise<DeletePublicationByIdResponseDto> {
     const response = this.publicationGRPCService.deletePublicationById(request);
     const { success, error } = await parseGRPCResponse(response);
     if (success) {
