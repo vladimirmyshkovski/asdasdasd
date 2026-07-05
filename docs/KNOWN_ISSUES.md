@@ -68,6 +68,41 @@ git commit --allow-empty -m "chore(#N): add chat-confirm to PR body"
 git push
 ```
 
+**Не работает (проверено 2026-07-05, PR #58, sub-PR 4 of #93):**
+
+- ❌ `gh pr close <N> && gh pr reopen <N>` — **откатывает кастомные правки body** к последнему push-коммиту. Потерял ~10 минут на повторное обновление через GraphQL API.
+- ❌ `gh run rerun` — перезапускает тот же workflow run с тем же snapshot body, который уже зафиксирован на момент trigger event. Никаких изменений не подхватит.
+- ❌ `git commit --allow-empty && git push` без предварительного `gh pr edit` — snapshot в workflow остаётся старым, fail повторится.
+
+**Sequence, которая работает:**
+
+```bash
+# 1. Update PR body (REST API предпочитает, GraphQL fallback если REST молча no-op'ит)
+gh pr edit 58 --body "chat-confirm: ✅ ..."
+
+# 2. Verify body was actually saved (REST sometimes silently no-ops)
+gh pr view 58 --json body -q '.body' | head -3
+# Должно показать "chat-confirm: ✅" в первых строках
+
+# 3. Empty commit + push для trigger нового workflow run
+git commit --allow-empty -m "chore: re-trigger CI for §8 chat-confirm"
+git push
+
+# 4. Watch
+sleep 60 && gh pr checks 58
+```
+
+**GraphQL fallback для `gh pr edit`** (когда REST no-op):
+
+```bash
+PR_ID=$(gh pr view <N> --json id -q '.id')
+gh api graphql -f query='mutation($prId: ID!, $body: String!) {
+  updatePullRequest(input: {pullRequestId: $prId, body: $body}) {
+    pullRequest { body }
+  }
+}' -f prId="$PR_ID" -f body="..."
+```
+
 ---
 
 ## 3. Local e2e: docker build kvads-local-base DNS timeout (EAI_AGAIN)
