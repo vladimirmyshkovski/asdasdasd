@@ -8,9 +8,11 @@
 
 ## Context
 
-Production-readiness audit of `apps/backend/api-gateway/src/cms/` vs `apps/backend/api-gateway/src/auth/` (the user-confirmed "exemplar" reference). Auth is production-ready. CMS is **not** — has multiple gaps in CRUD coverage, DTO validation, and auth/authz infrastructure usage.
+Production-readiness audit of `apps/backend/api-gateway/src/cms/` vs `apps/backend/api-gateway/src/auth/`. **Auth is the structural reference but NOT yet fully production-ready** — see [[./96-auth-api-gateway-production-readiness.md]] for the remaining auth gaps (HttpExceptionFilter, PermissionGuard usage, ApiKey DTO coverage, Swagger completeness, observability, security hardening). Until #96 lands, treat auth as the **structural shape** reference (file layout, DTO pattern, controller shape) but **not** as a complete exemplar.
 
-The `@auth/*` path aliases added in PR #54 enable clean decorator/guard imports for the upcoming auth-integration work.
+CMS has multiple gaps in CRUD coverage, DTO validation, and auth/authz infrastructure usage that this task addresses.
+
+The `@auth/*` path aliases added in PR #54 enable clean decorator/guard imports. After #96 lands, all `cms/*` resolvers and controllers should use `@auth/decorators/...` and `@auth/guards/...` for authn/authz — see Sub-PR 2 below.
 
 ---
 
@@ -151,11 +153,12 @@ Or **1+2 in one PR, 3+4 in another** (2 large PRs)
 
 ## References
 
-- `apps/backend/api-gateway/src/auth/` — reference implementation (production-ready)
+- `apps/backend/api-gateway/src/auth/` — **structural** reference (file layout, DTO pattern); **not fully production-ready** until #96 lands
 - `auth/organization/dto/createOrganization.dto.ts` — reference DTO pattern
 - `auth/decorators/permission.decorator.ts` — exists, needs barrel export
 - `auth/decorators/require-permission.decorator.ts` — exists, needs barrel export
 - `auth/guards/permission.guard.ts` — exists, needs barrel export
+- [[./96-auth-api-gateway-production-readiness.md]] — **must land first** (foundational gaps block this task from being fully production-ready)
 - `cms/` — target of refactor
 - PR #54 (@auth path aliases) — enables clean decorator/guard imports
 - AGENTS.md, CONTRIBUTING.md, docs/VALIDATION.md §8 (chat-confirm gate)
