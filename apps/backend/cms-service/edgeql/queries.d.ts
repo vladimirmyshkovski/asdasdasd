@@ -337,6 +337,20 @@ export type GetContentByIdReturns = {
 
 export function getContentById(client: Executor, args: GetContentByIdArgs): Promise<GetContentByIdReturns>;
 
+export type GetContentsArgs = {
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetContentsReturns = Array<{
+  "raw": unknown;
+  "versionId": string;
+  "next": string | null;
+  "prev": string | null;
+}>;
+
+export function getContents(client: Executor, args: GetContentsArgs): Promise<GetContentsReturns>;
+
 export type GetPublicationJoinsOrderExecutionByIdArgs = {
   readonly "id": string;
 };
@@ -718,6 +732,30 @@ export type IsPublicationDeletedByIdReturns = {
 } | null;
 
 export function isPublicationDeletedById(client: Executor, args: IsPublicationDeletedByIdArgs): Promise<IsPublicationDeletedByIdReturns>;
+
+export type GetPlansArgs = {
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPlansReturns = Array<{
+  "archivedPublicationsCount": number;
+  "channelId": string;
+  "createdDate": string;
+  "createdPublicationsCount": number;
+  "endDate": string;
+  "id": string;
+  "isDeleted": boolean;
+  "name": string;
+  "plannedPublicationsCount": number;
+  "publishedPublicationsCount": number;
+  "startDate": string;
+  "totalPublicationsCount": number;
+  "updatedDate": string;
+  "deletedDate": string | null;
+}>;
+
+export function getPlans(client: Executor, args: GetPlansArgs): Promise<GetPlansReturns>;
 
 export type GetPlansByChannelIdArgs = {
   readonly "channelId": string;

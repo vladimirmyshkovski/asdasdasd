@@ -384,6 +384,21 @@ limit 1`, args);
 
 module.exports.getContentById = getContentById;
 
+async function getContents(client, args) {
+  return client.query(`\
+select Content {
+  raw,
+  versionId,
+  prev,
+  next
+}
+offset <optional int64>$offset
+limit <optional int64>$limit`, args);
+
+}
+
+module.exports.getContents = getContents;
+
 async function getPublicationJoinsOrderExecutionById(client, args) {
   return client.querySingle(`\
 select PublicationActionOrderExecution {
@@ -786,6 +801,31 @@ limit <optional int64>$limit`, args);
 }
 
 module.exports.getPlansByChannelId = getPlansByChannelId;
+
+async function getPlans(client, args) {
+  return client.query(`\
+select Plan {
+  id,
+  name,
+  channelId,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  createdDate := to_str(.createdAt),
+  updatedDate := to_str(.updatedAt),
+  deletedDate := to_str(.deletedAt),
+  isDeleted,
+  totalPublicationsCount,
+  archivedPublicationsCount,
+  createdPublicationsCount,
+  plannedPublicationsCount,
+  publishedPublicationsCount,
+}
+offset <optional int64>$offset
+limit <optional int64>$limit`, args);
+
+}
+
+module.exports.getPlans = getPlans;
 
 async function getPlansByChannelIds(client, args) {
   return client.query(`\

@@ -7,6 +7,8 @@ import {
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
+  GetContentsRequestDto,
+  GetContentsResponseDto,
   RestoreContentByIdRequestDto,
   RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
@@ -101,6 +103,26 @@ export class ContentService {
       else throw new Error('handleGetContentErrors::UNRECOGNIZED');
     }
     return contentResponse.success;
+  }
+
+  async getContents(
+    request: GetContentsRequestDto,
+  ): Promise<GetContentsResponseDto> {
+    try {
+      const contents = await this.database.getContents(request);
+      return {
+        success: {
+          contents: (contents || []).map((c) => ({
+            raw: (c.raw as string) ?? '',
+            versionId: c.versionId,
+            prev: c.prev != null ? c.prev : undefined,
+            next: c.next != null ? c.next : undefined,
+          })),
+        },
+      };
+    } catch (err) {
+      return handleContentServiceError(err);
+    }
   }
 
   async updateContentById(
