@@ -1,13 +1,25 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
-  CreatePlanRequest,
-  CreatePlanResponse,
-  GetPlanByIdRequest,
-  GetPlanByIdResponse,
-  GetPlansByChannelIdRequest,
-  GetPlansByChannelIdResponse,
-} from '@proto/cms/plan.pb';
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { CreatePlanRequestDto } from './dto/createPlan.dto';
+import { CreatePlanResponseDto } from './dto/createPlan.dto';
+import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
+import { DeletePlanByIdResponseDto } from './dto/deletePlanById.dto';
+import { GetPlanByIdRequestDto } from './dto/getPlanById.dto';
+import { GetPlanByIdResponseDto } from './dto/getPlanById.dto';
+import { GetPlansByChannelIdRequestDto } from './dto/getPlansByChannelId.dto';
+import { GetPlansByChannelIdResponseDto } from './dto/getPlansByChannelId.dto';
+import { GetPlansRequestDto } from './dto/getPlans.dto';
+import { GetPlansResponseDto } from './dto/getPlans.dto';
+import { UpdatePlanByIdRequestDto } from './dto/updatePlanById.dto';
+import { UpdatePlanByIdResponseDto } from './dto/updatePlanById.dto';
 import { PlanService } from './plan.service';
 
 @Controller('plans')
@@ -21,10 +33,26 @@ export class PlanController {
   @Get(':id')
   @ApiOkResponse({
     description: 'Get plan by id',
+    type: GetPlanByIdResponseDto,
   })
-  async getPlanById(@Param('id') id: string): Promise<GetPlanByIdResponse> {
-    const request: GetPlanByIdRequest = { id };
+  async getPlanById(
+    @Param() request: GetPlanByIdRequestDto,
+  ): Promise<GetPlanByIdResponseDto> {
     return await this.planService.getPlanById(request);
+  }
+
+  /**
+   * List all plans (paginated)
+   */
+  @Get()
+  @ApiOkResponse({
+    description: 'List plans',
+    type: GetPlansResponseDto,
+  })
+  async getPlans(
+    @Body() request: GetPlansRequestDto,
+  ): Promise<GetPlansResponseDto> {
+    return await this.planService.getPlans(request);
   }
 
   /**
@@ -33,11 +61,41 @@ export class PlanController {
   @Post('create')
   @ApiCreatedResponse({
     description: 'Create plan',
+    type: CreatePlanResponseDto,
   })
   async createPlan(
-    @Body() request: CreatePlanRequest,
-  ): Promise<CreatePlanResponse> {
+    @Body() request: CreatePlanRequestDto,
+  ): Promise<CreatePlanResponseDto> {
     return await this.planService.createPlan(request);
+  }
+
+  /**
+   * Update plan by id
+   */
+  @Patch(':id')
+  @ApiOkResponse({
+    description: 'Update plan by id',
+    type: UpdatePlanByIdResponseDto,
+  })
+  async updatePlanById(
+    @Param('id') id: string,
+    @Body() request: UpdatePlanByIdRequestDto,
+  ): Promise<UpdatePlanByIdResponseDto> {
+    return await this.planService.updatePlanById({ ...request, id });
+  }
+
+  /**
+   * Delete plan by id (soft-delete)
+   */
+  @Delete(':id')
+  @ApiOkResponse({
+    description: 'Delete plan by id',
+    type: DeletePlanByIdResponseDto,
+  })
+  async deletePlanById(
+    @Param() request: DeletePlanByIdRequestDto,
+  ): Promise<DeletePlanByIdResponseDto> {
+    return await this.planService.deletePlanById(request);
   }
 
   /**
@@ -46,10 +104,11 @@ export class PlanController {
   @Post(':channel')
   @ApiCreatedResponse({
     description: 'Get plans',
+    type: GetPlansByChannelIdResponseDto,
   })
   async getPlansByChannelId(
-    @Body() request: GetPlansByChannelIdRequest,
-  ): Promise<GetPlansByChannelIdResponse> {
+    @Body() request: GetPlansByChannelIdRequestDto,
+  ): Promise<GetPlansByChannelIdResponseDto> {
     return await this.planService.getPlansByChannelId(request);
   }
 }
