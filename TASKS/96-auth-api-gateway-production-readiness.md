@@ -1,6 +1,6 @@
 # Task #96: auth API Gateway production-readiness (post-#78 audit + multi-PR plan)
 
-**Status**: 🟡 In Progress (PR 1 + PR 2 committed)
+**Status**: ✅ Done (PR #59 ready for merge)
 **Branch**: `feature/96-auth-api-gateway-production-readiness`
 **Predecessors**: Task #78 (auth-gateway-alignment) ✅ DONE — handled structural alignment (apikey module, IS_PUBLIC_KEY dedup, JWT secret fallback removal, dual-channel auth)
 **Sibling**: Task #93 (cms-api-gateway-readiness) — backlogs CMS to be production-ready; **assumes auth IS production-ready**, which is only partially true. This task (#96) addresses the remaining auth gaps.
