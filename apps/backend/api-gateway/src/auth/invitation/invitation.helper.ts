@@ -9,6 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InvitationServiceErrorCode } from '@proto/auth/invitation.pb';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
 export const getInvitationServiceError = (error: {
   message?: string;
@@ -38,7 +39,7 @@ export const getInvitationServiceError = (error: {
     return new InternalServerErrorException(error.message || 'Internal error');
   }
   if (error.code === InvitationServiceErrorCode.INVITATION_UNRECOGNIZED) {
-    return new BadGatewayException(error.message || 'Unrecognized error');
+    return new BadGatewayException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
   }
-  return new BadRequestException(error.message || 'Unrecognized error');
+  return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
 };

@@ -13,12 +13,17 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CreateCustomRoleRequestDto,
   CreateCustomRoleResponseDto,
@@ -53,13 +58,18 @@ export class CustomRoleController {
    * Create a new custom role in an organization.
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a custom role',
+    description:
+      'Creates a role with a list of permissions within an organization.',
+  })
   @ApiCreatedResponse({
     description: 'Custom role created',
     type: CreateCustomRoleResponseDto,
   })
   async createCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: CreateCustomRoleRequestDto,
   ): Promise<CreateCustomRoleResponseDto> {
     const response = await this.customRoleService.createCustomRole(
@@ -69,7 +79,7 @@ export class CustomRoleController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -77,6 +87,10 @@ export class CustomRoleController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get a custom role by id (public)',
+    description: 'Unauthenticated lookup by id.',
+  })
   @ApiOkResponse({
     description: 'Custom role retrieved by id',
     type: GetCustomRoleResponseDto,
@@ -87,40 +101,54 @@ export class CustomRoleController {
     const response = await this.customRoleService.getCustomRole(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * List custom roles for an organization.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List custom roles for an organization',
+    description: 'Returns all roles belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'Custom roles listed for organization',
     type: ListCustomRolesByOrgIdResponseDto,
   })
   async listCustomRolesByOrgId(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Query('organizationId') organizationId: string,
   ): Promise<ListCustomRolesByOrgIdResponseDto> {
     const response =
       await this.customRoleService.listCustomRolesByOrgId(organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * Update a custom role's name and/or permissions.
+   *
+   * Requires `OrgChangeRoles` permission.
    */
   @Patch(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
+  @ApiOperation({
+    summary: "Update a custom role's name and/or permissions",
+    description:
+      "Requires `OrgChangeRoles` permission. Modifies the role's " +
+      'name and permission list.',
+  })
   @ApiOkResponse({
     description: 'Custom role updated',
     type: UpdateCustomRoleResponseDto,
   })
   async updateCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: Omit<UpdateCustomRoleRequestDto, 'id'>,
   ): Promise<UpdateCustomRoleResponseDto> {
@@ -131,25 +159,33 @@ export class CustomRoleController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * Delete a custom role by id.
+   *
+   * Requires `OrgChangeRoles` permission.
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
+  @ApiOperation({
+    summary: 'Delete a custom role by id',
+    description: 'Requires `OrgChangeRoles` permission.',
+  })
   @ApiOkResponse({
     description: 'Custom role deleted',
     type: DeleteCustomRoleResponseDto,
   })
   async deleteCustomRole(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteCustomRoleResponseDto> {
     const response = await this.customRoleService.deleteCustomRole(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 }

@@ -14,12 +14,16 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
+  CheckPermissionRequestDto,
   CheckPermissionResponseDto,
   CreateOrganizationRequestDto,
   CreateOrganizationResponseDto,
@@ -55,12 +59,18 @@ export class OrganizationController {
    * `accountId` is injected from the API key context (hidden from Swagger).
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a new organization',
+    description:
+      'accountId is injected from the API-key context (ApiKeyUser ' +
+      'decorator) and not accepted from the request body.',
+  })
   @ApiCreatedResponse({
     description: 'Organization created',
   })
   async createOrganization(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: Omit<CreateOrganizationRequestDto, 'accountId'>,
   ): Promise<CreateOrganizationResponseDto> {
     try {
@@ -73,7 +83,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -84,26 +94,34 @@ export class OrganizationController {
   }
 
   /**
-   * Check permission — must be declared BEFORE `:id` route so the
-   * literal path takes precedence over the param route.
+   * Check permission — implemented as POST because the input is a
+   * structured body (accountId + organizationId + permission) and the
+   * operation is a non-cacheable read that may produce variable
+   * results based on current membership state.
+   *
+   * Declared BEFORE `:id` route so the literal path takes precedence.
    */
-  @Get('check-permission')
-  @ApiOkResponse({
+  @Post('check-permission')
+  @ApiOperation({
+    summary: 'Check whether an account has a permission',
+    description:
+      'Implemented as POST because the input is a structured body ' +
+      '(accountId + organizationId + permission) and the operation ' +
+      'is a non-cacheable read.',
+  })
+  @ApiCreatedResponse({
     description: 'Check whether an account has a permission in an organization',
     type: CheckPermissionResponseDto,
   })
   async checkPermission(
-    @Query('accountId') accountId: string,
-    @Query('organizationId') organizationId: string,
-    @Query('permission') permission: string,
+    @Body() body: CheckPermissionRequestDto,
   ): Promise<CheckPermissionResponseDto> {
     try {
-      const { success, error } = await this.organizationService.checkPermission(
-        { accountId, organizationId, permission },
-      );
+      const { success, error } =
+        await this.organizationService.checkPermission(body);
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -117,6 +135,10 @@ export class OrganizationController {
    * Get an organization by id.
    */
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get an organization by id',
+    description: 'Returns full organization details.',
+  })
   @ApiOkResponse({
     description: 'Organization retrieved by id',
     type: GetOrganizationResponseDto,
@@ -130,7 +152,7 @@ export class OrganizationController {
       );
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -144,6 +166,11 @@ export class OrganizationController {
    * List organizations for an account.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List organizations for an account',
+    description:
+      'Returns all organizations the given accountId is a member of.',
+  })
   @ApiOkResponse({
     description: 'Organizations listed for account',
     type: ListOrganizationsResponseDto,
@@ -156,7 +183,7 @@ export class OrganizationController {
         await this.organizationService.listOrganizations({ accountId });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -170,6 +197,10 @@ export class OrganizationController {
    * Update an organization's name and/or description.
    */
   @Patch(':id')
+  @ApiOperation({
+    summary: "Update an organization's name and/or description",
+    description: 'Patches any subset of editable fields.',
+  })
   @ApiOkResponse({
     description: 'Organization updated',
     type: UpdateOrganizationResponseDto,
@@ -187,7 +218,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({
@@ -201,13 +232,17 @@ export class OrganizationController {
    * Delete an organization by id.
    */
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete an organization by id',
+    description: 'Hard-deletes the organization entity.',
+  })
   @ApiOkResponse({
     description: 'Organization deleted',
     type: DeleteOrganizationResponseDto,
   })
   async deleteOrganization(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
     try {
@@ -217,7 +252,7 @@ export class OrganizationController {
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getOrganizationServiceError({

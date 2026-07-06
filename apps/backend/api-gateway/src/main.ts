@@ -10,11 +10,14 @@ import { json, urlencoded } from 'body-parser';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { HttpAdapterHost } from '@nestjs/core';
 import { GraphQLSchemaHost } from '@nestjs/graphql';
 import { printSchema } from 'graphql';
 import { join } from 'path';
 import { writeFileSync } from 'fs';
 import { initSentry } from '@kvads/sentry-module';
+import { correlationIdMiddleware } from './common/middleware/correlation-id.middleware';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 // Initialize Sentry before bootstrap
 if (process.env.SENTRY_DSN) {
@@ -30,12 +33,31 @@ async function bootstrap() {
 
   // const { schema } = app.get(GraphQLSchemaHost);
   // const { httpAdapter } = app.get(HttpAdapterHost);
+
+  // Security headers — must be first so response headers are set even
+  // for malformed-request rejections thrown by body parsers below.
+  app.use(helmet());
+
+  // Per-request correlation ID — must be first so every other middleware/
+  // filter/guard can read the value from `req.correlationId` or
+  // `req.headers['x-request-id']`.
+  app.use(correlationIdMiddleware);
+
+  const httpAdapterHost = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
+      // Strip unknown properties instead of silently passing them through
+      // (prevents accidental mass-assignment attacks when DTO evolves).
+      whitelist: true,
+      // Reject unknown properties with 400 instead of stripping them — keeps
+      // the contract explicit at the API boundary.
+      forbidNonWhitelisted: true,
+      transformOptions: { enableImplicitConversion: true },
     }),
   );
-  // app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
   const configService = app.get(ConfigService);
   const corsConfig = configService.get<CorsConfig>('cors') as CorsConfig;
   const swaggerConfig = configService.get<SwaggerConfig>(
@@ -104,6 +126,5 @@ async function bootstrap() {
     const { schema } = app.get(GraphQLSchemaHost);
     writeFileSync(join(process.cwd(), `/src/schema.gql`), printSchema(schema));
   }
-  app.use(helmet());
 }
 bootstrap();

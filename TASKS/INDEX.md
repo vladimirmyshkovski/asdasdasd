@@ -89,6 +89,7 @@ kanban-plugin: board
 - [x] **70.** Усилить adoption §2.5 — PR template + CI check
 - [x] **75.** Remove authToken Vestige from Proto and Services → [[75-remove-auth-token-vestige]] (PR #22 merged)
 - [x] **71.** Document Git Worktree workflow for multi-session development
+- [x] **96.** [[./96-auth-api-gateway-production-readiness.md|Auth API Gateway production-readiness]] — 12 commits, 31 files, +1566/-212, PR #59 ready for merge. Includes type safety foundation, HTTP infrastructure (correlation IDs + AllExceptionsFilter + ValidationPipe whitelist), PermissionGuard roll-out, rate limiting, ApiKey DTO hardening, Prometheus /metrics, @ApiOperation summaries on all 32 auth methods / 7 controllers. CI: 4/4 PASS, e2e: 25/29.
 - [x] **69.** Auth API Gateway Consistency Fixes
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 
