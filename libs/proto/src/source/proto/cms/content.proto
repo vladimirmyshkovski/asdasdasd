@@ -4,6 +4,7 @@ package cms;
 
 service ContentService {
   rpc CreateContent(CreateContentRequest) returns (CreateContentResponse) {}
+  rpc GetContents(GetContentsRequest) returns (GetContentsResponse) {}
   rpc GetContentById(GetContentByIdRequest) returns (GetContentByIdResponse) {}
   rpc UpdateContentById(UpdateContentByIdRequest) returns (UpdateContentByIdResponse) {}
   rpc DeleteContentById(DeleteContentByIdRequest) returns (DeleteContentByIdResponse) {}
@@ -87,6 +88,29 @@ message GetContentByIdResponse {
   oneof response {
     GetContentByIdSuccessResponse success = 1;
     GetContentByIdErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetContentsRequest {
+  optional int64 offset = 1;
+  optional int64 limit = 2;
+}
+
+message GetContentsSuccessResponse {
+  repeated GetContentByIdSuccessResponse contents = 1;
+}
+
+message GetContentsErrorResponse {
+  ContentServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetContentsResponse {
+  oneof response {
+    GetContentsSuccessResponse success = 1;
+    GetContentsErrorResponse error = 2;
   }
 }
 

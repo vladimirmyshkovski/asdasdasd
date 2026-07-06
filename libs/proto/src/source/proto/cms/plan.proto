@@ -4,6 +4,7 @@ package cms;
 
 service PlanService {
   rpc CreatePlan (CreatePlanRequest) returns (CreatePlanResponse) {}
+  rpc GetPlans(GetPlansRequest) returns (GetPlansResponse) {}
   rpc GetPlansByChannelId(GetPlansByChannelIdRequest) returns (GetPlansByChannelIdResponse) {}
   rpc GetPlansByChannelIds(GetPlansByChannelIdsRequest) returns (GetPlansByChannelIdsResponse) {}
   rpc GetPlanById(GetPlanByIdRequest) returns (GetPlanByIdResponse) {}
@@ -41,6 +42,29 @@ message CreatePlanResponse {
   oneof response {
     CreatePlanSuccessResponse success = 1;
     CreatePlanErrorResponse error = 2;
+  }
+}
+
+////////////////////////////////////////////////
+
+message GetPlansRequest {
+  optional int64 offset = 1;
+  optional int64 limit = 2;
+}
+
+message GetPlansSuccessResponse {
+  repeated GetPlanByIdSuccessResponse plans = 1;
+}
+
+message GetPlansErrorResponse {
+  PlanServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPlansResponse {
+  oneof response {
+    GetPlansSuccessResponse success = 1;
+    GetPlansErrorResponse error = 2;
   }
 }
 
