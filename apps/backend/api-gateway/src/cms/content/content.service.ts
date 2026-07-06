@@ -12,6 +12,8 @@ import {
   DeleteContentByIdResponseDto,
   GetContentByIdRequestDto,
   GetContentByIdResponseDto,
+  GetContentsRequestDto,
+  GetContentsResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
@@ -56,6 +58,17 @@ export class ContentService {
           }
         : undefined;
       return { success, error: value.error };
+    }
+    throw new Error();
+  }
+
+  async getContents(
+    request: GetContentsRequestDto,
+  ): Promise<GetContentsResponseDto> {
+    const response = await this.contentGRPCService.getContents(request);
+    if (response instanceof Observable) {
+      const value = await firstValueFrom(response);
+      return { success: value.success, error: value.error };
     }
     throw new Error();
   }
