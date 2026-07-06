@@ -1,0 +1,48 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber, IsOptional } from 'class-validator';
+import {
+  ContentServiceErrorCode,
+  GetContentByIdSuccessResponse,
+  GetContentsErrorResponse,
+  GetContentsRequest,
+  GetContentsResponse,
+  GetContentsSuccessResponse,
+} from '@proto/cms/content/content.pb';
+
+export class GetContentsRequestDto implements GetContentsRequest {
+  @ApiProperty({
+    description: 'Pagination offset (default 0)',
+    example: 0,
+    format: 'int64',
+    type: Number,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  offset?: number;
+
+  @ApiProperty({
+    description: 'Page size limit (default 50)',
+    example: 50,
+    format: 'int64',
+    type: Number,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  limit?: number;
+}
+
+export class GetContentsSuccessResponseDto implements GetContentsSuccessResponse {
+  contents: GetContentByIdSuccessResponse[] = [];
+}
+
+export class GetContentsErrorResponseDto implements GetContentsErrorResponse {
+  code: ContentServiceErrorCode;
+  message: string;
+}
+
+export class GetContentsResponseDto implements GetContentsResponse {
+  success?: GetContentsSuccessResponseDto;
+  error?: GetContentsErrorResponseDto;
+}
