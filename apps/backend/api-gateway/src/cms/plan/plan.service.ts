@@ -1,11 +1,4 @@
-import {
-  DeletePlanByIdRequest,
-  DeletePlanByIdResponse,
-  PLAN_SERVICE_NAME,
-  PlanServiceController,
-  UpdatePlanByIdRequest,
-  UpdatePlanByIdResponse,
-} from '@proto/cms/plan.pb';
+import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 
@@ -14,10 +7,16 @@ import { parseGRPCResponse } from '../../common/helpers';
 import {
   CreatePlanRequestDto,
   CreatePlanResponseDto,
+  DeletePlanByIdRequestDto,
+  DeletePlanByIdResponseDto,
   GetPlanByIdRequestDto,
   GetPlanByIdResponseDto,
   GetPlansByChannelIdRequestDto,
   GetPlansByChannelIdResponseDto,
+  GetPlansRequestDto,
+  GetPlansResponseDto,
+  UpdatePlanByIdRequestDto,
+  UpdatePlanByIdResponseDto,
 } from './dto';
 import { getLogger } from '@kvads/common-module';
 
@@ -64,9 +63,16 @@ export class PlanService implements OnModuleInit {
     return { success, error };
   }
 
+  async getPlans(request: GetPlansRequestDto): Promise<GetPlansResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.getPlans(request),
+    );
+    return { success, error };
+  }
+
   async updatePlanById(
-    request: UpdatePlanByIdRequest,
-  ): Promise<UpdatePlanByIdResponse> {
+    request: UpdatePlanByIdRequestDto,
+  ): Promise<UpdatePlanByIdResponseDto> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.updatePlanById(request),
     );
@@ -74,8 +80,8 @@ export class PlanService implements OnModuleInit {
   }
 
   async deletePlanById(
-    request: DeletePlanByIdRequest,
-  ): Promise<DeletePlanByIdResponse> {
+    request: DeletePlanByIdRequestDto,
+  ): Promise<DeletePlanByIdResponseDto> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.deletePlanById(request),
     );

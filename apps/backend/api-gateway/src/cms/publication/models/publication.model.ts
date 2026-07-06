@@ -220,6 +220,12 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
   @Field(() => ID)
   id: string;
 
+  // EdgeDB-level field exposed via cms.interfaces. The proto
+  // PublicationActionOrderExecution (publication.pb) does not declare it,
+  // but the GraphQL schema mirrors the EdgeDB type.
+  @Field(() => String)
+  telegramAppId: string;
+
   @Field(() => ActorGraphQLModel, { nullable: true })
   actor: { platform: Platform; actorId: string } | null;
 
