@@ -83,6 +83,25 @@ export interface GetContentByIdResponse {
   error?: GetContentByIdErrorResponse | undefined;
 }
 
+export interface GetContentsRequest {
+  offset?: number | undefined;
+  limit?: number | undefined;
+}
+
+export interface GetContentsSuccessResponse {
+  contents: GetContentByIdSuccessResponse[];
+}
+
+export interface GetContentsErrorResponse {
+  code: ContentServiceErrorCode;
+  message: string;
+}
+
+export interface GetContentsResponse {
+  success?: GetContentsSuccessResponse | undefined;
+  error?: GetContentsErrorResponse | undefined;
+}
+
 export interface DeleteContentByIdRequest {
   id: string;
 }
@@ -124,6 +143,8 @@ export const CMS_PACKAGE_NAME = "cms";
 export interface ContentServiceClient {
   createContent(request: CreateContentRequest): Observable<CreateContentResponse>;
 
+  getContents(request: GetContentsRequest): Observable<GetContentsResponse>;
+
   getContentById(request: GetContentByIdRequest): Observable<GetContentByIdResponse>;
 
   updateContentById(request: UpdateContentByIdRequest): Observable<UpdateContentByIdResponse>;
@@ -137,6 +158,10 @@ export interface ContentServiceController {
   createContent(
     request: CreateContentRequest,
   ): Promise<CreateContentResponse> | Observable<CreateContentResponse> | CreateContentResponse;
+
+  getContents(
+    request: GetContentsRequest,
+  ): Promise<GetContentsResponse> | Observable<GetContentsResponse> | GetContentsResponse;
 
   getContentById(
     request: GetContentByIdRequest,
@@ -159,6 +184,7 @@ export function ContentServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
       "createContent",
+      "getContents",
       "getContentById",
       "updateContentById",
       "deleteContentById",
