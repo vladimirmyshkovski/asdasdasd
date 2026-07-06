@@ -13,6 +13,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -57,6 +58,11 @@ export class CustomRoleController {
    * Create a new custom role in an organization.
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a custom role',
+    description:
+      'Creates a role with a list of permissions within an organization.',
+  })
   @ApiCreatedResponse({
     description: 'Custom role created',
     type: CreateCustomRoleResponseDto,
@@ -81,6 +87,10 @@ export class CustomRoleController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get a custom role by id (public)',
+    description: 'Unauthenticated lookup by id.',
+  })
   @ApiOkResponse({
     description: 'Custom role retrieved by id',
     type: GetCustomRoleResponseDto,
@@ -98,6 +108,10 @@ export class CustomRoleController {
    * List custom roles for an organization.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List custom roles for an organization',
+    description: 'Returns all roles belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'Custom roles listed for organization',
     type: ListCustomRolesByOrgIdResponseDto,
@@ -122,6 +136,12 @@ export class CustomRoleController {
   @Patch(':id')
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
+  @ApiOperation({
+    summary: "Update a custom role's name and/or permissions",
+    description:
+      "Requires `OrgChangeRoles` permission. Modifies the role's " +
+      'name and permission list.',
+  })
   @ApiOkResponse({
     description: 'Custom role updated',
     type: UpdateCustomRoleResponseDto,
@@ -150,6 +170,10 @@ export class CustomRoleController {
   @Delete(':id')
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
+  @ApiOperation({
+    summary: 'Delete a custom role by id',
+    description: 'Requires `OrgChangeRoles` permission.',
+  })
   @ApiOkResponse({
     description: 'Custom role deleted',
     type: DeleteCustomRoleResponseDto,

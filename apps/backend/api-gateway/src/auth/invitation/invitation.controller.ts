@@ -14,6 +14,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -49,6 +50,11 @@ export class InvitationController {
    * Create invitation
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create an invitation',
+    description:
+      'Sends an invitation to an email to join the organization with the given role.',
+  })
   @ApiCreatedResponse({
     description: 'Create invitation',
     type: CreateInvitationResponseDto,
@@ -82,6 +88,12 @@ export class InvitationController {
    */
   @Get('by-token/:token')
   @Public()
+  @ApiOperation({
+    summary: 'Get an invitation by token (public)',
+    description:
+      'Token-based lookup used by the invitation-acceptance flow ' +
+      'before the user is authenticated.',
+  })
   @ApiOkResponse({
     description: 'Get invitation by token',
     type: GetInvitationByTokenResponseDto,
@@ -109,6 +121,10 @@ export class InvitationController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get an invitation by id (public)',
+    description: 'Unauthenticated lookup by id.',
+  })
   @ApiOkResponse({
     description: 'Get invitation by id',
     type: GetInvitationResponseDto,
@@ -134,6 +150,11 @@ export class InvitationController {
    * List invitations by organization id
    */
   @Get()
+  @ApiOperation({
+    summary: 'List invitations by organization id',
+    description:
+      'Returns all invitations belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'List invitations by organization id',
     type: ListInvitationsByOrgIdResponseDto,
@@ -163,6 +184,12 @@ export class InvitationController {
    */
   @Post('accept')
   @HttpCode(200)
+  @ApiOperation({
+    summary: 'Accept an invitation by token',
+    description:
+      'Token-based acceptance: validates the token, marks the ' +
+      'invitation accepted, and grants the user the assigned role.',
+  })
   @ApiOkResponse({
     description: 'Accept invitation',
     type: AcceptInvitationResponseDto,
@@ -196,6 +223,12 @@ export class InvitationController {
   @Delete(':id')
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgInvite')
+  @ApiOperation({
+    summary: 'Revoke an invitation by id',
+    description:
+      'Requires `OrgInvite` permission — symmetric with creating ' +
+      'invitations.',
+  })
   @ApiOkResponse({
     description: 'Revoke invitation by id',
     type: RevokeInvitationResponseDto,

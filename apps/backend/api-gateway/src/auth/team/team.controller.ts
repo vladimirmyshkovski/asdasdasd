@@ -13,6 +13,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -56,6 +57,10 @@ export class TeamController {
    * Create a new team within an organization.
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a new team',
+    description: 'Creates a team within an organization.',
+  })
   @ApiCreatedResponse({
     description: 'Team created',
     type: CreateTeamResponseDto,
@@ -89,6 +94,11 @@ export class TeamController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get a team by id (public)',
+    description:
+      'Unauthenticated lookup by id — team metadata is referenced from outside auth flows.',
+  })
   @ApiOkResponse({
     description: 'Team retrieved by id',
     type: GetTeamResponseDto,
@@ -112,6 +122,10 @@ export class TeamController {
    * List teams for an organization.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List teams for an organization',
+    description: 'Returns all teams belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'Teams listed for organization',
     type: ListTeamsByOrgIdResponseDto,
@@ -139,6 +153,10 @@ export class TeamController {
    * Update a team's name, slug and/or isPublic flag.
    */
   @Patch(':id')
+  @ApiOperation({
+    summary: "Update a team's name, slug and/or isPublic flag",
+    description: 'Patches any subset of the editable team fields.',
+  })
   @ApiOkResponse({
     description: 'Team updated',
     type: UpdateTeamResponseDto,
@@ -172,6 +190,10 @@ export class TeamController {
    * Delete a team by id.
    */
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete a team by id',
+    description: 'Hard-deletes the team entity.',
+  })
   @ApiOkResponse({
     description: 'Team deleted',
     type: DeleteTeamResponseDto,

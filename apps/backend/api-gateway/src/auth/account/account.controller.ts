@@ -6,7 +6,12 @@ import {
   Patch,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
@@ -28,6 +33,12 @@ export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Get current authenticated account',
+    description:
+      'Returns the Account entity of the caller. The token from ' +
+      'the JWT (resolved by JwtAuthGuard) is forwarded to auth-service.',
+  })
   @ApiOkResponse({
     description: 'Get current authenticated account',
     type: GetCurrentAccountResponseDto,
@@ -44,6 +55,12 @@ export class AccountController {
   }
 
   @Patch()
+  @ApiOperation({
+    summary: 'Update current authenticated account',
+    description:
+      'Patches the Account entity of the caller. The token from ' +
+      'the JWT is forwarded to auth-service.',
+  })
   @ApiOkResponse({
     description: 'Update current authenticated account',
     type: UpdateAccountResponseDto,

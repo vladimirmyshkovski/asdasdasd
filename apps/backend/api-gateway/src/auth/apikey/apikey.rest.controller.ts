@@ -12,6 +12,7 @@ import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
@@ -50,6 +51,13 @@ export class ApikeyRestController {
    */
   @Post()
   @HttpCode(201)
+  @ApiOperation({
+    summary: 'Create an API key for a given organization',
+    description:
+      'Returns the plaintext key in `success.plaintextKey` exactly ' +
+      'once — subsequent calls (list, get) exclude it. Store ' +
+      'immediately; it cannot be recovered.',
+  })
   @ApiCreatedResponse({
     description: 'Create API key (returns plaintext ONCE)',
     type: CreateApiKeyResponseDto,
@@ -71,6 +79,13 @@ export class ApikeyRestController {
    * `keyPrefix` to identify the key in logs / UI).
    */
   @Get()
+  @ApiOperation({
+    summary: 'List API keys for an organization',
+    description:
+      'Returns metadata only (`id`, `name`, `keyPrefix`, `isActive`, ' +
+      '`createdAt`). Plaintext key is never returned — use `keyPrefix` ' +
+      'to identify in logs / UI.',
+  })
   @ApiOkResponse({
     description: 'List API keys for organization (no plaintext)',
     type: ListApiKeysResponseDto,
@@ -91,6 +106,13 @@ export class ApikeyRestController {
    */
   @Post(':id/revoke')
   @HttpCode(200)
+  @ApiOperation({
+    summary: 'Revoke (soft-delete) an API key',
+    description:
+      'Sets `is_active = false`. `organizationId` is required in ' +
+      'the body as a tamper guard — the path `:id` alone does not ' +
+      'verify the caller is authorized to revoke a key in that org.',
+  })
   @ApiOkResponse({
     description: 'Revoke API key (soft delete via is_active = false)',
     type: RevokeApiKeyResponseDto,

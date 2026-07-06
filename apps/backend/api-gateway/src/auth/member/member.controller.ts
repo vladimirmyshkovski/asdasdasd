@@ -13,6 +13,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -58,6 +59,12 @@ export class MemberController {
    * Create a new member (add an account to an organization with a role).
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a new member',
+    description:
+      'Add an account to an organization with a given role. ' +
+      'Requires API-key auth (via class-level ApiKeyGuard).',
+  })
   @ApiCreatedResponse({
     description: 'Member created',
     type: CreateMemberResponseDto,
@@ -82,6 +89,12 @@ export class MemberController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get a member by id (public)',
+    description:
+      'Unauthenticated lookup — used by invitation-acceptance ' +
+      'flows and public profile rendering.',
+  })
   @ApiOkResponse({
     description: 'Member retrieved by id',
     type: GetMemberResponseDto,
@@ -97,6 +110,10 @@ export class MemberController {
    * List members for an organization.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List members for an organization',
+    description: 'Returns all members belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'Members listed for organization',
     type: ListMembersByOrgIdResponseDto,
@@ -117,6 +134,11 @@ export class MemberController {
    * Update a member's role.
    */
   @Patch(':id')
+  @ApiOperation({
+    summary: "Update a member's role",
+    description:
+      'Changes the role of an existing member within an organization.',
+  })
   @ApiOkResponse({
     description: 'Member updated',
     type: UpdateMemberResponseDto,
@@ -141,6 +163,13 @@ export class MemberController {
   @Delete(':id')
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgRemoveMember')
+  @ApiOperation({
+    summary: 'Delete a member by id',
+    description:
+      'Requires `OrgRemoveMember` permission (org admin / owner ' +
+      'equivalent). Checked by PermissionGuard via auth-service ' +
+      'checkPermission RPC.',
+  })
   @ApiOkResponse({
     description: 'Member deleted',
     type: DeleteMemberResponseDto,

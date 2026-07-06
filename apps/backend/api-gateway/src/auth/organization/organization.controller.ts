@@ -14,6 +14,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -58,6 +59,12 @@ export class OrganizationController {
    * `accountId` is injected from the API key context (hidden from Swagger).
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a new organization',
+    description:
+      'accountId is injected from the API-key context (ApiKeyUser ' +
+      'decorator) and not accepted from the request body.',
+  })
   @ApiCreatedResponse({
     description: 'Organization created',
   })
@@ -95,6 +102,13 @@ export class OrganizationController {
    * Declared BEFORE `:id` route so the literal path takes precedence.
    */
   @Post('check-permission')
+  @ApiOperation({
+    summary: 'Check whether an account has a permission',
+    description:
+      'Implemented as POST because the input is a structured body ' +
+      '(accountId + organizationId + permission) and the operation ' +
+      'is a non-cacheable read.',
+  })
   @ApiCreatedResponse({
     description: 'Check whether an account has a permission in an organization',
     type: CheckPermissionResponseDto,
@@ -121,6 +135,10 @@ export class OrganizationController {
    * Get an organization by id.
    */
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get an organization by id',
+    description: 'Returns full organization details.',
+  })
   @ApiOkResponse({
     description: 'Organization retrieved by id',
     type: GetOrganizationResponseDto,
@@ -148,6 +166,11 @@ export class OrganizationController {
    * List organizations for an account.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List organizations for an account',
+    description:
+      'Returns all organizations the given accountId is a member of.',
+  })
   @ApiOkResponse({
     description: 'Organizations listed for account',
     type: ListOrganizationsResponseDto,
@@ -174,6 +197,10 @@ export class OrganizationController {
    * Update an organization's name and/or description.
    */
   @Patch(':id')
+  @ApiOperation({
+    summary: "Update an organization's name and/or description",
+    description: 'Patches any subset of editable fields.',
+  })
   @ApiOkResponse({
     description: 'Organization updated',
     type: UpdateOrganizationResponseDto,
@@ -205,6 +232,10 @@ export class OrganizationController {
    * Delete an organization by id.
    */
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete an organization by id',
+    description: 'Hard-deletes the organization entity.',
+  })
   @ApiOkResponse({
     description: 'Organization deleted',
     type: DeleteOrganizationResponseDto,
