@@ -8,6 +8,8 @@ import {
   GetPlansByChannelIdResponse,
   GetPlansByChannelIdsRequest,
   GetPlansByChannelIdsResponse,
+  GetPlansRequest,
+  GetPlansResponse,
   PlanServiceErrorCode,
   RestorePlanByIdResponse,
   UpdatePlanByIdRequest,
@@ -57,6 +59,11 @@ export class PlanService {
     // TODO: We need to check if channel exists, but, we can filter for
     // `channel` even it's not exists in the database
     const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
+    return { success: { plans: plans || [] } };
+  }
+
+  async getPlans(input: GetPlansRequest): Promise<GetPlansResponse> {
+    const plans = await this.planDatabaseProvider.getPlans(input);
     return { success: { plans: plans || [] } };
   }
 

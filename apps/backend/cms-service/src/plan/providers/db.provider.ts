@@ -7,6 +7,9 @@ import {
   getPlanById,
   GetPlanByIdArgs,
   GetPlanByIdReturns,
+  getPlans,
+  GetPlansArgs,
+  GetPlansReturns,
   getPlansByChannelId,
   GetPlansByChannelIdArgs,
   GetPlansByChannelIdReturns,
@@ -35,6 +38,14 @@ export class PlanDatabaseProvider {
   ): Promise<GetPlansByChannelIdReturns> {
     try {
       return getPlansByChannelId(this.$gel.client, args);
+    } catch {
+      return [];
+    }
+  }
+
+  async getPlans(args: GetPlansArgs): Promise<GetPlansReturns> {
+    try {
+      return getPlans(this.$gel.client, args);
     } catch {
       return [];
     }

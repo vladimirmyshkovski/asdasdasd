@@ -43,11 +43,10 @@ export class ContentController implements ContentServiceController {
     return await this.contentService.getContentById(request);
   }
 
-  // Stub — real EdgeQL implementation lands in sub-PR 3b.
   async getContents(
-    _request: GetContentsRequestDto,
+    request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
-    throw new Error('getContents: not implemented (sub-PR 3b)');
+    return await this.contentService.getContents(request);
   }
 
   async updateContentById(
