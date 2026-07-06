@@ -7,6 +7,8 @@ import type {
   CreateMessageContentReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
+  GetContentsArgs,
+  GetContentsReturns,
   GetMessageContentByContentIdArgs,
   GetMessageContentByContentIdReturns,
   IsContentDeletedByIdArgs,
@@ -21,6 +23,7 @@ import type {
 import {
   createContent,
   getContentById,
+  getContents,
   updateContentById,
   isContentDeletedById,
   switchIsDeletedContentById,
@@ -63,6 +66,19 @@ export class ContentDatabaseProvider implements ContentProvider {
       }),
       input,
     );
+  }
+
+  async getContents(input: GetContentsArgs): Promise<GetContentsReturns> {
+    try {
+      return await getContents(
+        gelClient.withGlobals({
+          'base::enableSoftDeliting': false,
+        }),
+        input,
+      );
+    } catch {
+      return [];
+    }
   }
 
   async getMessageContentByContentId(

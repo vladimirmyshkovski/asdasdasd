@@ -36,9 +36,8 @@ export class PlanController implements PlanServiceController {
     return await this.planService.getPlansByChannelId(request);
   }
 
-  // Stub — real EdgeQL implementation lands in sub-PR 3b.
-  async getPlans(_request: GetPlansRequest): Promise<GetPlansResponse> {
-    throw new Error('getPlans: not implemented (sub-PR 3b)');
+  async getPlans(request: GetPlansRequest): Promise<GetPlansResponse> {
+    return await this.planService.getPlans(request);
   }
 
   async getPlansByChannelIds(
