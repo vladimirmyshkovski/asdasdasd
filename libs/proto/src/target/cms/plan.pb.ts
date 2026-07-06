@@ -39,6 +39,25 @@ export interface CreatePlanResponse {
   error?: CreatePlanErrorResponse | undefined;
 }
 
+export interface GetPlansRequest {
+  offset?: number | undefined;
+  limit?: number | undefined;
+}
+
+export interface GetPlansSuccessResponse {
+  plans: GetPlanByIdSuccessResponse[];
+}
+
+export interface GetPlansErrorResponse {
+  code: PlanServiceErrorCode;
+  message: string;
+}
+
+export interface GetPlansResponse {
+  success?: GetPlansSuccessResponse | undefined;
+  error?: GetPlansErrorResponse | undefined;
+}
+
 export interface GetPlansByChannelIdRequest {
   channelId: string;
   offset?: number | undefined;
@@ -171,6 +190,8 @@ export const CMS_PACKAGE_NAME = "cms";
 export interface PlanServiceClient {
   createPlan(request: CreatePlanRequest): Observable<CreatePlanResponse>;
 
+  getPlans(request: GetPlansRequest): Observable<GetPlansResponse>;
+
   getPlansByChannelId(request: GetPlansByChannelIdRequest): Observable<GetPlansByChannelIdResponse>;
 
   getPlansByChannelIds(request: GetPlansByChannelIdsRequest): Observable<GetPlansByChannelIdsResponse>;
@@ -188,6 +209,8 @@ export interface PlanServiceController {
   createPlan(
     request: CreatePlanRequest,
   ): Promise<CreatePlanResponse> | Observable<CreatePlanResponse> | CreatePlanResponse;
+
+  getPlans(request: GetPlansRequest): Promise<GetPlansResponse> | Observable<GetPlansResponse> | GetPlansResponse;
 
   getPlansByChannelId(
     request: GetPlansByChannelIdRequest,
@@ -218,6 +241,7 @@ export function PlanServiceControllerMethods() {
   return function (constructor: Function) {
     const grpcMethods: string[] = [
       "createPlan",
+      "getPlans",
       "getPlansByChannelId",
       "getPlansByChannelIds",
       "getPlanById",
