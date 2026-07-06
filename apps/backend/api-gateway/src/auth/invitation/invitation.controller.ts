@@ -14,12 +14,17 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   AcceptInvitationRequestDto,
   AcceptInvitationResponseDto,
@@ -45,6 +50,11 @@ export class InvitationController {
    * Create invitation
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create an invitation',
+    description:
+      'Sends an invitation to an email to join the organization with the given role.',
+  })
   @ApiCreatedResponse({
     description: 'Create invitation',
     type: CreateInvitationResponseDto,
@@ -52,7 +62,7 @@ export class InvitationController {
   async createInvitation(
     @Body() body: CreateInvitationRequestDto,
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
   ): Promise<CreateInvitationResponseDto> {
     try {
       const { organizationId, email, roleId } = body;
@@ -63,7 +73,7 @@ export class InvitationController {
       );
       if (response.success) return { success: response.success };
       if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({
@@ -78,6 +88,12 @@ export class InvitationController {
    */
   @Get('by-token/:token')
   @Public()
+  @ApiOperation({
+    summary: 'Get an invitation by token (public)',
+    description:
+      'Token-based lookup used by the invitation-acceptance flow ' +
+      'before the user is authenticated.',
+  })
   @ApiOkResponse({
     description: 'Get invitation by token',
     type: GetInvitationByTokenResponseDto,
@@ -90,7 +106,7 @@ export class InvitationController {
         await this.invitationService.getInvitationByToken(token);
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({
@@ -105,6 +121,10 @@ export class InvitationController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get an invitation by id (public)',
+    description: 'Unauthenticated lookup by id.',
+  })
   @ApiOkResponse({
     description: 'Get invitation by id',
     type: GetInvitationResponseDto,
@@ -116,7 +136,7 @@ export class InvitationController {
       const { success, error } = await this.invitationService.getInvitation(id);
       if (success) return { success };
       if (error) throw getInvitationServiceError(error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({
@@ -130,6 +150,11 @@ export class InvitationController {
    * List invitations by organization id
    */
   @Get()
+  @ApiOperation({
+    summary: 'List invitations by organization id',
+    description:
+      'Returns all invitations belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'List invitations by organization id',
     type: ListInvitationsByOrgIdResponseDto,
@@ -137,14 +162,14 @@ export class InvitationController {
   async listInvitationsByOrgId(
     @Query('organizationId') organizationId: string,
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
   ): Promise<ListInvitationsByOrgIdResponseDto> {
     try {
       const response =
         await this.invitationService.listInvitationsByOrgId(organizationId);
       if (response.success) return { success: response.success };
       if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({
@@ -159,6 +184,12 @@ export class InvitationController {
    */
   @Post('accept')
   @HttpCode(200)
+  @ApiOperation({
+    summary: 'Accept an invitation by token',
+    description:
+      'Token-based acceptance: validates the token, marks the ' +
+      'invitation accepted, and grants the user the assigned role.',
+  })
   @ApiOkResponse({
     description: 'Accept invitation',
     type: AcceptInvitationResponseDto,
@@ -166,14 +197,14 @@ export class InvitationController {
   async acceptInvitation(
     @Body() body: AcceptInvitationRequestDto,
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
   ): Promise<AcceptInvitationResponseDto> {
     try {
       const { token } = body;
       const response = await this.invitationService.acceptInvitation(token);
       if (response.success) return { success: response.success };
       if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({
@@ -184,9 +215,20 @@ export class InvitationController {
   }
 
   /**
-   * Revoke invitation by id
+   * Revoke invitation by id.
+   *
+   * Requires `OrgInvite` permission (same level that grants creating
+   * invitations — symmetric for revocation).
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgInvite')
+  @ApiOperation({
+    summary: 'Revoke an invitation by id',
+    description:
+      'Requires `OrgInvite` permission — symmetric with creating ' +
+      'invitations.',
+  })
   @ApiOkResponse({
     description: 'Revoke invitation by id',
     type: RevokeInvitationResponseDto,
@@ -194,13 +236,13 @@ export class InvitationController {
   async revokeInvitation(
     @Param('id') id: string,
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
   ): Promise<RevokeInvitationResponseDto> {
     try {
       const response = await this.invitationService.revokeInvitation(id);
       if (response.success) return { success: response.success };
       if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException('Unrecognized error!');
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw getInvitationServiceError({

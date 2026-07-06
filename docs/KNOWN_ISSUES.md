@@ -445,3 +445,32 @@ pnpm test:e2e:local:teardown
 - [Workaround file](../../user-context/workarounds/kvads-local-base-build.md) — пошаговая процедура
 - [VALIDATION.md §5 CRITICAL](../VALIDATION.md) — обязательно перед `pnpm test:e2e:local:teardown`
 
+
+## 6. Worktree теряет dist/ модулей после `pnpm install --ignore-scripts`
+
+**Симптом:** В worktree, созданном из develop, после `pnpm install --ignore-scripts` (или обычной установки) могут пропасть `dist/` файлы в `modules/*/dist/`. Api-gateway контейнер в e2e стартует с ошибкой `Cannot find module './logger.decorator'` от `modules/common-module/dist/decorators/index.js`.
+
+**Причина:**
+- `pnpm install` НЕ пересобирает workspace пакеты. Он только устанавливает зависимости в `node_modules/`.
+- `dist/` файлы (`.js`) для модулей частично отслеживаются git (через `git ls-files modules/*/dist/`), но многие `.js` файлы НЕ tracked (только `.d.ts`).
+- Когда `pnpm install` запускается в worktree, `.gitignore` (с `dist/`) не игнорирует эти файлы, но pnpm может удалить untracked `.js` файлы при `pnpm install --force` или через `rimraf dist` в `prebuild` скриптах, которые запускаются при определённых условиях.
+
+**Решение:**
+```bash
+# В worktree после pnpm install, если видишь ошибку Cannot find module 'X' в dist:
+pnpm --filter @kvads/common-module build    # восстановит удалённые .js файлы
+# Повторить для каждого модуля, на который жалуется api-gateway
+pnpm build:sequential                         # полная пересборка
+```
+
+**Альтернативный workaround (быстрее, для чистого worktree из develop):**
+```bash
+# Скопировать dist/ из основной worktree в новую
+rsync -av --include='*/dist/' --include='*/dist/**' --exclude='*' \
+  /home/vladimirmyshkovski/Programs/TypeScript/asdasdasd/modules/ \
+  /home/vladimirmyshkovski/Programs/TypeScript/worktree-XXX/modules/
+```
+
+**Превентивно:** перед созданием worktree для тяжёлой задачи (>5 файлов) сначала проверь, что `git status` в основной worktree чистый, и `pnpm build:sequential` проходит. Тогда dist/ будет корректным baseline для нового worktree.
+
+**Где встречалось:** #96 (после `pnpm install --ignore-scripts` потерял `logger.decorator.js` в `common-module`).

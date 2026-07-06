@@ -27,6 +27,7 @@ src/
 |----------|------|-----|-------------|
 | HTTP/REST | 4000 | `/api` | Swagger/OpenAPI docs |
 | HTTP/REST | 4000 | `/health` | Health check (Terminus) |
+| HTTP/REST | 4000 | `/metrics` | Prometheus metrics scrape endpoint (internal) |
 | GraphQL | 4000 | `/graphql` | Apollo GraphQL endpoint (playground in dev) |
 | gRPC client | n/a | :4001-:4005 | Outbound to backend services via `@kvads/proto` |
 
@@ -43,6 +44,14 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
 - **Auth guards** — `src/auth/guards/` (JWT, API key, role-based).
 - **Billing webhook** — `src/billing/nowpayments-webhook.controller.ts` (REST, not GQL).
 - **E2E tests** — `tests/e2e/auth/` for supertest-based auth flow tests.
+- **HTTP infrastructure (added in #96):**
+  - `src/common/middleware/correlation-id.middleware.ts` — assigns `x-request-id` UUID to every request, stashes on `req.correlationId`.
+  - `src/common/filters/all-exceptions.filter.ts` — global AllExceptionsFilter, formats error responses with `correlationId` for traceability.
+  - `src/common/prometheus/metrics.module.ts` — PrometheusModule wired with `kvads_` prefix on custom metrics.
+  - `src/common/prometheus/http-metrics.interceptor.ts` — records HTTP request count + duration histogram, registered as `APP_INTERCEPTOR`.
+  - `src/main.ts` — wires ValidationPipe with `whitelist: true` + `forbidNonWhitelisted: true` (mass-assignment protection), ThrottlerGuard as global `APP_GUARD` (100 req/60s default), helmet AFTER cors.
+  - `src/auth/types/{jwt-user.payload,api-key-user.payload}.ts` — typed payload interfaces replacing `any` from `req.user`.
+  - `src/common/errors/constants.ts` — `UNRECOGNIZED_ERROR_MESSAGE` constant for default 502 fallback.
 
 ## CONVENTIONS
 
@@ -52,6 +61,11 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
 - **Config is global.** Loaded via `ConfigModule.forRoot({ load: [config] })` in `AppModule`.
 - **ESLint:** `naming-convention` off (external API fields), `unused-imports/no-unused-imports` is error, `sort-imports` enforced.
 - **Body size:** 50mb limit via `json()` + `urlencoded()` in bootstrap.
+- **Type safety:** user payload types in `src/auth/types/*.payload.ts` (never `any` from `req.user`).
+- **Error handling pattern:** controllers do NOT have try/catch around gRPC calls — rely on AllExceptionsFilter to convert gRPC errors to HTTP. Use `getXServiceError()` helpers for service-specific error mapping.
+- **Permission gates:** for admin operations, use `@UseGuards(PermissionGuard) + @RequirePermission('PermissionName')` at method level. PermissionGuard calls auth-service `checkPermission` RPC.
+- **Rate limiting:** global ThrottlerGuard is `APP_GUARD`. Per-endpoint override via `@Throttle({ default: { limit, ttl } })`. Default: 100 req/60s.
+- **Swagger:** every public REST method must have `@ApiOperation({ summary, description })` and `@ApiBearerAuth('JWT-auth')` or `'API-key'`. See `docs/CHECKLISTS/SERVICE_READINESS.md`.
 
 ## ANTI-PATTERNS
 
@@ -77,3 +91,6 @@ pnpm --filter @app/api-gateway test:e2e      # e2e tests (supertest)
 - Apollo error handler strips stack traces — uses `extensions.exception.response.message`.
 - Sentry initialized before NestFactory for early error capture.
 - CORS enabled via config flag (defaults to enabled in dev).
+- Correlation IDs (`x-request-id`) propagated to gRPC client metadata for cross-service tracing.
+- `helmet` applied AFTER `cors` to avoid CORS preflight failures (helmet before CORS would strip CORS headers).
+- /metrics endpoint is intentionally UNAUTHENTICATED (internal Prometheus scrape via NetworkPolicy / firewall rules).

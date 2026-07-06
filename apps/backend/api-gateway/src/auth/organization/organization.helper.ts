@@ -9,6 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
 /**
  * Map an OrganizationService gRPC error code to the appropriate NestJS HTTP exception.
@@ -70,5 +71,5 @@ export const getOrganizationServiceError = (error: {
       error.message || 'Organization already exists',
     );
   }
-  return new BadRequestException(error.message || 'Unrecognized error');
+  return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
 };

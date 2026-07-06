@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CustomRoleServiceErrorCode } from '@proto/auth/customrole.pb';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
 /**
  * Map a CustomRoleService gRPC error code to the appropriate NestJS HTTP exception.
@@ -51,5 +52,5 @@ export const getCustomRoleServiceError = (error: {
       error.message || 'Unrecognized custom role service error',
     );
   }
-  return new BadRequestException(error.message || 'Unrecognized error');
+  return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);
 };

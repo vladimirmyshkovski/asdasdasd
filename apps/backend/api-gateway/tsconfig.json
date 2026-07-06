@@ -25,6 +25,12 @@
       "@auth/*": [
         "./src/auth/*"
       ],
+      "@common": [
+        "./src/common/index.ts"
+      ],
+      "@common/*": [
+        "./src/common/*"
+      ],
       "@proto/*": [
         "../../../libs/proto/dist/target/*"
       ],

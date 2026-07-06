@@ -13,12 +13,17 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../decorators';
-import { ApiKeyGuard } from '../guards/apikey.guard';
-import { ApiKeyUser } from '../decorators/apikey.decorator';
+import { Public } from '@auth/decorators';
+import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
+import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { PermissionGuard } from '@auth/guards/permission.guard';
+import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
 import {
@@ -38,10 +43,10 @@ import {
  * per-service `member.helper.ts` that maps gRPC error codes to
  * NestJS HTTP exceptions.
  *
- * Most routes are JWT-guarded via the class-level `@UseGuards(JwtAuthGuard)`.
- * `getMember` is intentionally `@Public()` -- member lookups by id are
- * referenced from non-authenticated contexts (e.g. invitation acceptance
- * flows, public profile rendering).
+ * All routes are API-key-guarded via the class-level
+ * `@UseGuards(ApiKeyGuard)`. `getMember` is additionally `@Public()`
+ * -- member lookups by id are referenced from non-authenticated
+ * contexts (e.g. invitation acceptance flows, public profile rendering).
  */
 @Controller('auth/members')
 @ApiTags('auth/members')
@@ -54,13 +59,19 @@ export class MemberController {
    * Create a new member (add an account to an organization with a role).
    */
   @Post()
+  @ApiOperation({
+    summary: 'Create a new member',
+    description:
+      'Add an account to an organization with a given role. ' +
+      'Requires API-key auth (via class-level ApiKeyGuard).',
+  })
   @ApiCreatedResponse({
     description: 'Member created',
     type: CreateMemberResponseDto,
   })
   async createMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Body() body: CreateMemberRequestDto,
   ): Promise<CreateMemberResponseDto> {
     const response = await this.memberService.createMember(
@@ -70,7 +81,7 @@ export class MemberController {
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
@@ -78,6 +89,12 @@ export class MemberController {
    */
   @Get(':id')
   @Public()
+  @ApiOperation({
+    summary: 'Get a member by id (public)',
+    description:
+      'Unauthenticated lookup — used by invitation-acceptance ' +
+      'flows and public profile rendering.',
+  })
   @ApiOkResponse({
     description: 'Member retrieved by id',
     type: GetMemberResponseDto,
@@ -86,65 +103,85 @@ export class MemberController {
     const { success, error } = await this.memberService.getMember(id);
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * List members for an organization.
    */
   @Get()
+  @ApiOperation({
+    summary: 'List members for an organization',
+    description: 'Returns all members belonging to the given organizationId.',
+  })
   @ApiOkResponse({
     description: 'Members listed for organization',
     type: ListMembersByOrgIdResponseDto,
   })
   async listMembersByOrgId(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Query('organizationId') organizationId: string,
   ): Promise<ListMembersByOrgIdResponseDto> {
     const response =
       await this.memberService.listMembersByOrgId(organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * Update a member's role.
    */
   @Patch(':id')
+  @ApiOperation({
+    summary: "Update a member's role",
+    description:
+      'Changes the role of an existing member within an organization.',
+  })
   @ApiOkResponse({
     description: 'Member updated',
     type: UpdateMemberResponseDto,
   })
   async updateMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: Omit<UpdateMemberRequestDto, 'id'>,
   ): Promise<UpdateMemberResponseDto> {
     const response = await this.memberService.updateMember(id, body.roleId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 
   /**
    * Delete a member by id.
+   *
+   * Requires `OrgRemoveMember` permission (org admin / owner equivalent).
    */
   @Delete(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgRemoveMember')
+  @ApiOperation({
+    summary: 'Delete a member by id',
+    description:
+      'Requires `OrgRemoveMember` permission (org admin / owner ' +
+      'equivalent). Checked by PermissionGuard via auth-service ' +
+      'checkPermission RPC.',
+  })
   @ApiOkResponse({
     description: 'Member deleted',
     type: DeleteMemberResponseDto,
   })
   async deleteMember(
     @ApiKeyUser()
-    user: { organizationId: string; accountId: string; keyId: string },
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
     const response = await this.memberService.deleteMember(id);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
-    throw new BadGatewayException('Unrecognized error!');
+    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
   }
 }
