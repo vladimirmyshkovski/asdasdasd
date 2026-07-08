@@ -1,0 +1,1 @@
+select count(auth::Organization filter .members.account.id = <uuid>$accountId and not .isDeleted);

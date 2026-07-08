@@ -12,6 +12,10 @@ import {
   UpdateOrganizationResponse,
   DeleteOrganizationRequest,
   DeleteOrganizationResponse,
+  SoftDeleteOrganizationRequest,
+  SoftDeleteOrganizationResponse,
+  LeaveOrganizationRequest,
+  LeaveOrganizationResponse,
   CheckPermissionRequest,
   CheckPermissionResponse,
 } from '@kvads/proto/target/auth/organization.pb';
@@ -50,6 +54,18 @@ export class OrganizationController implements OrganizationServiceController {
     request: DeleteOrganizationRequest,
   ): Promise<DeleteOrganizationResponse> {
     return this.organizationService.deleteOrganization(request);
+  }
+
+  async softDeleteOrganization(
+    request: SoftDeleteOrganizationRequest,
+  ): Promise<SoftDeleteOrganizationResponse> {
+    return this.organizationService.softDeleteOrganization(request);
+  }
+
+  async leaveOrganization(
+    request: LeaveOrganizationRequest,
+  ): Promise<LeaveOrganizationResponse> {
+    return this.organizationService.leaveOrganization(request);
   }
 
   async checkPermission(
