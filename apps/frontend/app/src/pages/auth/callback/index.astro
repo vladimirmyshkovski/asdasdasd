@@ -1,81 +1,80 @@
 ---
 import { getCookie } from '../../../utils';
+import { BASE_API_URL } from '../../../common/constants';
 
-/**
- * Generate a random Base64 url-encoded string, and derive a "challenge"
- * string from that string to use as proof that the request for a token
- * later is made from the same user agent that made the original request
- *
- * @returns {Object} The verifier and challenge strings
- */
-/*
-export const generatePKCE = () => {
-  const verifier = randomBytes(32).toString('base64url');
-
-  const challenge = createHash('sha256').update(verifier).digest('base64url');
-
-  return { verifier, challenge };
-};
-
-/**
- * In Node, the `req.url` is only the `pathname` portion of a URL. In
- * order to generate a full URL, we need to build the protocol and host
- * from other parts of the request.
- *
- * One reason we like to use `URL` objects here is to easily parse the
- * `URLSearchParams` from the request, and rather than do more error
- * prone string manipulation, we build a `URL`.
- *
- * @param {Request} req
- * @returns {URL}
- */
 const code = Astro.url.searchParams.get('code') || '';
-const BASE_URL = 'http://localhost:4000';
-const EDGEDB_AUTH_BASE_URL =
-import.meta.env.EDGEDB_AUTH_BASE_URL;
+const EDGEDB_AUTH_BASE_URL = import.meta.env.EDGEDB_AUTH_BASE_URL;
 const cookie = Astro.request.headers.get('cookie');
-console.log('cookie in auth/callback', cookie);
-console.log('code in auth/callback', code);
+
 if (!code) {
-  const error = ''
-  console.error(
-    `OAuth callback is missing 'code'. OAuth provider responded with error: ${error}`,
-    { status: 400 }
-  );
+  console.error("OAuth callback is missing 'code'", { status: 400 });
 }
-console.log('cookie in callback', Astro.request.headers.get('cookie'));
-let verifier = getCookie(cookie,'edgedb-pkce-verifier');
-console.log('verifier in callback', verifier);
+
+let verifier = getCookie(cookie, 'edgedb-pkce-verifier');
 if (!verifier) {
-  console.error(`Could not find 'verifier' in the cookie store. Is this the \
-                 same user agent/browser that started the authorization flow?`,
-                 { status: 400 })
-  return Astro.redirect('http://localhost:3000/', 302);
+  console.error(
+    "Could not find 'verifier' in the cookie store. Is this the same user agent/browser that started the authorization flow?",
+    { status: 400 },
+  );
+  return Astro.redirect('/', 302);
 }
 
 const codeExchangeUrl = new URL('token', EDGEDB_AUTH_BASE_URL);
-codeExchangeUrl.searchParams.set('code', code as string);
+codeExchangeUrl.searchParams.set('code', code);
 codeExchangeUrl.searchParams.set('verifier', verifier);
-console.log('codeExchangeUrl', codeExchangeUrl);
+
 const codeExchangeResponse = await fetch(codeExchangeUrl.href, {
-  method: 'GET'
+  method: 'GET',
 });
 
 if (!codeExchangeResponse.ok) {
   const text = await codeExchangeResponse.text();
   console.error(`Error from the auth server: ${text}`, { status: 400 });
-  // return new Response(`Error from the auth server: ${text}`, { status: 400 });
-  return Astro.redirect('http://localhost:3000/', 302);
+  return Astro.redirect('/', 302);
 }
 
 const { auth_token } = await codeExchangeResponse.json();
-console.log('auth_token', auth_token);
-Astro.cookies.set(`edgedb-auth-token`, `${auth_token}`, {
+Astro.cookies.set('edgedb-auth-token', `${auth_token}`, {
   path: '/',
   httpOnly: true,
   secure: true,
-  sameSite: 'strict'
+  sameSite: 'strict',
 });
-return Astro.redirect('http://localhost:3000/', 302);
+
+try {
+  const orgsResponse = await fetch(`${BASE_API_URL}/graphql`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${auth_token}`,
+    },
+    body: JSON.stringify({
+      query: `query GetCurrentUserOrgs {
+        getCurrentAccount { id email }
+        getOrganizations(accountId: "") { id name }
+      }`,
+    }),
+  });
+
+  if (orgsResponse.ok) {
+    const result = await orgsResponse.json();
+    const orgs = result.data?.getOrganizations ?? [];
+    const accountEmail = result.data?.getCurrentAccount?.email;
+
+    if (orgs.length === 0) {
+      const params = accountEmail
+        ? `?email=${encodeURIComponent(accountEmail)}`
+        : '';
+      return Astro.redirect(`/onboarding/rename-org${params}`, 302);
+    }
+
+    const firstOrgId = orgs[0].id;
+    return Astro.redirect(`/${firstOrgId}/dashboard`, 302);
+  }
+} catch (err) {
+  console.error('Failed to fetch organizations after callback:', err);
+}
+
+return Astro.redirect('/', 302);
 ---
 <div />
