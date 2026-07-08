@@ -12,10 +12,14 @@ import {
   DeleteOrganizationResponse,
   GetOrganizationRequest,
   GetOrganizationResponse,
+  LeaveOrganizationRequest,
+  LeaveOrganizationResponse,
   ListOrganizationsRequest,
   ListOrganizationsResponse,
   OrganizationServiceClient,
   OrganizationServiceErrorCode,
+  SoftDeleteOrganizationRequest,
+  SoftDeleteOrganizationResponse,
   UpdateOrganizationRequest,
   UpdateOrganizationResponse,
 } from '@proto/auth/organization.pb';
@@ -38,6 +42,9 @@ function getOrganizationServiceError(error: {
       'Organization already exists',
     [OrganizationServiceErrorCode.INVALID_ARGUMENT]: 'Invalid argument',
     [OrganizationServiceErrorCode.INTERNAL]: 'Internal error',
+    [OrganizationServiceErrorCode.QUOTA_EXCEEDED]: 'Plan quota exceeded',
+    [OrganizationServiceErrorCode.TRANSFER_REQUIRED]:
+      'Transfer ownership before leaving',
     [OrganizationServiceErrorCode.UNRECOGNIZED]: 'Unrecognized error',
   };
 
@@ -161,6 +168,49 @@ export class OrganizationService implements OnModuleInit {
       });
     } catch (error) {
       this.logger.error('Error in deleteOrganization', error);
+      throw error;
+    }
+  }
+
+  async softDeleteOrganization(
+    request: SoftDeleteOrganizationRequest,
+  ): Promise<SoftDeleteOrganizationResponse> {
+    try {
+      const response =
+        this.organizationGRPCService.softDeleteOrganization(request);
+      const result =
+        await parseGRPCResponse<SoftDeleteOrganizationResponse>(response);
+      if (result.success) {
+        return result;
+      } else if (result.error) {
+        throw getOrganizationServiceError(result.error);
+      }
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+      });
+    } catch (error) {
+      this.logger.error('Error in softDeleteOrganization', error);
+      throw error;
+    }
+  }
+
+  async leaveOrganization(
+    request: LeaveOrganizationRequest,
+  ): Promise<LeaveOrganizationResponse> {
+    try {
+      const response = this.organizationGRPCService.leaveOrganization(request);
+      const result =
+        await parseGRPCResponse<LeaveOrganizationResponse>(response);
+      if (result.success) {
+        return result;
+      } else if (result.error) {
+        throw getOrganizationServiceError(result.error);
+      }
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+      });
+    } catch (error) {
+      this.logger.error('Error in leaveOrganization', error);
       throw error;
     }
   }
