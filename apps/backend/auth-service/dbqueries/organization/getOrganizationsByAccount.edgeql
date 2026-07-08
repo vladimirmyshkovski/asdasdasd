@@ -9,4 +9,5 @@ select auth::Organization {
   teams_count := count(.teams),
   roles_count := count(.custom_roles)
 }
-filter .members.account.id = accountId;
+filter .members.account.id = accountId
+  and not .isDeleted;
