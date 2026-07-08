@@ -14,6 +14,19 @@ insert auth::Account {
 
 module.exports.createAccount = createAccount;
 
+async function revokeApiKey(client, args) {
+  return client.querySingle(`\
+with
+  key := (select auth::ApiKey filter .id = <uuid>$id and .organization.id = <uuid>$organizationId)
+update key
+set {
+  isActive := false
+};`, args);
+
+}
+
+module.exports.revokeApiKey = revokeApiKey;
+
 async function createApiKey(client, args) {
   return client.queryRequiredSingle(`\
 with
@@ -39,19 +52,6 @@ select key {
 }
 
 module.exports.createApiKey = createApiKey;
-
-async function revokeApiKey(client, args) {
-  return client.querySingle(`\
-with
-  key := (select auth::ApiKey filter .id = <uuid>$id and .organization.id = <uuid>$organizationId)
-update key
-set {
-  isActive := false
-};`, args);
-
-}
-
-module.exports.revokeApiKey = revokeApiKey;
 
 async function getCurrentAccount(client) {
   return client.querySingle(`\
@@ -155,78 +155,6 @@ set {
 
 module.exports.updateCustomRoleById = updateCustomRoleById;
 
-async function addMember(client, args) {
-  return client.queryRequiredSingle(`\
-insert auth::Member {
-  organization := (select auth::Organization filter .id = <uuid>$orgId),
-  account := (select auth::Account filter .id = <uuid>$accountId),
-  role := (select auth::CustomRole filter .id = <uuid>$roleId)
-}`, args);
-
-}
-
-module.exports.addMember = addMember;
-
-async function createMember(client, args) {
-  return client.queryRequiredSingle(`\
-insert auth::Member {
-  organization := (select auth::Organization filter .id = <uuid>$orgId),
-  account := (select auth::Account filter .id = <uuid>$accountId),
-  role := (select auth::CustomRole filter .id = <uuid>$roleId),
-  joinedAt := datetime_of_statement()
-}`, args);
-
-}
-
-module.exports.createMember = createMember;
-
-async function findFirstMemberByOrgId(client, args) {
-  return client.querySingle(`\
-select auth::Member { id }
-filter .organization.id = <uuid>$organizationId
-limit 1;`, args);
-
-}
-
-module.exports.findFirstMemberByOrgId = findFirstMemberByOrgId;
-
-async function getMemberById(client, args) {
-  return client.querySingle(`\
-select auth::Member {
-  account: { id, email },
-  role: { id, name, permissions },
-  organization: { id, name },
-  joinedAt
-}
-filter .id = <uuid>$memberId;`, args);
-
-}
-
-module.exports.getMemberById = getMemberById;
-
-async function listMembersByOrgId(client, args) {
-  return client.query(`\
-select auth::Member {
-  account: { id, email },
-  role: { id, name, permissions },
-  joinedAt
-}
-filter .organization.id = <uuid>$orgId;`, args);
-
-}
-
-module.exports.listMembersByOrgId = listMembersByOrgId;
-
-async function removeMember(client, args) {
-  return client.querySingle(`\
-delete auth::Member
-filter .organization.id = <uuid>$orgId
-  and .account.id = <uuid>$accountId;`, args);
-
-}
-
-module.exports.removeMember = removeMember;
-
 async function acceptInvitation(client, args) {
   return client.querySingle(`\
 update auth::Invitation
@@ -321,6 +249,78 @@ filter .organization.id = <uuid>$orgId
 }
 
 module.exports.listInvitationsByOrgId = listInvitationsByOrgId;
+
+async function addMember(client, args) {
+  return client.queryRequiredSingle(`\
+insert auth::Member {
+  organization := (select auth::Organization filter .id = <uuid>$orgId),
+  account := (select auth::Account filter .id = <uuid>$accountId),
+  role := (select auth::CustomRole filter .id = <uuid>$roleId)
+}`, args);
+
+}
+
+module.exports.addMember = addMember;
+
+async function createMember(client, args) {
+  return client.queryRequiredSingle(`\
+insert auth::Member {
+  organization := (select auth::Organization filter .id = <uuid>$orgId),
+  account := (select auth::Account filter .id = <uuid>$accountId),
+  role := (select auth::CustomRole filter .id = <uuid>$roleId),
+  joinedAt := datetime_of_statement()
+}`, args);
+
+}
+
+module.exports.createMember = createMember;
+
+async function findFirstMemberByOrgId(client, args) {
+  return client.querySingle(`\
+select auth::Member { id }
+filter .organization.id = <uuid>$organizationId
+limit 1;`, args);
+
+}
+
+module.exports.findFirstMemberByOrgId = findFirstMemberByOrgId;
+
+async function getMemberById(client, args) {
+  return client.querySingle(`\
+select auth::Member {
+  account: { id, email },
+  role: { id, name, permissions },
+  organization: { id, name },
+  joinedAt
+}
+filter .id = <uuid>$memberId;`, args);
+
+}
+
+module.exports.getMemberById = getMemberById;
+
+async function listMembersByOrgId(client, args) {
+  return client.query(`\
+select auth::Member {
+  account: { id, email },
+  role: { id, name, permissions },
+  joinedAt
+}
+filter .organization.id = <uuid>$orgId;`, args);
+
+}
+
+module.exports.listMembersByOrgId = listMembersByOrgId;
+
+async function removeMember(client, args) {
+  return client.querySingle(`\
+delete auth::Member
+filter .organization.id = <uuid>$orgId
+  and .account.id = <uuid>$accountId;`, args);
+
+}
+
+module.exports.removeMember = removeMember;
 
 async function checkPermission(client, args) {
   return client.queryRequiredSingle(`\
