@@ -8,6 +8,8 @@ service OrganizationService {
   rpc ListOrganizations(ListOrganizationsRequest) returns (ListOrganizationsResponse) {}
   rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse) {}
   rpc DeleteOrganization(DeleteOrganizationRequest) returns (DeleteOrganizationResponse) {}
+  rpc SoftDeleteOrganization(SoftDeleteOrganizationRequest) returns (SoftDeleteOrganizationResponse) {}
+  rpc LeaveOrganization(LeaveOrganizationRequest) returns (LeaveOrganizationResponse) {}
   rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse) {}
 }
 
@@ -23,6 +25,8 @@ enum OrganizationServiceErrorCode {
   INVITATION_NOT_FOUND = 7;
   INVITATION_EXPIRED = 8;
   ALREADY_EXISTS = 9;
+  QUOTA_EXCEEDED = 10;
+  TRANSFER_REQUIRED = 11;
 }
 
 message Organization {
@@ -166,5 +170,50 @@ message DeleteOrganizationResponse {
   oneof response {
     DeleteOrganizationSuccessResponse success = 1;
     DeleteOrganizationErrorResponse error = 2;
+  }
+}
+
+message SoftDeleteOrganizationRequest {
+  string organizationId = 1;
+  string accountId = 2;
+}
+
+message SoftDeleteOrganizationSuccessResponse {
+  string organizationId = 1;
+  int64 deletedAt = 2;
+}
+
+message SoftDeleteOrganizationErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SoftDeleteOrganizationResponse {
+  oneof response {
+    SoftDeleteOrganizationSuccessResponse success = 1;
+    SoftDeleteOrganizationErrorResponse error = 2;
+  }
+}
+
+message LeaveOrganizationRequest {
+  string organizationId = 1;
+  string accountId = 2;
+}
+
+message LeaveOrganizationSuccessResponse {
+  string organizationId = 1;
+  bool wasOwner = 2;
+  bool organizationDeleted = 3;
+}
+
+message LeaveOrganizationErrorResponse {
+  OrganizationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message LeaveOrganizationResponse {
+  oneof response {
+    LeaveOrganizationSuccessResponse success = 1;
+    LeaveOrganizationErrorResponse error = 2;
   }
 }
