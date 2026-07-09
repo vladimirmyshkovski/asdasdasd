@@ -8,7 +8,9 @@ import { GqlUser } from '../decorators';
 import { OrganizationService } from './organization.service';
 import {
   CreateOrganizationInput,
+  LeaveOrganizationResult,
   OrganizationModel,
+  SoftDeleteOrganizationResult,
   UpdateOrganizationInput,
 } from './models/organization.model';
 
@@ -154,6 +156,79 @@ export class OrganizationResolver {
     } catch (error) {
       this.logger.error('Error in updateOrganization', error);
       throw new GraphQLError('Failed to update organization');
+    }
+  }
+
+  @Mutation(() => SoftDeleteOrganizationResult)
+  @UseGuards(GqlAuthGuard)
+  async softDeleteOrganization(
+    @Args('organizationId', { type: () => ID }) organizationId: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<SoftDeleteOrganizationResult> {
+    const { account } = user;
+    this.logger.log('softDeleteOrganization', { organizationId, account });
+
+    try {
+      const { success, error } =
+        await this.organizationService.softDeleteOrganization({
+          organizationId,
+          accountId: account,
+        });
+
+      if (success) {
+        return {
+          organizationId: success.organizationId,
+          deletedAt: String(success.deletedAt),
+        };
+      }
+
+      if (error) {
+        this.logger.error('Error in softDeleteOrganization', error);
+        throw new GraphQLError(
+          error.message || 'Failed to soft-delete organization',
+        );
+      }
+
+      throw new GraphQLError('Failed to soft-delete organization');
+    } catch (error) {
+      this.logger.error('Error in softDeleteOrganization', error);
+      throw new GraphQLError('Failed to soft-delete organization');
+    }
+  }
+
+  @Mutation(() => LeaveOrganizationResult)
+  @UseGuards(GqlAuthGuard)
+  async leaveOrganization(
+    @Args('organizationId', { type: () => ID }) organizationId: string,
+    @GqlUser() user: { token: string; account: string },
+  ): Promise<LeaveOrganizationResult> {
+    const { account } = user;
+    this.logger.log('leaveOrganization', { organizationId, account });
+
+    try {
+      const { success, error } =
+        await this.organizationService.leaveOrganization({
+          organizationId,
+          accountId: account,
+        });
+
+      if (success) {
+        return {
+          organizationId: success.organizationId,
+          wasOwner: success.wasOwner,
+          organizationDeleted: success.organizationDeleted,
+        };
+      }
+
+      if (error) {
+        this.logger.error('Error in leaveOrganization', error);
+        throw new GraphQLError(error.message || 'Failed to leave organization');
+      }
+
+      throw new GraphQLError('Failed to leave organization');
+    } catch (error) {
+      this.logger.error('Error in leaveOrganization', error);
+      throw new GraphQLError('Failed to leave organization');
     }
   }
 }

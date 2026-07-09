@@ -29,7 +29,9 @@ import {
   CreateOrganizationResponseDto,
   DeleteOrganizationResponseDto,
   GetOrganizationResponseDto,
+  LeaveOrganizationResponseDto,
   ListOrganizationsResponseDto,
+  SoftDeleteOrganizationResponseDto,
   UpdateOrganizationRequestDto,
   UpdateOrganizationResponseDto,
 } from './dto';
@@ -249,6 +251,84 @@ export class OrganizationController {
       const { success, error } =
         await this.organizationService.deleteOrganization({
           id,
+        });
+      if (success) return { success };
+      if (error) throw getOrganizationServiceError(error);
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+        message: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  /**
+   * Soft-delete an organization by id.
+   * Safer than hard delete — Organization.isDeleted flag, recoverable.
+   */
+  @Post(':id/soft-delete')
+  @ApiOperation({
+    summary: 'Soft-delete an organization',
+    description:
+      'Marks the organization as deleted (isDeleted=true, deletedAt=now). ' +
+      'Safer than hard delete; the org is hidden from listings but recoverable.',
+  })
+  @ApiOkResponse({
+    description: 'Organization soft-deleted',
+    type: SoftDeleteOrganizationResponseDto,
+  })
+  async softDeleteOrganization(
+    @ApiKeyUser()
+    user: ApiKeyUserPayload,
+    @Param('id') id: string,
+  ): Promise<SoftDeleteOrganizationResponseDto> {
+    try {
+      const { success, error } =
+        await this.organizationService.softDeleteOrganization({
+          organizationId: id,
+          accountId: user.accountId,
+        });
+      if (success) return { success };
+      if (error) throw getOrganizationServiceError(error);
+      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw getOrganizationServiceError({
+        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+        message: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  /**
+   * Leave an organization.
+   * - If the account is Owner + sole Member → org is soft-deleted.
+   * - If Owner + other Members → 422 (Transfer ownership first).
+   * - If regular Member → Member link removed.
+   */
+  @Post(':id/leave')
+  @ApiOperation({
+    summary: 'Leave an organization',
+    description:
+      'Removes the calling account from the organization. ' +
+      'Owner with other active Members must transfer ownership first (422).',
+  })
+  @ApiOkResponse({
+    description: 'Left the organization',
+    type: LeaveOrganizationResponseDto,
+  })
+  async leaveOrganization(
+    @ApiKeyUser()
+    user: ApiKeyUserPayload,
+    @Param('id') id: string,
+  ): Promise<LeaveOrganizationResponseDto> {
+    try {
+      const { success, error } =
+        await this.organizationService.leaveOrganization({
+          organizationId: id,
+          accountId: user.accountId,
         });
       if (success) return { success };
       if (error) throw getOrganizationServiceError(error);

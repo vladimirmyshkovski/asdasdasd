@@ -5,8 +5,10 @@ import {
   ForbiddenException,
   GoneException,
   HttpException,
+  HttpStatus,
   InternalServerErrorException,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
@@ -22,6 +24,8 @@ import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
  *   - INVITATION_EXPIRED    -> 410 Gone
  *   - INTERNAL              -> 500 InternalServerError
  *   - UNRECOGNIZED          -> 502 BadGateway
+ *   - QUOTA_EXCEEDED        -> 402 Payment Required (plan upgrade needed)
+ *   - TRANSFER_REQUIRED     -> 409 Conflict (Owner must transfer ownership)
  *   - default               -> 400 BadRequest
  */
 export const getOrganizationServiceError = (error: {
@@ -69,6 +73,21 @@ export const getOrganizationServiceError = (error: {
   if (error.code === OrganizationServiceErrorCode.ALREADY_EXISTS) {
     return new ConflictException(
       error.message || 'Organization already exists',
+    );
+  }
+  if (error.code === OrganizationServiceErrorCode.QUOTA_EXCEEDED) {
+    return new HttpException(
+      {
+        statusCode: HttpStatus.PAYMENT_REQUIRED,
+        message: error.message || 'Plan quota exceeded',
+        error: 'QuotaExceeded',
+      },
+      HttpStatus.PAYMENT_REQUIRED,
+    );
+  }
+  if (error.code === OrganizationServiceErrorCode.TRANSFER_REQUIRED) {
+    return new UnprocessableEntityException(
+      error.message || 'Transfer ownership before leaving',
     );
   }
   return new BadRequestException(error.message || UNRECOGNIZED_ERROR_MESSAGE);

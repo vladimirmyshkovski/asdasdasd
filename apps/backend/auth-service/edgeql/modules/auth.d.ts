@@ -123,6 +123,8 @@ declare const Member: $.$expr_PathNode<$.TypeSet<$Member, $.Cardinality.Many>, n
 export declare type $OrganizationλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
   "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "deletedAt": $.PropertyDesc<_std.$datetime, $.Cardinality.AtMostOne, false, false, false, false>;
+  "isDeleted": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
   "custom_roles": $.LinkDesc<$CustomRole, $.Cardinality.Many, {}, false, true,  false, false>;
   "invitations": $.LinkDesc<$Invitation, $.Cardinality.Many, {}, false, true,  false, false>;
   "members": $.LinkDesc<$Member, $.Cardinality.Many, {}, false, true,  false, false>;

@@ -1,0 +1,101 @@
+---
+import { BASE_API_URL } from '../../common/constants';
+
+export interface Props {
+  redirect?: string;
+}
+
+const { redirect } = Astro.props;
+const tokenCookie = Astro.cookies.get('edgedb-auth-token');
+
+if (!tokenCookie) {
+  return Astro.redirect('/auth/signin', 302);
+}
+
+const suggestedName =
+  Astro.url.searchParams.get('email')?.split('@')[0] ?? 'My';
+const defaultName = `${suggestedName}'s Workspace`;
+
+let errorMessage: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const name = String(formData.get('name') ?? '').trim();
+
+  if (!name) {
+    errorMessage = 'Workspace name is required.';
+  } else {
+    try {
+      const response = await fetch(`${BASE_API_URL}/graphql`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tokenCookie.value}`,
+        },
+        body: JSON.stringify({
+          query: `mutation CreateOrganization($name: String!) {
+            createOrganization(createOrganizationData: { name: $name }) {
+              id
+              name
+            }
+          }`,
+          variables: { name },
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.errors?.length) {
+        errorMessage = result.errors[0].message ?? 'Failed to create workspace.';
+      } else {
+        const orgId = result.data?.createOrganization?.id;
+        if (orgId) {
+          return Astro.redirect(`/${orgId}/dashboard`, 302);
+        }
+        errorMessage = 'Unexpected response from server.';
+      }
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : 'Network error.';
+    }
+  }
+}
+---
+
+<Layout title="Create your workspace">
+  <main class="flex min-h-screen items-center justify-center bg-base-200 p-4">
+    <div class="card w-full max-w-md bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h1 class="card-title text-2xl">Welcome aboard</h1>
+        <p class="text-sm opacity-70">
+          Pick a name for your workspace. You can rename it later.
+        </p>
+
+        {errorMessage && (
+          <div class="alert alert-error mt-2 text-sm">{errorMessage}</div>
+        )}
+
+        <form method="POST" class="mt-4 flex flex-col gap-3">
+          <label class="form-control">
+            <span class="label-text mb-1">Workspace name</span>
+            <input
+              type="text"
+              name="name"
+              value={defaultName}
+              required
+              maxlength="50"
+              class="input input-bordered w-full"
+            />
+          </label>
+
+          <button type="submit" class="btn btn-primary">
+            Create workspace
+          </button>
+
+          {redirect && (
+            <a href={redirect} class="btn btn-ghost btn-sm">Skip for now</a>
+          )}
+        </form>
+      </div>
+    </div>
+  </main>
+</Layout>

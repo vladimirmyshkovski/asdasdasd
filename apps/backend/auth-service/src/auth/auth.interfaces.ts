@@ -52,6 +52,8 @@ export namespace auth {
   export interface Organization extends std.$Object {
     "createdAt": Date;
     "name": string;
+    "deletedAt"?: Date | null;
+    "isDeleted"?: boolean | null;
     "custom_roles": CustomRole[];
     "invitations": Invitation[];
     "members": Member[];

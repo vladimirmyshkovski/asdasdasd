@@ -35,3 +35,24 @@ export class UpdateOrganizationInput {
   @Field(() => String, { nullable: true })
   description?: string;
 }
+
+@ObjectType()
+export class SoftDeleteOrganizationResult {
+  @Field(() => ID)
+  organizationId: string;
+
+  @Field(() => String)
+  deletedAt: string;
+}
+
+@ObjectType()
+export class LeaveOrganizationResult {
+  @Field(() => ID)
+  organizationId: string;
+
+  @Field(() => Boolean)
+  wasOwner: boolean;
+
+  @Field(() => Boolean)
+  organizationDeleted: boolean;
+}

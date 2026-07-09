@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import {
   PrometheusModule,
   makeCounterProvider,
@@ -14,7 +14,13 @@ import {
  *
  * All custom metrics are prefixed `kvads_` so they don't collide with
  * the default Node process metrics exposed by `prom-client`.
+ *
+ * Marked @Global() so the metric providers (kvads_http_requests_total,
+ * kvads_http_request_duration_seconds) are injectable into the global
+ * HttpMetricsInterceptor (APP_INTERCEPTOR) without re-importing this
+ * module in every feature module.
  */
+@Global()
 @Module({
   imports: [
     PrometheusModule.register({
