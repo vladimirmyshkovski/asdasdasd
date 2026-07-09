@@ -101,7 +101,6 @@ services:
         condition: service_healthy
       init-edgedb:
         condition: service_completed_successfully
-
   cms:
     build:
       context: ../../
@@ -134,7 +133,6 @@ services:
         condition: service_healthy
       init-edgedb:
         condition: service_completed_successfully
-
   api:
     build:
       context: ../../
@@ -163,3 +161,5 @@ services:
         condition: service_healthy
       init-edgedb:
         condition: service_completed_successfully
+      cms:
+        condition: service_started
