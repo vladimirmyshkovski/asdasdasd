@@ -1,4 +1,4 @@
-import { auth } from '../../../auth/auth.interfaces';
+import { auth } from '../../auth/auth.interfaces';
 import { MockPlanProvider } from './mockPlanProvider';
 
 describe('MockPlanProvider', () => {
