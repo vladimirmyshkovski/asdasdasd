@@ -6,6 +6,10 @@ import type {
   GetOrganizationsByAccountReturns,
   UpdateOrganizationByIdReturns,
   DeleteOrganizationByIdReturns,
+  SoftDeleteOrganizationReturns,
+  LeaveOrganizationReturns,
+  CountOrganizationsByAccountReturns,
+  CountOtherMembersByOrganizationReturns,
 } from '@edgeql/queries';
 import {
   createOrganization,
@@ -13,6 +17,10 @@ import {
   getOrganizationsByAccount,
   updateOrganizationById,
   deleteOrganizationById,
+  softDeleteOrganization,
+  leaveOrganization,
+  countOrganizationsByAccount,
+  countOtherMembersByOrganization,
 } from '@edgeql/queries';
 
 @Injectable()
@@ -53,5 +61,31 @@ export class OrganizationDatabaseProvider {
     id: string;
   }): Promise<DeleteOrganizationByIdReturns> {
     return deleteOrganizationById(this.$gel.client, request);
+  }
+
+  async softDeleteOrganization(request: {
+    organizationId: string;
+  }): Promise<SoftDeleteOrganizationReturns> {
+    return softDeleteOrganization(this.$gel.client, request);
+  }
+
+  async leaveOrganization(request: {
+    accountId: string;
+    organizationId: string;
+  }): Promise<LeaveOrganizationReturns> {
+    return leaveOrganization(this.$gel.client, request);
+  }
+
+  async countOrganizationsByAccount(request: {
+    accountId: string;
+  }): Promise<CountOrganizationsByAccountReturns> {
+    return countOrganizationsByAccount(this.$gel.client, request);
+  }
+
+  async countOtherMembersByOrganization(request: {
+    organizationId: string;
+    accountId: string;
+  }): Promise<CountOtherMembersByOrganizationReturns> {
+    return countOtherMembersByOrganization(this.$gel.client, request);
   }
 }

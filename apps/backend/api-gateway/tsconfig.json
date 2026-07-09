@@ -20,13 +20,13 @@
         "./src/*"
       ],
       "@auth": [
-        "./src/auth/index.ts"
+        "./src/auth/index"
       ],
       "@auth/*": [
         "./src/auth/*"
       ],
       "@common": [
-        "./src/common/index.ts"
+        "./src/common/index"
       ],
       "@common/*": [
         "./src/common/*"

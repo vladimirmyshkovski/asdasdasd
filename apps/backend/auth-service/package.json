@@ -21,6 +21,7 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "install:proto": "pnpm add -D @kvads/proto",
+    "db:backfill-orgs": "tsx scripts/backfillOrganizations.ts",
     "generate:docs": "npx @compodoc/compodoc -p tsconfig.json -s",
     "generate:migration": "gel migration create && gel migrate",
     "generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:queries && pnpm generate:edgeql:interfaces && pnpm generate:edgeql:interfaces:api",

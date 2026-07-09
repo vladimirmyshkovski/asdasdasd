@@ -22,6 +22,8 @@ export enum OrganizationServiceErrorCode {
   INVITATION_NOT_FOUND = 7,
   INVITATION_EXPIRED = 8,
   ALREADY_EXISTS = 9,
+  QUOTA_EXCEEDED = 10,
+  TRANSFER_REQUIRED = 11,
 }
 
 export interface Organization {
@@ -156,6 +158,47 @@ export interface DeleteOrganizationResponse {
   error?: DeleteOrganizationErrorResponse | undefined;
 }
 
+export interface SoftDeleteOrganizationRequest {
+  organizationId: string;
+  accountId: string;
+}
+
+export interface SoftDeleteOrganizationSuccessResponse {
+  organizationId: string;
+  deletedAt: number;
+}
+
+export interface SoftDeleteOrganizationErrorResponse {
+  code: OrganizationServiceErrorCode;
+  message: string;
+}
+
+export interface SoftDeleteOrganizationResponse {
+  success?: SoftDeleteOrganizationSuccessResponse | undefined;
+  error?: SoftDeleteOrganizationErrorResponse | undefined;
+}
+
+export interface LeaveOrganizationRequest {
+  organizationId: string;
+  accountId: string;
+}
+
+export interface LeaveOrganizationSuccessResponse {
+  organizationId: string;
+  wasOwner: boolean;
+  organizationDeleted: boolean;
+}
+
+export interface LeaveOrganizationErrorResponse {
+  code: OrganizationServiceErrorCode;
+  message: string;
+}
+
+export interface LeaveOrganizationResponse {
+  success?: LeaveOrganizationSuccessResponse | undefined;
+  error?: LeaveOrganizationErrorResponse | undefined;
+}
+
 export const AUTH_PACKAGE_NAME = "auth";
 
 export interface OrganizationServiceClient {
@@ -168,6 +211,10 @@ export interface OrganizationServiceClient {
   updateOrganization(request: UpdateOrganizationRequest): Observable<UpdateOrganizationResponse>;
 
   deleteOrganization(request: DeleteOrganizationRequest): Observable<DeleteOrganizationResponse>;
+
+  softDeleteOrganization(request: SoftDeleteOrganizationRequest): Observable<SoftDeleteOrganizationResponse>;
+
+  leaveOrganization(request: LeaveOrganizationRequest): Observable<LeaveOrganizationResponse>;
 
   checkPermission(request: CheckPermissionRequest): Observable<CheckPermissionResponse>;
 }
@@ -193,6 +240,17 @@ export interface OrganizationServiceController {
     request: DeleteOrganizationRequest,
   ): Promise<DeleteOrganizationResponse> | Observable<DeleteOrganizationResponse> | DeleteOrganizationResponse;
 
+  softDeleteOrganization(
+    request: SoftDeleteOrganizationRequest,
+  ):
+    | Promise<SoftDeleteOrganizationResponse>
+    | Observable<SoftDeleteOrganizationResponse>
+    | SoftDeleteOrganizationResponse;
+
+  leaveOrganization(
+    request: LeaveOrganizationRequest,
+  ): Promise<LeaveOrganizationResponse> | Observable<LeaveOrganizationResponse> | LeaveOrganizationResponse;
+
   checkPermission(
     request: CheckPermissionRequest,
   ): Promise<CheckPermissionResponse> | Observable<CheckPermissionResponse> | CheckPermissionResponse;
@@ -206,6 +264,8 @@ export function OrganizationServiceControllerMethods() {
       "listOrganizations",
       "updateOrganization",
       "deleteOrganization",
+      "softDeleteOrganization",
+      "leaveOrganization",
       "checkPermission",
     ];
     for (const method of grpcMethods) {

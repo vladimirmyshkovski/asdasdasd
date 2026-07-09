@@ -15,14 +15,20 @@ import {
   DeleteOrganizationResponse,
   CheckPermissionRequest,
   CheckPermissionResponse,
+  SoftDeleteOrganizationRequest,
+  SoftDeleteOrganizationResponse,
+  LeaveOrganizationRequest,
+  LeaveOrganizationResponse,
 } from '@kvads/proto/target/auth/organization.pb';
 import { GelService } from '@kvads/gel-module';
+import { PlanProvider } from '../common/planProvider';
 
 @Injectable()
 export class OrganizationService {
   constructor(
     private readonly organizationDatabaseProvider: OrganizationDatabaseProvider,
     private readonly $gel: GelService,
+    private readonly planProvider: PlanProvider,
   ) {}
 
   async createOrganization(
@@ -43,6 +49,23 @@ export class OrganizationService {
           error: {
             code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
             message: 'Account ID is required',
+          },
+        };
+      }
+
+      const count =
+        await this.organizationDatabaseProvider.countOrganizationsByAccount({
+          accountId: request.accountId,
+        });
+      const plan = await this.planProvider.getCurrentPlan({
+        id: request.accountId,
+      } as never);
+      const limit = plan.maxOrganizations;
+      if (limit !== null && count >= limit) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.QUOTA_EXCEEDED,
+            message: `Plan allows maximum ${limit} organization(s)`,
           },
         };
       }
@@ -250,6 +273,112 @@ export class OrganizationService {
       return {
         success: {
           id: request.id,
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async softDeleteOrganization(
+    request: SoftDeleteOrganizationRequest,
+  ): Promise<SoftDeleteOrganizationResponse> {
+    try {
+      if (!request.organizationId) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            message: 'Organization ID is required',
+          },
+        };
+      }
+
+      await this.organizationDatabaseProvider.softDeleteOrganization({
+        organizationId: request.organizationId,
+      });
+
+      return {
+        success: {
+          organizationId: request.organizationId,
+          deletedAt: Date.now(),
+        },
+      };
+    } catch {
+      return {
+        error: {
+          code: OrganizationServiceErrorCode.UNRECOGNIZED,
+          message: 'Unrecognized error!',
+        },
+      };
+    }
+  }
+
+  async leaveOrganization(
+    request: LeaveOrganizationRequest,
+  ): Promise<LeaveOrganizationResponse> {
+    try {
+      if (!request.organizationId || !request.accountId) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            message: 'Organization ID and account ID are required',
+          },
+        };
+      }
+
+      const isOwner = await checkPermission(this.$gel.client, {
+        accountId: request.accountId,
+        orgId: request.organizationId,
+        permission: 'Owner' as never,
+      });
+
+      if (isOwner) {
+        const otherMembersCount =
+          await this.organizationDatabaseProvider.countOtherMembersByOrganization(
+            {
+              organizationId: request.organizationId,
+              accountId: request.accountId,
+            },
+          );
+
+        if (otherMembersCount > 0) {
+          return {
+            error: {
+              code: OrganizationServiceErrorCode.TRANSFER_REQUIRED,
+              message:
+                'Owner must transfer ownership before leaving. Use a future transfer RPC.',
+            },
+          };
+        }
+
+        await this.organizationDatabaseProvider.softDeleteOrganization({
+          organizationId: request.organizationId,
+        });
+
+        return {
+          success: {
+            organizationId: request.organizationId,
+            wasOwner: true,
+            organizationDeleted: true,
+          },
+        };
+      }
+
+      await this.organizationDatabaseProvider.leaveOrganization({
+        accountId: request.accountId,
+        organizationId: request.organizationId,
+      });
+
+      return {
+        success: {
+          organizationId: request.organizationId,
+          wasOwner: false,
+          organizationDeleted: false,
         },
       };
     } catch {

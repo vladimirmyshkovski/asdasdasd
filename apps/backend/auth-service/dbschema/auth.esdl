@@ -30,6 +30,10 @@ module auth {
 		required property createdAt -> datetime {
 			default := datetime_current();
 		};
+		required property isDeleted -> bool {
+			default := false;
+		};
+		property deletedAt -> datetime;
 
 		multi link custom_roles := .<organization[is CustomRole];
 		multi link members := .<organization[is Member];
