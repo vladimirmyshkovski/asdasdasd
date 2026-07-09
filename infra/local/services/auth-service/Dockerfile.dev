@@ -1,7 +1,6 @@
 FROM kvads-local-base:latest
 WORKDIR /workspace
 RUN pnpm --filter @kvads/proto build
-RUN pnpm rebuild @kvads/proto
 WORKDIR /workspace/apps/backend/auth-service
 RUN pnpm build
 CMD ["node", "dist/main.js"]
