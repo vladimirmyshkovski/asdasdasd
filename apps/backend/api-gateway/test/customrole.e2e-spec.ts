@@ -1,16 +1,18 @@
 import request from 'supertest';
-import { apiKeyAuth, uniqueId } from './helpers';
+import { freshApiKey, uniqueId } from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
 describe('CustomRole (e2e)', () => {
+  let apiKey: string;
   let orgId: string;
 
   beforeAll(async () => {
-    // Create an organization first
+    const fresh = await freshApiKey();
+    apiKey = fresh.apiKey;
     const orgResponse = await request(BASE_URL)
       .post('/auth/organizations')
-      .set('X-API-KEY', apiKeyAuth())
+      .set('X-API-KEY', apiKey)
       .send({ name: uniqueId('org'), description: 'Test organization for custom role tests' });
     expect(orgResponse.status).toBe(201);
     orgId = orgResponse.body.success?.id;
@@ -22,7 +24,7 @@ describe('CustomRole (e2e)', () => {
       const name = uniqueId('role');
       const res = await request(BASE_URL)
         .post('/auth/customroles')
-        .set('X-API-KEY', apiKeyAuth())
+        .set('X-API-KEY', apiKey)
         .send({
           organizationId: orgId,
           name,
@@ -37,7 +39,7 @@ describe('CustomRole (e2e)', () => {
       const name = uniqueId('role');
       const createRes = await request(BASE_URL)
         .post('/auth/customroles')
-        .set('X-API-KEY', apiKeyAuth())
+        .set('X-API-KEY', apiKey)
         .send({
           organizationId: orgId,
           name,
@@ -46,7 +48,7 @@ describe('CustomRole (e2e)', () => {
       expect(createRes.status).toBe(201);
       const id = createRes.body.id ?? createRes.body.success?.id;
 
-      const res = await request(BASE_URL).get(`/auth/customroles/${id}`).set('X-API-KEY', apiKeyAuth());
+      const res = await request(BASE_URL).get(`/auth/customroles/${id}`).set('X-API-KEY', apiKey);
       expect(res.status).toBe(200);
     });
   });
@@ -56,7 +58,7 @@ describe('CustomRole (e2e)', () => {
       const name = uniqueId('role');
       const createRes = await request(BASE_URL)
         .post('/auth/customroles')
-        .set('X-API-KEY', apiKeyAuth())
+        .set('X-API-KEY', apiKey)
         .send({
           organizationId: orgId,
           name,
@@ -68,7 +70,7 @@ describe('CustomRole (e2e)', () => {
       const updatedName = uniqueId('role');
       const res = await request(BASE_URL)
         .patch(`/auth/customroles/${id}`)
-        .set('X-API-KEY', apiKeyAuth())
+        .set('X-API-KEY', apiKey)
         .send({ name: updatedName });
       expect(res.status).toBe(200);
     });
@@ -79,7 +81,7 @@ describe('CustomRole (e2e)', () => {
       const name = uniqueId('role');
       const createRes = await request(BASE_URL)
         .post('/auth/customroles')
-        .set('X-API-KEY', apiKeyAuth())
+        .set('X-API-KEY', apiKey)
         .send({
           organizationId: orgId,
           name,
@@ -90,7 +92,7 @@ describe('CustomRole (e2e)', () => {
 
       const res = await request(BASE_URL)
         .delete(`/auth/customroles/${id}`)
-        .set('X-API-KEY', apiKeyAuth());
+        .set('X-API-KEY', apiKey);
       expect(res.status).toBe(200);
     });
   });
