@@ -1,3 +1,4 @@
+import { IsString } from 'class-validator';
 import {
   ContentServiceErrorCode,
   CreateContentErrorResponse,
@@ -6,6 +7,11 @@ import {
 } from '@proto/cms/content/content.pb';
 
 export class CreateContentRequestDto implements CreateContentRequest {
+  // @IsString is required so the global ValidationPipe (whitelist +
+  // forbidNonWhitelisted) accepts `raw` in the request body. Without a
+  // class-validator decorator, the field has no metadata and the pipe
+  // rejects every POST /cms/content with 400.
+  @IsString()
   raw: string;
 }
 

@@ -4,13 +4,13 @@ import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
+  GetContentByIdRequest,
 } from '@proto/cms/content/content.pb';
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
-  GetContentByIdRequestDto,
   GetContentByIdResponseDto,
   GetContentsRequestDto,
   GetContentsResponseDto,
@@ -44,7 +44,7 @@ export class ContentService {
   }
 
   async getContentById(
-    request: GetContentByIdRequestDto,
+    request: GetContentByIdRequest,
   ): Promise<GetContentByIdResponseDto> {
     const response = await this.contentGRPCService.getContentById(request);
     if (response instanceof Observable) {

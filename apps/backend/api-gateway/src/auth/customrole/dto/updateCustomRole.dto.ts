@@ -8,15 +8,16 @@ import {
   UpdateCustomRoleSuccessResponse,
 } from '@proto/auth/customrole.pb';
 
-export class UpdateCustomRoleRequestDto implements UpdateCustomRoleRequest {
-  @IsUUID()
-  @ApiProperty({
-    description: 'UUID of the custom role to update',
-    example: '550e8400-e29b-41d4-a716-446655440000',
-    required: true,
-  })
-  id: string;
-
+// `id` and `permissions` are both dropped from the body contract:
+//   - `id` comes from the URL via @Param('id')
+//   - `permissions` is optional in the update flow — clients can rename
+//     a role (PATCH {name}) without re-sending the full permission array
+// `Omit<>` keeps the proto `id: string` and `permissions: string[]`
+// (required in proto) from being required in the request body.
+export class UpdateCustomRoleRequestDto implements Omit<
+  UpdateCustomRoleRequest,
+  'id' | 'permissions'
+> {
   @IsOptional()
   @IsString()
   @ApiProperty({
@@ -26,15 +27,20 @@ export class UpdateCustomRoleRequestDto implements UpdateCustomRoleRequest {
   })
   name?: string;
 
+  // permissions is optional in the update flow. The controller passes
+  // the body's value (or an empty array) to the gRPC service. @IsOptional()
+  // lets the global ValidationPipe (forbidNonWhitelisted) accept a PATCH
+  // body that omits this field.
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
   @ApiProperty({
     description: 'Updated list of permission strings',
     example: ['read:docs', 'write:docs', 'admin:docs'],
     type: [String],
-    required: true,
+    required: false,
   })
-  permissions: string[];
+  permissions?: string[];
 }
 
 export class UpdateCustomRoleSuccessResponseDto implements UpdateCustomRoleSuccessResponse {

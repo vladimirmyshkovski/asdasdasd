@@ -7,9 +7,12 @@ import {
 } from "../content.pb";
 import { IsString, IsUUID } from "class-validator";
 
-export class GetContentByIdRequestDto implements GetContentByIdRequest {
-  id: string;
-}
+// `id` comes from the URL via @Param('id'), so the body DTO omits it.
+// See deleteCustomRole.dto.ts for the same pattern.
+export class GetContentByIdRequestDto implements Omit<
+  GetContentByIdRequest,
+  "id"
+> {}
 
 export class GetContentByIdSuccessResponseDto implements GetContentByIdSuccessResponse {
   @IsUUID()

@@ -2,5 +2,8 @@ FROM kvads-local-base:latest
 WORKDIR /workspace
 RUN pnpm --filter @kvads/proto build
 WORKDIR /workspace/apps/backend/api-gateway
+# Remove any cached dist from the base image so `nest build` produces
+# fresh artifacts that reflect the current source.
+RUN rm -rf dist
 RUN pnpm build
 CMD ["node", "dist/main.js"]
