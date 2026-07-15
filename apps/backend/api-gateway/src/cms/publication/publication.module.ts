@@ -1,6 +1,7 @@
 import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
 import { PUBLICATION_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
+import { ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { AuthModule } from '@auth';
 import { PublicationController } from './publication.controller';
 import { PublicationService } from './publication.service';
@@ -15,7 +16,10 @@ import { TelegramChannelModule } from '../../telegram';
     forwardRef(() => PlanModule),
     forwardRef(() => ContentModule),
     forwardRef(() => TelegramChannelModule),
-    ClientsModule.register([PUBLICATION_SERVICE_CLIENT_OPTIONS]),
+    ClientsModule.register([
+      PUBLICATION_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
+    ]),
   ],
   controllers: [PublicationController],
   providers: [PublicationResolver, PublicationService],
