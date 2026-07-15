@@ -59,11 +59,7 @@ export const getPublicationById = async (
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getPublicationById", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       console.log("getPublicationById", data.getPublicationById);
       return data.getPublicationById;
     }

@@ -29,11 +29,7 @@ export const getOrganizations = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in getOrganizations", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getOrganizations;
     }
   } catch (error) {
