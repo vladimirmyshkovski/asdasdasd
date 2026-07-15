@@ -32,11 +32,7 @@ export const listInvitationsByOrgId = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in listInvitationsByOrgId", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.listInvitationsByOrgId;
     }
   } catch (error) {

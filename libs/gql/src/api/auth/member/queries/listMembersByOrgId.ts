@@ -29,11 +29,7 @@ export const listMembersByOrgId = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in listMembersByOrgId", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.listMembersByOrgId;
     }
   } catch (error) {
