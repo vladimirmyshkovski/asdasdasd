@@ -1,7 +1,5 @@
-REGISTRY  ?= ghcr.io/vladimirmyshkovski
-AUTH_TAG  ?= latest
-API_TAG   ?= latest
-EDGEDB_TAG ?= latest
+REGISTRY ?= ghcr.io/vladimirmyshkovski
+TAG      ?= latest
 
 COMPOSE_FILE := $(CURDIR)/docker-compose.yml
 TEST_DIR     := $(CURDIR)/../../apps/backend/api-gateway
@@ -10,10 +8,10 @@ TEST_DIR     := $(CURDIR)/../../apps/backend/api-gateway
 
 up:
 	@echo "==> Pulling base CI images..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
+	REGISTRY=$(REGISTRY) TAG=$(TAG) \
 		docker compose -f $(COMPOSE_FILE) pull edgedb redis 2>/dev/null || true
 	@echo "==> Starting CI stack..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
+	REGISTRY=$(REGISTRY) TAG=$(TAG) \
 		docker compose -f $(COMPOSE_FILE) up -d
 	@echo "==> Waiting for init-edgedb to complete (stderr surfaces on failure)..."
 	@INIT_EXIT=$$(docker wait kvads-ci-init-edgedb 2>/dev/null || echo -1); \
@@ -37,7 +35,7 @@ up:
 	@./scripts/wait-ready.sh
 
 down:
-	@echo "==> Stopping CI stack..."
+	@echo "==> Stopping CI test stack..."
 	docker compose -f $(COMPOSE_FILE) down -v
 
 test: up
@@ -56,4 +54,4 @@ ps:
 
 help:
 	@echo "Targets: up, down, test, reset, logs, ps, help"
-	@echo "ENV: REGISTRY, AUTH_TAG, API_TAG, EDGEDB_TAG (defaults: ghcr.io/kvads, latest, latest, latest)"
+	@echo "ENV: REGISTRY, TAG (defaults: ghcr.io/vladimirmyshkovski, latest)"
