@@ -70,6 +70,7 @@ kanban-plugin: board
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
+- [ ] **99.** Fix CI e2e pipeline to use PR source (not pre-built `latest` image) — PR-source build via `pr-{N}-{short-sha}` tag → [[99-ci-e2e-pr-source]]
 
 
 ## Done
