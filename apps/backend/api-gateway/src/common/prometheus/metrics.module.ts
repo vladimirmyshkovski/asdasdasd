@@ -1,9 +1,11 @@
 import { Global, Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import {
   PrometheusModule,
   makeCounterProvider,
   makeHistogramProvider,
 } from '@willsoto/nestjs-prometheus';
+import { HttpMetricsInterceptor } from './http-metrics.interceptor';
 
 /**
  * Prometheus metrics module.
@@ -19,6 +21,13 @@ import {
  * kvads_http_request_duration_seconds) are injectable into the global
  * HttpMetricsInterceptor (APP_INTERCEPTOR) without re-importing this
  * module in every feature module.
+ *
+ * APP_INTERCEPTOR is registered HERE (not in AppModule) so NestJS
+ * resolves it within this module's scope — the interceptor and the
+ * metric providers it injects are all in one place. Registering the
+ * interceptor in AppModule triggers a root-scope resolution that
+ * cannot see the providers exported from a @Global() module that
+ * itself wasn't imported transitively.
  */
 @Global()
 @Module({
@@ -59,6 +68,11 @@ import {
       labelNames: ['method', 'path', 'status'],
       buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
     }),
+    HttpMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: HttpMetricsInterceptor,
+    },
   ],
 })
 export class MetricsModule {}
