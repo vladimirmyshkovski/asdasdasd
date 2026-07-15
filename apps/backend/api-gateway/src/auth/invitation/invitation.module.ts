@@ -7,6 +7,7 @@ import {
   APIKEY_SERVICE_CLIENT_OPTIONS,
   AUTH_SERVICE_CLIENT_OPTIONS,
   INVITATION_SERVICE_CLIENT_OPTIONS,
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
 } from '../../common/options';
 import { InvitationResolver } from './invitation.resolver';
 import { InvitationService } from './invitation.service';
@@ -18,6 +19,7 @@ import { InvitationController } from './invitation.controller';
       APIKEY_SERVICE_CLIENT_OPTIONS,
       AUTH_SERVICE_CLIENT_OPTIONS,
       INVITATION_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [InvitationController],

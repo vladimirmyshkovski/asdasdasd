@@ -2,6 +2,7 @@ import { ClientsModule } from '@nestjs/microservices';
 import { Module, forwardRef } from '@nestjs/common';
 import { AuthModule } from '@auth';
 import {
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
   PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
   PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,
 } from '@kvads/common-module';
@@ -24,6 +25,7 @@ import { PublicationActionOrderController } from './order.controller';
     ClientsModule.register([
       PUBLICATION_ACTION_ORDER_SERVICE_CLIENT_OPTIONS,
       PAYMENT_AMOUNT_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [PublicationActionOrderController],

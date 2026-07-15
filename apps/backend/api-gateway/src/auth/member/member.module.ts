@@ -7,6 +7,7 @@ import {
   APIKEY_SERVICE_CLIENT_OPTIONS,
   AUTH_SERVICE_CLIENT_OPTIONS,
   MEMBER_SERVICE_CLIENT_OPTIONS,
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
 } from '../../common/options';
 import { MemberResolver } from './member.resolver';
 import { MemberService } from './member.service';
@@ -18,6 +19,7 @@ import { MemberController } from './member.controller';
       APIKEY_SERVICE_CLIENT_OPTIONS,
       AUTH_SERVICE_CLIENT_OPTIONS,
       MEMBER_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [MemberController],
