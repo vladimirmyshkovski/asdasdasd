@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
-import { ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '../../common/options';
+import { ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '../common/options';
 
 /**
  * Exposes the auth-service Organization gRPC client at the root scope so
