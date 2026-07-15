@@ -12,8 +12,8 @@ import { BillingModule } from './billing';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { HttpMetricsInterceptor, MetricsModule } from './common/prometheus';
+import { APP_GUARD } from '@nestjs/core';
+import { MetricsModule } from './common/prometheus';
 
 @Module({
   imports: [
@@ -71,9 +71,6 @@ import { HttpMetricsInterceptor, MetricsModule } from './common/prometheus';
     // Global rate-limit guard — applied to every HTTP request unless
     // individually skipped via @SkipThrottle({...}).
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    // Global metrics interceptor — records HTTP request count +
-    // duration into the Prometheus /metrics endpoint.
-    { provide: APP_INTERCEPTOR, useClass: HttpMetricsInterceptor },
   ],
 })
 export class AppModule {}
