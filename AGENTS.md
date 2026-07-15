@@ -25,6 +25,11 @@ pnpm pr                             # create PR with Closes #N auto-injected fro
 
 - Прочитай `CONTRIBUTING.md` → §2.5 Task Lifecycle
 - Прочитай `docs/VALIDATION.md` → §8 Done Criteria
+- Прочитай **`docs/KNOWN_ISSUES.md` issue #1** — **CI e2e использует pre-built `latest` image, НЕ исходный код ветки**.
+  - `e2e.yml:53-63` делает `docker pull ghcr.io/vladimirmyshkovski/{api-gateway,auth-service,cms-service}:latest`
+  - **Source of truth — `pnpm test:e2e:local`** (собирает image из source)
+  - Перед debugging CI e2e failure: `docker run --rm ghcr.io/vladimirmyshkovski/api-gateway:latest grep <новый_код_или_endpoint>` — если **НЕ** находит, image outdated, **не** твой PR сломан
+  - **Не** добавляй retries / skip flaky tests / помечай pre-existing — это скрывает real bug
 
 ## Detailed rules
 
