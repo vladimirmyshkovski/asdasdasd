@@ -7,6 +7,7 @@ import {
   APIKEY_SERVICE_CLIENT_OPTIONS,
   AUTH_SERVICE_CLIENT_OPTIONS,
   CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS,
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
 } from '../../common/options';
 import { CustomRoleResolver } from './customrole.resolver';
 import { CustomRoleService } from './customrole.service';
@@ -18,6 +19,7 @@ import { CustomRoleController } from './customrole.controller';
       APIKEY_SERVICE_CLIENT_OPTIONS,
       AUTH_SERVICE_CLIENT_OPTIONS,
       CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
   ],
   controllers: [CustomRoleController],
