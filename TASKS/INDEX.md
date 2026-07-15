@@ -70,6 +70,7 @@ kanban-plugin: board
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
+- [ ] **102.** Fix api-gateway runtime bugs (Makefile TAG, MetricsModule APP_INTERCEPTOR, PermissionGuard gRPC client) surfaced by PR #66 CI on current develop. Separate branch/PR from #66 because infra fixes aren't related to DTO scope. → [[102-fix-api-gateway-runtime-bugs]]
 - [ ] **99.** Fix CI e2e pipeline to use PR source (not pre-built `latest` image) — PR-source build via `pr-{N}-{short-sha}` tag → [[99-ci-e2e-pr-source]]
 
 
