@@ -32,11 +32,7 @@ export const getInvitationByToken = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in getInvitationByToken", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getInvitationByToken;
     }
   } catch (error) {

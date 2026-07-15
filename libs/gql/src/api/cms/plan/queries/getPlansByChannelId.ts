@@ -41,11 +41,7 @@ export const getPlansByChannelId = async (
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getPlansByChannel", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getPlansByChannelId;
     }
   } catch (error) {

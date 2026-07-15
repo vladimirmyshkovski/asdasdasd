@@ -35,11 +35,7 @@ export const getTelegramChannelsByAccount = async (options: {
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getTelegramAppsByAccount", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getTelegramChannelsByAccount;
     }
   } catch (error) {
