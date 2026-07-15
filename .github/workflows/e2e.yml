@@ -13,6 +13,11 @@ on:
         type: boolean
         default: false
         required: false
+      tag:
+        description: 'Image tag to test (default: latest). Caller (dev.yml) passes pr-{N}-{sha} so PR source is tested, not stale latest.'
+        type: string
+        default: 'latest'
+        required: false
   workflow_dispatch:
     inputs:
       tag:
@@ -34,7 +39,7 @@ env:
   HUSKY: 0
 
 concurrency:
-  group: atomic-e2e-${{ github.ref }}-${{ inputs.tag || 'latest' }}
+  group: atomic-e2e-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: true
 
 jobs:
@@ -53,18 +58,16 @@ jobs:
       - name: Pull pre-built images
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
         env:
-          TAG: ${{ inputs.tag || 'latest' }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -e
           for svc in api-gateway auth-service cms-service; do
             docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
           done
-          docker pull ghcr.io/vladimirmyshkovski/kvads-local-base:${TAG}
-          docker pull ghcr.io/vladimirmyshkovski/init-edgedb:${TAG}
       - name: Setup test infrastructure
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
         env:
-          TAG: ${{ inputs.tag || 'latest' }}
+          TAG: ${{ inputs.tag }}
         run: TAG=${TAG} make -C infra/ci up
       - uses: pnpm/action-setup@v4
         with:

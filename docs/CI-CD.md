@@ -13,25 +13,30 @@
 
 | Файл | Назначение | Тип |
 |------|-----------|-----|
-| `dev.yml` | Главный CI для PR в `develop` | Основной (trigger) |
+| `dev.yml` | Главный CI для PR в `develop` (quality-gate → build PR image → e2e) | Основной (trigger) |
 | `quality-gate.yml` | Линтинг и сборка | Reusable (`workflow_call`) |
-| `e2e.yml` | E2E тесты (REST + GraphQL) | Reusable (`workflow_call`) |
-| `push.yml` | Пуш Docker-образов в registry | Reusable (`workflow_call`) |
+| `e2e.yml` | E2E тесты (REST + GraphQL) — пуллит переданный `tag` | Reusable (`workflow_call`) |
+| `build.yml` | Сборка + пуш Docker-образов (триггеры: PR, push to develop, call, dispatch) | Reusable + trigger |
+| `push.yml` | **DEPRECATED** — пуш логика переехала в `build.yml` | — |
 | `deploy.yml` | Деплой на сервер по SSH | Reusable (`workflow_call`) |
-| `build.yml` | Сборка Docker-образов | Reusable (`workflow_call`) |
 | `release.yml` | Релиз через semantic-release | Trigger + manual |
 
 ### Диаграмма вызовов
 
 ```
 dev.yml (PR → develop)
-  ├── quality-gate.yml
+  ├── quality-gate.yml           (lint + pnpm build:sequential)
   │     ├── lint        (pnpm lint)
   │     └── build       (pnpm build:sequential)
-  └── task-lifecycle-check (§2.5)
+  ├── task-lifecycle-check (§2.5)
+  ├── build.yml                  ← PR image, tagged pr-{N}-{sha}, pushed to ghcr.io
+  │     └── matrix: api-gateway, auth-service, cms-service,
+  │                telegram-service, app, site
+  └── e2e.yml (needs: build)     ← pulls the same pr-{N}-{sha} tag, tests PR source
+        └── make -C infra/ci up  (TAG=pr-{N}-{sha} → docker compose uses ${TAG})
 
-# Закомментированы до готовности инфраструктуры:
-#   e2e.yml → deploy.yml (после раскомментирования)
+build.yml (push to develop)
+  └── matrix: 6 services, auto-tagged develop-{sha} + latest
 
 release.yml (после E2E Tests или вручную)
   └── semantic-release
@@ -122,17 +127,53 @@ jobs:
 
    Требуется явное упоминание `chat-confirm`, `✅ Chat-Confirm` или `chat confirm` в теле PR.
 
-### Закомментированные джобы
+#### 3. `build-pr-image` — Сборка PR-образа (NEW в TASKS/99)
 
-Следующие джобы закомментированы до готовности инфраструктуры:
+**Условие:** `if: github.event_name == 'pull_request'`, `needs: quality-gate`.
+
+Собирает и пушит 6 сервисов из матрицы `build.yml` под PR-специфичным тегом
+`pr-{N}-{short-sha}`, чтобы последующий `e2e` job мог затестить именно код PR,
+а не stale `latest` (см. KNOWN_ISSUES.md #1 и TASKS/99).
 
 ```yaml
-# e2e:
-#   needs: quality-gate
-#   uses: ./.github/workflows/e2e.yml
-#   with:
-#     setup-infra: true
-#
+jobs:
+  build-pr-image:
+    name: Build PR image
+    needs: quality-gate
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      push-images: true
+      tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+```
+
+#### 4. `e2e` — E2E тесты (активен с TASKS/99)
+
+**Условие:** `needs: [quality-gate, build-pr-image]`.
+
+Тянет образы с тем же `pr-{N}-{short-sha}` тегом, что и `build-pr-image`,
+прогоняет `pnpm test:e2e` против PR source.
+
+```yaml
+jobs:
+  e2e:
+    name: E2E Tests
+    needs: [quality-gate, build-pr-image]
+    uses: ./.github/workflows/e2e.yml
+    secrets: inherit
+    with:
+      setup-infra: true
+      run-gql: false
+      tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+```
+
+### Закомментированные джобы
+
+```yaml
 # deploy:
 #   needs: e2e
 #   uses: ./.github/workflows/deploy.yml
@@ -140,6 +181,9 @@ jobs:
 #     environment: dev
 #   secrets: inherit
 ```
+
+`deploy` оставлен закомментированным до готовности preprod/prod окружений
+(отдельная задача — см. TASKS/26, TASKS/25).
 
 **Причина:** e2e закомментирован, так как `kvads-local-base` образ слишком тяжёлый для GitHub runner.
 Альтернатива — запуск `pnpm test` напрямую без Docker.
@@ -268,9 +312,10 @@ concurrency:
 ### Входные параметры (`inputs`)
 
 | Параметр | Тип | По умолчанию | Описание |
-|----------|-----|-------------|---------|
-| `setup-infra` | `boolean` | `false` | Запускать тестовую инфраструктуру (`make up`) |
-| `run-gql` | `boolean` | `true` | Запускать GraphQL/Playwright тесты |
+|----------|-----|-------------|----------|
+| `setup-infra` | `boolean` | `true` | Запускать тестовую инфраструктуру (`make -C infra/ci up`) |
+| `run-gql` | `boolean` | `false` | Запускать GraphQL/Playwright тесты |
+| `tag` | `string` | `latest` | Тег образа из registry. Caller (`dev.yml`) передаёт `pr-{N}-{sha}`, чтобы тестировать код PR, а не stale `latest` |
 
 ### Джобы
 
@@ -337,62 +382,18 @@ concurrency:
 
 ---
 
-## push.yml — Push Images
+## push.yml — DEPRECATED
 
 **Путь:** `.github/workflows/push.yml`
 
-### Триггеры
+> **Статус:** DEPRECATED с TASKS/99. Логика пуша переехала в `build.yml`.
+> Файл сохранён как redirect (с явным `exit 1`) — если кто-то ссылается на
+> старый workflow, он получит понятную ошибку вместо молчаливого no-op.
 
-| Событие | Примечание |
-|---------|-----------|
-| `workflow_call` | Currently placeholder |
-
-### Входные параметры
-
-| Параметр | Тип | По умолчанию | Описание |
-|----------|-----|-------------|---------|
-| `image-tags` | `string` | — | JSON array тегов образов для пуша |
-| `registry` | `string` | `ghcr.io` | Container registry |
-
-### Джобы
-
-#### `push` — Пуш образов (заглушка)
-
-| Параметр | Значение |
-|----------|---------|
-| `runs-on` | `ubuntu-latest` |
-
-**Шаг:**
-
-```bash
-echo "Push workflow — not yet configured. Skipping."
-```
-
-> **Статус:** not yet configured. Полноценный пуш будет реализован в phase 2
-> (preprod/prod orchestrators).
-
-### Права
-
-```yaml
-permissions:
-  contents: read
-  packages: write
-```
-
-### Переменные окружения
-
-```yaml
-env:
-  HUSKY: 0
-```
-
-### Concurrency
-
-```yaml
-concurrency:
-  group: atomic-push-${{ github.ref }}
-  cancel-in-progress: false
-```
+Заменено на:
+- `build.yml` триггер `push: branches: [develop]` → auto-push с тегами `develop-{sha}` + `latest`
+- `build.yml` триггер `pull_request` (через `dev.yml`) → auto-push с тегом `pr-{N}-{sha}`
+- `build.yml` input `push-images: true` (через `workflow_call`) → push с caller-provided `tag`
 
 ---
 
@@ -487,21 +488,26 @@ concurrency:
 
 ---
 
-## build.yml — Docker Build
+## build.yml — Docker Build (build + push)
 
 **Путь:** `.github/workflows/build.yml`
 
 ### Триггеры
 
-| Событие | Примечание |
-|---------|-----------|
-| `workflow_call` | С параметром `push-images` |
+| Событие | Условие | Поведение |
+|---------|---------|-----------|
+| `pull_request` | `branches: [develop]` (через `dev.yml`) | Build + push с тегом `pr-{N}-{short-sha}` |
+| `push` | `branches: [develop]` | Build + push с тегами `develop-{short-sha}` + `latest` |
+| `workflow_call` | input `push-images: true` | Build + push с caller-provided `tag` (or auto) |
+| `workflow_call` | input `push-images: false` (default) | Build only (no push) |
+| `workflow_dispatch` | manual | Build + push с caller-provided `tag` (or auto) |
 
-### Входные параметры
+### Входные параметры (`inputs`)
 
 | Параметр | Тип | По умолчанию | Описание |
-|----------|-----|-------------|---------|
-| `push-images` | `boolean` | `false` | Пушить ли собранные образы в registry |
+|----------|-----|-------------|----------|
+| `push-images` | `boolean` | `false` | Пушить ли собранные образы в registry. Авто-true при `push`/`pull_request` triggers |
+| `tag` | `string` | `''` | Явный тег образа. Переопределяет auto-tagging по event |
 
 ### Матрица сборки (6 сервисов)
 
@@ -527,18 +533,18 @@ concurrency:
 
 1. `actions/checkout@v4` (fetch-depth: 0)
 2. `pnpm/action-setup@v4` (version: 9)
-3. **Login to GitHub Container Registry** (conditional: `push-images == true`)
+3. **Login to GitHub Container Registry** (conditional: `push-images == true || push event || pull_request event`)
 
    ```yaml
    uses: docker/login-action@v3
    with:
      registry: ghcr.io
      username: ${{ github.actor }}
-     password: ${{ secrets.GITHUB_TOKEN }}
+     password: ${{ secrets.GHCR_PAT }}
    ```
 
-   Примечание: используется `GITHUB_TOKEN` (автоматически доступен в GitHub Actions),
-   а не отдельный PAT.
+   Используется `GHCR_PAT` (а не `GITHUB_TOKEN`) — кросс-репо push работает
+   только с PAT.
 
 4. **Set up Docker Buildx** — включение multi-platform build
 
@@ -546,29 +552,54 @@ concurrency:
    uses: docker/setup-buildx-action@v3
    ```
 
-5. **Docker Metadata** — генерация тегов для образов
+5. **Prepare Docker Tags** — генерация тегов по типу события
+
+   ```bash
+   if [ -n "${{ inputs.tag }}" ]; then
+     echo "tags=type=raw,value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+   elif [ "${{ github.event_name }}" = "pull_request" ]; then
+     PR_NUM="${{ github.event.pull_request.number }}"
+     PR_SHA=$(echo "${{ github.event.pull_request.head.sha }}" | cut -c1-7)
+     echo "tags=type=raw,value=pr-${PR_NUM}-${PR_SHA}" >> "$GITHUB_OUTPUT"
+   elif [ "${{ github.event_name }}" = "push" ]; then
+     SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+     echo "tags<<TAGSEOF
+   type=raw,value=develop-${SHORT_SHA}
+   type=raw,value=latest
+   TAGSEOF"
+   else
+     # workflow_dispatch fallback
+     echo "tags<<TAGSEOF
+   type=ref,event=branch
+   type=sha,prefix={{branch}}-
+   type=raw,value=latest,enable={{is_default_branch}}
+   TAGSEOF"
+   fi
+   ```
+
+   Конвенция тегов:
+   - `pr-{N}-{short-sha}` — PR-специфичный (e2e тестирует именно его)
+   - `develop-{short-sha}` — post-merge snapshot
+   - `latest` — алиас на develop (обновляется при каждом merge в develop)
+   - `branch-sha` — для workflow_dispatch бэкфилла
+
+6. **Docker Metadata** — парсинг тегов в формат docker/metadata-action
 
    ```yaml
    uses: docker/metadata-action@v5
    with:
      images: ghcr.io/${{ github.repository_owner }}/${{ matrix.service }}
-     tags: |
-       type=ref,event=branch
-       type=sha,prefix={{branch}}-
+     tags: ${{ steps.prep.outputs.tags }}
    ```
 
-   Теги:
-   - `type=ref,event=branch` — `main`, `develop` и т.д.
-   - `type=sha,prefix={{branch}}-` — `main-a1b2c3d4`, `develop-e5f6g7h8`
-
-6. **Build and Push**
+7. **Build and Push**
 
    ```yaml
    uses: docker/build-push-action@v5
    with:
      context: .
      file: ${{ matrix.file }}
-     push: ${{ inputs.push-images == true }}
+     push: ${{ inputs.push-images == true || github.event_name == 'push' || github.event_name == 'pull_request' }}
      tags: ${{ steps.meta.outputs.tags }}
      labels: ${{ steps.meta.outputs.labels }}
      cache-from: type=gha,scope=${{ github.workflow }}-${{ matrix.service }}
@@ -576,7 +607,8 @@ concurrency:
    ```
 
    Кэширование через GitHub Actions cache (`type=gha`) с max mode
-   (все слои кэшируются, не только финальный).
+   (все слои кэшируются, не только финальный). Scope включает workflow name,
+   чтобы build.yml и dev.yml использовали разные namespace.
 
 ### Права
 
