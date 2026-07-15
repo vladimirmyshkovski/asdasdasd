@@ -62,11 +62,7 @@ export const getTelegramChannelById = async (
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getTelegramChannelById", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getTelegramChannelById;
     }
   } catch (error) {

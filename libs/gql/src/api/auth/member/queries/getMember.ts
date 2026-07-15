@@ -29,11 +29,7 @@ export const getMember = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in getMember", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getMember;
     }
   } catch (error) {

@@ -28,11 +28,7 @@ export const listRolesByOrgId = async (
         },
       },
     });
-    if (error) {
-      console.error("Error in listRolesByOrgId", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.listRolesByOrgId;
     }
   } catch (error) {

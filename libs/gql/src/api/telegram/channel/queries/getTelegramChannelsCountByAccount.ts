@@ -26,11 +26,7 @@ export const getTelegramChannelsCountByAccount = async (options: {
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getTelegramChannelsCountByAccount", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getTelegramChannelsCountByAccount;
     }
   } catch (error) {

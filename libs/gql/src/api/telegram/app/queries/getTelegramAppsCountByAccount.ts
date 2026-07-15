@@ -26,11 +26,7 @@ export const getTelegramAppsCountByAccount = async (options: {
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getTelegramAppsCountByAccount", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getTelegramAppsCountByAccount;
     }
   } catch (error) {

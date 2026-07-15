@@ -45,11 +45,7 @@ export const getPublicationsByPlanId = async (
       },
       fetchPolicy,
     });
-    if (error) {
-      console.error("Error in getPublicationsByPlan", error);
-      throw new GraphQLError(error.message);
-    }
-    if (!loading && data) {
+    if (data) {
       return data.getPublicationsByPlanId;
     }
   } catch (error) {
