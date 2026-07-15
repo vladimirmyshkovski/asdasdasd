@@ -1,6 +1,6 @@
 # Task #99: Fix CI e2e pipeline to use PR source (not pre-built `latest` image)
 
-**Status**: Backlog (blocks PR #66 and all future PRs with e2e tests)
+**Status**: In Progress (PR opened on `feature/99-ci-e2e-pr-source` — 2 commits: ci(workflows) + docs(ci-cd))
 **Branch**: `feature/99-ci-e2e-pr-source`
 **Predecessors**: PR #64 (Organization lifecycle MVP — added soft-delete/leave/quota endpoints), PR #66 (DTO decorators — fix for body validation)
 **Parent**: this is the blocker for merging any PR that adds e2e tests for endpoints introduced after PR #64
