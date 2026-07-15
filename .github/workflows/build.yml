@@ -20,6 +20,8 @@ on:
         type: string
         default: ''
         required: false
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
@@ -29,7 +31,7 @@ env:
   HUSKY: 0
 
 concurrency:
-  group: atomic-build-${{ github.ref }}
+  group: atomic-build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -59,7 +61,7 @@ jobs:
         with:
           version: 9
       - name: Login to GitHub Container Registry
-        if: ${{ inputs.push-images == true }}
+        if: ${{ inputs.push-images == true || github.event_name == 'push' || github.event_name == 'pull_request' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -72,6 +74,18 @@ jobs:
         run: |
           if [ -n "${{ inputs.tag }}" ]; then
             echo "tags=type=raw,value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            PR_NUM="${{ github.event.pull_request.number }}"
+            PR_SHA=$(echo "${{ github.event.pull_request.head.sha }}" | cut -c1-7)
+            echo "tags=type=raw,value=pr-${PR_NUM}-${PR_SHA}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+            {
+              echo 'tags<<TAGSEOF'
+              echo "type=raw,value=develop-${SHORT_SHA}"
+              echo 'type=raw,value=latest'
+              echo 'TAGSEOF'
+            } >> "$GITHUB_OUTPUT"
           else
             {
               echo 'tags<<TAGSEOF'
@@ -94,7 +108,7 @@ jobs:
         with:
           context: .
           file: ${{ matrix.file }}
-          push: ${{ inputs.push-images == true }}
+          push: ${{ inputs.push-images == true || github.event_name == 'push' || github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ github.workflow }}-${{ matrix.service }}

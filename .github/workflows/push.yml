@@ -1,33 +1,25 @@
-name: Push Images
+# DEPRECATED — push logic moved to .github/workflows/build.yml
+# ----------------------------------------------------------------------------
+# The push step is now part of build.yml:
+#   - on `push: branches: [develop]` → auto-build + auto-tag `develop-{sha}` + `latest`
+#   - on `pull_request` to develop → auto-build + auto-tag `pr-{N}-{sha}` (when called from dev.yml with push-images=true)
+#   - on `workflow_call` → builds with caller-provided `tag` and pushes if `push-images: true`
+#
+# This file is kept as a redirect so any stale CI run referencing it surfaces
+# the migration path clearly. Do not re-implement here — delete this file once
+# the redirect has served its purpose (see TASKS/99).
+# ----------------------------------------------------------------------------
+name: Push Images (deprecated)
 
 on:
-  workflow_call:
-    inputs:
-      image-tags:
-        description: 'JSON array of image tags to push'
-        type: string
-        required: false
-      registry:
-        description: 'Container registry'
-        type: string
-        default: ghcr.io
-        required: false
-
-permissions:
-  contents: read
-  packages: write
-
-env:
-  HUSKY: 0
-
-concurrency:
-  group: atomic-push-${{ github.ref }}
-  cancel-in-progress: false
+  workflow_dispatch:
 
 jobs:
-  push:
+  deprecated:
     runs-on: ubuntu-latest
     steps:
-      # Placeholder — push implementation in phase 2 (preprod/prod orchestrators)
-      - name: Placeholder
-        run: echo "Push workflow — not yet configured. Skipping."
+      - name: "Push logic moved to build.yml"
+        run: |
+          echo "Push Images workflow is deprecated. See .github/workflows/build.yml."
+          echo "Open issue: TASKS/99"
+          exit 1
