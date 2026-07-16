@@ -13,7 +13,6 @@ import {
   CreateContentResponseDto,
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
-  GetContentByIdRequestDto,
   GetContentByIdResponseDto,
   GetContentsRequestDto,
   GetContentsResponseDto,
@@ -36,9 +35,9 @@ export class ContentController {
     type: GetContentByIdResponseDto,
   })
   async getContentById(
-    @Param() request: GetContentByIdRequestDto,
+    @Param('id') id: string,
   ): Promise<GetContentByIdResponseDto> {
-    return await this.contentService.getContentById(request);
+    return await this.contentService.getContentById({ id });
   }
 
   /**

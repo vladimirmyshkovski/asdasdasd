@@ -8,15 +8,14 @@ import {
   DeleteCustomRoleSuccessResponse,
 } from '@proto/auth/customrole.pb';
 
-export class DeleteCustomRoleRequestDto implements DeleteCustomRoleRequest {
-  @IsUUID()
-  @ApiProperty({
-    description: 'UUID of the custom role to delete',
-    example: '550e8400-e29b-41d4-a716-446655440000',
-    required: true,
-  })
-  id: string;
-}
+// `id` is taken from the URL via @Param('id'), not from the body, so it is
+// not declared on the request DTO. We `Omit<DeleteCustomRoleRequest, 'id'>`
+// to drop the required proto field that the global ValidationPipe would
+// otherwise demand in the request body.
+export class DeleteCustomRoleRequestDto implements Omit<
+  DeleteCustomRoleRequest,
+  'id'
+> {}
 
 export class DeleteCustomRoleSuccessResponseDto implements DeleteCustomRoleSuccessResponse {
   @IsUUID()
