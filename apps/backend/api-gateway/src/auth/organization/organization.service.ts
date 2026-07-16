@@ -29,7 +29,7 @@ const _logger = getLogger('OrganizationService');
 function getOrganizationServiceError(error: {
   code: OrganizationServiceErrorCode;
   message?: string;
-}): Error {
+}): Error & { code: OrganizationServiceErrorCode } {
   const messages: Record<OrganizationServiceErrorCode, string> = {
     [OrganizationServiceErrorCode.ORG_NOT_FOUND]: 'Organization not found',
     [OrganizationServiceErrorCode.MEMBER_NOT_FOUND]: 'Member not found',
@@ -49,7 +49,14 @@ function getOrganizationServiceError(error: {
   };
 
   const message = error.message || messages[error.code] || 'Unknown error';
-  return new Error(message);
+  // Attach the original gRPC error code so the controller can map to the
+  // correct HTTP status (without this, OrganizationController's catch()
+  // falls back to UNRECOGNIZED -> 502 instead of QUOTA_EXCEEDED -> 402).
+  const wrapped = new Error(message) as Error & {
+    code: OrganizationServiceErrorCode;
+  };
+  wrapped.code = error.code;
+  return wrapped;
 }
 
 @Injectable()

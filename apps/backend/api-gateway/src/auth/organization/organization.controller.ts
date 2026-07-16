@@ -88,8 +88,9 @@ export class OrganizationController {
       throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const grpcCode = (err as { code?: OrganizationServiceErrorCode }).code;
       throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
+        code: grpcCode ?? OrganizationServiceErrorCode.UNRECOGNIZED,
         message: err instanceof Error ? err.message : undefined,
       });
     }

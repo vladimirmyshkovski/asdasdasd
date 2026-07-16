@@ -71,6 +71,7 @@ describe('CustomRole (e2e)', () => {
       const res = await request(BASE_URL)
         .patch(`/auth/customroles/${id}`)
         .set('X-API-KEY', apiKey)
+        .set('X-Org-Id', orgId)
         .send({ name: updatedName });
       expect(res.status).toBe(200);
     });
@@ -92,7 +93,8 @@ describe('CustomRole (e2e)', () => {
 
       const res = await request(BASE_URL)
         .delete(`/auth/customroles/${id}`)
-        .set('X-API-KEY', apiKey);
+        .set('X-API-KEY', apiKey)
+        .set('X-Org-Id', orgId);
       expect(res.status).toBe(200);
     });
   });

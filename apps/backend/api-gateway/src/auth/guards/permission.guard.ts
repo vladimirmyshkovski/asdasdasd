@@ -2,6 +2,7 @@ import {
   CanActivate,
   ExecutionContext,
   ForbiddenException,
+  Global,
   Inject,
   Injectable,
   OnModuleInit,
@@ -15,15 +16,12 @@ import {
   ORGANIZATION_SERVICE_NAME,
   OrganizationServiceClient,
 } from '@proto/auth/organization.pb';
-import {
-  ClassLoggerDecorator as Logger,
-  getLogger,
-} from '@kvads/common-module';
+import { getLogger } from '@kvads/common-module';
 import { parseGRPCResponse } from '../../common/helpers';
 
 export const PERMISSIONS_KEY = 'permissions';
 
-@Logger()
+@Global()
 @Injectable()
 export class PermissionGuard implements CanActivate, OnModuleInit {
   private readonly logger = getLogger('PermissionGuard');
@@ -57,7 +55,15 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
 
     // Extract account_id and org_id from the request (set by GqlAuthGuard)
     const accountId = req.user?.accountId ?? req.user?.account;
-    const organizationId = req.user?.organizationId ?? req.headers['x-org-id'];
+    // Prefer the explicit `X-Org-Id` header so cross-org operations
+    // (e.g. a freshApiKey carrier org acting on a newly created org)
+    // resolve to the resource's actual org instead of the api-key's
+    // carrier org. Falls back to the api-key's bound orgId.
+    const organizationId =
+      (typeof req.headers['x-org-id'] === 'string'
+        ? (req.headers['x-org-id'] as string)
+        : undefined) ??
+      req.user?.organizationId;
 
     if (!accountId) {
       throw new ForbiddenException('Account not found in context');
