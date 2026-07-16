@@ -69,6 +69,33 @@ Nest can't resolve dependencies of the HttpMetricsInterceptor
 
 **Trivial:** re-add `Closes #97` to PR #64 body. The check enforces §2.5 of `CONTRIBUTING.md` (every PR must reference a task).
 
+### Bug 4: CI e2e uses 22-month-old `latest` image (discovered in PR #66, July 2026)
+
+**Symptom:** PR #66 (DTO decorators) fails 3/34 organization-lifecycle e2e tests in CI:
+- `rejects a 2nd org with QUOTA_EXCEEDED`: Expected 402, Received 201
+- `soft-deletes an organization (201)`: Expected 201, Received 404
+- `leaves an organization as Owner (solo)`: Expected 201, Received 404
+
+**Local:** 27/34 passed (all my fixes work). Lint + build green locally. 5 consecutive Jest runs of `organization-lifecycle` pass 4/4 each.
+
+**Root cause:**
+- `.github/workflows/e2e.yml` line 56: `TAG: ${{ inputs.tag || 'latest' }}` — pulls `ghcr.io/vladimirmyshkovski/{api-gateway,auth-service,cms-service}:latest`
+- `ghcr.io/vladimirmyshkovski/api-gateway:latest` was last pushed **22 months ago** (before PR #64 quota logic, soft-delete/leave RPCs existed)
+- 22-month image has no `MockPlanProvider` → no quota check → 2nd POST returns 201
+- 22-month image has no `/soft-delete` and no `/leave` REST endpoints → 404
+- `build-and-push` workflow only runs on `workflow_call`/`workflow_dispatch` with `push-images: true` — never triggered automatically
+
+**Fix options:**
+- **A:** Add a `Build` step in `dev.yml` before e2e (5 min slower per PR) — best for correctness
+- **B:** Run `gh workflow run build-and-push.yml` manually before each PR (error-prone)
+- **C:** Add `pull_request` trigger with `push-images: true` to `build-and-push` (recommended) — images auto-build per PR
+
+**Tasks:**
+- [ ] Verify `latest` in ghcr.io is outdated (inspect image history)
+- [ ] Option C: add `pull_request: [develop]` to `build.yml` on: triggers with `push-images: true`
+- [ ] Option A (fallback): add inline build step in `dev.yml` before e2e.yml workflow_call
+- [ ] After fix, re-run PR #66 e2e — expect 27/34 passed in CI
+
 ---
 
 ## Scope IN

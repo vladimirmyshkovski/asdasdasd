@@ -7,6 +7,8 @@
 
 ## 1. CI E2E тесты используют prebuilt images, НЕ исходный код ветки
 
+> **⚠️ AGENT ALERT:** Прежде чем debug любой CI e2e failure — **первое** проверь что `latest` image в `ghcr.io` содержит твой код. Если CI e2e падает а `pnpm test:e2e:local` проходит — это 95% outdated image, **не** твой PR сломан. **Source of truth — `pnpm test:e2e:local`**, не CI. Diagnostic procedure и anti-patterns — см. `AGENTS.md` §"Обязательно перед началом работы" и `docs/user-context/preferences/ci-e2e-image-source-of-truth.md`.
+
 **Симптом:** CI статус `E2E Tests / E2E REST` — FAILURE, хотя локальные e2e тесты проходят (25/25).
 
 **Причина:** `.github/workflows/e2e.yml:53-63` пуллит образы из `ghcr.io`:

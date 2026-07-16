@@ -1,5 +1,8 @@
 import crypto from 'crypto';
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
 
 const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000001';
 const SECRET = process.env.JWT_ACCESS_SECRET || 'local-test-secret';
@@ -74,8 +77,103 @@ async function resolveTestAccountId(): Promise<string> {
   return cachedTestAccountId;
 }
 
+interface FreshApiKey {
+  apiKey: string;
+  accountId: string;
+  organizationId: string;
+}
+
+/**
+ * Create a fresh Account + carrier Organization + Owner CustomRole + ApiKey in
+ * one transactional Gel insert. The new Account is NOT a Member of the carrier
+ * Organization, so the Free-Tier quota check (`countOrganizationsByAccount`)
+ * for it is 0 — each e2e file (or test) can create its own quota-1 org
+ * without conflicting with other tests.
+ *
+ * The new ApiKey's `createdBy` is the fresh Account itself: auth-service's
+ * `validateApiKey` returns `.createdBy.id` as `accountId`, so the api-gateway
+ * guard must see the fresh Account's id (not the original OWNER) for the
+ * quota check to apply to a zero-org account.
+ */
+async function freshApiKey(): Promise<FreshApiKey> {
+  const subject = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const apiKeyValue = `kvads_${crypto.randomUUID()}`;
+  const keyHash = crypto.createHash('sha256').update(apiKeyValue).digest('hex');
+  const keyPrefix = apiKeyValue.substring(0, 12);
+  const orgName = `e2e-carrier-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const authDsn =
+    process.env.AUTH_GEL_DSN ||
+    'gel://edgedb:secret@localhost:5656/auth?tls_security=insecure';
+
+  const edgeql = `
+WITH
+  idn := (INSERT ext::auth::Identity {
+    issuer := 'e2e-issuer',
+    subject := '${subject}'
+  }),
+  acc := (INSERT auth::Account {
+    identity := idn
+  }),
+  org := (INSERT auth::Organization {
+    name := '${orgName}'
+  }),
+  owner_role := (INSERT auth::CustomRole {
+    organization := org,
+    name := 'Owner',
+    permissions := [auth::Permission.Owner]
+  }),
+  key := (INSERT auth::ApiKey {
+    organization := org,
+    keyHash := '${keyHash}',
+    keyPrefix := '${keyPrefix}',
+    name := 'e2e-fresh-key',
+    isActive := true,
+    createdBy := acc
+  })
+SELECT {
+  accountId := acc.id,
+  organizationId := org.id
+}
+`;
+
+  const tmpDir = mkdtempSync(join(tmpdir(), 'fresh-api-key-'));
+  const scriptPath = join(tmpDir, 'seed.edgeql');
+  writeFileSync(scriptPath, edgeql, 'utf-8');
+  let output: string;
+  try {
+    output = execFileSync(
+      'gel',
+      [
+        '--no-cli-update-check',
+        '--dsn',
+        authDsn,
+        'query',
+        '--file',
+        scriptPath,
+        '-F',
+        'json',
+      ],
+      { encoding: 'utf-8' },
+    );
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  const parsed = JSON.parse(output.trim()) as Array<{
+    accountId: string;
+    organizationId: string;
+  }>;
+  const row = parsed[0];
+  return {
+    apiKey: apiKeyValue,
+    accountId: row.accountId,
+    organizationId: row.organizationId,
+  };
+}
+
 function apiKeyAuth(account: 'owner' | 'user' = 'owner'): string {
   return account === 'owner' ? OWNER_API_KEY : USER_API_KEY;
 }
 
-export { signAs, uniqueId, uniqueUuid, waitForStack, resolveTestAccountId, apiKeyAuth };
+export { signAs, uniqueId, uniqueUuid, waitForStack, resolveTestAccountId, freshApiKey, apiKeyAuth };
+export type { FreshApiKey };
