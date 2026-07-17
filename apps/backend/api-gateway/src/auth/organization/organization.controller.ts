@@ -25,14 +25,14 @@ import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import {
   CheckPermissionRequestDto,
   CheckPermissionResponseDto,
-  CreateOrganizationRequestDto,
+  CreateOrganizationRequestBodyDto,
   CreateOrganizationResponseDto,
   DeleteOrganizationResponseDto,
   GetOrganizationResponseDto,
   LeaveOrganizationResponseDto,
   ListOrganizationsResponseDto,
   SoftDeleteOrganizationResponseDto,
-  UpdateOrganizationRequestDto,
+  UpdateOrganizationRequestBodyDto,
   UpdateOrganizationResponseDto,
 } from './dto';
 import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
@@ -73,7 +73,7 @@ export class OrganizationController {
   async createOrganization(
     @ApiKeyUser()
     user: ApiKeyUserPayload,
-    @Body() body: Omit<CreateOrganizationRequestDto, 'accountId'>,
+    @Body() body: CreateOrganizationRequestBodyDto,
   ): Promise<CreateOrganizationResponseDto> {
     try {
       const { name, description } = body;
@@ -210,7 +210,7 @@ export class OrganizationController {
   })
   async updateOrganization(
     @Param('id') id: string,
-    @Body() body: Omit<UpdateOrganizationRequestDto, 'id'>,
+    @Body() body: UpdateOrganizationRequestBodyDto,
   ): Promise<UpdateOrganizationResponseDto> {
     try {
       const { success, error } =

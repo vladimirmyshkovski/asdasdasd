@@ -155,4 +155,58 @@ describe('CustomRole (e2e)', () => {
       expect(res.status).toBe(403);
     });
   });
+
+  describe('Validation guard', () => {
+    let targetRoleId: string;
+
+    beforeAll(async () => {
+      const createRes = await request(BASE_URL)
+        .post('/auth/customroles')
+        .set('X-API-KEY', apiKey)
+        .send({
+          organizationId: orgId,
+          name: uniqueId('role'),
+          permissions: [],
+        });
+      expect(createRes.status).toBe(201);
+      targetRoleId = createRes.body.id ?? createRes.body.success?.id;
+      expect(targetRoleId).toBeDefined();
+    });
+
+    it('returns 400 when POST /auth/customroles body is missing permissions', async () => {
+      const res = await request(BASE_URL)
+        .post('/auth/customroles')
+        .set('X-API-KEY', apiKey)
+        .send({
+          organizationId: orgId,
+          name: uniqueId('role'),
+        });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('returns 400 when POST /auth/customroles body contains a non-whitelisted field', async () => {
+      const res = await request(BASE_URL)
+        .post('/auth/customroles')
+        .set('X-API-KEY', apiKey)
+        .send({
+          organizationId: orgId,
+          name: uniqueId('role'),
+          permissions: [],
+          rogueField: 'bad',
+        });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('returns 400 when PATCH /auth/customroles/:id body contains a non-whitelisted field', async () => {
+      const res = await request(BASE_URL)
+        .patch(`/auth/customroles/${targetRoleId}`)
+        .set('X-API-KEY', apiKey)
+        .set('X-Org-Id', orgId)
+        .send({ name: 'valid', rogueField: 'bad' });
+
+      expect(res.status).toBe(400);
+    });
+  });
 });
