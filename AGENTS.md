@@ -15,6 +15,7 @@ pnpm --filter @kvads/e2e-tests test:e2e  # e2e tests (supertest REST + Playwrigh
 pnpm test:e2e:local                       # local e2e: docker compose up + suite + auto-teardown
 pnpm test:e2e:local:teardown             # tear down local e2e containers without running tests
 pnpm pr                             # create PR with Closes #N auto-injected from branch
+pnpm pr:check                       # local mirror of Task Lifecycle Check (§2.5) — fail in <1s before pushing
 ```
 
 **Local e2e в одну команду:** `pnpm test:e2e:local:teardown` поднимает test stack через docker compose, прогоняет supertest + Playwright, и сам делает teardown. Сценарий — `infra/test/run.sh`. Версия без `:teardown` оставляет стэк запущенным для отладки; чисто убить в одной команде нельзя — только через `docker compose -f infra/test/docker-compose.yml down -v`.
