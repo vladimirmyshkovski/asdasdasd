@@ -316,6 +316,28 @@ Auth guard инжектит `accountId`/`orgId`/`roleId` из контекста
 
 **Правило:** для body DTOs в REST-контроллерах — **только явные per-method DTOs**, никогда `Omit<XDto, 'id'>` или `PartialType(XDto)`. ValidationPipe с `whitelist: true` + `forbidNonWhitelisted: true` (уже настроен в `main.ts`) отбрасывает лишние поля, но лучше не иметь лишних полей в типе вообще.
 
+### Урок 8: GitHub Actions quota exhaustion — проверяй quota ДО повторных push при CI fail-fast
+
+**Дата:** 2026-07-17 (Task #74 follow-up)
+**Контекст:** 5 PR подряд (#75, #76, #77, raw pushes, #78) все failed identically за 3-4 сек с `Logs BlobNotFound` — оказалось, **project-wide GitHub Actions minutes были exhausted от предыдущих LLM-сессий**, которые пушили без остановки.
+
+**Symptoms of quota exhaustion (vs code-bug):**
+
+| Marker | Что увидишь |
+|--------|-------------|
+| Job duration | 3-4 сек (до `pnpm install` — тот один 30+ сек) |
+| Logs | `BlobNotFound` через `actions/jobs/{id}/logs`, пустой zip через `gh run download` |
+| Локально | `pnpm lint`, `bash scripts/check-pr-lifecycle.sh --pr <N>` — оба зелёные |
+| История | Кто-то в прошлом (LLM или человек) пушил неудачно много раз |
+
+**Когда виден этот паттерн (≥2 PR, identical fail, fast):**
+
+1. **Спроси пользователя про quota ПЕРЕД 3-м push** — не после. Уже спросил? Тогда debug UI logs (Урок 7). Не спросил? Спроси.
+2. **Для `*.md`-only / config-only изменений** при known-quota-out: `git push` безопасна (workflow не запустится), merge без CI допустим если локальная валидация зелёная.
+3. **Re-trigger через `git commit --allow-empty && git push` ничего не даст** — minutes ещё не восстановились, just waste ещё один push.
+
+**Правило:** quota check — это вопрос maintainer'а, не моя автономная decision. Quota exhaust silent, невозможно обнаружить без спроса. Спрашивай ДО повторных push при CI fail-fast патерне.
+
 ## Глоссарий проекта
 
 | Термин | Определение |
