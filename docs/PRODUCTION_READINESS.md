@@ -1,0 +1,81 @@
+# Production Readiness Scoreboard
+
+> Snapshot of production-readiness state per service / domain.
+> Append-only log of milestones. Score updates append a row to the "History" column of each domain.
+
+**Last updated:** 2026-07-17
+**Owner:** #96 production-readiness initiative (started 2026-07-15)
+**Threshold:** ≥85/100 + §3 (Authorization) blocking clean
+
+## TL;DR
+
+- **Audited:** 1 domain (api-gateway/src/auth) → 99/100 ✅ production-ready
+- **Not yet audited:** 5 api-gateway domains + 5 backend services + 3 frontend apps
+- **Open work:** 1pt = audit log (TASKS/41, out of scope for #96)
+- **No domain** is currently below threshold
+
+## Scoreboard — api-gateway domains
+
+> Audit checklist: [`docs/CHECKLISTS/SERVICE_READINESS.md`](./CHECKLISTS/SERVICE_READINESS.md) (15 sections, 100 pts).
+
+| Domain         | Score  | Status              | Last audited | Open work                                  |
+| -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
+| `auth/`        | 99/100 | ✅ production-ready | 2026-07-17   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
+| `cms/`         | —/100  | not audited         | —            | —                                          |
+| `telegram/`    | —/100  | not audited         | —            | —                                          |
+| `billing/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
+| `media/`       | —/100  | not audited         | —            | —                                          |
+| `payment/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
+| `health/`      | n/a    | trivial (Terminus)  | —            | N/A — no business logic                    |
+
+## Scoreboard — backend services (gRPC)
+
+> No dedicated checklist yet. Use `apps/backend/<service>/AGENTS.md` (where present) + api-gateway-domain audit pattern as a starting point.
+
+| Service                  | Status      | Notes                                    |
+| ------------------------ | ----------- | ---------------------------------------- |
+| `auth-service`           | not audited | shares types with `api-gateway/auth`     |
+| `cms-service`            | not audited | —                                        |
+| `telegram-service`       | not audited | 186 src files — largest service          |
+| `payment-service`        | WIP         | WIP per AGENTS.md (build skipped)        |
+| `billing-service`        | WIP         | WIP per AGENTS.md, hybrid HTTP+gRPC      |
+
+## Scoreboard — frontend apps
+
+| App                       | Status      | Notes                          |
+| ------------------------- | ----------- | ------------------------------ |
+| `apps/frontend/app`       | not audited | Astro main app (PWA) — 226 src |
+| `apps/frontend/site`      | not audited | Public site, SSR, i18n         |
+| `apps/frontend/publications` | not audited | Publications viewer — minimal |
+
+## Recent milestones (append-only)
+
+- **2026-07-17** — PR #71 — api-gateway/src/auth **98 → 99** (per-method body DTOs + 8 new e2e tests). Squash-commit `2c5b73e0e`. All 10 CI jobs green including E2E Tests on CI.
+- **2026-07-15** — commit `c8995770c` — api-gateway/src/auth **→ 98/100** (lint regressions + CORS env + Zod config + PermissionGuard negative tests + `@Throttle` per-endpoint on apikey).
+- **2026-07-15** — commit `f2733697f` — api-gateway/src/auth **→ 96/100** (CORS hardening + config schema + exception filter envelope).
+- **2026-07-10** — commit `cbe7d7424` — api-gateway/e2e: **29/29 active tests passing** (5 skipped, pre-existing), fully passing local e2e suite.
+
+## Open work (not yet shipped)
+
+- **api-gateway/src/auth** — 1pt remaining = audit log ([#41](../TASKS/41-realizovat-auditlog.md)). Out of scope for #96 (separate task).
+- **api-gateway/** other domains — `cms/`, `telegram/`, `billing/`, `media/`, `payment/` — not yet audited. Follow same pattern as #96.
+- **Backend services** — no dedicated audit checklist. Need to author `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` first.
+- **Frontend apps** — no audit checklist exists. Astro apps have different concerns (SSR, hydration, i18n).
+
+## How to audit a new domain
+
+1. Read the checklist: [`docs/CHECKLISTS/SERVICE_READINESS.md`](./CHECKLISTS/SERVICE_READINESS.md) (15 sections, 100 pts).
+2. Walk the codebase: `apps/backend/api-gateway/src/<domain>/` — controllers, resolvers, guards, DTOs, services.
+3. Score each section; total ≤100.
+4. Add a row to **Scoreboard** + append a milestone to **Recent milestones** (date, score, PR/commit, what changed).
+5. If score < 85 or §3 (Authorization) is not blocking-clean: status = ❌, list blockers in **Open work**.
+6. If shipping: ensure `gh pr merge --squash` produces a conventional title (drives semantic-release per `CONTRIBUTING.md`).
+
+## See also
+
+- `docs/CHECKLISTS/SERVICE_READINESS.md` — the audit checklist itself
+- `docs/INVESTIGATION.md` — architectural decisions and lessons learned
+- `docs/KNOWN_ISSUES.md` — recurring issues + workarounds
+- `TASKS/96-auth-api-gateway-production-readiness.md` — full task #96 history
+- `CONTRIBUTING.md` — git workflow + PR conventions + §8 Done Criteria
+- `apps/backend/api-gateway/AGENTS.md` — api-gateway conventions (REST/GQL split, dual auth, error handling)
