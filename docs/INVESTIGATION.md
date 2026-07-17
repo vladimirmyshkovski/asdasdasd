@@ -248,14 +248,30 @@ Payment-service требует `typescript@^5.9.3` из-за транзитив�
 
 `Task Lifecycle Check (§2.5)` workflow в `.github/workflows/dev.yml` читает `github.event.pull_request.body` — **снимок, захваченный в момент события** (открытие PR или push коммита). Последующие правки body через `gh pr edit --body`, `gh pr edit --body-file`, `gh api PATCH .../pulls/$N` **НЕ триггерят workflow повторно**, и `gh run rerun --failed` использует тот же закэшированный body, который упал.
 
-**Симптом:** workflow падает на `§8 Chat-confirm rule` (`❌ No evidence of chat-confirm`), даже если в текущем body есть `chat-confirm: ✅`. Причина — body был отредактирован после push, но workflow использует snapshot с первого push.
+**Симптом:** workflow падает на одной из двух text-based проверок в `Task Lifecycle Check` job:
+
+| Проверка | Regex (workflow) | Типичный symptom (red) |
+|----------|------------------|------------------------|
+| `§2.5 Step 1 — Task reference` | `(Closes #[0-9]+\|TASKS/[A-Za-z0-9_-]+\.md)` | `❌ PR does not reference any task. Add 'Closes #N' or link a TASKS/*.md file.` |
+| `§8 Chat-confirm rule` | `chat-confirm\|✅ Chat-Confirm\|chat confirm` (case-insensitive) | `❌ No evidence of chat-confirm in PR body. §8 requires human chat-confirm before merge.` |
+
+Body выглядит правильным (содержит и `Closes #N`, и `chat-confirm: ✅`), но workflow использует snapshot с предыдущего push. Это не bug workflow — это design: каждое `pull_request` event фиксирует body один раз, и reruns используют тот же snapshot.
 
 **Что работает** (force fresh workflow run с актуальным body):
 1. `git commit --allow-empty -m "chore: re-trigger CI"`
 2. `git push` — push триггерит новый workflow с актуальным body
 3. Через ~5-15 минут workflow завершается с актуальным результатом
 
-**Правило:** если нужно обновить body для §2.5/§8 проверок — всегда делай `git commit --allow-empty && git push`, никогда не полагайся только на `gh pr edit`.
+**Правило:** если нужно обновить body для §2.5/§8 проверок — всегда делай `git commit --allow-empty && git push`, никогда не полагайся только на `gh pr edit` / `gh api PATCH`.
+
+**Локальная проверка** (без CI round-trip): `scripts/check-pr-lifecycle.sh` — точное зеркало всех 5 проверок из `task-lifecycle-check` job. Использовать перед push, чтобы fail за <1s вместо 60-120s CI:
+```bash
+scripts/check-pr-lifecycle.sh --current          # PR текущей ветки
+scripts/check-pr-lifecycle.sh --pr 72            # конкретный PR
+scripts/check-pr-lifecycle.sh --body "..."       # offline-тест нового body
+```
+
+Скрипт **должен** оставаться faithful mirror: при любой правке regex в `.github/workflows/dev.yml` (job id `task-lifecycle-check`, lines 23-78) зеркалить ту же правку в скрипте. Расхождение = пропущенные находки или ложные срабатывания.
 
 См. `docs/CI-CD.md` §"Task Lifecycle Check", `docs/KNOWN_ISSUES.md` §"Task Lifecycle Check (§2.5) fails on first push".
 
