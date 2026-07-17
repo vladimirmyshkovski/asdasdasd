@@ -62,7 +62,7 @@ export class InvitationController {
   async createInvitation(
     @Body() body: CreateInvitationRequestDto,
     @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    _user: ApiKeyUserPayload,
   ): Promise<CreateInvitationResponseDto> {
     try {
       const { organizationId, email, roleId } = body;
@@ -162,7 +162,7 @@ export class InvitationController {
   async listInvitationsByOrgId(
     @Query('organizationId') organizationId: string,
     @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    _user: ApiKeyUserPayload,
   ): Promise<ListInvitationsByOrgIdResponseDto> {
     try {
       const response =
@@ -197,7 +197,7 @@ export class InvitationController {
   async acceptInvitation(
     @Body() body: AcceptInvitationRequestDto,
     @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    _user: ApiKeyUserPayload,
   ): Promise<AcceptInvitationResponseDto> {
     try {
       const { token } = body;
@@ -236,7 +236,7 @@ export class InvitationController {
   async revokeInvitation(
     @Param('id') id: string,
     @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    _user: ApiKeyUserPayload,
   ): Promise<RevokeInvitationResponseDto> {
     try {
       const response = await this.invitationService.revokeInvitation(id);

@@ -13,6 +13,14 @@ export interface NestConfig {
 
 export interface CorsConfig {
   enabled: boolean;
+  /**
+   * Explicit origin allowlist. Empty array = CORS effectively disabled
+   * even if `enabled: true` (origin: false).
+   *
+   * Set via `CORS_ALLOWED_ORIGINS` env var (comma-separated, e.g.
+   * `https://app.kvads.com,https://staging.kvads.com`).
+   */
+  allowedOrigins: string[];
 }
 
 export interface SwaggerConfig {

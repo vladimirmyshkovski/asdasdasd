@@ -63,6 +63,9 @@ async function bootstrap() {
   const swaggerConfig = configService.get<SwaggerConfig>(
     'swagger',
   ) as SwaggerConfig;
+  const nestConfig = configService.get<{ port: number }>('nest') as {
+    port: number;
+  };
 
   // Swagger Api
   if (swaggerConfig.enabled) {
@@ -110,11 +113,34 @@ async function bootstrap() {
 
   // Cors
   if (corsConfig.enabled) {
-    app.enableCors();
+    if (corsConfig.allowedOrigins.length > 0) {
+      // Explicit origin allowlist — set `Access-Control-Allow-Origin` to
+      // the matching origin instead of `*`. Without this the previous
+      // `app.enableCors()` call served `*` to every request, which is
+      // unsafe in production behind credentials.
+      app.enableCors({
+        origin: (
+          origin: string | undefined,
+          callback: (err: Error | null, allow?: boolean) => void,
+        ) => {
+          if (!origin || corsConfig.allowedOrigins.includes(origin)) {
+            callback(null, true);
+          } else {
+            callback(new Error(`Origin ${origin} not allowed by CORS`));
+          }
+        },
+        credentials: true,
+      });
+    } else {
+      // Empty allowlist = CORS effectively disabled (no
+      // Access-Control-Allow-Origin header echoed). Operators must
+      // populate CORS_ALLOWED_ORIGINS to enable cross-origin requests.
+      app.enableCors({ origin: false });
+    }
   }
 
   await app.startAllMicroservices();
-  await app.listen(4000);
+  await app.listen(nestConfig.port);
   /*
   if (module.hot) {
     module.hot.accept();

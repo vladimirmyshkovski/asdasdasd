@@ -62,8 +62,7 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
     const organizationId =
       (typeof req.headers['x-org-id'] === 'string'
         ? (req.headers['x-org-id'] as string)
-        : undefined) ??
-      req.user?.organizationId;
+        : undefined) ?? req.user?.organizationId;
 
     if (!accountId) {
       throw new ForbiddenException('Account not found in context');
