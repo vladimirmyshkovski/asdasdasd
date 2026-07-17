@@ -92,4 +92,16 @@ describe('Organization (e2e)', () => {
       expect(response.status).toBe(200);
     });
   });
+
+  describe('Validation guard', () => {
+    it('returns 400 when POST /auth/organizations body is missing required name', async () => {
+      const { apiKey } = await freshApiKey();
+      const response = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', apiKey)
+        .send({ description: 'x' });
+
+      expect(response.status).toBe(400);
+    });
+  });
 });

@@ -28,7 +28,7 @@ import {
   DeleteTeamResponseDto,
   GetTeamResponseDto,
   ListTeamsByOrgIdResponseDto,
-  UpdateTeamRequestDto,
+  UpdateTeamRequestBodyDto,
   UpdateTeamResponseDto,
 } from './dto';
 import { TeamServiceErrorCode } from '@proto/auth/team.pb';
@@ -165,7 +165,7 @@ export class TeamController {
     @ApiKeyUser()
     user: ApiKeyUserPayload,
     @Param('id') id: string,
-    @Body() body: Omit<UpdateTeamRequestDto, 'id'>,
+    @Body() body: UpdateTeamRequestBodyDto,
   ): Promise<UpdateTeamResponseDto> {
     try {
       const response = await this.teamService.updateTeam(
