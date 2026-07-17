@@ -275,6 +275,32 @@ scripts/check-pr-lifecycle.sh --body "..."       # offline-тест нового
 
 См. `docs/CI-CD.md` §"Task Lifecycle Check", `docs/KNOWN_ISSUES.md` §"Task Lifecycle Check (§2.5) fails on first push".
 
+### Урок 7: Когда CI не стартует — diagnostics требуют UI access
+
+**Дата:** 2026-07-17 (Task #74 follow-up)
+**Контекст:** PR #75, #76, #77 — все три закрыты/висели как not-mergeable с одинаковым паттерном: `Quality Gate / Lint` и `Task Lifecycle Check (§2.5)` оба failed в **3-4 секунды** (`Build PR image`, `E2E Tests`, `Quality Gate / Build` — `skipping`). Локальные проверки (`scripts/check-pr-lifecycle.sh`, `pnpm lint`) проходили каждый раз чисто.
+
+**Что я исключил (через попытки PR #75/#76/#77):**
+
+| Гипотеза | Проверка | Результат |
+|----------|----------|-----------|
+| Body snapshot issue (см. Урок 5) | PR #77 — fresh `docs/74-pr-lifecycle-script` ветка, **fresh OPEN event** | Fail в 3s |
+| Body content issue | PR #77 body = `chat-confirm: ✅ Closes #74` (минимальный, проходит все 5 checks локально) | Fail в 3s |
+| `package.json` change breaks Lint | PR #76 — package.json без изменений (только `scripts/` + `docs/`) | Fail в 3s |
+| `scripts/check-pr-lifecycle.sh` triggers issue | Force-push amend на PR #76 → drop script → docs-only | Fail в 3s |
+| `feature/*` branch naming | PR #77 на `docs/74-pr-lifecycle-script` (как `docs/production-readiness-scoreboard` для PR #72 который прошёл) | Fail в 3s |
+
+**Что я НЕ смог проверить:**
+
+- **Конкретный stderr каждого failing step.** Logs удалялись мгновенно (`BlobNotFound` через `actions/jobs/{id}/logs` и пустой `actions/runs/{id}/logs.zip` через `gh run download`). Это мешает увидеть, упал ли `pnpm install --frozen-lockfile` или какой-то конкретный step.
+- **Сравнение PR #71 (PASSED) vs PR #77 (FAILED)** на уровне workflow runner — нет доступа к runner logs, которые показывают environment diff.
+
+**3-секундный timeout** значит job упал до того, как `pnpm install --frozen-lockfile` успел запуститься (тот обычно 30-90 сек минимум). Это указывает на **первый шаг workflow** (после `actions/checkout@v4`) — `pnpm/action-setup@v4` или `actions/setup-node@v4` — или step `Install protoc` — или даже pre-job `concurrency: cancel-in-progress: true` отменяет что-то не то.
+
+**Решение:** нужен человек с доступом к GitHub UI (через `https://github.com/vladimirmyshkovski/asdasdasd/actions/runs/29588235339` для run PR #76, или любой из runs 29591005709/29591123516 для #77), чтобы прочитать конкретный stderr. Локально скрипт `scripts/check-pr-lifecycle.sh` валидирован через 5 positive + 5 negative tests и может использоваться вне зависимости от merge.
+
+**Правило:** если 3+ последовательных PR с одинаковым fail паттерном и нет logs — **не тратить CI cycles** на одинаковые tests. Каждый push = 60-90s CI run. Лучше спросить пользователя заранее.
+
 ### Урок 6: `Omit<XDto, 'id'>` оставляет mass-assignment vectors открытыми
 
 До task #96 controllers использовали `Omit<XDto, 'id'>` для request body — выглядит безопасно (нет `id`), но **несёт остальные поля proto-типа**. Например, `CreateOrganizationRequestDto` содержит `accountId` (владелец организации). `Omit<..., 'id'>` не убирает `accountId` из body — тамперенный POST с `accountId: '<other-user-uuid>'` создаст организацию от чужого имени.
