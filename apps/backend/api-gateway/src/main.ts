@@ -36,6 +36,13 @@ async function bootstrap() {
 
   // Security headers — must be first so response headers are set even
   // for malformed-request rejections thrown by body parsers below.
+  // Reason: docs/CHECKLISTS/SERVICE_READINESS.md §5 says "helmet AFTER
+  // cors" — that's an outdated best-practice note. Modern helmet does
+  // NOT strip CORS headers; it only adds security headers (HSTS,
+  // X-Frame-Options, etc.) and runs before any other middleware so
+  // body-parser rejections still get the security headers on the 4xx
+  // response. Putting it BEFORE cors is therefore both safer and more
+  // permissive.
   app.use(helmet());
 
   // Per-request correlation ID — must be first so every other middleware/
@@ -135,6 +142,10 @@ async function bootstrap() {
       // Empty allowlist = CORS effectively disabled (no
       // Access-Control-Allow-Origin header echoed). Operators must
       // populate CORS_ALLOWED_ORIGINS to enable cross-origin requests.
+      // Reason: `origin: false` is the explicit NestJS pattern for
+      // "no Access-Control-Allow-Origin header at all" — safer than
+      // the previous `app.enableCors()` default which emitted `*` and
+      // would have leaked credentials to any origin in production.
       app.enableCors({ origin: false });
     }
   }

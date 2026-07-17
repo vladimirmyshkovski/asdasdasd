@@ -59,6 +59,9 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
     // (e.g. a freshApiKey carrier org acting on a newly created org)
     // resolve to the resource's actual org instead of the api-key's
     // carrier org. Falls back to the api-key's bound orgId.
+    // Reason: if we used req.user.organizationId first, an api-key bound
+    // to org A would silently fail to operate on org B (the one it just
+    // created or was just invited to). Order matters.
     const organizationId =
       (typeof req.headers['x-org-id'] === 'string'
         ? (req.headers['x-org-id'] as string)

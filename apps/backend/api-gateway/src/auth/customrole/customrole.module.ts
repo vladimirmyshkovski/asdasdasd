@@ -30,6 +30,12 @@ import { CustomRoleController } from './customrole.controller';
     AccountService,
     JwtService,
     ApikeyGrpcService,
+    // PermissionGuard must be in THIS module's providers even though
+    // it's @Global() — NestJS needs the module to "own" the instance
+    // before another module's controller can inject it via @UseGuards.
+    // Reason: registered the hard way after seeing "Nest can't resolve
+    // dependencies of the PermissionGuard" errors when consumers used
+    // @UseGuards(PermissionGuard) without listing it in providers.
     PermissionGuard,
   ],
   exports: [CustomRoleResolver, CustomRoleService],

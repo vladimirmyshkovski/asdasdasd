@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -51,6 +52,10 @@ export class ApikeyRestController {
    */
   @Post()
   @HttpCode(201)
+  // Tighter than the global 100/60s default — apikey creation is a
+  // sensitive operation that should be throttled aggressively to
+  // bound brute-force / key-farming attempts against a single JWT.
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Create an API key for a given organization',
     description:
@@ -106,6 +111,10 @@ export class ApikeyRestController {
    */
   @Post(':id/revoke')
   @HttpCode(200)
+  // Tighter than the global 100/60s default — a flood of revoke
+  // requests against a guessed key prefix is an abuse vector; bound
+  // it the same way we bound createKey.
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Revoke (soft-delete) an API key',
     description:
