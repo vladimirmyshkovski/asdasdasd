@@ -35,4 +35,58 @@ describe('Member (e2e)', () => {
       expect(res.status).toBe(403);
     });
   });
+
+  describe('Validation guard', () => {
+    let adminApiKey: string;
+    let orgId: string;
+    let roleId: string;
+
+    beforeAll(async () => {
+      const admin = await freshApiKey();
+      adminApiKey = admin.apiKey;
+
+      const orgResponse = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', adminApiKey)
+        .send({
+          name: uniqueId('org'),
+          description: 'Validation test organization',
+        });
+      expect(orgResponse.status).toBe(201);
+      orgId = orgResponse.body.success?.id;
+      expect(orgId).toBeDefined();
+
+      const roleResponse = await request(BASE_URL)
+        .post('/auth/customroles')
+        .set('X-API-KEY', adminApiKey)
+        .send({
+          organizationId: orgId,
+          name: uniqueId('role'),
+          permissions: [],
+        });
+      expect(roleResponse.status).toBe(201);
+      roleId = roleResponse.body.id ?? roleResponse.body.success?.id;
+      expect(roleId).toBeDefined();
+    });
+
+    it('returns 400 when POST /auth/members body is missing accountId', async () => {
+      const res = await request(BASE_URL)
+        .post('/auth/members')
+        .set('X-API-KEY', adminApiKey)
+        .send({
+          organizationId: orgId,
+          roleId,
+        });
+
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('Auth guard', () => {
+    it('returns 401 when DELETE /auth/members/:id is called without X-API-KEY', async () => {
+      const res = await request(BASE_URL).delete(`/auth/members/${uniqueId('member')}`);
+
+      expect(res.status).toBe(401);
+    });
+  });
 });

@@ -32,7 +32,7 @@ import {
   DeleteMemberResponseDto,
   GetMemberResponseDto,
   ListMembersByOrgIdResponseDto,
-  UpdateMemberRequestDto,
+  UpdateMemberRequestBodyDto,
   UpdateMemberResponseDto,
 } from './dto';
 
@@ -145,9 +145,9 @@ export class MemberController {
   })
   async updateMember(
     @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    _user: ApiKeyUserPayload,
     @Param('id') id: string,
-    @Body() body: Omit<UpdateMemberRequestDto, 'id'>,
+    @Body() body: UpdateMemberRequestBodyDto,
   ): Promise<UpdateMemberResponseDto> {
     const response = await this.memberService.updateMember(id, body.roleId);
     if (response.success) return { success: response.success };

@@ -30,7 +30,7 @@ import {
   DeleteCustomRoleResponseDto,
   GetCustomRoleResponseDto,
   ListCustomRolesByOrgIdResponseDto,
-  UpdateCustomRoleRequestDto,
+  UpdateCustomRoleRequestBodyDto,
   UpdateCustomRoleResponseDto,
 } from './dto';
 import { CustomRoleService } from './customrole.service';
@@ -150,7 +150,7 @@ export class CustomRoleController {
     @ApiKeyUser()
     user: ApiKeyUserPayload,
     @Param('id') id: string,
-    @Body() body: Omit<UpdateCustomRoleRequestDto, 'id'>,
+    @Body() body: UpdateCustomRoleRequestBodyDto,
   ): Promise<UpdateCustomRoleResponseDto> {
     const response = await this.customRoleService.updateCustomRole(
       id,
