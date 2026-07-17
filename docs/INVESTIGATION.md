@@ -248,16 +248,58 @@ Payment-service требует `typescript@^5.9.3` из-за транзитив�
 
 `Task Lifecycle Check (§2.5)` workflow в `.github/workflows/dev.yml` читает `github.event.pull_request.body` — **снимок, захваченный в момент события** (открытие PR или push коммита). Последующие правки body через `gh pr edit --body`, `gh pr edit --body-file`, `gh api PATCH .../pulls/$N` **НЕ триггерят workflow повторно**, и `gh run rerun --failed` использует тот же закэшированный body, который упал.
 
-**Симптом:** workflow падает на `§8 Chat-confirm rule` (`❌ No evidence of chat-confirm`), даже если в текущем body есть `chat-confirm: ✅`. Причина — body был отредактирован после push, но workflow использует snapshot с первого push.
+**Симптом:** workflow падает на одной из двух text-based проверок в `Task Lifecycle Check` job:
+
+| Проверка | Regex (workflow) | Типичный symptom (red) |
+|----------|------------------|------------------------|
+| `§2.5 Step 1 — Task reference` | `(Closes #[0-9]+\|TASKS/[A-Za-z0-9_-]+\.md)` | `❌ PR does not reference any task. Add 'Closes #N' or link a TASKS/*.md file.` |
+| `§8 Chat-confirm rule` | `chat-confirm\|✅ Chat-Confirm\|chat confirm` (case-insensitive) | `❌ No evidence of chat-confirm in PR body. §8 requires human chat-confirm before merge.` |
+
+Body выглядит правильным (содержит и `Closes #N`, и `chat-confirm: ✅`), но workflow использует snapshot с предыдущего push. Это не bug workflow — это design: каждое `pull_request` event фиксирует body один раз, и reruns используют тот же snapshot.
 
 **Что работает** (force fresh workflow run с актуальным body):
 1. `git commit --allow-empty -m "chore: re-trigger CI"`
 2. `git push` — push триггерит новый workflow с актуальным body
 3. Через ~5-15 минут workflow завершается с актуальным результатом
 
-**Правило:** если нужно обновить body для §2.5/§8 проверок — всегда делай `git commit --allow-empty && git push`, никогда не полагайся только на `gh pr edit`.
+**Правило:** если нужно обновить body для §2.5/§8 проверок — всегда делай `git commit --allow-empty && git push`, никогда не полагайся только на `gh pr edit` / `gh api PATCH`.
+
+**Локальная проверка** (без CI round-trip): `scripts/check-pr-lifecycle.sh` — точное зеркало всех 5 проверок из `task-lifecycle-check` job. Использовать перед push, чтобы fail за <1s вместо 60-120s CI:
+```bash
+scripts/check-pr-lifecycle.sh --current          # PR текущей ветки
+scripts/check-pr-lifecycle.sh --pr 72            # конкретный PR
+scripts/check-pr-lifecycle.sh --body "..."       # offline-тест нового body
+```
+
+Скрипт **должен** оставаться faithful mirror: при любой правке regex в `.github/workflows/dev.yml` (job id `task-lifecycle-check`, lines 23-78) зеркалить ту же правку в скрипте. Расхождение = пропущенные находки или ложные срабатывания.
 
 См. `docs/CI-CD.md` §"Task Lifecycle Check", `docs/KNOWN_ISSUES.md` §"Task Lifecycle Check (§2.5) fails on first push".
+
+### Урок 7: Когда CI не стартует — diagnostics требуют UI access
+
+**Дата:** 2026-07-17 (Task #74 follow-up)
+**Контекст:** PR #75, #76, #77 — все три закрыты/висели как not-mergeable с одинаковым паттерном: `Quality Gate / Lint` и `Task Lifecycle Check (§2.5)` оба failed в **3-4 секунды** (`Build PR image`, `E2E Tests`, `Quality Gate / Build` — `skipping`). Локальные проверки (`scripts/check-pr-lifecycle.sh`, `pnpm lint`) проходили каждый раз чисто.
+
+**Что я исключил (через попытки PR #75/#76/#77):**
+
+| Гипотеза | Проверка | Результат |
+|----------|----------|-----------|
+| Body snapshot issue (см. Урок 5) | PR #77 — fresh `docs/74-pr-lifecycle-script` ветка, **fresh OPEN event** | Fail в 3s |
+| Body content issue | PR #77 body = `chat-confirm: ✅ Closes #74` (минимальный, проходит все 5 checks локально) | Fail в 3s |
+| `package.json` change breaks Lint | PR #76 — package.json без изменений (только `scripts/` + `docs/`) | Fail в 3s |
+| `scripts/check-pr-lifecycle.sh` triggers issue | Force-push amend на PR #76 → drop script → docs-only | Fail в 3s |
+| `feature/*` branch naming | PR #77 на `docs/74-pr-lifecycle-script` (как `docs/production-readiness-scoreboard` для PR #72 который прошёл) | Fail в 3s |
+
+**Что я НЕ смог проверить:**
+
+- **Конкретный stderr каждого failing step.** Logs удалялись мгновенно (`BlobNotFound` через `actions/jobs/{id}/logs` и пустой `actions/runs/{id}/logs.zip` через `gh run download`). Это мешает увидеть, упал ли `pnpm install --frozen-lockfile` или какой-то конкретный step.
+- **Сравнение PR #71 (PASSED) vs PR #77 (FAILED)** на уровне workflow runner — нет доступа к runner logs, которые показывают environment diff.
+
+**3-секундный timeout** значит job упал до того, как `pnpm install --frozen-lockfile` успел запуститься (тот обычно 30-90 сек минимум). Это указывает на **первый шаг workflow** (после `actions/checkout@v4`) — `pnpm/action-setup@v4` или `actions/setup-node@v4` — или step `Install protoc` — или даже pre-job `concurrency: cancel-in-progress: true` отменяет что-то не то.
+
+**Решение:** нужен человек с доступом к GitHub UI (через `https://github.com/vladimirmyshkovski/asdasdasd/actions/runs/29588235339` для run PR #76, или любой из runs 29591005709/29591123516 для #77), чтобы прочитать конкретный stderr. Локально скрипт `scripts/check-pr-lifecycle.sh` валидирован через 5 positive + 5 negative tests и может использоваться вне зависимости от merge.
+
+**Правило:** если 3+ последовательных PR с одинаковым fail паттерном и нет logs — **не тратить CI cycles** на одинаковые tests. Каждый push = 60-90s CI run. Лучше спросить пользователя заранее.
 
 ### Урок 6: `Omit<XDto, 'id'>` оставляет mass-assignment vectors открытыми
 
@@ -273,6 +315,28 @@ Payment-service требует `typescript@^5.9.3` из-за транзитив�
 Auth guard инжектит `accountId`/`orgId`/`roleId` из контекста. Body никогда не может перезаписать идентичность.
 
 **Правило:** для body DTOs в REST-контроллерах — **только явные per-method DTOs**, никогда `Omit<XDto, 'id'>` или `PartialType(XDto)`. ValidationPipe с `whitelist: true` + `forbidNonWhitelisted: true` (уже настроен в `main.ts`) отбрасывает лишние поля, но лучше не иметь лишних полей в типе вообще.
+
+### Урок 8: GitHub Actions quota exhaustion — проверяй quota ДО повторных push при CI fail-fast
+
+**Дата:** 2026-07-17 (Task #74 follow-up)
+**Контекст:** 5 PR подряд (#75, #76, #77, raw pushes, #78) все failed identically за 3-4 сек с `Logs BlobNotFound` — оказалось, **project-wide GitHub Actions minutes были exhausted от предыдущих LLM-сессий**, которые пушили без остановки.
+
+**Symptoms of quota exhaustion (vs code-bug):**
+
+| Marker | Что увидишь |
+|--------|-------------|
+| Job duration | 3-4 сек (до `pnpm install` — тот один 30+ сек) |
+| Logs | `BlobNotFound` через `actions/jobs/{id}/logs`, пустой zip через `gh run download` |
+| Локально | `pnpm lint`, `bash scripts/check-pr-lifecycle.sh --pr <N>` — оба зелёные |
+| История | Кто-то в прошлом (LLM или человек) пушил неудачно много раз |
+
+**Когда виден этот паттерн (≥2 PR, identical fail, fast):**
+
+1. **Спроси пользователя про quota ПЕРЕД 3-м push** — не после. Уже спросил? Тогда debug UI logs (Урок 7). Не спросил? Спроси.
+2. **Для `*.md`-only / config-only изменений** при known-quota-out: `git push` безопасна (workflow не запустится), merge без CI допустим если локальная валидация зелёная.
+3. **Re-trigger через `git commit --allow-empty && git push` ничего не даст** — minutes ещё не восстановились, just waste ещё один push.
+
+**Правило:** quota check — это вопрос maintainer'а, не моя автономная decision. Quota exhaust silent, невозможно обнаружить без спроса. Спрашивай ДО повторных push при CI fail-fast патерне.
 
 ## Глоссарий проекта
 
