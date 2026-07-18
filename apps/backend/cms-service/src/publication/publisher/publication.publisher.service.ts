@@ -1,14 +1,14 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
+import { CmsServiceError } from '@kvads/common-module';
 import {
   FileRequestDto,
   GetPublicationByIdOutputDto,
 } from '@kvads/proto/target/cms/publication/dto';
-import {
-  PublicationServiceErrorCode,
-  type PublishPublicationByIdRequest,
-  type PublishPublicationByIdResponse,
-  type UnpublishPublicationByIdRequest,
-  type UnpublishPublicationByIdResponse,
+import type {
+  PublishPublicationByIdRequest,
+  PublishPublicationByIdResponse,
+  UnpublishPublicationByIdRequest,
+  UnpublishPublicationByIdResponse,
 } from '@kvads/proto/target/cms/publication/publication.pb';
 import type {
   DeletePostByIdRequest,
@@ -27,14 +27,14 @@ import {
   PublicationJobDatabaseProvider,
 } from '../provider';
 import { TelegramChannelGrpcServiseProvider } from '../provider/grcp.channel.provider';
-import { handlePublicationServiceError } from '../publication.handler';
 
 /**
  * PublicationPublisherService — publishing lifecycle for publications.
  *
  * Owns: Bull queue task creation, scheduled setTimeout tasks, telegram/gRPC
  * publish/unpublish/updatePost calls, post-deletion. Reads publication data
- * via PublicationCrudService, writes back via PublicationDatabaseProvider.
+ * via PublicationCrudService (which throws `CmsServiceError` on missing
+ * records), writes back via PublicationDatabaseProvider.
  *
  * Public surface (preserved from PublicationService for cross-service callers
  * — publication.controller, publication.consumer):
@@ -48,6 +48,10 @@ import { handlePublicationServiceError } from '../publication.handler';
  * Mixed CRUD+publisher methods (createPublication, deletePublicationById,
  * restorePublicationById, updatePublicatedPostByPublicationId) stay in
  * PublicationService which delegates to this service for publishing work.
+ *
+ * All errors thrown as `CmsServiceError`. The controller boundary
+ * (`publication.controller.ts`) catches and converts to proto `oneof error`
+ * via `toPublicationErrorResponse`.
  */
 @Injectable()
 export class PublicationPublisherService {
@@ -117,91 +121,76 @@ export class PublicationPublisherService {
   async publishPublicationById(
     input: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
-    try {
-      const { id } = input;
-      const publication = await this.publicationCrudService.getPublicationById({
-        id,
-      });
+    const { id } = input;
+    const publication = await this.publicationCrudService.getPublicationById({
+      id,
+    });
 
-      if (publication.postId) {
-        return handlePublicationServiceError({
-          code: PublicationServiceErrorCode.PUBLICATION_IS_ALREADY_PUBLISHED,
-        });
-      }
-
-      const { plan, startDate, endDate } = publication;
-      const channelId = String(publication.channelId);
-      const content = await this.getContentByPublication(publication);
-      const files = JSON.parse(content) as FileRequestDto[];
-
-      const { postId } = await this.publishPostAndGetOutput({
-        channelId,
-        files,
-      });
-      const contentId = String(publication.content?.id);
-      const planId = plan.id;
-      const status: PublicationStatus = 'Published';
-
-      await this.publicationDatabaseProvider.updatePublicationById({
-        id,
-        channelId,
-        postId,
-        contentId,
-        planId,
-        startDate,
-        endDate,
-        status,
-      });
-
-      return { success: { id: postId } };
-    } catch (err) {
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
+    if (publication.postId) {
+      throw new CmsServiceError({
+        code: 'PUBLICATION_IS_ALREADY_PUBLISHED',
+        message: 'Publication is already published',
       });
     }
+
+    const { plan, startDate, endDate } = publication;
+    const channelId = String(publication.channelId);
+    const content = await this.getContentByPublication(publication);
+    const files = JSON.parse(content) as FileRequestDto[];
+
+    const { postId } = await this.publishPostAndGetOutput({
+      channelId,
+      files,
+    });
+    const contentId = String(publication.content?.id);
+    const planId = plan.id;
+    const status: PublicationStatus = 'Published';
+
+    await this.publicationDatabaseProvider.updatePublicationById({
+      id,
+      channelId,
+      postId,
+      contentId,
+      planId,
+      startDate,
+      endDate,
+      status,
+    });
+
+    return { success: { id: postId } };
   }
 
   async unpublishPublicationById(
     input: UnpublishPublicationByIdRequest,
   ): Promise<UnpublishPublicationByIdResponse> {
-    try {
-      const { id } = input;
-      const publication = await this.publicationCrudService.getPublicationById({
-        id,
+    const { id } = input;
+    // publicationCrudService.getPublicationById throws
+    // CmsServiceError(PUBLICATION_DOES_NOT_EXIST) directly when not found.
+    const publication = await this.publicationCrudService.getPublicationById({
+      id,
+    });
+    const { postId, content, plan, channelId } = publication;
+    if (postId) {
+      const deletedPostRes = await this.deletePost({
+        postId,
       });
-      const { postId, content, plan, channelId } = publication;
-      if (postId) {
-        const deletedPostRes = await this.deletePost({
-          postId,
-        });
-        await this.publicationCrudService.updatePublicationById({
-          ...publication,
-          contentId: content ? (content.id ? content.id : '') : '',
-          planId: plan.id,
-          channelId: String(channelId),
-          postId: undefined,
-          status: 'Created' as PublicationStatus,
-        });
-        return {
-          success: {
-            deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
-          },
-        };
-      }
+      await this.publicationCrudService.updatePublicationById({
+        ...publication,
+        contentId: content ? (content.id ? content.id : '') : '',
+        planId: plan.id,
+        channelId: String(channelId),
+        postId: undefined,
+        status: 'Created' as PublicationStatus,
+      });
       return {
-        success: { deletedMessagesAmount: 0 },
+        success: {
+          deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
+        },
       };
-    } catch (e) {
-      if (e.message.includes('response was null')) {
-        return handlePublicationServiceError({
-          code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
-        });
-      }
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
-        message: e.message,
-      });
     }
+    return {
+      success: { deletedMessagesAmount: 0 },
+    };
   }
 
   async addPublicationTask(opts: {
