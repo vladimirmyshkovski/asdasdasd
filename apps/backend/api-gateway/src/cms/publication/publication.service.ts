@@ -6,12 +6,16 @@ import {
   DeletePublicationByIdResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  GetPublicationStatusRequestDto,
+  GetPublicationStatusResponseDto,
   GetPublicationsByChannelIdRequestDto,
   GetPublicationsByChannelIdResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
   PublishPublicationByIdRequestDto,
   PublishPublicationByIdResponseDto,
+  ResendPublicationByIdRequestDto,
+  ResendPublicationByIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@proto/cms/publication/dto';
@@ -88,6 +92,36 @@ export class PublicationService implements OnModuleInit {
     throw getPublicationServiceError({
       code: PublicationServiceErrorCode.UNRECOGNIZED,
     });
+  }
+
+  async resendPublicationById(
+    request: ResendPublicationByIdRequestDto,
+  ): Promise<ResendPublicationByIdResponseDto> {
+    const response = this.publicationGRPCService.resendPublicationById(request);
+    const { success, error } = await parseGRPCResponse(response);
+    if (success) {
+      return { success };
+    }
+    throw getPublicationServiceError(
+      error ?? {
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      },
+    );
+  }
+
+  async getPublicationStatus(
+    request: GetPublicationStatusRequestDto,
+  ): Promise<GetPublicationStatusResponseDto> {
+    const response = this.publicationGRPCService.getPublicationStatus(request);
+    const { success, error } = await parseGRPCResponse(response);
+    if (success) {
+      return { success };
+    }
+    throw getPublicationServiceError(
+      error ?? {
+        code: PublicationServiceErrorCode.UNRECOGNIZED,
+      },
+    );
   }
 
   async getPublicationsByPlanId(

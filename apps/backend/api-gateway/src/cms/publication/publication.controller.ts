@@ -20,12 +20,16 @@ import {
   DeletePublicationByIdResponseDto,
   GetPublicationByIdRequestDto,
   GetPublicationByIdResponseDto,
+  GetPublicationStatusRequestDto,
+  GetPublicationStatusResponseDto,
   GetPublicationsByChannelIdRequestDto,
   GetPublicationsByChannelIdResponseDto,
   GetPublicationsByPlanIdRequestDto,
   GetPublicationsByPlanIdResponseDto,
   PublishPublicationByIdRequestDto,
   PublishPublicationByIdResponseDto,
+  ResendPublicationByIdRequestDto,
+  ResendPublicationByIdResponseDto,
   UpdatePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@proto/cms/publication/dto';
@@ -48,6 +52,33 @@ export class PublicationController {
     @Param() request: GetPublicationByIdRequestDto,
   ): Promise<GetPublicationByIdResponseDto> {
     return await this.publicationService.getPublicationById(request);
+  }
+
+  @Post(':id/resend')
+  @ApiOkResponse({
+    description:
+      'Resend a publication that is in the dead-letter queue (DLQ). ' +
+      'Moves the job from publications:dlq back to cms:publication with ' +
+      'reset attempt count. No-op if the publication is not in the DLQ.',
+    type: ResendPublicationByIdResponseDto,
+  })
+  async resendPublicationById(
+    @Param() request: ResendPublicationByIdRequestDto,
+  ): Promise<ResendPublicationByIdResponseDto> {
+    return await this.publicationService.resendPublicationById(request);
+  }
+
+  @Get(':id/status')
+  @ApiOkResponse({
+    description:
+      'Get the lifecycle status of a publication: last attempt time, ' +
+      'last error, attempt count, and whether it is in the dead-letter queue.',
+    type: GetPublicationStatusResponseDto,
+  })
+  async getPublicationStatus(
+    @Param() request: GetPublicationStatusRequestDto,
+  ): Promise<GetPublicationStatusResponseDto> {
+    return await this.publicationService.getPublicationStatus(request);
   }
 
   /**
