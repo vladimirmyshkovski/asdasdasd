@@ -32,6 +32,7 @@ import type {
 } from '@kvads/proto/target/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import { GelError } from 'gel';
@@ -42,6 +43,7 @@ import type {
   GetPublicationsByPlanIdReturns,
 } from '@edgeql/queries';
 import { ContentService } from '../content';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
   PublicationDatabaseProvider,
@@ -72,6 +74,7 @@ export class PublicationService {
     private readonly telegramPostGrcpServiseProvider: TelegramPostGrpcServiseProvider,
     private readonly contentService: ContentService,
     private readonly planService: PlanService,
+    private readonly emitter: EventEmitter2,
   ) {}
 
   async createPublication(
@@ -80,6 +83,10 @@ export class PublicationService {
     const { startDate, endDate } = request;
     const { id } =
       await this.publicationDatabaseProvider.createPublication(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PUBLICATION_CREATED,
+      buildLifecycleEvent(id, 'created'),
+    );
 
     if (startDate) {
       const callback = async () => {
@@ -453,7 +460,13 @@ export class PublicationService {
           startDate,
           endDate,
         });
-      if (response) return { success: { id: response.id } };
+      if (response) {
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
+          buildLifecycleEvent(response.id, 'updated'),
+        );
+        return { success: { id: response.id } };
+      }
       return handlePublicationServiceError({
         code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
       });
@@ -481,7 +494,13 @@ export class PublicationService {
         await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
           request,
         );
-      if (success) return { success };
+      if (success) {
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.PUBLICATION_DELETED,
+          buildLifecycleEvent(id, 'deleted'),
+        );
+        return { success };
+      }
       return handlePublicationServiceError({
         code: PublicationServiceErrorCode.CONTENT_DOES_NOT_EXIST,
       });
@@ -522,6 +541,10 @@ export class PublicationService {
         );
       if (success) {
         await this.publishPublicationById({ id: request.id });
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
+          buildLifecycleEvent(request.id, 'updated'),
+        );
         return { success };
       }
       return handlePublicationServiceError({

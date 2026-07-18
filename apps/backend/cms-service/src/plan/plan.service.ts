@@ -15,9 +15,11 @@ import {
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
 } from '@kvads/proto/target/cms/plan.pb';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Injectable } from '@nestjs/common';
 
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { handlePlanServiceError } from './plan.helper';
 import { getLogger } from './plan.logger';
 import { PlanDatabaseProvider } from './providers';
@@ -26,10 +28,17 @@ import { PlanDatabaseProvider } from './providers';
 @Injectable()
 export class PlanService {
   private readonly logger = getLogger('CmsPlanService');
-  constructor(private readonly planDatabaseProvider: PlanDatabaseProvider) {}
+  constructor(
+    private readonly planDatabaseProvider: PlanDatabaseProvider,
+    private readonly emitter: EventEmitter2,
+  ) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
     const success = await this.planDatabaseProvider.createPlan(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PLAN_CREATED,
+      buildLifecycleEvent(success.id, 'created'),
+    );
     return { success };
   }
 
@@ -73,6 +82,10 @@ export class PlanService {
     const success = await this.planDatabaseProvider.updatePlanById(request);
 
     if (success) {
+      this.emitter.emit(
+        LIFECYCLE_EVENTS.PLAN_UPDATED,
+        buildLifecycleEvent(request.id, 'updated'),
+      );
       return { success: success };
     } else {
       return handlePlanServiceError({
@@ -100,7 +113,13 @@ export class PlanService {
 
       const success =
         await this.planDatabaseProvider.switchIsDeletedPlanById(request);
-      if (success) return { success };
+      if (success) {
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.PLAN_DELETED,
+          buildLifecycleEvent(id, 'deleted'),
+        );
+        return { success };
+      }
       return handlePlanServiceError({
         code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
       });

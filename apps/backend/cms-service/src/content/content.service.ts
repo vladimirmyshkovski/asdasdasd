@@ -1,3 +1,4 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Injectable } from '@nestjs/common';
 import { ContentServiceErrorCode } from '@kvads/proto/target/cms/content/content.pb';
 import { ContentDatabaseProvider } from './providers';
@@ -18,6 +19,7 @@ import {
   GetContentByIdResponseDto,
   GetContentByIdSuccessResponseDto,
 } from './dto/getContentById.dto';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
 import { handleContentServiceError } from './content.helper';
@@ -28,7 +30,10 @@ export class ContentService {
   // eslint-disable-next-line prettier/prettier
 
   private readonly logger = getLogger('ContentService');
-  constructor(private readonly database: ContentDatabaseProvider) {}
+  constructor(
+    private readonly database: ContentDatabaseProvider,
+    private readonly emitter: EventEmitter2,
+  ) {}
 
   async createContent(
     request: CreateContentRequestDto,
@@ -52,6 +57,10 @@ export class ContentService {
         });
       }
       if (success) {
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.CONTENT_CREATED,
+          buildLifecycleEvent(success.id, 'created'),
+        );
         return { success };
       }
       return handleContentServiceError({
@@ -168,6 +177,10 @@ export class ContentService {
           prevContentId: prevContent.success.prev,
           nextContentId: nextContent.id,
         });
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.CONTENT_UPDATED,
+          buildLifecycleEvent(request.id, 'updated'),
+        );
         return { success: nextContent };
       }
       return handleContentServiceError({
@@ -188,7 +201,13 @@ export class ContentService {
       if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
 
       const success = await this.database.switchIsDeletedContentById(request);
-      if (success) return { success };
+      if (success) {
+        this.emitter.emit(
+          LIFECYCLE_EVENTS.CONTENT_DELETED,
+          buildLifecycleEvent(request.id, 'deleted'),
+        );
+        return { success };
+      }
       return handleContentServiceError({
         code: ContentServiceErrorCode.DOES_NOT_EXIST,
       });
