@@ -1,6 +1,6 @@
+import { CmsServiceError } from '@kvads/common-module';
 import { Injectable } from '@nestjs/common';
-import { ContentServiceErrorCode } from '@kvads/proto/target/cms/content/content.pb';
-import { ContentDatabaseProvider } from './providers';
+
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
@@ -14,15 +14,12 @@ import {
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/target/cms/content/dto';
-import {
-  GetContentByIdResponseDto,
-  GetContentByIdSuccessResponseDto,
-} from './dto/getContentById.dto';
+import { GetContentByIdResponseDto } from './dto/getContentById.dto';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
-import { handleContentServiceError } from './content.helper';
+import { ContentDatabaseProvider } from './providers';
+import { GetContentByIdSuccessResponseDto } from './dto/getContentById.dto';
 
-// @Logger()
 @Injectable()
 export class ContentService {
   // eslint-disable-next-line prettier/prettier
@@ -33,65 +30,59 @@ export class ContentService {
   async createContent(
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
-    try {
-      const raw = request.raw;
-      const success = await this.database.createContent({
-        raw,
-        versionId: '1',
+    const { raw } = request;
+    const success = await this.database.createContent({
+      raw,
+      versionId: '1',
+    });
+    const messageContent = JSON.parse(raw) as {
+      prevId: null;
+      files: { text: string; url: string }[];
+    };
+    for (let i = 0; i < messageContent.files.length; i++) {
+      await this.database.createMessageContent({
+        contentId: success.id,
+        prevId: messageContent.prevId,
+        text: messageContent.files[i].text,
+        url: messageContent.files[i].url,
       });
-      const messageContent = JSON.parse(raw) as {
-        prevId: null;
-        files: { text: string; url: string }[];
-      };
-      for (let i = 0; i < messageContent.files.length; i++) {
-        await this.database.createMessageContent({
-          contentId: success.id,
-          prevId: messageContent.prevId,
-          text: messageContent.files[i].text,
-          url: messageContent.files[i].url,
-        });
-      }
-      if (success) {
-        return { success };
-      }
-      return handleContentServiceError({
-        code: ContentServiceErrorCode.UNRECOGNIZED,
-      });
-    } catch (err) {
-      return handleContentServiceError(err);
     }
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: 'Content create returned empty result',
+      });
+    }
+    return { success };
   }
 
   async getContentById(
     request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
-    try {
-      const success = await this.database.getContentById(request);
-      if (success) {
-        const messages: MessageContentDto[] = [];
-        const resp = await this.database.getMessageContentByContentId({
-          contentId: request.id,
-        });
-        for (const message of resp) {
-          messages.push(message as MessageContentDto);
-        }
-        const raw = JSON.stringify(messages);
-        return {
-          success: {
-            id: request.id,
-            raw,
-            versionId: success.versionId,
-            prev: success.prev != null ? success.prev : undefined,
-            next: success.next != null ? success.next : undefined,
-          },
-        };
-      }
-      return handleContentServiceError({
-        code: ContentServiceErrorCode.UNRECOGNIZED,
+    const success = await this.database.getContentById(request);
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${request.id} not found`,
       });
-    } catch (err) {
-      return handleContentServiceError(err);
     }
+    const messages: MessageContentDto[] = [];
+    const resp = await this.database.getMessageContentByContentId({
+      contentId: request.id,
+    });
+    for (const message of resp) {
+      messages.push(message as MessageContentDto);
+    }
+    const raw = JSON.stringify(messages);
+    return {
+      success: {
+        id: request.id,
+        raw,
+        versionId: success.versionId,
+        prev: success.prev != null ? success.prev : undefined,
+        next: success.next != null ? success.next : undefined,
+      },
+    };
   }
 
   handleGetContentErrors(
@@ -108,111 +99,108 @@ export class ContentService {
   async getContents(
     request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
-    try {
-      const contents = await this.database.getContents(request);
-      return {
-        success: {
-          contents: (contents || []).map((c) => ({
-            raw: (c.raw as string) ?? '',
-            versionId: c.versionId,
-            prev: c.prev != null ? c.prev : undefined,
-            next: c.next != null ? c.next : undefined,
-          })),
-        },
-      };
-    } catch (err) {
-      return handleContentServiceError(err);
-    }
+    const contents = await this.database.getContents(request);
+    return {
+      success: {
+        contents: (contents || []).map((c) => ({
+          raw: (c.raw as string) ?? '',
+          versionId: c.versionId,
+          prev: c.prev != null ? c.prev : undefined,
+          next: c.next != null ? c.next : undefined,
+        })),
+      },
+    };
   }
 
   async updateContentById(
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
-    try {
-      //request.raw = JSON.parse(request.raw);
-      const prevContent = await this.getContentById({ id: request.id });
-      if (!prevContent.success) {
-        if (prevContent.error) {
-          return handleContentServiceError({
-            code: prevContent.error.code,
-          });
-        }
-        return handleContentServiceError({
-          code: ContentServiceErrorCode.UNRECOGNIZED,
-        });
-      }
-      const newVersionId = (
-        Number(prevContent.success.versionId) + 1
-      ).toString();
-      const nextContent = await this.database.createContent({
-        raw: request.raw,
-        versionId: newVersionId,
-        prevContentId: prevContent.success.id,
+    // getContentById throws CmsServiceError if not found; throws propagate to controller
+    const prevContent = await this.getContentById({ id: request.id });
+    if (!prevContent.success) {
+      // Unreachable at runtime: getContentById throws on missing content.
+      // Narrowing for TypeScript after the await.
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${request.id} not found`,
       });
-
-      if (nextContent) {
-        const messageContent = JSON.parse(request.raw) as {
-          files: { text: string; url: string; prevId: string }[];
-        };
-        for (let i = 0; i < messageContent.files.length; i++) {
-          await this.database.createMessageContent({
-            contentId: nextContent.id,
-            prevId: messageContent.files[i].prevId,
-            text: messageContent.files[i].text,
-            url: messageContent.files[i].url,
-          });
-        }
-        await this.database.updateContentById({
-          id: prevContent.success.id,
-          raw: {},
-          prevContentId: prevContent.success.prev,
-          nextContentId: nextContent.id,
-        });
-        return { success: nextContent };
-      }
-      return handleContentServiceError({
-        code: ContentServiceErrorCode.UNRECOGNIZED,
-      });
-    } catch (err) {
-      return handleContentServiceError(err);
     }
+    const newVersionId = (Number(prevContent.success.versionId) + 1).toString();
+    const nextContent = await this.database.createContent({
+      raw: request.raw,
+      versionId: newVersionId,
+      prevContentId: prevContent.success.id,
+    });
+
+    if (!nextContent) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: 'Content create returned empty result',
+      });
+    }
+    const messageContent = JSON.parse(request.raw) as {
+      files: { text: string; url: string; prevId: string }[];
+    };
+    for (let i = 0; i < messageContent.files.length; i++) {
+      await this.database.createMessageContent({
+        contentId: nextContent.id,
+        prevId: messageContent.files[i].prevId,
+        text: messageContent.files[i].text,
+        url: messageContent.files[i].url,
+      });
+    }
+    await this.database.updateContentById({
+      id: prevContent.success.id,
+      raw: {},
+      prevContentId: prevContent.success.prev,
+      nextContentId: nextContent.id,
+    });
+    return { success: nextContent };
   }
 
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
-    try {
-      const result = await this.database.isContentDeletedById({
-        id: request.id,
+    const result = await this.database.isContentDeletedById({
+      id: request.id,
+    });
+    if (!result || result.isDeleted) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${request.id} does not exist or already deleted`,
       });
-      if (!result || result.isDeleted) throw new Error('DOES_NOT_EXIST');
-
-      const success = await this.database.switchIsDeletedContentById(request);
-      if (success) return { success };
-      return handleContentServiceError({
-        code: ContentServiceErrorCode.DOES_NOT_EXIST,
-      });
-    } catch (err) {
-      return handleContentServiceError(err);
     }
+
+    const success = await this.database.switchIsDeletedContentById(request);
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${request.id} not found`,
+      });
+    }
+    return { success };
   }
 
   async restoreContentById(
     request: RestoreContentByIdRequestDto,
   ): Promise<RestoreContentByIdResponseDto> {
-    try {
-      const result = await this.database.isContentDeletedById({
-        id: request.id,
+    const result = await this.database.isContentDeletedById({
+      id: request.id,
+    });
+    if (result && !result.isDeleted) {
+      throw new CmsServiceError({
+        code: 'IS_NOT_DELETED',
+        message: `Content ${request.id} is not deleted`,
       });
-      if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
-
-      const success = await this.database.switchIsDeletedContentById(request);
-      if (success) return { success };
-      return handleContentServiceError({
-        code: ContentServiceErrorCode.DOES_NOT_EXIST,
-      });
-    } catch (err) {
-      return handleContentServiceError(err);
     }
+
+    const success = await this.database.switchIsDeletedContentById(request);
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${request.id} not found`,
+      });
+    }
+    return { success };
   }
 }
