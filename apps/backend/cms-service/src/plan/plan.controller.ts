@@ -22,6 +22,7 @@ import {
 import { PlanService } from './plan.service';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { getLogger } from './plan.logger';
+import { toPlanErrorResponse } from './plan.helper';
 
 @Logger()
 @Controller()
@@ -51,29 +52,46 @@ export class PlanController implements PlanServiceController {
   }
 
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
-    return await this.planService.getPlanById(request);
+    try {
+      return await this.planService.getPlanById(request);
+    } catch (err) {
+      return toPlanErrorResponse(err);
+    }
   }
 
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    return await this.planService.updatePlanById(request);
+    try {
+      return await this.planService.updatePlanById(request);
+    } catch (err) {
+      return toPlanErrorResponse(err);
+    }
   }
 
   async deletePlanById(
     request: DeletePlanByIdRequest,
   ): Promise<DeletePlanByIdResponse> {
-    return await this.planService.deletePlanById({
-      id: request.id,
-      isDeleted: true,
-    });
+    try {
+      return await this.planService.deletePlanById({
+        id: request.id,
+        isDeleted: true,
+      });
+    } catch (err) {
+      return toPlanErrorResponse(err);
+    }
   }
+
   async restorePlanById(
     request: RestorePlanByIdRequest,
   ): Promise<RestorePlanByIdResponse> {
-    return await this.planService.restorePlanById({
-      id: request.id,
-      isDeleted: false,
-    });
+    try {
+      return await this.planService.restorePlanById({
+        id: request.id,
+        isDeleted: false,
+      });
+    } catch (err) {
+      return toPlanErrorResponse(err);
+    }
   }
 }

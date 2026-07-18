@@ -1,42 +1,43 @@
 import { PlanServiceErrorCode } from '@kvads/proto/target/cms/plan.pb';
+import { CmsServiceError, type CmsErrorCode } from '@kvads/common-module';
 
-export const handlePlanServiceError = (error: {
-  message?: string;
-  code: PlanServiceErrorCode;
-}): { error: { message: string; code: PlanServiceErrorCode } } => {
-  if (error.code === PlanServiceErrorCode.PLAN_DOES_NOT_EXIST)
-    return {
-      error: {
-        code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
-        message: 'Plan does not exist',
-      },
-    };
-  else if (error.code === PlanServiceErrorCode.CHANNEL_DOES_NOT_EXIST) {
-    return {
-      error: {
-        code: PlanServiceErrorCode.CHANNEL_DOES_NOT_EXIST,
-        message: 'Channel does not exist',
-      },
-    };
-  } else if (error.code === PlanServiceErrorCode.INVALID_ID)
-    return {
-      error: {
-        code: PlanServiceErrorCode.INVALID_ID,
-        message: 'Invalid id',
-      },
-    };
-  else if (error.code === PlanServiceErrorCode.PLAN_IS_NOT_DELETED)
-    return {
-      error: {
-        code: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,
-        message: 'Content is not deleted',
-      },
-    };
-  else
-    return {
-      error: {
-        code: PlanServiceErrorCode.UNRECOGNIZED,
-        message: 'Unknown error',
-      },
-    };
+const CMS_TO_PLAN_PROTO: Record<CmsErrorCode, PlanServiceErrorCode> = {
+  PUBLICATION_DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PUBLICATION_IS_ALREADY_PUBLISHED: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PUBLICATION_NOT_HAS_CONTENT: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PUBLICATION_NOT_POSTED: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PLAN_DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PLAN_IS_NOT_DELETED: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,
+  CONTENT_DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  CHANNEL_DOES_NOT_EXIST: PlanServiceErrorCode.CHANNEL_DOES_NOT_EXIST,
+  POST_DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST:
+    PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  INVALID_ID: PlanServiceErrorCode.INVALID_ID,
+  INVALID_RAW: PlanServiceErrorCode.INVALID_ID,
+  INVALID_START_DATE: PlanServiceErrorCode.INVALID_ID,
+  INVALID_END_DATE: PlanServiceErrorCode.INVALID_ID,
+  IS_NOT_DELETED: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,
+  UNRECOGNIZED: PlanServiceErrorCode.UNRECOGNIZED,
 };
+
+export function toPlanErrorResponse(err: unknown): {
+  error: { message: string; code: PlanServiceErrorCode };
+} {
+  if (err instanceof CmsServiceError) {
+    return {
+      error: {
+        code: CMS_TO_PLAN_PROTO[err.code],
+        message: err.message,
+      },
+    };
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return {
+    error: {
+      code: PlanServiceErrorCode.UNRECOGNIZED,
+      message,
+    },
+  };
+}
