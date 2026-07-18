@@ -22,6 +22,7 @@ import {
   ClassLoggerDecorator as Logger,
   getLogger,
 } from '@kvads/common-module';
+import { toContentErrorResponse } from './content.helper';
 
 @Logger()
 @Controller()
@@ -34,13 +35,21 @@ export class ContentController implements ContentServiceController {
   async createContent(
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
-    return await this.contentService.createContent(request);
+    try {
+      return await this.contentService.createContent(request);
+    } catch (err) {
+      return toContentErrorResponse(err);
+    }
   }
 
   async getContentById(
     request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
-    return await this.contentService.getContentById(request);
+    try {
+      return await this.contentService.getContentById(request);
+    } catch (err) {
+      return toContentErrorResponse(err);
+    }
   }
 
   async getContents(
@@ -52,23 +61,36 @@ export class ContentController implements ContentServiceController {
   async updateContentById(
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
-    return await this.contentService.updateContentById(request);
+    try {
+      return await this.contentService.updateContentById(request);
+    } catch (err) {
+      return toContentErrorResponse(err);
+    }
   }
 
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
-    return await this.contentService.deleteContentById({
-      id: request.id,
-      isDeleted: true,
-    });
+    try {
+      return await this.contentService.deleteContentById({
+        id: request.id,
+        isDeleted: true,
+      });
+    } catch (err) {
+      return toContentErrorResponse(err);
+    }
   }
+
   async restoreContentById(
     request: RestoreContentByIdRequestDto,
   ): Promise<RestoreContentByIdResponseDto> {
-    return await this.contentService.restoreContentById({
-      id: request.id,
-      isDeleted: false,
-    });
+    try {
+      return await this.contentService.restoreContentById({
+        id: request.id,
+        isDeleted: false,
+      });
+    } catch (err) {
+      return toContentErrorResponse(err);
+    }
   }
 }
