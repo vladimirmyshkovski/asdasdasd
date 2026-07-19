@@ -6,8 +6,15 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '@auth';
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
@@ -23,6 +30,8 @@ import { ContentService } from './content.service';
 
 @Controller('cms/content')
 @ApiTags('cms/content')
+@ApiBearerAuth('api-key')
+@UseGuards(ApiKeyGuard)
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
 
