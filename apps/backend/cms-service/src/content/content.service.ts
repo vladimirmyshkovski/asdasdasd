@@ -1,3 +1,4 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { CmsServiceError } from '@kvads/common-module';
 import { Injectable } from '@nestjs/common';
 
@@ -14,18 +15,24 @@ import {
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@kvads/proto/target/cms/content/dto';
-import { GetContentByIdResponseDto } from './dto/getContentById.dto';
+import {
+  GetContentByIdResponseDto,
+  GetContentByIdSuccessResponseDto,
+} from './dto/getContentById.dto';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
 import { ContentDatabaseProvider } from './providers';
-import { GetContentByIdSuccessResponseDto } from './dto/getContentById.dto';
 
 @Injectable()
 export class ContentService {
   // eslint-disable-next-line prettier/prettier
 
   private readonly logger = getLogger('ContentService');
-  constructor(private readonly database: ContentDatabaseProvider) {}
+  constructor(
+    private readonly database: ContentDatabaseProvider,
+    private readonly emitter: EventEmitter2,
+  ) {}
 
   async createContent(
     request: CreateContentRequestDto,
@@ -35,6 +42,12 @@ export class ContentService {
       raw,
       versionId: '1',
     });
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: 'Content create returned empty result',
+      });
+    }
     const messageContent = JSON.parse(raw) as {
       prevId: null;
       files: { text: string; url: string }[];
@@ -47,12 +60,10 @@ export class ContentService {
         url: messageContent.files[i].url,
       });
     }
-    if (!success) {
-      throw new CmsServiceError({
-        code: 'CONTENT_DOES_NOT_EXIST',
-        message: 'Content create returned empty result',
-      });
-    }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.CONTENT_CREATED,
+      buildLifecycleEvent(success.id, 'created'),
+    );
     return { success };
   }
 
@@ -155,6 +166,10 @@ export class ContentService {
       prevContentId: prevContent.success.prev,
       nextContentId: nextContent.id,
     });
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.CONTENT_UPDATED,
+      buildLifecycleEvent(request.id, 'updated'),
+    );
     return { success: nextContent };
   }
 
@@ -178,6 +193,10 @@ export class ContentService {
         message: `Content ${request.id} not found`,
       });
     }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.CONTENT_DELETED,
+      buildLifecycleEvent(request.id, 'deleted'),
+    );
     return { success };
   }
 
