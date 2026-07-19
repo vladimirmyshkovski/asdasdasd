@@ -1,5 +1,11 @@
 FROM kvads-local-base:latest
 WORKDIR /workspace
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node apps/backend/api-gateway/package.json ./apps/backend/api-gateway/
+COPY --chown=node:node apps/backend/api-gateway/tsconfig.build.json ./apps/backend/api-gateway/
+COPY --chown=node:node apps/backend/api-gateway/src/ ./apps/backend/api-gateway/src/
+COPY --chown=node:node libs/ ./libs/
+COPY --chown=node:node modules/ ./modules/
 RUN pnpm --filter @kvads/proto build
 WORKDIR /workspace/apps/backend/api-gateway
 # Remove any cached dist from the base image so `nest build` produces
