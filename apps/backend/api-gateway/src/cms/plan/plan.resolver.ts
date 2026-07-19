@@ -8,7 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlAuthGuard, PermissionGuard } from '@auth';
+import { GqlAuthGuard, PermissionGuard, Public } from '@auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
@@ -63,6 +63,7 @@ export class PlanResolver {
   }
 
   @Query(() => PlanModel)
+  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlanById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.planService.getPlanById({
@@ -100,6 +101,7 @@ export class PlanResolver {
   */
 
   @Query(() => [PlanModel])
+  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlansByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
