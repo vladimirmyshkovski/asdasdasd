@@ -136,6 +136,7 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
+  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByPlanId(
     @Args('planId', { type: () => String }) planId: string,
@@ -153,6 +154,7 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
+  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
