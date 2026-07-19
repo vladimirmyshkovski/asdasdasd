@@ -10,21 +10,19 @@ import {
   GetPlansByChannelIdsResponse,
   GetPlansRequest,
   GetPlansResponse,
-  PlanServiceErrorCode,
   RestorePlanByIdResponse,
   UpdatePlanByIdRequest,
   UpdatePlanByIdResponse,
 } from '@kvads/proto/target/cms/plan.pb';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { CmsServiceError } from '@kvads/common-module';
 import { Injectable } from '@nestjs/common';
 
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
-import { handlePlanServiceError } from './plan.helper';
 import { getLogger } from './plan.logger';
 import { PlanDatabaseProvider } from './providers';
 
-// @Logger()
 @Injectable()
 export class PlanService {
   private readonly logger = getLogger('CmsPlanService');
@@ -48,25 +46,23 @@ export class PlanService {
       id: request.id,
     });
 
-    if (success) {
-      return {
-        success: {
-          id,
-          ...success,
-        },
-      };
-    } else {
-      return handlePlanServiceError({
-        code: PlanServiceErrorCode.UNRECOGNIZED,
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'PLAN_DOES_NOT_EXIST',
+        message: `Plan ${id} not found`,
       });
     }
+    return {
+      success: {
+        id,
+        ...success,
+      },
+    };
   }
 
   async getPlansByChannelId(
     input: GetPlansByChannelIdRequest,
   ): Promise<GetPlansByChannelIdResponse> {
-    // TODO: We need to check if channel exists, but, we can filter for
-    // `channel` even it's not exists in the database
     const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
     return { success: { plans: plans || [] } };
   }
@@ -81,17 +77,17 @@ export class PlanService {
   ): Promise<UpdatePlanByIdResponse> {
     const success = await this.planDatabaseProvider.updatePlanById(request);
 
-    if (success) {
-      this.emitter.emit(
-        LIFECYCLE_EVENTS.PLAN_UPDATED,
-        buildLifecycleEvent(request.id, 'updated'),
-      );
-      return { success: success };
-    } else {
-      return handlePlanServiceError({
-        code: PlanServiceErrorCode.UNRECOGNIZED,
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'PLAN_DOES_NOT_EXIST',
+        message: `Plan ${request.id} not found`,
       });
     }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PLAN_UPDATED,
+      buildLifecycleEvent(request.id, 'updated'),
+    );
+    return { success };
   }
 
   async getPlansByChannelIds(
@@ -105,47 +101,53 @@ export class PlanService {
     request: DeletePlanByIdRequestDto,
   ): Promise<DeletePlanByIdResponse> {
     const { id } = request;
-    try {
-      const plan = await this.planDatabaseProvider.isPlanDeletedById({
-        id,
+    const plan = await this.planDatabaseProvider.isPlanDeletedById({
+      id,
+    });
+    if (!plan || plan.isDeleted) {
+      throw new CmsServiceError({
+        code: 'PLAN_DOES_NOT_EXIST',
+        message: `Plan ${id} does not exist or already deleted`,
       });
-      if (!plan || plan.isDeleted) throw new Error('DOES_NOT_EXIST');
-
-      const success =
-        await this.planDatabaseProvider.switchIsDeletedPlanById(request);
-      if (success) {
-        this.emitter.emit(
-          LIFECYCLE_EVENTS.PLAN_DELETED,
-          buildLifecycleEvent(id, 'deleted'),
-        );
-        return { success };
-      }
-      return handlePlanServiceError({
-        code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
-      });
-    } catch (err) {
-      return handlePlanServiceError(err);
     }
+
+    const success =
+      await this.planDatabaseProvider.switchIsDeletedPlanById(request);
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'PLAN_DOES_NOT_EXIST',
+        message: `Plan ${id} not found`,
+      });
+    }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PLAN_DELETED,
+      buildLifecycleEvent(id, 'deleted'),
+    );
+    return { success };
   }
 
   async restorePlanById(
     request: RestorePlanByIdRequestDto,
   ): Promise<RestorePlanByIdResponse> {
     const { id } = request;
-    try {
-      const result = await this.planDatabaseProvider.isPlanDeletedById({
-        id,
+    const result = await this.planDatabaseProvider.isPlanDeletedById({
+      id,
+    });
+    if (result && !result.isDeleted) {
+      throw new CmsServiceError({
+        code: 'PLAN_IS_NOT_DELETED',
+        message: `Plan ${id} is not deleted`,
       });
-      if (result && !result.isDeleted) throw new Error('IS_NOT_DELETED');
-
-      const success =
-        await this.planDatabaseProvider.switchIsDeletedPlanById(request);
-      if (success) return { success };
-      return handlePlanServiceError({
-        code: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
-      });
-    } catch (err) {
-      return handlePlanServiceError(err);
     }
+
+    const success =
+      await this.planDatabaseProvider.switchIsDeletedPlanById(request);
+    if (!success) {
+      throw new CmsServiceError({
+        code: 'PLAN_DOES_NOT_EXIST',
+        message: `Plan ${id} not found`,
+      });
+    }
+    return { success };
   }
 }

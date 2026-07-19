@@ -1,4 +1,5 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
+import { CmsServiceError } from '@kvads/common-module';
 import {
   GetPublicationByIdInputDto,
   GetPublicationByIdOutputDto,
@@ -7,7 +8,6 @@ import {
   GetPublicationsByPlanChannelIdSuccessResponseDto,
   UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/target/cms/publication/dto';
-import { PublicationServiceErrorCode } from '@kvads/proto/target/cms/publication/publication.pb';
 import type {
   GetPublicationsByChannelIdArgs,
   GetPublicationsByChannelIdReturns,
@@ -17,7 +17,6 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { UpdatePublicationByIdRequestDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationDatabaseProvider } from '../provider/db.provider';
-import { handlePublicationServiceError } from '../publication.handler';
 
 /**
  * Pure CRUD operations for Publication domain.
@@ -28,9 +27,15 @@ import { handlePublicationServiceError } from '../publication.handler';
  * updatePublicatedPostByPublicationId) stay in PublicationService until
  * Step 4 (PublicationPublisherService extraction).
  *
- * Throws on missing records (getPublicationById). Wraps update errors via
- * handlePublicationServiceError for compatibility with the existing
- * {success, error} contract used by callers.
+ * Throws `CmsServiceError` on missing records / unknown failures. The
+ * controller boundary (`publication.controller.ts`) catches and converts
+ * to proto `oneof error` via `toPublicationErrorResponse`.
+ *
+ * The `as X` casts on `publication as GetPublicationByIdOutputDto` and
+ * `publications as GetPublicationsByPlanChannelIdSuccessResponseDto`
+ * replace the previous `as unknown as X` pattern. They are direct
+ * runtime-to-proto-DTO assertions; the underlying values originate from
+ * EdgeQL providers whose return shape matches the proto DTO contract.
  */
 @Injectable()
 export class PublicationCrudService {
@@ -43,8 +48,13 @@ export class PublicationCrudService {
   ): Promise<GetPublicationByIdOutputDto> {
     const publication =
       await this.publicationDatabaseProvider.getPublicationById(request);
-    if (!publication) throw new Error('getPublicationById::response was null');
-    return publication as unknown as GetPublicationByIdOutputDto;
+    if (!publication) {
+      throw new CmsServiceError({
+        code: 'PUBLICATION_DOES_NOT_EXIST',
+        message: `Publication ${request.id} not found`,
+      });
+    }
+    return publication as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(
@@ -57,17 +67,17 @@ export class PublicationCrudService {
         limit: Number(request.limit),
       });
 
-    const success = {
-      publications,
-    } as unknown as GetPublicationsByPlanChannelIdSuccessResponseDto;
-    if (publications) {
-      return {
-        success,
-      };
+    if (!publications) {
+      throw new CmsServiceError({
+        code: 'UNRECOGNIZED',
+        message: 'Failed to load publications by plan+channel',
+      });
     }
-    return handlePublicationServiceError({
-      code: PublicationServiceErrorCode.UNRECOGNIZED,
-    });
+    return {
+      success: {
+        publications,
+      } as GetPublicationsByPlanChannelIdSuccessResponseDto,
+    };
   }
 
   async getPublicationsByPlanId(
@@ -89,29 +99,26 @@ export class PublicationCrudService {
   async updatePublicationById(
     request: UpdatePublicationByIdRequestDto,
   ): Promise<UpdatePublicationByIdResponseDto> {
-    try {
-      const { id, contentId, channelId, planId, postId, startDate, endDate } =
-        request;
-      const status = request.status as PublicationStatus;
-      const response =
-        await this.publicationDatabaseProvider.updatePublicationById({
-          id,
-          contentId,
-          planId,
-          status,
-          postId,
-          channelId,
-          startDate,
-          endDate,
-        });
-      if (response) return { success: { id: response.id } };
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.PUBLICATION_DOES_NOT_EXIST,
+    const { id, contentId, channelId, planId, postId, startDate, endDate } =
+      request;
+    const status = request.status as PublicationStatus;
+    const response =
+      await this.publicationDatabaseProvider.updatePublicationById({
+        id,
+        contentId,
+        planId,
+        status,
+        postId,
+        channelId,
+        startDate,
+        endDate,
       });
-    } catch (err) {
-      return handlePublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
+    if (!response) {
+      throw new CmsServiceError({
+        code: 'PUBLICATION_DOES_NOT_EXIST',
+        message: `Publication ${id} not found`,
       });
     }
+    return { success: { id: response.id } };
   }
 }
