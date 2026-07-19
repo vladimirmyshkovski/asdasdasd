@@ -32,6 +32,7 @@ import type {
 } from '@kvads/proto/target/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import type {
@@ -41,6 +42,7 @@ import type {
   GetPublicationsByPlanIdReturns,
 } from '@edgeql/queries';
 import { ContentService } from '../content';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
 import {
   PublicationDatabaseProvider,
@@ -70,6 +72,7 @@ export class PublicationService {
     private readonly telegramPostGrcpServiseProvider: TelegramPostGrpcServiseProvider,
     private readonly contentService: ContentService,
     private readonly planService: PlanService,
+    private readonly emitter: EventEmitter2,
   ) {}
 
   async createPublication(
@@ -78,6 +81,10 @@ export class PublicationService {
     const { startDate, endDate } = request;
     const { id } =
       await this.publicationDatabaseProvider.createPublication(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PUBLICATION_CREATED,
+      buildLifecycleEvent(id, 'created'),
+    );
 
     if (startDate) {
       const callback = async () => {
@@ -399,6 +406,10 @@ export class PublicationService {
         message: `Publication ${id} not found`,
       });
     }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
+      buildLifecycleEvent(response.id, 'updated'),
+    );
     return { success: { id: response.id } };
   }
 
@@ -429,6 +440,10 @@ export class PublicationService {
         message: 'Failed to mark publication as deleted',
       });
     }
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PUBLICATION_DELETED,
+      buildLifecycleEvent(id, 'deleted'),
+    );
     return { success };
   }
 
@@ -471,6 +486,10 @@ export class PublicationService {
       });
     }
     await this.publishPublicationById({ id: request.id });
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
+      buildLifecycleEvent(request.id, 'updated'),
+    );
     return { success };
   }
 
