@@ -20,6 +20,7 @@ import { PublicationService } from './publication.service';
 import { PublicationImporter } from './importer/publication.importer';
 import { PublicationCrudService } from './crud/publication.crud.service';
 import { PublicationPublisherService } from './publisher/publication.publisher.service';
+import { PublicationResenderService } from './resender/publication.resender.service';
 import { gelClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
@@ -34,6 +35,9 @@ import { ScheduleModule } from '@nestjs/schedule';
     GelModule.register(client),
     BullModule.registerQueue({
       name: 'cms:publication',
+    }),
+    BullModule.registerQueue({
+      name: 'publications:dlq',
     }),
     ScheduleModule.forRoot(),
     ClientsModule.register([
@@ -52,6 +56,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     PublicationImporter,
     PublicationCrudService,
     PublicationPublisherService,
+    PublicationResenderService,
     TelegramAppGrpcServiseProvider,
     TelegramPostGrpcServiseProvider,
     TelegramChannelGrpcServiseProvider,
