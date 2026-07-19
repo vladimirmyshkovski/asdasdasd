@@ -476,3 +476,66 @@ rsync -av --include='*/dist/' --include='*/dist/**' --exclude='*' \
 **Превентивно:** перед созданием worktree для тяжёлой задачи (>5 файлов) сначала проверь, что `git status` в основной worktree чистый, и `pnpm build:sequential` проходит. Тогда dist/ будет корректным baseline для нового worktree.
 
 **Где встречалось:** #96 (после `pnpm install --ignore-scripts` потерял `logger.decorator.js` в `common-module`).
+
+## 17. Stale `kvads-local-base` image → ошибочный revert рабочего кода
+
+**Симптом:** При e2e-тестировании изменённого кода падают 10+ тестов с HTTP 500. В `docker logs` cms-контейнера — `InvalidGrpcDecoratorException` или другой framework-level error. Локально (`pnpm start:dev` в `apps/backend/<service>`) тот же код работает корректно.
+
+**Причина:** `kvads-local-base` image содержит source из момента своей последней сборки (buildkit layer cache). `Dockerfile.dev` для cms/api-gateway/etc. **не делает `COPY` source из build context** — полагается на source, запечённый в base image. При `docker compose build` без изменений в Dockerfile build cache не пересобирается (CACHED layers, image ID не меняется). С `--no-cache` команды ре-выполняются, но source всё равно старый (из base image). В результате: твой новый код есть в working tree, **но в image — старый source**, поэтому тесты падают с непонятной ошибкой в дектораторе.
+
+**Диагностика (обязательно ДО удаления/реверта кода!):**
+```bash
+# 1. Проверить дату image
+docker inspect kvads-e2e-local-cms:latest --format='{{.Created}}'
+
+# 2. Извлечь dist из image и сравнить с локальным
+CID=$(docker create --name temp-extract kvads-e2e-local-cms:latest)
+docker cp temp-extract:/workspace/apps/backend/cms-service/dist/publication/publication.controller.js /tmp/img.js
+docker rm temp-extract
+diff <local dist> /tmp/img.js
+# Если отличаются → image stale, не код
+
+# 3. Локальная проверка (ОБЯЗАТЕЛЬНО перед удалением)
+cd apps/backend/cms-service && pnpm start:dev
+# Если локально работает → проблема 100% в image, не в коде
+```
+
+**Решение (fix Dockerfile, не revert кода):**
+```dockerfile
+FROM kvads-local-base:latest
+WORKDIR /workspace
+# Добавить COPY текущего source ПЕРЕД RUN командами:
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node apps/backend/cms-service/package.json ./apps/backend/cms-service/
+COPY --chown=node:node apps/backend/cms-service/tsconfig.build.json ./apps/backend/cms-service/
+COPY --chown=node:node apps/backend/cms-service/src/ ./apps/backend/cms-service/src/
+COPY --chown=node:node apps/backend/cms-service/dbqueries/ ./apps/backend/cms-service/dbqueries/
+COPY --chown=node:node apps/backend/cms-service/edgeql/ ./apps/backend/cms-service/edgeql/
+COPY --chown=node:node libs/proto/ ./libs/proto/
+COPY --chown=node:node modules/ ./modules/
+# Generate proto artifacts + build service
+RUN pnpm --filter @kvads/proto build
+WORKDIR /workspace/apps/backend/cms-service
+RUN pnpm build
+CMD ["node", "dist/main.js"]
+```
+
+После модификации Dockerfile:
+```bash
+cd infra/test && docker compose build cms
+# Verify: docker run --rm kvads-e2e-local-cms:latest grep "newMethodName" <path>
+```
+
+**Альтернативный workaround (если нельзя менять Dockerfile):**
+```bash
+# Rebuild базовый image явно
+docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+docker compose build cms
+```
+
+**Превентивно (перед e2e):**
+1. Всегда запускай `pnpm start:dev` локально для затронутого сервиса. Если работает — проблема 100% в Docker image, не в коде.
+2. Проверяй `docker images` дату создания перед `pnpm test:e2e:local:teardown`. Если image старше чем твои последние изменения — ребилд обязателен.
+3. **НЕ revert'и** код, если локально работает. Revert = потеря времени + потеря работы.
+
+**Где встречалось:** Task #93 Phase 4 F15 (PR #81), 2026-07-18. Image `kvads-local-base` от 2026-07-17 содержал source до моих F15-изменений от 2026-07-18. `docker compose build` тихо использовал CACHED layers, ре-выдавал тот же image ID. Я диагностировал проблему как "proto regen несовместим с NestJS" (по `InvalidGrpcDecoratorException` в stderr), сделал revert + `rm -rf` untracked файлов, удалил несколько часов работы. Локально `pnpm start:dev` работал (это был сигнал). Фикс: добавил COPY source в `infra/local/services/cms-service/Dockerfile.dev`, rebuild, e2e PASSED с baseline match 41/5/0/12. Без потерь если бы проверил image сразу.

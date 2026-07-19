@@ -15,7 +15,9 @@ service PublicationService {
   rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
   rpc FromTgMessagesToPublication (FromTgMessagesToPublicationRequest) returns (FromTgMessagesToPublicationResponse) {}
   rpc UpdatePublicatedPostByPublicationId (UpdatePublicatedPostByPublicationIdRequest) returns (UpdatePublicatedPostByPublicationIdResponse) {}
-  
+  rpc ResendPublicationById (ResendPublicationByIdRequest) returns (ResendPublicationByIdResponse) {}
+  rpc GetPublicationStatus (GetPublicationStatusRequest) returns (GetPublicationStatusResponse) {}
+
 }
 
 enum PublicationStatus {
@@ -379,5 +381,51 @@ message UpdatePublicatedPostByPublicationIdResponse {
   oneof response {
     UpdatePublicatedPostByPublicationIdSuccessResponse success = 1;
     UpdatePublicatedPostByPublicationIdErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message ResendPublicationByIdRequest {
+  string id = 1;
+}
+
+message ResendPublicationByIdSuccessResponse {
+  string id = 1;
+}
+
+message ResendPublicationByIdErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message ResendPublicationByIdResponse {
+  oneof response {
+    ResendPublicationByIdSuccessResponse success = 1;
+    ResendPublicationByIdErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+message GetPublicationStatusRequest {
+  string id = 1;
+}
+
+message GetPublicationStatusSuccessResponse {
+  string id = 1;
+  int64 lastAttemptAt = 2;
+  string lastError = 3;
+  int32 attemptCount = 4;
+  bool inDLQ = 5;
+}
+
+message GetPublicationStatusErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message GetPublicationStatusResponse {
+  oneof response {
+    GetPublicationStatusSuccessResponse success = 1;
+    GetPublicationStatusErrorResponse error = 2;
   }
 }

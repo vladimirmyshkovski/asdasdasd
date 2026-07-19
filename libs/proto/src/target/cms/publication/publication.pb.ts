@@ -340,6 +340,48 @@ export interface UpdatePublicatedPostByPublicationIdResponse {
   error?: UpdatePublicatedPostByPublicationIdErrorResponse | undefined;
 }
 
+/** ///////////////////////////////////////// */
+export interface ResendPublicationByIdRequest {
+  id: string;
+}
+
+export interface ResendPublicationByIdSuccessResponse {
+  id: string;
+}
+
+export interface ResendPublicationByIdErrorResponse {
+  code: PublicationServiceErrorCode;
+  message: string;
+}
+
+export interface ResendPublicationByIdResponse {
+  success?: ResendPublicationByIdSuccessResponse | undefined;
+  error?: ResendPublicationByIdErrorResponse | undefined;
+}
+
+/** ///////////////////////////////////////// */
+export interface GetPublicationStatusRequest {
+  id: string;
+}
+
+export interface GetPublicationStatusSuccessResponse {
+  id: string;
+  lastAttemptAt: number;
+  lastError: string;
+  attemptCount: number;
+  inDLQ: boolean;
+}
+
+export interface GetPublicationStatusErrorResponse {
+  code: PublicationServiceErrorCode;
+  message: string;
+}
+
+export interface GetPublicationStatusResponse {
+  success?: GetPublicationStatusSuccessResponse | undefined;
+  error?: GetPublicationStatusErrorResponse | undefined;
+}
+
 export const CMS_PACKAGE_NAME = "cms";
 
 export interface PublicationServiceClient {
@@ -374,6 +416,10 @@ export interface PublicationServiceClient {
   updatePublicatedPostByPublicationId(
     request: UpdatePublicatedPostByPublicationIdRequest,
   ): Observable<UpdatePublicatedPostByPublicationIdResponse>;
+
+  resendPublicationById(request: ResendPublicationByIdRequest): Observable<ResendPublicationByIdResponse>;
+
+  getPublicationStatus(request: GetPublicationStatusRequest): Observable<GetPublicationStatusResponse>;
 }
 
 export interface PublicationServiceController {
@@ -448,6 +494,14 @@ export interface PublicationServiceController {
     | Promise<UpdatePublicatedPostByPublicationIdResponse>
     | Observable<UpdatePublicatedPostByPublicationIdResponse>
     | UpdatePublicatedPostByPublicationIdResponse;
+
+  resendPublicationById(
+    request: ResendPublicationByIdRequest,
+  ): Promise<ResendPublicationByIdResponse> | Observable<ResendPublicationByIdResponse> | ResendPublicationByIdResponse;
+
+  getPublicationStatus(
+    request: GetPublicationStatusRequest,
+  ): Promise<GetPublicationStatusResponse> | Observable<GetPublicationStatusResponse> | GetPublicationStatusResponse;
 }
 
 export function PublicationServiceControllerMethods() {
@@ -465,6 +519,8 @@ export function PublicationServiceControllerMethods() {
       "getPublicationsByPlanChannelId",
       "fromTgMessagesToPublication",
       "updatePublicatedPostByPublicationId",
+      "resendPublicationById",
+      "getPublicationStatus",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);

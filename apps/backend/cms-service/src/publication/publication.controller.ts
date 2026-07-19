@@ -19,6 +19,10 @@ import {
   FromTgMessagesToPublicationResponse,
   UpdatePublicatedPostByPublicationIdRequest,
   UpdatePublicatedPostByPublicationIdResponse,
+  ResendPublicationByIdRequest,
+  ResendPublicationByIdResponse,
+  GetPublicationStatusRequest,
+  GetPublicationStatusResponse,
 } from '@kvads/proto/target/cms/publication/publication.pb';
 import {
   CreatePublicationResponseDto,
@@ -31,6 +35,7 @@ import {
 } from '@kvads/proto/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
 import { PublicationPublisherService } from './publisher/publication.publisher.service';
+import { PublicationResenderService } from './resender';
 import { PublicationServiceControllerMethods } from '@kvads/proto/target/cms/publication/publication.pb';
 import { toPublicationErrorResponse } from './publication.handler';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
@@ -54,6 +59,7 @@ export class PublicationController implements PublicationServiceController {
   constructor(
     private readonly publicationService: PublicationService,
     private readonly publicationPublisherService: PublicationPublisherService,
+    private readonly publicationResenderService: PublicationResenderService,
   ) {}
 
   async createPublication(
@@ -228,5 +234,33 @@ export class PublicationController implements PublicationServiceController {
     } catch (err) {
       return toPublicationErrorResponse(err);
     }
+  }
+
+  async resendPublicationById(
+    request: ResendPublicationByIdRequest,
+  ): Promise<ResendPublicationByIdResponse> {
+    try {
+      await this.publicationResenderService.resendPublicationById(request.id);
+      return { success: { id: request.id } };
+    } catch (err) {
+      return toPublicationErrorResponse(err);
+    }
+  }
+
+  async getPublicationStatus(
+    request: GetPublicationStatusRequest,
+  ): Promise<GetPublicationStatusResponse> {
+    const status = await this.publicationResenderService.getPublicationStatus(
+      request.id,
+    );
+    return {
+      success: {
+        id: status.id,
+        lastAttemptAt: status.lastAttemptAt,
+        lastError: status.lastError,
+        attemptCount: status.attemptCount,
+        inDLQ: status.inDLQ,
+      },
+    };
   }
 }

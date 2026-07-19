@@ -1,22 +1,33 @@
 import {
   Processor,
   Process,
+  InjectQueue,
   OnQueueActive,
   OnQueueWaiting,
   OnQueueError,
   OnQueueCompleted,
   OnQueueFailed,
 } from '@nestjs/bull';
-import type { Job } from 'bull';
+import type { Job, Queue } from 'bull';
 import { UpdatePublicationByIdRequestDto } from '@kvads/proto/target/cms/publication/dto/updatePublicationById.dto';
 import { PublicationService } from '../publication.service';
 import { PublicationPublisherService } from '../publisher/publication.publisher.service';
+
+const RETRY_DELAYS_MS = [5_000, 30_000, 120_000, 600_000, 1_800_000];
+const MAX_ATTEMPTS = RETRY_DELAYS_MS.length;
+
+function backoffWithJitter(baseMs: number): number {
+  const jitter = baseMs * 0.2 * (Math.random() * 2 - 1);
+  return Math.max(0, Math.round(baseMs + jitter));
+}
 
 @Processor('cms:publication')
 export class PublicationConsumer {
   constructor(
     private publicationService: PublicationService,
     private publicationPublisherService: PublicationPublisherService,
+    @InjectQueue('cms:publication') private publicationQueue: Queue,
+    @InjectQueue('publications:dlq') private dlq: Queue,
   ) {}
 
   @OnQueueCompleted()
@@ -39,7 +50,7 @@ export class PublicationConsumer {
   }
 
   @OnQueueFailed()
-  onFailed(job: Job, error: Error) {
+  async onFailed(job: Job, error: Error) {
     console.error(
       `Error job ${job.id} of type ${job.name} with error ${error}...`,
     );
@@ -52,29 +63,72 @@ export class PublicationConsumer {
 
   @Process('publish')
   async publish(job: Job<{ id: string }>) {
-    const data = await this.publicationPublisherService.publishPublicationById(
-      job.data,
-    );
-    return { ...data };
-    // if (data.success) {
-    //   return { ...data.success };
-    // }
-    // if (data.error) {
-    //   return { ...data.error };
-    // }
+    try {
+      const data =
+        await this.publicationPublisherService.publishPublicationById(job.data);
+      return { ...data };
+    } catch (err) {
+      const attempt = (job.attemptsMade ?? 0) + 1;
+      if (attempt < MAX_ATTEMPTS) {
+        const delay = backoffWithJitter(RETRY_DELAYS_MS[attempt - 1]);
+        await this.publicationQueue.add('publish', job.data, { delay });
+        return { retried: true, nextAttempt: attempt + 1, delayMs: delay };
+      }
+      await this.dlq.add('publish', {
+        ...job.data,
+        lastError: (err as Error).message,
+        lastAttemptAt: Date.now(),
+        attemptCount: attempt,
+      });
+      throw err;
+    }
   }
 
   @Process('update')
   async update(job: Job<UpdatePublicationByIdRequestDto>) {
-    const data = await this.publicationService.updatePublicationById(job.data);
-    return { ...data };
+    try {
+      const data = await this.publicationService.updatePublicationById(
+        job.data,
+      );
+      return { ...data };
+    } catch (err) {
+      const attempt = (job.attemptsMade ?? 0) + 1;
+      if (attempt < MAX_ATTEMPTS) {
+        const delay = backoffWithJitter(RETRY_DELAYS_MS[attempt - 1]);
+        await this.publicationQueue.add('update', job.data, { delay });
+        return { retried: true, nextAttempt: attempt + 1, delayMs: delay };
+      }
+      await this.dlq.add('update', {
+        ...job.data,
+        lastError: (err as Error).message,
+        lastAttemptAt: Date.now(),
+        attemptCount: attempt,
+      });
+      throw err;
+    }
   }
 
   @Process('unpublish')
   async unpublish(job: Job<{ id: string }>) {
-    const data = await this.publicationService.unpublishPublicationById(
-      job.data,
-    );
-    return { ...data };
+    try {
+      const data = await this.publicationService.unpublishPublicationById(
+        job.data,
+      );
+      return { ...data };
+    } catch (err) {
+      const attempt = (job.attemptsMade ?? 0) + 1;
+      if (attempt < MAX_ATTEMPTS) {
+        const delay = backoffWithJitter(RETRY_DELAYS_MS[attempt - 1]);
+        await this.publicationQueue.add('unpublish', job.data, { delay });
+        return { retried: true, nextAttempt: attempt + 1, delayMs: delay };
+      }
+      await this.dlq.add('unpublish', {
+        ...job.data,
+        lastError: (err as Error).message,
+        lastAttemptAt: Date.now(),
+        attemptCount: attempt,
+      });
+      throw err;
+    }
   }
 }
