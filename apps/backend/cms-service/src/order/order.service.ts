@@ -1,3 +1,4 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Injectable } from '@nestjs/common';
 
 import type {
@@ -31,6 +32,7 @@ import type {
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
 } from '@edgeql/queries';
 import { PublicationService } from '../publication';
+import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 
 import { logger } from './order.logger';
 import { PublicationActionOrderDatabaseProvider } from './provider';
@@ -48,6 +50,7 @@ export class PublicationActionOrderService {
     private readonly orderPaymentService: OrderPaymentService,
     private readonly orderReactionService: OrderReactionService,
     private readonly orderLifecycleService: OrderLifecycleService,
+    private readonly emitter: EventEmitter2,
   ) {}
 
   // ===== Orchestrators (combine Payment + Reaction + Publication + DB) =====
@@ -89,7 +92,13 @@ export class PublicationActionOrderService {
           },
         );
         if (operation.id) {
-          return this.database.createPublicationJoinsOrder(request);
+          const created =
+            await this.database.createPublicationJoinsOrder(request);
+          this.emitter.emit(
+            LIFECYCLE_EVENTS.ORDER_CREATED,
+            buildLifecycleEvent(created.id, 'created'),
+          );
+          return created;
         }
       }
       throw new Error('Not enough balance');
@@ -134,7 +143,13 @@ export class PublicationActionOrderService {
           },
         );
         if (operation.id) {
-          return this.database.createPublicationEmojisOrder(request);
+          const created =
+            await this.database.createPublicationEmojisOrder(request);
+          this.emitter.emit(
+            LIFECYCLE_EVENTS.ORDER_CREATED,
+            buildLifecycleEvent(created.id, 'created'),
+          );
+          return created;
         }
       }
       throw new Error('Not enough balance');
@@ -301,7 +316,13 @@ export class PublicationActionOrderService {
   async createPublicationViewsOrder(
     request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
-    return this.orderLifecycleService.createPublicationViewsOrder(request);
+    const created =
+      await this.orderLifecycleService.createPublicationViewsOrder(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.ORDER_CREATED,
+      buildLifecycleEvent(created.id, 'created'),
+    );
+    return created;
   }
 
   async createPublicationViewsOrderExecution(

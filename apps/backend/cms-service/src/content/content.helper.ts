@@ -1,42 +1,43 @@
 import { ContentServiceErrorCode } from '@kvads/proto/target/cms/content/content.pb';
+import { CmsServiceError, type CmsErrorCode } from '@kvads/common-module';
 
-export const handleContentServiceError = (error: {
-  message?: string;
-  code: ContentServiceErrorCode;
-}): { error: { message: string; code: ContentServiceErrorCode } } => {
-  if (error.code === ContentServiceErrorCode.INVALID_ID) {
-    return {
-      error: {
-        code: ContentServiceErrorCode.INVALID_ID,
-        message: 'Invalid id',
-      },
-    };
-  } else if (error.code === ContentServiceErrorCode.INVALID_RAW) {
-    return {
-      error: {
-        code: ContentServiceErrorCode.INVALID_RAW,
-        message: 'Invalid raw',
-      },
-    };
-  } else if (error.code === ContentServiceErrorCode.DOES_NOT_EXIST) {
-    return {
-      error: {
-        code: ContentServiceErrorCode.DOES_NOT_EXIST,
-        message: 'Does not exist',
-      },
-    };
-  } else if (error.code === ContentServiceErrorCode.IS_NOT_DELETED) {
-    return {
-      error: {
-        code: ContentServiceErrorCode.IS_NOT_DELETED,
-        message: 'Is not deleted',
-      },
-    };
-  } else
-    return {
-      error: {
-        code: ContentServiceErrorCode.UNRECOGNIZED,
-        message: error.message || 'Unknown error',
-      },
-    };
+const CMS_TO_CONTENT_PROTO: Record<CmsErrorCode, ContentServiceErrorCode> = {
+  PUBLICATION_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PUBLICATION_IS_ALREADY_PUBLISHED: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PUBLICATION_NOT_HAS_CONTENT: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PUBLICATION_NOT_POSTED: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PLAN_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PLAN_IS_NOT_DELETED: ContentServiceErrorCode.IS_NOT_DELETED,
+  CONTENT_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  CHANNEL_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  POST_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
+  PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST:
+    ContentServiceErrorCode.DOES_NOT_EXIST,
+  INVALID_ID: ContentServiceErrorCode.INVALID_ID,
+  INVALID_RAW: ContentServiceErrorCode.INVALID_RAW,
+  INVALID_START_DATE: ContentServiceErrorCode.INVALID_ID,
+  INVALID_END_DATE: ContentServiceErrorCode.INVALID_ID,
+  IS_NOT_DELETED: ContentServiceErrorCode.IS_NOT_DELETED,
+  UNRECOGNIZED: ContentServiceErrorCode.UNRECOGNIZED,
 };
+
+export function toContentErrorResponse(err: unknown): {
+  error: { message: string; code: ContentServiceErrorCode };
+} {
+  if (err instanceof CmsServiceError) {
+    return {
+      error: {
+        code: CMS_TO_CONTENT_PROTO[err.code],
+        message: err.message,
+      },
+    };
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return {
+    error: {
+      code: ContentServiceErrorCode.UNRECOGNIZED,
+      message,
+    },
+  };
+}
