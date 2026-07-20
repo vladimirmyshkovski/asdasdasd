@@ -10,7 +10,12 @@ import {
 } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
-import { GqlAuthGuard, GqlUser, PermissionGuard } from '@auth';
+import {
+  GqlAuthGuard,
+  GqlUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
@@ -37,6 +42,7 @@ export class PublicationResolver {
   ) {}
 
   @Mutation(() => PublicationModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublication(
     @Args('createPublicationData') input: CreatePublicationInput,
@@ -61,6 +67,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePublicationById(
     @Args('updatePublicationData') input: UpdatePublicationInput,
@@ -100,6 +107,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async publishPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.publishPublicationById({
@@ -114,6 +122,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => DeletePublicationOutput)
+  @RequirePermission('CmsPostDelete')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.deletePublicationById({

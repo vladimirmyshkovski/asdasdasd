@@ -33,7 +33,12 @@ import {
   PublicationActionOrderExecutionModel,
   PublicationActionOrderModel,
 } from '../publication';
-import { GqlAuthGuard, GqlUser, PermissionGuard } from '@auth';
+import {
+  GqlAuthGuard,
+  GqlUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
@@ -44,6 +49,7 @@ export class PublicationActionOrderResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrder(
     @Args('createPublicationJoinsOrderData')
@@ -80,6 +86,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrder(
     @Args('createPublicationViewsOrderData')
@@ -116,6 +123,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrder(
     @Args('createPublicationEmojisOrderData')
@@ -177,6 +185,7 @@ export class PublicationActionOrderExecutionResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrderExecution(
     @Args('createPublicationJoinsOrderExecutionData')
@@ -215,6 +224,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrderExecution(
     @Args('createPublicationViewsOrderExecutionData')
@@ -253,6 +263,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrderExecution(
     @Args('createPublicationEmojisOrderExecutionData')
