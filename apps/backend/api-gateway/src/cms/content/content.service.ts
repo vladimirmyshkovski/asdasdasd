@@ -1,16 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { Observable, firstValueFrom } from 'rxjs';
 import {
   CONTENT_SERVICE_NAME,
   ContentServiceController,
-  GetContentByIdRequest,
 } from '@proto/cms/content/content.pb';
+import { getLogger } from '@kvads/common-module';
+
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
   DeleteContentByIdRequestDto,
   DeleteContentByIdResponseDto,
+  GetContentByIdRequestDto,
   GetContentByIdResponseDto,
   GetContentsRequestDto,
   GetContentsResponseDto,
@@ -18,78 +19,82 @@ import {
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
 
-// @Logger()
+import { parseGRPCResponse } from '../../common/helpers';
+import { wrapGrpcServiceWithMetadata } from '../../common/correlation-id';
+import { getContentServiceError } from './content.helper';
+
 @Injectable()
-export class ContentService {
+export class ContentService implements OnModuleInit {
   private contentGRPCService: ContentServiceController;
+  private readonly logger = getLogger('ContentService');
   constructor(
     @Inject(CONTENT_SERVICE_NAME) private contentClient: ClientGrpc,
   ) {}
 
   onModuleInit() {
-    this.contentGRPCService =
+    this.contentGRPCService = wrapGrpcServiceWithMetadata(
       this.contentClient.getService<ContentServiceController>(
         CONTENT_SERVICE_NAME,
-      );
+      ),
+    );
   }
 
   async createContent(
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
-    const response = await this.contentGRPCService.createContent(request);
-    if (response instanceof Observable) {
-      return firstValueFrom(response);
-    }
-    throw new Error();
+    const { success, error } = await parseGRPCResponse(
+      this.contentGRPCService.createContent(request),
+    );
+    if (success) return { success };
+    if (error) throw getContentServiceError(error);
+    throw new Error('createContent: empty response');
   }
 
   async getContentById(
-    request: GetContentByIdRequest,
+    request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
-    const response = await this.contentGRPCService.getContentById(request);
-    if (response instanceof Observable) {
-      const value = await firstValueFrom(response);
-      const success = value.success
-        ? {
-            ...value.success,
-            id: request.id,
-            prev: String(value.success.prev),
-            next: String(value.success.next),
-          }
-        : undefined;
-      return { success, error: value.error };
-    }
-    throw new Error();
+    const value = await parseGRPCResponse(
+      this.contentGRPCService.getContentById(request),
+    );
+    const success = value.success
+      ? {
+          ...value.success,
+          id: request.id,
+          prev: String(value.success.prev),
+          next: String(value.success.next),
+        }
+      : undefined;
+    return { success, error: value.error };
   }
 
   async getContents(
     request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
-    const response = await this.contentGRPCService.getContents(request);
-    if (response instanceof Observable) {
-      const value = await firstValueFrom(response);
-      return { success: value.success, error: value.error };
-    }
-    throw new Error();
+    const { success, error } = await parseGRPCResponse(
+      this.contentGRPCService.getContents(request),
+    );
+    return { success, error };
   }
 
   async updateContentById(
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
-    const response = await this.contentGRPCService.updateContentById(request);
-    if (response instanceof Observable) {
-      return firstValueFrom(response);
-    }
-    throw new Error();
+    const { success, error } = await parseGRPCResponse(
+      this.contentGRPCService.updateContentById(request),
+    );
+    if (success) return { success };
+    if (error) throw getContentServiceError(error);
+    throw new Error('updateContentById: empty response');
   }
 
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
-    const response = await this.contentGRPCService.deleteContentById(request);
-    if (response instanceof Observable) {
-      return firstValueFrom(response);
-    }
-    throw new Error();
+    const { success, error } = await parseGRPCResponse(
+      this.contentGRPCService.deleteContentById(request),
+    );
+    if (success) return { success };
+    if (error) throw getContentServiceError(error);
+    throw new Error('deleteContentById: empty response');
   }
 }
