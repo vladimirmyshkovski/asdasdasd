@@ -1,5 +1,11 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '@auth';
 import {
   CreatePublicationEmojisOrderRequestDto,
   CreatePublicationEmojisOrderResponseDto,
@@ -18,6 +24,8 @@ import { PublicationActionOrderService } from './order.service';
 
 @Controller('cms/orders')
 @ApiTags('cms/orders')
+@ApiBearerAuth('api-key')
+@UseGuards(ApiKeyGuard)
 export class PublicationActionOrderController {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 

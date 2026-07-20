@@ -6,8 +6,15 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { ApiKeyGuard } from '@auth';
 import { CreatePlanRequestDto } from './dto/createPlan.dto';
 import { CreatePlanResponseDto } from './dto/createPlan.dto';
 import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
@@ -24,6 +31,8 @@ import { PlanService } from './plan.service';
 
 @Controller('plans')
 @ApiTags('plans')
+@ApiBearerAuth('api-key')
+@UseGuards(ApiKeyGuard)
 export class PlanController {
   constructor(private readonly planService: PlanService) {}
 
