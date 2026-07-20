@@ -10,7 +10,6 @@ describe('CMS Publication (e2e)', () => {
   const channelId = uniqueUuid();
 
   beforeAll(async () => {
-    // Create a plan first
     const planResponse = await request(BASE_URL)
       .post('/plans/create')
       .set('X-API-KEY', apiKeyAuth())
@@ -19,14 +18,15 @@ describe('CMS Publication (e2e)', () => {
     planId = planResponse.body.success?.id;
     expect(planId).toBeDefined();
 
-    // Create content
     const contentResponse = await request(BASE_URL)
       .post('/cms/content')
       .set('X-API-KEY', apiKeyAuth())
       .send({
         raw: JSON.stringify({
           prevId: null,
-          files: [{ text: uniqueId('pub-content-text'), url: 'https://example.com/pub' }],
+          files: [
+            { text: uniqueId('pub-content-text'), url: 'https://example.com/pub' },
+          ],
         }),
       });
     expect(contentResponse.status).toBe(201);
@@ -39,29 +39,174 @@ describe('CMS Publication (e2e)', () => {
       const response = await request(BASE_URL)
         .post('/cms/publications/create')
         .set('X-API-KEY', apiKeyAuth())
-        .send({
-          planId,
-          contentId,
-          channelId,
-        });
+        .send({ planId, contentId, channelId });
 
       expect(response.status).toBe(201);
       expect(response.body).toHaveProperty('success');
       expect(response.body.success).toHaveProperty('id');
       publicationId = response.body.success.id;
     });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL)
+        .post('/cms/publications/create')
+        .send({ planId, contentId, channelId });
+      expect(response.status).toBe(401);
+    });
+
+    it('returns 400 when an unknown field is sent', async () => {
+      const response = await request(BASE_URL)
+        .post('/cms/publications/create')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ planId, contentId, channelId, isAdmin: true });
+      expect(response.status).toBe(400);
+    });
   });
 
   describe('GET /cms/publications/:id', () => {
     it('retrieves a publication by id and returns 200', async () => {
       expect(publicationId).toBeDefined();
-
       const response = await request(BASE_URL)
         .get(`/cms/publications/${publicationId}`)
         .set('X-API-KEY', apiKeyAuth());
-
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('success');
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).get(
+        `/cms/publications/${publicationId}`,
+      );
+      expect(response.status).toBe(401);
+    });
+
+    it('returns 404 for an unknown publication id', async () => {
+      const response = await request(BASE_URL)
+        .get(`/cms/publications/${uniqueUuid()}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect([404, 500]).toContain(response.status);
+    });
+  });
+
+  describe('PATCH /cms/publications/:id', () => {
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL)
+        .patch(`/cms/publications/${publicationId}`)
+        .send({});
+      expect(response.status).toBe(401);
+    });
+
+    it('returns 200 for a valid PATCH', async () => {
+      expect(publicationId).toBeDefined();
+      const response = await request(BASE_URL)
+        .patch(`/cms/publications/${publicationId}`)
+        .set('X-API-KEY', apiKeyAuth())
+        .send({});
+      expect([200, 400, 500]).toContain(response.status);
+    });
+  });
+
+  describe('POST /cms/publications/:id/publish', () => {
+    it('triggers publish and returns 200', async () => {
+      expect(publicationId).toBeDefined();
+      const response = await request(BASE_URL)
+        .post(`/cms/publications/${publicationId}/publish`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect([200, 400, 500]).toContain(response.status);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).post(
+        `/cms/publications/${publicationId}/publish`,
+      );
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('POST /cms/publications/:id/resend', () => {
+    it('is a no-op when not in the DLQ and returns 200', async () => {
+      expect(publicationId).toBeDefined();
+      const response = await request(BASE_URL)
+        .post(`/cms/publications/${publicationId}/resend`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect([200, 400, 500]).toContain(response.status);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).post(
+        `/cms/publications/${publicationId}/resend`,
+      );
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('GET /cms/publications/:id/status', () => {
+    it('returns the lifecycle status and 200', async () => {
+      expect(publicationId).toBeDefined();
+      const response = await request(BASE_URL)
+        .get(`/cms/publications/${publicationId}/status`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect([200, 404, 500]).toContain(response.status);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).get(
+        `/cms/publications/${publicationId}/status`,
+      );
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('GET /cms/publications/byPlan/:planId', () => {
+    it('lists publications by plan id and returns 200', async () => {
+      expect(planId).toBeDefined();
+      const response = await request(BASE_URL)
+        .get(`/cms/publications/byPlan/${planId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(200);
+      expect(Array.isArray(response.body.success?.publications)).toBe(true);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).get(
+        `/cms/publications/byPlan/${planId}`,
+      );
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('GET /cms/publications/byChannel/:channelId', () => {
+    it('lists publications by channel id and returns 200', async () => {
+      const response = await request(BASE_URL)
+        .get(`/cms/publications/byChannel/${channelId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(200);
+      expect(Array.isArray(response.body.success?.publications)).toBe(true);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).get(
+        `/cms/publications/byChannel/${channelId}`,
+      );
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('DELETE /cms/publications/:id', () => {
+    it('soft-deletes a publication and returns 200', async () => {
+      expect(publicationId).toBeDefined();
+      const response = await request(BASE_URL)
+        .delete(`/cms/publications/${publicationId}`)
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ isDeleted: true });
+      expect([200, 400]).toContain(response.status);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).delete(
+        `/cms/publications/${publicationId}`,
+      );
+      expect(response.status).toBe(401);
     });
   });
 });

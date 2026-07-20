@@ -1,6 +1,6 @@
 # AGENTS.md — cms/order
 
-Publication action orders: ephemeral reaction records (emojis/views/joins) attached to a publication. GQL-only via `PublicationActionOrderResolver` (no REST controller). Three order types share the same shape: `createPublication{Type}Order` / `getPublication{Type}OrderById`, each with its own execution pair.
+Publication action orders: ephemeral reaction records (emojis/views/joins) attached to a publication. Dual REST + GQL via `PublicationActionOrderController` (`/cms/orders/{joins,views,emojis}`) and `PublicationActionOrderResolver`. Three order types share the same shape: `createPublication{Type}Order` / `getPublication{Type}OrderById`, each with its own execution pair.
 
 **Service:** `order.service.ts` — separate from publication.service; routes to `@proto/cms/order/order.pb`.
 
