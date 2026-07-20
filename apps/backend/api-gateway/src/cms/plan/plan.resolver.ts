@@ -74,34 +74,6 @@ export class PlanResolver {
     return { id, ...success };
   }
 
-  /*
-  @Query((returns) => [PlanModel])
-  @UseGuards(GqlAuthGuard, PermissionGuard)
-  async getPlansByAccount(@GqlUser() user: { token: string; account: string }) {
-    const { account } = user;
-    const { success } =
-      await this.telegramChannelService.getTelegramChannelsByAccount({
-        account,
-      });
-    console.log('succeses in getPlansByAccount', success);
-    const plans = [];
-    if (success) {
-      for (const channel of success.channels) {
-        console.log('channel', channel);
-        const channelId = channel.id;
-        const response = await this.planService.getPlansByChannelId({
-          channelId,
-        });
-        console.log('response', response);
-        if (response.success) {
-          plans.push(...response.success.plans);
-        }
-      }
-    }
-    return plans;
-  }
-  */
-
   @Query(() => [PlanModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlansByChannelId(
