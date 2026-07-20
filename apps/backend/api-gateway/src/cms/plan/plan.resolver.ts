@@ -8,7 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
-import { GqlAuthGuard, PermissionGuard } from '@auth';
+import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
@@ -28,6 +28,7 @@ export class PlanResolver {
   ) {}
 
   @Mutation(() => PlanModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPlan(@Args('createPlanData') input: CreatePlanInput) {
     const { success } = await this.planService.createPlan({ ...input });
@@ -40,6 +41,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePlanById(@Args('updatePlanData') input: UpdatePlanInput) {
     const { success } = await this.planService.updatePlanById({
@@ -54,6 +56,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
+  @RequirePermission('CmsPostDelete')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePlanById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.planService.deletePlanById({

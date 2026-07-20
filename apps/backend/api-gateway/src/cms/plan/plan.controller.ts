@@ -14,7 +14,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '@auth';
+import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
 import { CreatePlanRequestDto } from './dto/createPlan.dto';
 import { CreatePlanResponseDto } from './dto/createPlan.dto';
 import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
@@ -32,7 +32,7 @@ import { PlanService } from './plan.service';
 @Controller('plans')
 @ApiTags('plans')
 @ApiBearerAuth('api-key')
-@UseGuards(ApiKeyGuard)
+@UseGuards(ApiKeyGuard, PermissionGuard)
 export class PlanController {
   constructor(private readonly planService: PlanService) {}
 
@@ -68,6 +68,7 @@ export class PlanController {
    * Create plan
    */
   @Post('create')
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create plan',
     type: CreatePlanResponseDto,
@@ -82,6 +83,7 @@ export class PlanController {
    * Update plan by id
    */
   @Patch(':id')
+  @RequirePermission('CmsPostCreate')
   @ApiOkResponse({
     description: 'Update plan by id',
     type: UpdatePlanByIdResponseDto,
@@ -97,6 +99,7 @@ export class PlanController {
    * Delete plan by id (soft-delete)
    */
   @Delete(':id')
+  @RequirePermission('CmsPostDelete')
   @ApiOkResponse({
     description: 'Delete plan by id',
     type: DeletePlanByIdResponseDto,
