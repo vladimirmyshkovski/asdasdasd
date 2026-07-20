@@ -10,7 +10,8 @@ import {
 } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
-import { GqlAuthGuard, GqlUser, PermissionGuard, Public } from '@auth';
+import { GqlAuthGuard, GqlUser, PermissionGuard } from '@auth';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
 import { PlanModel } from '../plan/models';
@@ -39,7 +40,7 @@ export class PublicationResolver {
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublication(
     @Args('createPublicationData') input: CreatePublicationInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account } = user;
     this.logger.log('createPublicationData', { ...input, account });
@@ -63,7 +64,7 @@ export class PublicationResolver {
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePublicationById(
     @Args('updatePublicationData') input: UpdatePublicationInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account } = user;
     this.logger.log('updatePublicationData', { ...input, account });
@@ -126,7 +127,6 @@ export class PublicationResolver {
   }
 
   @Query(() => PublicationModel)
-  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.getPublicationById({
@@ -136,7 +136,6 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
-  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByPlanId(
     @Args('planId', { type: () => String }) planId: string,
@@ -154,7 +153,6 @@ export class PublicationResolver {
   }
 
   @Query(() => [PublicationModel])
-  @Public()
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByChannelId(
     @Args('channelId', { type: () => String }) channelId: string,
