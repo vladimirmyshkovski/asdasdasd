@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
@@ -39,6 +41,10 @@ export class ContentController {
    * Get content by id
    */
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get content by id',
+    description: 'Returns a single content item by its UUID identifier.',
+  })
   @ApiOkResponse({
     description: 'Get content by id',
     type: GetContentByIdResponseDto,
@@ -53,12 +59,17 @@ export class ContentController {
    * List all content (paginated)
    */
   @Get()
+  @ApiOperation({
+    summary: 'List content',
+    description:
+      'Returns a paginated list of content. Filter via query params.',
+  })
   @ApiOkResponse({
     description: 'List content',
     type: GetContentsResponseDto,
   })
   async getContents(
-    @Body() request: GetContentsRequestDto,
+    @Query() request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
     return await this.contentService.getContents(request);
   }
@@ -68,6 +79,11 @@ export class ContentController {
    */
   @Post()
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Create content',
+    description:
+      'Create a new content item. Requires CmsPostCreate permission.',
+  })
   @ApiCreatedResponse({
     description: 'Create content',
     type: CreateContentResponseDto,
@@ -83,18 +99,20 @@ export class ContentController {
    */
   @Patch(':id')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Update content by id',
+    description:
+      'Patch an existing content item with a new raw payload. Requires CmsPostCreate permission.',
+  })
   @ApiOkResponse({
     description: 'Update content by id',
     type: UpdateContentByIdResponseDto,
   })
   async updateContentById(
     @Param('id') id: string,
-    @Body() body: { raw: string },
+    @Body() request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
-    return await this.contentService.updateContentById({
-      id,
-      raw: body.raw,
-    } as UpdateContentByIdRequestDto);
+    return await this.contentService.updateContentById({ ...request, id });
   }
 
   /**
@@ -102,15 +120,20 @@ export class ContentController {
    */
   @Delete(':id')
   @RequirePermission('CmsPostDelete')
+  @ApiOperation({
+    summary: 'Delete content by id',
+    description:
+      'Soft-delete a content item. Requires CmsPostDelete permission.',
+  })
   @ApiOkResponse({
     description: 'Delete content by id',
     type: DeleteContentByIdResponseDto,
   })
   async deleteContentById(
     @Param('id') id: string,
+    @Body()
+    request: DeleteContentByIdRequestDto = {} as DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
-    return await this.contentService.deleteContentById({
-      id,
-    } as DeleteContentByIdRequestDto);
+    return await this.contentService.deleteContentById({ ...request, id });
   }
 }

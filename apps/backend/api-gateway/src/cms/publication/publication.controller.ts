@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -49,6 +51,10 @@ export class PublicationController {
    * Get publication by id
    */
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get publication by id',
+    description: 'Returns a single publication by its UUID identifier.',
+  })
   @ApiResponse({
     description: 'Get publication by id',
     type: GetPublicationByIdResponseDto,
@@ -60,6 +66,13 @@ export class PublicationController {
   }
 
   @Post(':id/resend')
+  @ApiOperation({
+    summary: 'Resend publication from DLQ',
+    description:
+      'Resend a publication that is in the dead-letter queue (DLQ). ' +
+      'Moves the job from publications:dlq back to cms:publication with ' +
+      'reset attempt count. No-op if the publication is not in the DLQ.',
+  })
   @ApiOkResponse({
     description:
       'Resend a publication that is in the dead-letter queue (DLQ). ' +
@@ -74,6 +87,12 @@ export class PublicationController {
   }
 
   @Get(':id/status')
+  @ApiOperation({
+    summary: 'Get publication lifecycle status',
+    description:
+      'Get the lifecycle status of a publication: last attempt time, ' +
+      'last error, attempt count, and whether it is in the dead-letter queue.',
+  })
   @ApiOkResponse({
     description:
       'Get the lifecycle status of a publication: last attempt time, ' +
@@ -91,6 +110,10 @@ export class PublicationController {
    */
   @Post('create')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Create publication',
+    description: 'Create a new publication. Requires CmsPostCreate permission.',
+  })
   @ApiCreatedResponse({
     description: 'Create publication',
     type: CreatePublicationResponseDto,
@@ -106,6 +129,11 @@ export class PublicationController {
    */
   @Patch(':id')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Update publication by id',
+    description:
+      'Patch an existing publication. Requires CmsPostCreate permission.',
+  })
   @ApiOkResponse({
     description: 'Update publication',
     type: UpdatePublicationByIdResponseDto,
@@ -121,6 +149,11 @@ export class PublicationController {
    */
   @Post(':id/publish')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Publish publication by id',
+    description:
+      'Trigger publishing of a publication. Requires CmsPostCreate permission.',
+  })
   @ApiOkResponse({
     description: 'Publish publication by id',
     type: PublishPublicationByIdResponseDto,
@@ -136,6 +169,11 @@ export class PublicationController {
    */
   @Delete(':id')
   @RequirePermission('CmsPostDelete')
+  @ApiOperation({
+    summary: 'Delete publication by id',
+    description:
+      'Soft-delete a publication. Requires CmsPostDelete permission.',
+  })
   @ApiOkResponse({
     description: 'Delete publication by id',
     type: DeletePublicationByIdResponseDto,
@@ -150,13 +188,18 @@ export class PublicationController {
    * Get publications by plan id
    */
   @Get('byPlan/:planId')
+  @ApiOperation({
+    summary: 'Get publications by plan id',
+    description:
+      'List publications scoped to a plan id. Filter via query params.',
+  })
   @ApiOkResponse({
     description: 'Get publications by plan id',
     type: GetPublicationsByPlanIdResponseDto,
   })
   async getPublicationsByPlanId(
     @Param('planId') planId: string,
-    @Body() request: GetPublicationsByPlanIdRequestDto,
+    @Query() request: GetPublicationsByPlanIdRequestDto,
   ): Promise<GetPublicationsByPlanIdResponseDto> {
     const fullRequest = { ...request, planId };
     return await this.publicationService.getPublicationsByPlanId(fullRequest);
@@ -166,13 +209,18 @@ export class PublicationController {
    * Get publications by channel id
    */
   @Get('byChannel/:channelId')
+  @ApiOperation({
+    summary: 'Get publications by channel id',
+    description:
+      'List publications scoped to a channel id. Filter via query params.',
+  })
   @ApiOkResponse({
     description: 'Get publications by channel id',
     type: GetPublicationsByChannelIdResponseDto,
   })
   async getPublicationsByChannelId(
     @Param('channelId') channelId: string,
-    @Body() request: GetPublicationsByChannelIdRequestDto,
+    @Query() request: GetPublicationsByChannelIdRequestDto,
   ): Promise<GetPublicationsByChannelIdResponseDto> {
     const fullRequest = { ...request, channelId };
     return await this.publicationService.getPublicationsByChannelId(
