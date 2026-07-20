@@ -1,13 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNumber, IsOptional } from 'class-validator';
 import {
-  ContentServiceErrorCode,
   GetContentByIdSuccessResponse,
-  GetContentsErrorResponse,
   GetContentsRequest,
-  GetContentsResponse,
   GetContentsSuccessResponse,
 } from '@proto/cms/content/content.pb';
+import { CmsServiceErrorCode } from '../../cms-error.codes';
 
 export class GetContentsRequestDto implements GetContentsRequest {
   @ApiProperty({
@@ -37,12 +35,17 @@ export class GetContentsSuccessResponseDto implements GetContentsSuccessResponse
   contents: GetContentByIdSuccessResponse[] = [];
 }
 
-export class GetContentsErrorResponseDto implements GetContentsErrorResponse {
-  code: ContentServiceErrorCode;
+export class GetContentsErrorResponseDto {
+  @ApiProperty({
+    description: 'CMS service error code (string identifier)',
+    enum: CmsServiceErrorCode,
+    example: CmsServiceErrorCode.CONTENT_INVALID_ID,
+  })
+  code: CmsServiceErrorCode;
   message: string;
 }
 
-export class GetContentsResponseDto implements GetContentsResponse {
+export class GetContentsResponseDto {
   success?: GetContentsSuccessResponseDto;
   error?: GetContentsErrorResponseDto;
 }
