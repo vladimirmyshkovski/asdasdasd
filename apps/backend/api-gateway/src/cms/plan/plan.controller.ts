@@ -6,12 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
@@ -40,6 +42,10 @@ export class PlanController {
    * Get plan by id
    */
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get plan by id',
+    description: 'Returns a single plan by its UUID identifier.',
+  })
   @ApiOkResponse({
     description: 'Get plan by id',
     type: GetPlanByIdResponseDto,
@@ -54,12 +60,16 @@ export class PlanController {
    * List all plans (paginated)
    */
   @Get()
+  @ApiOperation({
+    summary: 'List plans',
+    description: 'Returns a paginated list of plans. Filter via query params.',
+  })
   @ApiOkResponse({
     description: 'List plans',
     type: GetPlansResponseDto,
   })
   async getPlans(
-    @Body() request: GetPlansRequestDto,
+    @Query() request: GetPlansRequestDto,
   ): Promise<GetPlansResponseDto> {
     return await this.planService.getPlans(request);
   }
@@ -69,6 +79,10 @@ export class PlanController {
    */
   @Post('create')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Create plan',
+    description: 'Create a new plan. Requires CmsPostCreate permission.',
+  })
   @ApiCreatedResponse({
     description: 'Create plan',
     type: CreatePlanResponseDto,
@@ -84,6 +98,10 @@ export class PlanController {
    */
   @Patch(':id')
   @RequirePermission('CmsPostCreate')
+  @ApiOperation({
+    summary: 'Update plan by id',
+    description: 'Patch an existing plan. Requires CmsPostCreate permission.',
+  })
   @ApiOkResponse({
     description: 'Update plan by id',
     type: UpdatePlanByIdResponseDto,
@@ -100,6 +118,10 @@ export class PlanController {
    */
   @Delete(':id')
   @RequirePermission('CmsPostDelete')
+  @ApiOperation({
+    summary: 'Delete plan by id',
+    description: 'Soft-delete a plan. Requires CmsPostDelete permission.',
+  })
   @ApiOkResponse({
     description: 'Delete plan by id',
     type: DeletePlanByIdResponseDto,
@@ -114,6 +136,11 @@ export class PlanController {
    * Get plans by channel (UUID)
    */
   @Post(':channel')
+  @ApiOperation({
+    summary: 'Get plans by channel',
+    description:
+      'List plans scoped to a channel id. Body holds filter DTO; channel UUID comes from URL path.',
+  })
   @ApiCreatedResponse({
     description: 'Get plans',
     type: GetPlansByChannelIdResponseDto,
