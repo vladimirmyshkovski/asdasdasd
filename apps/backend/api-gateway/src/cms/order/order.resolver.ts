@@ -130,27 +130,22 @@ export class PublicationActionOrderResolver {
     input: CreatePublicationEmojisOrderInput,
     @GqlUser() _user: JwtUserPayload,
   ): Promise<GetPublicationEmojisOrderByIdSuccessResponse> {
-    console.log(
-      'input in PublicationEmojisOrderResolver.createPublicationEmojisOrder',
-      input,
+    this.logger.debug(
+      { input },
+      'PublicationActionOrderResolver.createPublicationEmojisOrder input',
     );
-    try {
-      const { success } =
-        await this.orderService.createPublicationEmojisOrder(input);
-      if (success) {
-        const { id } = success;
-        const order = await this.orderService.getPublicationEmojisOrderById({
-          id,
-        });
-        if (order.success) {
-          return { ...order.success };
-        }
+    const { success } =
+      await this.orderService.createPublicationEmojisOrder(input);
+    if (success) {
+      const { id } = success;
+      const order = await this.orderService.getPublicationEmojisOrderById({
+        id,
+      });
+      if (order.success) {
+        return { ...order.success };
       }
-      throw new GraphQLError('Error');
-    } catch (error) {
-      console.error('error', error);
-      throw new GraphQLError('Error');
     }
+    throw new GraphQLError('Error');
   }
 
   @Query(() => PublicationActionOrderModel)
@@ -162,7 +157,10 @@ export class PublicationActionOrderResolver {
     const execution = await this.orderService.getPublicationEmojisOrderById({
       id,
     });
-    console.log('execution', execution.success);
+    this.logger.debug(
+      { success: execution.success },
+      'PublicationActionOrderResolver.getPublicationEmojisOrderById execution',
+    );
     if (execution.success) {
       return execution.success;
     }
