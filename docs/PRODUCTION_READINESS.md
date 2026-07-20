@@ -9,9 +9,9 @@
 
 ## TL;DR
 
-- **Audited:** 1 domain (api-gateway/src/auth) → 99/100 ✅ production-ready
-- **Not yet audited:** 5 api-gateway domains + 5 backend services + 3 frontend apps
-- **Open work:** 1pt = audit log (TASKS/41, out of scope for #96)
+- **Audited:** 2 domains (api-gateway/src/auth, api-gateway/src/cms) → both ≥ 92/100 ✅ production-ready
+- **Not yet audited:** 4 api-gateway domains + 5 backend services + 3 frontend apps
+- **Open work:** 1pt = audit log (TASKS/41, out of scope for #96 and #102)
 - **No domain** is currently below threshold
 
 ## Scoreboard — api-gateway domains
@@ -21,7 +21,7 @@
 | Domain         | Score  | Status              | Last audited | Open work                                  |
 | -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
 | `auth/`        | 99/100 | ✅ production-ready | 2026-07-17   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
-| `cms/`         | —/100  | not audited         | —            | —                                          |
+| `cms/`         | 92/100 | ✅ production-ready | 2026-07-20   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) + 7pts via [#110](../TASKS/110-permission-naming.md) (cross-service ESDL migration) |
 | `telegram/`    | —/100  | not audited         | —            | —                                          |
 | `billing/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
 | `media/`       | —/100  | not audited         | —            | —                                          |
