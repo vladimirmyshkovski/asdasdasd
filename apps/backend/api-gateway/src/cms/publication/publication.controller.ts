@@ -15,7 +15,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '@auth';
+import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
@@ -41,7 +41,7 @@ import { PublicationService } from './publication.service';
 @Controller('cms/publications')
 @ApiTags('cms/publications')
 @ApiBearerAuth('api-key')
-@UseGuards(ApiKeyGuard)
+@UseGuards(ApiKeyGuard, PermissionGuard)
 export class PublicationController {
   constructor(private readonly publicationService: PublicationService) {}
 
@@ -90,6 +90,7 @@ export class PublicationController {
    * Create publication
    */
   @Post('create')
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication',
     type: CreatePublicationResponseDto,
@@ -104,6 +105,7 @@ export class PublicationController {
    * Update publication by id
    */
   @Patch(':id')
+  @RequirePermission('CmsPostCreate')
   @ApiOkResponse({
     description: 'Update publication',
     type: UpdatePublicationByIdResponseDto,
@@ -118,6 +120,7 @@ export class PublicationController {
    * Publish publication by id
    */
   @Post(':id/publish')
+  @RequirePermission('CmsPostCreate')
   @ApiOkResponse({
     description: 'Publish publication by id',
     type: PublishPublicationByIdResponseDto,
@@ -132,6 +135,7 @@ export class PublicationController {
    * Delete publication by id
    */
   @Delete(':id')
+  @RequirePermission('CmsPostDelete')
   @ApiOkResponse({
     description: 'Delete publication by id',
     type: DeletePublicationByIdResponseDto,

@@ -5,7 +5,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '@auth';
+import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
 import {
   CreatePublicationEmojisOrderRequestDto,
   CreatePublicationEmojisOrderResponseDto,
@@ -25,7 +25,7 @@ import { PublicationActionOrderService } from './order.service';
 @Controller('cms/orders')
 @ApiTags('cms/orders')
 @ApiBearerAuth('api-key')
-@UseGuards(ApiKeyGuard)
+@UseGuards(ApiKeyGuard, PermissionGuard)
 export class PublicationActionOrderController {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
@@ -33,6 +33,7 @@ export class PublicationActionOrderController {
    * Create publication joins order
    */
   @Post('joins')
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication joins order',
     type: CreatePublicationJoinsOrderResponseDto,
@@ -61,6 +62,7 @@ export class PublicationActionOrderController {
    * Create publication views order
    */
   @Post('views')
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication views order',
     type: CreatePublicationViewsOrderResponseDto,
@@ -89,6 +91,7 @@ export class PublicationActionOrderController {
    * Create publication emojis order
    */
   @Post('emojis')
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication emojis order',
     type: CreatePublicationEmojisOrderResponseDto,

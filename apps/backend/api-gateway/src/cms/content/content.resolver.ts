@@ -1,6 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { GqlAuthGuard, PermissionGuard } from '@auth';
+import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
 import { GraphQLError } from 'graphql';
@@ -11,6 +11,7 @@ export class ContentResolver {
   constructor(private readonly contentService: ContentService) {}
 
   @Mutation(() => ContentModel)
+  @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createContent(
     @Args('createContentData') input: CreateContentInput,

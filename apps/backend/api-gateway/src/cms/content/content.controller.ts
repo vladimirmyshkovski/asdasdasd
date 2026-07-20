@@ -14,7 +14,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '@auth';
+import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
@@ -31,7 +31,7 @@ import { ContentService } from './content.service';
 @Controller('cms/content')
 @ApiTags('cms/content')
 @ApiBearerAuth('api-key')
-@UseGuards(ApiKeyGuard)
+@UseGuards(ApiKeyGuard, PermissionGuard)
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
 
@@ -67,6 +67,7 @@ export class ContentController {
    * Create content
    */
   @Post()
+  @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create content',
     type: CreateContentResponseDto,
@@ -81,6 +82,7 @@ export class ContentController {
    * Update content by id
    */
   @Patch(':id')
+  @RequirePermission('CmsPostCreate')
   @ApiOkResponse({
     description: 'Update content by id',
     type: UpdateContentByIdResponseDto,
@@ -99,6 +101,7 @@ export class ContentController {
    * Delete content by id
    */
   @Delete(':id')
+  @RequirePermission('CmsPostDelete')
   @ApiOkResponse({
     description: 'Delete content by id',
     type: DeleteContentByIdResponseDto,
