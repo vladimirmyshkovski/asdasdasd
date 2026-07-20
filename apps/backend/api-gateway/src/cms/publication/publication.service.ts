@@ -51,22 +51,16 @@ export class PublicationService implements OnModuleInit {
   async createPublication(
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationResponseDto> {
-    try {
-      const response = this.publicationGRPCService.createPublication(request);
-      const { success, error } = await parseGRPCResponse(response);
-      if (success) {
-        return { success };
-      } else if (error) {
-        throw getPublicationServiceError(error);
-      }
-      throw getPublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
-      });
-    } catch (error) {
-      throw getPublicationServiceError({
-        code: PublicationServiceErrorCode.UNRECOGNIZED,
-      });
+    const response = this.publicationGRPCService.createPublication(request);
+    const { success, error } = await parseGRPCResponse(response);
+    if (success) {
+      return { success };
+    } else if (error) {
+      throw getPublicationServiceError(error);
     }
+    throw getPublicationServiceError({
+      code: PublicationServiceErrorCode.UNRECOGNIZED,
+    });
   }
 
   async updatePublicationById(

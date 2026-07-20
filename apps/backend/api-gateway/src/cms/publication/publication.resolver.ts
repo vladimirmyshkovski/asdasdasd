@@ -49,20 +49,14 @@ export class PublicationResolver {
     @GqlUser() user: JwtUserPayload,
   ) {
     const { account } = user;
-    this.logger.log('createPublicationData', { ...input, account });
-    try {
-      const { success } =
-        await this.publicationService.createPublication(input);
-      if (success) {
-        const { id } = success;
-        const publication = await this.publicationService.getPublicationById({
-          id,
-        });
-        return { ...publication.success };
-      }
-    } catch (error) {
-      this.logger.error('error in createPublication', error);
-      throw new GraphQLError('error in createPublication');
+    this.logger.debug({ ...input, account }, 'createPublicationData');
+    const { success } = await this.publicationService.createPublication(input);
+    if (success) {
+      const { id } = success;
+      const publication = await this.publicationService.getPublicationById({
+        id,
+      });
+      return { ...publication.success };
     }
   }
 
@@ -74,36 +68,27 @@ export class PublicationResolver {
     @GqlUser() user: JwtUserPayload,
   ) {
     const { account } = user;
-    this.logger.log('updatePublicationData', { ...input, account });
-    try {
-      const isExist = await this.publicationService.getPublicationById({
+    this.logger.debug({ ...input, account }, 'updatePublicationData');
+    const isExist = await this.publicationService.getPublicationById({
+      ...input,
+    });
+    if (isExist.success) {
+      const { success } = await this.publicationService.updatePublicationById({
         ...input,
+        status: isExist.success.status,
+        startDate: input.startDate as string,
+        endDate: input.endDate as string,
       });
-      if (isExist.success) {
-        const { success, error } =
-          await this.publicationService.updatePublicationById({
-            ...input,
-            status: isExist.success.status,
-            startDate: input.startDate as string,
-            endDate: input.endDate as string,
-          });
-        this.logger.log('success in updatePublicationById', success);
-        this.logger.log('error in updatePublicationById', error);
 
-        if (success) {
-          const { id } = input;
-          const publication = await this.publicationService.getPublicationById({
-            id,
-          });
-          this.logger.log('publication in updatePublicationById', publication);
-          return { ...publication.success };
-        }
+      if (success) {
+        const { id } = input;
+        const publication = await this.publicationService.getPublicationById({
+          id,
+        });
+        return { ...publication.success };
       }
-      throw new GraphQLError('error in updatePublication');
-    } catch (error) {
-      this.logger.error('error in updatePublication', error);
-      throw new GraphQLError('error in updatePublication');
     }
+    throw new GraphQLError('error in updatePublication');
   }
 
   @Mutation(() => PublicationModel)
