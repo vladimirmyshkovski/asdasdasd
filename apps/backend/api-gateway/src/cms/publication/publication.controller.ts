@@ -6,13 +6,16 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { ApiKeyGuard } from '@auth';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
@@ -37,6 +40,8 @@ import { PublicationService } from './publication.service';
 
 @Controller('cms/publications')
 @ApiTags('cms/publications')
+@ApiBearerAuth('api-key')
+@UseGuards(ApiKeyGuard)
 export class PublicationController {
   constructor(private readonly publicationService: PublicationService) {}
 

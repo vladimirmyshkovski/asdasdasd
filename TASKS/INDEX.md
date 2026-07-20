@@ -71,6 +71,14 @@ kanban-plugin: board
 - [ ] **64.** Сделать DTO для всего в API Gateway
 - [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
 - [ ] **99.** Fix CI e2e pipeline to use PR source (not pre-built `latest` image) — PR-source build via `pr-{N}-{short-sha}` tag → [[99-ci-e2e-pr-source]]
+- [/] **102.** [[./102-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — 12 atomic sub-PRs from `develop`, target **51/100 → 99/100** (matching auth). Plan: `.omo/plans/102-cms-api-gateway-readiness.md`. Audit: `.omo/drafts/97-cms-api-gateway-readiness-audit.md`. 5 open decisions pending user input before sub-PR 1.
+- [ ] **103.** [[./103-telegram-api-gateway-readiness.md|Telegram API Gateway production-readiness]] — audit + harden telegram/ to 99/100 (currently —/100). Sibling of #102.
+- [ ] **104.** [[./104-billing-api-gateway-readiness.md|Billing API Gateway production-readiness]] — audit + harden billing/ to 99/100. Special: NowPayments webhook HMAC.
+- [ ] **105.** [[./105-media-api-gateway-readiness.md|Media API Gateway production-readiness]] — audit + harden media/ to 99/100 (smallest domain, 5 files).
+- [ ] **107.** [[./107-create-grpc-service-readiness-checklist.md|Create gRPC service-readiness checklist]] — analog of SERVICE_READINESS.md for backend microservices. Open work per PRODUCTION_READINESS.md.
+- [ ] **108.** [[./108-frontend-readiness-checklist.md|Create frontend-readiness checklist]] — Astro apps rubric (SSR/hydration, WCAG, Core Web Vitals).
+- [ ] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — convert content.service `Observable+firstValueFrom` → `parseGRPCResponse`.
+- [ ] **110.** [[./110-permission-naming-convention.md|Permission naming convention]] — define `Org/Cms/Billing/Telegram*` naming + DB migration. Blocks #102/#103/#104/#105.
 
 
 ## Done
