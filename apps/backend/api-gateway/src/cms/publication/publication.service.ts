@@ -29,6 +29,7 @@ import { ClientGrpc } from '@nestjs/microservices';
 
 import { getPublicationServiceError } from './publication.helper';
 import { parseGRPCResponse } from '../../common/helpers';
+import { wrapGrpcServiceWithMetadata } from '../../common/correlation-id';
 
 // @Logger()
 @Injectable()
@@ -40,10 +41,11 @@ export class PublicationService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.publicationGRPCService =
+    this.publicationGRPCService = wrapGrpcServiceWithMetadata(
       this.publicationClient.getService<PublicationServiceClient>(
         PUBLICATION_SERVICE_NAME,
-      );
+      ),
+    );
   }
 
   async createPublication(

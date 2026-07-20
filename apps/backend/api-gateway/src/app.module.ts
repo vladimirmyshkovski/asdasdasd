@@ -14,6 +14,7 @@ import { SentryModule } from '@kvads/sentry-module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { MetricsModule } from './common/prometheus';
+import { CorrelationIdModule } from './common/correlation-id';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { MetricsModule } from './common/prometheus';
     BillingModule,
     HealthModule,
     MetricsModule,
+    CorrelationIdModule,
     // Global rate limit: 100 requests per minute per IP. Per-endpoint
     // overrides via @Throttle({...}) decorator (e.g. on auth endpoints
     // where we want stricter limits: 10/hour for sensitive ops).

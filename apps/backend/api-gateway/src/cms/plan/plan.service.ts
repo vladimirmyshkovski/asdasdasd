@@ -3,6 +3,7 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 
 import { parseGRPCResponse } from '../../common/helpers';
+import { wrapGrpcServiceWithMetadata } from '../../common/correlation-id';
 
 import {
   CreatePlanRequestDto,
@@ -30,10 +31,11 @@ export class PlanService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.planGrpcService =
+    this.planGrpcService = wrapGrpcServiceWithMetadata(
       this.planServiceGrpcClient.getService<PlanServiceController>(
         PLAN_SERVICE_NAME,
-      );
+      ),
+    );
   }
 
   async getPlanById(
