@@ -37,6 +37,7 @@ Proto services (7): Account, Organization, Team, Member, CustomRole, Invitation,
 
 ## WHERE TO LOOK
 - **Schema:** `dbschema/auth.esdl` -- defines Permission, TeamRole enums + Account, Organization, Team, TeamMember, CustomRole, Member, Invitation, ApiKey types
+- **Permission naming convention:** [`docs/auth/PERMISSIONS.md`](../../../docs/auth/PERMISSIONS.md) -- single source of truth for enum, roles, and endpoint matrix
 - **Proto definitions:** `libs/proto/src/source/proto/auth/*.proto` (7 files, one per domain)
 - **Generated proto stubs:** `src/auth/*.pb.ts` (auto-generated, committed)
 - **EdgeQL queries:** `edgeql/queries/` (generated, not to hand-edit)
