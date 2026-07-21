@@ -79,6 +79,7 @@ kanban-plugin: board
 - [ ] **108.** [[./108-frontend-readiness-checklist.md|Create frontend-readiness checklist]] — Astro apps rubric (SSR/hydration, WCAG, Core Web Vitals).
 - [ ] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — convert content.service `Observable+firstValueFrom` → `parseGRPCResponse`.
 - [ ] **110.** [[./110-permission-naming-convention.md|Permission naming convention]] — define `Org/Cms/Billing/Telegram*` naming + DB migration. Blocks #102/#103/#104/#105.
+- [ ] **111.** [[./111-cms-api-gateway-final-7pts.md|Close the 7-pt gap on cms]] — DTO error-code switch for plan/publication/order + cms healthcheck + ApiProperty polish + AGENTS.md cross-links. ~4-5 pts of the 99/100 gap not covered by #110/#41.
 
 
 ## Done
