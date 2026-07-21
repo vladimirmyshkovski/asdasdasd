@@ -63,7 +63,7 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
 - **Body size:** 50mb limit via `json()` + `urlencoded()` in bootstrap.
 - **Type safety:** user payload types in `src/auth/types/*.payload.ts` (never `any` from `req.user`).
 - **Error handling pattern:** controllers do NOT have try/catch around gRPC calls — rely on AllExceptionsFilter to convert gRPC errors to HTTP. Use `getXServiceError()` helpers for service-specific error mapping.
-- **Permission gates:** for admin operations, use `@UseGuards(PermissionGuard) + @RequirePermission('PermissionName')` at method level. PermissionGuard calls auth-service `checkPermission` RPC.
+- **Permission gates:** for admin operations, use `@UseGuards(PermissionGuard) + @RequirePermission('PermissionName')` at method level. PermissionGuard calls auth-service `checkPermission` RPC. See [`docs/auth/PERMISSIONS.md`](../../../../docs/auth/PERMISSIONS.md) for the naming convention and endpoint matrix.
 - **Rate limiting:** global ThrottlerGuard is `APP_GUARD`. Per-endpoint override via `@Throttle({ default: { limit, ttl } })`. Default: 100 req/60s.
 - **Swagger:** every public REST method must have `@ApiOperation({ summary, description })` and `@ApiBearerAuth('JWT-auth')` or `'API-key'`. See `docs/CHECKLISTS/SERVICE_READINESS.md`.
 
