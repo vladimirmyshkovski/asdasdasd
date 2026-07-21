@@ -7,7 +7,9 @@ module auth {
 		Owner,
 		OrgInvite, OrgRemoveMember, OrgChangeRoles,
 		BillingView, BillingDeposit, BillingWithdraw,
-		CmsAppConnect, CmsAppDisconnect, CmsPostCreate, CmsPostDelete,
+		CmsAppConnect, CmsAppDisconnect,
+		CmsPostCreate, CmsPostUpdate, CmsPostDelete, CmsPostRestore, CmsPostPublish,
+		CmsPostRead, CmsPostResend,
 		TaskCreate, TaskCancel, TaskModerate
 	>;
 
@@ -109,13 +111,17 @@ module auth {
 			Permission.OrgInvite, Permission.OrgRemoveMember, Permission.OrgChangeRoles,
 			Permission.BillingView, Permission.BillingDeposit, Permission.BillingWithdraw,
 			Permission.CmsAppConnect, Permission.CmsAppDisconnect,
-			Permission.CmsPostCreate, Permission.CmsPostDelete,
+			Permission.CmsPostCreate, Permission.CmsPostUpdate, Permission.CmsPostDelete,
+			Permission.CmsPostRestore, Permission.CmsPostPublish,
+			Permission.CmsPostRead, Permission.CmsPostResend,
 			Permission.TaskCreate, Permission.TaskCancel, Permission.TaskModerate,
 		]));
 
 	function create_manager_role(organization: Organization) -> tuple<str, array<Permission>>
 		using (('Manager', [
-			Permission.OrgInvite, Permission.CmsPostCreate, Permission.CmsPostDelete,
+			Permission.OrgInvite,
+			Permission.CmsPostCreate, Permission.CmsPostUpdate, Permission.CmsPostDelete,
+			Permission.CmsPostRestore, Permission.CmsPostPublish, Permission.CmsPostRead,
 			Permission.TaskCreate, Permission.TaskCancel, Permission.TaskModerate,
 		]));
 
