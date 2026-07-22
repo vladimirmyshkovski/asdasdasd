@@ -1,12 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
 import {
-  PlanServiceErrorCode,
-  UpdatePlanByIdErrorResponse,
   UpdatePlanByIdRequest,
-  UpdatePlanByIdResponse,
   UpdatePlanByIdSuccessResponse,
 } from '@proto/cms/plan.pb';
+import { CmsServiceErrorCode } from '../../cms-error.codes';
 
 export class UpdatePlanByIdRequestDto implements UpdatePlanByIdRequest {
   @ApiProperty({
@@ -66,14 +64,19 @@ export class UpdatePlanByIdSuccessResponseDto implements UpdatePlanByIdSuccessRe
   id: string;
 }
 
-export class UpdatePlanByIdErrorResponseDto implements UpdatePlanByIdErrorResponse {
-  code: PlanServiceErrorCode;
+export class UpdatePlanByIdErrorResponseDto {
+  @ApiProperty({
+    description: 'CMS service error code (string identifier)',
+    enum: CmsServiceErrorCode,
+    example: CmsServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  })
+  code: CmsServiceErrorCode;
 
   @IsString()
   message: string;
 }
 
-export class UpdatePlanByIdResponseDto implements UpdatePlanByIdResponse {
+export class UpdatePlanByIdResponseDto {
   success?: UpdatePlanByIdSuccessResponseDto;
   error?: UpdatePlanByIdErrorResponseDto;
 }

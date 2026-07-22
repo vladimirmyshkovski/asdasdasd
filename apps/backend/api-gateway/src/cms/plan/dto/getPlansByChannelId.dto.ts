@@ -1,13 +1,11 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 import {
   GetPlanByIdSuccessResponse,
-  GetPlansByChannelIdErrorResponse,
   GetPlansByChannelIdRequest,
-  GetPlansByChannelIdResponse,
   GetPlansByChannelIdSuccessResponse,
-  PlanServiceErrorCode,
 } from '@proto/cms/plan.pb';
-import {} from '@proto/cms/cms.interfaces';
+import { CmsServiceErrorCode } from '../../cms-error.codes';
 
 export class GetPlansByChannelIdRequestDto implements GetPlansByChannelIdRequest {
   @IsUUID()
@@ -18,12 +16,17 @@ export class GetPlansByChannelIdSuccessResponseDto implements GetPlansByChannelI
   plans: GetPlanByIdSuccessResponse[];
 }
 
-export class GetPlansByChannelIdErrorResponseDto implements GetPlansByChannelIdErrorResponse {
-  code: PlanServiceErrorCode;
+export class GetPlansByChannelIdErrorResponseDto {
+  @ApiProperty({
+    description: 'CMS service error code (string identifier)',
+    enum: CmsServiceErrorCode,
+    example: CmsServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  })
+  code: CmsServiceErrorCode;
   message: string;
 }
 
-export class GetPlansByChannelIdResponseDto implements GetPlansByChannelIdResponse {
+export class GetPlansByChannelIdResponseDto {
   success?: GetPlansByChannelIdSuccessResponseDto;
   error?: GetPlansByChannelIdErrorResponseDto;
 }
