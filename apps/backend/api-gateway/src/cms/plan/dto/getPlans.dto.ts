@@ -2,12 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNumber, IsOptional } from 'class-validator';
 import {
   GetPlanByIdSuccessResponse,
-  GetPlansErrorResponse,
   GetPlansRequest,
-  GetPlansResponse,
   GetPlansSuccessResponse,
-  PlanServiceErrorCode,
 } from '@proto/cms/plan.pb';
+import { CmsServiceErrorCode } from '../../cms-error.codes';
 
 export class GetPlansRequestDto implements GetPlansRequest {
   @ApiProperty({
@@ -37,12 +35,17 @@ export class GetPlansSuccessResponseDto implements GetPlansSuccessResponse {
   plans: GetPlanByIdSuccessResponse[];
 }
 
-export class GetPlansErrorResponseDto implements GetPlansErrorResponse {
-  code: PlanServiceErrorCode;
+export class GetPlansErrorResponseDto {
+  @ApiProperty({
+    description: 'CMS service error code (string identifier)',
+    enum: CmsServiceErrorCode,
+    example: CmsServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  })
+  code: CmsServiceErrorCode;
   message: string;
 }
 
-export class GetPlansResponseDto implements GetPlansResponse {
+export class GetPlansResponseDto {
   success?: GetPlansSuccessResponseDto;
   error?: GetPlansErrorResponseDto;
 }

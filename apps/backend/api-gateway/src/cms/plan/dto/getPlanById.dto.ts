@@ -1,11 +1,10 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsInt, IsString, IsUUID } from 'class-validator';
 import {
-  GetPlanByIdErrorResponse,
   GetPlanByIdRequest,
-  GetPlanByIdResponse,
   GetPlanByIdSuccessResponse,
-  PlanServiceErrorCode,
 } from '@proto/cms/plan.pb';
+import { CmsServiceErrorCode } from '../../cms-error.codes';
 
 export class GetPlanByIdRequestDto implements GetPlanByIdRequest {
   @IsUUID()
@@ -50,12 +49,17 @@ export class GetPlanByIdSuccessResponseDto implements GetPlanByIdSuccessResponse
   publishedPublicationsCount: number;
 }
 
-export class GetPlanByIdErrorResponseDto implements GetPlanByIdErrorResponse {
-  code: PlanServiceErrorCode;
+export class GetPlanByIdErrorResponseDto {
+  @ApiProperty({
+    description: 'CMS service error code (string identifier)',
+    enum: CmsServiceErrorCode,
+    example: CmsServiceErrorCode.PLAN_DOES_NOT_EXIST,
+  })
+  code: CmsServiceErrorCode;
   message: string;
 }
 
-export class GetPlanByIdResponseDto implements GetPlanByIdResponse {
+export class GetPlanByIdResponseDto {
   success?: GetPlanByIdSuccessResponseDto;
   error?: GetPlanByIdErrorResponseDto;
 }
