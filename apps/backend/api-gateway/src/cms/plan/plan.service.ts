@@ -6,16 +6,22 @@ import { parseGRPCResponse } from '../../common/helpers';
 import { wrapGrpcServiceWithMetadata } from '../../common/correlation-id';
 
 import {
+  CreatePlanErrorResponseDto,
   CreatePlanRequestDto,
   CreatePlanResponseDto,
+  DeletePlanByIdErrorResponseDto,
   DeletePlanByIdRequestDto,
   DeletePlanByIdResponseDto,
+  GetPlanByIdErrorResponseDto,
   GetPlanByIdRequestDto,
   GetPlanByIdResponseDto,
+  GetPlansByChannelIdErrorResponseDto,
   GetPlansByChannelIdRequestDto,
   GetPlansByChannelIdResponseDto,
+  GetPlansErrorResponseDto,
   GetPlansRequestDto,
   GetPlansResponseDto,
+  UpdatePlanByIdErrorResponseDto,
   UpdatePlanByIdRequestDto,
   UpdatePlanByIdResponseDto,
 } from './dto';
@@ -44,7 +50,7 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlanById(request),
     );
-    return { success, error };
+    return { success, error: error as unknown as GetPlanByIdErrorResponseDto };
   }
 
   async createPlan(
@@ -53,7 +59,7 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.createPlan(request),
     );
-    return { success, error };
+    return { success, error: error as unknown as CreatePlanErrorResponseDto };
   }
 
   async getPlansByChannelId(
@@ -62,14 +68,17 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlansByChannelId(request),
     );
-    return { success, error };
+    return {
+      success,
+      error: error as unknown as GetPlansByChannelIdErrorResponseDto,
+    };
   }
 
   async getPlans(request: GetPlansRequestDto): Promise<GetPlansResponseDto> {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlans(request),
     );
-    return { success, error };
+    return { success, error: error as unknown as GetPlansErrorResponseDto };
   }
 
   async updatePlanById(
@@ -78,7 +87,10 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.updatePlanById(request),
     );
-    return { success, error };
+    return {
+      success,
+      error: error as unknown as UpdatePlanByIdErrorResponseDto,
+    };
   }
 
   async deletePlanById(
@@ -87,6 +99,9 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.deletePlanById(request),
     );
-    return { success, error };
+    return {
+      success,
+      error: error as unknown as DeletePlanByIdErrorResponseDto,
+    };
   }
 }
