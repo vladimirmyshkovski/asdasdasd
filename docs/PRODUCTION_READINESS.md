@@ -3,15 +3,16 @@
 > Snapshot of production-readiness state per service / domain.
 > Append-only log of milestones. Score updates append a row to the "History" column of each domain.
 
-**Last updated:** 2026-07-17
+**Last updated:** 2026-07-20
 **Owner:** #96 production-readiness initiative (started 2026-07-15)
 **Threshold:** ≥85/100 + §3 (Authorization) blocking clean
 
 ## TL;DR
 
-- **Audited:** 2 domains (api-gateway/src/auth, api-gateway/src/cms) → both ≥ 92/100 ✅ production-ready
+- **Audited:** 2 domains (api-gateway/src/auth at 99/100, api-gateway/src/cms at 96/100) → both ✅ production-ready
 - **Not yet audited:** 4 api-gateway domains + 5 backend services + 3 frontend apps
-- **Open work:** 1pt = audit log (TASKS/41, out of scope for #96 and #102)
+- **Open work (cms):** 4pts to reach 99/100 — 1pt §9 negative permission tests via [#110](../TASKS/110-permission-naming-convention.md) sub-PR 7, 2pts §4 per-endpoint `@Throttle` (out of scope), 1pt §2 additional healthcheck indicators (out of scope)
+- **Open work (auth + cms shared):** 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)), shared by both domains
 - **No domain** is currently below threshold
 
 ## Scoreboard — api-gateway domains
@@ -21,7 +22,7 @@
 | Domain         | Score  | Status              | Last audited | Open work                                  |
 | -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
 | `auth/`        | 99/100 | ✅ production-ready | 2026-07-17   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
-| `cms/`         | 92/100 | ✅ production-ready | 2026-07-20   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) + 7pts via [#110](../TASKS/110-permission-naming.md) (cross-service ESDL migration) |
+| `cms/`         | 96/100 | ✅ production-ready | 2026-07-20   | 1pt §9 negative perm tests via [#110](../TASKS/110-permission-naming-convention.md) sub-PR 7 + 2pt §4 per-endpoint `@Throttle` (out of scope) + 1pt §2 healthchecks (out of scope) + 1pt audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
 | `telegram/`    | —/100  | not audited         | —            | —                                          |
 | `billing/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
 | `media/`       | —/100  | not audited         | —            | —                                          |
@@ -50,6 +51,8 @@
 
 ## Recent milestones (append-only)
 
+- **2026-07-20** — PRs #99-#102 — api-gateway/src/cms **92 → 96** (Task #111: plan DTO error-code switch to CmsServiceErrorCode, CMS gRPC reachability healthcheck, @ApiProperty polish on plan/getPlanById + getPlansByChannelId, order/AGENTS.md expansion with TASKS/109 cross-link). +4 pts (§1 +1, §2 +1, §8 +1, §13 +1).
+- **2026-07-20** — PRs #85-#95 — api-gateway/src/cms **51 → 92** (Task #102: ApiKeyGuard, drop @Public, PermissionGuard + RequirePermission blocking-clean, input validation hardening, correlationId cms→gRPC, try/catch + console.* removal, content.service refactor + CmsServiceError, cms/AGENTS.md + 4 stubs, plan/content/publication/order e2e 8 → 57 cases, PRODUCTION_READINESS scoreboard update). +41 pts.
 - **2026-07-17** — PR #71 — api-gateway/src/auth **98 → 99** (per-method body DTOs + 8 new e2e tests). Squash-commit `2c5b73e0e`. All 10 CI jobs green including E2E Tests on CI.
 - **2026-07-15** — commit `c8995770c` — api-gateway/src/auth **→ 98/100** (lint regressions + CORS env + Zod config + PermissionGuard negative tests + `@Throttle` per-endpoint on apikey).
 - **2026-07-15** — commit `f2733697f` — api-gateway/src/auth **→ 96/100** (CORS hardening + config schema + exception filter envelope).
