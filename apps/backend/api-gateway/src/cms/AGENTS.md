@@ -49,4 +49,5 @@ Apollo `include` exposes: `PlanResolver`, `ContentResolver`, `PublicationResolve
 
 - `PublicationService.resendPublicationById` is admin-only and reads from a Bull DLQ (`publications:dlq`). See `apps/backend/cms-service/AGENTS.md` for queue topology.
 - `content.service` is the only cms service that previously used the legacy `firstValueFrom` pattern; refactored in #102 sub-PR 7.
-- Per-subdomain AGENTS.md: `plan/`, `content/`, `publication/`, `order/` each have a stub.
+- Per-subdomain AGENTS.md: `plan/`, `content/`, `publication/`, `order/` each have a stub. `order/` has a full REST endpoint reference; the others are stubs pending expansion.
+- See also [`TASKS/109-unify-grpc-service-patterns.md`](../../../../../../TASKS/109-unify-grpc-service-patterns.md) for the upcoming refactor that will migrate content.service + order.service off the legacy `firstValueFrom` pattern onto `parseGRPCResponse`.
