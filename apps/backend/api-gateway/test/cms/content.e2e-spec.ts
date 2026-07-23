@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { apiKeyAuth, uniqueId, uniqueUuid } from '../helpers';
+import { apiKeyAuth, freshApiKeyWithoutPermissions, uniqueId, uniqueUuid } from '../helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
@@ -176,6 +176,46 @@ describe('CMS Content (e2e)', () => {
         .delete('/cms/content/not-a-uuid')
         .set('X-API-KEY', apiKeyAuth());
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe('Permission denial (negative)', () => {
+    it('POST /cms/content returns 403 when API key lacks CmsPostCreate', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .post('/cms/content')
+        .set('X-API-KEY', apiKey)
+        .send({
+          raw: JSON.stringify({
+            prevId: null,
+            files: [{ text: uniqueId('neg-text'), url: 'https://example.com' }],
+          }),
+        });
+      expect(response.status).toBe(403);
+    });
+
+    it('PATCH /cms/content/:id returns 403 when API key lacks CmsPostCreate', async () => {
+      expect(contentId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .patch(`/cms/content/${contentId}`)
+        .set('X-API-KEY', apiKey)
+        .send({
+          raw: JSON.stringify({
+            files: [{ text: uniqueId('neg-updated'), url: 'https://example.com', prevId: contentId }],
+          }),
+        });
+      expect(response.status).toBe(403);
+    });
+
+    it('DELETE /cms/content/:id returns 403 when API key lacks CmsPostDelete', async () => {
+      expect(contentId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .delete(`/cms/content/${contentId}`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
     });
   });
 });
