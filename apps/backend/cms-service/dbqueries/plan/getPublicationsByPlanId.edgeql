@@ -18,7 +18,6 @@ select Plan {
       count,
       executions: {
         id,
-        actor,
         status
       } offset <optional int32>$executionsOffset
       limit <optional int32>$executionsLimit,

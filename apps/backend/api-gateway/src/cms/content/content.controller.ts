@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -17,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { NumericQueryPipe } from '../../common/pipes/numeric-query.pipe';
 import {
   CreateContentRequestDto,
   CreateContentResponseDto,
@@ -50,7 +52,7 @@ export class ContentController {
     type: GetContentByIdResponseDto,
   })
   async getContentById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<GetContentByIdResponseDto> {
     return await this.contentService.getContentById({ id });
   }
@@ -69,7 +71,7 @@ export class ContentController {
     type: GetContentsResponseDto,
   })
   async getContents(
-    @Query() request: GetContentsRequestDto,
+    @Query(new NumericQueryPipe()) request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
     return await this.contentService.getContents(request);
   }
@@ -109,7 +111,7 @@ export class ContentController {
     type: UpdateContentByIdResponseDto,
   })
   async updateContentById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
     return await this.contentService.updateContentById({ ...request, id });
@@ -130,7 +132,7 @@ export class ContentController {
     type: DeleteContentByIdResponseDto,
   })
   async deleteContentById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body()
     request: DeleteContentByIdRequestDto = {} as DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {

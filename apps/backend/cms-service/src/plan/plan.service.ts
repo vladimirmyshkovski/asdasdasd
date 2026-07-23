@@ -68,7 +68,29 @@ export class PlanService {
   }
 
   async getPlans(input: GetPlansRequest): Promise<GetPlansResponse> {
-    const plans = await this.planDatabaseProvider.getPlans(input);
+    // gRPC ts-proto deserializes int64 as Long objects ({low, high, unsigned});
+    // Gel's Int64Codec expects a JS number, not a Long instance — without
+    // this conversion the EdgeQL encoder throws "a number was expected, got '0'".
+    // Long from '@grpc/grpc-js' ships .toNumber() for safe conversion of values
+    // up to 2^53; we also handle plain numbers/strings for defensive coverage.
+    const toNumber = (v: unknown): number | undefined => {
+      if (v == null) return undefined;
+      if (typeof v === 'number') return v;
+      if (typeof v === 'string') return Number(v);
+      if (
+        typeof v === 'object' &&
+        'toNumber' in v &&
+        typeof (v as { toNumber: () => number }).toNumber === 'function'
+      ) {
+        return (v as { toNumber: () => number }).toNumber();
+      }
+      return Number(v);
+    };
+    const plans = await this.planDatabaseProvider.getPlans({
+      ...input,
+      offset: toNumber(input.offset),
+      limit: toNumber(input.limit),
+    });
     return { success: { plans: plans || [] } };
   }
 

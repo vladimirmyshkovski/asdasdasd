@@ -4,6 +4,7 @@ import { ClientGrpc } from '@nestjs/microservices';
 
 import { parseGRPCResponse } from '../../common/helpers';
 import { wrapGrpcServiceWithMetadata } from '../../common/correlation-id';
+import { getPlanServiceError } from './plan.helper';
 
 import {
   CreatePlanErrorResponseDto,
@@ -12,7 +13,6 @@ import {
   DeletePlanByIdErrorResponseDto,
   DeletePlanByIdRequestDto,
   DeletePlanByIdResponseDto,
-  GetPlanByIdErrorResponseDto,
   GetPlanByIdRequestDto,
   GetPlanByIdResponseDto,
   GetPlansByChannelIdErrorResponseDto,
@@ -21,7 +21,6 @@ import {
   GetPlansErrorResponseDto,
   GetPlansRequestDto,
   GetPlansResponseDto,
-  UpdatePlanByIdErrorResponseDto,
   UpdatePlanByIdRequestDto,
   UpdatePlanByIdResponseDto,
 } from './dto';
@@ -50,7 +49,9 @@ export class PlanService implements OnModuleInit {
     const { success, error } = await parseGRPCResponse(
       this.planGrpcService.getPlanById(request),
     );
-    return { success, error: error as unknown as GetPlanByIdErrorResponseDto };
+    if (success) return { success };
+    if (error) throw getPlanServiceError(error);
+    throw new Error('getPlanById: empty response');
   }
 
   async createPlan(
@@ -66,7 +67,7 @@ export class PlanService implements OnModuleInit {
     request: GetPlansByChannelIdRequestDto,
   ): Promise<GetPlansByChannelIdResponseDto> {
     const { success, error } = await parseGRPCResponse(
-      this.planGrpcService.getPlansByChannelId(request),
+      this.planGrpcService.getPlansByChannelId(request as never),
     );
     return {
       success,
@@ -84,13 +85,28 @@ export class PlanService implements OnModuleInit {
   async updatePlanById(
     request: UpdatePlanByIdRequestDto,
   ): Promise<UpdatePlanByIdResponseDto> {
+    if (!request.channelId || !request.startDate || !request.endDate) {
+      const existing = await this.getPlanById({ id: request.id ?? '' });
+      if (!request.channelId) {
+        request.channelId = existing.success?.channelId;
+      }
+      // cms-service's updatePlanById.edgeql applies startAt := to_datetime(startDate)
+      // (and the .startAt fallback only fires when startDate is empty string, not None),
+      // so we must always forward a non-null startDate/endDate. PATCH with only `{name}`
+      // is the common case — backfill from the existing row.
+      if (!request.startDate) {
+        request.startDate = existing.success?.startDate;
+      }
+      if (!request.endDate) {
+        request.endDate = existing.success?.endDate;
+      }
+    }
     const { success, error } = await parseGRPCResponse(
-      this.planGrpcService.updatePlanById(request),
+      this.planGrpcService.updatePlanById(request as never),
     );
-    return {
-      success,
-      error: error as unknown as UpdatePlanByIdErrorResponseDto,
-    };
+    if (success) return { success };
+    if (error) throw getPlanServiceError(error);
+    throw new Error('updatePlanById: empty response');
   }
 
   async deletePlanById(

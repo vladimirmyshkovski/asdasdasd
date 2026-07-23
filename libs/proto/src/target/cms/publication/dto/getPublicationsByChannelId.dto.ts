@@ -7,16 +7,17 @@ import {
   PublicationServiceErrorCode,
 } from "../publication.pb";
 
-export class GetPublicationsByChannelIdRequestDto implements GetPublicationsByChannelIdRequest {
+export class GetPublicationsByChannelIdRequestDto {
   @ApiProperty({
     description: "Channel ID (UUID4)",
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",
     format: "string",
     type: String,
-    required: true,
+    required: false,
   })
+  @IsOptional()
   @IsUUID()
-  channelId: string;
+  channelId?: string;
 
   @ApiProperty({
     description: "Pagination offset (default 0)",

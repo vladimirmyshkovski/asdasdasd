@@ -45,7 +45,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/account.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [ORGANIZATION_SERVICE_NAME]: {
@@ -54,7 +54,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/organization.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [TEAM_SERVICE_NAME]: {
@@ -63,7 +63,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/team.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [MEMBER_SERVICE_NAME]: {
@@ -72,7 +72,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/member.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [CUSTOM_ROLE_SERVICE_NAME]: {
@@ -81,7 +81,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/customrole.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [INVITATION_SERVICE_NAME]: {
@@ -90,7 +90,7 @@ export const options = {
     options: {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + "/auth/invitation.proto",
-      url: "localhost:4001",
+      url: process.env.AUTH_SERVICE_URL || "localhost:4001",
     },
   } as const,
   [PLAN_SERVICE_NAME]: {

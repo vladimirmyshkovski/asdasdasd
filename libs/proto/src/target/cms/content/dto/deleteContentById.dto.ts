@@ -4,11 +4,12 @@ import {
   DeleteContentByIdResponse,
   ContentServiceErrorCode,
 } from "../content.pb";
-import { IsUUID } from "class-validator";
+import { IsOptional, IsUUID } from "class-validator";
 
-export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {
-  id: string;
-  readonly isDeleted: boolean = true;
+export class DeleteContentByIdRequestDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
 }
 
 export class DeleteContentByIdSuccessResponseDto implements DeleteContentByIdSuccessResponseDto {

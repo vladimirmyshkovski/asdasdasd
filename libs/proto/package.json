@@ -76,6 +76,7 @@
     "@nestjs/graphql": "^13.4.2",
     "@nestjs/microservices": "^11.1.23",
     "@nestjs/swagger": "^7.3.1",
+    "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "gel": "^2.2.0",
     "rimraf": "^6.1.3",

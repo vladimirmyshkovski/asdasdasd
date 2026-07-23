@@ -1,13 +1,14 @@
 import {
   ContentServiceErrorCode,
   DeleteContentByIdErrorResponse,
-  DeleteContentByIdRequest,
   DeleteContentByIdResponse,
 } from '@proto/cms/content/content.pb';
-import { IsUUID } from 'class-validator';
+import { IsOptional, IsUUID } from 'class-validator';
 
-export class DeleteContentByIdRequestDto implements DeleteContentByIdRequest {
-  id: string;
+export class DeleteContentByIdRequestDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
   readonly isDeleted: boolean = true;
 }
 
