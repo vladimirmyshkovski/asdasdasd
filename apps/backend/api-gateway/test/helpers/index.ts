@@ -83,9 +83,16 @@ interface FreshApiKey {
   organizationId: string;
 }
 
+interface FreshApiKeyOptions {
+  /** Permission enum refs (e.g. `['auth::Permission.Owner']`). Default: Owner. */
+  permissions?: string[];
+  /** CustomRole name. Default: 'Owner'. */
+  roleName?: string;
+}
+
 /**
- * Create a fresh Account + carrier Organization + Owner CustomRole + ApiKey in
- * one transactional Gel insert. The new Account is NOT a Member of the carrier
+ * Create a fresh Account + carrier Organization + CustomRole + ApiKey in one
+ * transactional Gel insert. The new Account is NOT a Member of the carrier
  * Organization, so the Free-Tier quota check (`countOrganizationsByAccount`)
  * for it is 0 — each e2e file (or test) can create its own quota-1 org
  * without conflicting with other tests.
@@ -94,13 +101,25 @@ interface FreshApiKey {
  * `validateApiKey` returns `.createdBy.id` as `accountId`, so the api-gateway
  * guard must see the fresh Account's id (not the original OWNER) for the
  * quota check to apply to a zero-org account.
+ *
+ * Use the `permissions` option to create keys with restricted (or empty)
+ * permission sets — e.g. `freshApiKey({ permissions: [] })` for negative
+ * permission tests where the key is valid but lacks `CmsPostCreate`.
  */
-async function freshApiKey(): Promise<FreshApiKey> {
+async function freshApiKey(
+  options: FreshApiKeyOptions = {},
+): Promise<FreshApiKey> {
   const subject = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   const apiKeyValue = `kvads_${crypto.randomUUID()}`;
   const keyHash = crypto.createHash('sha256').update(apiKeyValue).digest('hex');
   const keyPrefix = apiKeyValue.substring(0, 12);
   const orgName = `e2e-carrier-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const roleName = options.roleName ?? 'Owner';
+  const permissions = options.permissions ?? ['auth::Permission.Owner'];
+  const permissionsEdgeql =
+    permissions.length === 0
+      ? '<array<auth::Permission>>[]'
+      : `[${permissions.join(', ')}]`;
   const authDsn =
     process.env.AUTH_GEL_DSN ||
     'gel://edgedb:secret@localhost:5656/auth?tls_security=insecure';
@@ -117,10 +136,10 @@ WITH
   org := (INSERT auth::Organization {
     name := '${orgName}'
   }),
-  owner_role := (INSERT auth::CustomRole {
+  carrier_role := (INSERT auth::CustomRole {
     organization := org,
-    name := 'Owner',
-    permissions := [auth::Permission.Owner]
+    name := '${roleName}',
+    permissions := ${permissionsEdgeql}
   }),
   key := (INSERT auth::ApiKey {
     organization := org,
@@ -171,9 +190,28 @@ SELECT {
   };
 }
 
+/**
+ * Convenience helper for negative permission tests: returns a fresh, valid
+ * api-key whose role has NO permissions. The key authenticates (so the
+ * response is 403 rather than 401), but any `@RequirePermission()` guard
+ * rejects the request.
+ */
+async function freshApiKeyWithoutPermissions(): Promise<FreshApiKey> {
+  return freshApiKey({ roleName: 'NoPerms', permissions: [] });
+}
+
 function apiKeyAuth(account: 'owner' | 'user' = 'owner'): string {
   return account === 'owner' ? OWNER_API_KEY : USER_API_KEY;
 }
 
-export { signAs, uniqueId, uniqueUuid, waitForStack, resolveTestAccountId, freshApiKey, apiKeyAuth };
+export {
+  signAs,
+  uniqueId,
+  uniqueUuid,
+  waitForStack,
+  resolveTestAccountId,
+  freshApiKey,
+  freshApiKeyWithoutPermissions,
+  apiKeyAuth,
+};
 export type { FreshApiKey };

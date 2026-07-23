@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { apiKeyAuth, uniqueId, uniqueUuid } from '../helpers';
+import { apiKeyAuth, freshApiKeyWithoutPermissions, uniqueId, uniqueUuid } from '../helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
@@ -207,6 +207,27 @@ describe('CMS Publication (e2e)', () => {
         `/cms/publications/${publicationId}`,
       );
       expect(response.status).toBe(401);
+    });
+  });
+
+  describe('Permission denial (negative)', () => {
+    it('POST /cms/publications/create returns 403 when API key lacks CmsPostCreate', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .post('/cms/publications/create')
+        .set('X-API-KEY', apiKey)
+        .send({ planId, contentId, channelId });
+      expect(response.status).toBe(403);
+    });
+
+    it('DELETE /cms/publications/:id returns 403 when API key lacks CmsPostDelete', async () => {
+      expect(publicationId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .delete(`/cms/publications/${publicationId}`)
+        .set('X-API-KEY', apiKey)
+        .send({ isDeleted: true });
+      expect(response.status).toBe(403);
     });
   });
 });
