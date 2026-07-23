@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import { IsNumber, IsOptional } from 'class-validator';
 import {
   GetContentByIdSuccessResponse,
@@ -16,6 +17,7 @@ export class GetContentsRequestDto implements GetContentsRequest {
     required: false,
   })
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   offset?: number;
 
@@ -27,6 +29,7 @@ export class GetContentsRequestDto implements GetContentsRequest {
     required: false,
   })
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   limit?: number;
 }

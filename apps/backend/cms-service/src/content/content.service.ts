@@ -110,7 +110,27 @@ export class ContentService {
   async getContents(
     request: GetContentsRequestDto,
   ): Promise<GetContentsResponseDto> {
-    const contents = await this.database.getContents(request);
+    // Same Long→Number conversion as PlanService.getPlans — gRPC ts-proto emits
+    // int64 as Long objects; Gel's Int64Codec rejects them with
+    // "a number was expected, got '0'".
+    const toNumber = (v: unknown): number | undefined => {
+      if (v == null) return undefined;
+      if (typeof v === 'number') return v;
+      if (typeof v === 'string') return Number(v);
+      if (
+        typeof v === 'object' &&
+        'toNumber' in v &&
+        typeof (v as { toNumber: () => number }).toNumber === 'function'
+      ) {
+        return (v as { toNumber: () => number }).toNumber();
+      }
+      return Number(v);
+    };
+    const contents = await this.database.getContents({
+      ...request,
+      offset: toNumber(request.offset),
+      limit: toNumber(request.limit),
+    });
     return {
       success: {
         contents: (contents || []).map((c) => ({
@@ -126,14 +146,17 @@ export class ContentService {
   async updateContentById(
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
+    // DTO has `id?: string` so empty-body validation passes; the controller
+    // merges the path param into the request before this method runs.
+    const id = request.id as string;
     // getContentById throws CmsServiceError if not found; throws propagate to controller
-    const prevContent = await this.getContentById({ id: request.id });
+    const prevContent = await this.getContentById({ id });
     if (!prevContent.success) {
       // Unreachable at runtime: getContentById throws on missing content.
       // Narrowing for TypeScript after the await.
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',
-        message: `Content ${request.id} not found`,
+        message: `Content ${id} not found`,
       });
     }
     const newVersionId = (Number(prevContent.success.versionId) + 1).toString();
@@ -168,7 +191,7 @@ export class ContentService {
     });
     this.emitter.emit(
       LIFECYCLE_EVENTS.CONTENT_UPDATED,
-      buildLifecycleEvent(request.id, 'updated'),
+      buildLifecycleEvent(id, 'updated'),
     );
     return { success: nextContent };
   }
@@ -176,26 +199,30 @@ export class ContentService {
   async deleteContentById(
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
+    const id = request.id as string;
     const result = await this.database.isContentDeletedById({
-      id: request.id,
+      id,
     });
     if (!result || result.isDeleted) {
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',
-        message: `Content ${request.id} does not exist or already deleted`,
+        message: `Content ${id} does not exist or already deleted`,
       });
     }
 
-    const success = await this.database.switchIsDeletedContentById(request);
+    const success = await this.database.switchIsDeletedContentById({
+      id,
+      isDeleted: true,
+    });
     if (!success) {
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',
-        message: `Content ${request.id} not found`,
+        message: `Content ${id} not found`,
       });
     }
     this.emitter.emit(
       LIFECYCLE_EVENTS.CONTENT_DELETED,
-      buildLifecycleEvent(request.id, 'deleted'),
+      buildLifecycleEvent(id, 'deleted'),
     );
     return { success };
   }

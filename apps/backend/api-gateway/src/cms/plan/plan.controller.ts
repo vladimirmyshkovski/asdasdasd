@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -17,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { NumericQueryPipe } from '../../common/pipes/numeric-query.pipe';
 import { CreatePlanRequestDto } from './dto/createPlan.dto';
 import { CreatePlanResponseDto } from './dto/createPlan.dto';
 import { DeletePlanByIdRequestDto } from './dto/deletePlanById.dto';
@@ -69,7 +71,7 @@ export class PlanController {
     type: GetPlansResponseDto,
   })
   async getPlans(
-    @Query() request: GetPlansRequestDto,
+    @Query(new NumericQueryPipe()) request: GetPlansRequestDto,
   ): Promise<GetPlansResponseDto> {
     return await this.planService.getPlans(request);
   }
@@ -107,7 +109,7 @@ export class PlanController {
     type: UpdatePlanByIdResponseDto,
   })
   async updatePlanById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() request: UpdatePlanByIdRequestDto,
   ): Promise<UpdatePlanByIdResponseDto> {
     return await this.planService.updatePlanById({ ...request, id });
@@ -135,7 +137,7 @@ export class PlanController {
   /**
    * Get plans by channel (UUID)
    */
-  @Post(':channel')
+  @Post(':channelId')
   @ApiOperation({
     summary: 'Get plans by channel',
     description:
@@ -146,8 +148,13 @@ export class PlanController {
     type: GetPlansByChannelIdResponseDto,
   })
   async getPlansByChannelId(
-    @Body() request: GetPlansByChannelIdRequestDto,
+    @Param('channelId', new ParseUUIDPipe()) channelId: string,
+    @Body()
+    request: GetPlansByChannelIdRequestDto = {} as GetPlansByChannelIdRequestDto,
   ): Promise<GetPlansByChannelIdResponseDto> {
-    return await this.planService.getPlansByChannelId(request);
+    return await this.planService.getPlansByChannelId({
+      ...request,
+      channelId,
+    });
   }
 }

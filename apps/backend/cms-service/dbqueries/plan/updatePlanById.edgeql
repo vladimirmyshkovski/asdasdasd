@@ -7,8 +7,8 @@ filter .id = <uuid>$id
 set{
   channelId := <uuid>$channelId,
   name := <str>$name,
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
+  startAt := to_datetime(startDate) if exists(startDate) and len(startDate) > 5
+    else .startAt,
+  endAt := to_datetime(endDate) if exists(endDate) and len(endDate) > 5
+    else .endAt,
 }

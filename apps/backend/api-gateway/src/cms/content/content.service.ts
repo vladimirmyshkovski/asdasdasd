@@ -56,6 +56,7 @@ export class ContentService implements OnModuleInit {
     const value = await parseGRPCResponse(
       this.contentGRPCService.getContentById(request),
     );
+    if (value.error) throw getContentServiceError(value.error);
     const success = value.success
       ? {
           ...value.success,
@@ -64,7 +65,7 @@ export class ContentService implements OnModuleInit {
           next: String(value.success.next),
         }
       : undefined;
-    return { success, error: value.error };
+    return { success };
   }
 
   async getContents(
@@ -80,7 +81,7 @@ export class ContentService implements OnModuleInit {
     request: UpdateContentByIdRequestDto,
   ): Promise<UpdateContentByIdResponseDto> {
     const { success, error } = await parseGRPCResponse(
-      this.contentGRPCService.updateContentById(request),
+      this.contentGRPCService.updateContentById(request as never),
     );
     if (success) return { success };
     if (error) throw getContentServiceError(error);
@@ -91,7 +92,7 @@ export class ContentService implements OnModuleInit {
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
     const { success, error } = await parseGRPCResponse(
-      this.contentGRPCService.deleteContentById(request),
+      this.contentGRPCService.deleteContentById(request as never),
     );
     if (success) return { success };
     if (error) throw getContentServiceError(error);
