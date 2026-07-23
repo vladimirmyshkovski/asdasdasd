@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { ContentModel, CreateContentInput } from './models';
 import { ContentService } from './content.service';
@@ -11,6 +12,7 @@ export class ContentResolver {
   constructor(private readonly contentService: ContentService) {}
 
   @Mutation(() => ContentModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createContent(

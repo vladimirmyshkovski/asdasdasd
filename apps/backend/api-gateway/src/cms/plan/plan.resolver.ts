@@ -8,6 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
@@ -28,6 +29,7 @@ export class PlanResolver {
   ) {}
 
   @Mutation(() => PlanModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPlan(@Args('createPlanData') input: CreatePlanInput) {
@@ -41,6 +43,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePlanById(@Args('updatePlanData') input: UpdatePlanInput) {
