@@ -1,14 +1,14 @@
 import {
   ContentServiceErrorCode,
   UpdateContentByIdErrorResponse,
-  UpdateContentByIdRequest,
   UpdateContentByIdResponse,
 } from '@proto/cms/content/content.pb';
-import { IsString, IsUUID } from 'class-validator';
+import { IsOptional, IsString, IsUUID } from 'class-validator';
 
-export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
+export class UpdateContentByIdRequestDto {
+  @IsOptional()
   @IsUUID()
-  id: string;
+  id?: string;
 
   // @IsString is required so the global ValidationPipe (whitelist +
   // forbidNonWhitelisted) accepts `raw` in the request body. See
@@ -16,8 +16,9 @@ export class UpdateContentByIdRequestDto implements UpdateContentByIdRequest {
   @IsString()
   raw: string;
 
+  @IsOptional()
   @IsString()
-  versionId: string;
+  versionId?: string;
 }
 
 export class UpdateContentByIdSuccessResponseDto implements UpdateContentByIdSuccessResponseDto {

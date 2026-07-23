@@ -1,40 +1,40 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
-import {
-  UpdatePlanByIdRequest,
-  UpdatePlanByIdSuccessResponse,
-} from '@proto/cms/plan.pb';
+import { UpdatePlanByIdSuccessResponse } from '@proto/cms/plan.pb';
 import { CmsServiceErrorCode } from '../../cms-error.codes';
 
-export class UpdatePlanByIdRequestDto implements UpdatePlanByIdRequest {
+export class UpdatePlanByIdRequestDto {
   @ApiProperty({
     description: 'Plan ID (UUID4)',
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
     format: 'string',
     type: String,
-    required: true,
+    required: false,
   })
+  @IsOptional()
   @IsUUID()
-  id: string;
+  id?: string;
 
   @ApiProperty({
     description: 'Channel ID (UUID4)',
     example: '487cba72-7e5a-11ed-846e-032c05ae1619',
     format: 'string',
     type: String,
-    required: true,
+    required: false,
   })
+  @IsOptional()
   @IsUUID()
-  channelId: string;
+  channelId?: string;
 
   @ApiProperty({
     description: 'Plan name',
     example: 'Q3 marketing push',
     type: String,
-    required: true,
+    required: false,
   })
+  @IsOptional()
   @IsString()
-  name: string;
+  name?: string;
 
   @ApiProperty({
     description: 'Plan start date (ISO 8601)',

@@ -142,8 +142,9 @@ export class PublicationService implements OnModuleInit {
   async getPublicationsByChannelId(
     request: GetPublicationsByChannelIdRequestDto,
   ): Promise<GetPublicationsByChannelIdResponseDto> {
-    const response =
-      this.publicationGRPCService.getPublicationsByChannelId(request);
+    const response = this.publicationGRPCService.getPublicationsByChannelId(
+      request as never,
+    );
 
     const { success, error } = await parseGRPCResponse(response);
     if (success) {
