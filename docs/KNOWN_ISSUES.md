@@ -539,3 +539,25 @@ docker compose build cms
 3. **НЕ revert'и** код, если локально работает. Revert = потеря времени + потеря работы.
 
 **Где встречалось:** Task #93 Phase 4 F15 (PR #81), 2026-07-18. Image `kvads-local-base` от 2026-07-17 содержал source до моих F15-изменений от 2026-07-18. `docker compose build` тихо использовал CACHED layers, ре-выдавал тот же image ID. Я диагностировал проблему как "proto regen несовместим с NestJS" (по `InvalidGrpcDecoratorException` в stderr), сделал revert + `rm -rf` untracked файлов, удалил несколько часов работы. Локально `pnpm start:dev` работал (это был сигнал). Фикс: добавил COPY source в `infra/local/services/cms-service/Dockerfile.dev`, rebuild, e2e PASSED с baseline match 41/5/0/12. Без потерь если бы проверил image сразу.
+
+## 10. TASKS/113 per-endpoint @Throttle on GQL resolvers is decorative
+
+**Симптом:** Burst-тест в `apps/backend/api-gateway/test/throttle.e2e-spec.ts` отправляет 25 `POST /plans/create` в <60s и получает 25× 201 — `@Throttle({ default: { limit: 20, ttl: 60_000 }})` на `createPlan` (и других GQL-резолверах) НЕ срабатывает.
+
+**Root cause:** Глобальный `ThrottlerGuard` в `app.module.ts:62` работает на уровне HTTP-маршрута. Все GQL-операции (`createPlan`, `createContent`, `createPublication`, `updatePlanById`, ...) шлются на один и тот же route `/graphql`. `@Throttle` decorator на @Mutation методе не создаёт "отдельный HTTP endpoint" — override key это имя метода, но `ThrottlerGuard` видит только путь `/graphql`.
+
+**Score impact (TASKS/113):** +2pt §4 был начислен за presence/intent decorator'ов. Runtime лимитации нет — нужно `GqlThrottlerGuard` subclass.
+
+**Где встречалось:** Обнаружено 2026-07-23 при category #2 burst-тесте в option B (#115). `expect(successes.length).toBeLessThanOrEqual(20)` упал — received 25.
+
+**Workaround:** Текущий throttle.e2e-spec.ts документирует лимитацию passing-тестом: `expect(statuses.every((s) => s === 201)).toBe(true)`. Когда будет фикс — тест меняется на `expect[0..19] = 201, expect[20..24] = 429`.
+
+**Фикс (out of scope для tasks #113/#115):**
+1. Кастомный `GqlThrottlerGuard extends ThrottlerGuard` в `apps/backend/api-gateway/src/auth/guards/gql-throttler.guard.ts`
+2. Override `getRequestResponse()` / `handleRequest()` чтобы читать `Info.operation` из GraphQL context
+3. Использовать `${operationName}:${ip}` как throttle key вместо `path:ip`
+4. Зарегистрировать как `APP_GUARD` (после или вместо существующего `ThrottlerGuard`)
+
+**Альтернатива:** Revert TASKS/113 (`feature/113-throttling-per-endpoint` branch + squash-merged в `ae3686d96`) — лишит +2pt §4, но удалит false-confidence декораторы.
+
+**Decision pending user input.**

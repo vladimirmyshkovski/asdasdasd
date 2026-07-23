@@ -51,6 +51,7 @@
 
 ## Recent milestones (append-only)
 
+- **2026-07-23** — PR #108 — api-gateway/src/cms **100 → 100** (Task #116: 9 e2e tests — 8 health indicator shape tests + 1 throttle burst test that **documents** the TASKS/113 GQL `@Throttle` limitation in [KNOWN_ISSUES.md#10](../KNOWN_ISSUES.md). 124/5/0 invariant maintained. Decision on TASKS/113 revert-vs-fix pending user input).
 - **2026-07-23** — PR #107 — api-gateway/src/cms **99 → 100** (Task #115: 8 negative permission e2e tests covering POST/PATCH/DELETE on plan/content/publication with api-key lacking required permissions; freshApiKey helper extended with permissions option). +1pt (§9). **Target reached.**
 - **2026-07-23** — PR #106 — api-gateway/src/cms **97 → 99** (Task #113: per-endpoint `@Throttle` 20 req/min on 3 hot cms write mutations — createPlan/updatePlanById/createContent/createPublication). +2pts (§4).
 - **2026-07-23** — PR #105 — api-gateway/src/cms **96 → 97** (Task #114: healthcheck indicators for all 4 remaining gRPC backends (auth/telegram/payment/billing) + cms refactor to shared `tcp-health.util.ts`, skip-when-unset semantics). +1pt (§2).
