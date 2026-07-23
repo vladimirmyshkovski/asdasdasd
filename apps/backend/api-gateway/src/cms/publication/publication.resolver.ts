@@ -8,6 +8,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 import { GraphQLError } from 'graphql';
 import { TelegramChannelService } from '../../telegram';
 import {
@@ -42,6 +43,7 @@ export class PublicationResolver {
   ) {}
 
   @Mutation(() => PublicationModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublication(
