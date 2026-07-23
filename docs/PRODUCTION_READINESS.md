@@ -22,7 +22,7 @@
 | Domain         | Score  | Status              | Last audited | Open work                                  |
 | -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
 | `auth/`        | 99/100 | ✅ production-ready | 2026-07-17   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
-| `cms/`         | 97/100 | ✅ production-ready | 2026-07-23   | 2pt §4 per-endpoint `@Throttle` ([#113](../TASKS/113-throttling-per-endpoint.md)) + 1pt §9 negative perm tests via [#110](../TASKS/110-permission-naming-convention.md) sub-PR 5 + 1pt audit log ([#41](../TASKS/41-realizovat-auditlog.md), deferred cross-service) |
+| `cms/`         | 99/100 | ✅ production-ready | 2026-07-23   | 1pt §9 negative perm tests via [#110](../TASKS/110-permission-naming-convention.md) sub-PR 5 + 1pt audit log ([#41](../TASKS/41-realizovat-auditlog.md), deferred cross-service) |
 | `telegram/`    | —/100  | not audited         | —            | —                                          |
 | `billing/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
 | `media/`       | —/100  | not audited         | —            | —                                          |
@@ -51,6 +51,7 @@
 
 ## Recent milestones (append-only)
 
+- **2026-07-23** — PR #106 — api-gateway/src/cms **97 → 99** (Task #113: per-endpoint `@Throttle` 20 req/min on 3 hot cms write mutations — createPlan/updatePlanById/createContent/createPublication). +2pts (§4). Target reached.
 - **2026-07-23** — PR #105 — api-gateway/src/cms **96 → 97** (Task #114: healthcheck indicators for all 4 remaining gRPC backends (auth/telegram/payment/billing) + cms refactor to shared `tcp-health.util.ts`, skip-when-unset semantics). +1pt (§2).
 - **2026-07-20** — PRs #99-#102 — api-gateway/src/cms **92 → 96** (Task #111: plan DTO error-code switch to CmsServiceErrorCode, CMS gRPC reachability healthcheck, @ApiProperty polish on plan/getPlanById + getPlansByChannelId, order/AGENTS.md expansion with TASKS/109 cross-link). +4 pts (§1 +1, §2 +1, §8 +1, §13 +1).
 - **2026-07-20** — PRs #85-#95 — api-gateway/src/cms **51 → 92** (Task #102: ApiKeyGuard, drop @Public, PermissionGuard + RequirePermission blocking-clean, input validation hardening, correlationId cms→gRPC, try/catch + console.* removal, content.service refactor + CmsServiceError, cms/AGENTS.md + 4 stubs, plan/content/publication/order e2e 8 → 57 cases, PRODUCTION_READINESS scoreboard update). +41 pts.
