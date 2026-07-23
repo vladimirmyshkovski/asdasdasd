@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { apiKeyAuth, uniqueId, uniqueUuid } from '../helpers';
+import { apiKeyAuth, freshApiKeyWithoutPermissions, uniqueId, uniqueUuid } from '../helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
@@ -240,6 +240,35 @@ describe('CMS Plan (e2e)', () => {
         .set('X-API-KEY', apiKeyAuth())
         .send({ evilField: 'x' });
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe('Permission denial (negative)', () => {
+    it('POST /plans/create returns 403 when API key lacks CmsPostCreate', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .post('/plans/create')
+        .set('X-API-KEY', apiKey)
+        .send({ channelId: uniqueUuid(), name: uniqueId('plan') });
+      expect(response.status).toBe(403);
+    });
+
+    it('PATCH /plans/:id returns 403 when API key lacks CmsPostCreate', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .patch(`/plans/${planId}`)
+        .set('X-API-KEY', apiKey)
+        .send({ name: uniqueId('updated-plan') });
+      expect(response.status).toBe(403);
+    });
+
+    it('DELETE /plans/:id returns 403 when API key lacks CmsPostDelete', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .delete(`/plans/${planId}`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
     });
   });
 });
