@@ -66,14 +66,14 @@ export class PublicationController {
   }
 
   @Post(':id/resend')
-  @RequirePermission('CmsPostResend')
+  @RequirePermission('CmsPostCreate', 'CmsPostResend')
   @ApiOperation({
     summary: 'Resend publication from DLQ',
     description:
       'Resend a publication that is in the dead-letter queue (DLQ). ' +
       'Moves the job from publications:dlq back to cms:publication with ' +
       'reset attempt count. No-op if the publication is not in the DLQ. ' +
-      'Requires CmsPostResend permission.',
+      'Requires CmsPostResend permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description:
