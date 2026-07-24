@@ -130,11 +130,11 @@ export class PublicationController {
    * Update publication by id
    */
   @Patch(':id')
-  @RequirePermission('CmsPostUpdate')
+  @RequirePermission('CmsPostCreate', 'CmsPostUpdate')
   @ApiOperation({
     summary: 'Update publication by id',
     description:
-      'Patch an existing publication. Requires CmsPostUpdate permission.',
+      'Patch an existing publication. Requires CmsPostUpdate permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Update publication',
@@ -150,11 +150,11 @@ export class PublicationController {
    * Publish publication by id
    */
   @Post(':id/publish')
-  @RequirePermission('CmsPostPublish')
+  @RequirePermission('CmsPostCreate', 'CmsPostPublish')
   @ApiOperation({
     summary: 'Publish publication by id',
     description:
-      'Trigger publishing of a publication. Requires CmsPostPublish permission.',
+      'Trigger publishing of a publication. Requires CmsPostPublish permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Publish publication by id',
