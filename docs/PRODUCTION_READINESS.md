@@ -22,7 +22,7 @@
 | Domain         | Score  | Status              | Last audited | Open work                                  |
 | -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
 | `auth/`        | 99/100 | ✅ production-ready | 2026-07-17   | 1pt = audit log ([#41](../TASKS/41-realizovat-auditlog.md)) |
-| `cms/`         | 100/100 | ✅ production-ready | 2026-07-23   | 1pt audit log ([#41](../TASKS/41-realizovat-auditlog.md), deferred cross-service — auth-service also lacks) |
+| `cms/`         | 81/100 | ⚠️ **NOT production-ready** — §3 blocker + §10 critical CVEs | 2026-07-24   | Fix gaps per [honest audit](../.omo/drafts/cms-honest-audit-2026-07-24.md): §10 deps (-4, 3 critical CVEs), §4 throttling (-2, KNOWN_ISSUES#10), §3 apply 5 new perm enums from #110 sub-PR 5 (-1, BLOCKING), §7 order helper + metrics (-2), §12 order.service firstValueFrom (-1, TASKS/109). Target ≥85 once §3 unblocked + §10 CVEs fixed. |
 | `telegram/`    | —/100  | not audited         | —            | —                                          |
 | `billing/`     | —/100  | WIP (per AGENTS.md) | —            | —                                          |
 | `media/`       | —/100  | not audited         | —            | —                                          |
@@ -51,6 +51,7 @@
 
 ## Recent milestones (append-only)
 
+- **2026-07-24** — PR #118 (pending) — api-gateway/src/cms **100 → 81** (Task #118: honest audit per [checklist](../docs/CHECKLISTS/SERVICE_READINESS.md). 15 sections reviewed via grep + targeted reads. Top gaps: §10 deps (3 critical CVEs), §3 apply new permission enums (BLOCKING), §4 throttling (KNOWN_ISSUES#10), §7 missing order helper, §12 firstValueFrom leftover. Audit at `.omo/drafts/cms-honest-audit-2026-07-24.md`. Status changed to NOT production-ready until §3 unblocked + CVEs fixed).
 - **2026-07-23** — PR #108 — api-gateway/src/cms **100 → 100** (Task #116: 9 e2e tests — 8 health indicator shape tests + 1 throttle burst test that **documents** the TASKS/113 GQL `@Throttle` limitation in [KNOWN_ISSUES.md#10](../KNOWN_ISSUES.md). 124/5/0 invariant maintained. Decision on TASKS/113 revert-vs-fix pending user input).
 - **2026-07-23** — PR #107 — api-gateway/src/cms **99 → 100** (Task #115: 8 negative permission e2e tests covering POST/PATCH/DELETE on plan/content/publication with api-key lacking required permissions; freshApiKey helper extended with permissions option). +1pt (§9). **Target reached.**
 - **2026-07-23** — PR #106 — api-gateway/src/cms **97 → 99** (Task #113: per-endpoint `@Throttle` 20 req/min on 3 hot cms write mutations — createPlan/updatePlanById/createContent/createPublication). +2pts (§4).
