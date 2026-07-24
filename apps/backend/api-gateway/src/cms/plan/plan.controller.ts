@@ -99,10 +99,11 @@ export class PlanController {
    * Update plan by id
    */
   @Patch(':id')
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostCreate', 'CmsPostUpdate')
   @ApiOperation({
     summary: 'Update plan by id',
-    description: 'Patch an existing plan. Requires CmsPostCreate permission.',
+    description:
+      'Patch an existing plan. Requires CmsPostUpdate permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Update plan by id',
