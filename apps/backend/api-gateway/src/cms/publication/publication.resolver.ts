@@ -63,7 +63,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostUpdate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePublicationById(
     @Args('updatePublicationData') input: UpdatePublicationInput,
@@ -94,7 +94,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostPublish')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async publishPublicationById(@Args('id', { type: () => ID }) id: string) {
     const { success } = await this.publicationService.publishPublicationById({
