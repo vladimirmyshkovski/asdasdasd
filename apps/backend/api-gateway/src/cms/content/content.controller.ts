@@ -100,11 +100,11 @@ export class ContentController {
    * Update content by id
    */
   @Patch(':id')
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostCreate', 'CmsPostUpdate')
   @ApiOperation({
     summary: 'Update content by id',
     description:
-      'Patch an existing content item with a new raw payload. Requires CmsPostCreate permission.',
+      'Patch an existing content item with a new raw payload. Requires CmsPostUpdate permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Update content by id',

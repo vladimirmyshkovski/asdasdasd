@@ -44,7 +44,7 @@ export class PlanResolver {
 
   @Mutation(() => PlanModel)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostCreate', 'CmsPostUpdate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePlanById(@Args('updatePlanData') input: UpdatePlanInput) {
     const { success } = await this.planService.updatePlanById({

@@ -66,12 +66,14 @@ export class PublicationController {
   }
 
   @Post(':id/resend')
+  @RequirePermission('CmsPostCreate', 'CmsPostResend')
   @ApiOperation({
     summary: 'Resend publication from DLQ',
     description:
       'Resend a publication that is in the dead-letter queue (DLQ). ' +
       'Moves the job from publications:dlq back to cms:publication with ' +
-      'reset attempt count. No-op if the publication is not in the DLQ.',
+      'reset attempt count. No-op if the publication is not in the DLQ. ' +
+      'Requires CmsPostResend permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description:
@@ -128,11 +130,11 @@ export class PublicationController {
    * Update publication by id
    */
   @Patch(':id')
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostCreate', 'CmsPostUpdate')
   @ApiOperation({
     summary: 'Update publication by id',
     description:
-      'Patch an existing publication. Requires CmsPostCreate permission.',
+      'Patch an existing publication. Requires CmsPostUpdate permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Update publication',
@@ -148,11 +150,11 @@ export class PublicationController {
    * Publish publication by id
    */
   @Post(':id/publish')
-  @RequirePermission('CmsPostCreate')
+  @RequirePermission('CmsPostCreate', 'CmsPostPublish')
   @ApiOperation({
     summary: 'Publish publication by id',
     description:
-      'Trigger publishing of a publication. Requires CmsPostCreate permission.',
+      'Trigger publishing of a publication. Requires CmsPostPublish permission (legacy CmsPostCreate also accepted during migration).',
   })
   @ApiOkResponse({
     description: 'Publish publication by id',

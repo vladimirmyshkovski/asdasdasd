@@ -220,6 +220,36 @@ describe('CMS Publication (e2e)', () => {
       expect(response.status).toBe(403);
     });
 
+    it('PATCH /cms/publications/:id returns 403 when API key lacks CmsPostUpdate', async () => {
+      expect(publicationId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .patch(`/cms/publications/${publicationId}`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
+    });
+
+    it('POST /cms/publications/:id/publish returns 403 when API key lacks CmsPostPublish', async () => {
+      expect(publicationId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .post(`/cms/publications/${publicationId}/publish`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
+    });
+
+    it('POST /cms/publications/:id/resend returns 403 when API key lacks CmsPostResend', async () => {
+      expect(publicationId).toBeDefined();
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .post(`/cms/publications/${publicationId}/resend`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
+    });
+
     it('DELETE /cms/publications/:id returns 403 when API key lacks CmsPostDelete', async () => {
       expect(publicationId).toBeDefined();
       const { apiKey } = await freshApiKeyWithoutPermissions();
