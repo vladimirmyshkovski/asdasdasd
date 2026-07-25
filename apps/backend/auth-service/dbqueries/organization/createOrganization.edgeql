@@ -8,7 +8,20 @@ owner_role := (
   insert auth::CustomRole {
     organization := org,
     name := 'Owner',
-    permissions := array_agg(auth::Permission.Owner)
+    permissions := <array<auth::Permission>>[
+      auth::Permission.Owner,
+      auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember,
+      auth::Permission.OrgChangeRoles,
+      auth::Permission.BillingView, auth::Permission.BillingDeposit,
+      auth::Permission.BillingWithdraw,
+      auth::Permission.CmsAppConnect, auth::Permission.CmsAppDisconnect,
+      auth::Permission.CmsPostCreate, auth::Permission.CmsPostUpdate,
+      auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
+      auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead,
+      auth::Permission.CmsPostResend,
+      auth::Permission.TaskCreate, auth::Permission.TaskCancel,
+      auth::Permission.TaskModerate,
+    ]
   }
 ),
 member := (
