@@ -25,7 +25,7 @@ name: kvads-e2e-local
 
 services:
   edgedb:
-    image: edgedb/edgedb
+    image: geldata/gel:7.1
     container_name: kvads-e2e-edgedb
     environment:
       EDGEDB_SERVER_SECURITY: insecure_dev_mode
