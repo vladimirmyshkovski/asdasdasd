@@ -222,12 +222,27 @@ if [ -z "$ORG_ID" ]; then
       owner_role := (INSERT auth::CustomRole {
         organization := org,
         name := 'Owner',
-        permissions := [auth::Permission.Owner]
+        permissions := <array<auth::Permission>>[
+          auth::Permission.Owner,
+          auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
+          auth::Permission.BillingView, auth::Permission.BillingDeposit, auth::Permission.BillingWithdraw,
+          auth::Permission.CmsAppConnect, auth::Permission.CmsAppDisconnect,
+          auth::Permission.CmsPostCreate, auth::Permission.CmsPostUpdate,
+          auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
+          auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead, auth::Permission.CmsPostResend,
+          auth::Permission.TaskCreate, auth::Permission.TaskCancel, auth::Permission.TaskModerate,
+        ]
       }),
       member_role := (INSERT auth::CustomRole {
         organization := org,
         name := 'Manager',
-        permissions := [auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles]
+        permissions := <array<auth::Permission>>[
+          auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
+          auth::Permission.CmsPostCreate, auth::Permission.CmsPostUpdate,
+          auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
+          auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead,
+          auth::Permission.TaskCreate, auth::Permission.TaskCancel, auth::Permission.TaskModerate,
+        ]
       }),
       m1 := (INSERT auth::Member {
         organization := org,

@@ -59,7 +59,7 @@ export namespace auth {
     "members": Member[];
     "teams": Team[];
   }
-  export type Permission = "Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostDelete" | "TaskCreate" | "TaskCancel" | "TaskModerate";
+  export type Permission = "Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate";
   export interface Team extends std.$Object {
     "slug": string;
     "name": string;
