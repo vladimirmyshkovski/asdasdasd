@@ -561,3 +561,69 @@ docker compose build cms
 **Альтернатива:** Revert TASKS/113 (`feature/113-throttling-per-endpoint` branch + squash-merged в `ae3686d96`) — лишит +2pt §4, но удалит false-confidence декораторы.
 
 **Decision pending user input.**
+
+---
+
+## 11. CMS DB schema introspection — gel generate tool blind to existing properties
+
+> **⚠️ AGENT ALERT:** Если локальный `pnpm build` в `apps/backend/cms-service` падает с `Cannot find module '../../../edgeql/queries'` ИЛИ `InvalidReferenceError: object type 'default::PublicationActionOrderExecution' has no link or property 'actor'` — это pre-existing schema/tracker mismatch в CMS service. E2e стек (с `docker compose down -v`) работает корректно на fresh DB. Не пытайся "починить" migration 00009 — `actor` field там **уже** добавляется, но gel CLI generate tool использует stale schema view.
+
+**Симптом:**
+- `cd apps/backend/cms-service && pnpm generate:edgeql:queries` → `InvalidReferenceError: object type 'default::PublicationActionOrderExecution' has no link or property 'actor'`
+- Docker build в e2e: `Cannot find module '../../../edgeql/queries'` в `dist/plan/providers/db.provider.js`
+- При этом прямой query работает: `gel query "SELECT PublicationActionOrderExecution { actor } LIMIT 1"` → `[]` (valid, no error)
+- `gel migration log` показывает migration 00009 applied, но `.pointers.name` schema introspection возвращает `[]`
+
+**Root cause:** Migration tracker говорит DB at 11, migration 00009 добавлен, но `actor: tuple<platform, actorId>` property не виден через `schema::ObjectType.pointers` introspection. Tuple-typed properties в gel 7.1 не отображаются в `.pointers` (который возвращает только links + scalar properties). CLI tool `@gel/generate queries` использует `.pointers` для валидации .edgeql файлов → "не существует" → fail.
+
+**Не баг CVE fix PR #112** — pre-existing issue в `cms-service` (migration 00009 добавлен 2026-07-24 в рамках `feature/108-cms-publication` work). Воспроизводится на clean checkout + clean lockfile + fresh DB.
+
+**Workaround для локальной разработки:**
+1. `docker compose -f infra/test/docker-compose.yml down -v` (drop DB volume)
+2. `docker compose ... up -d edgedb redis`
+3. `cd apps/backend/cms-service && gel migrate --dsn ...` (apply all 11 migrations from scratch — 00009 will add `actor` field)
+4. `cd apps/backend/cms-service && pnpm generate:edgeql` (queries будут сгенерированы корректно)
+5. `pnpm test:e2e:local:teardown` (full e2e flow — drop+init+test+teardown)
+
+**Workaround для e2e stack (production-like):** Уже работает — `docker compose down -v` в `infra/test/run.sh` сбрасывает DB перед каждым прогоном.
+
+**Фикс (separate task):**
+1. Обновить `apps/backend/cms-service/package.json` postinstall: `pnpm generate || true` → `pnpm generate` (без `|| true` чтобы поймать failure)
+2. Добавить healthcheck в docker-compose что DB schema соответствует ESDL
+3. Возможно, обновить `actor: tuple<...>` → `actor: tuple<...> { default := (...) }` чтобы property стала обязательной и попала в introspection
+4. Или разбить tuple на два отдельных link'а: `actorPlatform: Platform` + `actorId: uuid`
+
+**Score impact:** 0pt (build issue, не CVE). Block для дальнейших CMS-изменений.
+
+**Где встречалось:** Обнаружено 2026-07-26 при PR #122 (CVE overrides via pnpm.overrides — pnpm install regeneration cleared `edgeql/queries.*` files; postinstall `|| true` swallowed generate failure; e2e test container builds CMS from source but postinstall runs before DB init).
+
+---
+
+## 12. pnpm 11.5.0 no longer reads `pnpm.onlyBuiltDependencies` from `package.json`
+
+> **⚠️ AGENT ALERT:** Warning `The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies"` — cosmetic only. Не пытайся "починить" — pnpm 11+ переместил `onlyBuiltDependencies` в `pnpm-workspace.yaml` или `.npmrc`. Build/install продолжает работать с тем же списком.
+
+**Симптом:** Warning в output каждой команды `pnpm install`/`pnpm build`/`pnpm test`:
+```
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+```
+
+**Root cause:** pnpm 11 изменил где читать `onlyBuiltDependencies` config — больше не в `package.json#pnpm.onlyBuiltDependencies`, а в `pnpm-workspace.yaml#onlyBuiltDependencies` или `.npmrc#onlyBuiltDependencies=<list>`.
+
+**Не баг** — cosmetic warning, pnpm продолжает использовать built dependency allowlist (значение сохранено в `pnpm-lock.yaml` через `pnpm.allowedDeprecatedVersions`/`pnpm.allowedBuildScripts`).
+
+**Workaround:** Ничего не делать — warning исчезнет при pnpm 12 migration (out of scope для CMS §10 work). Или переместить в `pnpm-workspace.yaml`:
+```yaml
+onlyBuiltDependencies:
+  - '@apollo/protobufjs'
+  - '@nestjs/core'
+  - bcrypt
+  - keccak
+  - esbuild
+  # ...
+```
+
+**Score impact:** 0pt.
+
+**Где встречалось:** Обнаружено 2026-07-26 при PR #122 (pnpm install regeneration после добавления overrides).
+

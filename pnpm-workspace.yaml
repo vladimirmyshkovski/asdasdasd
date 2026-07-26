@@ -17,3 +17,12 @@ packages:
   - '!apps/**/test/**'
   - '!libs/**/test/**'
   - '!modules/**/test/**'
+
+overrides:
+  form-data: ^4.0.6
+  multer: ^2.2.0
+  lodash: ^4.17.24
+  ws: ^8.21.0
+  js-yaml: ^4.3.0
+  shell-quote: ^1.8.5
+  axios: ^1.18.0
