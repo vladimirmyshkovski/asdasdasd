@@ -11,10 +11,11 @@ import { PaymentModule } from './payment';
 import { BillingModule } from './billing';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { MetricsModule } from './common/prometheus';
 import { CorrelationIdModule } from './common/correlation-id';
+import { GqlThrottlerGuard } from './auth/guards/gql-throttler.guard';
 
 @Module({
   imports: [
@@ -69,10 +70,6 @@ import { CorrelationIdModule } from './common/correlation-id';
       },
     ]),
   ],
-  providers: [
-    // Global rate-limit guard — applied to every HTTP request unless
-    // individually skipped via @SkipThrottle({...}).
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: GqlThrottlerGuard }],
 })
 export class AppModule {}
