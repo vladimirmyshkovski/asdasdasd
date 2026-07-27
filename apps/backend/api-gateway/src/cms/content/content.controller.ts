@@ -27,6 +27,7 @@ import {
   GetContentByIdResponseDto,
   GetContentsRequestDto,
   GetContentsResponseDto,
+  RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
@@ -137,5 +138,28 @@ export class ContentController {
     request: DeleteContentByIdRequestDto = {} as DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
     return await this.contentService.deleteContentById({ ...request, id });
+  }
+
+  /**
+   * Restore soft-deleted content by id
+   */
+  @Patch(':id/restore')
+  @RequirePermission('CmsPostRestore')
+  @ApiOperation({
+    summary: 'Restore content by id',
+    description:
+      'Restore a soft-deleted content item. Requires CmsPostRestore permission.',
+  })
+  @ApiOkResponse({
+    description: 'Restore content by id',
+    type: RestoreContentByIdResponseDto,
+  })
+  async restoreContentById(
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<RestoreContentByIdResponseDto> {
+    return await this.contentService.restoreContentById({
+      id,
+      isDeleted: false,
+    });
   }
 }

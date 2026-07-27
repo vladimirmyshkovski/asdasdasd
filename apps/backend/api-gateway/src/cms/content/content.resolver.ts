@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { ContentModel, CreateContentInput } from './models';
@@ -42,5 +42,31 @@ export class ContentResolver {
     return await this.contentService.getContentById({
       id,
     });
+  }
+
+  @Mutation(() => ContentModel)
+  @RequirePermission('CmsPostRestore')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async restoreContent(
+    @Args('id', { type: () => ID }) id: string,
+  ): Promise<ContentModel> {
+    const { success, error } = await this.contentService.restoreContentById({
+      id,
+      isDeleted: false,
+    });
+    if (success) {
+      const content = await this.contentService.getContentById({ id });
+      if (content.success) {
+        return {
+          id,
+          versionId: '1',
+          raw: content.success.raw,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          isDeleted: false,
+        };
+      }
+    }
+    throw new GraphQLError(error?.message ?? 'restoreContent failed');
   }
 }
