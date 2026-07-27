@@ -6,6 +6,7 @@ import {
   makeHistogramProvider,
 } from '@willsoto/nestjs-prometheus';
 import { HttpMetricsInterceptor } from './http-metrics.interceptor';
+import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
 
 /**
  * Prometheus metrics module.
@@ -96,6 +97,11 @@ import { HttpMetricsInterceptor } from './http-metrics.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useExisting: HttpMetricsInterceptor,
+    },
+    CmsMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: CmsMetricsInterceptor,
     },
   ],
 })
