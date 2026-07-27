@@ -13,6 +13,8 @@ import { HttpMetricsInterceptor } from './http-metrics.interceptor';
  * Mounts the default `/metrics` endpoint exposing the standard
  * process/runtime metrics (CPU, memory, GC, event loop lag) plus the
  * custom HTTP and gRPC counters/histograms registered below.
+ * CMS domain metrics (kvads_cms_*) cover plan/content/publication/order
+ * subdomains with action + result labels — closes §7 audit gap.
  *
  * All custom metrics are prefixed `kvads_` so they don't collide with
  * the default Node process metrics exposed by `prom-client`.
@@ -67,6 +69,28 @@ import { HttpMetricsInterceptor } from './http-metrics.interceptor';
       help: 'HTTP request duration in seconds',
       labelNames: ['method', 'path', 'status'],
       buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+    }),
+    /**
+     * CMS domain operations counter.
+     * Labels:
+     *   - domain: plan | content | publication | order (CMS subdomains)
+     *   - action: create | read | update | delete | other
+     *   - result: success | error
+     */
+    makeCounterProvider({
+      name: 'kvads_cms_operations_total',
+      help: 'Total number of CMS domain operations',
+      labelNames: ['domain', 'action', 'result'],
+    }),
+    /**
+     * CMS domain operation duration in seconds. Buckets cover 5ms → 30s
+     * to account for slower order/publication flows (network gRPC hops).
+     */
+    makeHistogramProvider({
+      name: 'kvads_cms_operation_duration_seconds',
+      help: 'CMS domain operation duration in seconds',
+      labelNames: ['domain', 'action', 'result'],
+      buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
     }),
     HttpMetricsInterceptor,
     {
