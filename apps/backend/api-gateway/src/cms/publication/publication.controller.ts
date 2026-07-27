@@ -89,6 +89,7 @@ export class PublicationController {
   }
 
   @Get(':id/status')
+  @RequirePermission('CmsPostRead')
   @ApiOperation({
     summary: 'Get publication lifecycle status',
     description:
