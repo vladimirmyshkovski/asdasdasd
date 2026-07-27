@@ -631,3 +631,43 @@ onlyBuiltDependencies:
 
 **Где встречалось:** Обнаружено 2026-07-26 при PR #122 (pnpm install regeneration после добавления overrides).
 
+
+---
+
+## 13. PR #113 GqlThrottlerGuard breaks REST keying → 100/60s limit exhausts test suite
+
+> **⚠️ AGENT ALERT:** Если `pnpm test:e2e:local` падает массово с `429 Too Many Requests` на REST endpoints (`/health`, `/auth/customroles`, `/plans/create`, etc.) — это **НЕ** регрессия твоего PR. PR #113 (commit 6f0e5e0f3, 2026-07-26) переопределил `ThrottlerGuard.generateKey()` через `GqlThrottlerGuard` для ВСЕХ запросов включая REST. Default ThrottlerGuard ключует по `class+handler+name+suffix` (path-эффективно через class name), override возвращает `${name}-unknown-${suffix}` для любого REST context → все REST делят один bucket.
+
+**Симптом:** `pnpm test:e2e:local` → `Tests: ~67 failed, 5 skipped, ~60 passed, 132 total` вместо baseline `127/5/0`. Все failed tests получают 429 начиная с ~100-го запроса за 60s window. Test files типа `/health` (LB-style, не должны throttle'иться) тоже получают 429. Throttle test сам (`throttle.e2e-spec.ts`) — `expect(statuses.slice(20).every((s) => s === 429)).toBe(true)` → `Received: false` потому что ВСЕ 25 возвращают 201/429 перемешано.
+
+**Root cause:** `apps/backend/api-gateway/src/auth/guards/gql-throttler.guard.ts:21-30`:
+```ts
+protected generateKey(context, suffix, name) {
+  const gqlCtx = GqlExecutionContext.create(context);
+  const info = gqlCtx.getInfo();           // undefined for REST
+  const operationName = info?.fieldName ?? 'unknown';
+  return `${name}-${operationName}-${suffix}`;  // BUG: same key for ALL REST requests
+}
+```
+
+Default `ThrottlerGuard.generateKey` использует `context.getClass().name + context.getHandler().name` что даёт path-эффективное различие. Override выкидывает это и оставляет только `unknown` для всех REST.
+
+**Workaround:** (нет — fix required, см. "Plan fix")
+
+**Plan fix:**
+```ts
+protected generateKey(context, suffix, name) {
+  if (context.getType() !== 'graphql') {
+    return super.generateKey(context, suffix, name);  // REST: default class+method keying
+  }
+  const gqlCtx = GqlExecutionContext.create(context);
+  const info = gqlCtx.getInfo();
+  return `${name}-${info.fieldName}-${suffix}`;
+}
+```
+
+~5 line change в `gql-throttler.guard.ts`. New PR для fix. **Не revert PR #113** — semantic GQL keying нужен, просто override должен skip для REST context.
+
+**Score impact:** 0pt (не CVE, не security). Block для CI gate на любых PR добавляющих REST endpoints.
+
+**Где встречалось:** Обнаружено 2026-07-27 при проверке PR #119 (restore endpoints). Local e2e на develop ветке (без моих изменений) — та же регрессия. Подтверждено: branch checkout develop @ 7708b53a2 + чистый run = `67 failed, 5 skipped, 60 passed, 132 total`.
