@@ -574,7 +574,7 @@ docker compose build cms
 - При этом прямой query работает: `gel query "SELECT PublicationActionOrderExecution { actor } LIMIT 1"` → `[]` (valid, no error)
 - `gel migration log` показывает migration 00009 applied, но `.pointers.name` schema introspection возвращает `[]`
 
-**Root cause:** Migration tracker говорит DB at 11, migration 00009 добавлен, но `actor: tuple<platform, actorId>` property не виден через `schema::ObjectType.pointers` introspection. Tuple-typed properties в gel 7.1 не отображаются в `.pointers` (который возвращает только links + scalar properties). CLI tool `@gel/generate queries` использует `.pointers` для валидации .edgeql файлов → "не существует" → fail.
+**Root cause (DEEPER than initially documented, verified 2026-07-27):** `schema::ObjectType.pointers` возвращает `[]` для `default::PublicationActionOrderExecution` в gel 7.1 **regardless of property type**. ESDL-разбиение `actor: tuple<...>` → `actorPlatform: Platform; actorId: uuid` (с применением migration 00012) **не помогло** — `.pointers` всё равно возвращает `[]`. Прямой query `gel query "SELECT PublicationActionOrderExecution { actorPlatform }"` работает (valid query, no error), и `actorPlatform` есть в DB schema — но gel 7.1 schema introspection через `.pointers` не видит **никакие** pointers на этом конкретном типе. Подозрение: gel 7.1 bug для типов extending **3 abstract base types одновременно** (`base::Timestamp, base::Event, base::SoftDeleteble` — три множественных наследования). Другие CMS типы с 1-2 base extensions (.pointers работают корректно — проверено на других типах в том же DB). `gel migration create` тоже **не видит** new properties на этом типе — `gel migration status` показывает только `DROP PROPERTY actor` (потому что ESDL-изменение `actor: tuple` → `actorPlatform/actorId` его не видит, а старая `actor` удалена — дельта asymmetry).
 
 **Не баг CVE fix PR #112** — pre-existing issue в `cms-service` (migration 00009 добавлен 2026-07-24 в рамках `feature/108-cms-publication` work). Воспроизводится на clean checkout + clean lockfile + fresh DB.
 
@@ -585,17 +585,21 @@ docker compose build cms
 4. `cd apps/backend/cms-service && pnpm generate:edgeql` (queries будут сгенерированы корректно)
 5. `pnpm test:e2e:local:teardown` (full e2e flow — drop+init+test+teardown)
 
-**Workaround для e2e stack (production-like):** Уже работает — `docker compose down -v` в `infra/test/run.sh` сбрасывает DB перед каждым прогоном.
+**Workaround для e2e stack (production-like):** Уже работает — `docker compose down -v` в `infra/test/run.sh` сбрасывает DB перед каждым прогоном. Container builds CMS from source, postinstall генерирует `edgeql/queries.*` на лету, e2e проходит 127/5/0.
 
-**Фикс (separate task):**
-1. Обновить `apps/backend/cms-service/package.json` postinstall: `pnpm generate || true` → `pnpm generate` (без `|| true` чтобы поймать failure)
-2. Добавить healthcheck в docker-compose что DB schema соответствует ESDL
-3. Возможно, обновить `actor: tuple<...>` → `actor: tuple<...> { default := (...) }` чтобы property стала обязательной и попала в introspection
-4. Или разбить tuple на два отдельных link'а: `actorPlatform: Platform` + `actorId: uuid`
+**Фикс (separate task, НЕ trivial):**
+1. **НЕ** пытайся split `actor: tuple<>` — проверено, **не работает** в gel 7.1.
+2. **НЕ** split `PublicationActionOrderExecution` на 2 разных типа — breaks ordering/lifecycle invariants.
+3. Возможные workaround'ы (от cheapest к deepest):
+   - a) Downgrade gel server с 7.1 → 5.6 (pinned в `edgedb.toml:server-version = "5.6"`, но в Docker `geldata/gel:7.1` уже несовместим с 5.6 spec) — broken path
+   - b) Добавить healthcheck в docker-compose что DB schema соответствует ESDL до старта cms-service
+   - c) File issue в geldata/gel repo: `.pointers` returns empty for object types extending 3+ abstract base types
+   - d) Сделать `actor` field НЕ на `PublicationActionOrderExecution` — вынести в отдельный связанный тип `PublicationActionOrderActor` через link (но это breaks domain model + requires data migration)
+4. **Рекомендуемый** path: file geldata/gel issue + workaround #b (postinstall healthcheck) для local dev experience
 
-**Score impact:** 0pt (build issue, не CVE). Block для дальнейших CMS-изменений.
+**Score impact:** 0pt (build issue, не CVE). Block для дальнейших CMS-изменений, требующих regenerate queries.
 
-**Где встречалось:** Обнаружено 2026-07-26 при PR #122 (CVE overrides via pnpm.overrides — pnpm install regeneration cleared `edgeql/queries.*` files; postinstall `|| true` swallowed generate failure; e2e test container builds CMS from source but postinstall runs before DB init).
+**Где встречалось:** Обнаружено 2026-07-26 при PR #122 (CVE overrides via pnpm.overrides — pnpm install regeneration cleared `edgeql/queries.*` files; postinstall `|| true` swallowed generate failure; e2e test container builds CMS from source but postinstall runs before DB init). Подтверждено 2026-07-27: split tuple attempt (PR #128 local) FAILED — `.pointers` остаётся пустым даже с simple scalar properties на этом типе.
 
 ---
 
