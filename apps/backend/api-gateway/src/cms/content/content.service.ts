@@ -15,6 +15,8 @@ import {
   GetContentByIdResponseDto,
   GetContentsRequestDto,
   GetContentsResponseDto,
+  RestoreContentByIdRequestDto,
+  RestoreContentByIdResponseDto,
   UpdateContentByIdRequestDto,
   UpdateContentByIdResponseDto,
 } from '@proto/cms/content/dto';
@@ -97,5 +99,16 @@ export class ContentService implements OnModuleInit {
     if (success) return { success };
     if (error) throw getContentServiceError(error);
     throw new Error('deleteContentById: empty response');
+  }
+
+  async restoreContentById(
+    request: RestoreContentByIdRequestDto,
+  ): Promise<RestoreContentByIdResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.contentGRPCService.restoreContentById(request as never),
+    );
+    if (success) return { success };
+    if (error) throw getContentServiceError(error);
+    throw new Error('restoreContentById: empty response');
   }
 }
