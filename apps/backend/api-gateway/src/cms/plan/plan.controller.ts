@@ -31,6 +31,8 @@ import { GetPlansRequestDto } from './dto/getPlans.dto';
 import { GetPlansResponseDto } from './dto/getPlans.dto';
 import { UpdatePlanByIdRequestDto } from './dto/updatePlanById.dto';
 import { UpdatePlanByIdResponseDto } from './dto/updatePlanById.dto';
+import { RestorePlanByIdRequestDto } from './dto/restorePlanById.dto';
+import { RestorePlanByIdResponseDto } from './dto/restorePlanById.dto';
 import { PlanService } from './plan.service';
 
 @Controller('plans')
@@ -132,6 +134,26 @@ export class PlanController {
     @Param() request: DeletePlanByIdRequestDto,
   ): Promise<DeletePlanByIdResponseDto> {
     return await this.planService.deletePlanById(request);
+  }
+
+  /**
+   * Restore soft-deleted plan by id
+   */
+  @Patch(':id/restore')
+  @RequirePermission('CmsPostRestore')
+  @ApiOperation({
+    summary: 'Restore plan by id',
+    description:
+      'Restore a soft-deleted plan. Requires CmsPostRestore permission.',
+  })
+  @ApiOkResponse({
+    description: 'Restore plan by id',
+    type: RestorePlanByIdResponseDto,
+  })
+  async restorePlanById(
+    @Param() request: RestorePlanByIdRequestDto,
+  ): Promise<RestorePlanByIdResponseDto> {
+    return await this.planService.restorePlanById(request);
   }
 
   /**

@@ -7,6 +7,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { GraphQLError } from 'graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
@@ -66,6 +67,22 @@ export class PlanResolver {
       id,
     });
     return { id, ...success };
+  }
+
+  @Mutation(() => PlanModel)
+  @RequirePermission('CmsPostRestore')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async restorePlanById(@Args('id', { type: () => ID }) id: string) {
+    const { success, error } = await this.planService.restorePlanById({
+      id,
+    });
+    if (success) {
+      const plan = await this.planService.getPlanById({ id });
+      if (plan.success) {
+        return plan.success;
+      }
+    }
+    throw new GraphQLError(error?.message ?? 'restorePlanById failed');
   }
 
   @Query(() => PlanModel)

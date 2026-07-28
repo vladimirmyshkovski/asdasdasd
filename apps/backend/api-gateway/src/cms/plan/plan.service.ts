@@ -21,6 +21,8 @@ import {
   GetPlansErrorResponseDto,
   GetPlansRequestDto,
   GetPlansResponseDto,
+  RestorePlanByIdRequestDto,
+  RestorePlanByIdResponseDto,
   UpdatePlanByIdRequestDto,
   UpdatePlanByIdResponseDto,
 } from './dto';
@@ -119,5 +121,16 @@ export class PlanService implements OnModuleInit {
       success,
       error: error as unknown as DeletePlanByIdErrorResponseDto,
     };
+  }
+
+  async restorePlanById(
+    request: RestorePlanByIdRequestDto,
+  ): Promise<RestorePlanByIdResponseDto> {
+    const { success, error } = await parseGRPCResponse(
+      this.planGrpcService.restorePlanById(request),
+    );
+    if (success) return { success };
+    if (error) throw getPlanServiceError(error);
+    throw new Error('restorePlanById: empty response');
   }
 }
