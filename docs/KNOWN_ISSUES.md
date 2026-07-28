@@ -634,40 +634,48 @@ onlyBuiltDependencies:
 
 ---
 
-## 13. PR #113 GqlThrottlerGuard breaks REST keying → 100/60s limit exhausts test suite
+## 13. PR #113 GqlThrottlerGuard broke REST keying — RESOLVED in PR #120
 
-> **⚠️ AGENT ALERT:** Если `pnpm test:e2e:local` падает массово с `429 Too Many Requests` на REST endpoints (`/health`, `/auth/customroles`, `/plans/create`, etc.) — это **НЕ** регрессия твоего PR. PR #113 (commit 6f0e5e0f3, 2026-07-26) переопределил `ThrottlerGuard.generateKey()` через `GqlThrottlerGuard` для ВСЕХ запросов включая REST. Default ThrottlerGuard ключует по `class+handler+name+suffix` (path-эффективно через class name), override возвращает `${name}-unknown-${suffix}` для любого REST context → все REST делят один bucket.
+> **⚠️ AGENT ALERT (исторический):** До PR #120 — `pnpm test:e2e:local` падал массово с 429 на REST endpoints (`/health`, `/auth/customroles`, `/plans/create`). PR #113 (commit 6f0e5e0f3, 2026-07-26) переопределил `ThrottlerGuard.generateKey()` через `GqlThrottlerGuard` для ВСЕХ запросов включая REST. Default ThrottlerGuard ключует по `class+handler+name+suffix` (path-эффективно через class name), override возвращает `${name}-unknown-${suffix}` для любого REST context → все REST делят один bucket → 100/60s limit exhausts после ~100 запросов.
 
-**Симптом:** `pnpm test:e2e:local` → `Tests: ~67 failed, 5 skipped, ~60 passed, 132 total` вместо baseline `127/5/0`. Все failed tests получают 429 начиная с ~100-го запроса за 60s window. Test files типа `/health` (LB-style, не должны throttle'иться) тоже получают 429. Throttle test сам (`throttle.e2e-spec.ts`) — `expect(statuses.slice(20).every((s) => s === 429)).toBe(true)` → `Received: false` потому что ВСЕ 25 возвращают 201/429 перемешано.
+**Симптом:** `pnpm test:e2e:local` → `Tests: ~67 failed, 5 skipped, ~60 passed, 132 total` вместо baseline `127/5/0`. Все failed tests получают 429 начиная с ~100-го запроса за 60s window. Throttle test сам (`throttle.e2e-spec.ts`) — `expect(statuses.slice(20).every((s) => s === 429)).toBe(true)` → `Received: false`.
 
-**Root cause:** `apps/backend/api-gateway/src/auth/guards/gql-throttler.guard.ts:21-30`:
+**Root cause:** `apps/backend/api-gateway/src/auth/guards/gql-throttler.guard.ts:21-30` (pre-fix):
 ```ts
 protected generateKey(context, suffix, name) {
   const gqlCtx = GqlExecutionContext.create(context);
-  const info = gqlCtx.getInfo();           // undefined for REST
+  const info = gqlCtx.getInfo();           // returns `next()` for HTTP context
   const operationName = info?.fieldName ?? 'unknown';
   return `${name}-${operationName}-${suffix}`;  // BUG: same key for ALL REST requests
 }
 ```
 
-Default `ThrottlerGuard.generateKey` использует `context.getClass().name + context.getHandler().name` что даёт path-эффективное различие. Override выкидывает это и оставляет только `unknown` для всех REST.
+Two compounding bugs: (1) `GqlExecutionContext.create(httpContext)` does NOT throw — it returns a context with `getInfo() = next()` middleware function (truthy), so `info?.fieldName ?? 'unknown'` always returns `'unknown'` for REST; (2) the override runs for REST contexts too because `GqlThrottlerGuard` is registered as `APP_GUARD` (global).
 
-**Workaround:** (нет — fix required, см. "Plan fix")
+**Fix (PR #120, hotfix/gql-throttler-rest-fallback):**
 
-**Plan fix:**
-```ts
-protected generateKey(context, suffix, name) {
-  if (context.getType() !== 'graphql') {
-    return super.generateKey(context, suffix, name);  // REST: default class+method keying
-  }
-  const gqlCtx = GqlExecutionContext.create(context);
-  const info = gqlCtx.getInfo();
-  return `${name}-${info.fieldName}-${suffix}`;
-}
-```
+Two structural changes:
 
-~5 line change в `gql-throttler.guard.ts`. New PR для fix. **Не revert PR #113** — semantic GQL keying нужен, просто override должен skip для REST context.
+1. `GqlThrottlerGuard.canActivate(context)` — early-returns `true` when `context.getType() !== 'graphql'`, letting the default `ThrottlerGuard` (registered as second `APP_GUARD`) handle REST with class+handler keying.
 
-**Score impact:** 0pt (не CVE, не security). Block для CI gate на любых PR добавляющих REST endpoints.
+2. `app.module.ts` — registers TWO `APP_GUARD`s:
+   ```ts
+   providers: [
+     { provide: APP_GUARD, useClass: ThrottlerGuard },        // REST: class+handler keying, 100/60s default
+     { provide: APP_GUARD, useClass: GqlThrottlerGuard },     // GQL: fieldName keying, per @Throttle decorator
+   ]
+   ```
 
-**Где встречалось:** Обнаружено 2026-07-27 при проверке PR #119 (restore endpoints). Local e2e на develop ветке (без моих изменений) — та же регрессия. Подтверждено: branch checkout develop @ 7708b53a2 + чистый run = `67 failed, 5 skipped, 60 passed, 132 total`.
+For GQL both guards run — default increments by class+handler (100/60s bucket per resolver method), GqlThrottlerGuard increments by fieldName (`createPlan` etc.). The `@Throttle({ default: { limit: 20, ttl: 60_000 } })` decorator on `createPlan` resolver limits to 20/60s via the fieldName bucket.
+
+For REST only default guard runs — class+handler keying gives per-endpoint buckets, 100/60s applies to each.
+
+**Verification:** `pnpm test:e2e:local:teardown` → `Tests: 5 skipped, 127 passed, 132 total` (better than 127/5/0 baseline). All 14 test suites pass including updated `throttle.e2e-spec.ts` which now verifies REST throttling at 100/60s default (not the obsolete 20/60s per-resolver expectation).
+
+**throttle.e2e-spec.ts update:** Test renamed from "VERIFIES THROTTLE: 25 plan creates return first 20 as 201 and next 5 as 429 (GqlThrottlerGuard fix TASKS/117)" to "VERIFIES REST THROTTLE: 25 plan creates all return 201 (default ThrottlerGuard, 100/60s global limit per endpoint)". Old expectation `[0..19]=201, [20..24]=429` was a pre-existing bug that masked the broken-REST-keying issue — REST shouldn't be throttled per-resolver at 20/60s, only GQL should.
+
+**Architectural smell:** `GqlThrottlerGuard` name implies GQL-only scope but `APP_GUARD` registration makes it global. The clean long-term fix is scoped providers + `@UseGuards(GqlThrottlerGuard)` on resolvers (not `APP_GUARD`), but that's a separate refactor (out of scope for hotfix). PR #120 achieves correctness with minimal scope.
+
+**Score impact:** 0pt (не CVE, не security для production — restore endpoint correctness для e2e suite). Unblocks local e2e validation gate для всех PR добавляющих REST endpoints.
+
+**Где встречалось:** Обнаружено 2026-07-27 при проверке PR #119 (restore endpoints). Подтверждено: branch checkout develop @ 7708b53a2 + чистый run = 67 failed, 5 skipped, 60 passed. Зафиксировано в PR #120 (commit 97a2d54b5) + этот entry.
