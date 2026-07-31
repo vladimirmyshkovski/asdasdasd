@@ -5,6 +5,8 @@ import { AuthHealthIndicator } from './auth.health';
 import { TelegramHealthIndicator } from './telegram.health';
 import { PaymentHealthIndicator } from './payment.health';
 import { BillingHealthIndicator } from './billing.health';
+import { RedisHealthIndicator } from './redis.health';
+import { GraphqlHealthIndicator } from './graphql.health';
 
 @Controller('health')
 export class HealthController {
@@ -15,6 +17,8 @@ export class HealthController {
     private telegramHealth: TelegramHealthIndicator,
     private paymentHealth: PaymentHealthIndicator,
     private billingHealth: BillingHealthIndicator,
+    private redisHealth: RedisHealthIndicator,
+    private graphqlHealth: GraphqlHealthIndicator,
   ) {}
 
   @Get()
@@ -26,6 +30,8 @@ export class HealthController {
       () => this.telegramHealth.isHealthy('telegram-service'),
       () => this.paymentHealth.isHealthy('payment-service'),
       () => this.billingHealth.isHealthy('billing-service'),
+      () => this.redisHealth.isHealthy('redis'),
+      () => this.graphqlHealth.isHealthy('graphql'),
     ]);
   }
 }

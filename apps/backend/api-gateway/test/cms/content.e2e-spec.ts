@@ -218,4 +218,67 @@ describe('CMS Content (e2e)', () => {
       expect(response.status).toBe(403);
     });
   });
+
+  describe('PATCH /cms/content/:id/restore (round-trip)', () => {
+    let restoreContentId: string;
+
+    beforeAll(async () => {
+      const response = await request(BASE_URL)
+        .post('/cms/content')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({
+          raw: JSON.stringify({
+            prevId: null,
+            files: [
+              { text: uniqueId('restore-text'), url: 'https://example.com/restore' },
+            ],
+          }),
+        });
+      expect(response.status).toBe(201);
+      restoreContentId = response.body.success.id;
+    });
+
+    it('restores a soft-deleted content and returns 200', async () => {
+      const delResponse = await request(BASE_URL)
+        .delete(`/cms/content/${restoreContentId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(delResponse.status).toBe(200);
+
+      const restoreResponse = await request(BASE_URL)
+        .patch(`/cms/content/${restoreContentId}/restore`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(restoreResponse.status).toBe(200);
+    });
+
+    it('restored content is readable via GET /cms/content/:id', async () => {
+      const response = await request(BASE_URL)
+        .get(`/cms/content/${restoreContentId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(200);
+      expect(response.body.success).toHaveProperty('id', restoreContentId);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).patch(
+        `/cms/content/${restoreContentId}/restore`,
+      );
+      expect(response.status).toBe(401);
+    });
+
+    it('returns 403 when API key lacks CmsPostRestore', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .patch(`/cms/content/${restoreContentId}/restore`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 400 for non-UUID content id', async () => {
+      const response = await request(BASE_URL)
+        .patch('/cms/content/not-a-uuid/restore')
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(400);
+    });
+  });
 });
