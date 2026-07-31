@@ -60,6 +60,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostDelete')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePlanById(@Args('id', { type: () => ID }) id: string) {
@@ -70,6 +71,7 @@ export class PlanResolver {
   }
 
   @Mutation(() => PlanModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostRestore')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async restorePlanById(@Args('id', { type: () => ID }) id: string) {

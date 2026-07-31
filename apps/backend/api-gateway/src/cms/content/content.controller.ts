@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { Throttle } from '@nestjs/throttler';
 import { NumericQueryPipe } from '../../common/pipes/numeric-query.pipe';
 import {
   CreateContentRequestDto,
@@ -122,6 +123,7 @@ export class ContentController {
    * Delete content by id
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostDelete')
   @ApiOperation({
     summary: 'Delete content by id',
@@ -144,6 +146,7 @@ export class ContentController {
    * Restore soft-deleted content by id
    */
   @Patch(':id/restore')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostRestore')
   @ApiOperation({
     summary: 'Restore content by id',
