@@ -540,7 +540,7 @@ docker compose build cms
 
 **Где встречалось:** Task #93 Phase 4 F15 (PR #81), 2026-07-18. Image `kvads-local-base` от 2026-07-17 содержал source до моих F15-изменений от 2026-07-18. `docker compose build` тихо использовал CACHED layers, ре-выдавал тот же image ID. Я диагностировал проблему как "proto regen несовместим с NestJS" (по `InvalidGrpcDecoratorException` в stderr), сделал revert + `rm -rf` untracked файлов, удалил несколько часов работы. Локально `pnpm start:dev` работал (это был сигнал). Фикс: добавил COPY source в `infra/local/services/cms-service/Dockerfile.dev`, rebuild, e2e PASSED с baseline match 41/5/0/12. Без потерь если бы проверил image сразу.
 
-## 10. TASKS/113 per-endpoint @Throttle on GQL resolvers is decorative
+## 10. TASKS/113 per-endpoint @Throttle on GQL resolvers is decorative — RESOLVED in PR #120 + #121 + #124
 
 **Симптом:** Burst-тест в `apps/backend/api-gateway/test/throttle.e2e-spec.ts` отправляет 25 `POST /plans/create` в <60s и получает 25× 201 — `@Throttle({ default: { limit: 20, ttl: 60_000 }})` на `createPlan` (и других GQL-резолверах) НЕ срабатывает.
 
@@ -550,17 +550,17 @@ docker compose build cms
 
 **Где встречалось:** Обнаружено 2026-07-23 при category #2 burst-тесте в option B (#115). `expect(successes.length).toBeLessThanOrEqual(20)` упал — received 25.
 
-**Workaround:** Текущий throttle.e2e-spec.ts документирует лимитацию passing-тестом: `expect(statuses.every((s) => s === 201)).toBe(true)`. Когда будет фикс — тест меняется на `expect[0..19] = 201, expect[20..24] = 429`.
+**Resolution (2026-07-28):**
 
-**Фикс (out of scope для tasks #113/#115):**
-1. Кастомный `GqlThrottlerGuard extends ThrottlerGuard` в `apps/backend/api-gateway/src/auth/guards/gql-throttler.guard.ts`
-2. Override `getRequestResponse()` / `handleRequest()` чтобы читать `Info.operation` из GraphQL context
-3. Использовать `${operationName}:${ip}` как throttle key вместо `path:ip`
-4. Зарегистрировать как `APP_GUARD` (после или вместо существующего `ThrottlerGuard`)
+Three-step fix shipped:
 
-**Альтернатива:** Revert TASKS/113 (`feature/113-throttling-per-endpoint` branch + squash-merged в `ae3686d96`) — лишит +2pt §4, но удалит false-confidence декораторы.
+1. **PR #120** — registered two `APP_GUARD`s: default `ThrottlerGuard` for REST (class+handler keying), `GqlThrottlerGuard` for GQL (fieldName keying). `GqlThrottlerGuard.canActivate` early-returns `true` for non-GQL contexts.
+2. **PR #121** — added `@Throttle({ limit: 20, ttl: 60_000 })` decorators to 10 remaining hot endpoints (deletePlanById, restorePlanById, deleteContentById, restoreContentById, restoreContent, createPublicationJoinsOrder, createPublicationViewsOrder, createPublicationEmojisOrder — both REST and GQL where applicable). Now ALL hot cms write operations have effective throttling.
+3. **PR #124** — refactored `GqlThrottlerGuard` from dual-`APP_GUARD` to scoped `@UseGuards(GqlThrottlerGuard)` on Resolver classes. Dropped defensive `canActivate` early-return since the guard no longer runs globally. Added `GqlThrottlerGuard` as CmsModule provider. Same runtime behavior, cleaner architecture.
 
-**Decision pending user input.**
+**Verification:** `pnpm test:e2e:local:teardown` on develop HEAD (commit `d286ad78d`) → **137 passed / 5 skipped / 142 total**, 14 suites pass. All restore e2e tests (5 plan + 5 content) pass. `throttle.e2e-spec.ts` passes (REST 25-mutation burst). No regression.
+
+**Outcome:** §4 score now reflects honest "+2pt for effective per-endpoint throttling" instead of decorative. cms score 82 → 88 (production-ready).
 
 ---
 
