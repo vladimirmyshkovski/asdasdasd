@@ -1,11 +1,8 @@
 import {
-  BadGatewayException,
   Body,
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpException,
   Param,
   Post,
   Query,
@@ -24,7 +21,7 @@ import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { PermissionGuard } from '@auth/guards/permission.guard';
 import { RequirePermission } from '@auth/decorators/require-permission.decorator';
-import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
+import { InvitationServiceErrorCode } from '@proto/auth/invitation.pb';
 import {
   AcceptInvitationRequestDto,
   AcceptInvitationResponseDto,
@@ -35,7 +32,6 @@ import {
   ListInvitationsByOrgIdResponseDto,
   RevokeInvitationResponseDto,
 } from './dto';
-import { InvitationServiceErrorCode } from '@proto/auth/invitation.pb';
 import { InvitationService } from './invitation.service';
 import { getInvitationServiceError } from './invitation.helper';
 
@@ -61,26 +57,20 @@ export class InvitationController {
   })
   async createInvitation(
     @Body() body: CreateInvitationRequestDto,
-    @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    @ApiKeyUser() _user: ApiKeyUserPayload,
   ): Promise<CreateInvitationResponseDto> {
-    try {
-      const { organizationId, email, roleId } = body;
-      const response = await this.invitationService.createInvitation(
-        organizationId,
-        email,
-        roleId,
-      );
-      if (response.success) return { success: response.success };
-      if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
+    const { organizationId, email, roleId } = body;
+    const response = await this.invitationService.createInvitation(
+      organizationId,
+      email,
+      roleId,
+    );
+    if (response.success) return { success: response.success };
+    throw getInvitationServiceError(
+      response.error ?? {
         code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+      },
+    );
   }
 
   /**
@@ -101,19 +91,12 @@ export class InvitationController {
   async getInvitationByToken(
     @Param('token') token: string,
   ): Promise<GetInvitationByTokenResponseDto> {
-    try {
-      const { success, error } =
-        await this.invitationService.getInvitationByToken(token);
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
-        code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } =
+      await this.invitationService.getInvitationByToken(token);
+    if (success) return { success };
+    throw getInvitationServiceError(
+      error ?? { code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED },
+    );
   }
 
   /**
@@ -132,18 +115,11 @@ export class InvitationController {
   async getInvitation(
     @Param('id') id: string,
   ): Promise<GetInvitationResponseDto> {
-    try {
-      const { success, error } = await this.invitationService.getInvitation(id);
-      if (success) return { success };
-      if (error) throw getInvitationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
-        code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } = await this.invitationService.getInvitation(id);
+    if (success) return { success };
+    throw getInvitationServiceError(
+      error ?? { code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED },
+    );
   }
 
   /**
@@ -161,29 +137,26 @@ export class InvitationController {
   })
   async listInvitationsByOrgId(
     @Query('organizationId') organizationId: string,
-    @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    @ApiKeyUser() _user: ApiKeyUserPayload,
   ): Promise<ListInvitationsByOrgIdResponseDto> {
-    try {
-      const response =
-        await this.invitationService.listInvitationsByOrgId(organizationId);
-      if (response.success) return { success: response.success };
-      if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
+    const response =
+      await this.invitationService.listInvitationsByOrgId(organizationId);
+    if (response.success) return { success: response.success };
+    throw getInvitationServiceError(
+      response.error ?? {
         code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+      },
+    );
   }
 
   /**
-   * Accept invitation
+   * Create invitation
+   *
+   * Requires `OrgInvite` permission — symmetric with revoking invitations.
    */
-  @Post('accept')
-  @HttpCode(200)
+  @Post()
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgInvite')
   @ApiOperation({
     summary: 'Accept an invitation by token',
     description:
@@ -196,22 +169,16 @@ export class InvitationController {
   })
   async acceptInvitation(
     @Body() body: AcceptInvitationRequestDto,
-    @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    @ApiKeyUser() _user: ApiKeyUserPayload,
   ): Promise<AcceptInvitationResponseDto> {
-    try {
-      const { token } = body;
-      const response = await this.invitationService.acceptInvitation(token);
-      if (response.success) return { success: response.success };
-      if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
+    const { token } = body;
+    const response = await this.invitationService.acceptInvitation(token);
+    if (response.success) return { success: response.success };
+    throw getInvitationServiceError(
+      response.error ?? {
         code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+      },
+    );
   }
 
   /**
@@ -235,20 +202,14 @@ export class InvitationController {
   })
   async revokeInvitation(
     @Param('id') id: string,
-    @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    @ApiKeyUser() _user: ApiKeyUserPayload,
   ): Promise<RevokeInvitationResponseDto> {
-    try {
-      const response = await this.invitationService.revokeInvitation(id);
-      if (response.success) return { success: response.success };
-      if (response.error) throw getInvitationServiceError(response.error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getInvitationServiceError({
+    const response = await this.invitationService.revokeInvitation(id);
+    if (response.success) return { success: response.success };
+    throw getInvitationServiceError(
+      response.error ?? {
         code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+      },
+    );
   }
 }

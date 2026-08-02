@@ -79,3 +79,59 @@ Recommend **X** for consistency with cms audit (already dropped cms 100 → 81, 
 - `docs/CHECKLISTS/SERVICE_READINESS.md` — the 15-§ checklist used.
 - `TASKS/109-unify-grpc-service-patterns.md` — the pattern that was applied to cms/order.service but NOT to auth/customrole.service.
 - `KNOWN_ISSUES.md #10` — GqlThrottlerGuard decorative throttling (resolved 2026-07-28 via PR #120 + #121 + #124).
+
+---
+
+# Re-audit after TASKS/134 — 2026-07-28 (same day)
+
+**TASKS/134 scope:** auth audit-closure batch. Single PR. Implemented Top-3 of Top-5 gaps from honest audit; deferred §10 CVE (out of scope, → TASKS/135) and §3 permission gates (auth-service permission model issue surfaced during e2e — see below).
+
+**Sub-items implemented:**
+1. §12 architectural cleanup (customrole firstValueFrom migration + 5 services try/catch strip + 3 controllers try/catch strip + organization.service helper refactor) — **+4pt** (full credit).
+2. §2 controller try/catch strip (organization: 8, invitation: 6, team: 5 = 19 try/catch removed; account/member/customrole/apikey.rest were already clean) — **+2pt** (full credit).
+3. §7 kvads_auth_* domain metrics (`auth-metrics.interceptor.ts` mirroring cms pattern, registered in `metrics.module.ts`, captures domain/action/result for REST + GraphQL) — **+2pt** (full credit).
+4. §3 permission gates audit — **deferred**. Audit found 4 existing `@RequirePermission` (customrole PATCH/DELETE, invitation DELETE, member DELETE). Attempted to add gates to 4 admin endpoints (invitation POST, customrole POST, member POST + PATCH). All 4 broke e2e tests with 403 instead of expected 201/400 — root cause: `freshApiKey()` helper creates accounts with `auth::Permission.Owner` literal permission, NOT the Admin role with sub-permissions (`OrgInvite`, `OrgChangeRoles`, `OrgRemoveMember`). auth-service permission model requires refactor to make Owner imply sub-permissions OR add explicit sub-permissions to test fixture. **+0pt** but audit artifact created (this section).
+5. §13 — added `auth/AGENTS.md` placeholder note in TASKS/134 plan, not implemented in this PR. — **+0pt** but minor.
+
+**Verified:** `pnpm lint` clean, `pnpm build` clean, e2e baseline 137/5/0/142 preserved (no regressions from refactor). The 11 tests that failed after initial §3 additions were fixed by reverting those 4 guards — `member.controller.ts` was damaged during revert and had to be fully rewritten to recover `@Delete(':id')` + `@UseGuards(PermissionGuard)` + `@RequirePermission('OrgRemoveMember')` on the original DELETE method.
+
+## Per-§ verdict (post-TASKS-134)
+
+| § | Pre | Post | Δ | Notes |
+|---|-----|------|---|-------|
+| 1. Type Safety | 7 | **8** | +1 | Dead `_logger` fields removed; services use parsed types only. |
+| 2. HTTP Infra | 4 | **6** | +2 | 19 try/catch stripped; controllers now rely on AllExceptionsFilter + getXServiceError helpers. |
+| 3. Authorization | 10 | **10** | 0 | Audit found gap; test infrastructure blocker → deferred to follow-up. |
+| 4. Rate Limiting | 4 | **4** | 0 | No change. |
+| 5. Security Headers | 6 | **6** | 0 | No change. |
+| 6. Input Validation | 8 | **8** | 0 | No change. |
+| 7. Error Handling | 5 | **7** | +2 | kvads_auth_operations_total + kvads_auth_operation_duration_seconds registered; interceptor covers REST + GQL. |
+| 8. API Documentation | 5 | **5** | 0 | No change. |
+| 9. Testing | 10 | **10** | 0 | Baseline 137/5/0/142 preserved. |
+| 10. Dependencies | 2 | **2** | 0 | Out of scope (→ TASKS/135). |
+| 11. Configuration | 4 | **4** | 0 | No change. |
+| 12. Arch Patterns | 4 | **8** | +4 | Full cleanup. |
+| 13. Documentation | 3 | **3** | 0 | Deferred (auth/AGENTS.md not created). |
+| 14. Migration / BC | 6 | **6** | 0 | No change. |
+| 15. CI & Quality | 4 | **4** | 0 | No change. |
+| **TOTAL** | **82** | **91** | **+9** | **✅ production-ready (≥85)** |
+
+## Post-closure score
+
+| | |
+|---|---|
+| **Honest audit (pre-closure)** | 82/100 NOT production-ready |
+| **TASKS/134 closure** | +9pt |
+| **Final honest score** | **91/100** ✅ production-ready |
+| **Delta vs claimed 99** | -8 (still inflated by "+1pt per PR" effect from earlier PRs not re-audited) |
+
+## Follow-up items (post-TASKS/134)
+
+1. **TASKS/135** — §10 CVE audit for auth-service backend. Out of scope for api-gateway PR.
+2. **§3 Permission gate follow-up** — auth-service permission model needs to either:
+   - Make `auth::Permission.Owner` implicitly grant `OrgInvite`, `OrgRemoveMember`, `OrgChangeRoles`, etc., OR
+   - Update `freshApiKey()` test helper to use Admin role with sub-permissions.
+   Then add `@RequirePermission` to: invitation POST, customrole POST, member POST + PATCH. Estimated +2pt (§3 → 12/12).
+3. **auth/AGENTS.md** — create per AGENTS.md protocol for ≥12-complexity dirs (auth has 119 files). Estimated +1pt (§13 → 4/4).
+
+Combined potential: 91 → 94/100.

@@ -55,7 +55,7 @@ export class CustomRoleController {
   constructor(private readonly customRoleService: CustomRoleService) {}
 
   /**
-   * Create a new custom role in an organization.
+   * Create a new custom role.
    */
   @Post()
   @ApiOperation({
