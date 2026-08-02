@@ -45,6 +45,7 @@ export class ContentResolver {
   }
 
   @Mutation(() => ContentModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostRestore')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async restoreContent(
