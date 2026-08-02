@@ -15,7 +15,6 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { MetricsModule } from './common/prometheus';
 import { CorrelationIdModule } from './common/correlation-id';
-import { GqlThrottlerGuard } from './auth/guards/gql-throttler.guard';
 
 @Module({
   imports: [
@@ -70,9 +69,6 @@ import { GqlThrottlerGuard } from './auth/guards/gql-throttler.guard';
       },
     ]),
   ],
-  providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_GUARD, useClass: GqlThrottlerGuard },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
