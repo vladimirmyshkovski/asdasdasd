@@ -1,5 +1,6 @@
 import { GraphQLError } from 'graphql';
 import { UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   Args,
   ID,
@@ -49,6 +50,7 @@ export class PublicationActionOrderResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrder(
@@ -86,6 +88,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrder(
@@ -123,6 +126,7 @@ export class PublicationActionOrderResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrder(

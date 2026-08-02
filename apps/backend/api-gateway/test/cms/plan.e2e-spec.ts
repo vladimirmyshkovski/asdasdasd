@@ -271,4 +271,60 @@ describe('CMS Plan (e2e)', () => {
       expect(response.status).toBe(403);
     });
   });
+
+  describe('PATCH /plans/:id/restore (round-trip)', () => {
+    let restorePlanId: string;
+
+    beforeAll(async () => {
+      const response = await request(BASE_URL)
+        .post('/plans/create')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ channelId: uniqueUuid(), name: uniqueId('restore-plan') });
+      expect(response.status).toBe(201);
+      restorePlanId = response.body.success.id;
+    });
+
+    it('restores a soft-deleted plan and returns 200', async () => {
+      const delResponse = await request(BASE_URL)
+        .delete(`/plans/${restorePlanId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(delResponse.status).toBe(200);
+
+      const restoreResponse = await request(BASE_URL)
+        .patch(`/plans/${restorePlanId}/restore`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(restoreResponse.status).toBe(200);
+    });
+
+    it('restored plan is readable via GET /plans/:id', async () => {
+      const response = await request(BASE_URL)
+        .get(`/plans/${restorePlanId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(200);
+      expect(response.body.success).toHaveProperty('id', restorePlanId);
+    });
+
+    it('returns 401 without X-API-KEY', async () => {
+      const response = await request(BASE_URL).patch(
+        `/plans/${restorePlanId}/restore`,
+      );
+      expect(response.status).toBe(401);
+    });
+
+    it('returns 403 when API key lacks CmsPostRestore', async () => {
+      const { apiKey } = await freshApiKeyWithoutPermissions();
+      const response = await request(BASE_URL)
+        .patch(`/plans/${restorePlanId}/restore`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 400 for non-UUID plan id', async () => {
+      const response = await request(BASE_URL)
+        .patch('/plans/not-a-uuid/restore')
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(400);
+    });
+  });
 });

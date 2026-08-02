@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { Throttle } from '@nestjs/throttler';
 import { NumericQueryPipe } from '../../common/pipes/numeric-query.pipe';
 import { CreatePlanRequestDto } from './dto/createPlan.dto';
 import { CreatePlanResponseDto } from './dto/createPlan.dto';
@@ -121,6 +122,7 @@ export class PlanController {
    * Delete plan by id (soft-delete)
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostDelete')
   @ApiOperation({
     summary: 'Delete plan by id',
@@ -140,6 +142,7 @@ export class PlanController {
    * Restore soft-deleted plan by id
    */
   @Patch(':id/restore')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostRestore')
   @ApiOperation({
     summary: 'Restore plan by id',

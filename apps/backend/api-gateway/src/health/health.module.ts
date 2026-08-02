@@ -6,6 +6,8 @@ import { AuthHealthIndicator } from './auth.health';
 import { TelegramHealthIndicator } from './telegram.health';
 import { PaymentHealthIndicator } from './payment.health';
 import { BillingHealthIndicator } from './billing.health';
+import { RedisHealthIndicator } from './redis.health';
+import { GraphqlHealthIndicator } from './graphql.health';
 
 @Module({
   imports: [TerminusModule],
@@ -16,6 +18,8 @@ import { BillingHealthIndicator } from './billing.health';
     TelegramHealthIndicator,
     PaymentHealthIndicator,
     BillingHealthIndicator,
+    RedisHealthIndicator,
+    GraphqlHealthIndicator,
   ],
 })
 export class HealthModule {}
