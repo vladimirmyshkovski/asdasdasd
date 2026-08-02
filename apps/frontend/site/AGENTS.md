@@ -1,8 +1,11 @@
 # AGENTS.md — Public Site (@kvads/site)
+
 ## OVERVIEW
+
 Public marketing site for KVADS. First-contact surface for prospects. Astro 4 SSR (not static). Bilingual en/ru. No auth, no dashboards, no business logic. 44 src files, production.
 
 ## STRUCTURE
+
 ```
 apps/frontend/site/
 ├── astro.config.mts        # SSR :2999 | Netlify | i18n en/ru
@@ -29,15 +32,15 @@ apps/frontend/site/
 
 ## WHERE TO LOOK
 
-| Concern | File |
-|---------|------|
-| Full docs | `docs/frontend/SITE.md` |
-| Config | `astro.config.mts`, `tailwind.config.cjs`, `tsconfig.json` |
-| Layout chrome | `src/layouts/Layout.astro` |
-| Content schemas | `src/content/schemas/*.schema.ts` |
-| i18n | `astro.i18n.config.ts`, `src/i18n/*.json`, `astro:i18n` virtual |
-| Analytics | `src/utils/posthog.ts` |
-| Routes | `src/pages/` |
+| Concern         | File                                                            |
+| --------------- | --------------------------------------------------------------- |
+| Full docs       | `docs/frontend/SITE.md`                                         |
+| Config          | `astro.config.mts`, `tailwind.config.cjs`, `tsconfig.json`      |
+| Layout chrome   | `src/layouts/Layout.astro`                                      |
+| Content schemas | `src/content/schemas/*.schema.ts`                               |
+| i18n            | `astro.i18n.config.ts`, `src/i18n/*.json`, `astro:i18n` virtual |
+| Analytics       | `src/utils/posthog.ts`                                          |
+| Routes          | `src/pages/`                                                    |
 
 ## CONVENTIONS
 

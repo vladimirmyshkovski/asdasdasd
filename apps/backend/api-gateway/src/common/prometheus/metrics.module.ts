@@ -7,6 +7,7 @@ import {
 } from '@willsoto/nestjs-prometheus';
 import { HttpMetricsInterceptor } from './http-metrics.interceptor';
 import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
+import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
 
 /**
  * Prometheus metrics module.
@@ -93,6 +94,29 @@ import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
       labelNames: ['domain', 'action', 'result'],
       buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
     }),
+    /**
+     * Auth domain operations counter.
+     * Labels:
+     *   - domain: account | apikey | customrole | invitation | member | organization | team
+     *   - action: create | read | update | delete | other
+     *   - result: success | error
+     */
+    makeCounterProvider({
+      name: 'kvads_auth_operations_total',
+      help: 'Total number of Auth domain operations',
+      labelNames: ['domain', 'action', 'result'],
+    }),
+    /**
+     * Auth domain operation duration in seconds. Buckets cover 5ms → 30s
+     * to account for slower login flows (password hashing) and
+     * checkPermission RPCs to auth-service.
+     */
+    makeHistogramProvider({
+      name: 'kvads_auth_operation_duration_seconds',
+      help: 'Auth domain operation duration in seconds',
+      labelNames: ['domain', 'action', 'result'],
+      buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+    }),
     HttpMetricsInterceptor,
     {
       provide: APP_INTERCEPTOR,
@@ -102,6 +126,11 @@ import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useExisting: CmsMetricsInterceptor,
+    },
+    AuthMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: AuthMetricsInterceptor,
     },
   ],
 })

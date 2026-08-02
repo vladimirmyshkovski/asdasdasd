@@ -1,10 +1,8 @@
 import {
-  BadGatewayException,
   Body,
   Controller,
   Delete,
   Get,
-  HttpException,
   Param,
   Patch,
   Post,
@@ -21,7 +19,7 @@ import {
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
-import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
+import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
 import {
   CheckPermissionRequestDto,
   CheckPermissionResponseDto,
@@ -35,17 +33,15 @@ import {
   UpdateOrganizationRequestBodyDto,
   UpdateOrganizationResponseDto,
 } from './dto';
-import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
 import { OrganizationService } from './organization.service';
 import { getOrganizationServiceError } from './organization.helper';
 
 /**
  * REST controller for the Organization sub-resource.
  *
- * Follows the Pattern B try/catch convention: the service may throw
- * on transport / unexpected errors, so each handler wraps the call
- * in try/catch and routes known error codes through
- * `getOrganizationServiceError`.
+ * No try/catch around service calls: services throw NestJS HttpException
+ * via getOrganizationServiceError() helpers, and AllExceptionsFilter
+ * converts them to HTTP responses with proper status codes.
  *
  * All routes are API-key-guarded via the class-level `@UseGuards(ApiKeyGuard)`.
  */
@@ -71,29 +67,20 @@ export class OrganizationController {
     description: 'Organization created',
   })
   async createOrganization(
-    @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Body() body: CreateOrganizationRequestBodyDto,
   ): Promise<CreateOrganizationResponseDto> {
-    try {
-      const { name, description } = body;
-      const { success, error } =
-        await this.organizationService.createOrganization({
-          name: name ?? '',
-          description: description ?? '',
-          accountId: user.accountId,
-        });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      const grpcCode = (err as { code?: OrganizationServiceErrorCode }).code;
-      throw getOrganizationServiceError({
-        code: grpcCode ?? OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
+    const { name, description } = body;
+    const { success, error } =
+      await this.organizationService.createOrganization({
+        name: name ?? '',
+        description: description ?? '',
+        accountId: user.accountId,
       });
-    }
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -119,19 +106,12 @@ export class OrganizationController {
   async checkPermission(
     @Body() body: CheckPermissionRequestDto,
   ): Promise<CheckPermissionResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.checkPermission(body);
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } =
+      await this.organizationService.checkPermission(body);
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -149,20 +129,13 @@ export class OrganizationController {
   async getOrganization(
     @Param('id') id: string,
   ): Promise<GetOrganizationResponseDto> {
-    try {
-      const { success, error } = await this.organizationService.getOrganization(
-        { id },
-      );
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } = await this.organizationService.getOrganization({
+      id,
+    });
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -181,19 +154,13 @@ export class OrganizationController {
   async listOrganizations(
     @Query('accountId') accountId: string,
   ): Promise<ListOrganizationsResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.listOrganizations({ accountId });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } = await this.organizationService.listOrganizations(
+      { accountId },
+    );
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -212,23 +179,16 @@ export class OrganizationController {
     @Param('id') id: string,
     @Body() body: UpdateOrganizationRequestBodyDto,
   ): Promise<UpdateOrganizationResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.updateOrganization({
-          id,
-          name: body.name ?? '',
-          description: body.description ?? '',
-        });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
+    const { success, error } =
+      await this.organizationService.updateOrganization({
+        id,
+        name: body.name ?? '',
+        description: body.description ?? '',
       });
-    }
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -244,25 +204,15 @@ export class OrganizationController {
     type: DeleteOrganizationResponseDto,
   })
   async deleteOrganization(
-    @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.deleteOrganization({
-          id,
-        });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } =
+      await this.organizationService.deleteOrganization({ id });
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -281,26 +231,18 @@ export class OrganizationController {
     type: SoftDeleteOrganizationResponseDto,
   })
   async softDeleteOrganization(
-    @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<SoftDeleteOrganizationResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.softDeleteOrganization({
-          organizationId: id,
-          accountId: user.accountId,
-        });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
+    const { success, error } =
+      await this.organizationService.softDeleteOrganization({
+        organizationId: id,
+        accountId: user.accountId,
       });
-    }
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 
   /**
@@ -321,25 +263,18 @@ export class OrganizationController {
     type: LeaveOrganizationResponseDto,
   })
   async leaveOrganization(
-    @ApiKeyUser()
-    user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<LeaveOrganizationResponseDto> {
-    try {
-      const { success, error } =
-        await this.organizationService.leaveOrganization({
-          organizationId: id,
-          accountId: user.accountId,
-        });
-      if (success) return { success };
-      if (error) throw getOrganizationServiceError(error);
-      throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
-    } catch (err) {
-      if (err instanceof HttpException) throw err;
-      throw getOrganizationServiceError({
-        code: OrganizationServiceErrorCode.UNRECOGNIZED,
-        message: err instanceof Error ? err.message : undefined,
-      });
-    }
+    const { success, error } = await this.organizationService.leaveOrganization(
+      {
+        organizationId: id,
+        accountId: user.accountId,
+      },
+    );
+    if (success) return { success };
+    throw getOrganizationServiceError(
+      error ?? { code: OrganizationServiceErrorCode.UNRECOGNIZED },
+    );
   }
 }
