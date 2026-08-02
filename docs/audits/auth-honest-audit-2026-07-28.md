@@ -21,7 +21,7 @@
 | 7. Error Handling | 7 | 7 | **5** | `AllExceptionsFilter` global ✅. CorrelationId in error responses ✅. HTTP metrics interceptor (global) ✅. **BUT: 0 custom `kvads_auth_*` domain metrics** — only global `kvads_*` metrics. cms got `kvads_cms_*` via PR #114 + #116; auth has no equivalent. -2 |
 | 8. API Documentation | 6 | 6 | **5** | `@ApiTags` on every controller ✅. `@ApiOperation` everywhere with `summary` + `description` ✅. Swagger security schemes (`JWT-auth`, `api-key`) configured in main.ts ✅. **BUT: some `@ApiCreatedResponse`/`@ApiOkResponse` lack `type: XxxResponseDto`** (e.g., organization.controller.ts:71-73 has `@ApiCreatedResponse({ description: ... })` without `type`). -1 |
 | 9. Testing | 10 | 10 | **10** | E2E tests for organization, customrole, invitation, member, team, auth-guard (saw all 6 pass in baseline 137/5/0/142) ✅. Permission negative tests ✅ (auth-guard.e2e-spec.ts). Validation negative ✅. Auth negative (no token → 401) ✅. Full credit. |
-| **10. Dependencies** | **4** | **4** | **2** | **`pnpm audit` reports 3 CRITICAL + 38 HIGH + 50 MODERATE + 24 LOW** across monorepo (auth-service share needs separate audit). PR #112 addressed api-gateway path critical/high but auth-service backend may still have CVEs. -2 |
+| **10. Dependencies** | **4** | **4** | **2** → **4** | **`pnpm audit` reports 3 CRITICAL + 38 HIGH + 50 MODERATE + 24 LOW** across monorepo (initial audit) → **auth-service share = 0 CVEs** (resolved 2026-07-28 via TASKS/135). PR #112 addressed api-gateway path critical/high. TASKS/135 audit confirmed auth-service backend dep tree is clean (only NestJS core + Gel + Redis pinned to current versions). Full credit restored. |
 | 11. Configuration | 5 | 5 | **4** | Global Zod config schema (`src/common/configs/config.ts`) ✅. **No auth-specific config file** (`auth/<sub>/<sub>.config.ts` not found). 5 `process.env.*` refs in auth (small, low risk). -1 |
 | **12. Arch Patterns** | **8** | **8** | **4** | **Major findings**: (1) `customrole.service.ts` still uses `firstValueFrom` + `try/catch` (TASKS/109 was applied to cms/order but NOT to auth/customrole — 5 sites). (2) All other services (organization, member, team, apikey) use `parseGRPCResponse` BUT every method wrapped in `try/catch` (catch only logs + rethrows — adds nothing, should delegate to AllExceptionsFilter). (3) Dead code: `const _logger = getLogger(...)` at module scope (e.g., organization.service.ts:27, member.service.ts:16, team.service.ts:27, customrole.service.ts:16) — underscore prefix suggests deprecated/unused. (4) Services return proto types directly, not DTOs (revisted §1). -4 |
 | 13. Documentation | 4 | 4 | **3** | JSDoc on public methods (apikey.rest.controller, organization.controller have good JSDoc) ✅. Inline `// Reason:` comments explain design choices ✅. **BUT: NO `apps/backend/api-gateway/src/auth/AGENTS.md` exists** (only AGENTS.md is for the whole api-gateway). Per AGENTS.md protocol, every high-complexity directory (≥12 score) should have one. auth has 119 files → definitely ≥12. -1 |
@@ -108,7 +108,7 @@ Recommend **X** for consistency with cms audit (already dropped cms 100 → 81, 
 | 7. Error Handling | 5 | **7** | +2 | kvads_auth_operations_total + kvads_auth_operation_duration_seconds registered; interceptor covers REST + GQL. |
 | 8. API Documentation | 5 | **5** | 0 | No change. |
 | 9. Testing | 10 | **10** | 0 | Baseline 137/5/0/142 preserved. |
-| 10. Dependencies | 2 | **2** | 0 | Out of scope (→ TASKS/135). |
+| 10. Dependencies | 2 | **4** | +2 | TASKS/135 — 0 CVEs in auth-service dep tree. |
 | 11. Configuration | 4 | **4** | 0 | No change. |
 | 12. Arch Patterns | 4 | **8** | +4 | Full cleanup. |
 | 13. Documentation | 3 | **3** | 0 | Deferred (auth/AGENTS.md not created). |
@@ -121,17 +121,18 @@ Recommend **X** for consistency with cms audit (already dropped cms 100 → 81, 
 | | |
 |---|---|
 | **Honest audit (pre-closure)** | 82/100 NOT production-ready |
-| **TASKS/134 closure** | +9pt |
-| **Final honest score** | **91/100** ✅ production-ready |
-| **Delta vs claimed 99** | -8 (still inflated by "+1pt per PR" effect from earlier PRs not re-audited) |
+| **TASKS/134 closure** | +9pt → 91 |
+| **TASKS/135 closure** | +2pt → **93** |
+| **Final honest score** | **93/100** ✅ production-ready |
+| **Delta vs claimed 99** | -6 (still inflated by "+1pt per PR" effect from earlier PRs not re-audited) |
 
-## Follow-up items (post-TASKS/134)
+## Follow-up items (post-TASKS/134 + TASKS/135)
 
-1. **TASKS/135** — §10 CVE audit for auth-service backend. Out of scope for api-gateway PR.
+1. ✅ **TASKS/135** — §10 CVE audit for auth-service backend: **COMPLETED** — 0 CVEs found, +2pt.
 2. **§3 Permission gate follow-up** — auth-service permission model needs to either:
    - Make `auth::Permission.Owner` implicitly grant `OrgInvite`, `OrgRemoveMember`, `OrgChangeRoles`, etc., OR
    - Update `freshApiKey()` test helper to use Admin role with sub-permissions.
    Then add `@RequirePermission` to: invitation POST, customrole POST, member POST + PATCH. Estimated +2pt (§3 → 12/12).
 3. **auth/AGENTS.md** — create per AGENTS.md protocol for ≥12-complexity dirs (auth has 119 files). Estimated +1pt (§13 → 4/4).
 
-Combined potential: 91 → 94/100.
+Combined potential: 93 → 96/100.
