@@ -1,7 +1,15 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 
-import { getLogger } from '@kvads/common-module';
 import { parseGRPCResponse } from '../../common/helpers';
 import {
   CreateTeamResponse,
@@ -13,29 +21,29 @@ import {
   UpdateTeamResponse,
 } from '@proto/auth/team.pb';
 
-const _logger = getLogger('TeamService');
-
 function getTeamServiceError(error: {
   code: TeamServiceErrorCode;
   message?: string;
-}): Error {
-  const messages: Record<number, string> = {
-    [TeamServiceErrorCode.TEAM_INVALID_ARGUMENT]: 'Invalid argument',
-    [TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND]: 'Team not found',
-    [TeamServiceErrorCode.TEAM_FORBIDDEN]: 'Permission denied',
-    [TeamServiceErrorCode.TEAM_ALREADY_EXISTS]: 'Team already exists',
-    [TeamServiceErrorCode.TEAM_INTERNAL]: 'Internal error',
-    [TeamServiceErrorCode.TEAM_UNRECOGNIZED]: 'Unrecognized error',
-  };
-
-  const message = error.message || messages[error.code] || 'Unknown error';
-  return new Error(message);
+}): never {
+  switch (error.code) {
+    case TeamServiceErrorCode.TEAM_INVALID_ARGUMENT:
+      throw new BadRequestException(error.message || 'Invalid argument');
+    case TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND:
+      throw new NotFoundException(error.message || 'Team not found');
+    case TeamServiceErrorCode.TEAM_FORBIDDEN:
+      throw new ForbiddenException(error.message || 'Permission denied');
+    case TeamServiceErrorCode.TEAM_ALREADY_EXISTS:
+      throw new ConflictException(error.message || 'Team already exists');
+    case TeamServiceErrorCode.TEAM_INTERNAL:
+    case TeamServiceErrorCode.TEAM_UNRECOGNIZED:
+    default:
+      throw new BadGatewayException(error.message || 'Unrecognized error');
+  }
 }
 
 @Injectable()
 export class TeamService implements OnModuleInit {
   private teamService: TeamServiceClient;
-  private readonly logger = getLogger('TeamService');
 
   constructor(@Inject('TeamService') private teamClient: ClientGrpc) {}
 
@@ -50,67 +58,42 @@ export class TeamService implements OnModuleInit {
     slug: string,
     isPublic = false,
   ): Promise<CreateTeamResponse> {
-    try {
-      const response = this.teamService.createTeam({
-        name,
-        slug,
-        organizationId,
-        isPublic,
-      });
-      const result = await parseGRPCResponse<CreateTeamResponse>(response);
-      if (result.success) {
-        return result;
-      } else if (result.error) {
-        throw getTeamServiceError(result.error);
-      }
-      throw getTeamServiceError({
-        code: TeamServiceErrorCode.TEAM_UNRECOGNIZED,
-      });
-    } catch (error) {
-      this.logger.error('Error in createTeam', error);
-      throw error;
+    const response = this.teamService.createTeam({
+      name,
+      slug,
+      organizationId,
+      isPublic,
+    });
+    const result = await parseGRPCResponse<CreateTeamResponse>(response);
+    if (result.success) {
+      return result;
     }
+    if (result.error) getTeamServiceError(result.error);
+    throw new BadGatewayException('Unrecognized error!');
   }
 
   async getTeam(id: string): Promise<GetTeamResponse> {
-    try {
-      const response = this.teamService.getTeam({ id });
-      const result = await parseGRPCResponse<GetTeamResponse>(response);
-      if (result.success) {
-        return result;
-      } else if (result.error) {
-        throw getTeamServiceError(result.error);
-      }
-      throw getTeamServiceError({
-        code: TeamServiceErrorCode.TEAM_UNRECOGNIZED,
-      });
-    } catch (error) {
-      this.logger.error('Error in getTeam', error);
-      throw error;
+    const response = this.teamService.getTeam({ id });
+    const result = await parseGRPCResponse<GetTeamResponse>(response);
+    if (result.success) {
+      return result;
     }
+    if (result.error) getTeamServiceError(result.error);
+    throw new BadGatewayException('Unrecognized error!');
   }
 
   async listTeamsByOrgId(
     organizationId: string,
   ): Promise<ListTeamsByOrgIdResponse> {
-    try {
-      const response = this.teamService.listTeamsByOrgId({
-        organizationId,
-      });
-      const result =
-        await parseGRPCResponse<ListTeamsByOrgIdResponse>(response);
-      if (result.success) {
-        return result;
-      } else if (result.error) {
-        throw getTeamServiceError(result.error);
-      }
-      throw getTeamServiceError({
-        code: TeamServiceErrorCode.TEAM_UNRECOGNIZED,
-      });
-    } catch (error) {
-      this.logger.error('Error in listTeamsByOrgId', error);
-      throw error;
+    const response = this.teamService.listTeamsByOrgId({
+      organizationId,
+    });
+    const result = await parseGRPCResponse<ListTeamsByOrgIdResponse>(response);
+    if (result.success) {
+      return result;
     }
+    if (result.error) getTeamServiceError(result.error);
+    throw new BadGatewayException('Unrecognized error!');
   }
 
   async updateTeam(
@@ -119,43 +102,27 @@ export class TeamService implements OnModuleInit {
     slug?: string,
     isPublic?: boolean,
   ): Promise<UpdateTeamResponse> {
-    try {
-      const response = this.teamService.updateTeam({
-        id,
-        name,
-        slug,
-        isPublic,
-      });
-      const result = await parseGRPCResponse<UpdateTeamResponse>(response);
-      if (result.success) {
-        return result;
-      } else if (result.error) {
-        throw getTeamServiceError(result.error);
-      }
-      throw getTeamServiceError({
-        code: TeamServiceErrorCode.TEAM_UNRECOGNIZED,
-      });
-    } catch (error) {
-      this.logger.error('Error in updateTeam', error);
-      throw error;
+    const response = this.teamService.updateTeam({
+      id,
+      name,
+      slug,
+      isPublic,
+    });
+    const result = await parseGRPCResponse<UpdateTeamResponse>(response);
+    if (result.success) {
+      return result;
     }
+    if (result.error) getTeamServiceError(result.error);
+    throw new BadGatewayException('Unrecognized error!');
   }
 
   async deleteTeam(id: string): Promise<DeleteTeamResponse> {
-    try {
-      const response = this.teamService.deleteTeam({ id });
-      const result = await parseGRPCResponse<DeleteTeamResponse>(response);
-      if (result.success) {
-        return result;
-      } else if (result.error) {
-        throw getTeamServiceError(result.error);
-      }
-      throw getTeamServiceError({
-        code: TeamServiceErrorCode.TEAM_UNRECOGNIZED,
-      });
-    } catch (error) {
-      this.logger.error('Error in deleteTeam', error);
-      throw error;
+    const response = this.teamService.deleteTeam({ id });
+    const result = await parseGRPCResponse<DeleteTeamResponse>(response);
+    if (result.success) {
+      return result;
     }
+    if (result.error) getTeamServiceError(result.error);
+    throw new BadGatewayException('Unrecognized error!');
   }
 }
