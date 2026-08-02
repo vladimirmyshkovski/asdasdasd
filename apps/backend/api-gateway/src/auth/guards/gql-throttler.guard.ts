@@ -3,33 +3,28 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 /**
- * GraphQL-aware throttler guard. The default ThrottlerGuard keys GQL
- * requests by resolver class + handler name — which means all GQL
- * operations on a single Resolver (`createPlan`, `updatePlanById`,
- * `deletePlanById`, ...) share one bucket and the per-resolver
- * `@Throttle({ default: { limit, ttl } })` decorator has no runtime effect.
+ * GraphQL-aware throttler guard, scoped to GraphQL resolver classes via
+ * `@UseGuards(GqlThrottlerGuard)` on each `@Resolver(...)` decorator.
+ * The default `ThrottlerGuard` (registered as `APP_GUARD` in app.module.ts)
+ * still applies for ALL requests including GQL, but the per-resolver
+ * `@Throttle({ default: { limit, ttl } })` decorator values take
+ * precedence via this guard's fieldName keying.
  *
- * This guard:
- *  1. Skips REST contexts entirely (`canActivate` returns `true`) so the
- *     default `ThrottlerGuard` registered as a separate `APP_GUARD` handles
- *     REST throttling with class+handler keying (KNOWN_ISSUES #13 fix).
- *  2. For GQL contexts, keys by GraphQL field name so each @Mutation/
- *     @Query method gets its own counter and `@Throttle` decorators work.
+ * Why scoped registration (not APP_GUARD):
+ *  - Default ThrottlerGuard keys GQL requests by resolver class + handler
+ *    name, which collapses all GQL operations on a single Resolver into
+ *    one bucket — per-resolver `@Throttle` decorators become decorative.
+ *  - This guard overrides `generateKey` to use `${resolverMethodName}`
+ *    so each @Mutation/@Query gets its own counter and decorators work.
+ *  - Scoping via `@UseGuards` on the Resolver class keeps the guard
+ *    opt-in: future Resolvers that don't want per-resolver throttling
+ *    simply omit the decorator. The class+handler keying from the
+ *    default guard still applies globally.
  *
- * TASKS/117 (replaces decorative @Throttle from TASKS/113).
- *
- * Both guards run as APP_GUARDs so both REST and GQL are throttled; GQL
- * additionally gets per-resolver granularity via the fieldName key.
+ * Replaces the dual-APP_GUARD approach from PR #120 (TASKS/133).
  */
 @Injectable()
 export class GqlThrottlerGuard extends ThrottlerGuard {
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (context.getType<string>() !== 'graphql') {
-      return true;
-    }
-    return super.canActivate(context);
-  }
-
   protected generateKey(
     context: ExecutionContext,
     suffix: string,

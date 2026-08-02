@@ -17,6 +17,7 @@ import {
   PermissionGuard,
   RequirePermission,
 } from '@auth';
+import { GqlThrottlerGuard } from '../../auth/guards/gql-throttler.guard';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { PlanService } from '../plan';
 import { ContentService } from '../content';
@@ -31,6 +32,7 @@ import { PublicationService } from './publication.service';
 import { getLogger } from '@kvads/common-module';
 
 // @Logger()
+@UseGuards(GqlThrottlerGuard)
 @Resolver(() => PublicationModel)
 export class PublicationResolver {
   private readonly logger = getLogger('PublicationResolver');

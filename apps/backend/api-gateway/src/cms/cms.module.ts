@@ -3,6 +3,7 @@ import { ContentModule } from './content';
 import { PlanModule } from './plan';
 import { PublicationModule } from './publication';
 import { PublicationActionOrderModule } from './order';
+import { GqlThrottlerGuard } from '../auth/guards/gql-throttler.guard';
 
 @Module({
   imports: [
@@ -11,5 +12,6 @@ import { PublicationActionOrderModule } from './order';
     PublicationModule,
     PublicationActionOrderModule,
   ],
+  providers: [GqlThrottlerGuard],
 })
 export class CmsModule {}
