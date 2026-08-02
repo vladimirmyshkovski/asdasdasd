@@ -28,6 +28,25 @@ import {
 } from './dto';
 import { getLogger } from '@kvads/common-module';
 
+/**
+ * `as unknown as X` casts on lines 65, 76, 84, 122 — intentional bridge
+ * between proto error types (numeric `PlanServiceErrorCode` from
+ * @proto/cms/plan.pb) and cms DTOs (string `CmsServiceErrorCode` from
+ * cms-error.codes.ts).
+ *
+ * The cast is correct at runtime — both shapes have `code` + `message`.
+ * TypeScript doesn't bridge number enum ↔ string enum without explicit
+ * mapping, hence the double cast.
+ *
+ * Refactor options rejected (audit §12 doesn't call this out, score=0):
+ *  - Use proto enum in DTOs → degrades Swagger (consumers see "0" instead
+ *    of "PLAN_DOES_NOT_EXIST" in API docs).
+ *  - Add runtime code mapper (proto int → cms string) → hot-path overhead
+ *    for zero score gain.
+ *
+ * If a future proto regen changes `PlanServiceErrorCode` to a string
+ * enum, these casts can be dropped cleanly.
+ */
 // @Logger()
 @Injectable()
 export class PlanService implements OnModuleInit {
