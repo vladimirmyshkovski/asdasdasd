@@ -136,3 +136,79 @@ Recommend **X** for consistency with cms audit (already dropped cms 100 → 81, 
 3. **auth/AGENTS.md** — create per AGENTS.md protocol for ≥12-complexity dirs (auth has 119 files). Estimated +1pt (§13 → 4/4).
 
 Combined potential: 93 → 96/100.
+
+---
+
+# Re-audit after TASKS/137 — 2026-08-03
+
+**TASKS/137 scope:** §3 permission gate follow-up. Test fixture fix + 4 new `@RequirePermission` gates.
+
+**Sub-items implemented:**
+
+1. **`test/helpers/index.ts → freshApiKey()`** — now creates an `auth::Member` link (Account → Carrier Org → Carrier Role). Required because auth-service's `checkPermission` EdgeQL filters `auth::Member` by `(account, organization)` — without a Member link the query always returns false → every new `@RequirePermission` guard returns 403. Carrier Organization is then soft-deleted (`isDeleted := true, deletedAt := now()`) in a separate query so `countOrganizationsByAccount` (which filters by `not .isDeleted`) still returns 0 for the fresh account — keeps Free-Tier quota at 1 for the test POST /auth/organizations call. Soft-delete must run as a separate query because Gel's WITH block cannot UPDATE a row INSERTed in the same query (the row is invisible to the UPDATE's filter).
+2. **3 new `@RequirePermission` gates added:**
+   - `customrole.controller.ts:createCustomRole` — `@RequirePermission('OrgChangeRoles')`
+   - `member.controller.ts:createMember` — `@RequirePermission('OrgChangeRoles')`
+   - `member.controller.ts:updateMember` — `@RequirePermission('OrgChangeRoles')`
+   - (`invitation.controller.ts:createInvitation` already had `@RequirePermission('OrgInvite')`.)
+3. **3 new e2e negative permission tests:**
+   - `customrole.e2e-spec.ts` — "returns 403 when caller lacks OrgChangeRoles on POST /auth/customroles"
+   - `member.e2e-spec.ts` — "returns 403 when caller lacks OrgChangeRoles on POST /auth/members"
+   - `member.e2e-spec.ts` — "returns 403 when caller lacks OrgChangeRoles on PATCH /auth/members/:id"
+   - Each test uses `intruder = freshApiKey()` (Owner role, no Member link to target org) + sets `X-Org-Id: targetOrgId` header (required so PermissionGuard's `organizationId` resolution picks the target org rather than the intruder's carrier org).
+
+**Why previous attempt (during TASKS/134) failed:** same root cause as the audit noted — `freshApiKey()` did not create the `auth::Member` link. Without it, every `@RequirePermission` guard would always reject (no Member matching `(intruder.accountId, targetOrgId)`). The original PR attempt added the 4 guards and broke 11 e2e tests with 403. The fix this time is upstream: create the Member link in freshApiKey itself, then soft-delete the carrier org so quota is unaffected.
+
+**Why Owner role still works correctly:** the EdgeQL `checkPermission` query short-circuits on `Permission.Owner in array_unpack(.role.permissions)` — Owner is a sentinel that matches any permission check. freshApiKey defaults to `[Permission.Owner]`, so existing Owner-permission tests pass through all 4 new guards.
+
+**Verified:**
+- `pnpm lint` clean.
+- `pnpm build:sequential` clean (api-gateway + auth-service + cms-service all build).
+- e2e **140 passed / 5 skipped / 0 failed / 145 total** (baseline 137/142 grew by 3 new tests; no regressions).
+- Manual curl: `POST /auth/organizations` with freshApiKey returns 201 (not 402 quota), confirming soft-delete works.
+- Manual curl: `POST /auth/customroles` with freshApiKey (no `X-Org-Id`) returns 201 — confirms Owner sentinel still passes PermissionGuard.
+
+## Per-§ verdict (post-TASKS/137)
+
+| § | Pre (TASKS/135) | Post | Δ | Notes |
+|---|-----|------|---|-------|
+| 1. Type Safety | 8 | **8** | 0 | No change. |
+| 2. HTTP Infra | 6 | **6** | 0 | No change. |
+| 3. Authorization | 10 | **12** | +2 | Test fixture now mirrors production data model (Member link). 4 new `@RequirePermission` gates added (3 new + 1 was already present). 3 new e2e tests verify the new gates reject non-owners. |
+| 4. Rate Limiting | 4 | **4** | 0 | No change. |
+| 5. Security Headers | 6 | **6** | 0 | No change. |
+| 6. Input Validation | 8 | **8** | 0 | No change. |
+| 7. Error Handling | 7 | **7** | 0 | No change. |
+| 8. API Documentation | 5 | **5** | 0 | No change. |
+| 9. Testing | 10 | **10** | 0 | Baseline grew 137→140 (+3 tests). |
+| 10. Dependencies | 4 | **4** | 0 | No change. |
+| 11. Configuration | 4 | **4** | 0 | No change. |
+| 12. Arch Patterns | 8 | **8** | 0 | No change. |
+| 13. Documentation | 3 | **3** | 0 | auth/AGENTS.md still not created. |
+| 14. Migration / BC | 6 | **6** | 0 | No change. |
+| 15. CI & Quality | 4 | **4** | 0 | No change. |
+| **TOTAL** | **93** | **95** | **+2** | **✅ production-ready (≥85)** |
+
+## Post-closure score
+
+| | |
+|---|---|
+| **Honest audit (pre-closure)** | 82/100 NOT production-ready |
+| **TASKS/134 closure** | +9pt → 91 |
+| **TASKS/135 closure** | +2pt → 93 |
+| **TASKS/137 closure** | +2pt → **95** |
+| **Final honest score** | **95/100** ✅ production-ready |
+| **Delta vs claimed 99** | -4 |
+
+## Follow-up items (post-TASKS/137)
+
+1. ✅ **TASKS/137** — §3 permission gates follow-up: **COMPLETED** — freshApiKey Member link + 3 new `@RequirePermission` gates + 3 new negative e2e tests.
+2. **auth/AGENTS.md** — create per AGENTS.md protocol for ≥12-complexity dirs (auth has 119 files). Estimated +1pt (§13 → 4/4).
+
+Combined potential: 95 → 96/100.
+
+## Lessons learned
+
+1. **Test fixture bugs masquerade as production permission bugs.** The original "freshApiKey creates Account+Org+CustomRole+ApiKey but no Member" looked like a production permission model issue, but it was actually a test fixture gap. Audit §3's deferred note ("make Owner imply sub-permissions OR update freshApiKey") correctly identified both options; the right fix was the fixture, not the production schema.
+2. **Gel WITH-block isolation.** EdgeQL `WITH` blocks INSERT rows that are NOT visible to subsequent UPDATE/SELECT in the same block when filtered by `.id`. Always split mutations when you need to read-back-and-update a freshly inserted row.
+3. **Always set `X-Org-Id` in `@RequirePermission` tests.** The PermissionGuard prefers the `X-Org-Id` header over `req.user.organizationId` — so omitting the header makes the guard check against the API key's carrier org (where Owner sentinel passes) instead of the target org (where no Member link exists → 403).
