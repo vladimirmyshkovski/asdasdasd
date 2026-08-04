@@ -46,7 +46,7 @@ services:
       context: .
       dockerfile: Dockerfile.init-edgedb
       args:
-        GEL_TAG: ${TAG:-7.1}
+        GEL_TAG: ${GEL_TAG:-7.1}
     container_name: kvads-ci-init-edgedb
     depends_on:
       edgedb:
