@@ -1,6 +1,6 @@
 # infra/ci/Dockerfile.init-edgedb
 # ----------------------------------------------------------------------------
-# Wraps the edgedb image with the init-edgedb.sh seed script baked in.
+# Wraps the gel image with the init-edgedb.sh seed script baked in.
 #
 # The dbschema dirs (apps/backend/{auth-service,api-gateway}/dbschema) are
 # mounted at runtime by docker-compose as read-only volumes — same path
@@ -9,8 +9,8 @@
 # Build context: infra/ci/
 # ----------------------------------------------------------------------------
 
-ARG EDGEDB_TAG=latest
-FROM edgedb/edgedb:${EDGEDB_TAG}
+ARG GEL_TAG=7.1
+FROM geldata/gel:${GEL_TAG}
 
 USER root
 

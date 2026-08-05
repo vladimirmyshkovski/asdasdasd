@@ -57,8 +57,13 @@ export class MemberController {
 
   /**
    * Create a new member (add an account to an organization with a role).
+   *
+   * Requires `OrgChangeRoles` permission — assigning a role to a new
+   * member is a role-change operation.
    */
   @Post()
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: 'Create a new member',
     description:
@@ -132,8 +137,13 @@ export class MemberController {
 
   /**
    * Update a member's role.
+   *
+   * Requires `OrgChangeRoles` permission — changing a member's assigned
+   * role is a role-change operation.
    */
   @Patch(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: "Update a member's role",
     description:
