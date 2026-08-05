@@ -132,6 +132,22 @@ describe('CustomRole (e2e)', () => {
       expect(targetRoleId).toBeDefined();
     });
 
+    it('returns 403 when caller lacks OrgChangeRoles on POST /auth/customroles', async () => {
+      const intruder = await freshApiKey();
+
+      const res = await request(BASE_URL)
+        .post('/auth/customroles')
+        .set('X-API-KEY', intruder.apiKey)
+        .set('X-Org-Id', targetOrgId)
+        .send({
+          organizationId: targetOrgId,
+          name: uniqueId('role'),
+          permissions: [],
+        });
+
+      expect(res.status).toBe(403);
+    });
+
     it('returns 403 when caller lacks OrgChangeRoles on PATCH /auth/customroles/:id', async () => {
       const intruder = await freshApiKey();
 

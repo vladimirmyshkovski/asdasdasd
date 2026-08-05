@@ -56,8 +56,12 @@ export class CustomRoleController {
 
   /**
    * Create a new custom role.
+   *
+   * Requires `OrgChangeRoles` permission — only admins can mint new roles.
    */
   @Post()
+  @UseGuards(PermissionGuard)
+  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: 'Create a custom role',
     description:

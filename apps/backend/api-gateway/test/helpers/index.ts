@@ -91,16 +91,27 @@ interface FreshApiKeyOptions {
 }
 
 /**
- * Create a fresh Account + carrier Organization + CustomRole + ApiKey in one
- * transactional Gel insert. The new Account is NOT a Member of the carrier
- * Organization, so the Free-Tier quota check (`countOrganizationsByAccount`)
- * for it is 0 — each e2e file (or test) can create its own quota-1 org
- * without conflicting with other tests.
+ * Create a fresh Account + carrier Organization + CustomRole + Member +
+ * ApiKey in one transactional Gel insert.
+ *
+ * The carrier Organization is soft-deleted immediately after insert
+ * (`isDeleted := true, deletedAt := now()`) so `countOrganizationsByAccount`
+ * filters it out, keeping Free-Tier quota at 0 for the fresh account —
+ * each e2e file (or test) can POST its own quota-1 org via
+ * /auth/organizations without colliding with other tests.
+ *
+ * The Member link is REQUIRED so that auth-service's `checkPermission`
+ * RPC can resolve the caller's permissions via `Member.role.permissions`
+ * (the canonical permission grant). Without it, any new
+ * `@RequirePermission(...)` guard on admin endpoints (OrgInvite,
+ * OrgChangeRoles, OrgRemoveMember) would always return 403, since the
+ * EdgeQL query filters `auth::Member` by `(account, organization)`.
  *
  * The new ApiKey's `createdBy` is the fresh Account itself: auth-service's
  * `validateApiKey` returns `.createdBy.id` as `accountId`, so the api-gateway
- * guard must see the fresh Account's id (not the original OWNER) for the
- * quota check to apply to a zero-org account.
+ * guard sees the fresh Account's id. validateApiKey does not filter by
+ * Organization.isDeleted, so the soft-deleted carrier still resolves the
+ * key to its (accountId, organizationId).
  *
  * Use the `permissions` option to create keys with restricted (or empty)
  * permission sets — e.g. `freshApiKey({ permissions: [] })` for negative
@@ -140,6 +151,11 @@ WITH
     organization := org,
     name := '${roleName}',
     permissions := ${permissionsEdgeql}
+  }),
+  member := (INSERT auth::Member {
+    organization := org,
+    account := acc,
+    role := carrier_role
   }),
   key := (INSERT auth::ApiKey {
     organization := org,
@@ -183,10 +199,42 @@ SELECT {
     organizationId: string;
   }>;
   const row = parsed[0];
+  const organizationId = row.organizationId;
+
+  const softDelEdgeql = `
+UPDATE auth::Organization
+FILTER .id = <uuid>'${organizationId}'
+SET {
+  isDeleted := true,
+  deletedAt := datetime_current()
+}
+`;
+  const softDelDir = mkdtempSync(join(tmpdir(), 'fresh-api-key-soft-del-'));
+  const softDelScriptPath = join(softDelDir, 'soft-del.edgeql');
+  writeFileSync(softDelScriptPath, softDelEdgeql, 'utf-8');
+  try {
+    execFileSync(
+      'gel',
+      [
+        '--no-cli-update-check',
+        '--dsn',
+        authDsn,
+        'query',
+        '--file',
+        softDelScriptPath,
+        '-F',
+        'json',
+      ],
+      { encoding: 'utf-8' },
+    );
+  } finally {
+    rmSync(softDelDir, { recursive: true, force: true });
+  }
+
   return {
     apiKey: apiKeyValue,
     accountId: row.accountId,
-    organizationId: row.organizationId,
+    organizationId,
   };
 }
 
