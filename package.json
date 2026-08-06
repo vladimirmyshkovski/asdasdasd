@@ -15,7 +15,9 @@
     "test:e2e": "pnpm --filter @kvads/e2e-tests test:e2e",
     "test:e2e:local": "bash infra/test/run.sh",
     "test:e2e:local:teardown": "bash infra/test/run.sh --teardown",
-    "pr": "bash scripts/pr.sh"
+    "pr": "bash scripts/pr.sh",
+    "readiness:check": "node scripts/readiness-check.js",
+    "readiness:check:ci": "node scripts/readiness-check.js --ci"
   },
   "keywords": [],
   "author": "",
