@@ -1,0 +1,107 @@
+{
+  "$schema_version": "1.0",
+  "schema_updated_at": "2026-08-06",
+  "source_of_truth": "docs/CHECKLISTS/SERVICE_READINESS.md",
+  "human_readable_mirror": "docs/PRODUCTION_READINESS.md",
+  "audit_methodology": "Each domain audit reads the 15 sections from docs/CHECKLISTS/SERVICE_READINESS.md, performs grep + targeted reads across the domain code, scores per section, identifies T1 blockers (per Tier System), writes the audit at docs/audits/<domain>-honest-audit-<YYYY-MM-DD>.md, then updates this JSON.",
+  "threshold": {
+    "min_score_t2": 85,
+    "t1_clean_required": true,
+    "section_3_todo_blocks": true
+  },
+  "tier_definitions": {
+    "t1_blocking": "Go/no-go items defined per-domain in audit doc. NOT counted in score. Any open T1 = NOT production-ready regardless of T2 score.",
+    "t2_scored": "Current 15 sections in docs/CHECKLISTS/SERVICE_READINESS.md = 100pt total. Threshold ≥85.",
+    "t3_tracked": "Post-production improvements in t3_backlog. NOT blocking. NOT scored."
+  },
+  "domains": {
+    "auth": {
+      "scope": "apps/backend/api-gateway/src/auth/",
+      "score": 95,
+      "status": "production-ready",
+      "last_audit": "2026-08-03",
+      "audit_doc": "docs/audits/auth-honest-audit-2026-07-28.md",
+      "t1_blockers": [],
+      "t3_backlog": [
+        { "item": "§4 per-endpoint throttles on sensitive endpoints", "section": "4", "points_potential": 1 },
+        { "item": "§8 incomplete response schemas", "section": "8", "points_potential": 1 },
+        { "item": "§11 auth-specific Zod config", "section": "11", "points_potential": 1 },
+        { "item": "§13 auth/AGENTS.md missing", "section": "13", "points_potential": 1 },
+        { "item": "Audit log (#41, shared with cms)", "section": "shared", "points_potential": 1 }
+      ]
+    },
+    "cms": {
+      "scope": "apps/backend/api-gateway/src/cms/",
+      "score": 88,
+      "status": "production-ready",
+      "last_audit": "2026-07-28",
+      "audit_doc": "docs/audits/cms-honest-audit-2026-07-24.md",
+      "t1_blockers": [],
+      "t3_backlog": [
+        { "item": "§12 plan.service.ts `as unknown as` cleanup (deferred — requires parseGRPCResponse generic refactor)", "section": "12", "points_potential": 1 },
+        { "item": "Audit log (#41, shared with auth)", "section": "shared", "points_potential": 1 }
+      ]
+    },
+    "billing-service": {
+      "scope": "apps/backend/billing-service/",
+      "score": 20,
+      "status": "not-production-ready",
+      "last_audit": "2026-08-06",
+      "audit_doc": "docs/audits/billing-honest-audit-2026-08-06.md",
+      "t1_blockers": [
+        { "id": "T1-1", "severity": "CRITICAL", "location": "apps/backend/api-gateway/src/billing/billing.resolver.ts", "description": "Zero @UseGuards / @RequirePermission on BillingResolver — every mutation is public (releaseEscrowFunds, lockEscrowFunds, createInvoice, checkAndConsumeResource, activatePlan, getWallet, getLedger all callable by anyone with any organizationId)" },
+        { "id": "T1-2", "severity": "CRITICAL", "location": "apps/backend/api-gateway/src/billing/nowpayments-webhook.controller.ts", "description": "POST /api/billing/nowpayments/webhook has no HMAC signature verify, no IP whitelist, no @Throttle, @Body() body: any — anyone can mark any invoice as Paid" },
+        { "id": "T1-3", "severity": "CRITICAL", "location": "apps/backend/billing-service/src/nowpayments/nowpayments.service.ts:54-57", "description": "verifyWebhookSignature(_payload, _signature) stub returns true unconditionally — TODO: implement HMAC using NOWPAYMENTS_WEBHOOK_SECRET" },
+        { "id": "T1-4", "severity": "HIGH", "location": "apps/backend/billing-service/src/{wallet,invoice,plan}/*.service.ts", "description": "No Idempotency-Key handling on CheckAndConsumeResource / LockEscrowFunds / ReleaseEscrowFunds / CreateInvoice — client retries cause double-charge / double-release / double-invoice" },
+        { "id": "T1-5", "severity": "HIGH", "location": "apps/backend/billing-service/dbschema/default.esdl:67", "description": "PlanFeature.unitPriceCents: float64 — financial precision risk in quota/billing math; should be int64 (cents) or decimal" },
+        { "id": "T1-6", "severity": "HIGH", "location": "apps/backend/billing-service/src/common/configs/config.ts:6-26", "description": "Telegram apiId/apiHash/session hardcoded in source — secret leak + wrong config entirely (billing has nothing to do with Telegram)" }
+      ],
+      "t3_backlog": [],
+      "additional_issues": [
+        "Service is boilerplate-copied from telegram-service — app.logger.ts says 'TelegramService', common/dto/index.ts exports Telegram DTOs, common/provider/client.provider.ts is TelegramClientProvider, client.options.ts only registers TELEGRAM_* gRPC clients",
+        "Spec drift: docs/services/BILLING.md specifies BillingPeriod enum (Monthly/Yearly) + BillingPlan.product_type + BillingPlan.amount: PaymentAmount — none in esdl",
+        "Architectural bug: InvoiceService.processNowPaymentsWebhook does NOT credit OrganizationResourceWallet on invoice_paid (money never moves)",
+        "Architectural bug: PlanService.activatePlan hardcodes 1000 CmsPosts + +30 days instead of reading BillingPlan.features (and BillingPlan.period doesn't exist in esdl)",
+        "Two webhook entry points: api-gateway HTTP controller + billing-service gRPC method (confused architecture)",
+        "Dead deps: @nestjs/bull, @kvads/posthog-module, @kvads/novu-module configured but no @Processor / event emission / notifications",
+        "Zero tests: no *.spec.ts anywhere in billing-service, no e2e tests for api-gateway billing, jest-e2e.json referenced but test/ dir doesn't exist"
+      ],
+      "next_steps": "T1-1+T1-2+T1-3 (auth + webhook signature) → T1-4 (idempotency) → T1-5 (int64 migration) → T1-6 (delete telegram secrets from config) → §9 tests → §12 architectural fixes → re-audit. Estimated ~2-3 weeks focused work to reach 85/100 + T1 clean."
+    }
+  },
+  "untracked": {
+    "api-gateway-domains": [
+      { "name": "telegram", "scope": "apps/backend/api-gateway/src/telegram/" },
+      { "name": "billing", "scope": "apps/backend/api-gateway/src/billing/", "note": "Billing gRPC proxy — same feature surface as billing-service. Currently shares billing-service T1-1+T1-2+T1-3 blockers." },
+      { "name": "media", "scope": "apps/backend/api-gateway/src/media/" },
+      { "name": "payment", "scope": "apps/backend/api-gateway/src/payment/" },
+      { "name": "health", "scope": "apps/backend/api-gateway/src/health/", "note": "trivial (Terminus); N/A — no business logic" }
+    ],
+    "backend-services": [
+      { "name": "auth-service", "scope": "apps/backend/auth-service/", "note": "shares types with api-gateway/auth — separate audit pending" },
+      { "name": "cms-service", "scope": "apps/backend/cms-service/" },
+      { "name": "telegram-service", "scope": "apps/backend/telegram-service/", "note": "186 src files — largest service" },
+      { "name": "payment-service", "scope": "apps/backend/payment-service/", "note": "WIP per AGENTS.md (build skipped)" }
+    ],
+    "frontend-apps": [
+      { "name": "app", "scope": "apps/frontend/app/", "note": "Astro main app (PWA) — 226 src files" },
+      { "name": "site", "scope": "apps/frontend/site/", "note": "Public site, SSR, i18n (en/ru)" },
+      { "name": "publications", "scope": "apps/frontend/publications/", "note": "Publications viewer — minimal" }
+    ]
+  },
+  "checklist_prerequisites": {
+    "gRPC_service_checklist": {
+      "status": "deferred (2026-08-06)",
+      "filename": "docs/CHECKLISTS/SERVICE_READINESS.gRPC.md",
+      "proposed_sections": [
+        { "n": 16, "name": "gRPC handler hygiene", "covers": "Error envelope (NOT_FOUND vs UNKNOWN), no business logic in controller, try/catch wrapping" },
+        { "n": 17, "name": "Webhook signature", "covers": "HMAC for external callbacks (NowPayments), IP whitelist, replay protection" },
+        { "n": 18, "name": "Financial precision", "covers": "int64 cents (not float64), no number arithmetic for money, decimal.js where needed" },
+        { "n": 19, "name": "Queue idempotency", "covers": "Bull jobs have unique jobId, retry/backoff, dead-letter handling" },
+        { "n": 20, "name": "Database-per-Service isolation", "covers": "service-schema doesn't import other service types, no cross-service FKs" },
+        { "n": 21, "name": "Multi-tenancy safety", "covers": "All queries filter by organizationId, no cross-tenant data leaks, integration tests for org isolation" }
+      ],
+      "note": "Required before next backend-service audit can be authoritative (billing-service audit used api-gateway checklist as proxy and flagged gRPC-specific issues in supplementary table)."
+    }
+  }
+}

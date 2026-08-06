@@ -64,6 +64,9 @@ kanban-plugin: board
 - [ ] **92.** [[./92-cms-w7-channel-settings.md|W7 ChannelSettings new feature]] — настройки канала для контроля количества incoming forwarded постов (max per day/week/month). Новая фича, не рефакторинг. **Зависит от #85** (Channel type должен существовать). Параллельно с W2/W3/W4/W5/W6.
 - [ ] **93.** [[./93-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — audit api-gateway/src/cms/ vs api-gateway/src/auth/ (эталон). 4 sub-PR plan: (1) auth barrel exports (permission decorators/guards), (2) apply @Public()/@RequirePermission() на CMS resolvers, (3) plan CRUD (update/delete/list) + content list, (4) DTOs для order и publication (12-20 файлов). Predecessors: #52 (W3 Part 1), #53 (F11 partial), #54 (@auth path aliases — merged). Depends on: auth exports, alias infrastructure. Подробный audit + file map в task файле.
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
+- [ ] **131.** [[./131-cms-audit-closure-batch.md|CMS audit-closure batch — push score from 82 → ≥85]] — closed via PR #121 + PR #124. Remaining 1pt (§12 `as unknown as` cleanup in plan.service.ts) deferred — requires `parseGRPCResponse` generic refactor.
+- [ ] **132.** [[./132-geldata-gel-upstream-issue-filing.md|File KNOWN_ISSUES #11 upstream issue to geldata/gel]] — no code change, just GH issue filing. Draft at `.omo/drafts/geldata-gel-issue-pointers-empty.md`.
+- [ ] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
 
 ## In Progress
 
@@ -80,6 +83,9 @@ kanban-plugin: board
 - [ ] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — convert content.service `Observable+firstValueFrom` → `parseGRPCResponse`.
 - [ ] **110.** [[./110-permission-naming-convention.md|Permission naming convention]] — define `Org/Cms/Billing/Telegram*` naming + DB migration. Blocks #102/#103/#104/#105.
 - [ ] **111.** [[./111-cms-api-gateway-final-7pts.md|Close the 7-pt gap on cms]] — DTO error-code switch for plan/publication/order + cms healthcheck + ApiProperty polish + AGENTS.md cross-links. ~4-5 pts of the 99/100 gap not covered by #110/#41.
+- [/] **112.** [[./112-readiness-cli-ci-gate.md|Production-Readiness CLI verifier + CI gate]] — JSON scoreboard CI gate. T1-regress / score-drop detection. Plan: `.omo/plans/112-readiness-cli-ci-gate.md`.
+- [ ] **100.** [[./100-fix-dockerfile-builds.md|Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)]] — PR opened on `feature/100-fix-dockerfile-builds`.
+- [ ] **101.** [[./101-fix-gql-stale-error-loading-refs.md|Fix stale `error`/`loading` refs in libs/gql query helpers]] — PR opened on `feature/101-fix-gql-stale-refs`.
 
 
 ## Done
@@ -100,6 +106,9 @@ kanban-plugin: board
 - [x] **75.** Remove authToken Vestige from Proto and Services → [[75-remove-auth-token-vestige]] (PR #22 merged)
 - [x] **71.** Document Git Worktree workflow for multi-session development
 - [x] **96.** [[./96-auth-api-gateway-production-readiness.md|Auth API Gateway production-readiness]] — 12 commits, 31 files, +1566/-212, PR #59 ready for merge. Includes type safety foundation, HTTP infrastructure (correlation IDs + AllExceptionsFilter + ValidationPipe whitelist), PermissionGuard roll-out, rate limiting, ApiKey DTO hardening, Prometheus /metrics, @ApiOperation summaries on all 32 auth methods / 7 controllers. CI: 4/4 PASS, e2e: 25/29.
+- [x] **134.** [[./134-auth-audit-closure-batch.md|Auth audit-closure batch — 82 → 91]] — PR #128 (merged). +9pt.
+- [x] **135.** [[./135-section10-cve-audit.md|§10 CVE audit for auth-service]] — PR #129 (merged). +2pt.
+- [x] **137.** [[./137-permission-model-refactor.md|Permission model refactor for auth §3]] — PR #130 (merged). +2pt.
 - [x] **69.** Auth API Gateway Consistency Fixes
 - [x] **68.** Rewrite docs: Task Lifecycle + Done Criteria
 

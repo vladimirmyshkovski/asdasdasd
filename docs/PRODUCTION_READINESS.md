@@ -3,14 +3,16 @@
 > Snapshot of production-readiness state per service / domain.
 > Append-only log of milestones. Score updates append a row to the "History" column of each domain.
 
-**Last updated:** 2026-07-28
+**Last updated:** 2026-08-06
 **Owner:** #96 production-readiness initiative (started 2026-07-15)
-**Threshold:** ≥85/100 + §3 (Authorization) blocking clean
+**Threshold:** ≥85/100 + T1 (BLOCKING) clean + §3 no `[TODO]`. See [Tier System](./CHECKLISTS/SERVICE_READINESS.md#tier-system-added-2026-08-06) for T1/T2/T3 definitions.
+**Machine-readable state:** [`docs/PRODUCTION_READINESS.json`](./PRODUCTION_READINESS.json) — single source of truth for `t1_blockers[]` and `t3_backlog[]` per domain.
 
 ## TL;DR
 
-- **Audited:** 2 domains (api-gateway/src/auth at 95/100 honest, api-gateway/src/cms at 88/100) → both ✅ production-ready (re-audited 2026-08-03, auth closed via TASKS/134 + TASKS/135 + TASKS/137)
-- **Not yet audited:** 4 api-gateway domains + 5 backend services + 3 frontend apps
+- **Audited:** 2 domains (api-gateway/src/auth at 95/100, api-gateway/src/cms at 88/100) + 1 backend service (`apps/backend/billing-service` at 20/100 honest, ❌ NOT production-ready). auth and cms are ✅ production-ready; billing needs Tier-1 blocker removal + tests + architectural fixes before scoring meaningfully.
+- **Not yet audited:** 3 api-gateway domains (`telegram/`, `billing/`, `media/`, `payment/`, `health/` trivial) + 4 backend services (`auth-service`, `cms-service`, `telegram-service`, `payment-service`) + 3 frontend apps
+- **billing honest audit (2026-08-06)** — 6 Tier-1 BLOCKERS (no auth on `BillingResolver`, no HMAC on `NowPaymentsWebhookController`, no idempotency on financial ops, `PlanFeature.unitPriceCents: float64`, Telegram secrets hardcoded in `common/configs/config.ts`, no Zod config); 0/100 on §3, 0/10 on §9, 0/5 on §4, 0/5 on §11. Service is **boilerplate-copied from telegram-service** and never properly customized — multiple files still reference Telegram (`app.logger.ts`, `common/configs/config.ts` hardcodes apiId/apiHash/session, `client.options.ts` only registers telegram gRPC clients, `common/dto/index.ts` exports Telegram DTOs, `common/provider/client.provider.ts` is `TelegramClientProvider`). Architectural bugs: `InvoiceService.processNowPaymentsWebhook` does NOT credit `OrganizationResourceWallet` on `invoice_paid` (money never moves); `PlanService.activatePlan` hardcodes `1000 CmsPosts` instead of reading `BillingPlan.features`. Spec drift: BILLING.md says `BillingPeriod: enum<Monthly, Yearly>` + `BillingPlan.product_type: str` — neither in esdl. **New checklist needed:** `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` (sections 16-21) before next backend-service audit. See [audit](../audits/billing-honest-audit-2026-08-06.md).
 - **auth honest re-audit (2026-07-28)** — claimed 99/100 was "incremental +1pt per PR" without rigorous re-audit, same inflation pattern as cms "100/100" before its honest audit. Real gaps: §12 firstValueFrom + try/catch duplication (-4), §2 try/catch in controllers (-2), §7 no kvads_auth_* metrics (-2), §10 remaining CVEs (-2), §3 permission gate coverage (-2), plus -1 each §1/§4/§8/§11/§13/§15.
 - **cms 82 → 88** via PR #121 (audit-closure batch: §2 +1 healthchecks, §3 +1 narrowing verified, §4 +2 decorators effective, §9 +2 restore e2e tests) + PR #124 (throttler scoped-providers refactor, architectural cleanup, no score change)
 - **Open work (auth):** 17pt — needs TASKS/134+ audit-closure batch (TASKS/109 for customrole firstValueFrom, §12 cleanup, §2 controller refactor, §7 metrics, §10 CVE audit)
@@ -42,7 +44,7 @@
 | `cms-service`            | not audited | —                                        |
 | `telegram-service`       | not audited | 186 src files — largest service          |
 | `payment-service`        | WIP         | WIP per AGENTS.md (build skipped)        |
-| `billing-service`        | WIP         | WIP per AGENTS.md, hybrid HTTP+gRPC      |
+| `billing-service`        | 20/100 honest | ❌ NOT production-ready | 2026-08-06   | **6 Tier-1 BLOCKERS**: (T1-1) `apps/backend/api-gateway/src/billing/billing.resolver.ts` has zero `@UseGuards`/`@RequirePermission` — every mutation is public; (T1-2) `apps/backend/api-gateway/src/billing/nowpayments-webhook.controller.ts` has zero auth + no HMAC + no `@Throttle` + `@Body() body: any`; (T1-3) `apps/backend/billing-service/src/nowpayments/nowpayments.service.ts:54-57` `verifyWebhookSignature` stub returns `true` unconditionally; (T1-4) no `Idempotency-Key` handling on `CheckAndConsumeResource`/`LockEscrowFunds`/`ReleaseEscrowFunds`/`CreateInvoice`; (T1-5) `PlanFeature.unitPriceCents: float64` (financial precision risk — should be `int64` cents); (T1-6) `apps/backend/billing-service/src/common/configs/config.ts:6-26` hardcodes Telegram `apiId`/`apiHash`/`session` in source (secret leak + wrong config). §3 = 0/12 (BLOCKING), §9 = 0/10 (zero tests — no `.spec.ts`, no `test/` dir), §4 = 0/5 (no throttling), §11 = 0/5 (no Zod config, mock fallback silent in prod), §12 = 3/8 (architectural bugs: webhook doesn't credit wallet on `invoice_paid`; `activatePlan` hardcodes 1000 CmsPosts instead of reading `BillingPlan.features`). Service is **boilerplate-copied from telegram-service** — `app.logger.ts` says `'TelegramService'`, `common/dto/index.ts` exports Telegram DTOs, `common/provider/client.provider.ts` is `TelegramClientProvider`, `client.options.ts` only registers TELEGRAM_* gRPC clients. Spec drift: `BILLING.md` says `BillingPeriod: enum<Monthly, Yearly>` + `BillingPlan.product_type: str` + `BillingPlan.amount: PaymentAmount` — none in esdl. **New checklist needed:** `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` (sections 16-21: gRPC handler hygiene, webhook signature, financial precision, queue idempotency, Database-per-Service isolation, multi-tenancy safety). See [billing honest audit](../audits/billing-honest-audit-2026-08-06.md). Estimated ~2-3 weeks focused work to reach 85/100 + T1 clean. |
 
 ## Scoreboard — frontend apps
 
@@ -54,6 +56,7 @@
 
 ## Recent milestones (append-only)
 
+- **2026-08-06** — **billing honest audit — WIP → 20/100 honest (❌ NOT production-ready, 6 Tier-1 BLOCKERS)** — Audit at [`docs/audits/billing-honest-audit-2026-08-06.md`](../audits/billing-honest-audit-2026-08-06.md). Same methodology as auth-honest-audit-2026-07-28 + cms-honest-audit-2026-07-24: grep + targeted reads across 30 billing-service src files + 11 api-gateway billing src files + 17 dbqueries + 4 proto files + 1 gel migration. Top findings: **§3 BLOCKING — `BillingResolver` has zero `@UseGuards`/`@RequirePermission` (T1-1) + `NowPaymentsWebhookController` has zero auth (T1-2)**; **§9 -10pt — zero tests anywhere** (`find *.spec.ts` empty, no `test/` dir, jest-e2e.json referenced but missing); **§11 -5pt — no Zod config + mock fallback for missing NOWPAYMENTS_API_KEY silently degrades in prod**; **§5 -5pt — Telegram secrets hardcoded in `common/configs/config.ts:6-26` (secret leak)**; **T1-3 — `verifyWebhookSignature` stub returns `true`**; **T1-4 — no `Idempotency-Key` on financial ops**; **T1-5 — `PlanFeature.unitPriceCents: float64`**; architectural bugs: `InvoiceService.processNowPaymentsWebhook` doesn't credit wallet on `invoice_paid` (money never moves); `PlanService.activatePlan` hardcodes 1000 CmsPosts. Service is **boilerplate-copied from telegram-service** and never properly customized — multiple files still reference Telegram. **Spec drift**: `BILLING.md` says `BillingPeriod: enum<Monthly, Yearly>` + `BillingPlan.product_type: str` + `BillingPlan.amount: PaymentAmount` — none in esdl. **New prerequisite**: `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` (sections 16-21) needed before next backend-service audit can be authoritative. **Recommended next**: open TASKS/138-style tracker for billing-service audit-closure (T1 blockers first → §9 tests → architectural fixes → api-gateway billing domain audit-closure mirroring auth/cms pattern). **No code change** — audit only. **Status: NOT production-ready**.
 - **2026-08-03** — **auth permission gates — 93 → 95 (+2pt)** — TASKS/137: `freshApiKey()` test fixture now creates an `auth::Member` link (Account → Carrier Org → Carrier Role) so `checkPermission` EdgeQL query returns true for fresh accounts; carrier Organization soft-deleted in a separate query (Gel WITH-block isolation: inserted rows invisible to UPDATE in same query) so Free-Tier quota check still returns 0. Three new `@RequirePermission` gates added: `customrole.controller.ts:createCustomRole` (`OrgChangeRoles`), `member.controller.ts:createMember` (`OrgChangeRoles`), `member.controller.ts:updateMember` (`OrgChangeRoles`) — `invitation.controller.ts:createInvitation` already had `OrgInvite`. Three new negative e2e tests verify the new gates reject unauthorized callers via `X-Org-Id: targetOrgId` header. pnpm lint + build clean. e2e: **140 passed / 5 skipped / 145 total** (baseline grew 137→140).
 - **2026-07-28** — **auth CVE audit — 91 → 93 (+2pt)** — TASKS/135: `pnpm audit --prod --json` filtered to `apps__backend__auth-service*` paths returns 0 CVEs across all severity tiers. auth-service deps are limited to NestJS core v11.1.23 + Gel v2.2.0 + ioredis v5.10.1 + cache-manager v7.2.8 — all current, no CVEs. PR #112's pnpm.overrides already eliminated the api-gateway share. Frontend CVEs (posthog-js → dompurify chain) out of scope — separate audit needed. pnpm lint + build clean. PR pending.
 - **2026-07-28** — **auth audit-closure — 82 → 91 (+9pt)** — TASKS/134 single PR closing §12 (customrole firstValueFrom migration + 5 services try/catch strip + 3 controllers try/catch strip + organization.service helper refactor), §2 (19 controller try/catch removed across organization/invitation/team), §7 (kvads_auth_operations_total + kvads_auth_operation_duration_seconds via new AuthMetricsInterceptor). §3 permission gates deferred — auth-service permission model requires refactor (Owner permission ≠ Admin role sub-permissions, breaks test fixture). §10 out of scope (→ TASKS/135). e2e baseline 137/5/0/142 preserved. pnpm lint + build clean. PR pending.
@@ -82,6 +85,47 @@
 - **2026-07-15** — commit `c8995770c` — api-gateway/src/auth **→ 98/100** (lint regressions + CORS env + Zod config + PermissionGuard negative tests + `@Throttle` per-endpoint on apikey).
 - **2026-07-15** — commit `f2733697f` — api-gateway/src/auth **→ 96/100** (CORS hardening + config schema + exception filter envelope).
 - **2026-07-10** — commit `cbe7d7424` — api-gateway/e2e: **29/29 active tests passing** (5 skipped, pre-existing), fully passing local e2e suite.
+
+## How to verify locally + in CI
+
+The JSON scoreboard (`docs/PRODUCTION_READINESS.json`) is the machine-readable source of truth. A CLI verifier (`scripts/readiness-check.js`) reads the JSON, diffs against `origin/develop`, and exits non-zero on regression.
+
+### Local usage
+
+```bash
+pnpm readiness:check                    # diffs HEAD JSON vs HEAD~1 (local)
+pnpm readiness:check:ci                 # diffs HEAD JSON vs origin/develop (CI mode)
+```
+
+Or directly:
+
+```bash
+node scripts/readiness-check.js          # local
+node scripts/readiness-check.js --ci     # CI mode
+```
+
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Pass — no regressions detected |
+| 1 | Regression — T1 blocker removed OR score dropped in PR |
+| 2 | JSON malformed or missing file |
+| 3 | Git baseline unavailable (e.g. `origin/develop` not fetched) |
+
+### Rules enforced
+
+- **New T1 added in PR** → warning, exit 0 (audit expansion — OK to merge)
+- **T1 removed in PR** → fail, exit 1 (justify in PR description + link audit doc)
+- **Score dropped in PR** → fail, exit 1 (justify in PR description + link audit doc)
+- **Score same or raised** → pass, exit 0
+- **JSON malformed** → fail, exit 2
+
+### CI integration
+
+`.github/workflows/readiness.yml` runs on every `pull_request` + `push` to `develop`/`master`. Non-zero exit blocks PR merge. Workflow installs via `pnpm install --frozen-lockfile` then runs `pnpm readiness:check:ci`.
+
+When the verifier fails, the action's logs show the exact regressed domains + T1 IDs, so reviewers can immediately see what needs justification in the PR body.
 
 ## Open work (not yet shipped)
 
