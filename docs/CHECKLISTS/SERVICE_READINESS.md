@@ -8,7 +8,50 @@
 
 ---
 
-## 1. Type Safety
+---
+
+## Tier System (added 2026-08-06)
+
+Production-readiness items are grouped into 3 tiers. **T1 items are BLOCKING** (go/no-go regardless of score). **T2 items are SCORED** (the 15 sections below = 100pt). **T3 items are TRACKED** (post-production improvements, never block ship).
+
+### T1: BLOCKING (not in 100pt score)
+
+Items where failure = data breach, money loss, downtime, or auth bypass. **Each domain audit defines its own T1 list.** The audit doc (`docs/audits/<service>-honest-audit-<date>.md`) MUST call out T1 items with `severity` + `location` + `fix`. A domain is **NOT production-ready** if any T1 blocker is open, regardless of T2 score.
+
+Universal T1 candidates (apply to most domains):
+
+- **Critical CVE** in service deps (severity ≥ HIGH in production code path)
+- **Auth bypass** on protected endpoints (e.g. `@Public()` without justification, missing `@UseGuards` on a `@Resolver`)
+- **Secret in source/logs** (`process.env.JWT_SECRET` in `console.log`, hardcoded API keys, committed `.env`)
+- **Data corruption risk**: missing idempotency on financial mutations, race condition in resource accounting
+- **External webhook without signature verification** (HMAC, replay protection, IP whitelist)
+
+Domain-specific T1 candidates (apply per audit):
+
+- **billing**: webhook HMAC verify, decimal precision (no `float64` for money), `Idempotency-Key` on gRPC financial methods, no auth on resolver mutations
+- **api-gateway**: CSP per-route, CORS allowlist in prod, body size limits per-route for upload endpoints
+- **auth-service**: Organizations + Members permissions model must match `checkPermission` EdgeQL (Owner ≠ Admin role sub-permissions — known asymmetry, see [auth-honest-audit-2026-07-28.md](../audits/auth-honest-audit-2026-07-28.md))
+- **frontend (Astro)**: SSR/hydration mismatch, i18n key collision, CSP violation in inline scripts
+
+T1 items live in the JSON scoreboard under `domains[<name>].t1_blockers`. See `docs/PRODUCTION_READINESS.json` for the current state.
+
+### T2: SCORED (the 15 sections below, 100pt total)
+
+Threshold: **≥85 + T1 clean + §3 no `[TODO]`** = production-ready. Each section below contributes its weight to the total.
+
+### T3: TRACKED (not scored, not blocking)
+
+Items that improve the service but don't gate production. Tracked in the JSON scoreboard under `domains[<name>].t3_backlog`. Examples:
+
+- Add audit log ([#41](../../TASKS/41-realizovat-auditlog.md), shared by auth + cms)
+- Per-endpoint throttles on sensitive endpoints (§4 partial credit)
+- `<service>/AGENTS.md` if missing (§13 partial credit)
+- More e2e coverage beyond minimum negative tests
+- OpenAPI schema migration to `@nestjs/swagger` v7 typed DTOs
+
+T3 items are *post-production* improvements. Score them into `t3_backlog` for prioritization, but don't block ship.
+
+---
 
 - [ ] **User payload types.** Если domain читает `req.user`/`context.user`, есть типизированный `<Domain>UserPayload` interface (НЕ `any`). Смотри `src/auth/types/jwt-user.payload.ts` и `src/auth/types/api-key-user.payload.ts` как референс.
 - [ ] **No `as any` / `@ts-ignore`.** В коде домена нет type suppression без комментария "почему нельзя типизировать".
@@ -143,7 +186,7 @@
 | 15. CI & Quality Gates | 5 | __/5 |
 | **TOTAL** | **100** | **__/100** |
 
-**Порог production-ready:** ≥85/100 + [TODO] в секции 3 (Authorization) = blocking, regardless of score.
+**Порог production-ready:** ≥85/100 (T2) + T1 чисто + §3 (Authorization) без `[TODO]`. See "Tier System" section above for T1/T2/T3 definitions. Machine-readable state lives in `docs/PRODUCTION_READINESS.json`.
 
 ---
 
@@ -157,4 +200,5 @@
 
 ## История
 
+- **2026-08-06** — добавлена Tier-секция (T1 BLOCKING / T2 SCORED / T3 TRACKED). Universal T1 candidates + domain-specific T1 candidates. JSON scoreboard spec → `docs/PRODUCTION_READINESS.json`.
 - **2026-07-06** — чеклист создан на основе #96 (auth production-readiness). Score для `src/auth/` = 96/100 (TODO: 4/29 e2e skipped, audit logging через DB triggers — separate task).
