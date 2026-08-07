@@ -91,17 +91,19 @@
   },
   "checklist_prerequisites": {
     "gRPC_service_checklist": {
-      "status": "deferred (2026-08-06)",
+      "status": "created (2026-08-06, TASKS/107)",
       "filename": "docs/CHECKLISTS/SERVICE_READINESS.gRPC.md",
-      "proposed_sections": [
-        { "n": 16, "name": "gRPC handler hygiene", "covers": "Error envelope (NOT_FOUND vs UNKNOWN), no business logic in controller, try/catch wrapping" },
-        { "n": 17, "name": "Webhook signature", "covers": "HMAC for external callbacks (NowPayments), IP whitelist, replay protection" },
-        { "n": 18, "name": "Financial precision", "covers": "int64 cents (not float64), no number arithmetic for money, decimal.js where needed" },
-        { "n": 19, "name": "Queue idempotency", "covers": "Bull jobs have unique jobId, retry/backoff, dead-letter handling" },
-        { "n": 20, "name": "Database-per-Service isolation", "covers": "service-schema doesn't import other service types, no cross-service FKs" },
-        { "n": 21, "name": "Multi-tenancy safety", "covers": "All queries filter by organizationId, no cross-tenant data leaks, integration tests for org isolation" }
+      "tasks_file": "TASKS/107-create-grpc-service-readiness-checklist.md",
+      "sections": [
+        { "n": 16, "name": "gRPC handler hygiene", "weight": 6 },
+        { "n": 17, "name": "Webhook signature", "weight": 4 },
+        { "n": 18, "name": "Financial precision", "weight": 4 },
+        { "n": 19, "name": "Queue idempotency", "weight": 3 },
+        { "n": 20, "name": "Database-per-Service isolation", "weight": 1 },
+        { "n": 21, "name": "Multi-tenancy safety", "weight": 2 }
       ],
-      "note": "Required before next backend-service audit can be authoritative (billing-service audit used api-gateway checklist as proxy and flagged gRPC-specific issues in supplementary table)."
+      "scoring": "Backend services: §1-15 (re-weighted to 80pt) + §16-21 (20pt) = 100pt. api-gateway domains: §1-15 (100pt) + §16-21 N/A.",
+      "note": "Created. Future backend-service audits (auth-service, cms-service, telegram-service, payment-service, billing-service re-audit) use this checklist as authoritative."
     }
   }
 }
