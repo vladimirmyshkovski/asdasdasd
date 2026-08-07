@@ -1,9 +1,9 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🟡 Backlog — WIP per `apps/backend/api-gateway/AGENTS.md`, payment service replaced by billing per #106 update
-**Branch**: TBD (`feature/104-billing-api-gateway-readiness` from `develop`)
-**Predecessors**: Task #96 (auth, ✅), Task #102 (cms, in progress), Task #93 (cms, ✅)
-**Sibling**: Task #102 / #103 / #105 — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
+**Status**: 🟡 Backlog → 🚧 In Progress — audit pass done 2026-08-06 via PR (`feature/104-billing-api-gateway-audit`)
+**Branch**: `feature/104-billing-api-gateway-audit` from `develop`
+**Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
+**Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
 **Important context (2026-07-20):** payment-api-gateway domain is being **abandoned** in favor of billing-service (different structure). This task covers only billing, NOT payment.
 
