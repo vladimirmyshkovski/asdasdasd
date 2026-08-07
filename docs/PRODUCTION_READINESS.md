@@ -22,7 +22,7 @@
 
 ## Scoreboard — api-gateway domains
 
-> Audit checklist: [`docs/CHECKLISTS/SERVICE_READINESS.md`](./CHECKLISTS/SERVICE_READINESS.md) (15 sections, 100 pts).
+> Audit checklist: [`docs/CHECKLISTS/SERVICE_READINESS.md`](./CHECKLISTS/SERVICE_READINESS.md) (15 sections, 100 pts) for api-gateway domains. Backend gRPC microservices use [`docs/CHECKLISTS/SERVICE_READINESS.gRPC.md`](./CHECKLISTS/SERVICE_READINESS.gRPC.md) (6 supplementary sections §16-21, totaling 20pt, on top of re-weighted §1-15 = 80pt = 100pt total).
 
 | Domain         | Score  | Status              | Last audited | Open work                                  |
 | -------------- | ------ | ------------------- | ------------ | ------------------------------------------ |
