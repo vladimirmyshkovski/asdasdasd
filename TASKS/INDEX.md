@@ -78,7 +78,7 @@ kanban-plugin: board
 - [ ] **103.** [[./103-telegram-api-gateway-readiness.md|Telegram API Gateway production-readiness]] — audit + harden telegram/ to 99/100 (currently —/100). Sibling of #102.
 - [ ] **104.** [[./104-billing-api-gateway-readiness.md|Billing API Gateway production-readiness]] — audit + harden billing/ to 99/100. Special: NowPayments webhook HMAC.
 - [ ] **105.** [[./105-media-api-gateway-readiness.md|Media API Gateway production-readiness]] — audit + harden media/ to 99/100 (smallest domain, 5 files).
-- [ ] **107.** [[./107-create-grpc-service-readiness-checklist.md|Create gRPC service-readiness checklist]] — analog of SERVICE_READINESS.md for backend microservices. Open work per PRODUCTION_READINESS.md.
+- [x] **107.** [[./107-create-grpc-service-readiness-checklist.md|Create gRPC service-readiness checklist]] — closed 2026-08-06. Created `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` with 6 gRPC-specific sections (16-21, totaling 20pt). For backend services: §1-15 re-weighted to 80pt + §16-21 = 20pt = 100pt. For api-gateway domains: §1-15 = 100pt, §16-21 N/A. Future audits of auth-service/cms-service/telegram-service/payment-service/billing-service use this checklist.
 - [ ] **108.** [[./108-frontend-readiness-checklist.md|Create frontend-readiness checklist]] — Astro apps rubric (SSR/hydration, WCAG, Core Web Vitals).
 - [ ] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — convert content.service `Observable+firstValueFrom` → `parseGRPCResponse`.
 - [ ] **110.** [[./110-permission-naming-convention.md|Permission naming convention]] — define `Org/Cms/Billing/Telegram*` naming + DB migration. Blocks #102/#103/#104/#105.
