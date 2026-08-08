@@ -1,21 +1,80 @@
-import type { Config } from './config.interface';
-import { StringSession } from 'telegram/sessions';
+import { z } from 'zod';
 
-const config: Config = {
-  telegramService: {
-    apiId: parseInt(`${process.env.TELEGRAM_DEFAULT_API_ID}`) || 24977168,
-    apiHash:
-      process.env.TELEGRAM_DEFAULT_API_HASH ||
-      '8b5aa7b901c8ed3f23c0f1025d77dcf5',
-    session:
-      '1AgAOMTQ5LjE1NC4xNjcuNDEBu0g3RmR16Wd24MAzpbojAWzzagTVfi81Ha8Y2Ktw4UqvtkWO',
-    stringSession: new StringSession(
-      '1AgAOMTQ5LjE1NC4xNjcuNDEBu0g3RmR16Wd24MAzpbojAWzzagTVfi81Ha8Y2Ktw4UqvtkWO/LCYg061YRgibfMwO+jeiE5RmEHau6ttVl0Way/Z1oWiNLffobJqgaWey4NJCqbOnHw5aNu14qGEw3OT8SO4ONNQch3kuMcYs53C+JvD7c6HKKEQHNdt461S544yn27GBoqqMDqKANaDNkGQiZjMlZCkDJ7xjqW0qagIavkDEZsX1X/QeinVUMKdRuuAB96rPe0eLi0yTk//5Cu71q0AMNz6g/7BpMtFtoReBilMDx/kL4VOE2alleyVl1PtKlVrO3HcpQkiLmlFZqQMQl5L0nkx9eq2uP6EA7VgpKg=',
-    ),
-    options: {
-      connectionRetries: 5,
-    },
+/**
+ * Zod schema for billing-service runtime configuration.
+ *
+ * Fails fast on module load: if any required env var is missing or invalid,
+ * the service throws with a structured error before accepting any traffic.
+ *
+ * Required env vars (no defaults): POSTHOG_API_KEY, NOVU_API_KEY, NOWPAYMENTS_API_KEY
+ * Optional with defaults: REDIS_HOST/PORT, POSTHOG_HOST, NOWPAYMENTS_BASE_URL,
+ *                          GEL_DATABASE, NODE_ENV, PORT, SENTRY_DSN
+ *
+ * Delete history: this file used to ship with hardcoded Telegram session
+ * credentials (apiId 24977168, apiHash 8b5aa7b901c8ed3f23c0f1025d77dcf5,
+ * session 1AgAOMTQ5...). Those were deleted in #138 — billing-service has
+ * no Telegram integration.
+ */
+const billingConfigSchema = z.object({
+  nodeEnv: z.enum(['development', 'production', 'test']).default('development'),
+  port: z.coerce.number().int().positive().default(4005),
+  database: z.string().min(1).default('billing'),
+  redis: z.object({
+    host: z.string().min(1).default('localhost'),
+    port: z.coerce.number().int().positive().default(6379),
+  }),
+  posthog: z.object({
+    apiKey: z.string().min(1, 'POSTHOG_API_KEY is required'),
+    host: z.string().url().default('https://us.i.posthog.com'),
+  }),
+  novu: z.object({
+    apiKey: z.string().min(1, 'NOVU_API_KEY is required'),
+  }),
+  nowPayments: z.object({
+    apiKey: z.string().min(1, 'NOWPAYMENTS_API_KEY is required'),
+    baseUrl: z.string().url().default('https://api.nowpayments.io/v1'),
+  }),
+  sentry: z.object({
+    dsn: z.string().url().optional(),
+    environment: z.string().default('development'),
+  }),
+});
+
+const rawConfig = {
+  nodeEnv: process.env.NODE_ENV,
+  port: process.env.PORT,
+  database: process.env.GEL_DATABASE,
+  redis: {
+    host: process.env.REDIS_HOST,
+    port: process.env.REDIS_PORT,
+  },
+  posthog: {
+    apiKey: process.env.POSTHOG_API_KEY,
+    host: process.env.POSTHOG_HOST,
+  },
+  novu: {
+    apiKey: process.env.NOVU_API_KEY,
+  },
+  nowPayments: {
+    apiKey: process.env.NOWPAYMENTS_API_KEY,
+    baseUrl: process.env.NOWPAYMENTS_BASE_URL,
+  },
+  sentry: {
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV,
   },
 };
 
-export default (): Config => config;
+const result = billingConfigSchema.safeParse(rawConfig);
+if (!result.success) {
+  const errors = result.error.flatten().fieldErrors;
+  console.error('Invalid billing-service configuration:');
+  console.error(JSON.stringify(errors, null, 2));
+  throw new Error(
+    'Invalid billing-service configuration. See errors above.',
+  );
+}
+
+export const config = result.data;
+
+export default () => config;
