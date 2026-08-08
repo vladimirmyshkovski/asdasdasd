@@ -1,5 +1,3 @@
-import type { z } from 'zod';
-
 type BillingConfigSchema = ReturnType<typeof import('./config').default>;
 
 /**
