@@ -70,7 +70,9 @@ if (!result.success) {
   const errors = result.error.flatten().fieldErrors;
   console.error('Invalid billing-service configuration:');
   console.error(JSON.stringify(errors, null, 2));
-  throw new Error('Invalid billing-service configuration. See errors above.');
+  throw new Error(
+    'Invalid billing-service configuration. See errors above.',
+  );
 }
 
 export const config = result.data;
