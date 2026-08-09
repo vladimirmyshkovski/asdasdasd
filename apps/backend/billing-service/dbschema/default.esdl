@@ -40,7 +40,7 @@ module default {
   type PlanFeature extending base::Timestamp, base::SoftDeleteble {
     required name: str;
     required limitMonthly: int64;
-    required unitPriceCents: float64;
+    required unitPriceCents: int64;
     required resourceType: ResourceType;
 
     link plan: BillingPlan;
