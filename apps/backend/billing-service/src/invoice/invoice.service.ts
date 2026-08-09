@@ -2,11 +2,16 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PaymentStatus } from '../common/enums';
 import { InvoiceDatabaseProvider } from './providers/db.provider';
 import { NowPaymentsService } from '../nowpayments/nowpayments.service';
+import { IdempotencyService } from '../idempotency/idempotency.service';
 
 /**
  * InvoiceService — business logic for invoice operations:
  * CreateInvoice, ProcessNowPaymentsWebhook.
  * Uses NowPaymentsService to interact with NowPayments API.
+ *
+ * T1-4 audit fix: createInvoice accepts an optional `idempotencyKey`.
+ * When provided, the response is cached so client retries return the
+ * same invoice_id instead of creating duplicate invoices.
  */
 @Injectable()
 export class InvoiceService {
@@ -15,6 +20,7 @@ export class InvoiceService {
   constructor(
     private readonly db: InvoiceDatabaseProvider,
     private readonly nowPayments: NowPaymentsService,
+    private readonly idempotency: IdempotencyService,
   ) {}
 
   async createInvoice(
@@ -22,12 +28,21 @@ export class InvoiceService {
     planId: string | null,
     amountCents: number,
     payCurrency: string,
+    idempotencyKey?: string,
   ): Promise<{
     invoiceId: string;
     payAddress: string;
     payAmountCents: number;
     paymentId: string;
   }> {
+    if (idempotencyKey) {
+      const cached = await this.idempotency.getCachedResponse(
+        organizationId,
+        idempotencyKey,
+      );
+      if (cached) return JSON.parse(cached);
+    }
+
     this.logger.log(
       `createInvoice: org=${organizationId} plan=${planId} amount=${amountCents} currency=${payCurrency}`,
     );
@@ -53,12 +68,22 @@ export class InvoiceService {
       npResult.payment_url,
     );
 
-    return {
+    const result = {
       invoiceId: invoice.id,
       payAddress: npResult.payment_url ?? 'https://nowpayments.io/mock',
       payAmountCents: amountCents,
       paymentId: npResult.id ?? `mock_${Date.now()}`,
     };
+
+    if (idempotencyKey) {
+      await this.idempotency.storeResponse(
+        organizationId,
+        idempotencyKey,
+        result,
+      );
+    }
+
+    return result;
   }
 
   async processNowPaymentsWebhook(payload: {

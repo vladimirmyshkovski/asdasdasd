@@ -30,6 +30,7 @@ export class BillingService {
     organizationId: string;
     resourceType: string;
     amount: number;
+    idempotencyKey?: string;
   }) {
     return this.wallet.checkAndConsumeResource(args);
   }
@@ -39,6 +40,7 @@ export class BillingService {
     taskId: string;
     resourceType: string;
     totalAmountCents: number;
+    idempotencyKey?: string;
   }) {
     return this.wallet.lockEscrowFunds(args);
   }
@@ -48,6 +50,7 @@ export class BillingService {
     executorId: string;
     amountCents: number;
     platformFeeCents: number;
+    idempotencyKey?: string;
   }) {
     return this.wallet.releaseEscrowFunds(args);
   }
@@ -57,6 +60,7 @@ export class BillingService {
     planId: string;
     amountCents: number;
     payCurrency: string;
+    idempotencyKey?: string;
   }) {
     return this.invoice.createInvoice(args);
   }
