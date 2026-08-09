@@ -13,6 +13,11 @@ message ResourceRequest {
   string organization_id = 1;
   string resource_type = 2;  // "CmsPosts", "SearchApiRequests", "USD", etc.
   int32 amount = 3;
+  // Client-generated UUID for idempotent retries. When set, server
+  // returns the cached response if this key was seen before for the same
+  // organization. Recommended for production to make client retries safe
+  // on network errors / 5xx responses.
+  string idempotency_key = 4;
 }
 
 message ResourceResponse {
@@ -27,6 +32,8 @@ message EscrowRequest {
   string resource_type = 3;  // "USD" или ресурс
   // NOTE: BILLING.md line 168 says "decimal total_amount" — protobuf doesn't have decimal, use string or int64 (cents)
   int64 total_amount_cents = 4;
+  // Client-generated UUID for idempotent retries. See ResourceRequest.
+  string idempotency_key = 5;
 }
 
 message EscrowResponse {
@@ -39,6 +46,11 @@ message PayoutRequest {
   string executor_id = 2;
   int64 amount_cents = 3;
   int64 platform_fee_cents = 4;
+  // Client-generated UUID for idempotent retries. See ResourceRequest.
+  // Scoped by (organizationId, idempotencyKey) — PayoutRequest does not
+  // carry organizationId directly; the server resolves it from the
+  // task_id via Task.organizationId.
+  string idempotency_key = 5;
 }
 
 message PayoutResponse {

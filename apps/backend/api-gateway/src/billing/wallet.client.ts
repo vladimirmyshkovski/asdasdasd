@@ -30,6 +30,7 @@ export class WalletGrpcService implements OnModuleInit {
     organizationId: string;
     resourceType: string;
     amount: number;
+    idempotencyKey?: string;
   }) {
     return parseGRPCResponse(
       this.walletGrpcService.checkAndConsumeResource(args),
@@ -41,6 +42,7 @@ export class WalletGrpcService implements OnModuleInit {
     taskId: string;
     resourceType: string;
     totalAmountCents: number;
+    idempotencyKey?: string;
   }) {
     return parseGRPCResponse(this.walletGrpcService.lockEscrowFunds(args));
   }
@@ -50,6 +52,7 @@ export class WalletGrpcService implements OnModuleInit {
     executorId: string;
     amountCents: number;
     platformFeeCents: number;
+    idempotencyKey?: string;
   }) {
     return parseGRPCResponse(this.walletGrpcService.releaseEscrowFunds(args));
   }

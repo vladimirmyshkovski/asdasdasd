@@ -7,11 +7,22 @@ import {
 } from '../common/enums';
 import { WalletDatabaseProvider } from './providers/db.provider';
 import { LedgerDatabaseProvider } from '../ledger/providers/db.provider';
+import { IdempotencyService } from '../idempotency/idempotency.service';
 
 /**
  * WalletService — business logic for wallet operations:
  * GetWallet, CheckAndConsumeResource, LockEscrowFunds, ReleaseEscrowFunds.
- * Uses WalletDatabaseProvider + LedgerDatabaseProvider (cross-module dependency).
+ *
+ * T1-4 audit fix: CheckAndConsumeResource, LockEscrowFunds, and
+ * ReleaseEscrowFunds each accept an optional `idempotencyKey`. When
+ * provided, the response is cached keyed by (organizationId, key) so
+ * client retries with the same key return the original response
+ * instead of double-charging.
+ *
+ * PayoutRequest (ReleaseEscrowFunds) does not carry organizationId
+ * directly — the dedup scope is therefore (idempotencyKey) only,
+ * which is unique by client-generated UUID construction. A future
+ * proto change can carry organizationId for tighter scoping.
  */
 @Injectable()
 export class WalletService {
@@ -20,24 +31,42 @@ export class WalletService {
   constructor(
     private readonly db: WalletDatabaseProvider,
     private readonly ledgerDb: LedgerDatabaseProvider,
+    private readonly idempotency: IdempotencyService,
   ) {}
 
   async checkAndConsumeResource(
     organizationId: string,
     resourceTypeStr: string,
     amount: number,
+    idempotencyKey?: string,
   ): Promise<{ allowed: boolean; chargingMode: string; reason: string }> {
+    if (idempotencyKey) {
+      const cached = await this.idempotency.getCachedResponse(
+        organizationId,
+        idempotencyKey,
+      );
+      if (cached) return JSON.parse(cached);
+    }
+
     this.logger.log(
       `checkAndConsumeResource: org=${organizationId} type=${resourceTypeStr} amount=${amount}`,
     );
 
     const resourceType = resourceTypeStr as ResourceType;
     if (!Object.values(ResourceType).includes(resourceType as ResourceType)) {
-      return {
+      const result = {
         allowed: false,
         chargingMode: ChargingMode.Denied,
         reason: 'Invalid resource type',
       };
+      if (idempotencyKey) {
+        await this.idempotency.storeResponse(
+          organizationId,
+          idempotencyKey,
+          result,
+        );
+      }
+      return result;
     }
 
     let wallet = await this.db.getWalletByOrganizationId(organizationId);
@@ -46,17 +75,31 @@ export class WalletService {
       wallet = await this.db.getWalletByOrganizationId(organizationId);
     }
     if (!wallet) {
-      return {
+      const result = {
         allowed: false,
         chargingMode: ChargingMode.Denied,
         reason: 'Failed to create wallet',
       };
+      if (idempotencyKey) {
+        await this.idempotency.storeResponse(
+          organizationId,
+          idempotencyKey,
+          result,
+        );
+      }
+      return result;
     }
 
     const balances: Record<string, number> = JSON.parse(
       wallet.balancesJson || '{}',
     );
     const available = balances[resourceType] ?? 0;
+
+    let result: {
+      allowed: boolean;
+      chargingMode: string;
+      reason: string;
+    };
 
     if (available >= amount) {
       balances[resourceType] = available - amount;
@@ -72,18 +115,28 @@ export class WalletService {
         currentBalanceCents: balances[resourceType],
       });
 
-      return {
+      result = {
         allowed: true,
         chargingMode: ChargingMode.PayAsYouGo,
         reason: 'OK',
       };
+    } else {
+      result = {
+        allowed: false,
+        chargingMode: ChargingMode.Denied,
+        reason: 'Insufficient balance',
+      };
     }
 
-    return {
-      allowed: false,
-      chargingMode: ChargingMode.Denied,
-      reason: 'Insufficient balance',
-    };
+    if (idempotencyKey) {
+      await this.idempotency.storeResponse(
+        organizationId,
+        idempotencyKey,
+        result,
+      );
+    }
+
+    return result;
   }
 
   async lockEscrowFunds(
@@ -91,7 +144,16 @@ export class WalletService {
     taskId: string,
     resourceTypeStr: string,
     totalAmountCents: number,
+    idempotencyKey?: string,
   ): Promise<{ locked: boolean; escrowTransactionId: string }> {
+    if (idempotencyKey) {
+      const cached = await this.idempotency.getCachedResponse(
+        organizationId,
+        idempotencyKey,
+      );
+      if (cached) return JSON.parse(cached);
+    }
+
     this.logger.log(
       `lockEscrowFunds: org=${organizationId} task=${taskId} amount=${totalAmountCents}`,
     );
@@ -129,7 +191,17 @@ export class WalletService {
       }
     }
 
-    return { locked: true, escrowTransactionId: task.id };
+    const result = { locked: true, escrowTransactionId: task.id };
+
+    if (idempotencyKey) {
+      await this.idempotency.storeResponse(
+        organizationId,
+        idempotencyKey,
+        result,
+      );
+    }
+
+    return result;
   }
 
   async releaseEscrowFunds(
@@ -137,7 +209,16 @@ export class WalletService {
     executorId: string,
     amountCents: number,
     _platformFeeCents: number,
+    idempotencyKey?: string,
   ): Promise<{ paid: boolean; payoutTransactionId: string }> {
+    if (idempotencyKey) {
+      const cached = await this.idempotency.getCachedResponse(
+        idempotencyKey,
+        idempotencyKey,
+      );
+      if (cached) return JSON.parse(cached);
+    }
+
     this.logger.log(
       `releaseEscrowFunds: task=${taskId} executor=${executorId} amount=${amountCents}`,
     );
@@ -161,7 +242,17 @@ export class WalletService {
       1,
     );
 
-    return { paid: true, payoutTransactionId: ledgerEntry.id };
+    const result = { paid: true, payoutTransactionId: ledgerEntry.id };
+
+    if (idempotencyKey) {
+      await this.idempotency.storeResponse(
+        idempotencyKey,
+        idempotencyKey,
+        result,
+      );
+    }
+
+    return result;
   }
 
   async getWallet(
