@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { GelService } from '@kvads/gel-module';
-import {
-  createIdempotencyKey,
-  getIdempotencyKey,
-} from '@edgeql/queries';
+import { createIdempotencyKey, getIdempotencyKey } from '@edgeql/queries';
 
 /**
  * IdempotencyDatabaseProvider — uses pre-compiled edgeql queries.
