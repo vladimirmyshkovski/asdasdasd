@@ -108,7 +108,20 @@ async function bootstrap() {
     SwaggerModule.setup(swaggerConfig.path || 'api', app, document);
   }
 
-  app.use(json({ limit: '50mb', type: 'application/json' }));
+  app.use(
+    json({
+      limit: '50mb',
+      type: 'application/json',
+      // Capture the raw request body so the NowPayments webhook
+      // controller can verify the HMAC-SHA512 signature against the
+      // exact bytes NowPayments signed. T1-2 audit fix — without this,
+      // the controller cannot compute HMAC over what NowPayments sent
+      // (NestJS would have already mutated whitespace / key order).
+      verify: (req, _res, buf) => {
+        (req as Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
   app.use(
     urlencoded({
       limit: '50mb',
