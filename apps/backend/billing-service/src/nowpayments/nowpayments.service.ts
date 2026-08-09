@@ -1,14 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
+import { config } from '../common/configs/config';
 
 @Injectable()
 export class NowPaymentsService {
   private readonly logger = new Logger(NowPaymentsService.name);
   private readonly apiKey: string;
-  private readonly baseUrl = 'https://api.nowpayments.io/v1';
+  private readonly baseUrl: string;
 
   constructor() {
-    this.apiKey = process.env.NOWPAYMENTS_API_KEY || '';
+    // config is validated at module load — if NOWPAYMENTS_API_KEY is missing,
+    // the service throws on import before this constructor runs. No silent
+    // mock fallback (T1-6 fix).
+    this.apiKey = config.nowPayments.apiKey;
+    this.baseUrl = config.nowPayments.baseUrl;
   }
 
   async createPaymentInvoice(params: {
@@ -17,16 +22,6 @@ export class NowPaymentsService {
     orderId?: string;
     description?: string;
   }) {
-    if (!this.apiKey) {
-      this.logger.warn('NOWPAYMENTS_API_KEY not set, returning mock invoice');
-      return {
-        id: `mock_${Date.now()}`,
-        payment_url: 'https://nowpayments.io/mock',
-        amount: params.amount,
-        currency: params.currency,
-      };
-    }
-
     const response = await axios.post(
       `${this.baseUrl}/invoice`,
       {
@@ -47,10 +42,6 @@ export class NowPaymentsService {
   }
 
   async getPaymentStatus(invoiceId: string) {
-    if (!this.apiKey) {
-      return { status: 'mock_status', invoice_id: invoiceId };
-    }
-
     const response = await axios.get(`${this.baseUrl}/invoice/${invoiceId}`, {
       headers: { 'x-api-key': this.apiKey },
     });
@@ -60,6 +51,7 @@ export class NowPaymentsService {
 
   verifyWebhookSignature(_payload: string, _signature: string): boolean {
     // TODO: implement HMAC verification using NOWPAYMENTS_WEBHOOK_SECRET
+    // Tracked in #139 (T1-3 follow-up sub-PR).
     return true;
   }
 }

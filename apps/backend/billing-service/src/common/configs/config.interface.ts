@@ -1,17 +1,7 @@
-import { StringSession } from 'telegram/sessions';
+type BillingConfigSchema = ReturnType<typeof import('./config').default>;
 
-export interface Config {
-  telegramService: TelegramServiceConfig;
-}
-
-export interface TelegramServiceConfigClientOptions {
-  connectionRetries: number;
-}
-
-export interface TelegramServiceConfig {
-  apiId: number;
-  apiHash: string;
-  session: string;
-  stringSession: StringSession;
-  options: TelegramServiceConfigClientOptions;
-}
+/**
+ * Inferred from `billingConfigSchema` in `./config.ts`.
+ * Single source of truth — never duplicate field types here.
+ */
+export type BillingConfig = BillingConfigSchema;
