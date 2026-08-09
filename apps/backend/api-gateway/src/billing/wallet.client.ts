@@ -33,7 +33,12 @@ export class WalletGrpcService implements OnModuleInit {
     idempotencyKey?: string;
   }) {
     return parseGRPCResponse(
-      this.walletGrpcService.checkAndConsumeResource(args),
+      this.walletGrpcService.checkAndConsumeResource({
+        organizationId: args.organizationId,
+        resourceType: args.resourceType,
+        amount: args.amount,
+        idempotencyKey: args.idempotencyKey ?? '',
+      }),
     );
   }
 
@@ -44,7 +49,15 @@ export class WalletGrpcService implements OnModuleInit {
     totalAmountCents: number;
     idempotencyKey?: string;
   }) {
-    return parseGRPCResponse(this.walletGrpcService.lockEscrowFunds(args));
+    return parseGRPCResponse(
+      this.walletGrpcService.lockEscrowFunds({
+        organizationId: args.organizationId,
+        taskId: args.taskId,
+        resourceType: args.resourceType,
+        totalAmountCents: args.totalAmountCents,
+        idempotencyKey: args.idempotencyKey ?? '',
+      }),
+    );
   }
 
   async releaseEscrowFunds(args: {
@@ -54,6 +67,14 @@ export class WalletGrpcService implements OnModuleInit {
     platformFeeCents: number;
     idempotencyKey?: string;
   }) {
-    return parseGRPCResponse(this.walletGrpcService.releaseEscrowFunds(args));
+    return parseGRPCResponse(
+      this.walletGrpcService.releaseEscrowFunds({
+        taskId: args.taskId,
+        executorId: args.executorId,
+        amountCents: args.amountCents,
+        platformFeeCents: args.platformFeeCents,
+        idempotencyKey: args.idempotencyKey ?? '',
+      }),
+    );
   }
 }
