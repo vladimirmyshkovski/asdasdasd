@@ -118,7 +118,8 @@ async function bootstrap() {
       // the controller cannot compute HMAC over what NowPayments sent
       // (NestJS would have already mutated whitespace / key order).
       verify: (req, _res, buf) => {
-        (req as Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+        (req as unknown as Request & { rawBody?: Buffer }).rawBody =
+          Buffer.from(buf);
       },
     }),
   );
