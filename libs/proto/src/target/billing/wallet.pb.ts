@@ -15,6 +15,13 @@ export interface ResourceRequest {
   /** "CmsPosts", "SearchApiRequests", "USD", etc. */
   resourceType: string;
   amount: number;
+  /**
+   * Client-generated UUID for idempotent retries. When set, server
+   * returns the cached response if this key was seen before for the same
+   * organization. Recommended for production to make client retries safe
+   * on network errors / 5xx responses.
+   */
+  idempotencyKey: string;
 }
 
 export interface ResourceResponse {
@@ -31,6 +38,8 @@ export interface EscrowRequest {
   resourceType: string;
   /** NOTE: BILLING.md line 168 says "decimal total_amount" — protobuf doesn't have decimal, use string or int64 (cents) */
   totalAmountCents: number;
+  /** Client-generated UUID for idempotent retries. See ResourceRequest. */
+  idempotencyKey: string;
 }
 
 export interface EscrowResponse {
@@ -43,6 +52,13 @@ export interface PayoutRequest {
   executorId: string;
   amountCents: number;
   platformFeeCents: number;
+  /**
+   * Client-generated UUID for idempotent retries. See ResourceRequest.
+   * Scoped by (organizationId, idempotencyKey) — PayoutRequest does not
+   * carry organizationId directly; the server resolves it from the
+   * task_id via Task.organizationId.
+   */
+  idempotencyKey: string;
 }
 
 export interface PayoutResponse {

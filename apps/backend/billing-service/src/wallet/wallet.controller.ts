@@ -15,7 +15,10 @@ import { WalletService } from './wallet.service';
 
 /**
  * WalletController — implements WalletServiceController from generated proto.
- * Uses auth-service pattern: implements + @XServiceControllerMethods() (no @GrpcMethod).
+ * Uses auth-service pattern: implements + @WalletServiceControllerMethods() (no @GrpcMethod).
+ *
+ * T1-4 audit fix: passes `request.idempotencyKey` to WalletService methods
+ * for client retry safety.
  */
 @Controller()
 @WalletServiceControllerMethods()
@@ -31,6 +34,7 @@ export class WalletController implements WalletServiceController {
       request.organizationId,
       request.resourceType,
       request.amount,
+      request.idempotencyKey,
     );
   }
 
@@ -40,6 +44,7 @@ export class WalletController implements WalletServiceController {
       request.taskId,
       request.resourceType,
       request.totalAmountCents,
+      request.idempotencyKey,
     );
   }
 
@@ -49,6 +54,7 @@ export class WalletController implements WalletServiceController {
       request.executorId,
       request.amountCents,
       request.platformFeeCents,
+      request.idempotencyKey,
     );
   }
 

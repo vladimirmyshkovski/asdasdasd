@@ -27,6 +27,7 @@ export class InvoiceGrpcService implements OnModuleInit {
     planId: string;
     amountCents: number;
     payCurrency: string;
+    idempotencyKey?: string;
   }) {
     return parseGRPCResponse(this.invoiceGrpcService.createInvoice(args));
   }
