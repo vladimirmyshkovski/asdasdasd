@@ -29,7 +29,15 @@ export class InvoiceGrpcService implements OnModuleInit {
     payCurrency: string;
     idempotencyKey?: string;
   }) {
-    return parseGRPCResponse(this.invoiceGrpcService.createInvoice(args));
+    return parseGRPCResponse(
+      this.invoiceGrpcService.createInvoice({
+        organizationId: args.organizationId,
+        planId: args.planId,
+        amountCents: args.amountCents,
+        payCurrency: args.payCurrency,
+        idempotencyKey: args.idempotencyKey ?? '',
+      }),
+    );
   }
 
   async processNowPaymentsWebhook(args: {
