@@ -7,6 +7,7 @@ module default {
   scalar type TransactionStatus extending enum<Pending, Completed, Failed>;
   scalar type PaymentStatus extending enum<Pending, Paid, Partial, Cancelled, Expired>;
   scalar type TaskStatus extending enum<Pending, Processing, Completed, Failed>;
+  scalar type BillingPeriod extending enum<Monthly, Yearly>;
 
   # === PaymentCurrency ===
   type PaymentCurrency extending base::Currency, base::Timestamp, base::SoftDeleteble {
@@ -27,6 +28,7 @@ module default {
     required name: str;
     required displayName: str;
     required priceUsdCents: int64;
+    required period: BillingPeriod;
     required isActive: bool { default := true };
 
     multi link features := .<plan[is PlanFeature];
