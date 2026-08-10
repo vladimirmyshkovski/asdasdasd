@@ -145,9 +145,7 @@ export class InvoiceService {
   private async creditWalletOnPayment(invoiceId: string): Promise<void> {
     const invoice = await this.db.getInvoiceById(invoiceId);
     if (!invoice) {
-      this.logger.warn(
-        `creditWalletOnPayment: invoice ${invoiceId} not found`,
-      );
+      this.logger.warn(`creditWalletOnPayment: invoice ${invoiceId} not found`);
       return;
     }
 
