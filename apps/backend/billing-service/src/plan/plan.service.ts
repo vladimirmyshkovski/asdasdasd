@@ -1,11 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ResourceType } from '../common/enums';
 import { PlanDatabaseProvider } from './providers/db.provider';
 import { WalletDatabaseProvider } from '../wallet/providers/db.provider';
+
+const PERIOD_DAYS: Record<string, number> = {
+  Monthly: 30,
+  Yearly: 365,
+};
 
 /**
  * PlanService — business logic for plan operations: ActivatePlan.
  * Activates a plan and grants resources to the organization's wallet.
+ *
+ * §12 architectural bug fix: previously hardcoded '1000 CmsPosts' + '+30
+ * days' regardless of plan content. Now reads `plan.features` and
+ * `plan.period` from the BillingPlan entity.
  */
 @Injectable()
 export class PlanService {
@@ -34,24 +42,28 @@ export class PlanService {
       throw new Error('Plan not found');
     }
 
+    const periodDays = PERIOD_DAYS[plan.period] ?? 30;
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + periodDays);
+
     const wallet =
       await this.walletDb.getWalletByOrganizationId(organizationId);
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
-
     if (wallet) {
       await this.walletDb.updateWalletPlan(wallet.id, planId, expiresAt);
     }
 
     return {
       subscriptionId: planId,
-      granted: [
-        {
-          resourceType: ResourceType.CmsPosts,
-          volume: 1000,
-          expiresAtUnix: Math.floor(expiresAt.getTime() / 1000),
-        },
-      ],
+      granted: (
+        (plan.features ?? []) as Array<{
+          resourceType: string;
+          limitMonthly: number;
+        }>
+      ).map((feature) => ({
+        resourceType: feature.resourceType,
+        volume: feature.limitMonthly,
+        expiresAtUnix: Math.floor(expiresAt.getTime() / 1000),
+      })),
     };
   }
 }
