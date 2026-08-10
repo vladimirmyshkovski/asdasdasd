@@ -4,9 +4,10 @@ import { WalletController } from './wallet.controller';
 import { WalletService } from './wallet.service';
 import { WalletDatabaseProvider } from './providers/db.provider';
 import { LedgerModule } from '../ledger/ledger.module';
+import { IdempotencyModule } from '../idempotency/idempotency.module';
 
 @Module({
-  imports: [GelModule, LedgerModule],
+  imports: [GelModule, LedgerModule, IdempotencyModule],
   controllers: [WalletController],
   providers: [WalletService, WalletDatabaseProvider],
   exports: [WalletService, WalletDatabaseProvider],

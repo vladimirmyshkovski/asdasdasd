@@ -17,6 +17,8 @@ export interface InvoiceRequest {
   amountCents: number;
   /** "usdttrc20", "btc", "eth" */
   payCurrency: string;
+  /** Client-generated UUID for idempotent retries. See ResourceRequest. */
+  idempotencyKey: string;
 }
 
 export interface InvoiceResponse {

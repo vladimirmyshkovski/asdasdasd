@@ -12,6 +12,8 @@ message InvoiceRequest {
   string plan_id = 2;  // optional — для покупки конкретного тарифа
   int64 amount_cents = 3;
   string pay_currency = 4;  // "usdttrc20", "btc", "eth"
+  // Client-generated UUID for idempotent retries. See ResourceRequest.
+  string idempotency_key = 5;
 }
 
 message InvoiceResponse {

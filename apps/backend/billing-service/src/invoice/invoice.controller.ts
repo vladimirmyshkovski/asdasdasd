@@ -26,6 +26,7 @@ export class InvoiceController implements InvoiceServiceController {
       request.planId,
       request.amountCents,
       request.payCurrency,
+      request.idempotencyKey,
     );
   }
 

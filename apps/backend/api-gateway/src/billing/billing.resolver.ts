@@ -46,11 +46,13 @@ export class BillingResolver {
     @Args('organizationId') organizationId: string,
     @Args('resourceType') resourceType: string,
     @Args('amount', { type: () => Int }) amount: number,
+    @Args('idempotencyKey', { nullable: true }) idempotencyKey?: string,
   ) {
     return this.billingService.checkAndConsumeResource({
       organizationId,
       resourceType,
       amount,
+      idempotencyKey,
     });
   }
 
@@ -60,12 +62,14 @@ export class BillingResolver {
     @Args('taskId') taskId: string,
     @Args('resourceType') resourceType: string,
     @Args('totalAmountCents', { type: () => Int }) totalAmountCents: number,
+    @Args('idempotencyKey', { nullable: true }) idempotencyKey?: string,
   ) {
     return this.billingService.lockEscrowFunds({
       organizationId,
       taskId,
       resourceType,
       totalAmountCents,
+      idempotencyKey,
     });
   }
 
@@ -75,12 +79,14 @@ export class BillingResolver {
     @Args('executorId') executorId: string,
     @Args('amountCents', { type: () => Int }) amountCents: number,
     @Args('platformFeeCents', { type: () => Int }) platformFeeCents: number,
+    @Args('idempotencyKey', { nullable: true }) idempotencyKey?: string,
   ) {
     return this.billingService.releaseEscrowFunds({
       taskId,
       executorId,
       amountCents,
       platformFeeCents,
+      idempotencyKey,
     });
   }
 
@@ -90,12 +96,14 @@ export class BillingResolver {
     @Args('planId') planId: string,
     @Args('amountCents', { type: () => Int }) amountCents: number,
     @Args('payCurrency') payCurrency: string,
+    @Args('idempotencyKey', { nullable: true }) idempotencyKey?: string,
   ) {
     return this.billingService.createInvoice({
       organizationId,
       planId,
       amountCents,
       payCurrency,
+      idempotencyKey,
     });
   }
 
