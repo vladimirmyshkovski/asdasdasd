@@ -103,6 +103,22 @@ module default {
     index on (.executorId);
   }
 
+  # === IdempotencyKey ===
+  # Stores cached gRPC responses for client retries with the same
+  # Idempotency-Key. Unique per (organizationId, key). TTL is enforced
+  # at lookup time (server-side), not via database constraint — see
+  # IdempotencyService.getCachedResponse.
+  type IdempotencyKey extending base::Timestamp, base::SoftDeleteble {
+    required organizationId: uuid;
+    required key: str;
+    required responseJson: str;
+    required expiresAt: datetime;
+
+    index on (.organizationId);
+    index on (.key);
+    constraint exclusive on ((.organizationId, .key));
+  }
+
   # === PaymentInvoice ===
   type PaymentInvoice extending base::Timestamp, base::SoftDeleteble {
     overloaded id: uuid {
