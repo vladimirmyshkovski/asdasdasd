@@ -1,8 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PaymentStatus } from '../common/enums';
+import {
+  PaymentStatus,
+  ResourceType,
+  TransactionStatus,
+  TransactionType,
+} from '../common/enums';
 import { InvoiceDatabaseProvider } from './providers/db.provider';
 import { NowPaymentsService } from '../nowpayments/nowpayments.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
+import { WalletDatabaseProvider } from '../wallet/providers/db.provider';
+import { LedgerDatabaseProvider } from '../ledger/providers/db.provider';
 
 /**
  * InvoiceService — business logic for invoice operations:
@@ -12,6 +19,10 @@ import { IdempotencyService } from '../idempotency/idempotency.service';
  * T1-4 audit fix: createInvoice accepts an optional `idempotencyKey`.
  * When provided, the response is cached so client retries return the
  * same invoice_id instead of creating duplicate invoices.
+ *
+ * §12 architectural bug fix: processNowPaymentsWebhook now credits
+ * OrganizationResourceWallet and inserts a Credit TransactionLedger
+ * entry on `invoice_paid` — previously no money flowed to the org.
  */
 @Injectable()
 export class InvoiceService {
@@ -21,6 +32,8 @@ export class InvoiceService {
     private readonly db: InvoiceDatabaseProvider,
     private readonly nowPayments: NowPaymentsService,
     private readonly idempotency: IdempotencyService,
+    private readonly walletDb: WalletDatabaseProvider,
+    private readonly ledgerDb: LedgerDatabaseProvider,
   ) {}
 
   async createInvoice(
@@ -117,9 +130,70 @@ export class InvoiceService {
     await this.db.updateInvoiceStatus(payload.invoiceId, gelStatus);
 
     if (payload.paymentStatus === 'invoice_paid') {
-      this.logger.log(`Invoice ${payload.invoiceId} paid successfully`);
+      await this.creditWalletOnPayment(payload.invoiceId);
     }
 
     return { received: true, status: 'processed' };
+  }
+
+  /**
+   * Credit the org's wallet and insert a Completed Credit ledger entry.
+   * NOTE: no row-level lock on invoice — concurrent webhooks for the
+   * same invoiceId may double-credit. SELECT FOR UPDATE is a known
+   * follow-up; see TASKS/143.
+   */
+  private async creditWalletOnPayment(invoiceId: string): Promise<void> {
+    const invoice = await this.db.getInvoiceById(invoiceId);
+    if (!invoice) {
+      this.logger.warn(
+        `creditWalletOnPayment: invoice ${invoiceId} not found`,
+      );
+      return;
+    }
+
+    let wallet = await this.walletDb.getWalletByOrganizationId(
+      invoice.organizationId,
+    );
+    if (!wallet) {
+      await this.walletDb.createWallet(invoice.organizationId);
+      wallet = await this.walletDb.getWalletByOrganizationId(
+        invoice.organizationId,
+      );
+    }
+    if (!wallet) {
+      this.logger.error(
+        `creditWalletOnPayment: failed to create wallet for org ${invoice.organizationId}`,
+      );
+      return;
+    }
+
+    const balances: Record<string, number> = JSON.parse(
+      wallet.balancesJson || '{}',
+    );
+    const currentUsd = balances[ResourceType.USD] ?? 0;
+    const newBalances = {
+      ...balances,
+      [ResourceType.USD]: currentUsd + invoice.amountCents,
+    };
+
+    await this.walletDb.updateWalletBalances(
+      wallet.id,
+      JSON.stringify(newBalances),
+    );
+
+    await this.ledgerDb.createLedgerEntry({
+      organizationId: invoice.organizationId,
+      taskId: '00000000-0000-0000-0000-000000000000',
+      transactionType: TransactionType.Credit,
+      amountCents: invoice.amountCents,
+      resourceType: ResourceType.USD,
+      status: TransactionStatus.Completed,
+      currentBalanceCents: newBalances[ResourceType.USD],
+      description: `Invoice ${invoiceId} paid via NowPayments`,
+    });
+
+    this.logger.log(
+      `Invoice ${invoiceId} paid — credited ${invoice.amountCents} cents to org ${invoice.organizationId}`,
+    );
   }
 }
