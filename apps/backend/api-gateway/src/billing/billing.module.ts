@@ -6,6 +6,7 @@ import {
   LEDGER_SERVICE_CLIENT_OPTIONS,
   WALLET_SERVICE_CLIENT_OPTIONS,
 } from '../common/options/client.options';
+import { AuthModule } from '../auth/auth.module';
 import { BillingResolver } from './billing.resolver';
 import { BillingService } from './billing.service';
 import { WalletGrpcService } from './wallet.client';
@@ -22,6 +23,7 @@ import { NowPaymentsWebhookController } from './nowpayments-webhook.controller';
       BILLING_PLAN_SERVICE_CLIENT_OPTIONS,
       INVOICE_SERVICE_CLIENT_OPTIONS,
     ]),
+    AuthModule,
   ],
   providers: [
     BillingResolver,
