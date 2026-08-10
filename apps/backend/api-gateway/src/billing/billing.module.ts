@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import {
-  AUTH_SERVICE_CLIENT_OPTIONS,
   BILLING_PLAN_SERVICE_CLIENT_OPTIONS,
   INVOICE_SERVICE_CLIENT_OPTIONS,
   LEDGER_SERVICE_CLIENT_OPTIONS,
+  ORGANIZATION_SERVICE_CLIENT_OPTIONS,
   WALLET_SERVICE_CLIENT_OPTIONS,
 } from '../common/options/client.options';
 import { AuthModule } from '../auth/auth.module';
@@ -19,7 +19,7 @@ import { NowPaymentsWebhookController } from './nowpayments-webhook.controller';
 @Module({
   imports: [
     ClientsModule.register([
-      AUTH_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
       WALLET_SERVICE_CLIENT_OPTIONS,
       LEDGER_SERVICE_CLIENT_OPTIONS,
       BILLING_PLAN_SERVICE_CLIENT_OPTIONS,
