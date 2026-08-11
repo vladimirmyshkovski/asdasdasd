@@ -72,17 +72,12 @@
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
-      "score": 70,
+      "score": 80,
       "status": "not-production-ready",
-      "last_audit": "2026-08-10",
+      "last_audit": "2026-08-11",
       "audit_doc": "docs/audits/billing-honest-audit-2026-08-06.md",
       "t1_blockers": [],
       "t3_backlog": [
-        {
-          "item": "\u00a79 e2e tests (smoke for getWallet/checkAndConsumeResource/lockEscrowFunds)",
-          "section": "9",
-          "points_potential": 10
-        },
         {
           "item": "\u00a77 kvads_billing_* metrics + BillingMetricsInterceptor",
           "section": "7",
@@ -129,7 +124,7 @@
         "Two webhook entry points still exist: api-gateway HTTP controller + billing-service gRPC method (no change from audit; intentional until next phase)",
         "Zero tests: no *.spec.ts anywhere in billing-service, no e2e tests for api-gateway billing"
       ],
-      "next_steps": "T1 clean \u2014 focus on T3 backlog: \u00a79 e2e tests (highest +10pt), then \u00a77 metrics + \u00a78 swagger + \u00a711 config + \u00a713 AGENTS.md. \u00a712 dead code cleanup. Target 85/100 production-ready threshold requires \u00a79 tests + a few smaller items (~+15pt). Estimated ~1.5-2 weeks focused work.",
+      "next_steps": "T1 clean + \u00a79 closed. Remaining T3 backlog: \u00a77 metrics (+4pt), \u00a78 swagger (+4pt), \u00a711 config (+2pt), \u00a713 AGENTS.md (+2pt), \u00a712 dead code (~+5pt). Target 85/100 production-ready needs ~+5pt \u2014 combined \u00a712 dead-code cleanup + \u00a711 config schema is achievable in next PR. \u00a79 tests + most remaining T3 items are independent.",
       "closed_in": [
         {
           "id": "T1-1",
@@ -180,6 +175,11 @@
           "id": "Spec-BillingPeriod",
           "closed_in": "PR #139 (#143)",
           "description": "BillingPeriod enum + BillingPlan.period REQUIRED added to ESDL (migration 00004); spec drift from docs/services/BILLING.md resolved"
+        },
+        {
+          "id": "\u00a79",
+          "closed_in": "PR #140 (#144)",
+          "description": "4 test suites, 22 e2e tests covering wallet/ledger/invoice/plan services via in-process NestJS Testing module + mocked Gel/NowPayments. Verifies \u00a712 Bug 1 (wallet credit on invoice_paid) and \u00a712 Bug 2 (plan.features + plan.period) end-to-end."
         }
       ]
     },
