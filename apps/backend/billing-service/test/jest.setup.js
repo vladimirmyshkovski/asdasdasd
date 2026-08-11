@@ -1,0 +1,11 @@
+require('fs').writeFileSync('/tmp/jest-env-dump.txt', JSON.stringify(process.env, null, 2));
+process.env.NODE_ENV = 'test';
+process.env.PORT = '4005';
+process.env.GEL_DATABASE = 'test-billing';
+process.env.REDIS_HOST = 'localhost';
+process.env.REDIS_PORT = '6379';
+process.env.NOWPAYMENTS_API_KEY = 'test-np-api-key';
+process.env.NOWPAYMENTS_WEBHOOK_SECRET = 'test-np-wh-secret';
+process.env.POSTHOG_API_KEY = 'test-posthog-key';
+process.env.POSTHOG_HOST = 'https://us.i.posthog.com';
+process.env.NOVU_API_KEY = 'test-novu-key';
