@@ -19,7 +19,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:e2e": "NODE_ENV=test PORT=4005 GEL_DATABASE=test-billing REDIS_HOST=localhost REDIS_PORT=6379 NOWPAYMENTS_API_KEY=test-np-api-key NOWPAYMENTS_WEBHOOK_SECRET=test-np-wh-secret POSTHOG_API_KEY=test-posthog-key POSTHOG_HOST=https://us.i.posthog.com NOVU_API_KEY=test-novu-key jest --config ./test/jest.config.js",
     "install:proto": "pnpm add -D @kvads/proto",
     "generate:docs": "npx @compodoc/compodoc -p tsconfig.json -s",
     "generate:migration": "gel migration create && gel migrate",

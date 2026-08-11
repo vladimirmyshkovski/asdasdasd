@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@edgeql/*": ["./test/helpers/edgeql-queries-stub.ts"],
+      "@edgeql": ["./test/helpers/edgeql-queries-stub.ts"],
+      "@kvads/gel-module": ["../../../modules/gel-module/lib/index.d.ts"],
+      "@kvads/common-module": ["../../../modules/common-module/lib/index.d.ts"],
+      "@kvads/logger-module": ["../../../modules/logger-module/lib/index.d.ts"],
+      "@kvads/sentry-module": ["../../../modules/sentry-module/lib/index.d.ts"],
+      "@kvads/proto/target/*": ["../../../libs/proto/src/target/*"],
+      "@kvads/proto": ["../../../libs/proto/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*", "test/**/*"]
+}
