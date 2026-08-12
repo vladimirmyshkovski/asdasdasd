@@ -3,14 +3,14 @@
 > Snapshot of production-readiness state per service / domain.
 > Append-only log of milestones. Score updates append a row to the "History" column of each domain.
 
-**Last updated:** 2026-08-11
+**Last updated:** 2026-08-12
 **Owner:** #96 production-readiness initiative (started 2026-07-15)
 **Threshold:** ≥85/100 + T1 (BLOCKING) clean + §3 no `[TODO]`. See [Tier System](./CHECKLISTS/SERVICE_READINESS.md#tier-system-added-2026-08-06) for T1/T2/T3 definitions.
 **Machine-readable state:** [`docs/PRODUCTION_READINESS.json`](./PRODUCTION_READINESS.json) — single source of truth for `t1_blockers[]` and `t3_backlog[]` per domain.
 
 ## TL;DR
 
-- **Audited:** 2 domains (api-gateway/src/auth at 95/100, api-gateway/src/cms at 88/100) + 2 backend surfaces (`apps/backend/billing-service` at 80/100 honest, ❌ NOT production-ready but T1 clean + §9 tests closed; `apps/backend/api-gateway/src/billing/` at 45/100 honest). auth and cms are ✅ production-ready; billing needs §9 tests + smaller T3 backlog items before crossing 85 threshold.
+- **Audited:** 2 domains (api-gateway/src/auth at 95/100, api-gateway/src/cms at 88/100) + 2 backend surfaces (`apps/backend/billing-service` at **85/100 honest, ✅ production-ready** (T1 clean + §9 tests + §12 dead-code cleanup); `apps/backend/api-gateway/src/billing/` at 45/100 honest). auth, cms, **and billing-service** are ✅ production-ready; remaining T3 backlog (§7/§8/§11/§13) is post-production quality-of-life.
 - **Not yet audited:** 3 api-gateway domains (`telegram/`, `media/`, `payment/`, `health/` trivial) + 4 backend services (`auth-service`, `cms-service`, `telegram-service`, `payment-service`) + 3 frontend apps
 - **billing honest audit (2026-08-06)** — 6 Tier-1 BLOCKERS (no auth on `BillingResolver`, no HMAC on `NowPaymentsWebhookController`, no idempotency on financial ops, `PlanFeature.unitPriceCents: float64`, Telegram secrets hardcoded in `common/configs/config.ts`, no Zod config); 0/100 on §3, 0/10 on §9, 0/5 on §4, 0/5 on §11. Service is **boilerplate-copied from telegram-service** and never properly customized — multiple files still reference Telegram (`app.logger.ts`, `common/configs/config.ts` hardcodes apiId/apiHash/session, `client.options.ts` only registers telegram gRPC clients, `common/dto/index.ts` exports Telegram DTOs, `common/provider/client.provider.ts` is `TelegramClientProvider`). Architectural bugs: `InvoiceService.processNowPaymentsWebhook` does NOT credit `OrganizationResourceWallet` on `invoice_paid` (money never moves); `PlanService.activatePlan` hardcodes `1000 CmsPosts` instead of reading `BillingPlan.features`. Spec drift: BILLING.md says `BillingPeriod: enum<Monthly, Yearly>` + `BillingPlan.product_type: str` — neither in esdl. **New checklist needed:** `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` (sections 16-21) before next backend-service audit. See [audit](../audits/billing-honest-audit-2026-08-06.md).
 - **auth honest re-audit (2026-07-28)** — claimed 99/100 was "incremental +1pt per PR" without rigorous re-audit, same inflation pattern as cms "100/100" before its honest audit. Real gaps: §12 firstValueFrom + try/catch duplication (-4), §2 try/catch in controllers (-2), §7 no kvads_auth_* metrics (-2), §10 remaining CVEs (-2), §3 permission gate coverage (-2), plus -1 each §1/§4/§8/§11/§13/§15.
@@ -44,15 +44,16 @@
 | `cms-service`            | not audited | —                                        |
 | `telegram-service`       | not audited | 186 src files — largest service          |
 | `payment-service`        | WIP         | WIP per AGENTS.md (build skipped)        |
-| `billing-service`        | 80/100 honest | ❌ NOT production-ready (T1 clean + §9 closed, §7+§8+§11+§12+§13 remain) | 2026-08-11   | **All 6 Tier-1 BLOCKERS CLOSED** (PRs #134-#139), **§12 architectural bugs CLOSED** (PR #139), **BillingPeriod spec drift CLOSED** (PR #139), **BillingModule DI bugs fixed** (PR #139 — surfaced by fresh image build), **§9 e2e tests CLOSED** (PR #140: 4 suites, 22 tests covering wallet/ledger/invoice/plan via in-process NestJS Testing + mocked Gel/NowPayments). **Score progression**: 20 (2026-08-06 audit) → 50 (PRs #134-#138) → 70 (PR #139) → **80 (PR #140)**. **Remaining T3 backlog**: §7 metrics (+4pt), §8 swagger (+4pt), §11 config (+2pt), §13 AGENTS.md (+2pt), §12 dead code (~+5pt). Target 85/100 needs ~+5pt = §12 dead-code cleanup + §11 config. Estimated ~3-5 days focused work. See [billing honest audit](../audits/billing-honest-audit-2026-08-06.md).
 
-| App                       | Status      | Notes                          |
+| **All 6 Tier-1 BLOCKERS CLOSED** (PRs #134-#139), **§12 architectural bugs CLOSED** (PR #139), **BillingPeriod spec drift CLOSED** (PR #139), **BillingModule DI bugs fixed** (PR #139), **§9 e2e tests CLOSED** (PR #140: 4 suites, 22 tests), **§12 dead-code cleanup CLOSED** (PR #141: 9 files removed, app.module.ts slimmed). **Score progression**: 20 (2026-08-06 audit) → 50 (PRs #134-#138) → 70 (PR #139) → 80 (PR #140) → **85 (PR #141) ✅**. **Remaining T3 backlog** (post-production quality-of-life): §7 metrics (+4pt), §8 swagger (+4pt), §11 config (+2pt), §13 AGENTS.md (+2pt). See [billing honest audit](../audits/billing-honest-audit-2026-08-06.md). |
 | ------------------------- | ----------- | ------------------------------ |
 | `apps/frontend/app`       | not audited | Astro main app (PWA) — 226 src |
 | `apps/frontend/site`      | not audited | Public site, SSR, i18n         |
 | `apps/frontend/publications` | not audited | Publications viewer — minimal |
 
 ## Recent milestones (append-only)
+
+- **2026-08-12** — **billing-service — 80 → 85 ✅, PRODUCTION-READY** — PR #141 closes §12 dead-code backlog. Removed 9 files of dead Telegram boilerplate (TelegramClientProvider with broken imports for telegram/@nestjs/schedule packages not in deps, MethodTelegramClientDecorator, 3 Telegram client DTOs, TELEGRAM_* gRPC client options, common/decorators/index.ts). Slimmed app.module.ts: removed unused BullModule.forRoot / PostHogModule.forRoot / NovuModule.forRoot / SentryModule.forRoot. **billing-service crosses 85/100 production-ready threshold** (≥85 + T1 clean). All 22 e2e tests still pass. Total score progression: 20 → 50 → 70 → 80 → **85**. Remaining T3: §7 metrics, §8 swagger, §11 config, §13 AGENTS.md (~+12pt available post-production).
 
 - **2026-08-11** — **billing-service — 70 → 80 (+10pt), §9 closed** — PR #140 adds 4 test suites, 22 e2e tests covering wallet/ledger/invoice/plan via in-process NestJS Testing module + mocked Gel/NowPayments. Pattern matches api-gateway §9 closure (PRs #134, #121). **§12 Bug 1** (wallet credit on invoice_paid) and **§12 Bug 2** (plan.features + plan.period) verified end-to-end. In-process pattern avoids the need for running Gel instance + adds billing-service to the test pyramid without infra changes. **§9 0 → 10pt**; T1_blockers: 0; closed_in[§9] in scoreboard JSON. Status: still NOT production-ready (80 < 85). Remaining: §7+§8+§11+§12+§13 (~+17pt available).
 
