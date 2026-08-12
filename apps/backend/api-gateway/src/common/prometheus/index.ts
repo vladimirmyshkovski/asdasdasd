@@ -1,3 +1,5 @@
 export * from './metrics.module';
 export * from './http-metrics.interceptor';
 export * from './cms-metrics.interceptor';
+export * from './auth-metrics.interceptor';
+export * from './billing-metrics.interceptor';
