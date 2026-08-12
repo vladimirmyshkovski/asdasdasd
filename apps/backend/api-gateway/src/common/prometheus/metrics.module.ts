@@ -8,6 +8,7 @@ import {
 import { HttpMetricsInterceptor } from './http-metrics.interceptor';
 import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
 import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
+import { BillingMetricsInterceptor } from './billing-metrics.interceptor';
 
 /**
  * Prometheus metrics module.
@@ -17,6 +18,9 @@ import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
  * custom HTTP and gRPC counters/histograms registered below.
  * CMS domain metrics (kvads_cms_*) cover plan/content/publication/order
  * subdomains with action + result labels — closes §7 audit gap.
+ * Billing domain metrics (kvads_billing_*) cover wallet/ledger/plan/
+ * invoice/escrow/resource subdomains — added for billing-service
+ * production-readiness (TASKS/146).
  *
  * All custom metrics are prefixed `kvads_` so they don't collide with
  * the default Node process metrics exposed by `prom-client`.
@@ -117,6 +121,29 @@ import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
       labelNames: ['domain', 'action', 'result'],
       buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
     }),
+    /**
+     * Billing domain operations counter (TASKS/146 §7 closure).
+     * Labels:
+     *   - domain: wallet | ledger | plan | invoice | escrow | resource | other
+     *   - action: create | read | update | delete | other
+     *   - result: success | error
+     */
+    makeCounterProvider({
+      name: 'kvads_billing_operations_total',
+      help: 'Total number of Billing domain operations',
+      labelNames: ['domain', 'action', 'result'],
+    }),
+    /**
+     * Billing domain operation duration in seconds. Buckets cover
+     * 5ms → 30s to account for slower invoice creation (NowPayments
+     * HTTP roundtrip) and escrow operations.
+     */
+    makeHistogramProvider({
+      name: 'kvads_billing_operation_duration_seconds',
+      help: 'Billing domain operation duration in seconds',
+      labelNames: ['domain', 'action', 'result'],
+      buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+    }),
     HttpMetricsInterceptor,
     {
       provide: APP_INTERCEPTOR,
@@ -131,6 +158,11 @@ import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useExisting: AuthMetricsInterceptor,
+    },
+    BillingMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: BillingMetricsInterceptor,
     },
   ],
 })

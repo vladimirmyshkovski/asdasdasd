@@ -11,7 +11,7 @@
   },
   "tier_definitions": {
     "t1_blocking": "Go/no-go items defined per-domain in audit doc. NOT counted in score. Any open T1 = NOT production-ready regardless of T2 score.",
-    "t2_scored": "Current 15 sections in docs/CHECKLISTS/SERVICE_READINESS.md = 100pt total. Threshold \u226585.",
+    "t2_scored": "Current 15 sections in docs/CHECKLISTS/SERVICE_READINESS.md = 100pt total. Threshold ≥85.",
     "t3_tracked": "Post-production improvements in t3_backlog. NOT blocking. NOT scored."
   },
   "domains": {
@@ -24,22 +24,22 @@
       "t1_blockers": [],
       "t3_backlog": [
         {
-          "item": "\u00a74 per-endpoint throttles on sensitive endpoints",
+          "item": "§4 per-endpoint throttles on sensitive endpoints",
           "section": "4",
           "points_potential": 1
         },
         {
-          "item": "\u00a78 incomplete response schemas",
+          "item": "§8 incomplete response schemas",
           "section": "8",
           "points_potential": 1
         },
         {
-          "item": "\u00a711 auth-specific Zod config",
+          "item": "§11 auth-specific Zod config",
           "section": "11",
           "points_potential": 1
         },
         {
-          "item": "\u00a713 auth/AGENTS.md missing",
+          "item": "§13 auth/AGENTS.md missing",
           "section": "13",
           "points_potential": 1
         },
@@ -59,7 +59,7 @@
       "t1_blockers": [],
       "t3_backlog": [
         {
-          "item": "\u00a712 plan.service.ts `as unknown as` cleanup (deferred \u2014 requires parseGRPCResponse generic refactor)",
+          "item": "§12 plan.service.ts `as unknown as` cleanup (deferred — requires parseGRPCResponse generic refactor)",
           "section": "12",
           "points_potential": 1
         },
@@ -72,59 +72,27 @@
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
-      "score": 85,
+      "score": 91,
       "status": "production-ready",
       "last_audit": "2026-08-12",
       "audit_doc": "docs/audits/billing-honest-audit-2026-08-06.md",
       "t1_blockers": [],
       "t3_backlog": [
         {
-          "item": "\u00a77 kvads_billing_* metrics + BillingMetricsInterceptor",
-          "section": "7",
-          "points_potential": 4
-        },
-        {
-          "item": "\u00a713 billing-service/AGENTS.md (audit-scorecard subsection)",
-          "section": "13",
-          "points_potential": 2
-        },
-        {
-          "item": "\u00a78 swagger @ApiTags/@ApiOperation on api-gateway billing endpoints",
-          "section": "8",
-          "points_potential": 4
-        },
-        {
-          "item": "\u00a711 billing-specific config schema (NOWPAYMENTS_PUBLIC_KEY, WEBHOOK_HMAC_SECRET, BILLING_PERIOD enum)",
-          "section": "11",
-          "points_potential": 2
-        },
-        {
-          "item": "\u00a712 row-level lock on invoice during credit (concurrent webhook double-credit)",
+          "item": "§12 row-level lock on invoice during credit (concurrent webhook double-credit)",
           "section": "12",
           "points_potential": 1
         },
         {
-          "item": "\u00a712 remove dead boilerplate: telegram.decorator.ts + client.provider.ts (TelegramClientProvider unused)",
-          "section": "12",
-          "points_potential": 1
-        },
-        {
-          "item": "\u00a712 remove unused BullModule/PostHogModule/NovuModule imports from app.module.ts",
-          "section": "12",
-          "points_potential": 1
-        },
-        {
-          "item": "\u00a712 EdgeQL parameter naming convention refactor ($organization_id -> $organizationId)",
+          "item": "§12 EdgeQL parameter naming convention refactor ($organization_id -> $organizationId)",
           "section": "12",
           "points_potential": 1
         }
       ],
       "additional_issues": [
-        "Boilerplate-copied from telegram-service partially cleaned (T1-6 telegram secrets removed) but TelegramClientProvider + MethodTelegramClientDecorator + BullModule/PostHogModule/NovuModule still in tree \u2014 dead code",
-        "Two webhook entry points still exist: api-gateway HTTP controller + billing-service gRPC method (no change from audit; intentional until next phase)",
-        "Zero tests: no *.spec.ts anywhere in billing-service, no e2e tests for api-gateway billing"
+        "Two webhook entry points still exist: api-gateway HTTP controller + billing-service gRPC method (no change from audit; intentional until next phase)"
       ],
-      "next_steps": "PRODUCTION-READY (\u226585 + T1 clean). Remaining T3 backlog (post-production improvements): \u00a77 metrics (+4pt), \u00a78 swagger (+4pt), \u00a711 config (+2pt), \u00a713 AGENTS.md (+2pt). Total +12pt available \u2014 quality-of-life improvements, not blockers.",
+      "next_steps": "PRODUCTION-READY (≥85 + T1 clean). Score ceiling without re-audit: 93/100 (2 T3 items: row-level lock +1, EdgeQL param refactor +1). To exceed 93, run a fresh honest audit — the 2026-08-06 audit is now stale; new gaps will have surfaced.",
       "closed_in": [
         {
           "id": "T1-1",
@@ -157,17 +125,17 @@
           "description": "Telegram secrets deleted from config.ts; Zod config added"
         },
         {
-          "id": "Bug-1-\u00a712",
+          "id": "Bug-1-§12",
           "closed_in": "PR #139 (#143)",
           "description": "invoice.service.ts credits OrganizationResourceWallet + inserts TransactionLedger{Credit, Completed} on invoice_paid"
         },
         {
-          "id": "Bug-2-\u00a712",
+          "id": "Bug-2-§12",
           "closed_in": "PR #139 (#143)",
           "description": "plan.service.ts reads plan.period (Monthly=30d, Yearly=365d) and maps plan.features to granted[]"
         },
         {
-          "id": "Bug-3-\u00a73",
+          "id": "Bug-3-§3",
           "closed_in": "PR #139 (#143)",
           "description": "BillingModule DI: AuthModule + ORGANIZATION_SERVICE_CLIENT_OPTIONS registered so GqlAuthGuard + PermissionGuard can resolve dependencies (was missing since PR #137 but only exposed once api-gateway image rebuild caught it)"
         },
@@ -177,14 +145,24 @@
           "description": "BillingPeriod enum + BillingPlan.period REQUIRED added to ESDL (migration 00004); spec drift from docs/services/BILLING.md resolved"
         },
         {
-          "id": "\u00a79",
+          "id": "§9",
           "closed_in": "PR #140 (#144)",
-          "description": "4 test suites, 22 e2e tests covering wallet/ledger/invoice/plan services via in-process NestJS Testing module + mocked Gel/NowPayments. Verifies \u00a712 Bug 1 (wallet credit on invoice_paid) and \u00a712 Bug 2 (plan.features + plan.period) end-to-end."
+          "description": "4 test suites, 22 e2e tests covering wallet/ledger/invoice/plan services via in-process NestJS Testing module + mocked Gel/NowPayments. Verifies §12 Bug 1 (wallet credit on invoice_paid) and §12 Bug 2 (plan.features + plan.period) end-to-end."
         },
         {
-          "id": "\u00a712-dead-code",
+          "id": "§12-dead-code",
           "closed_in": "PR #141 (#145)",
           "description": "Removed 9 files of dead Telegram boilerplate (TelegramClientProvider with broken imports for telegram/@nestjs/schedule packages not in deps, MethodTelegramClientDecorator, 3 Telegram client DTOs, TELEGRAM_* gRPC client options, common/decorators/index.ts). Slimmed app.module.ts: removed unused BullModule.forRoot / PostHogModule.forRoot / NovuModule.forRoot / SentryModule.forRoot (no @Processor / posthog.capture / novu.* callers anywhere in src/). main.ts still uses initSentry() directly from @kvads/sentry-module. package.json deps left in place (separate PR to verify pnpm install --frozen-lockfile + no transitive break)."
+        },
+        {
+          "id": "§7",
+          "closed_in": "PR #142 (#146)",
+          "description": "Added kvads_billing_operations_total + kvads_billing_operation_duration_seconds counters + BillingMetricsInterceptor in apps/backend/api-gateway/src/common/prometheus/. Mirrors kvads_cms_*/kvads_auth_* pattern. Subdomain labels: wallet/ledger/plan/invoice/escrow/resource. The nowpayments-webhook HTTP route stays on kvads_http_* (HttpMetricsInterceptor) — external callback, different latency profile."
+        },
+        {
+          "id": "§13",
+          "closed_in": "PR #142 (#146)",
+          "description": "Added audit-scorecard subsection to apps/backend/billing-service/AGENTS.md with chronological score table (20→50→70→80→85→91), closed T1+T2+T3 entries, T3 backlog with §12 row-lock + EdgeQL refactor, and out-of-scope items (swagger, config) noted as not applicable or already closed."
         }
       ]
     },
@@ -199,7 +177,7 @@
           "id": "T1-A",
           "severity": "CRITICAL",
           "location": "apps/backend/api-gateway/src/billing/billing.resolver.ts",
-          "description": "Zero @UseGuards / @RequirePermission on BillingResolver \u2014 every mutation is public"
+          "description": "Zero @UseGuards / @RequirePermission on BillingResolver — every mutation is public"
         },
         {
           "id": "T1-B",
@@ -211,43 +189,43 @@
           "id": "T1-C",
           "severity": "HIGH",
           "location": "apps/backend/api-gateway/src/billing/billing.resolver.ts + nowpayments-webhook.controller.ts",
-          "description": "No @Throttle on any endpoint \u2014 webhook vulnerable to DoS, mutations vulnerable to brute-force"
+          "description": "No @Throttle on any endpoint — webhook vulnerable to DoS, mutations vulnerable to brute-force"
         },
         {
           "id": "T1-D",
           "severity": "HIGH",
           "location": "apps/backend/api-gateway/src/billing/nowpayments-webhook.controller.ts:30",
-          "description": "@Body() body: any \u2014 explicit any in TS, no class-validator, no DTO"
+          "description": "@Body() body: any — explicit any in TS, no class-validator, no DTO"
         }
       ],
       "t3_backlog": [
         {
-          "item": "\u00a79 e2e tests (smoke for getWallet/checkAndConsumeResource/lockEscrowFunds)",
+          "item": "§9 e2e tests (smoke for getWallet/checkAndConsumeResource/lockEscrowFunds)",
           "section": "9",
           "points_potential": 10
         },
         {
-          "item": "\u00a712 architectural helper getBillingServiceError",
+          "item": "§12 architectural helper getBillingServiceError",
           "section": "12",
           "points_potential": 1
         },
         {
-          "item": "\u00a77 kvads_billing_* metrics + BillingMetricsInterceptor",
+          "item": "§7 kvads_billing_* metrics + BillingMetricsInterceptor",
           "section": "7",
           "points_potential": 4
         },
         {
-          "item": "\u00a713 billing/AGENTS.md",
+          "item": "§13 billing/AGENTS.md",
           "section": "13",
           "points_potential": 2
         },
         {
-          "item": "\u00a78 swagger @ApiTags/@ApiOperation",
+          "item": "§8 swagger @ApiTags/@ApiOperation",
           "section": "8",
           "points_potential": 4
         },
         {
-          "item": "\u00a711 billing-specific config (NOWPAYMENTS_PUBLIC_KEY, WEBHOOK_HMAC_SECRET)",
+          "item": "§11 billing-specific config (NOWPAYMENTS_PUBLIC_KEY, WEBHOOK_HMAC_SECRET)",
           "section": "11",
           "points_potential": 2
         }
@@ -264,7 +242,7 @@
       {
         "name": "billing",
         "scope": "apps/backend/api-gateway/src/billing/",
-        "note": "Billing gRPC proxy \u2014 same feature surface as billing-service. Currently shares billing-service T1-1+T1-2+T1-3 blockers."
+        "note": "Has its own scoreboard entry as billing-gateway (45/100). Tracks api-gateway HTTP/GQL layer for billing feature."
       },
       {
         "name": "media",
@@ -277,14 +255,14 @@
       {
         "name": "health",
         "scope": "apps/backend/api-gateway/src/health/",
-        "note": "trivial (Terminus); N/A \u2014 no business logic"
+        "note": "trivial (Terminus); N/A — no business logic"
       }
     ],
     "backend-services": [
       {
         "name": "auth-service",
         "scope": "apps/backend/auth-service/",
-        "note": "shares types with api-gateway/auth \u2014 separate audit pending"
+        "note": "shares types with api-gateway/auth — separate audit pending"
       },
       {
         "name": "cms-service",
@@ -293,7 +271,7 @@
       {
         "name": "telegram-service",
         "scope": "apps/backend/telegram-service/",
-        "note": "186 src files \u2014 largest service"
+        "note": "186 src files — largest service"
       },
       {
         "name": "payment-service",
@@ -305,7 +283,7 @@
       {
         "name": "app",
         "scope": "apps/frontend/app/",
-        "note": "Astro main app (PWA) \u2014 226 src files"
+        "note": "Astro main app (PWA) — 226 src files"
       },
       {
         "name": "site",
@@ -315,7 +293,7 @@
       {
         "name": "publications",
         "scope": "apps/frontend/publications/",
-        "note": "Publications viewer \u2014 minimal"
+        "note": "Publications viewer — minimal"
       }
     ]
   },
@@ -356,7 +334,7 @@
           "weight": 2
         }
       ],
-      "scoring": "Backend services: \u00a71-15 (re-weighted to 80pt) + \u00a716-21 (20pt) = 100pt. api-gateway domains: \u00a71-15 (100pt) + \u00a716-21 N/A.",
+      "scoring": "Backend services: §1-15 (re-weighted to 80pt) + §16-21 (20pt) = 100pt. api-gateway domains: §1-15 (100pt) + §16-21 N/A.",
       "note": "Created. Future backend-service audits (auth-service, cms-service, telegram-service, payment-service, billing-service re-audit) use this checklist as authoritative."
     }
   }
