@@ -72,9 +72,9 @@
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
-      "score": 80,
-      "status": "not-production-ready",
-      "last_audit": "2026-08-11",
+      "score": 85,
+      "status": "production-ready",
+      "last_audit": "2026-08-12",
       "audit_doc": "docs/audits/billing-honest-audit-2026-08-06.md",
       "t1_blockers": [],
       "t3_backlog": [
@@ -124,7 +124,7 @@
         "Two webhook entry points still exist: api-gateway HTTP controller + billing-service gRPC method (no change from audit; intentional until next phase)",
         "Zero tests: no *.spec.ts anywhere in billing-service, no e2e tests for api-gateway billing"
       ],
-      "next_steps": "T1 clean + \u00a79 closed. Remaining T3 backlog: \u00a77 metrics (+4pt), \u00a78 swagger (+4pt), \u00a711 config (+2pt), \u00a713 AGENTS.md (+2pt), \u00a712 dead code (~+5pt). Target 85/100 production-ready needs ~+5pt \u2014 combined \u00a712 dead-code cleanup + \u00a711 config schema is achievable in next PR. \u00a79 tests + most remaining T3 items are independent.",
+      "next_steps": "PRODUCTION-READY (\u226585 + T1 clean). Remaining T3 backlog (post-production improvements): \u00a77 metrics (+4pt), \u00a78 swagger (+4pt), \u00a711 config (+2pt), \u00a713 AGENTS.md (+2pt). Total +12pt available \u2014 quality-of-life improvements, not blockers.",
       "closed_in": [
         {
           "id": "T1-1",
@@ -180,6 +180,11 @@
           "id": "\u00a79",
           "closed_in": "PR #140 (#144)",
           "description": "4 test suites, 22 e2e tests covering wallet/ledger/invoice/plan services via in-process NestJS Testing module + mocked Gel/NowPayments. Verifies \u00a712 Bug 1 (wallet credit on invoice_paid) and \u00a712 Bug 2 (plan.features + plan.period) end-to-end."
+        },
+        {
+          "id": "\u00a712-dead-code",
+          "closed_in": "PR #141 (#145)",
+          "description": "Removed 9 files of dead Telegram boilerplate (TelegramClientProvider with broken imports for telegram/@nestjs/schedule packages not in deps, MethodTelegramClientDecorator, 3 Telegram client DTOs, TELEGRAM_* gRPC client options, common/decorators/index.ts). Slimmed app.module.ts: removed unused BullModule.forRoot / PostHogModule.forRoot / NovuModule.forRoot / SentryModule.forRoot (no @Processor / posthog.capture / novu.* callers anywhere in src/). main.ts still uses initSentry() directly from @kvads/sentry-module. package.json deps left in place (separate PR to verify pnpm install --frozen-lockfile + no transitive break)."
         }
       ]
     },
