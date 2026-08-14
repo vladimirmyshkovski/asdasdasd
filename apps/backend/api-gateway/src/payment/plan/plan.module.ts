@@ -1,5 +1,4 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { PaymentPlanService } from './plan.service';
 import { PaymentPlanResolver } from './plan.resolver';
 import { PaymentEvmInvoiceModule } from '../invoice';
@@ -13,7 +12,7 @@ import { AuthModule } from '@auth';
     forwardRef(() => PaymentEvmInvoiceModule),
     ClientsModule.register([PAYMENT_PLAN_SERVICE_CLIENT_OPTIONS]),
   ],
-  providers: [ConfigService, PaymentPlanService, PaymentPlanResolver],
+  providers: [PaymentPlanService, PaymentPlanResolver],
   exports: [PaymentPlanService],
 })
 export class PaymentPlanModule {}
