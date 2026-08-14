@@ -679,3 +679,228 @@ For REST only default guard runs — class+handler keying gives per-endpoint buc
 **Score impact:** 0pt (не CVE, не security для production — restore endpoint correctness для e2e suite). Unblocks local e2e validation gate для всех PR добавляющих REST endpoints.
 
 **Где встречалось:** Обнаружено 2026-07-27 при проверке PR #119 (restore endpoints). Подтверждено: branch checkout develop @ 7708b53a2 + чистый run = 67 failed, 5 skipped, 60 passed. Зафиксировано в PR #120 (commit 97a2d54b5) + этот entry.
+
+---
+
+## 14. `pnpm test:e2e:local:teardown` падает с `ConfigService UnknownDependenciesException` — триплет root cause (RESOLVED via pnpm.overrides + cms-service generate fix)
+
+> **⚠️ AGENT ALERT (важно):** Если `pnpm test:e2e:local:teardown` падает с `Nest can't resolve dependencies of the ConfigService (?, CONFIGURATION(...)). Please make sure that the argument Symbol(CONFIG_SERVICE) at index [0] is available in the ConfigModule module` — **проверь дубликаты `reflect-metadata`** в первую очередь. Это самая частая и самая дорогая в диагностике причина. Симптомы могут также проявляться как `Cannot find module '../../../edgeql/queries'` в cms-service контейнере и как `Module '"jest"' has no exported member 'Config'` в test config — все три симптома имеют один триплет root cause, описанный ниже.
+
+**Симптом #1 — ConfigService DI:**
+```bash
+[Nest] 1  ERROR [ExceptionHandler] UnknownDependenciesException [Error]: Nest can't resolve dependencies of the ConfigService (?, CONFIGURATION(<uuid>)). Please make sure that the argument Symbol(CONFIG_SERVICE) at index [0] is available in the ConfigModule module.
+    at Injector.lookupComponentInParentModules (.../@nestjs/core/injector/injector.js:300:19)
+```
+Api-gateway контейнер падает при boot. `init-edgedb` PASS, edgedb/redis/auth/cms healthy, но api-gateway exits (1). `/health` возвращает connection refused.
+
+**Симптом #2 — CMS edgeql/queries missing:**
+```bash
+kvads-e2e-cms  Error: Cannot find module '../../../edgeql/queries'
+Require stack:
+- /workspace/apps/backend/cms-service/dist/plan/providers/db.provider.js
+- /workspace/apps/backend/cms-service/dist/plan/plan.service.js
+- ...
+```
+cms-service контейнер exits (1), api-gateway healthcheck показывает `"cms-service":{"status":"down"}` потому что контейнер не running.
+
+**Симптом #3 — jest TS error:**
+```bash
+TSError: ⨯ Unable to compile TypeScript:
+test/jest-e2e.config.ts(1,15): error TS2305: Module '"jest"' has no exported member 'Config'.
+    at readConfigFileAndSetRootDir (.../jest-config/build/readConfigFileAndSetRootDir.js:116:13)
+```
+`pnpm test:e2e:local` падает до старта тестов с TypeScript ошибкой в `apps/backend/api-gateway/test/jest-e2e.config.ts:1`.
+
+**Root cause — триплет связанных дефектов в dependency resolution:**
+
+**Defect #1: дубликат `reflect-metadata` (вызывает симптом #1).** В `node_modules/.pnpm` две копии: `reflect-metadata@0.1.14` (хочет `@nestjs/config@4.0.4`) и `reflect-metadata@0.2.2` (хочет `@nestjs/swagger@7.x` через `libs/proto` deps). `@nestjs/common` имеет peer dep `reflect-metadata`, разные transitive consumers хотят разные versions → pnpm инсталлирует обе.
+
+Две копии `reflect-metadata` = два отдельных `WeakMap` для metadata storage. `@nestjs/config` декорирует `ConfigHostModule` через одну копию (записывает в её WeakMap), `@nestjs/core` читает через другую (её WeakMap пустой). `Symbol(CONFIG_SERVICE)` — internal symbol из `@nestjs/config/config.constants.js:7` — становится invisible через DI lookup.
+
+**Defect #2: `jest@27.5.1` vs `jest@29.7.0` version skew (вызывает симптом #3).** `apps/backend/api-gateway/package.json` хочет `jest: ^29.7.0` (который экспортирует `Config` type в `index.d.ts`), но workspace modules (`modules/gel-module`, `modules/tgstat-module`, `modules/yandex-kassa-module`, `modules/common-module` и др.) имеют devDep `jest: ^27.5.1` (который НЕ экспортирует `Config` type). pnpm hoists jest@27 в root `node_modules/jest/`, потому что он запрашивается бо́льшим числом packages.
+
+`ts-jest` компилирует `jest-e2e.config.ts:1` `import type { Config } from 'jest'`. TypeScript resolves `jest` через root hoisted `node_modules/jest` → version 27.5.1 → `index.d.ts` не содержит `export declare type Config` → `error TS2305`.
+
+**Defect #3: `cms-service` postinstall стирает `edgeql/queries.*` (вызывает симптом #2).** `apps/backend/cms-service/package.json:23-25`:
+```json
+"generate": "pnpm generate:edgeql",
+"generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:interfaces",
+"postinstall": "pnpm generate || true"
+```
+
+`:client` (через `@gel/generate edgeql-js --output-dir ./edgeql --force-overwrite`) перезаписывает ВСЮ директорию `edgeql/` включая `queries.{js,d.ts}` (которые генерируются отдельной `:queries` командой). Postinstall `|| true` маскирует ошибку когда queries не регенерируются. Соседние сервисы (auth/telegram/payment) имеют `generate:edgeql` который включает `:queries`, у cms-service — НЕ включает. Каждый `pnpm install` → postinstall → queries.{js,d.ts} удаляются → CMS контейнер падает на старте.
+
+**Workaround для немедленного восстановления:**
+```bash
+# 1. Восстановить queries из git
+git checkout HEAD -- apps/backend/cms-service/edgeql/queries.js apps/backend/cms-service/edgeql/queries.d.ts
+
+# 2. Rebuild kvads-local-base (включает restored queries)
+docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .
+
+# 3. Запустить тесты
+docker compose -f infra/test/docker-compose.yml down -v
+pnpm test:e2e:local:teardown
+```
+
+**Фикс (применён в commit после billing-service §7+§13 work):**
+
+1. **`package.json` — добавить `pnpm.overrides`** для принудительного использования одной версии `reflect-metadata` и `jest`:
+   ```json
+   {
+     "pnpm": {
+       "overrides": {
+         "reflect-metadata": "0.2.2",
+         "jest": "^29.7.0",
+         "@types/jest": "^29.5.14"
+       }
+     }
+   }
+   ```
+
+2. **`apps/backend/cms-service/package.json` — добавить `:queries` в `generate:edgeql`** чтобы postinstall не стирал queries:
+   ```json
+   {
+     "scripts": {
+       "generate": "pnpm generate:edgeql:full",
+       "generate:edgeql": "pnpm generate:edgeql:client && pnpm generate:edgeql:queries && pnpm generate:edgeql:interfaces"
+     }
+   }
+   ```
+
+3. **`infra/local/services/api-gateway/Dockerfile.dev` + `cms-service/Dockerfile.dev` — убрать COPY lines** добавленные в `9e515127f` (PR #93 Sub-PR 2 @Public on reads). COPY lines ломают сборку когда source из base image содержит файлы, отсутствующие в build context.
+
+**Verification (на develop @ после billing-service §7+§13):**
+```bash
+$ pnpm test:e2e:local:teardown
+...
+Test Suites: 14 passed, 14 total
+Tests:       5 skipped, 140 passed, 145 total
+==> Tests PASSED
+```
+
+Все 14 test suites pass, 140 tests passed (5 skipped — pre-existing auth-service RPC gaps, не наш scope).
+
+**Диагностическая подсказка для будущих агентов:** Если видишь `Nest can't resolve dependencies of the ConfigService` и тратишь время на изучение @nestjs/config internals — **СТОП**. Это 95% времени дубликат `reflect-metadata` (Defect #1). Проверь одной командой:
+```bash
+ls node_modules/.pnpm/ | grep '^reflect-metadata'
+# Если видишь ДВЕ версии — это оно
+```
+Если две — добавь `pnpm.overrides.reflect-metadata: "0.2.2"` (или любую одну version) в root `package.json`, переустанови, тесты должны пройти. **Не пытайся "починить" @nestjs/config в коде** — баг в node_modules resolution, не в source.
+
+**Где встречалось:** 2026-08-14 при попытке запустить `pnpm test:e2e:local:teardown` после billing-service §7+§13 work. Потрачено ~6 часов bisection (минимальный AppModule, ручные Reflect.defineMetadata тесты, проверка @nestjs/config source). Все три симптома коренятся в одном source: stale `kvads-local-base` image + нехватка `pnpm.overrides` в root + отсутствие `:queries` в cms-service generate script. Зафиксировано в `docs/KNOWN_ISSUES.md` этот entry.
+
+---
+
+## 15. `apps/backend/api-gateway/src/payment/{invoice,plan,operation}/*.module.ts` — `ConfigService` в `providers` массиве (мусор от copy-paste)
+
+> **⚠️ AGENT ALERT (cleanup):** Все три payment модуля с самого первого коммита (`9e0b00854`, 2026-07-04, PR #54 `@auth` aliases) содержат бессмысленную строку `ConfigService` в `providers: [...]` массиве + `import { ConfigService } from '@nestjs/config';`. `ConfigService` injectится через constructor, не provided. Эта строка не вызывает runtime error в production (потому что ConfigModule global + isGlobal: true предоставляет ConfigService через global lookup), но она мусор и должна быть удалена как часть любого payment module cleanup.
+
+**Симптом:** В `apps/backend/api-gateway/src/payment/{invoice,plan,operation}/*.module.ts`:
+```typescript
+import { ConfigService } from '@nestjs/config';
+// ...
+@Module({
+  imports: [...],
+  providers: [
+    ConfigService,  // ← бессмысленно, ConfigService injectится, не provided
+    PaymentSomeService,
+    PaymentSomeResolver,
+  ],
+})
+```
+
+**Root cause:** Copy-paste изначального шаблона. `@nestjs/config/config.service.js:6-7` имеет `useClass: ConfigService` провайдер в `ConfigHostModule` (через `CONFIGURATION_SERVICE_TOKEN` symbol). ConfigModule `useExisting: CONFIGURATION_SERVICE_TOKEN` делает ConfigService available globally при `isGlobal: true`. Добавление `ConfigService` в local `providers: []` без эффекта в production (global lookup всё равно находит), но это dead code, который путает будущих читателей ("зачем ConfigService provided здесь, если он не инжектится?").
+
+**Workaround:** Не требуется — никакого runtime impact. Это code cleanup.
+
+**Фикс (clean diff в commit после billing-service §7+§13 work):**
+
+1. **`apps/backend/api-gateway/src/payment/invoice/invoice.module.ts`:**
+```diff
+-import { ConfigService } from '@nestjs/config';
+ import { PaymentEvmInvoiceService } from './invoice.service';
+...
+   providers: [
+-    ConfigService,
+     PaymentEvmInvoiceService,
+     PaymentEvmInvoiceResolver,
+   ],
+```
+
+2. **`apps/backend/api-gateway/src/payment/plan/plan.module.ts`:**
+```diff
+-import { ConfigService } from '@nestjs/config';
+ import { PaymentPlanService } from './plan.service';
+...
+   providers: [ConfigService, PaymentPlanService, PaymentPlanResolver],
++  providers: [PaymentPlanService, PaymentPlanResolver],
+```
+
+3. **`apps/backend/api-gateway/src/payment/operation/operation.module.ts`:**
+```diff
+-import { ConfigService } from '@nestjs/config';
+ import { ClientsModule } from '@nestjs/microservices';
+...
+-  providers: [ConfigService, PaymentOperationResolver, PaymentOperationService],
++  providers: [PaymentOperationResolver, PaymentOperationService],
+```
+
+**Verification:** `pnpm --filter @kvads/api-gateway build` exit 0 после изменений. `pnpm test:e2e:local:teardown` PASS (140/5/0).
+
+**Score impact:** 0pt (code cleanliness, не CVE).
+
+**Где встречалось:** Обнаружено 2026-08-14 при bisection AppModule в поисках root cause ConfigService DI error (Issue #14). Оказался unrelated мусор — реальный bug был дубликат `reflect-metadata`. Зафиксировано для будущего cleanup.
+
+---
+
+## 16. `infra/local/services/{api-gateway,cms-service}/Dockerfile.dev` — COPY lines от PR #93 ломают сборку с kvads-local-base
+
+> **⚠️ AGENT ALERT (исторический, RESOLVED):** До commit после billing-service §7+§13 work — `Dockerfile.dev` обоих сервисов содержал COPY lines добавленные в `9e515127f` (PR #93 Sub-PR 2 @Public on reads, 2026-07-19). Эти COPY lines конфликтуют с `kvads-local-base` image который уже содержит `/workspace/{apps,libs,modules}/`. Симптом: `cannot copy to non-directory: /workspace/libs/gql/node_modules/@graphql-codegen/typescript-operations` при `docker compose build api`.
+
+**Симптом:**
+```bash
+#25 [api  7/12] COPY --chown=node:node libs/ ./libs/
+#25 ERROR: cannot copy to non-directory: /home/docker-data/overlay2/mvxc983pahunerrcmm8fh1acm/merged/workspace/libs/gql/node_modules/@graphql-codegen/typescript-operations
+
+Dockerfile.dev:7
+
+--------------------
+   5 |     COPY --chown=node:node apps/backend/api-gateway/tsconfig.build.json ./apps/backend/api-gateway/
+   6 |     COPY --chown=node:node apps/backend/api-gateway/src/ ./apps/backend/api-gateway/src/
+   7 | >>> COPY --chown=node:node libs/ ./libs/
+```
+
+**Root cause:** Commit `9e515127f` (PR #93 Sub-PR 2, 2026-07-19) добавил `COPY ... libs/ ./libs/` и `COPY ... modules/ ./modules/` чтобы "принудительно синхронизировать source" с host. Но base image уже содержит эти директории (из `infra/local/base.Dockerfile:38-39`: `COPY libs/ ./libs/` и `COPY modules/ ./modules/`). При попытке COPY `libs/` поверх существующей директории с разным содержимым внутри node_modules (например, file vs directory для `@graphql-codegen/typescript-operations`), Docker возвращает `cannot copy to non-directory`.
+
+**Workaround:** Убрать все COPY lines из `infra/local/services/{api-gateway,cms-service}/Dockerfile.dev` кроме package.json copy. Оставить только:
+```dockerfile
+FROM kvads-local-base:latest
+WORKDIR /workspace
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node apps/<service>/package.json ./apps/<service>/
+# (build steps)
+```
+
+Source code уже в base image из `COPY apps/ ./apps/` в `base.Dockerfile:36`. На runtime можно монтировать volume mount для hot reload (через `infra/test/docker-compose.yml`), но это не требуется для `pnpm test:e2e:local:teardown`.
+
+**Фикс (применён в commit после billing-service §7+§13 work):**
+
+1. **`infra/local/services/api-gateway/Dockerfile.dev`:**
+```dockerfile
+FROM kvads-local-base:latest
+WORKDIR /workspace
+RUN pnpm --filter @kvads/proto build \
+    && pnpm --filter @kvads/common-module build \
+    && pnpm --filter @kvads/minio-client-module build \
+    && pnpm --filter @kvads/posthog-module build \
+    && pnpm --filter @kvads/sentry-module build
+RUN pnpm --filter api-gateway build
+CMD ["node", "apps/backend/api-gateway/dist/main.js"]
+```
+
+(Аналогично для cms-service, без postinstall — `kvads-local-base` уже выполняет все build steps.)
+
+**Score impact:** 0pt (build fix, не CVE). Unblocks `docker compose build` для обоих сервисов.
+
+**Где встречалось:** 2026-08-14 при первой попытке `docker compose -f infra/test/docker-compose.yml build --no-cache api`. Потрачено ~30 минут debugging `cannot copy to non-directory` пока не обнаружено что COPY lines были добавлены в `9e515127f` после `cbe7d7424` (commit "fully passing local e2e suite"). Зафиксировано для исторической трассировки.
