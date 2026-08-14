@@ -1,5 +1,4 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { PaymentEvmInvoiceService } from './invoice.service';
 import { PaymentEvmInvoiceResolver } from './invoice.resolver';
 import { PaymentPlanModule } from '../plan';
@@ -17,11 +16,7 @@ import { PaymentCurrencyModule } from '../currency';
     PaymentAmountModule,
     PaymentCurrencyModule,
   ],
-  providers: [
-    ConfigService,
-    PaymentEvmInvoiceService,
-    PaymentEvmInvoiceResolver,
-  ],
+  providers: [PaymentEvmInvoiceService, PaymentEvmInvoiceResolver],
   exports: [PaymentEvmInvoiceService],
 })
 export class PaymentEvmInvoiceModule {}

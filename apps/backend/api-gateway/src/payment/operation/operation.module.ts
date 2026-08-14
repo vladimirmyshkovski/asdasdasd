@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ClientsModule } from '@nestjs/microservices';
 import { PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS } from '@kvads/common-module';
 import { AuthModule } from '@auth';
@@ -11,7 +10,7 @@ import { PaymentOperationResolver } from './operation.resolver';
     AuthModule,
     ClientsModule.register([PAYMENT_OPERATION_SERVICE_CLIENT_OPTIONS]),
   ],
-  providers: [ConfigService, PaymentOperationResolver, PaymentOperationService],
+  providers: [PaymentOperationResolver, PaymentOperationService],
   exports: [],
 })
 export class PaymentOperationModule {}
