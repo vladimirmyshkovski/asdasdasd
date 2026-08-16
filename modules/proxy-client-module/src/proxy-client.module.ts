@@ -3,7 +3,7 @@ import {
   Module,
   Provider,
 } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigFactory, ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
 import Redis from 'ioredis';
 import { ProxyClientService } from './proxy-client.service';
@@ -11,73 +11,57 @@ import { ProxySlotStorage } from './storage/proxy-slot.storage';
 import { ProxyProviderRegistry } from './providers/proxy-provider.registry';
 import { ASocksProvider } from './providers/asocks.provider';
 import { IPRoyalProvider } from './providers/iproyal.provider';
-import { PROXY_PROVIDER } from './providers/proxy-provider.interface';
-import {
-  asocksConfig,
-  iproyalConfig,
-  redisConfig,
-} from './config';
 
 /**
  * ProxyClientModule — public entry point.
  *
  * Usage:
- *   ProxyClientModule.register({
- *     asocks: { apiKey, baseUrl },
- *     iproyal: { apiKey, baseUrl },
- *     redis: { host, port, password? },
- *     defaultStickyDurationMinutes: 30,
- *     defaultProxySubType: ProxySubType.Residential,
- *   })
+ *   ProxyClientModule.register([
+ *     asocksConfig,    // registerAs() result from src/config/asocks.config.ts
+ *     iproyalConfig,   // registerAs() result from src/config/iproyal.config.ts
+ *     redisConfig,     // registerAs() result from src/config/redis.config.ts
+ *   ])
+ *
+ * Multi-binding pattern for providers: ProxyProviderRegistry injects both
+ * concrete provider classes via useFactory, no `multi: true` (deprecated in NestJS 11).
  */
 @Module({})
 export class ProxyClientModule {
-  static register(config: {
-    asocks: ReturnType<typeof asocksConfig>;
-    iproyal: ReturnType<typeof iproyalConfig>;
-    redis: ReturnType<typeof redisConfig>;
-  }): DynamicModule {
-    const providerBindings: Provider[] = [
+  static register(configs: ConfigFactory[]): DynamicModule {
+    const providers: Provider[] = [
       ASocksProvider,
       IPRoyalProvider,
       ProxyProviderRegistry,
       ProxySlotStorage,
       ProxyClientService,
-      // Multi-binding for ProxyProviderRegistry
-      { provide: PROXY_PROVIDER, useExisting: ASocksProvider, multi: true },
+      // Multi-binding: ProxyProviderRegistry accepts both concrete providers
+      // via useFactory + inject. Compatible with NestJS 11 strict typing.
       {
-        provide: PROXY_PROVIDER,
-        useExisting: IPRoyalProvider,
-        multi: true,
+        provide: ProxyProviderRegistry.PROVIDERS_TOKEN,
+        useFactory: (a: ASocksProvider, b: IPRoyalProvider) => [a, b],
+        inject: [ASocksProvider, IPRoyalProvider],
+      },
+      {
+        provide: 'REDIS_CLIENT',
+        useFactory: (): Redis => {
+          return new Redis({
+            host: process.env.REDIS_HOST ?? 'localhost',
+            port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
+            password: process.env.REDIS_PASSWORD,
+          });
+        },
       },
     ];
 
     return {
       module: ProxyClientModule,
       imports: [
-        ConfigModule.forRoot({
-          load: [config.asocks, config.iproyal, config.redis],
-        }),
+        ConfigModule.forRoot({ load: configs, isGlobal: false }),
         HttpModule.registerAsync({
-          imports: [ConfigModule],
-          inject: [ConfigService],
           useFactory: () => ({}),
         }),
       ],
-      providers: [
-        ...providerBindings,
-        {
-          provide: 'REDIS_CLIENT',
-          inject: [ConfigService],
-          useFactory: (cfg: ConfigService): Redis => {
-            return new Redis({
-              host: cfg.get<string>('redis.host', 'localhost'),
-              port: cfg.get<number>('redis.port', 6379),
-              password: cfg.get<string | undefined>('redis.password'),
-            });
-          },
-        },
-      ],
+      providers,
       exports: [ProxyClientService],
     };
   }
