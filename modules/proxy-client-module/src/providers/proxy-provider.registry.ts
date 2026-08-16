@@ -1,8 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
-import {
-  ProxyProvider,
-  PROXY_PROVIDER,
-} from './proxy-provider.interface';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ProxyProvider } from './proxy-provider.interface';
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { ConfigurationError } from '../errors/configuration-error';
@@ -12,13 +9,19 @@ import { ConfigurationError } from '../errors/configuration-error';
  *
  * Strategy Pattern: ProxyClientService depends ONLY on this registry —
  * never on concrete ASocksProvider / IPRoyalProvider.
+ *
+ * Multi-binding approach: ProxyClientModule uses `useFactory + inject` to
+ * pass both concrete providers as a single array via PROVIDERS_TOKEN.
+ * This works with NestJS 11 (no `multi: true` Provider property).
  */
 @Injectable()
 export class ProxyProviderRegistry {
-  private readonly providers: Map<ProxyProviderName, ProxyProvider>;
+  /**
+   * DI token for the array of registered providers. Exported so ProxyClientModule
+   * can reference it directly (avoids stringly-typed tokens).
+   */
+  public static readonly PROVIDERS_TOKEN = Symbol('PROXY_PROVIDERS');
 
-  // Default priority table — Mobile → ASocks, Residential → IPRoyal.
-  // Future sub-types get default [ASocks] until we add more providers.
   private static readonly DEFAULT_PRIORITY: Record<
     ProxySubType,
     readonly ProxyProviderName[]
@@ -31,13 +34,22 @@ export class ProxyProviderRegistry {
     [ProxySubType.ISP]: [ProxyProviderName.IPRoyal],
   };
 
+  private readonly providers: Map<ProxyProviderName, ProxyProvider>;
+  private readonly logger = new Logger(ProxyProviderRegistry.name);
+
   constructor(
-    @Inject(PROXY_PROVIDER) allProviders: ProxyProvider[],
+    @Inject(ProxyProviderRegistry.PROVIDERS_TOKEN)
+    allProviders: ProxyProvider[],
   ) {
     this.providers = new Map();
     for (const p of allProviders ?? []) {
       this.providers.set(p.name, p);
     }
+    this.logger.log(
+      `ProxyProviderRegistry initialized with: ${Array.from(
+        this.providers.keys(),
+      ).join(', ') || '(none)'}`,
+    );
   }
 
   getProvider(name: ProxyProviderName): ProxyProvider {
@@ -60,7 +72,6 @@ export class ProxyProviderRegistry {
 
   /**
    * Pick a provider for allocation.
-   *
    * - If `explicit` set: must be registered AND must support the requested subType.
    * - Otherwise: walk DEFAULT_PRIORITY for the subType, return the first registered
    *   provider that supports it.
@@ -87,7 +98,6 @@ export class ProxyProviderRegistry {
       }
     }
 
-    // Last-resort: any provider supporting this sub-type, in registration order.
     const fallback = this.getProvidersBySubType(proxySubType);
     if (fallback.length > 0) return fallback[0];
 
