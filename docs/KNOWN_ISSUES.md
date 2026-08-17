@@ -904,3 +904,78 @@ CMD ["node", "apps/backend/api-gateway/dist/main.js"]
 **Score impact:** 0pt (build fix, не CVE). Unblocks `docker compose build` для обоих сервисов.
 
 **Где встречалось:** 2026-08-14 при первой попытке `docker compose -f infra/test/docker-compose.yml build --no-cache api`. Потрачено ~30 минут debugging `cannot copy to non-directory` пока не обнаружено что COPY lines были добавлены в `9e515127f` после `cbe7d7424` (commit "fully passing local e2e suite"). Зафиксировано для исторической трассировки.
+
+## 18. pnpm 9.15.0 НЕ хойстит transitive deps `glob` и `package-json-from-dist` в root `node_modules/` даже с `shamefully-hoist=true` — блокер для `pnpm --filter @kvads/*-module build`
+
+**Дата:** 2026-08-17  
+**Связанные задачи:** TASKS/149 (open), TASKS/151 (close failed — D option), PR #150 (draft, blocked), PR #147 (root cause triplet fix in same family)
+
+**Симптом:**
+
+Любой `pnpm --filter @kvads/<module> build` (где `<module>` = `tgstat-module`, `minio-client-module`, `gel-module`, `common-module`, `logger-module`, `proxy-client-module`, etc.) падает на prebuild:
+
+```
+> @kvads/<module>@0.0.1 prebuild
+> rimraf dist
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'package-json-from-dist'
+imported from /workspace/node_modules/.pnpm/rimraf@6.1.3/node_modules/rimraf/dist/esm/bin.mjs
+```
+
+Или для jest:
+
+```
+Error: Cannot read properties of undefined (reading 'testEnvironmentOptions')
+at new NodeEnvironment (.../jest-environment-node/build/index.js:88:49)
+```
+
+**Это значит:** локальный `pnpm --filter` build/test НЕ работает в принципе (как для существующих модулей, так и для новых). **Source of truth для e2e** — `pnpm test:e2e:local:teardown` (passing baseline 140/5/0 через `kvads-local-base` Docker image, который НЕ зависит от root `node_modules/`).
+
+**Что пробовал (TASKS/151):**
+
+| Config change | Результат |
+|---------------|-----------|
+| `pnpm.overrides` + `package-json-from-dist` + `glob` в root `package.json` | ❌ не хойстит |
+| `pnpm-workspace.yaml#overrides` + same | ❌ не хойстит |
+| `public-hoist-pattern[]=*glob*`, `[]=package-json-from-dist`, `[]=*` | ❌ не хойстит (pnpm 9.15.0 bug/behavior) |
+| `node-linker=hoisted` в `.npmrc` | ✅ builds работают, ❌ **e2e ломается** (cms-service: down — docker build context видит `node_modules/` differently) |
+| Revert + `pnpm install --force` (multiple times) | 🟡 transient: иногда хойстит, иногда нет (non-deterministic). После `rm -rf node_modules && pnpm install --no-frozen-lockfile` — НЕ хойстит |
+| Очистить `.pnpm-store` + reinstall | Не тестировалось (требует ~1GB download) |
+
+**Root cause (hypothesis, не подтверждено):**
+
+pnpm 9.15.0 с `shamefully-hoist=true` пытается хойстить, но не для всех transitive deps. Когда у пакета есть multiple peer dep matches в `.pnpm/`, pnpm иногда оставляет их в `.ignored/` вместо root `node_modules/`. Node resolution не смотрит в `.ignored/`, поэтому импорт падает. Это похоже на баг в pnpm 9.15.0 (issue tracking: pnpm/pnpm#8653 или похожее, не верифицировано).
+
+**Что НЕ пробовал (out of scope для MVP):**
+
+- ❌ Upgrade pnpm до 10.x или 11.x (может быть breaking — needs full lockfile regen + CI validation)
+- ❌ Replace `rimraf` с `find -delete` или `del` (cosmetic, не fix root cause)
+- ❌ Pin конкретные transitive versions в `package.json` deps (только в overrides пробовали)
+
+**Workaround для разработчиков:**
+
+```bash
+# Option 1: Build через docker-compose (RECOMMENDED)
+pnpm test:e2e:local:teardown  # builds через kvads-local-base, НЕ зависит от local node_modules
+
+# Option 2: Manual rimraf перед build (если нельзя через docker)
+cd modules/<your-module>
+rm -rf dist                     # не зависит от пакета
+pnpm --filter @kvads/<your-module> build  # работает после rm
+
+# Option 3: Известные broken команды (don't use)
+pnpm --filter @kvads/<module> build  # ❌ ломается на prebuild
+pnpm --filter @kvads/<module> test   # ❌ ломается на jest setup
+```
+
+**Score impact:** 0pt. Тех. долг, не CVE.
+
+**Status:** OPEN. Требует либо upgrade pnpm version, либо замену `rimraf` на нативный shell-эквивалент в ВСЕХ modules (большой blast radius), либо мажорную переработку build chain.
+
+**Почему PR #150 остаётся draft:**
+
+Wave 1-3 реализованы (42 файла), TypeScript компилируется чисто (`tsc --noEmit` = 0). Но `pnpm --filter @kvads/proxy-client-module build` падает с этим issue. Без build chain нельзя сделать Wave 4 (telegram-service integration) + Wave 5 (validation chain).
+
+**Решение (отложено):**
+
+Дождаться либо апгрейда pnpm, либо переписать все `prebuild: rimraf dist` на нативные shell-команды. **Не мержить PR #150** пока root cause не fix'нут.

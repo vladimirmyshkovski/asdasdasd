@@ -191,3 +191,42 @@ With this fix: unlocks TASKS/147 (now modules actually build), TASKS/149 (cleanu
 ## Who can take this
 
 Anyone who can run pnpm install + pnpm --filter builds. No domain expertise needed — pure pnpm config fix. Estimated: 30-60 minutes (including testing all 6 modules + e2e regression).
+
+---
+
+## UPDATE 2026-08-17 — D option FAILED, C option chosen
+
+### Что попробовал (Session #151)
+
+1. `pnpm.overrides` (Option A) — добавил `package-json-from-dist: ^1.0.1`, `glob: ^13.0.6` в root `package.json#pnpm.overrides`. **Result: ❌ не хойстит.**
+2. `pnpm-workspace.yaml#overrides` (Option B) — добавил туда же. **Result: ❌ не хойстит.**
+3. `public-hoist-pattern[]=*glob*`, `[]=package-json-from-dist`, `[]=*` в `.npmrc` (Option C). **Result: ❌ не хойстит (pnpm 9.15.0 behavior bug).**
+4. `node-linker=hoisted` в `.npmrc` (Option D). **Result: ✅ builds работают, ❌ e2e ломается (cms-service: down — docker build context получает `node_modules/` который ломает production build).**
+5. Revert + `pnpm install --force` (multiple). **Result: 🟡 transient — иногда хойстит, иногда нет (non-deterministic). После `rm -rf node_modules && pnpm install --no-frozen-lockfile` — НЕ хойстит.**
+
+### Заключение (Option D FAILED)
+
+Никакая config-комбинация не даёт stable hoist + green e2e одновременно.
+
+- `node-linker=hoisted` ломает e2e → откатил
+- Все остальные не влияют на hoisting в этой версии pnpm
+- Root cause не идентифицирован полностью (подозрение на pnpm 9.15.0 bug)
+
+### Следующий шаг (Option C — DOCUMENT)
+
+Добавлена запись `## 18` в `docs/KNOWN_ISSUES.md` (75 строк). Подробно:
+- Symptom
+- Что пробовал (4 варианта config)
+- Hypothesis root cause
+- Workarounds для разработчиков
+- Score impact: 0pt (тех долг, не CVE)
+- Почему PR #150 остаётся draft
+- Решение отложено (требует upgrade pnpm или major refactor build chain)
+
+### Состояние на develop
+
+```
+M docs/KNOWN_ISSUES.md     # +75 lines (entry ## 18)
+```
+
+Working tree clean. Feature branch `feature/151-pnpm-hoisting-fix` имеет один modification (KNOWN_ISSUES.md).
