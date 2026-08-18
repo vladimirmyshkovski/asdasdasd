@@ -16,7 +16,7 @@ WORKDIR /workspace
 # Copy root manifests for pnpm to resolve workspace
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.json ./
 
-# Copy all workspace package.jsons (needed for pnpm install --frozen-lockfile)
+# Copy all workspace package.jsons (needed for pnpm install --frozen-lockfile --ignore-scripts)
 COPY apps/ ./apps/
 COPY libs/ ./libs/
 COPY modules/ ./modules/
@@ -24,7 +24,7 @@ COPY modules/ ./modules/
 # Install all workspace dependencies
 # Uses pnpm store mount for layer caching
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+    pnpm install --frozen-lockfile --ignore-scripts
 
 # Build proto: generate .pb.ts + compile to dist/ with .d.ts (BLOCKER 2 fix)
 # Was: pnpm --filter @kvads/proto generate  (only .pb.ts files, missing .d.ts for TS resolution)
