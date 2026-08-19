@@ -1,6 +1,6 @@
 # 150 — `proxy-client-module` (Strategy Pattern, MVP)
 
-**Status:** 🔴 Backlog — критично для MVP Telegram Service (GramJS + VPS = немедленный бан)
+**Status:** 🟡 In Progress (2026-08-15+, draft PR #146)
 **Date:** 2026-08-14
 **Owner:** TBD
 **Branch:** `feature/150-proxy-client-module` от `develop`
@@ -512,3 +512,29 @@ export enum ProxyErrorCode {
 - ✅ AGENTS.md создан
 - ✅ KNOWN_ISSUES.md дополнен (если применимо)
 - ✅ Sprint goal: telegram-service на VPS работает без банов
+
+
+## Progress (2026-08-15 → 2026-08-17)
+
+Branch `feature/150-proxy-client-module` — 5 commits, draft PR #146.
+
+### Commits
+
+1. `af20fabf0 feat(proxy-client-module): #150 add Strategy interface + ASocks + IPRoyal providers + HTTP factory`
+2. `cda45fad8 feat(proxy-client-module): #150 add Redis storage + ProviderRegistry + ProxyClientService facade`
+3. `b523ee375 fix(proxy-client-module): #150 NestJS 11 multi-provider pattern + drop rimraf prebuild (TASKS/149 workaround)`
+4. `bbfa01c32 docs(known-issues): #18 document pnpm 9.15.0 hoisting blocker`
+5. (последующие: build verification, package.json harding)
+
+### Что осталось
+
+- Rebase на develop ПОСЛЕ merge `feature/151-pnpm-hoisting-fix` (TASKS/151 применит `--ignore-scripts` → нужен новый docker rebuild для теста)
+- `pnpm build:sequential` для всех модулей (currently blocked битым host pnpm — workaround через `kvads-local-base` image)
+- Quality gate: lint, tsc, jest per-file (225+ files)
+- Final commit + non-draft PR (resolve `Closes #150`)
+
+### Блокеры
+
+- Host pnpm bug (TASKS/151 — ✅ fixed in infra workaround, но host builds всё ещё ломаются)
+- TASKS/152 (permanent fix) — needed для local iteration on proxy-client-module без Docker rebuild каждый раз
+

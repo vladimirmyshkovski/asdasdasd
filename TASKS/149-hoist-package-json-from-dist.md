@@ -1,6 +1,6 @@
 # 149 — hoist `package-json-from-dist` для rimraf@6 prebuild в apps/frontend/{app,site}
 
-**Status:** 🔴 Backlog — surfaced 2026-08-14 при post-merge verification PR #148
+**Status:** ✅ Resolved via #151 (infra workaround, 2026-08-18)
 
 **Branch:** TBD (отдельная feature/fix branch)
 **Target:** `develop`
@@ -119,3 +119,15 @@ pnpm --filter @kvads/site build           # должен exit 0
 - `package.json` — current overrides
 - `pnpm-workspace.yaml` — existing CVE overrides
 - `.npmrc` — current hoist config
+
+
+## Resolution (2026-08-18)
+
+**Original intent:** хостить `package-json-from-dist` в root `node_modules/` для unblock `pnpm --filter @kvads/app build` (prebuild step `rimraf .astro` падал на хосте).
+
+**Фактический путь:** невозможно через pnpm config (см. TASKS/151 — 4 tried options failed). Решено infra workaround'ом (commit `b173b6265`):
+- `pnpm test:e2e:local:teardown` запускается в Docker контейнере (не на хосте) → e2e не зависит от битого pnpm host install
+- `--ignore-scripts` в base.Dockerfile защищает `cms-service` queries файлы от wipe во время build
+
+**Side-effect:** `pnpm --filter @kvads/app build` на хосте всё ещё падает (rimraf не может resolve `package-json-from-dist`). Это **не блокирует e2e** (target метрика). Для unblock local module dev workflow — см. TASKS/152 (mechanical `rimraf dist` → `rm -rf dist` замена).
+
