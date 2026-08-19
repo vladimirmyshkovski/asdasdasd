@@ -46,3 +46,12 @@ Tests:       5 skipped, 140 passed, 145 total
 - Все будущие PR добавляющие новые e2e тесты
 - `pnpm --filter @kvads/api-gateway build` после любых изменений (раньше могло упасть на тестовом конфиге)
 - Continuous integration через `pnpm test:e2e:local:teardown`
+
+
+## Related follow-ups (2026-08-18)
+
+- **TASKS/149** (partial hoist в root deps) — closed via infra workaround in **TASKS/151**
+- **TASKS/151** — sibling fix: infra-level e2e unblock (`--ignore-scripts` + `docker exec` в `infra/local/base.Dockerfile` + `infra/test/run.sh`, commit `b173b6265`). Adds 2nd layer: tests run inside api-gateway container, not on host
+
+These two fixes together give stable `pnpm test:e2e:local:teardown → 140/5/0`. Permanent fix для host-side builds (`pnpm --filter` builds) — отдельная задача TASKS/152.
+

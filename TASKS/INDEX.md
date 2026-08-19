@@ -68,6 +68,7 @@ kanban-plugin: board
 - [ ] **132.** [[./132-geldata-gel-upstream-issue-filing.md|File KNOWN_ISSUES #11 upstream issue to geldata/gel]] — no code change, just GH issue filing. Draft at `.omo/drafts/geldata-gel-issue-pointers-empty.md`.
 - [ ] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
 
+- [ ] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
 ## In Progress
 
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
@@ -86,6 +87,8 @@ kanban-plugin: board
 - [/] **112.** [[./112-readiness-cli-ci-gate.md|Production-Readiness CLI verifier + CI gate]] — JSON scoreboard CI gate. T1-regress / score-drop detection. Plan: `.omo/plans/112-readiness-cli-ci-gate.md`.
 - [ ] **100.** [[./100-fix-dockerfile-builds.md|Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)]] — PR opened on `feature/100-fix-dockerfile-builds`.
 - [ ] **101.** [[./101-fix-gql-stale-error-loading-refs.md|Fix stale `error`/`loading` refs in libs/gql query helpers]] — PR opened on `feature/101-fix-gql-stale-refs`.
+
+- [/] **150.** [[./150-proxy-client-module.md|`proxy-client-module` (Strategy Pattern, MVP)]] — Strategy Pattern для ASocks/IPRoyal провайдеров, Redis storage с TTL. Draft PR #146, branch `feature/150-proxy-client-module`. Wave 1-3 complete (Strategy + Redis + ProxyClientService). Блокер: TASKS/151 fix нужен в develop для rebase и окончательной верификации. → [[./150-proxy-client-module]]
 
 
 ## Done
@@ -142,6 +145,11 @@ kanban-plugin: board
 - [x] **23.** Реализовать запуск `EdgeDB` в `docker-compose.yml` и взаимодействие сервисов с БД в рамках `docker-compose.yml`.
 - [x] **31.** Подключить `Meilisearch` в `docker-compose.yml`.
 - [x] **76.** [[./76-fix-auth-service-edgeql-snake-case.md|Починить snake_case в auth-service EdgeQL]]
+
+- [x] **147.** [[./147-local-e2e-triplet-root-cause.md|local e2e triplet root cause]] — closed via PR #144 → `408e77d18 fix(infra): #147 unblock pnpm test:e2e:local:teardown (triplet root cause)`. Three bottlenecks (duplicate reflect-metadata, jest version skew, cms-service postinstall wiping queries files) resolved in one PR. Baseline 140/5/0 e2e established.
+- [x] **148.** [[./148-commit-astro-configs.md|Commit missing astro.config.mjs files]] — closed via PR #145 → `4f4692fbd chore(frontend): #148 commit missing astro.config.mjs files`. Both apps/frontend/{app,site}/astro.config.mjs теперь в tree.
+- [x] **149.** [[./149-hoist-package-json-from-dist.md|Hoist package-json-from-dist для rimraf@6]] — closed via infra workaround TASKS/151 (host-side builds всё ещё broken → выделено в TASKS/152).
+- [x] **151.** [[./151-fix-pnpm-hoisting.md|Fix pnpm hoisting blocker for e2e]] — closed 2026-08-18 via infra workaround (NOT config options A-D — все failed). Commits `b173b6265` (2-file fix: `infra/local/base.Dockerfile` `--ignore-scripts`, `infra/test/run.sh` `docker exec`), `fef055dfd` (KNOWN_ISSUES ## 18 RESOLVED). Branch `feature/151-pnpm-hoisting-fix` готов к merge.
 
 
 

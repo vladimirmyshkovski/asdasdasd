@@ -1,6 +1,6 @@
 # 148 — commit missing astro.config.mjs files
 
-**Status:** 🟡 In Progress
+**Status:** ✅ Done (2026-08-14, commit `4f4692fbd`, PR #145)
 **Branch:** `chore/148-commit-astro-configs`
 **Target:** `develop`
 
@@ -59,3 +59,10 @@ apps/frontend/site/package.json:    "@astrojs/tailwind": "^5.0.3",
 - Both должны exit 0
 
 Никаких scoring impact (не service code, не infra — это missing source files).
+
+
+## Verification (2026-08-14)
+
+PR #145 merged → `4f4692fbd chore(frontend): #148 commit missing astro.config.mjs files`.
+Both `apps/frontend/app/astro.config.mjs` и `apps/frontend/site/astro.config.mjs` теперь в tree. `pnpm install` резолвит их @astrojs/tailwind / @astrojs/node / @astrojs/netlify. e2e проходит через `kvads-local-base` image который COPY'ит всю `./apps/` директорию.
+
