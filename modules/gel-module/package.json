@@ -7,7 +7,7 @@
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
   "scripts": {
-    "prebuild": "rimraf dist",
+    "prebuild": "rm -rf dist",
     "build": "nest build",
     "deploy": "sh ./publish.sh",
     "lint": "eslint \"{lib,test}/**/*.ts\"",
@@ -45,7 +45,6 @@
     "eslint-plugin-prettier": "^5.0.0",
     "jest": "^27.5.1",
     "prettier": "^3.8.3",
-    "rimraf": "6",
     "source-map-support": "^0.5.21",
     "supertest": "^7.2.2",
     "ts-jest": "^29.4.11",
