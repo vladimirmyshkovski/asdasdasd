@@ -74,7 +74,14 @@ echo "==> [3/5] Waiting for api-gateway /health..."
 # ----------------------------------------------------------------------------
 echo "==> [4/5] Running e2e tests from $TEST_DIR ..."
 TEST_EXIT=0
-(cd "$TEST_DIR" && pnpm test:e2e) || TEST_EXIT=$?
+# Run tests inside the api-gateway container where the correct pnpm install
+# (with jest+import-local+dep symlinks) lives.
+# - PATH extended so freshApiKey helper finds `gel` CLI via node_modules/.bin
+# - AUTH_GEL_DSN uses container hostname `edgedb` instead of localhost
+#   (host's localhost works for host runs, but tests inside container must
+#   use the docker-compose service name)
+docker exec -w /workspace/apps/backend/api-gateway kvads-e2e-api sh -c \
+    'PATH="$(pwd)/node_modules/.bin:$PATH" AUTH_GEL_DSN="gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure" pnpm test:e2e' || TEST_EXIT=$?
 
 # ----------------------------------------------------------------------------
 # Step 5: Teardown (optional)
