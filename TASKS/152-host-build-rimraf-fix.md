@@ -1,8 +1,8 @@
 # 152 — Replace `rimraf dist` → `rm -rf dist` in all module prebuild scripts (host-side pnpm fix)
 
-**Status:** 🔴 Backlog — surfaced 2026-08-18 как permanent fix для host-side `pnpm --filter @kvads/*-module build`
+**Status:** ✅ Done (2026-08-18, commit `49308faeb`, branch `feature/152-rimraf-rm-dist`)
 **Date:** 2026-08-18
-**Branch:** TBD (`feature/152-rimraf-rm-dist` from `develop`)
+**Branch:** `feature/152-rimraf-rm-dist` → merged via PR
 **Target:** `develop`
 **Priority:** 🟡 Medium — не блокирует e2e (закрыто в #151), блокирует локальную разработку модулей вне Docker
 
