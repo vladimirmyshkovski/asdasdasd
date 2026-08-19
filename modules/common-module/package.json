@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "main": "./dist/index.js",
   "scripts": {
-    "prebuild": "rimraf dist",
+    "prebuild": "rm -rf dist",
     "build": "nest build",
     "deploy": "sh ./publish.sh",
     "lint": "eslint \"{lib,test}/**/*.ts\"",
@@ -35,7 +35,6 @@
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",
     "@types/node": "^26.0.0",
-    "rimraf": "6",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
     "eslint": "^8.55.0",
