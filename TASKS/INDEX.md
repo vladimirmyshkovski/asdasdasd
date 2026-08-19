@@ -68,7 +68,7 @@ kanban-plugin: board
 - [ ] **132.** [[./132-geldata-gel-upstream-issue-filing.md|File KNOWN_ISSUES #11 upstream issue to geldata/gel]] — no code change, just GH issue filing. Draft at `.omo/drafts/geldata-gel-issue-pointers-empty.md`.
 - [ ] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
 
-- [ ] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
+- [x] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
 ## In Progress
 
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
