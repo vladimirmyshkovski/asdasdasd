@@ -904,3 +904,41 @@ CMD ["node", "apps/backend/api-gateway/dist/main.js"]
 **Score impact:** 0pt (build fix, не CVE). Unblocks `docker compose build` для обоих сервисов.
 
 **Где встречалось:** 2026-08-14 при первой попытке `docker compose -f infra/test/docker-compose.yml build --no-cache api`. Потрачено ~30 минут debugging `cannot copy to non-directory` пока не обнаружено что COPY lines были добавлены в `9e515127f` после `cbe7d7424` (commit "fully passing local e2e suite"). Зафиксировано для исторической трассировки.
+
+## 18. pnpm 9.15.0+ не хойстит transitive deps — workaround via containerized test runner + `--ignore-scripts` in base image
+
+**Дата:** 2026-08-17 → 2026-08-18
+**Связанные задачи:** TASKS/149 (closed via #151 workaround), TASKS/151, PR #147 (root cause triplet)
+**Статус:** **RESOLVED via #151 containerized test runner** (commit `b173b6265`)
+
+**Symptom:** `pnpm test:e2e:local:teardown` падает с:
+
+```
+Error: Cannot find module 'import-local'
+Require stack: .pnpm/jest@29.7.0_.../node_modules/jest/bin/jest.js
+```
+
+(аналогично: `Cannot find module 'package-json-from-dist'` при `rimraf dist` в prebuild любого модуля)
+
+**Root cause:** pnpm 9.15.0 (и 10.x — тестировано) не symlink'ит transitive deps в `.pnpm/<pkg>@<ver>/node_modules/`. Только сам пакет лежит там. Кога Nest.js/cli @9.5.0 делает `require('import-local')`, Node ищет `import-local` в `.pnpm/@nestjs+cli@9.5.0_.../node_modules/import-local/` — не находит, дальше up по дереву — тоже нет, падает `MODULE_NOT_FOUND`. Подтверждено reproducible в минимальном `{"name":"t","dependencies":{"rimraf":"6.1.3"}}` package. Это **pnpm bug**, не config.
+
+**Tried (не помогло):** `pnpm.overrides`, `pnpm-workspace.yaml#overrides`, `public-hoist-pattern[]=*glob*,*package-json-from-dist,*`, `node-linker=hoisted` (ломает e2e через cms-service:down), `pnpm@10.34.5`, `--frozen-lockfile --force` (non-deterministic). Подробно: TASKS/149 + TASKS/151.
+
+**Workaround (commit `b173b6265`):**
+
+1. **`infra/local/base.Dockerfile`** — `--ignore-scripts` к `pnpm install --frozen-lockfile`:
+   - Спасает `queries.{js,d.ts}` от `cms-service`'овского `pnpm generate --force-overwrite`
+     (wipe всего edgeql/, потом `:queries` падает без DB → файлы не регенерируются)
+   - В Docker image собираются с правильной `node_modules/` (pnpm не в isolated mode попадает локально, а полный pnpm install создаёт правильные symlinks)
+
+2. **`infra/test/run.sh`** — `pnpm test:e2e` запускается в api-gateway контейнере через `docker exec`, не на хосте:
+   - Внутри контейнера `node_modules/.bin` имеет все бинари с правильными deps через symlinks
+   - `PATH` явно проставлен чтобы `freshApiKey` helper нашёл `gel` CLI
+   - `AUTH_GEL_DSN=gel://edgedb:secret@edgedb:5656/...` (не localhost) — Docker DNS используется внутри сети
+
+**Verified:** `pnpm test:e2e:local:teardown` → 14/14, 140 passed, 5 skipped. Точно как baseline PR #147 (140/5/0).
+
+**Score impact:** 0pt (build/test fix, не CVE).
+
+**Permanent fix** (out of scope для MVP): upgrade pnpm на 11.x или заменить `rimraf dist` на `rm -rf dist` во ВСЕХ 16 modules + services prebuild. (Alternative: переписать test runner на Go/python/bash чтобы не зависеть от локального pnpm install).
+
