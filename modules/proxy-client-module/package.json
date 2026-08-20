@@ -24,7 +24,6 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "ioredis": "^5.4.1",
-    "nanoid": "^5.0.7",
     "package-json-from-dist": "^1.0.1",
     "rxjs": "^7.8.2",
     "tslib": "^2.6.0"
@@ -74,6 +73,15 @@
         "lines": 80
       }
     },
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "transformIgnorePatterns": [
+      "node_modules/(?!nanoid|@nestjs/axios)"
+    ],
+    "globals": {
+      "ts-jest": {
+        "isolatedModules": true,
+        "useESM": false
+      }
+    }
   }
 }

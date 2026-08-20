@@ -1,8 +1,4 @@
-import {
-  DynamicModule,
-  Module,
-  Provider,
-} from '@nestjs/common';
+import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { ConfigFactory, ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
 import Redis from 'ioredis';
@@ -37,7 +33,7 @@ export class ProxyClientModule {
       // Multi-binding: ProxyProviderRegistry accepts both concrete providers
       // via useFactory + inject. Compatible with NestJS 11 strict typing.
       {
-        provide: ProxyProviderRegistry.PROVIDERS_TOKEN,
+        provide: ProxyProviderRegistry.providersToken,
         useFactory: (a: ASocksProvider, b: IPRoyalProvider) => [a, b],
         inject: [ASocksProvider, IPRoyalProvider],
       },

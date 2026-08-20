@@ -23,12 +23,17 @@ const ALLOC_RESPONSE = {
   expires_at: new Date(Date.now() + 30 * 60_000).toISOString(),
 };
 
-function makeHttp(getImpl: any, postImpl: any) {
+function makeHttp(postImpl: any, getImpl: any) {
+  const noopInterceptor = { use: () => 0, eject: () => true };
   return {
-    get: getImpl,
     post: postImpl,
+    get: getImpl,
     axiosRef: {
       defaults: { headers: {} as Record<string, string> },
+      interceptors: {
+        request: noopInterceptor,
+        response: noopInterceptor,
+      },
     },
   } as unknown as HttpService;
 }
@@ -40,7 +45,10 @@ const baseConfig = {
 
 describe('IPRoyalProvider', () => {
   it('declares identity + supported sub-types', () => {
-    const http = makeHttp(() => of({}), () => of({}));
+    const http = makeHttp(
+      () => of({}),
+      () => of({}),
+    );
     const provider = new IPRoyalProvider(
       http,
       new ConfigService(baseConfig as any),
@@ -53,7 +61,7 @@ describe('IPRoyalProvider', () => {
 
   it('allocateSlot maps response to ProxySlotCredentials (Bearer auth)', async () => {
     const get = jest.fn(() => of({ data: ALLOC_RESPONSE }));
-    const http = makeHttp(get, () => of({}));
+    const http = makeHttp(() => of({}), get);
     const provider = new IPRoyalProvider(
       http,
       new ConfigService(baseConfig as any),
@@ -78,8 +86,12 @@ describe('IPRoyalProvider', () => {
 
   it('allocateSlot maps provider errors to ProviderError', async () => {
     const http = makeHttp(
-      () => throwError(() => ({ message: 'unauthorized', response: { status: 401 } })),
       () => of({}),
+      () =>
+        throwError(() => ({
+          message: 'unauthorized',
+          response: { status: 401 },
+        })),
     );
     const provider = new IPRoyalProvider(
       http,
@@ -87,7 +99,7 @@ describe('IPRoyalProvider', () => {
     );
 
     await expect(provider.allocateSlot(ALLOC_INPUT)).rejects.toMatchObject({
-      code: ProxyErrorCode.PROVIDER_API_ERROR,
+      code: ProxyErrorCode.ProviderApiError,
       details: { statusCode: 401 },
     });
   });
@@ -113,7 +125,7 @@ describe('IPRoyalProvider', () => {
         data: { ...ALLOC_RESPONSE, session_id: 'rotated-ir' },
       }),
     );
-    const http = makeHttp(() => of({}), post);
+    const http = makeHttp(post, () => of({}));
     const provider = new IPRoyalProvider(
       http,
       new ConfigService(baseConfig as any),
@@ -130,7 +142,7 @@ describe('IPRoyalProvider', () => {
     const get = jest.fn(() =>
       of({ data: { bytes_sent: 4096, bytes_received: 8192 } }),
     );
-    const http = makeHttp(get, () => of({}));
+    const http = makeHttp(() => of({}), get);
     const provider = new IPRoyalProvider(
       http,
       new ConfigService(baseConfig as any),

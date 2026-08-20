@@ -11,10 +11,7 @@ import {
 } from './proxy-provider.interface';
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
-import {
-  configureHttpClient,
-  mapAxiosError,
-} from '../factories/http.factory';
+import { configureHttpClient, mapAxiosError } from '../factories/http.factory';
 import { ConfigurationError } from '../errors/configuration-error';
 import { ProviderError } from '../errors/provider-error';
 
@@ -28,7 +25,7 @@ interface IPRoyalSlotResponse {
   expires_at: string;
 }
 
-interface IPRoyalRotateResponse extends IPRoyalSlotResponse {}
+type IPRoyalRotateResponse = IPRoyalSlotResponse;
 
 interface IPRoyalTrafficResponse {
   bytes_sent: number;
@@ -63,9 +60,7 @@ export class IPRoyalProvider implements ProxyProvider {
     });
   }
 
-  async allocateSlot(
-    input: AllocateSlotInput,
-  ): Promise<ProxySlotCredentials> {
+  async allocateSlot(input: AllocateSlotInput): Promise<ProxySlotCredentials> {
     try {
       const { data } = await firstValueFrom(
         this.http.get<IPRoyalSlotResponse>('/v1/proxy/allocate', {
@@ -79,10 +74,10 @@ export class IPRoyalProvider implements ProxyProvider {
       return this.toCredentials(input, data);
     } catch (err) {
       const mapped = mapAxiosError(err);
-      throw new ProviderError(
-        `IPRoyal allocate failed: ${mapped.message}`,
-        { statusCode: mapped.statusCode, raw: mapped.raw },
-      );
+      throw new ProviderError(`IPRoyal allocate failed: ${mapped.message}`, {
+        statusCode: mapped.statusCode,
+        raw: mapped.raw,
+      });
     }
   }
 
@@ -114,10 +109,10 @@ export class IPRoyalProvider implements ProxyProvider {
       return this.toCredentials(input, data);
     } catch (err) {
       const mapped = mapAxiosError(err);
-      throw new ProviderError(
-        `IPRoyal rotate failed: ${mapped.message}`,
-        { statusCode: mapped.statusCode, raw: mapped.raw },
-      );
+      throw new ProviderError(`IPRoyal rotate failed: ${mapped.message}`, {
+        statusCode: mapped.statusCode,
+        raw: mapped.raw,
+      });
     }
   }
 
@@ -149,9 +144,7 @@ export class IPRoyalProvider implements ProxyProvider {
   ): ProxySlotCredentials {
     const expires = new Date(r.expires_at);
     if (Number.isNaN(expires.getTime())) {
-      expires.setTime(
-        Date.now() + input.stickyDurationMinutes * 60_000,
-      );
+      expires.setTime(Date.now() + input.stickyDurationMinutes * 60_000);
     }
     return {
       host: r.host,

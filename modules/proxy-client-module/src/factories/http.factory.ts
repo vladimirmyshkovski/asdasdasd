@@ -58,11 +58,28 @@ export interface ProviderApiError {
   raw?: unknown;
 }
 
+interface ErrorWithResponse {
+  message?: string;
+  response?: { status?: number; data?: unknown };
+}
+
+function hasResponseShape(e: unknown): e is ErrorWithResponse {
+  return typeof e === 'object' && e !== null && 'response' in e;
+}
+
 export function mapAxiosError(error: unknown): ProviderApiError {
   if (error instanceof AxiosError) {
     return {
       statusCode: error.response?.status,
       message: error.message,
+      raw: error.response?.data,
+    };
+  }
+  // Plain-object errors (e.g. \`throwError(() => ({ message, response: { status } }))\` in tests)
+  if (hasResponseShape(error)) {
+    return {
+      statusCode: error.response?.status,
+      message: error.message ?? 'Unknown error',
       raw: error.response?.data,
     };
   }

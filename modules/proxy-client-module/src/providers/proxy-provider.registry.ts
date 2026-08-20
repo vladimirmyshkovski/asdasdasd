@@ -20,9 +20,9 @@ export class ProxyProviderRegistry {
    * DI token for the array of registered providers. Exported so ProxyClientModule
    * can reference it directly (avoids stringly-typed tokens).
    */
-  public static readonly PROVIDERS_TOKEN = Symbol('PROXY_PROVIDERS');
+  public static readonly providersToken = Symbol('PROXY_PROVIDERS');
 
-  private static readonly DEFAULT_PRIORITY: Record<
+  private static readonly defaultPriority: Record<
     ProxySubType,
     readonly ProxyProviderName[]
   > = {
@@ -38,7 +38,7 @@ export class ProxyProviderRegistry {
   private readonly logger = new Logger(ProxyProviderRegistry.name);
 
   constructor(
-    @Inject(ProxyProviderRegistry.PROVIDERS_TOKEN)
+    @Inject(ProxyProviderRegistry.providersToken)
     allProviders: ProxyProvider[],
   ) {
     this.providers = new Map();
@@ -46,9 +46,9 @@ export class ProxyProviderRegistry {
       this.providers.set(p.name, p);
     }
     this.logger.log(
-      `ProxyProviderRegistry initialized with: ${Array.from(
-        this.providers.keys(),
-      ).join(', ') || '(none)'}`,
+      `ProxyProviderRegistry initialized with: ${
+        Array.from(this.providers.keys()).join(', ') || '(none)'
+      }`,
     );
   }
 
@@ -90,7 +90,7 @@ export class ProxyProviderRegistry {
       return p;
     }
 
-    const priority = ProxyProviderRegistry.DEFAULT_PRIORITY[proxySubType];
+    const priority = ProxyProviderRegistry.defaultPriority[proxySubType];
     for (const name of priority) {
       const p = this.providers.get(name);
       if (p && p.supportedSubTypes.includes(proxySubType)) {

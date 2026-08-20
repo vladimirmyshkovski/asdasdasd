@@ -24,11 +24,16 @@ const ALLOC_RESPONSE = {
 };
 
 function makeHttp(postImpl: any, getImpl: any) {
+  const noopInterceptor = { use: () => 0, eject: () => true };
   return {
     post: postImpl,
     get: getImpl,
     axiosRef: {
       defaults: { headers: {} as Record<string, string> },
+      interceptors: {
+        request: noopInterceptor,
+        response: noopInterceptor,
+      },
     },
   } as unknown as HttpService;
 }
@@ -40,7 +45,10 @@ const baseConfig = {
 
 describe('ASocksProvider', () => {
   it('declares identity + supported sub-types', () => {
-    const http = makeHttp(() => of({}), () => of({}));
+    const http = makeHttp(
+      () => of({}),
+      () => of({}),
+    );
     const provider = new ASocksProvider(
       http,
       new ConfigService(baseConfig as any),
@@ -78,7 +86,11 @@ describe('ASocksProvider', () => {
 
   it('allocateSlot maps provider errors to ProviderError', async () => {
     const http = makeHttp(
-      () => throwError(() => ({ message: 'bad gateway', response: { status: 502 } })),
+      () =>
+        throwError(() => ({
+          message: 'bad gateway',
+          response: { status: 502 },
+        })),
       () => of({}),
     );
     const provider = new ASocksProvider(
@@ -87,7 +99,7 @@ describe('ASocksProvider', () => {
     );
 
     await expect(provider.allocateSlot(ALLOC_INPUT)).rejects.toMatchObject({
-      code: ProxyErrorCode.PROVIDER_API_ERROR,
+      code: ProxyErrorCode.ProviderApiError,
       details: { statusCode: 502 },
     });
   });

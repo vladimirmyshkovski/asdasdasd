@@ -13,9 +13,7 @@ import {
   ProviderSessionRef,
   ProviderTrafficStatsRaw,
 } from './providers/proxy-provider.interface';
-import {
-  ProxyErrorCode,
-} from './errors/proxy.errors';
+import { ProxyErrorCode } from './errors/proxy.errors';
 
 function fakeProvider(
   name: ProxyProviderName,
@@ -73,14 +71,15 @@ function makeStorage(seed?: ProxySlot) {
     deleteSlot: jest.fn(async () => {
       stored = null;
     }),
-    listSlotsByOrganization: jest.fn(async () =>
-      stored ? [stored] : [],
-    ),
+    listSlotsByOrganization: jest.fn(async () => (stored ? [stored] : [])),
   } as unknown as ProxySlotStorage;
 }
 
 const configMock = new ConfigService({
-  proxyClient: { defaultStickyDurationMinutes: 30, defaultProxySubType: 'Residential' },
+  proxyClient: {
+    defaultStickyDurationMinutes: 30,
+    defaultProxySubType: 'Residential',
+  },
 } as any);
 
 describe('ProxyClientService', () => {
@@ -98,7 +97,7 @@ describe('ProxyClientService', () => {
     expect(slot.id).toMatch(/^slot_/);
     // Residential priority IPRoyal first → IPRoyal should be chosen
     expect(slot.providerName).toBe(ProxyProviderName.IPRoyal);
-    expect((storage.saveSlot as jest.Mock)).toHaveBeenCalled();
+    expect(storage.saveSlot as jest.Mock).toHaveBeenCalled();
   });
 
   it('allocateProxy prefers explicit preferredProvider when given', async () => {
@@ -148,11 +147,9 @@ describe('ProxyClientService', () => {
     const registry = new ProxyProviderRegistry([ASOCKS]);
     const service = new ProxyClientService(registry, storage, configMock);
 
-    await expect(service.releaseProxy('slot_missing')).rejects.toMatchObject(
-      {
-        code: ProxyErrorCode.SLOT_NOT_FOUND,
-      },
-    );
+    await expect(service.releaseProxy('slot_missing')).rejects.toMatchObject({
+      code: ProxyErrorCode.SlotNotFound,
+    });
   });
 
   it('rotateProxy returns a new slot and releases the old one', async () => {

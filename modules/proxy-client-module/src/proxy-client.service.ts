@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { nanoid } from 'nanoid';
+import { randomUUID } from 'node:crypto';
 import { ProxyClientService as ProxyClientServiceContract } from './proxy-client.service.contract';
 import { AllocateProxyInput } from './dto/allocate-proxy.dto';
 import { ProxySlot } from './dto/proxy-slot.dto';
@@ -9,7 +9,6 @@ import { ProxySubType } from './dto/proxy-sub-type.enum';
 import { ProxyProviderRegistry } from './providers/proxy-provider.registry';
 import { ProxySlotStorage } from './storage/proxy-slot.storage';
 import { ProxyNotFoundError } from './errors/proxy-not-found.error';
-import { ConfigurationError } from './errors/configuration-error';
 
 /**
  * Public facade. Consumer (telegram-service) uses only these methods.
@@ -20,8 +19,8 @@ import { ConfigurationError } from './errors/configuration-error';
 @Injectable()
 export class ProxyClientService implements ProxyClientServiceContract {
   private readonly logger = new Logger(ProxyClientService.name);
-  private static readonly DEFAULT_STICKY_MIN = 30;
-  private static readonly DEFAULT_SUB_TYPE = ProxySubType.Residential;
+  private static readonly defaultStickyMin = 30;
+  private static readonly defaultSubType = ProxySubType.Residential;
 
   constructor(
     private readonly registry: ProxyProviderRegistry,
@@ -39,7 +38,7 @@ export class ProxyClientService implements ProxyClientServiceContract {
       input.stickyDurationMinutes ??
       this.config.get<number>(
         'proxyClient.defaultStickyDurationMinutes',
-        ProxyClientService.DEFAULT_STICKY_MIN,
+        ProxyClientService.defaultStickyMin,
       );
 
     const creds = await provider.allocateSlot({
@@ -51,7 +50,7 @@ export class ProxyClientService implements ProxyClientServiceContract {
 
     const now = new Date();
     const slot: ProxySlot = {
-      id: `slot_${nanoid(12)}`,
+      id: `slot_${randomUUID()}`,
       organizationId: input.organizationId,
       providerName: provider.name,
       host: creds.host,
@@ -97,9 +96,7 @@ export class ProxyClientService implements ProxyClientServiceContract {
         proxySubType: oldSlot.proxySubType,
         stickyDurationMinutes: Math.max(
           5,
-          Math.ceil(
-            (oldSlot.expiresAt.getTime() - Date.now()) / 60_000,
-          ),
+          Math.ceil((oldSlot.expiresAt.getTime() - Date.now()) / 60_000),
         ),
       },
     );
@@ -112,7 +109,7 @@ export class ProxyClientService implements ProxyClientServiceContract {
 
     const now = new Date();
     const newSlot: ProxySlot = {
-      id: `slot_${nanoid(12)}`,
+      id: `slot_${randomUUID()}`,
       organizationId: oldSlot.organizationId,
       providerName: provider.name,
       host: creds.host,

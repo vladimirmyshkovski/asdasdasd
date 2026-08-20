@@ -3,7 +3,7 @@ import { ProxyError, ProxyErrorCode } from './proxy.errors';
 export class ProxyExpiredError extends ProxyError {
   constructor(slotId: string, details?: Record<string, unknown>) {
     super(
-      ProxyErrorCode.SLOT_EXPIRED,
+      ProxyErrorCode.SlotExpired,
       `Proxy slot '${slotId}' has expired (Redis TTL reached)`,
       { slotId, ...details },
     );

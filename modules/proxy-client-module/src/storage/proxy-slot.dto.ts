@@ -17,13 +17,12 @@ export interface ProxySlotRedisShape {
   countryCode: string;
   stickySessionId: string;
   allocatedAt: string; // ISO date
-  expiresAt: string;   // ISO date
+  expiresAt: string; // ISO date
   trafficUsedBytes: number;
 }
 
 /** Redis key constants. Single source of truth, used by storage + tests. */
 export const REDIS_KEYS = {
   slot: (slotId: string) => `proxy:slot:${slotId}`,
-  orgIndex: (organizationId: string) =>
-    `proxy:org:${organizationId}:slots`,
+  orgIndex: (organizationId: string) => `proxy:org:${organizationId}:slots`,
 } as const;

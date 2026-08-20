@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { ProxySlot } from '../dto/proxy-slot.dto';
-import {
-  ProxySlotRedisShape,
-  REDIS_KEYS,
-} from './proxy-slot.dto';
+import { ProxySlotRedisShape, REDIS_KEYS } from './proxy-slot.dto';
 
 /**
  * Redis-backed slot storage. TTL-based cleanup (Redis EX command).
@@ -48,10 +45,7 @@ export class ProxySlotStorage {
     return this.fromShape(JSON.parse(raw) as ProxySlotRedisShape);
   }
 
-  async deleteSlot(
-    slotId: string,
-    organizationId: string,
-  ): Promise<void> {
+  async deleteSlot(slotId: string, organizationId: string): Promise<void> {
     await this.redis
       .multi()
       .del(REDIS_KEYS.slot(slotId))
@@ -59,12 +53,8 @@ export class ProxySlotStorage {
       .exec();
   }
 
-  async listSlotsByOrganization(
-    organizationId: string,
-  ): Promise<ProxySlot[]> {
-    const ids = await this.redis.smembers(
-      REDIS_KEYS.orgIndex(organizationId),
-    );
+  async listSlotsByOrganization(organizationId: string): Promise<ProxySlot[]> {
+    const ids = await this.redis.smembers(REDIS_KEYS.orgIndex(organizationId));
     if (ids.length === 0) return [];
     const slots: ProxySlot[] = [];
     for (const id of ids) {

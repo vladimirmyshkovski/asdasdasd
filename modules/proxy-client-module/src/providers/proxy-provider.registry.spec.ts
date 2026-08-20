@@ -1,8 +1,5 @@
 import { ProxyProviderRegistry } from './proxy-provider.registry';
-import {
-  ProxyProvider,
-  PROXY_PROVIDER,
-} from './proxy-provider.interface';
+import { ProxyProvider, PROXY_PROVIDER } from './proxy-provider.interface';
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { ConfigurationError } from '../errors/configuration-error';
@@ -60,9 +57,9 @@ describe('ProxyProviderRegistry', () => {
   it('auto-select for Mobile falls back to ASocks', () => {
     const reg = new ProxyProviderRegistry([IPROYAL_RESIDENTIAL]);
     // IPRoyal doesn't support Mobile, so it should throw
-    expect(() =>
-      reg.getRecommendedProvider(ProxySubType.Mobile),
-    ).toThrow(ConfigurationError);
+    expect(() => reg.getRecommendedProvider(ProxySubType.Mobile)).toThrow(
+      ConfigurationError,
+    );
   });
 
   it('getProvider throws on missing provider', () => {

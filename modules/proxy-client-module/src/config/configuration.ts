@@ -10,13 +10,11 @@ export const proxyClientConfig = registerAs(
   (): ProxyClientConfig => ({
     asocks: {
       apiKey: process.env.ASOCKS_API_KEY ?? '',
-      baseUrl:
-        process.env.ASOCKS_BASE_URL ?? 'https://api.asocks.com/v2',
+      baseUrl: process.env.ASOCKS_BASE_URL ?? 'https://api.asocks.com/v2',
     },
     iproyal: {
       apiKey: process.env.IPROYAL_API_KEY ?? '',
-      baseUrl:
-        process.env.IPROYAL_BASE_URL ?? 'https://api.iproyal.com/v1',
+      baseUrl: process.env.IPROYAL_BASE_URL ?? 'https://api.iproyal.com/v1',
     },
     redis: {
       host: process.env.REDIS_HOST ?? 'localhost',

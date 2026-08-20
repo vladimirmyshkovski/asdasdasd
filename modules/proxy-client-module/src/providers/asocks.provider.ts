@@ -11,10 +11,7 @@ import {
 } from './proxy-provider.interface';
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
-import {
-  configureHttpClient,
-  mapAxiosError,
-} from '../factories/http.factory';
+import { configureHttpClient, mapAxiosError } from '../factories/http.factory';
 import { ConfigurationError } from '../errors/configuration-error';
 import { ProviderError } from '../errors/provider-error';
 
@@ -27,7 +24,7 @@ interface ASocksSlotResponse {
   expires_at: string; // ISO
 }
 
-interface ASocksRotateResponse extends ASocksSlotResponse {}
+type ASocksRotateResponse = ASocksSlotResponse;
 
 interface ASocksTrafficResponse {
   bytes_sent: number;
@@ -62,9 +59,7 @@ export class ASocksProvider implements ProxyProvider {
     });
   }
 
-  async allocateSlot(
-    input: AllocateSlotInput,
-  ): Promise<ProxySlotCredentials> {
+  async allocateSlot(input: AllocateSlotInput): Promise<ProxySlotCredentials> {
     try {
       const { data } = await firstValueFrom(
         this.http.post<ASocksSlotResponse>('/proxy/allocate', {
@@ -76,10 +71,10 @@ export class ASocksProvider implements ProxyProvider {
       return this.toCredentials(input, data);
     } catch (err) {
       const mapped = mapAxiosError(err);
-      throw new ProviderError(
-        `ASocks allocate failed: ${mapped.message}`,
-        { statusCode: mapped.statusCode, raw: mapped.raw },
-      );
+      throw new ProviderError(`ASocks allocate failed: ${mapped.message}`, {
+        statusCode: mapped.statusCode,
+        raw: mapped.raw,
+      });
     }
   }
 
@@ -112,10 +107,10 @@ export class ASocksProvider implements ProxyProvider {
       return this.toCredentials(input, data);
     } catch (err) {
       const mapped = mapAxiosError(err);
-      throw new ProviderError(
-        `ASocks rotate failed: ${mapped.message}`,
-        { statusCode: mapped.statusCode, raw: mapped.raw },
-      );
+      throw new ProviderError(`ASocks rotate failed: ${mapped.message}`, {
+        statusCode: mapped.statusCode,
+        raw: mapped.raw,
+      });
     }
   }
 
@@ -148,9 +143,7 @@ export class ASocksProvider implements ProxyProvider {
     const expires = new Date(r.expires_at);
     if (Number.isNaN(expires.getTime())) {
       // Fallback: derive from stickyDurationMinutes
-      expires.setTime(
-        Date.now() + input.stickyDurationMinutes * 60_000,
-      );
+      expires.setTime(Date.now() + input.stickyDurationMinutes * 60_000);
     }
     return {
       host: r.host,

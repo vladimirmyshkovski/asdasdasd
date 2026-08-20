@@ -4,16 +4,16 @@
  * Internal (not NestJS HttpException) — consumers handle translation.
  */
 export enum ProxyErrorCode {
-  PROVIDER_NOT_FOUND = 'PROVIDER_NOT_FOUND',
-  SUBTYPE_NOT_SUPPORTED = 'SUBTYPE_NOT_SUPPORTED',
-  ALLOCATION_FAILED = 'ALLOCATION_FAILED',
-  SLOT_NOT_FOUND = 'SLOT_NOT_FOUND',
-  SLOT_EXPIRED = 'SLOT_EXPIRED',
-  ROTATION_FAILED = 'ROTATION_FAILED',
-  RELEASE_FAILED = 'RELEASE_FAILED',
-  TRAFFIC_STATS_FAILED = 'TRAFFIC_STATS_FAILED',
-  CONFIGURATION_ERROR = 'CONFIGURATION_ERROR',
-  PROVIDER_API_ERROR = 'PROVIDER_API_ERROR',
+  ProviderNotFound = 'PROVIDER_NOT_FOUND',
+  SubtypeNotSupported = 'SUBTYPE_NOT_SUPPORTED',
+  AllocationFailed = 'ALLOCATION_FAILED',
+  SlotNotFound = 'SLOT_NOT_FOUND',
+  SlotExpired = 'SLOT_EXPIRED',
+  RotationFailed = 'ROTATION_FAILED',
+  ReleaseFailed = 'RELEASE_FAILED',
+  TrafficStatsFailed = 'TRAFFIC_STATS_FAILED',
+  ConfigurationError = 'CONFIGURATION_ERROR',
+  ProviderApiError = 'PROVIDER_API_ERROR',
 }
 
 export class ProxyError extends Error {
