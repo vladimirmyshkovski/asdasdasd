@@ -68,7 +68,8 @@ kanban-plugin: board
 - [ ] **132.** [[./132-geldata-gel-upstream-issue-filing.md|File KNOWN_ISSUES #11 upstream issue to geldata/gel]] — no code change, just GH issue filing. Draft at `.omo/drafts/geldata-gel-issue-pointers-empty.md`.
 - [ ] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
 
-- [x] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
+- [x] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]]
+- [ ] **153.** [[./153-proxy-client-telegram-integration.md|Integrate proxy-client-module в telegram-service]] — defer #150 integration: GramJS `tcp.connect()` → `proxyClient.allocateProxy()`, e2e test для MTProto login через proxy slot. Блокер для production deploy на VPS. Branch `feature/153-proxy-client-telegram-integration` (TBD). — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
 ## In Progress
 
 - [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
@@ -88,7 +89,7 @@ kanban-plugin: board
 - [ ] **100.** [[./100-fix-dockerfile-builds.md|Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)]] — PR opened on `feature/100-fix-dockerfile-builds`.
 - [ ] **101.** [[./101-fix-gql-stale-error-loading-refs.md|Fix stale `error`/`loading` refs in libs/gql query helpers]] — PR opened on `feature/101-fix-gql-stale-refs`.
 
-- [/] **150.** [[./150-proxy-client-module.md|`proxy-client-module` (Strategy Pattern, MVP)]] — Strategy Pattern для ASocks/IPRoyal провайдеров, Redis storage с TTL. Draft PR #146, branch `feature/150-proxy-client-module`. Wave 1-3 complete (Strategy + Redis + ProxyClientService). Блокер: TASKS/151 fix нужен в develop для rebase и окончательной верификации. → [[./150-proxy-client-module]]
+- [x] **150.** [[./150-proxy-client-module.md|`proxy-client-module` (Strategy Pattern, MVP)]] — library MVP done 2026-08-18. 5 commits merged в develop через squash (`fe5fb0aae` Quality gates: lint clean, 30/30 jest tests, e2e green 140/5/0). Библиотека готова к DI consumption. Integration в telegram-service → [[./153-proxy-client-telegram-integration]]. → [[./150-proxy-client-module]]
 
 
 ## Done
