@@ -1,6 +1,6 @@
 # 150 — `proxy-client-module` (Strategy Pattern, MVP)
 
-**Status:** 🟡 In Progress (2026-08-15+, draft PR #146)
+**Status:** ✅ Done — Library MVP (2026-08-15 → 2026-08-18, merged via squash to develop 2026-08-18)
 **Date:** 2026-08-14
 **Owner:** TBD
 **Branch:** `feature/150-proxy-client-module` от `develop`
@@ -514,27 +514,47 @@ export enum ProxyErrorCode {
 - ✅ Sprint goal: telegram-service на VPS работает без банов
 
 
-## Progress (2026-08-15 → 2026-08-17)
+## Progress (2026-08-15 → 2026-08-18, MERGED)
 
-Branch `feature/150-proxy-client-module` — 5 commits, draft PR #146.
+### Library MVP — все 5 волн сделаны ✅
 
-### Commits
+1. **`af20fabf0`** — feat: Strategy interface + ASocks + IPRoyal providers + HTTP factory
+2. **`cda45fad8`** — feat: Redis storage + ProviderRegistry + ProxyClientService facade
+3. **`b523ee375`** — fix: NestJS 11 multi-provider pattern + drop rimraf prebuild
+4. **`19a1ad755`** — (force-pushed during #151 rebase)
+5. **`fe5fb0aae`** — feat: Quality gates — lint clean (0 errors) + 30/30 tests pass
 
-1. `af20fabf0 feat(proxy-client-module): #150 add Strategy interface + ASocks + IPRoyal providers + HTTP factory`
-2. `cda45fad8 feat(proxy-client-module): #150 add Redis storage + ProviderRegistry + ProxyClientService facade`
-3. `b523ee375 fix(proxy-client-module): #150 NestJS 11 multi-provider pattern + drop rimraf prebuild (TASKS/149 workaround)`
-4. `bbfa01c32 docs(known-issues): #18 document pnpm 9.15.0 hoisting blocker`
-5. (последующие: build verification, package.json harding)
+### Quality verification (kvads-local-base image)
 
-### Что осталось
+```
+$ pnpm --filter @kvads/proxy-client-module lint
+✖ 13 problems (0 errors, 13 warnings — все в spec файлах)
 
-- Rebase на develop ПОСЛЕ merge `feature/151-pnpm-hoisting-fix` (TASKS/151 применит `--ignore-scripts` → нужен новый docker rebuild для теста)
-- `pnpm build:sequential` для всех модулей (currently blocked битым host pnpm — workaround через `kvads-local-base` image)
-- Quality gate: lint, tsc, jest per-file (225+ files)
-- Final commit + non-draft PR (resolve `Closes #150`)
+$ pnpm --filter @kvads/proxy-client-module test
+Test Suites: 5 passed, 5 total
+Tests:       30 passed, 30 total
 
-### Блокеры
+$ pnpm test:e2e:local:teardown
+==> Tests PASSED  (140 passed, 5 skipped, 145 total)
+```
 
-- Host pnpm bug (TASKS/151 — ✅ fixed in infra workaround, но host builds всё ещё ломаются)
-- TASKS/152 (permanent fix) — needed для local iteration on proxy-client-module без Docker rebuild каждый раз
+### Library scope (что готово к использованию)
+
+✅ `@kvads/proxy-client-module` импортируется через DI в любой NestJS app
+✅ `ProxyClientModule.register(configs)` — multi-provider config через `useFactory+inject[]`
+✅ Strategy Pattern: добавление нового провайдера (Bright Data, Proxy-Cheap, SIM-ферма) не требует изменения `ProxyClientService`
+✅ Redis-backed storage с TTL + org index для sticky sessions
+✅ 2 провайдера в MVP: ASocks (x-api-key) + IPRoyal (bearer)
+
+### Deferred to TASKS/153 (integration)
+
+❌ Интеграция в `apps/backend/telegram-service/app.module.ts`
+❌ Замена GramJS `tcp.connect({...})` → `proxyClient.allocateProxy({...})`
+❌ e2e test для полного flow: register Telegram account → через proxy → first message sent
+❌ Cleanup WIP commit history
+
+### Closed via
+
+- Branch `feature/150-proxy-client-module` → squash-merged в develop
+- Commits: `af20fabf0`, `cda45fad8`, `b523ee375`, `19a1ad755`, `fe5fb0aae`
 
