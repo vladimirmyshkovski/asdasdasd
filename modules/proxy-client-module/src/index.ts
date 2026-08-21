@@ -14,3 +14,6 @@ export { ProxySlot } from './dto/proxy-slot.dto';
 export { TrafficStats } from './dto/traffic-stats.dto';
 export { ProxyError } from './errors/proxy.errors';
 export { ProxyErrorCode } from './errors/proxy.errors';
+export { asocksConfig } from './config/asocks.config';
+export { iproyalConfig } from './config/iproyal.config';
+export { redisConfig } from './config/redis.config';

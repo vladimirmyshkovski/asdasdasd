@@ -172,6 +172,11 @@ services:
       GEL_CLIENT_TLS_SECURITY: insecure
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
+      TELEGRAM_USE_PROXY: ${TELEGRAM_USE_PROXY:-false}
+      ASOCKS_API_KEY: ${ASOCKS_API_KEY:-}
+      ASOCKS_BASE_URL: ${ASOCKS_BASE_URL:-https://api.asocks.com/v2}
+      IPROYAL_API_KEY: ${IPROYAL_API_KEY:-}
+      IPROYAL_BASE_URL: ${IPROYAL_BASE_URL:-https://api.iproyal.com/v1}
     ports:
       - '127.0.0.1:4003:4003'
     volumes:
