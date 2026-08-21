@@ -1,6 +1,6 @@
 # Task #100: Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)
 
-**Status**: In Progress (PR opened on `feature/100-fix-dockerfile-builds`)
+**Status**: ✅ Done (merged 2026-07-15 via PR #68 → `520e7cadb fix(dockerfile,libs/gql): #100 unblock app + telegram-service CI builds`)
 **Branch**: `feature/100-fix-dockerfile-builds`
 **Predecessors**: PR #67 (Task #99 — CI e2e pipeline). PR #67 exposed these pre-existing bugs by building all 6 services per PR.
 **Discovered**: While running PR #67 CI — `build-pr-image` matrix had 2 failures that blocked downstream e2e.

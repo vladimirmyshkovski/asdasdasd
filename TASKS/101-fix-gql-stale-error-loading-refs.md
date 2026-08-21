@@ -1,6 +1,6 @@
 # Task #101: Fix stale `error`/`loading` refs in libs/gql query helpers
 
-**Status**: In Progress (PR opened on `feature/101-fix-gql-stale-refs`)
+**Status**: ✅ Done (merged 2026-07-15 via PR #69 → `f1a74966b Merge pull request #69 from vladimirmyshkovski/feature/101-fix-gql-stale-refs` + `ac3b97c07 fix(libs/gql): #101 remove stale error/loading refs from 19 query helpers`)
 **Branch**: `feature/101-fix-gql-stale-refs`
 **Predecessors**: Task #100 (PR #68, merged) — rimraf fix unblocked `apps/frontend/app/Dockerfile` build, but exposed this pre-existing stale-ref bug.
 
