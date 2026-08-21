@@ -12,7 +12,6 @@ import {
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { configureHttpClient, mapAxiosError } from '../factories/http.factory';
-import { ConfigurationError } from '../errors/configuration-error';
 import { ProviderError } from '../errors/provider-error';
 
 interface IPRoyalSlotResponse {
@@ -41,6 +40,7 @@ export class IPRoyalProvider implements ProxyProvider {
   ];
 
   private readonly logger = new Logger(IPRoyalProvider.name);
+  private configured = false;
 
   constructor(
     private readonly http: HttpService,
@@ -49,10 +49,12 @@ export class IPRoyalProvider implements ProxyProvider {
     const apiKey = this.config.get<string>('iproyal.apiKey');
     const baseUrl = this.config.get<string>('iproyal.baseUrl');
     if (!apiKey || !baseUrl) {
-      throw new ConfigurationError(
-        'IPRoyalProvider: iproyal.apiKey and iproyal.baseUrl must be configured',
+      this.logger.warn(
+        'IPRoyalProvider: iproyal.apiKey or iproyal.baseUrl not configured — provider disabled',
       );
+      return;
     }
+    this.configured = true;
     configureHttpClient(this.http, {
       baseURL: baseUrl,
       apiKey,
@@ -60,7 +62,16 @@ export class IPRoyalProvider implements ProxyProvider {
     });
   }
 
+  private ensureConfigured(): void {
+    if (!this.configured) {
+      throw new ProviderError(
+        'IPRoyalProvider not configured: set IPROYAL_API_KEY and IPROYAL_BASE_URL',
+      );
+    }
+  }
+
   async allocateSlot(input: AllocateSlotInput): Promise<ProxySlotCredentials> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.get<IPRoyalSlotResponse>('/v1/proxy/allocate', {
@@ -82,6 +93,9 @@ export class IPRoyalProvider implements ProxyProvider {
   }
 
   async releaseSlot(sessions: ProviderSessionRef): Promise<void> {
+    if (!this.configured) {
+      return;
+    }
     try {
       await firstValueFrom(
         this.http.post('/v1/proxy/release', {
@@ -100,6 +114,7 @@ export class IPRoyalProvider implements ProxyProvider {
     sessions: ProviderSessionRef,
     input: AllocateSlotInput,
   ): Promise<ProxySlotCredentials> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.post<IPRoyalRotateResponse>('/v1/proxy/rotate', {
@@ -119,6 +134,7 @@ export class IPRoyalProvider implements ProxyProvider {
   async getTrafficStats(
     sessions: ProviderSessionRef,
   ): Promise<ProviderTrafficStatsRaw> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.get<IPRoyalTrafficResponse>('/v1/proxy/traffic', {

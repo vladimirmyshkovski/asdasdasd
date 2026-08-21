@@ -22,6 +22,7 @@
 8. [Сервис: `payment-service` (gRPC :4004)](#8-сервис-payment-service-grpc-4004)
 9. [Сервис: `billing-service` (gRPC :4005)](#9-сервис-billing-service-grpc-4005)
 10. [Модуль: `@kvads/pexels-module` (конфигурация в `src/config/`)](#10-модуль-kvadspexels-module-конфигурация-в-srcconfig)
+10a. [Модуль: `@kvads/proxy-client-module` (TASKS/153)](#10a-модуль-kvadsproxy-client-module-tasks153)
 11. [Переменные в legacy `.env` (исторические / неактивные)](#11-переменные-в-legacy-env-исторические--неактивные)
 12. [Frontend Astro-приложения (для справки)](#12-frontend-astro-приложения-для-справки)
 13. [Как настроить локальный `.env`](#13-как-настроить-локальный-env)
@@ -348,6 +349,11 @@ NOVU_API_KEY=
 | `NOVU_API_KEY` | `''` | no | `app.module.ts` | § 3.5 |
 | `TELEGRAM_DEFAULT_API_ID` | `24977168` | no | `common/configs/config.ts` | Telegram MTProto `apiId`. **Dev-default** (открытый ключ my.telegram.org). |
 | `TELEGRAM_DEFAULT_API_HASH` | `'8b5aa7b901c8ed3f23c0f1025d77dcf5'` | no | `common/configs/config.ts` | Telegram MTProto `apiHash`. **Dev-default**. |
+| `TELEGRAM_USE_PROXY` | `false` | no | `app.module.ts`, `consumer/auth.consumer.ts` | **TASKS/153.** Включает маршрутизацию GramJS-соединений через `@kvads/proxy-client-module`. `false` (default) — поведение unchanged (direct connect, бан-риск на VPS). `true` — каждый `auth.sendCode` flow аллоцирует SOCKS5 proxy-slot. Требует `ASOCKS_API_KEY` или `IPROYAL_API_KEY`. |
+| `ASOCKS_API_KEY` | `''` | no (yes при `TELEGRAM_USE_PROXY=true`) | `@kvads/proxy-client-module` (через `asocksConfig`) | API-ключ провайдера ASocks (residential + mobile). § 10a. |
+| `ASOCKS_BASE_URL` | `https://api.asocks.com/v2` | no | `@kvads/proxy-client-module` | ASocks API base URL. |
+| `IPROYAL_API_KEY` | `''` | no (yes при `TELEGRAM_USE_PROXY=true`) | `@kvads/proxy-client-module` (через `iproyalConfig`) | API-ключ провайдера IPRoyal (residential + ISP). § 10a. |
+| `IPROYAL_BASE_URL` | `https://api.iproyal.com/v1` | no | `@kvads/proxy-client-module` | IPRoyal API base URL. |
 
 ### 7.2 Хардкод (не управляется env)
 
@@ -510,6 +516,75 @@ export default () => ({
 - `PexelsController` принимает `PexelsRequestDto` (с `AmountConstraint`)
 - Опционально: `cache-manager-redis-yet` (если `redis.url` задан) или
   in-memory `createCache()` fallback (см. `docs/modules/MODULES.md` для деталей)
+
+---
+
+## 10a. Модуль: `@kvads/proxy-client-module` (TASKS/153)
+
+> NestJS dynamic module для аллокации residential/mobile/ISP proxy через
+> Strategy Pattern. Используется в `telegram-service` для GramJS MTProto
+> коннектов (без прокси VPS-датацентр IP получает бан от Telegram).
+
+**Конфигурация загружается:** `modules/proxy-client-module/src/config/{asocks,iproyal,redis}.config.ts` +
+`telegram-service/src/app.module.ts` (через `ProxyClientModule.register([asocksConfig, iproyalConfig, redisConfig])`)
+
+### 10a.1 Переменные окружения
+
+| Env var | Default | Required | Used in | Description |
+|---------|---------|----------|---------|-------------|
+| `ASOCKS_API_KEY` | `''` | yes (если `TELEGRAM_USE_PROXY=true`) | `config/asocks.config.ts` | ASocks API key. Header `X-API-Key`. Без ключа провайдер soft-fail (warn + disable, throw `ProviderError` на use). |
+| `ASOCKS_BASE_URL` | `https://api.asocks.com/v2` | no | `config/asocks.config.ts` | ASocks API base URL. |
+| `IPROYAL_API_KEY` | `''` | yes (если `TELEGRAM_USE_PROXY=true`) | `config/iproyal.config.ts` | IPRoyal API key. Header `Authorization: Bearer`. |
+| `IPROYAL_BASE_URL` | `https://api.iproyal.com/v1` | no | `config/iproyal.config.ts` | IPRoyal API base URL. |
+| `REDIS_HOST` | `localhost` | no | `config/redis.config.ts` | Redis host для `ProxySlotStorage` (TTL-based). |
+| `REDIS_PORT` | `6379` | no | `config/redis.config.ts` | Redis port. |
+| `REDIS_PASSWORD` | `(no default)` | no | `config/redis.config.ts` | Redis AUTH password (если Redis под ACL). |
+
+### 10a.2 Soft-fail поведение (TASKS/153)
+
+- Приложение может импортировать `ProxyClientModule` **без** заполненных ключей —
+  провайдеры (`ASocksProvider`, `IPRoyalProvider`) логируют warning и помечают
+  себя как disabled в конструкторе
+- `allocateSlot()` / `getTrafficStats()` / `rotateIp()` бросают `ProviderError` если
+  вызваны на unconfigured provider
+- `releaseSlot()` — no-op если провайдер disabled (Redis TTL сам почистит slot)
+
+### 10a.3 Использование в `telegram-service`
+
+```ts
+// app.module.ts
+const useProxy = process.env.TELEGRAM_USE_PROXY === 'true';
+const proxyImports = useProxy
+  ? [ProxyClientModule.register([asocksConfig, iproyalConfig, redisConfig])]
+  : [];
+```
+
+```ts
+// auth/provider/client.provider.ts
+@Injectable()
+export class TelegramAuthenticationClientProvider {
+  constructor(
+    private readonly parser: TelegramAppClientParser,
+    @Optional() private readonly proxyClient?: ProxyClientService,
+  ) {}
+
+  async getSessionWithProxy(params: {
+    organizationId: string;
+    /* ... */
+  }): Promise<{ session: string; proxySlotId?: string }> {
+    if (!this.proxyClient) {
+      return this.getSession(params); // fallback без proxy
+    }
+    const slot = await this.proxyClient.allocateProxy({
+      organizationId: params.organizationId,
+      countryCode: params.countryCode ?? 'US',
+      proxySubType: ProxySubType.Mobile,
+      stickyDurationMinutes: 30,
+    });
+    // ... new TelegramClient({ proxy: { ip, port, username, password, socksType: 5 } })
+  }
+}
+```
 
 ---
 

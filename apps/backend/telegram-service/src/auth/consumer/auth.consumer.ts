@@ -14,20 +14,35 @@ export class TelegramAuthenticationConsumer {
   async sendCode(
     job: Job<{
       id: string;
+      organizationId?: string;
       phone: string;
       password: string;
       apiId: number;
       apiHash: string;
+      countryCode?: string;
     }>,
   ) {
     const { id } = job.data;
     if (id) {
       try {
-        const { session } = await this.client.getSession({ ...job.data, id });
+        const useProxy =
+          process.env.TELEGRAM_USE_PROXY === 'true' &&
+          Boolean(job.data.organizationId);
+        const result = useProxy
+          ? await this.client.getSessionWithProxy({
+              id,
+              organizationId: job.data.organizationId as string,
+              apiId: job.data.apiId,
+              apiHash: job.data.apiHash,
+              phone: job.data.phone,
+              password: job.data.password,
+              countryCode: job.data.countryCode,
+            })
+          : await this.client.getSession({ ...job.data, id });
         await this.database.updateTelegramAppById({
           id,
           password: '',
-          sessionString: session,
+          sessionString: result.session,
           phoneCodeHash: '',
         });
         await job.moveToCompleted();

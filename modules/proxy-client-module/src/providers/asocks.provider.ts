@@ -12,7 +12,6 @@ import {
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { configureHttpClient, mapAxiosError } from '../factories/http.factory';
-import { ConfigurationError } from '../errors/configuration-error';
 import { ProviderError } from '../errors/provider-error';
 
 interface ASocksSlotResponse {
@@ -40,6 +39,7 @@ export class ASocksProvider implements ProxyProvider {
   ];
 
   private readonly logger = new Logger(ASocksProvider.name);
+  private configured = false;
 
   constructor(
     private readonly http: HttpService,
@@ -48,10 +48,12 @@ export class ASocksProvider implements ProxyProvider {
     const apiKey = this.config.get<string>('asocks.apiKey');
     const baseUrl = this.config.get<string>('asocks.baseUrl');
     if (!apiKey || !baseUrl) {
-      throw new ConfigurationError(
-        'ASocksProvider: asocks.apiKey and asocks.baseUrl must be configured',
+      this.logger.warn(
+        'ASocksProvider: asocks.apiKey or asocks.baseUrl not configured — provider disabled',
       );
+      return;
     }
+    this.configured = true;
     configureHttpClient(this.http, {
       baseURL: baseUrl,
       apiKey,
@@ -59,7 +61,16 @@ export class ASocksProvider implements ProxyProvider {
     });
   }
 
+  private ensureConfigured(): void {
+    if (!this.configured) {
+      throw new ProviderError(
+        'ASocksProvider not configured: set ASOCKS_API_KEY and ASOCKS_BASE_URL',
+      );
+    }
+  }
+
   async allocateSlot(input: AllocateSlotInput): Promise<ProxySlotCredentials> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.post<ASocksSlotResponse>('/proxy/allocate', {
@@ -79,6 +90,9 @@ export class ASocksProvider implements ProxyProvider {
   }
 
   async releaseSlot(sessions: ProviderSessionRef): Promise<void> {
+    if (!this.configured) {
+      return;
+    }
     try {
       await firstValueFrom(
         this.http.post('/proxy/release', {
@@ -98,6 +112,7 @@ export class ASocksProvider implements ProxyProvider {
     sessions: ProviderSessionRef,
     input: AllocateSlotInput,
   ): Promise<ProxySlotCredentials> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.post<ASocksRotateResponse>('/proxy/rotate', {
@@ -117,6 +132,7 @@ export class ASocksProvider implements ProxyProvider {
   async getTrafficStats(
     sessions: ProviderSessionRef,
   ): Promise<ProviderTrafficStatsRaw> {
+    this.ensureConfigured();
     try {
       const { data } = await firstValueFrom(
         this.http.get<ASocksTrafficResponse>('/proxy/traffic', {

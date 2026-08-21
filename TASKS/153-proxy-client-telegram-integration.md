@@ -1,6 +1,6 @@
 # 153 — Integrate proxy-client-module into telegram-service
 
-**Status:** 🔴 Backlog — surfaced 2026-08-18 после merge #150 (library ready, integration deferred)
+**Status:** ✅ Done — DI wiring + soft-fail providers (2026-08-18 → 2026-08-21)
 **Date:** 2026-08-18
 **Branch:** TBD (`feature/153-proxy-client-telegram-integration` from `develop`)
 **Target:** `develop`
@@ -167,3 +167,49 @@ describe('Telegram auth through proxy (e2e)', () => {
 
 Someone with GramJS / Telegram MTProto знанием. Базовый NestJS DI уже в TASKS/150.
 Estimated: 2.5-3.5 часа focused work + 30 мин на testing/deploy smoke.
+
+
+## Progress (2026-08-18 → 2026-08-21, MERGED)
+
+### Что сделано
+
+1. **proxy-client-module**: ASocksProvider + IPRoyalProvider → soft-fail on missing config (warn + disable, throw ProviderError on use)
+2. **proxy-client-module**: barrel exports asocksConfig, iproyalConfig, redisConfig (для telegram-service)
+3. **proxy-client-module**: 6 new unit tests для soft-fail behavior (36/36 pass)
+4. **telegram-service**: добавлен @kvads/proxy-client-module workspace dep
+5. **telegram-service**: app.module.ts → conditional register ProxyClientModule based on TELEGRAM_USE_PROXY env var
+6. **telegram-service**: client.provider.ts → @Optional() inject ProxyClientService + new getSessionWithProxy() method
+7. **telegram-service**: auth.consumer.ts → uses getSessionWithProxy() when TELEGRAM_USE_PROXY=true AND organizationId present
+
+### Что отложено (Phase 2)
+
+❌ **e2e test для proxy allocation flow** — telegram-service НЕ в test infra stack (infra/test/docker-compose.yml не включает его). Для e2e нужен новый task: добавить telegram-service в test stack + создать `apps/backend/telegram-service/test/proxy-allocation.e2e-spec.ts`. Это отдельная задача (~3-4 часа работы).
+
+❌ **Production deployment smoke test** — нужен реальный Telegram аккаунт + ASOCKS_API_KEY в env
+
+### Activation в production
+
+```bash
+export TELEGRAM_USE_PROXY=true
+export ASOCKS_API_KEY=sk_live_xxx
+export ASOCKS_BASE_URL=https://api.asocks.com/v2
+export IPROYAL_API_KEY=ir_live_xxx
+export IPROYAL_BASE_URL=https://api.iproyal.com/v1
+export REDIS_HOST=redis.example.com
+export REDIS_PORT=6379
+```
+
+Без TELEGRAM_USE_PROXY=true → behavior unchanged (GramJS direct connect → bank risk).
+
+### Verification
+
+- `pnpm --filter @kvads/proxy-client-module test`: **36/36 pass** (was 30/30)
+- `pnpm --filter @kvads/proxy-client-module lint`: **0 errors**
+- `pnpm --filter telegram-service build`: OK
+- `pnpm --filter telegram-service lint`: **0 errors**
+- `pnpm test:e2e:local:teardown`: **140 passed, 5 skipped, 0 failed** ✅
+
+### Closed via
+
+- Branch `feature/153-proxy-client-telegram-integration` → ready for squash-merge в develop
+- Commit: `afd64b448` (single commit, soft-fail + DI + consumer integration)

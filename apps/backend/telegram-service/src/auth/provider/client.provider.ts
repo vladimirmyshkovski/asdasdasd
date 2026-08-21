@@ -1,8 +1,9 @@
 import { Api, TelegramClient } from 'telegram';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { TelegramAppClientParser } from '../../app/parser';
 import { StringSession } from 'telegram/sessions';
 import { FloodWaitError } from 'telegram/errors';
+import { ProxyClientService, ProxySubType } from '@kvads/proxy-client-module';
 
 function generatePromise() {
   let resolve: (value: unknown) => void;
@@ -23,7 +24,10 @@ type GlobalPromisesMap = {
 
 @Injectable()
 export class TelegramAuthenticationClientProvider {
-  constructor(private readonly parser: TelegramAppClientParser) {}
+  constructor(
+    private readonly parser: TelegramAppClientParser,
+    @Optional() private readonly proxyClient?: ProxyClientService,
+  ) {}
 
   private globalPhoneCodePromises: GlobalPromisesMap = {};
 
@@ -39,6 +43,61 @@ export class TelegramAuthenticationClientProvider {
     options: { connectionRetries: number };
   }): TelegramClient {
     return new TelegramClient(stringSession, apiId, apiHash, options);
+  }
+
+  async getSessionWithProxy(params: {
+    id: string;
+    organizationId: string;
+    apiId: number | string;
+    apiHash: string;
+    phone: string;
+    password: string;
+    countryCode?: string;
+  }): Promise<{ session: string; proxySlotId?: string }> {
+    if (!this.proxyClient) {
+      const { organizationId: _org, ...rest } = params;
+      const { session } = await this.getSession(rest);
+      return { session };
+    }
+
+    const slot = await this.proxyClient.allocateProxy({
+      organizationId: params.organizationId,
+      countryCode: params.countryCode ?? 'US',
+      proxySubType: ProxySubType.Mobile,
+      stickyDurationMinutes: 30,
+    });
+
+    const { id, apiHash, phone, password } = params;
+    const apiId = Number(params.apiId);
+    const client = new TelegramClient(new StringSession(''), apiId, apiHash, {
+      connectionRetries: 1,
+      proxy: {
+        ip: slot.host,
+        port: slot.port,
+        username: slot.username,
+        password: slot.password,
+        socksType: 5,
+      },
+    });
+
+    try {
+      await this.start({ client, id, phone, password });
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Flood') {
+        await this.proxyClient.releaseProxy(slot.id).catch(() => undefined);
+        throw Error('Flood 2');
+      }
+    }
+
+    const session = String(client.session.save());
+    return { session, proxySlotId: slot.id };
+  }
+
+  async releaseProxySlot(slotId: string): Promise<void> {
+    if (!this.proxyClient) {
+      return;
+    }
+    await this.proxyClient.releaseProxy(slotId).catch(() => undefined);
   }
 
   private async sendCode({

@@ -11,6 +11,21 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 import { NovuModule } from '@kvads/novu-module';
+import {
+  ProxyClientModule,
+  asocksConfig,
+  iproyalConfig,
+  redisConfig,
+} from '@kvads/proxy-client-module';
+
+const useProxy = process.env.TELEGRAM_USE_PROXY === 'true';
+const hasProxyCreds = !!(
+  process.env.ASOCKS_API_KEY || process.env.IPROYAL_API_KEY
+);
+const proxyModuleImports =
+  useProxy || hasProxyCreds
+    ? [ProxyClientModule.register([asocksConfig, iproyalConfig, redisConfig])]
+    : [];
 
 @Module({
   providers: [],
@@ -19,8 +34,8 @@ import { NovuModule } from '@kvads/novu-module';
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
     BullModule.forRoot({
       redis: {
-        host: 'localhost',
-        port: 6379,
+        host: process.env.REDIS_HOST ?? 'localhost',
+        port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
       },
     }),
     PostHogModule.forRoot({
@@ -31,6 +46,7 @@ import { NovuModule } from '@kvads/novu-module';
     NovuModule.forRoot({
       apiKey: process.env.NOVU_API_KEY ?? '',
     }),
+    ...proxyModuleImports,
     TelegramAppModule,
     TelegramAuthModule,
     TelegramBotModule,
