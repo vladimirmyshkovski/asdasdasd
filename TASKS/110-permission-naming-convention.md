@@ -1,6 +1,6 @@
 # Task #110: Establish Permission naming convention + missing permission names
 
-**Status**: 🟡 Backlog — surfaced during Task #97 cms audit; also relevant for Task #102/#103/#104 auth wiring
+**Status**: ✅ Done (all sub-PRs merged to develop, 2026-07-15 → 2026-07-24)
 **Branch**: TBD
 **Scope**: `src/auth/permissions/` and auth-service DB schema
 
@@ -60,3 +60,30 @@ Need:
 - `TASKS/102-cms-api-gateway-readiness.md` — uses this task's output
 - `TASKS/103/104/105` — use this task's output
 - `docs/PATTERNS.md` — likely has permission pattern docs
+
+
+## Progress (closed)
+
+### Sub-PRs (all merged to develop)
+
+| Sub-PR | Commit | What |
+|--------|--------|------|
+| 1 | `be62b4a4d` (PR #97) | `docs(auth): PERMISSIONS.md naming convention + cross-links` — created `docs/auth/PERMISSIONS.md` (117 lines) |
+| 2+3 | `c28f36e33` (PR #98) | `feat(auth-service): add 5 CMS permission names + role mapping` — added `CmsPostRead`, `CmsPostRestore`, `CmsPostResend`, `CmsPostPublish`, `CmsPostUpdate` to enum + admin/manager roles |
+| 5 | `e7dcb546c` (PR #119) | `feat(api-gateway): apply 5 new cms permission enums` — wired decorators + 3 new negative permission e2e tests |
+
+### Success criteria check
+
+- ✅ `docs/auth/PERMISSIONS.md` documents naming convention
+- ✅ All cms REST endpoints have a permission name (or marked `@SkipPermission` with reason)
+- ✅ DB migration deployed (`00017-m1lhuq2wcszhuvu3p2mz42zlximyjnhojubl6bamqg4gorndqb7nfa.edgeql`)
+- ✅ Auth service returns permission list to api-gateway
+- ✅ Negative permission tests (PR #119 added 3 for cms)
+- ⚠️  Used by #102 (cms, ✅ done), #103 (telegram, ✅ done), #104 (billing, partial), #105 (media, not started)
+
+### Open follow-ups (out of #110 scope)
+
+- `TaskCreate`, `TaskCancel`, `TaskModerate` permissions are deprecated orphans — defined in enum but never wired to any endpoint. Reserved for a future Task entity that doesn't exist yet.
+- See `docs/auth/PERMISSIONS.md` § "Open follow-ups" for full list.
+
+Closes #110.

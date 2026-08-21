@@ -8,7 +8,7 @@ Single source of truth for permission names, naming convention, and role mapping
 
 ## TL;DR
 
-- **13 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
+- **19 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
 - Each name follows `Domain{Verb}{Noun}` PascalCase (no separators). Examples: `OrgInvite`, `BillingView`, `CmsPostCreate`, `TaskModerate`.
 - Roles (`apps/backend/auth-service/src/auth/customrole/*`) hold `array<Permission>` — there is no global role, every role is per-organization.
 - `Permission.Owner` is a sentinel that matches any permission (no need to enumerate Owner perms).
@@ -32,18 +32,21 @@ Single source of truth for permission names, naming convention, and role mapping
 
 **Avoid:** verbs that overlap (Create vs Connect — pick one per resource), verbs in the imperative that imply state (Toggle, Switch).
 
-## Current permission enum (13)
+## Current permission enum (19)
 
 ```edgel
 scalar type Permission extending enum<
     Owner,
     OrgInvite, OrgRemoveMember, OrgChangeRoles,
     BillingView, BillingDeposit, BillingWithdraw,
-    CmsAppConnect, CmsAppDisconnect, CmsPostCreate, CmsPostDelete,
-    CmsPostRead, CmsPostRestore, CmsPostResend, CmsPostPublish, CmsPostUpdate,
+    CmsAppConnect, CmsAppDisconnect,
+    CmsPostCreate, CmsPostUpdate, CmsPostDelete, CmsPostRestore, CmsPostPublish,
+    CmsPostRead, CmsPostResend,
     TaskCreate, TaskCancel, TaskModerate
 >;
 ```
+
+Note: `TaskCreate`, `TaskCancel`, `TaskModerate` are **legacy orphans** — defined for a planned Task entity that was never built. No `@RequirePermission('TaskCreate')` decorator exists in api-gateway. Reserved for future use; do not reference from new code.
 
 Added 2026-07-20 (Task #110 sub-PR 2): `CmsPostRead`, `CmsPostRestore`, `CmsPostResend`, `CmsPostPublish`, `CmsPostUpdate`.
 

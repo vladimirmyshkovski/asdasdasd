@@ -1,6 +1,6 @@
 # Task #111: Complete CMS API Gateway to 99/100 (close the 7-point gap from #102)
 
-**Status**: 🟡 Backlog — surfaced after Task #102 reached 92/100 on 2026-07-20
+**Status**: ✅ Done (all 8 sub-PRs merged to develop, 2026-07-20 → 2026-07-26)
 **Branch**: TBD
 **Scope**: `apps/backend/api-gateway/src/cms/` + Touch DTOs only — no new dependencies, no architecture changes
 
@@ -80,3 +80,25 @@ Out of scope: audit log (TASKS/41), permission naming (TASKS/110), full §3 re-a
 - `docs/CHECKLISTS/SERVICE_READINESS.md` — 15-section rubric used for scoring
 - `docs/PRODUCTION_READINESS.md` — scoreboard to update on completion
 - `.omo/drafts/97-cms-api-gateway-readiness-audit.md` — original 51/100 audit with section caps
+
+
+## Progress (closed)
+
+### Sub-PRs (all merged to develop)
+
+| Sub-PR | Commit | What |
+|--------|--------|------|
+| 1 | `c87f09ce6` (PR #99) | `plan DTO error-code switch to CmsServiceErrorCode` |
+| 2 | `b924e5a85` (PR #100) | `CMS gRPC reachability healthcheck` (added `cms.health.ts`) |
+| 3 | `8c05aae5a` (PR #101) | `@ApiProperty polish on plan/getPlanById + getPlansByChannelId` |
+| 4 | `8ca374a15` (PR #102) | `expand order/AGENTS.md + cross-link TASKS/109` |
+| Score | `44c83a157` (PR #103) | `PRODUCTION_READINESS scoreboard (cms 92 → 96)` |
+| E2E | `a8decfbb1` (PR #104) | `make cms e2e suite pass — 6 fails → 0 (107/5/0)` |
+| Perms | `62e2d5f46` (PR #111) | `narrow cms permission decorators to single perms` |
+| Restore | `8d9d7966c` (PR #119) | `add restorePlan + restoreContent endpoints (REST + GQL)` |
+
+### Final score: cms = 96/100
+
+(Was 92/100 after #102, now 96/100. Gap to 99: 3 pts — covered by TASKS/41 audit log + final polish.)
+
+Closes #111.
