@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "kvads runtime architecture",
+    "output": "kvads-runtime.architecture.html",
+    "quality_profile": "showcase",
+    "viewBox": [1380, 720],
+    "legend": { "mode": "all", "entries": {
+      "frontend": { "visible": true },
+      "backend":  { "visible": true },
+      "database": { "visible": true },
+      "cloud":    { "visible": true },
+      "security": { "visible": true },
+      "messagebus": { "visible": false },
+      "external": { "visible": true }
+    } },
+    "views": [
+      {
+        "id": "browser-to-storage",
+        "label": "Primary request path",
+        "focus": ["browser", "astro", "gateway", "cms-svc", "gel", "redis"],
+        "note": "Follow the primary user request from the browser through Astro and the GraphQL gateway to durable storage."
+      },
+      {
+        "id": "identity-and-permissions",
+        "label": "Identity and permissions",
+        "focus": ["browser", "extauth", "gateway", "perms", "auth-svc", "gel"],
+        "note": "Inspect PKCE against EdgeDB ext::auth, the JWT vs X-API-KEY split, and the PermissionGuard chain."
+      },
+      {
+        "id": "grpc-fabric",
+        "label": "gRPC service fabric",
+        "focus": ["gateway", "auth-svc", "cms-svc", "tg-svc", "pay-svc", "billing-svc"],
+        "note": "api-gateway fans out to the four active microservices; billing is planned and dashed."
+      }
+    ]
+  },
+  "components": [
+    { "id": "browser",   "type": "external",  "label": "User Browser",     "sublabel": "Astro client",                              "pos": [40,  300], "size": [120, 50] },
+    { "id": "astro",     "type": "frontend",  "label": "Astro Frontend",   "sublabel": "apps/frontend/{app,publications,site}",     "pos": [220, 300], "size": [190, 50] },
+    { "id": "extauth",   "type": "security",  "label": "EdgeDB ext::auth", "sublabel": "Built-in UI + /token",                      "pos": [220, 170], "size": [190, 50] },
+
+    { "id": "proto",     "type": "cloud",     "label": "@kvads/proto",     "sublabel": "ts-proto · shared gRPC contracts",          "pos": [470, 130], "size": [180, 50] },
+    { "id": "gateway",   "type": "backend",   "label": "api-gateway",      "sublabel": "NestJS :3001 GraphQL · REST",               "pos": [470, 290], "size": [180, 50] },
+    { "id": "perms",     "type": "security",  "label": "PermissionGuard",  "sublabel": "@RequirePermission → CheckPermission",     "pos": [470, 440], "size": [180, 50] },
+
+    { "id": "auth-svc",  "type": "backend",   "label": "auth-service",     "sublabel": "gRPC :4001",                                "pos": [800,  90], "size": [170, 50] },
+    { "id": "cms-svc",   "type": "backend",   "label": "cms-service",      "sublabel": "gRPC :4002",                                "pos": [800, 190], "size": [170, 50] },
+    { "id": "tg-svc",    "type": "backend",   "label": "telegram-service", "sublabel": "gRPC :4003",                                "pos": [800, 290], "size": [170, 50] },
+    { "id": "pay-svc",   "type": "backend",   "label": "payment-service",  "sublabel": "gRPC :4004 (WIP)",                          "pos": [800, 390], "size": [170, 50] },
+    { "id": "billing-svc","type": "backend",  "label": "billing-service",  "sublabel": "gRPC :4005 (planned)",                      "pos": [800, 500], "size": [170, 50] },
+
+    { "id": "gel",       "type": "database",  "label": "Gel (EdgeDB)",     "sublabel": "PostgreSQL · per-service schemas",          "pos": [1130, 200], "size": [180, 50] },
+    { "id": "redis",     "type": "database",  "label": "Redis",            "sublabel": "cache · BullMQ queues",                     "pos": [1130, 320], "size": [180, 50] },
+    { "id": "novu",      "type": "external",  "label": "Novu",             "sublabel": "notification provider",                     "pos": [1130, 430], "size": [180, 50] },
+    { "id": "nowpay",    "type": "external",  "label": "NowPayments",      "sublabel": "crypto invoices · webhook",                 "pos": [1130, 540], "size": [180, 50] }
+  ],
+  "boundaries": [
+    { "kind": "region",         "label": "Browser trust zone",                                            "wraps": ["browser"] },
+    { "kind": "security-group", "label": "Astro middleware · cookie :edgedb-auth-token",                  "wraps": ["astro", "extauth"] },
+    { "kind": "region",         "label": "Public HTTP / GraphQL · Docker network grpc-net",               "wraps": ["proto", "gateway", "perms", "auth-svc", "cms-svc", "tg-svc", "pay-svc", "billing-svc"] },
+    { "kind": "region",         "label": "Durable state + queues + providers",                            "wraps": ["gel", "redis", "novu", "nowpay"] }
+  ],
+  "connections": [
+    { "id": "browser-astro",   "from": "browser",   "to": "astro",       "label": "HTTPS",            "variant": "emphasis" },
+    { "id": "astro-pkce",      "from": "astro",     "to": "extauth",     "label": "PKCE",             "fromSide": "top",    "toSide": "bottom", "labelDx": -30 },
+    { "id": "extauth-token",   "from": "extauth",   "to": "astro",       "label": "token",            "fromSide": "bottom", "toSide": "top",    "variant": "emphasis", "labelDx": 30 },
+    { "id": "astro-gateway",   "from": "astro",     "to": "gateway",     "label": "GraphQL",          "fromSide": "top",    "toSide": "left",     "labelDy": -2 },
+    { "id": "gateway-proto",   "from": "gateway",   "to": "proto",       "label": "contracts",        "fromSide": "top",    "toSide": "bottom", "labelDy": -52, "labelDx": 60 },
+    { "id": "gateway-perms",   "from": "gateway",   "to": "perms",       "label": "guards",           "fromSide": "bottom", "toSide": "top",    "variant": "security", "labelDy": 48 },
+
+    { "id": "gateway-auth",    "from": "gateway",   "to": "auth-svc",    "label": "rpc",             "fromSide": "top",    "toSide": "left", "labelDy": -192 },
+    { "id": "gateway-cms",     "from": "gateway",   "to": "cms-svc",     "label": "rpc",             "fromSide": "right",  "toSide": "left", "labelDy": -82,  "labelDx": -8 },
+    { "id": "gateway-tg",      "from": "gateway",   "to": "tg-svc",      "label": "rpc",             "fromSide": "right",  "toSide": "left", "labelDy": 38,   "labelDx": 8 },
+    { "id": "gateway-pay",     "from": "gateway",   "to": "pay-svc",     "label": "rpc",             "fromSide": "bottom", "toSide": "right", "labelDy": 88,  "labelDx": -52 },
+    { "id": "gateway-billing", "from": "gateway",   "to": "billing-svc", "label": "rpc (planned)",   "fromSide": "bottom", "toSide": "left", "variant": "dashed", "labelDy": 248,  "labelDx": 8 },
+
+    { "id": "billing-nowpay",  "from": "billing-svc", "to": "nowpay",    "label": "invoice / wb",     "fromSide": "right",  "toSide": "left", "variant": "emphasis", "labelDy": 12 },
+    { "id": "billing-novu",    "from": "billing-svc", "to": "novu",      "label": "events",           "fromSide": "right",  "toSide": "left", "variant": "dashed", "labelDy": -98 }
+  ],
+  "cards": [
+    { "dot": "amber",   "title": "Flow",       "items": [
+      "Browser → Astro → EdgeDB ext::auth via PKCE; :edgedb-auth-token cookie in middleware",
+      "api-gateway :3001 fans out over gRPC :4001–:4005 (auth · cms · telegram · payment · billing planned)"
+    ] },
+    { "dot": "emerald", "title": "Identity",   "items": [
+      "REST uses ApiKeyGuard (X-API-KEY); GraphQL uses JwtAuthGuard (Bearer)",
+      "PermissionGuard reads auth.esdl enum: domain verb noun PascalCase (CmsPostCreate, OrgInvite)"
+    ] },
+    { "dot": "violet",  "title": "Storage",    "items": [
+      "Each service owns its Gel schema (auth · cms · telegram · payment · billing planned)",
+      "BullMQ + IORedis for queues/cache; billing uses HINCRBY for atomic counters"
+    ] }
+  ]
+}

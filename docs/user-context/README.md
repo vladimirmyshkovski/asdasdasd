@@ -92,11 +92,51 @@ Do not write entries for:
 
 ## Discovery Protocol for Agents
 
-1. BEFORE asking the user a question about preferences or conventions: run `ls docs/user-context/preferences/ docs/user-context/project-facts/ docs/user-context/decisions/`
-2. BEFORE debugging a known issue: run `grep -ri "<error-text>" docs/user-context/workarounds/`
-3. AFTER learning something new: write the entry and commit it in the current PR
+A more detailed pass is documented in
+[`project-facts/structure-search-pattern.md`](project-facts/structure-search-pattern.md)
+(this directory). The minimum lazy pass at session start:
+
+1. **BEFORE asking the user a question** about preferences, conventions, or
+   "is this a known bug": read everything in
+   `docs/user-context/preferences/`, `docs/user-context/project-facts/`,
+   `docs/user-context/decisions/`. Use:
+
+   ```bash
+   ls docs/user-context/preferences/ docs/user-context/project-facts/ docs/user-context/decisions/
+   grep -ri "<topic-keyword>" docs/user-context/
+   ```
+
+2. **BEFORE debugging a known issue**: search both this directory and
+   `docs/KNOWN_ISSUES.md` with the user's error verbatim:
+
+   ```bash
+   grep -ri "<error-text>" docs/user-context/workarounds/ docs/KNOWN_ISSUES.md
+   ```
+
+3. **AFTER learning something new** from the user: write the entry and
+   commit it **inline** in the current PR (do NOT open a separate task).
+
+### Grep one-liners by topic
+
+```bash
+# service-specific (e.g. cms-service, payment-service)
+grep -rli "cms-service\|telegram-service" docs/services/ docs/audits/
+
+# kvads conventions (camelCase, ES+DQL, Gel)
+grep -ri "camelcase\|edgeql\|esdl\|gel " docs/AGENT_RULES.md docs/AGENT_IMPLEMENTATION_GUIDE.md
+
+# auth / permissions / api-key
+grep -ri "permission\|apikey\|jwt\|pkce" docs/auth/ docs/AUTH.md
+
+# DSH plugin / onnxruntime / MemOS
+grep -ri "dsh\|onnxruntime\|memos\|archify" docs/user-context/
+
+# Known CI / e2e / lifecycle issues (cross-link to §...)
+grep -nE '^## [0-9]' docs/KNOWN_ISSUES.md
+```
 
 ## Related Documents
 
 - [SYNTHESIS.md](SYNTHESIS.md) - Maintenance procedure for this directory
 - [docs/KNOWN_ISSUES.md](../KNOWN_ISSUES.md) - Canonical list of known issues
+- [project-facts/structure-search-pattern.md](project-facts/structure-search-pattern.md) — full discovery pass

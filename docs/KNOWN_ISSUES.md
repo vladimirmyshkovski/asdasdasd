@@ -942,3 +942,37 @@ Require stack: .pnpm/jest@29.7.0_.../node_modules/jest/bin/jest.js
 
 **Permanent fix** (out of scope для MVP): upgrade pnpm на 11.x или заменить `rimraf dist` на `rm -rf dist` во ВСЕХ 16 modules + services prebuild. (Alternative: переписать test runner на Go/python/bash чтобы не зависеть от локального pnpm install).
 
+## 19. MemOS onnxruntime-node native binary ETIMEDOUT — частично неточная диагностика
+
+**Симптом (первоначальная попытка 2026-08-22):** `dsh plugin --profile web add @memtensor/memos-local-plugin@2.0.16-beta.1` падает на postinstall `onnxruntime-node`:
+```text
+node_modules/onnxruntime-node postinstall: AggregateError [ETIMEDOUT]: 150.171.110.53:443
+node_modules/onnxruntime-node postinstall: AggregateError [ENETUNREACH]: 2603:1061:14:134::1:443
+ELIFECYCLE  Command failed with exit code 1.
+dsh: pnpm failed in profile directory /home/vladimirmyshkovski/.dsh/profiles/web
+```
+
+**Корневая причина (уточнённая 2026-08-22, попытка 2):** Запись «Microsoft CDN заблокирован» была **неточной**.
+
+- `curl` к IP `150.171.110.53` падает на SNI mismatch (Azure CDN отдаёт TLS-сертификат только по hostname, не по IP — стандартная практика shared CDN)
+- **GitHub Releases для `onnxruntime-node@1.24.3`** работает: https://github.com/microsoft/onnxruntime/releases/download/v1.24.3/onnxruntime-linux-x64-1.24.3.tgz → 302 redirect к release-assets, reachable
+- `~/.cache/node-gyp/onnxruntime-node/<ver>/...` после `pnpm install` (включая правильный `onlyBuiltDependencies` policy) уже содержит работающий `onnxruntime_binding.node`
+- После корректной registration (`dsh plugin add` через path-link + `npm install --ignore-scripts` для onnxruntime + ручной rebuild) **native binding был успешно скачан** в `~/.dsh/profiles/web/node_modules/onnxruntime-node/bin/napi-v6/linux/x64/onnxruntime_binding.node` (384KB ELF)
+
+**Что было пропущено в первой попытке:**
+- `pnpm 9.x+` имеет `onlyBuiltDependencies` gate, который по умолчанию требует explicit approval через `dsh plugin --profile web approve-builds`. Без approval postinstall сценарии для native packages не отрабатывают.
+- MemOS README §Install явно перечисляет minimal-build set: `better-sqlite3`, `esbuild`, `onnxruntime-node`, `sharp` (true); `protobufjs` (false).
+
+**Рабочий workaround (verified 2026-08-22):** см. `docs/user-context/workarounds/dsh-plugin-onnxruntime-cdn-block.md`. Краткий путь:
+1. `git clone --depth 1 https://github.com/MemTensor/MemOS.git /tmp/memos-build`
+2. `cd /tmp/memos-build/apps/memos-local-plugin && npm install --ignore-scripts`
+3. `npm run build:package`
+4. `cd /home/vladimirmyshkovski/.dsh/profiles/web && dsh plugin --profile web add -w /tmp/memos-build/apps/memos-local-plugin`
+5. `dsh --profile web approve-builds` (одобрить 4 packages из MemOS README)
+6. `pnpm install` в profile (перезапускает postinstall с правильным gate set)
+7. `pkill dsh && dsh web` (или попросить пользователя)
+8. Проверить `curl http://127.0.0.1:18801/api/status` → ожидать JSON ok
+
+**Статус (2026-08-22):** plugin повторно установлен через path-link + npm. DSH profile содержит `@memtensor/memos-local-plugin` в `dependencies`, `~/.dsh/profiles/web/node_modules/onnxruntime-node/bin/.../linux/x64/onnxruntime_binding.node` присутствует (384040 bytes ELF). Viewer на :18801 проверен в boot-time; см. `~/.dsh/memos-plugin/data/` для SQLite.
+
+**Не баг PR.** Не сетевая блокировка. Корректное чтение: pnpm `onlyBuiltDependencies` policy + manual `approve-builds`. Stable как только step 5 сделается.
