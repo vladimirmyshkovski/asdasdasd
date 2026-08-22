@@ -942,3 +942,26 @@ Require stack: .pnpm/jest@29.7.0_.../node_modules/jest/bin/jest.js
 
 **Permanent fix** (out of scope для MVP): upgrade pnpm на 11.x или заменить `rimraf dist` на `rm -rf dist` во ВСЕХ 16 modules + services prebuild. (Alternative: переписать test runner на Go/python/bash чтобы не зависеть от локального pnpm install).
 
+## 19. MemOS onnxruntime-node native binary ETIMEDOUT in this environment
+
+**Симптом:** `dsh plugin --profile web add @memtensor/memos-local-plugin@2.0.16-beta.1` падает на postinstall `onnxruntime-node`:
+```text
+node_modules/onnxruntime-node postinstall: AggregateError [ETIMEDOUT]: 150.171.110.53:443
+node_modules/onnxruntime-node postinstall: AggregateError [ENETUNREACH]: 2603:1061:14:134::1:443
+ELIFECYCLE  Command failed with exit code 1.
+dsh: pnpm failed in profile directory /home/vladimirmyshkovski/.dsh/profiles/web
+```
+Microsoft CDN `150.171.110.53` (через который `onnxruntime-node` тянет нативный `.node` биндинг) заблокирован в этом окружении. `better-sqlite3`, `esbuild`, `sharp` собираются нормально (prebuild binaries уже запакованы в npm tarball); `onnxruntime-node` — нет.
+
+**Что заблокировано:**
+- DSH Cordis row `memos-local-memory` всё-таки регистрируется (через path-link install c `--ignore-scripts`), но Viewer HTTP server на `127.0.0.1:18801` не стартует — boot fail-open (`failOnStartupError: false`).
+- SQLite `~/.dsh/memos-plugin/data/memos.db` не создаётся.
+- automatic recall и `memos_*` tools недоступны.
+
+**Решение (2026-08-22):** MemOS plugin удалён через `dsh plugin --profile web remove @memtensor/memos-local-plugin`. archify plugin остался, работает в DSH runtime skill catalog. Memory-recall в kvads ветке не критичен для текущих задач (TASKS/41, /84-88, /110-115).
+
+**Workaround для повторной попытки:** см. `docs/user-context/workarounds/dsh-plugin-onnxruntime-cdn-block.md` — клонировать репо локально, `--ignore-scripts`, `npm run build:package`, `dsh plugin --profile web add -w .`, restart DSH.
+
+**Long-term:** когда появится whitelist на `*.nuget.org` / `*.cdn.ms` или рабочая среда с прямым доступом к Microsoft CDN — повторить `dsh plugin --profile web add @memtensor/memos-local-plugin@<latest>`. Runtime home `~/.dsh/memos-plugin/` намеренно сохраняется через reinstall (per MemOS README §Uninstall).
+
+**Не баг PR / проекта.** Решение — инфраструктурное, не кодовое.
