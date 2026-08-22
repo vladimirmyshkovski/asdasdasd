@@ -80,8 +80,27 @@ three guided views render correctly below the panel.
 | `docs/architecture/kvads-runtime.architecture.visual-check.2048x1320.{light,dark}.png` | Wide-desktop screenshots |
 | `TASKS/154-archify-runtime-diagram.md` | This task file |
 
-Nothing outside `docs/architecture/` and `TASKS/154-*.md` was modified in the working tree.
-`git status --porcelain` after staging: empty.
+Also added during the follow-up MemOS + user-context round
+(commits `45b97cf9e` and the next commit):
+
+- `docs/KNOWN_ISSUES.md §19` — corrected onnxruntime-node diagnostic
+  (the original "Microsoft CDN block" claim was wrong; actual cause
+  was `pnpm onlyBuiltDependencies` gate, with the native binding
+  eventually downloading normally once approved).
+- `docs/user-context/workarounds/dsh-plugin-onnxruntime-cdn-block.md`
+  — step-by-step path-link install + native-binding workaround.
+- `docs/user-context/project-facts/structure-search-pattern.md`
+  — explicit discovery pass for new sessions (6-step pass + grep
+  one-liners per topic).
+- `docs/user-context/decisions/npm-vs-pnpm-for-memos.md` —
+  recorded decision to use `npm --ignore-scripts` over `pnpm` when
+  installing native-bearing DSH plugins out-of-tree.
+- `docs/user-context/README.md` — expanded Discovery Protocol with
+  grep one-liners and cross-references to the new entries.
+
+Nothing outside `docs/architecture/`, `docs/KNOWN_ISSUES.md`,
+`docs/user-context/`, and `TASKS/154-*.md` was modified.
+`git status --porcelain` after each commit: empty.
 
 ## 7. Future work (out of scope for #154)
 
