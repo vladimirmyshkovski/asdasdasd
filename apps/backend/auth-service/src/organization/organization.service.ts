@@ -22,6 +22,7 @@ import {
 } from '@kvads/proto/target/auth/organization.pb';
 import { GelService } from '@kvads/gel-module';
 import { PlanProvider } from '../common/planProvider';
+import { AuditLogService } from '../audit-log';
 
 @Injectable()
 export class OrganizationService {
@@ -29,6 +30,7 @@ export class OrganizationService {
     private readonly organizationDatabaseProvider: OrganizationDatabaseProvider,
     private readonly $gel: GelService,
     private readonly planProvider: PlanProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createOrganization(
@@ -79,6 +81,14 @@ export class OrganizationService {
       );
 
       if (result && result.id) {
+        await this.auditLog.recordAction({
+          actorId: request.accountId,
+          action: 'OrganizationCreate',
+          resourceType: 'Organization',
+          resourceId: result.id,
+          organizationId: result.id,
+          metadata: { name: request.name },
+        });
         return {
           success: {
             id: result.id,
