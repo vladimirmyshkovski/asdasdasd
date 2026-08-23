@@ -59,6 +59,7 @@ import {
   UpdatePublicatedPostByPublicationIdResponseDto,
 } from './dto/updatePublicatedPostByPublicationId.dto';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
+import { AuditLogService } from '../audit-log';
 
 @Injectable()
 export class PublicationService {
@@ -73,6 +74,7 @@ export class PublicationService {
     private readonly contentService: ContentService,
     private readonly planService: PlanService,
     private readonly emitter: EventEmitter2,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createPublication(
@@ -85,6 +87,19 @@ export class PublicationService {
       LIFECYCLE_EVENTS.PUBLICATION_CREATED,
       buildLifecycleEvent(id, 'created'),
     );
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationCreate',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+      metadata: {
+        planId: request.planId,
+        contentId: request.contentId,
+        channelId: request.channelId,
+        hasStartDate: Boolean(startDate),
+      },
+    });
 
     if (startDate) {
       const callback = async () => {
@@ -198,6 +213,15 @@ export class PublicationService {
       status,
     });
 
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationPublish',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+      metadata: { postId },
+    });
+
     return { success: { id: postId } };
   }
 
@@ -219,12 +243,30 @@ export class PublicationService {
         postId: undefined,
         status: 'Created' as PublicationStatus,
       });
+      await this.auditLog.recordAction({
+        actorPlatform: 'system',
+        action: 'PublicationUnpublish',
+        resourceType: 'Publication',
+        resourceId: id,
+        publicationId: id,
+        metadata: {
+          deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
+        },
+      });
       return {
         success: {
           deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
         },
       };
     }
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationUnpublish',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+      metadata: { hadPost: false },
+    });
     return {
       success: { deletedMessagesAmount: 0 },
     };
@@ -410,6 +452,19 @@ export class PublicationService {
       LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
       buildLifecycleEvent(response.id, 'updated'),
     );
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationUpdate',
+      resourceType: 'Publication',
+      resourceId: response.id,
+      publicationId: response.id,
+      metadata: {
+        planId,
+        contentId,
+        channelId,
+        status: request.status,
+      },
+    });
     return { success: { id: response.id } };
   }
 
@@ -444,6 +499,13 @@ export class PublicationService {
       LIFECYCLE_EVENTS.PUBLICATION_DELETED,
       buildLifecycleEvent(id, 'deleted'),
     );
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationDelete',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+    });
     return { success };
   }
 
@@ -490,6 +552,13 @@ export class PublicationService {
       LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
       buildLifecycleEvent(request.id, 'updated'),
     );
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationRestore',
+      resourceType: 'Publication',
+      resourceId: request.id,
+      publicationId: request.id,
+    });
     return { success };
   }
 

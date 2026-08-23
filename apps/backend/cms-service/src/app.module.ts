@@ -8,6 +8,7 @@ import { PlanModule } from './plan/';
 import { ContentModule } from './content/';
 import { PublicationActionOrderModule } from './order';
 import { LifecycleModule } from './lifecycle';
+import { AuditLogModule } from './audit-log';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 import { NovuModule } from '@kvads/novu-module';
@@ -47,6 +48,7 @@ import { NovuModule } from '@kvads/novu-module';
     PublicationActionOrderModule,
     ContentModule,
     LifecycleModule,
+    AuditLogModule,
   ],
 })
 export class AppModule {}

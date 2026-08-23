@@ -29,6 +29,7 @@ import {
   TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
 } from '../common/options';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AuditLogModule } from '../audit-log';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       TELEGRAM_POST_SERVICE_CLIENT_OPTIONS,
       TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
     ]),
+    AuditLogModule,
   ],
   controllers: [PublicationController],
   providers: [
