@@ -98,11 +98,16 @@ Before and after every task: `git status --porcelain` must be empty or fully exp
 
 ## Agent Self-Learning Protocol
 
-**BEFORE asking user** about preferences or project facts:
+**BEFORE asking user** about preferences or project facts — run the
+**structured discovery pass** in
+[`docs/user-context/project-facts/structure-search-pattern.md`](docs/user-context/project-facts/structure-search-pattern.md).
+The minimum is still:
 ```bash
 ls docs/user-context/preferences/ docs/user-context/project-facts/ docs/user-context/decisions/
 grep -ri "<topic>" docs/user-context/
 ```
+but the structured pass goes wider (TASKS/, KNOWN_ISSUES, also see the
+grep one-liners by topic at the bottom of the linked file).
 
 **AFTER learning new info from user:**
 1. Create new file in appropriate subdir (NEVER modify others' files)
@@ -116,6 +121,8 @@ grep -ri "<topic>" docs/user-context/
 - Reference decisions from `docs/user-context/decisions/`
 
 _See [`docs/user-context/README.md`](docs/user-context/README.md) for full schema and protocol._
+_The 6-step structured discovery pass lives in
+[`docs/user-context/project-facts/structure-search-pattern.md`](docs/user-context/project-facts/structure-search-pattern.md)._
 
 ## Architecture
 
