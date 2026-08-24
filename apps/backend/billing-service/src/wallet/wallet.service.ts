@@ -8,6 +8,7 @@ import {
 import { WalletDatabaseProvider } from './providers/db.provider';
 import { LedgerDatabaseProvider } from '../ledger/providers/db.provider';
 import { IdempotencyService } from '../idempotency/idempotency.service';
+import { AuditLogService } from '../audit-log';
 
 /**
  * WalletService — business logic for wallet operations:
@@ -32,6 +33,7 @@ export class WalletService {
     private readonly db: WalletDatabaseProvider,
     private readonly ledgerDb: LedgerDatabaseProvider,
     private readonly idempotency: IdempotencyService,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async checkAndConsumeResource(
@@ -201,6 +203,16 @@ export class WalletService {
       );
     }
 
+    await this.auditLog.recordAction({
+      actorId: organizationId,
+      actorPlatform: 'system:escrow-worker',
+      action: 'EscrowLock',
+      resourceType: 'Escrow',
+      resourceId: task.id,
+      amountCents: totalAmountCents,
+      metadata: { taskId: task.id, resourceType: resourceTypeStr },
+    });
+
     return result;
   }
 
@@ -251,6 +263,16 @@ export class WalletService {
         result,
       );
     }
+
+    await this.auditLog.recordAction({
+      actorId: executorId,
+      actorPlatform: 'system:escrow-worker',
+      action: 'EscrowRelease',
+      resourceType: 'Escrow',
+      resourceId: taskId,
+      amountCents,
+      metadata: { taskId, executorId },
+    });
 
     return result;
   }

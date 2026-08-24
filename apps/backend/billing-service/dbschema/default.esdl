@@ -140,4 +140,49 @@ module default {
     index on (.status);
     index on (.nowpaymentsInvoiceId);
   }
+
+  # AuditLog (Task #41.3)
+  scalar type AuditAction extending enum<
+    InvoiceCreate,
+    InvoiceWebhookReceived,
+    InvoicePaid,
+    InvoicePartial,
+    InvoiceCancelled,
+    InvoiceExpired,
+    EscrowLock,
+    EscrowRelease,
+    WalletCredit,
+    WalletDebit,
+    PlanActivate,
+    ResourceConsume
+  >;
+
+  type AuditLogEntry {
+    property actorId: str {
+      constraint max_len_value(128);
+    };
+    property actorPlatform: str {
+      constraint max_len_value(32);
+    };
+    required property action -> AuditAction;
+    required property resourceType: str {
+      constraint max_len_value(64);
+    };
+    required property resourceId: uuid;
+    link paymentInvoice -> PaymentInvoice {
+      on target delete allow;
+    };
+    property amountCents: int64;
+    property currencyCode: str {
+      constraint max_len_value(16);
+    };
+    property metadata: json;
+    required property createdAt: datetime {
+      default := std::datetime_current();
+    };
+
+    index on (.action);
+    index on (.paymentInvoice);
+    index on (.createdAt);
+  }
 }
