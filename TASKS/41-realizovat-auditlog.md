@@ -1,6 +1,6 @@
 # Task #41: Реализовать AuditLog
 
-**Status**: In Progress (AuthService ✓ via PR #148; CMSService ✓ via PR #149; TelegramService ✓ via PR #150; PaymentService pending)
+**Status**: DONE ✓ (all 4 services shipped via PRs #148-#151)
 **Branch**: `feature/41-audit-log-auth-service` (PR #148 — squash to develop pending)
 **Completed**: 2026-08-23
 
