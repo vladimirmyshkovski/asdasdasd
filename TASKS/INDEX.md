@@ -32,7 +32,7 @@ kanban-plugin: board
 - [/] **41.** Реализовать AuditLog
 	- [x] Для AuthService — PR #148 (squash pending)
 	- [x] Для CMSService — PR #149 (squash pending)
-	- [ ] Для TelegramService (#41.2)
+	- [x] Для TelegramService — PR #150 (squash pending)
 	- [ ] Для PaymentService (#41.3)
 - [ ] **42.** Реализовать базовый processing для наших Webhook, чтобы ими можно было управлять через сеттинги.
 - [ ] **43.** Продумать про развёртывание Telegram Bot.
