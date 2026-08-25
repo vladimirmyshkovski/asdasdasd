@@ -976,3 +976,68 @@ dsh: pnpm failed in profile directory /home/vladimirmyshkovski/.dsh/profiles/web
 **Статус (2026-08-22):** plugin повторно установлен через path-link + npm. DSH profile содержит `@memtensor/memos-local-plugin` в `dependencies`, `~/.dsh/profiles/web/node_modules/onnxruntime-node/bin/.../linux/x64/onnxruntime_binding.node` присутствует (384040 bytes ELF). Viewer на :18801 проверен в boot-time; см. `~/.dsh/memos-plugin/data/` для SQLite.
 
 **Не баг PR.** Не сетевая блокировка. Корректное чтение: pnpm `onlyBuiltDependencies` policy + manual `approve-builds`. Stable как только step 5 сделается.
+
+## 18. cms-service / auth-service dist runtime failure: `require("@edgeql/queries")` not found
+
+**⚠️ HIGH SEVERITY** — блокирует local e2e с 2026-08-25.
+
+**Симптом:**
+```
+[Nest] cms-service exit(1) immediately on startup
+api-gateway /health → 503 (cms-service: down)
+wait-ready.sh timeout (60 attempts × 2s = 120s)
+e2e tests never start
+```
+
+**Корневая причина (3-уровневая цепочка):**
+
+1. **Source refactor** `099df61e6 refactor: update backend source files across all services` (2026-05-31) изменил `import ... from '../../../edgeql/queries'` (relative) → `import ... from '@edgeql/queries'` (tsconfig path).
+
+2. **tsc behavior**: TypeScript compiler **НЕ переписывает** `require()` в dist output для paths с wildcard (например `"@edgeql/*": ["./edgeql/*"]`). dist содержит `require("@edgeql/queries")` as-is.
+
+3. **Node.js resolution**: Node ищет `@edgeql/queries` в `node_modules/@edgeql/queries` (НЕ в `edgeql/queries.js`). Файл не существует → `Cannot find module '@edgeql/queries'` → cms-service crash.
+
+**Build pipeline** (полная диаграмма — см. `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 2):
+```
+dbqueries/*.edgeql (source)
+  ↓ pnpm generate:edgeql:queries (= @gel/generate queries)
+edgeql/queries.{js,d.ts} (generated, нужен в working tree для tsc)
+  ↓ tsc с tsconfig.paths
+dist/main.js с require("@edgeql/queries") (preserved, не relative!)
+  ↓ Node.js module resolution
+💥 Cannot find module (если node_modules/@edgeql/queries не существует)
+```
+
+**Почему это не всплыло раньше:**
+- До refactor `099df61e6` исходники использовали `import ... from '../../../edgeql/queries'` (relative) → tsc давал `require("../../../edgeql/queries")` → runtime ОК
+- Image `kvads-e2e-local-cms` (c60771c77886) был собран с production Dockerfile (`apps/backend/cms-service/Dockerfile`) — там `pnpm install --frozen-lockfile` БЕЗ `--ignore-scripts` → postinstall генерирует queries
+- Local dev Dockerfile использовал `FROM kvads-local-base` где `--ignore-scripts` отключает postinstall
+- Mismatch: image пересобирается с local dev Dockerfile, queries не генерируются, dist сломан
+- `099df61e6` (PR #148 merge в develop 2026-08-25) запушил develop → next rebuild = broken
+
+**Что делать — ТРИ валидных пути:**
+
+1. **Production Dockerfile (рекомендуется):** `pnpm install --frozen-lockfile` БЕЗ `--ignore-scripts`. postinstall (`pnpm generate || true`) генерирует queries. tsc находит файлы → пишет relative paths в dist → runtime ОК.
+
+2. **Force-add queries в git + working tree required:** `git checkout HEAD -- apps/backend/{cms,auth}-service/edgeql/queries.{js,d.ts}` перед каждым build. ⚠️ `.gitignore` имеет `edgeql` (исключает всю директорию) — нужны force-added queries.
+
+3. **Symlink hack (только fallback):** `mkdir -p node_modules/@edgeql && ln -sf ../{service}/edgeql/queries.js node_modules/@edgeql/queries.js` в Dockerfile. Хрупко, не рекомендуется.
+
+**Применённый фикс** (PR для спасения e2e baseline после squash-merge #148):
+- `infra/local/services/cms-service/Dockerfile.dev` и `infra/local/services/auth-service/Dockerfile.dev` заменены с `FROM kvads-local-base` на `FROM node:22.9.0-alpine` + `pnpm install --frozen-lockfile` (БЕЗ `--ignore-scripts`)
+- Использует Путь 1 (postinstall). Verified: e2e 140/5/0 baseline сохранён после каждого squash-merge (#148, #149, #150, #151).
+
+**Permanent fix** (вне scope PR-merge wave): пересмотреть refactor `099df61e6` — либо:
+- (a) Revert source к relative imports (большая правка 10 файлов в cms, 5 в auth)
+- (b) Добавить `tsc-alias` postbuild step для автоматического rewrite paths
+- (c) Перейти на bundler (esbuild/webpack) который правильно обрабатывает paths
+
+**Что НЕ работает (anti-patterns):**
+- ❌ `--ignore-scripts` в pnpm install
+- ❌ `git clean -fdx` (удалит force-added queries)
+- ❌ Ручной `rm -rf dist && pnpm build` без пересборки image
+- ❌ `git reset --hard` без последующего `git checkout HEAD -- edgeql/queries.*`
+
+**Полный pipeline + debugging таблица:** `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 2 → "⚠️ ПОЛНЫЙ PIPELINE (Source → Runtime) — ОБЯЗАТЕЛЬНО ПОНЯТЬ".
+
+**Статус (2026-08-25):** resolved via infra fix. 4 AuditLog PRs (#148-#151) merged, e2e 140/5/0 maintained. Source refactor не revert (out of scope).
