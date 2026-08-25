@@ -1,6 +1,28 @@
-FROM kvads-local-base:latest
+FROM node:22.9.0-alpine
 WORKDIR /workspace
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+RUN apk add --no-cache git python3 make g++ protobuf-dev
+
+# Copy manifests
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.json ./
+COPY apps/ ./apps/
+COPY libs/ ./libs/
+COPY modules/ ./modules/
+
+# Install WITH postinstall (no --ignore-scripts) so cms-service generates
+# edgeql/queries.js. kvads-local-base used --ignore-scripts to avoid
+# runtime DB deps, but cms-service postinstall needs to run for the build
+# to produce a working dist (tsc with paths @edgeql/* doesn't rewrite
+# require() at runtime, so the dist needs the queries file at the
+# correct node_modules path).
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
+
+# Build proto (needed by all services)
 RUN pnpm --filter @kvads/proto build
+
+# Build cms-service
 WORKDIR /workspace/apps/backend/cms-service
 RUN pnpm build
+
 CMD ["node", "dist/main.js"]

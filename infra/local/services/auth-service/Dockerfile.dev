@@ -1,6 +1,25 @@
-FROM kvads-local-base:latest
+FROM node:22.9.0-alpine
 WORKDIR /workspace
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+RUN apk add --no-cache git python3 make g++ protobuf-dev
+
+# Copy manifests
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.json ./
+COPY apps/ ./apps/
+COPY libs/ ./libs/
+COPY modules/ ./modules/
+
+# Install WITH postinstall (no --ignore-scripts) so cms-service can
+# generate edgeql/queries.js (which is required for the dist to work at
+# runtime — tsc does not rewrite paths with wildcards).
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
+
+# Build proto
 RUN pnpm --filter @kvads/proto build
+
+# Build auth-service
 WORKDIR /workspace/apps/backend/auth-service
 RUN pnpm build
+
 CMD ["node", "dist/main.js"]
