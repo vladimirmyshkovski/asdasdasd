@@ -6,6 +6,7 @@ import { TelegramAuthModule } from './auth';
 import { TelegramBotModule } from './bot';
 import { TelegramChannelModule } from './channel';
 import { TelegramPostModule } from './post';
+import { AuditLogModule } from './audit-log';
 import { BullModule } from '@nestjs/bull';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PostHogModule } from '@kvads/posthog-module';
@@ -52,6 +53,7 @@ const proxyModuleImports =
     TelegramBotModule,
     TelegramChannelModule,
     TelegramPostModule,
+    AuditLogModule,
   ],
   exports: [],
 })

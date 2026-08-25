@@ -34,6 +34,7 @@ import {
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/target/telegram/app.pb';
 import { ConstraintViolationError } from 'gel';
+import { AuditLogService } from '../audit-log';
 
 @Injectable()
 export class TelegramAppService {
@@ -43,6 +44,7 @@ export class TelegramAppService {
     public readonly client: TelegramClientProvider,
     public readonly appClient: TelegramAppClientProvider,
     private readonly database: TelegramAppDatabaseProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createTelegramApp(
@@ -56,6 +58,18 @@ export class TelegramAppService {
         phoneCodeHash: '',
       });
       if (success) {
+        await this.auditLog.recordAction({
+          actorId: request.organizationId,
+          actorPlatform: 'api-gateway',
+          action: 'TelegramAppCreate',
+          resourceType: 'TelegramApp',
+          resourceId: success.id,
+          telegramAppId: success.id,
+          metadata: {
+            organizationId: request.organizationId,
+            phone: request.phone,
+          },
+        });
         return { success };
       }
 
@@ -178,6 +192,13 @@ export class TelegramAppService {
     try {
       const success = await this.database.deleteTelegramAppById(request);
       if (success) {
+        await this.auditLog.recordAction({
+          actorPlatform: 'api-gateway',
+          action: 'TelegramAppDelete',
+          resourceType: 'TelegramApp',
+          resourceId: request.id,
+          telegramAppId: request.id,
+        });
         return { success };
       }
 

@@ -100,4 +100,47 @@ module default {
       index on (.messageContentId);
       index on (.tgId);
   }
+
+  # AuditLog (Task #41.2)
+  scalar type AuditAction extending enum<
+    TelegramAppCreate,
+    TelegramAppDelete,
+    TelegramAppSignIn,
+    TelegramBotCreate,
+    TelegramBotDelete,
+    TelegramChannelCreate,
+    TelegramChannelDelete,
+    TelegramPostCreate,
+    TelegramPostDelete,
+    TelegramMessageSend
+  >;
+
+  type AuditLogEntry {
+    property actorId: str {
+      constraint max_len_value(128);
+    };
+    property actorPlatform: str {
+      constraint max_len_value(32);
+    };
+    required property action -> AuditAction;
+    required property resourceType: str {
+      constraint max_len_value(64);
+    };
+    required property resourceId: uuid;
+    link telegramApp -> TelegramApp {
+      on target delete allow;
+    };
+    link telegramChannel -> TelegramChannel {
+      on target delete allow;
+    };
+    property metadata: json;
+    required property createdAt: datetime {
+      default := std::datetime_current();
+    };
+
+    index on (.action);
+    index on (.telegramApp);
+    index on (.telegramChannel);
+    index on (.createdAt);
+  }
 }
