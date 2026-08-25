@@ -7,6 +7,7 @@ import { NowPaymentsModule } from '../nowpayments/nowpayments.module';
 import { IdempotencyModule } from '../idempotency/idempotency.module';
 import { WalletModule } from '../wallet/wallet.module';
 import { LedgerModule } from '../ledger/ledger.module';
+import { AuditLogModule } from '../audit-log';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { LedgerModule } from '../ledger/ledger.module';
     IdempotencyModule,
     WalletModule,
     LedgerModule,
+    AuditLogModule,
   ],
   controllers: [InvoiceController],
   providers: [InvoiceService, InvoiceDatabaseProvider],
