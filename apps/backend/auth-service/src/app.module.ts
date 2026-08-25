@@ -11,6 +11,7 @@ import { MemberModule } from './member';
 import { RoleModule } from './role';
 import { InvitationModule } from './invitation';
 import { ApikeyModule } from './apikey';
+import { AuditLogModule } from './audit-log';
 import { PlanProviderModule } from './common/planProvider';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
@@ -44,6 +45,7 @@ import { NovuModule } from '@kvads/novu-module';
     RoleModule,
     InvitationModule,
     ApikeyModule,
+    AuditLogModule,
     PlanProviderModule,
   ],
   providers: [
