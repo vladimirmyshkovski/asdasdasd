@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
 import type { Queue } from 'bull';
+import { AuditLogService } from '../../audit-log';
 
 export interface PublicationStatusInfo {
   id: string;
@@ -17,6 +18,7 @@ export class PublicationResenderService {
   constructor(
     @InjectQueue('cms:publication') private publicationQueue: Queue,
     @InjectQueue('publications:dlq') private dlq: Queue,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async resendPublicationById(id: string): Promise<void> {
@@ -41,6 +43,13 @@ export class PublicationResenderService {
     this.logger.log(
       `resendPublicationById::moved ${id} from DLQ to cms:publication`,
     );
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationResend',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+    });
   }
 
   async getPublicationStatus(id: string): Promise<PublicationStatusInfo> {

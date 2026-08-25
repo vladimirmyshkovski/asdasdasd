@@ -206,4 +206,47 @@ module default {
     index on (.channelId);
     index on (.name);
   }
+
+  # AuditLog (Task #41.1)
+  scalar type AuditAction extending enum<
+    PublicationCreate,
+    PublicationUpdate,
+    PublicationDelete,
+    PublicationRestore,
+    PublicationPublish,
+    PublicationUnpublish,
+    PublicationResend,
+    FromTgMessagesToPublication,
+    PlanCreate,
+    PlanUpdate,
+    PlanDelete,
+    ContentCreate,
+    ContentUpdate,
+    ContentDelete
+  >;
+
+  type AuditLogEntry {
+    property actorId: str {
+      constraint max_len_value(128);
+    };
+    property actorPlatform: str {
+      constraint max_len_value(32);
+    };
+    required property action -> AuditAction;
+    required property resourceType: str {
+      constraint max_len_value(64);
+    };
+    required property resourceId: uuid;
+    link publication -> Publication {
+      on target delete allow;
+    };
+    property metadata: json;
+    required property createdAt: datetime {
+      default := std::datetime_current();
+    };
+
+    index on (.action);
+    index on (.publication);
+    index on (.createdAt);
+  }
 }
