@@ -239,10 +239,124 @@ offset offset
 ```
 
 ### Генерация
+
 ```bash
 cd apps/backend/cms-service/
 pnpm generate:edgeql
 ```
+
+### ⚠️ ПОЛНЫЙ PIPELINE (Source → Runtime) — ОБЯЗАТЕЛЬНО ПОНЯТЬ
+
+Это **самый недооценённый footgun проекта**. Если ты не знаешь весь pipeline, ты потратишь часы на debugging.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ SOURCE (ручное редактирование)                                       │
+│   apps/backend/cms-service/dbqueries/{entity}/*.edgeql                │
+│   Например: dbqueries/plan/createPlan.edgeql                          │
+└──────────────────────────────────┬──────────────────────────────────┘
+                                   │  pnpm generate:edgeql:queries
+                                   │  (= npx @gel/generate queries
+                                   │     --file ./edgeql/queries
+                                   │     --target cjs --force-overwrite)
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ GENERATED OUTPUT (две параллельные ветки)                              │
+│                                                                       │
+│  1. edgeql/queries.js     — runtime function (CommonJS)               │
+│  2. edgeql/queries.d.ts   — type declarations для tsc                 │
+│                                                                       │
+│  ⚠️ ОБА файла нужны в working tree ДО запуска tsc-build!              │
+│  Если их нет → TS2307: Cannot find module '@edgeql/queries'           │
+└──────────────────────────────────┬──────────────────────────────────┘
+                                   │  import { createPlan } from '@edgeql/queries';
+                                   │  в src/**/*.ts (через tsconfig.paths)
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ tsc КОМПИЛЯЦИЯ (nest build)                                          │
+│                                                                       │
+│  tsconfig.paths: "@edgeql/*": ["./edgeql/*"]                          │
+│                                                                       │
+│  ⚠️ ВАЖНО: tsc НЕ переписывает require() в dist для paths с           │
+│  wildcard! dist/main.js будет содержать:                              │
+│  const x_1 = require("@edgeql/queries");   ← preserved, не relative!  │
+│                                                                       │
+│  (Для comparison: раньше исходники использовали                       │
+│   import ... from '../../../edgeql/queries'                            │
+│   и tsc давал require("../../../edgeql/queries") — runtime работает.)  │
+└──────────────────────────────────┬──────────────────────────────────┘
+                                   │  Node.js module resolution
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│ RUNTIME                                                              │
+│                                                                       │
+│  Node ищет "@edgeql/queries" в:                                       │
+│    1. ./node_modules/@edgeql/queries  ← не существует                 │
+│    2. ../node_modules/@edgeql/queries ← не существует                 │
+│    3. ../../../node_modules/@edgeql/queries ← не существует            │
+│                                                                       │
+│  💥 Cannot find module '@edgeql/queries'                              │
+│  → cms-service exit(1) при старте                                    │
+│  → api-gateway /health → 503                                         │
+│  → e2e wait-ready.sh timeout → тесты не стартуют                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Как правильно собирать
+
+**ТРИ пути**, любой из них валиден:
+
+#### Путь 1 (production): postinstall генерирует перед build
+```dockerfile
+# apps/backend/{service}/Dockerfile
+RUN pnpm install --frozen-lockfile   # БЕЗ --ignore-scripts!
+RUN pnpm --filter {service} build
+```
+postinstall = `pnpm generate || true` → генерирует `edgeql/queries.js` + `.d.ts`.
+**Работает потому что tsc находит файл по tsconfig.paths (он существует)** → relative path в dist → runtime ОК.
+
+#### Путь 2 (local dev): файлы в git, working tree должен их содержать
+```bash
+# После clone/reset:
+git checkout HEAD -- apps/backend/cms-service/edgeql/queries.js \
+                      apps/backend/cms-service/edgeql/queries.d.ts
+
+# Затем docker build — COPY apps/ увидит файлы
+```
+⚠️ `.gitignore` имеет `edgeql` (исключает всю директорию), но `queries.{js,d.ts}` **force-added** через `git add -f`.
+
+#### Путь 3 (local dev fallback): symlink в node_modules
+```dockerfile
+# infra/local/services/{service}/Dockerfile.dev
+RUN mkdir -p /workspace/node_modules/@edgeql && \
+    ln -sf /workspace/apps/backend/{service}/edgeql/queries.js \
+           /workspace/node_modules/@edgeql/queries.js
+```
+Только если файлы уже в `edgeql/` директории.
+
+### Что делать, если упало
+
+| Симптом | Причина | Фикс |
+|---------|---------|------|
+| `pnpm build` → `TS2307: Cannot find module '@edgeql/queries'` | `edgeql/queries.{js,d.ts}` отсутствуют в working tree | `git checkout HEAD -- apps/backend/{service}/edgeql/queries.{js,d.ts}` |
+| `Cannot find module '../../../edgeql/queries'` at runtime (в Docker) | edgeql/queries.js не скопирован в image | Используй Путь 1 или 2; проверить `docker run --rm IMAGE ls .../edgeql/queries*` |
+| `Cannot find module '@edgeql/queries'` at runtime (dist содержит `@edgeql/queries`) | dist был скомпилирован с tsconfig.paths wildcard, runtime Node не резолвит | Используй Путь 1 (postinstall) чтобы tsc выдал relative path в dist |
+
+### Что НЕ работает (типичные ошибки)
+
+- ❌ `--ignore-scripts` в pnpm install — postinstall не запустится, queries не сгенерируются
+- ❌ `git clean -fdx` — удалит force-added queries файлы
+- ❌ `git reset --hard` — удалит неотслеживаемые queries
+- ❌ Ручной `rm -rf dist && pnpm build` без пересборки image — queries не появятся
+
+### Связанные файлы
+
+- `apps/backend/{service}/.gitignore` — содержит `edgeql` (исключает всю директорию)
+- `apps/backend/{service}/package.json` — postinstall: `pnpm generate || true`
+- `tsconfig.json` — paths `"@edgeql/*": ["./edgeql/*"]`
+- `infra/local/base.Dockerfile` — `pnpm install --frozen-lockfile --ignore-scripts` (отключает postinstall!)
+- `apps/backend/{service}/Dockerfile` (production) — `pnpm install --frozen-lockfile` (БЕЗ --ignore-scripts)
+- `infra/local/services/{service}/Dockerfile.dev` (local) — нужно настроить, см. §149 / `infra/local/services/cms-service/Dockerfile.dev`
 
 ---
 

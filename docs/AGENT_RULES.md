@@ -86,6 +86,29 @@ docs/
 6. Документируй НОВЫЕ компоненты если их не было
 ```
 
+## Правило 4a: EdgeQL / dbqueries pipeline — читай AGENT_IMPLEMENTATION_GUIDE §Layer 2 ПЕРЕД любым изменением в cms-service / auth-service
+
+**⚠️ HIGH PRIORITY** — незнание этого pipeline приводит к часам debugging.
+
+**Quick reference** (полная диаграмма в `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 2):
+
+```
+dbqueries/*.edgeql          ← source (ручное редактирование)
+  ↓ pnpm generate:edgeql:queries
+edgeql/queries.{js,d.ts}    ← generated, ОБЯЗАН быть в working tree
+  ↓ tsc с tsconfig.paths "@edgeql/*" → "./edgeql/*"
+dist/*.js с require()        ← НЕ переписывается для wildcard paths!
+  ↓ Node.js module resolution
+node_modules/@edgeql/queries ← не существует → 💥 Cannot find module
+```
+
+**Если build ломается** с `TS2307: Cannot find module '@edgeql/queries'` ИЛИ `Cannot find module '@edgeql/queries'` at runtime — читай `docs/KNOWN_ISSUES.md` #18 + `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 2 → "⚠️ ПОЛНЫЙ PIPELINE".
+
+**Quick fix:**
+```bash
+git checkout HEAD -- apps/backend/{cms,auth}-service/edgeql/queries.{js,d.ts}
+```
+
 ---
 
 ## Правило 5: Работа с зависимостями
