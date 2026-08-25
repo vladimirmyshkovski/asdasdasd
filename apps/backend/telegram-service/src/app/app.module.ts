@@ -12,6 +12,7 @@ import { TelegramAppController } from './app.controller';
 import { GelModule } from '@kvads/gel-module';
 import { gelClient } from './client';
 import { TelegramClientProvider } from '../common/provider/client.provider';
+import { AuditLogModule } from '../audit-log';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { TelegramClientProvider } from '../common/provider/client.provider';
       name: 'telegram:auth',
     }),
     GelModule.register(gelClient),
+    AuditLogModule,
   ],
   providers: [
     ConfigService,
