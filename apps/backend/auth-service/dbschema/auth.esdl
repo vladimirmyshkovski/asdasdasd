@@ -129,4 +129,40 @@ module auth {
 		using (('Accountant', [
 			Permission.BillingView, Permission.BillingDeposit, Permission.BillingWithdraw,
 		]));
+
+	scalar type AuditAction extending enum<
+		OrganizationCreate,
+		OrganizationUpdate,
+		OrganizationDelete,
+		MemberInvite,
+		MemberJoin,
+		MemberRemove,
+		MemberRoleChange,
+		InvitationCreate,
+		InvitationAccept,
+		InvitationRevoke,
+		ApiKeyCreate,
+		ApiKeyRevoke
+	>;
+
+	type AuditLogEntry {
+		required link actor -> Account {
+			on target delete allow;
+		};
+		required property action -> AuditAction;
+		required property resourceType -> str {
+			constraint max_len_value(64);
+		};
+		required property resourceId -> uuid;
+		link organization -> Organization {
+			on target delete allow;
+		};
+		property metadata -> json;
+		required property createdAt -> datetime {
+			default := std::datetime_current();
+		};
+
+		index on ((.organization, .createdAt));
+		index on ((.actor, .createdAt));
+	}
 }
