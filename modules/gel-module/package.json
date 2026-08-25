@@ -35,7 +35,7 @@
     "@compodoc/compodoc": "^1.2.1",
     "@nestjs/cli": "^10.0.0",
     "@types/jest": "27.4.1",
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.0.0",
     "@types/node-fetch": "^2.6.13",
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
