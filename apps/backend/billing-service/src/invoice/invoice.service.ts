@@ -10,6 +10,7 @@ import { NowPaymentsService } from '../nowpayments/nowpayments.service';
 import { IdempotencyService } from '../idempotency/idempotency.service';
 import { WalletDatabaseProvider } from '../wallet/providers/db.provider';
 import { LedgerDatabaseProvider } from '../ledger/providers/db.provider';
+import { AuditLogService } from '../audit-log';
 
 /**
  * InvoiceService — business logic for invoice operations:
@@ -34,6 +35,7 @@ export class InvoiceService {
     private readonly idempotency: IdempotencyService,
     private readonly walletDb: WalletDatabaseProvider,
     private readonly ledgerDb: LedgerDatabaseProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createInvoice(
@@ -96,6 +98,18 @@ export class InvoiceService {
       );
     }
 
+    await this.auditLog.recordAction({
+      actorId: organizationId,
+      actorPlatform: 'api-gateway',
+      action: 'InvoiceCreate',
+      resourceType: 'PaymentInvoice',
+      resourceId: invoice.id,
+      paymentInvoiceId: invoice.id,
+      amountCents,
+      currencyCode: payCurrency,
+      metadata: { planId, organizationId },
+    });
+
     return result;
   }
 
@@ -132,6 +146,30 @@ export class InvoiceService {
     if (payload.paymentStatus === 'invoice_paid') {
       await this.creditWalletOnPayment(payload.invoiceId);
     }
+
+    const actionByStatus: Record<string, 'InvoicePaid' | 'InvoicePartial' | 'InvoiceCancelled' | 'InvoiceExpired' | 'InvoiceWebhookReceived'> = {
+      invoice_paid: 'InvoicePaid',
+      invoice_partial: 'InvoicePartial',
+      invoice_cancelled: 'InvoiceCancelled',
+      invoice_expired: 'InvoiceExpired',
+    };
+    await this.auditLog.recordAction({
+      actorPlatform: 'nowpayments',
+      action: actionByStatus[payload.paymentStatus] ?? 'InvoiceWebhookReceived',
+      resourceType: 'PaymentInvoice',
+      resourceId: payload.invoiceId,
+      paymentInvoiceId: payload.invoiceId,
+      amountCents: payload.payAmount
+        ? Math.round(payload.payAmount * 100)
+        : undefined,
+      currencyCode: payload.payCurrency,
+      metadata: {
+        nowpaymentsPaymentId: payload.paymentId,
+        paymentStatus: payload.paymentStatus,
+        payAddress: payload.payAddress,
+        actuallyPaid: payload.actuallyPaid,
+      },
+    });
 
     return { received: true, status: 'processed' };
   }

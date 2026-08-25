@@ -8,6 +8,7 @@ import { LedgerModule } from './ledger/ledger.module';
 import { PlanModule } from './plan/plan.module';
 import { InvoiceModule } from './invoice/invoice.module';
 import { NowPaymentsModule } from './nowpayments/nowpayments.module';
+import { AuditLogModule } from './audit-log';
 
 @Module({
   providers: [],
@@ -21,6 +22,7 @@ import { NowPaymentsModule } from './nowpayments/nowpayments.module';
     PlanModule,
     InvoiceModule,
     NowPaymentsModule,
+    AuditLogModule,
   ],
   exports: [],
 })
