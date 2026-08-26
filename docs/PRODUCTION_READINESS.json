@@ -54,21 +54,10 @@
       "scope": "apps/backend/api-gateway/src/cms/",
       "score": 88,
       "status": "production-ready",
-      "last_audit": "2026-07-28",
-      "audit_doc": "docs/audits/cms-honest-audit-2026-07-24.md",
+      "last_audit": "2026-08-26",
+      "audit_doc": "docs/audits/cms-honest-re-audit-2026-08-26.md",
       "t1_blockers": [],
-      "t3_backlog": [
-        {
-          "item": "§12 plan.service.ts `as unknown as` cleanup (deferred — requires parseGRPCResponse generic refactor)",
-          "section": "12",
-          "points_potential": 1
-        },
-        {
-          "item": "Audit log (#41, shared with auth)",
-          "section": "shared",
-          "points_potential": 1
-        }
-      ]
+      "t3_backlog": []
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
