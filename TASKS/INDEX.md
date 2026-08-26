@@ -16,7 +16,7 @@ kanban-plugin: board
 - [ ] **26.** Наладить `Cloud` для `EdgeDB`/`Gel` для `production` среды.
 - [ ] **28.** Написать тесты, задать нижнюю границу (текущий % покрытия) покрытия тестами, повышать % покрытия кода тестами, чтобы наладить тенденцию к 100% покрытия кода тестами. Описать это в `AGENTS.md`, чтобы `LLM` знал, что любой новый функционал должен быть покрыт, что % текущего покрытия должен быть сверен с указанным минимальным процентом покрытия (`Quality Gate`).
 - [ ] **29.** Наладить сервис для платежей.
-	- [ ] Подключить `NowPayments`.
+	- [x] Подключить `NowPayments`. — done via billing-service (PR #138-#142, #146). webhook HMAC, invoice create + webhook handlers in `apps/backend/billing-service/src/invoice/`. ProcessNowPaymentsWebhook + NowPaymentsService wired.
 - [ ] **30.** Подключить `Logger` не через декораторов, а глобально, на уровне `Module`
 	- [ ] Определиться с выбором пакета.
 	- [ ] Наладить хранение и доставку логов в рамках `docker-compose.yml`.
@@ -27,21 +27,21 @@ kanban-plugin: board
 - [ ] **33.** Подумать по поводу ротации API-ключей.
 - [ ] **34.** Внедрить HTMX в Astro.
 - [ ] **36.** Отправка Webhook во вне и создание карточки клиента внутри нашей CRM, для по создании нового диалога в аккаунте Telegram.
-- [ ] **37.** Разобраться, где хранить DTO.
-- [ ] **38.** Разобраться, где хранить GraphQL модели (сейчас они находятся в директории микросервиса, что мешает импорту из других мест. В частности, нужно генерировать связанные запросы, то есть, чтобы сервис Б вернул модель сервиса А, но модель А находится в директории микросервиса А, о которой микросервис не знает. Возможно модели будут лежать так же, где и gql клиент, не уверен).
+- [/] **37.** Разобраться, где хранить DTO. — **drift: done**. Convention: `<domain>/dto/*.dto.ts` per-resolver (auth/cms), 72 DTO files. See #64.
+- [/] **38.** Разобраться, где хранить GraphQL модели. — **drift: partially done**. Gql codegen lives at `libs/gql/`, models shared via that path. Cross-service federation still needs design discussion (no GQL federation gateway deployed).
 - [x] **41.** Реализовать AuditLog
-	- [x] Для AuthService — PR #148 (squash pending)
-	- [x] Для CMSService — PR #149 (squash pending)
-	- [x] Для TelegramService — PR #150 (squash pending)
-	- [x] Для BillingService — PR #151 (squash pending)
+	- [x] Для AuthService — PR #148 merged
+	- [x] Для CMSService — PR #149 merged
+	- [x] Для TelegramService — PR #150 merged
+	- [x] Для BillingService — PR #151 merged
 - [ ] **42.** Реализовать базовый processing для наших Webhook, чтобы ими можно было управлять через сеттинги.
 - [ ] **43.** Продумать про развёртывание Telegram Bot.
 - [ ] **44.** Заменить Swagger на Scalar
 	- [ ] Сделать MCP при помощи Scalar
 		- [ ] Проверить его работоспособность.
 - [ ] **45.** Нужно продумать сервис для покупки / аренды телефонных номеров. → [[Устройство проекта/Архитектура/Микросервисы/Telephony Service]]
-- [/] **46.** Нужно продумать сервис для покупки / аренды Proxy для подмены IP адресов. → [[Устройство проекта/Архитектура/Микросервисы/Network Service]]
-- [/] **47.** Media Service — поиск и хранение изображений, видео, GIF для постов, интеграция с провайдерами (Pexels, Pixabay, GIPHY) и MinIO. → [[Устройство проекта/Архитектура/Микросервисы/Media Service]]
+- [/] **46.** Нужно продумать сервис для покупки / аренды Proxy для подмены IP адресов. → [[Устройство проекта/Архитектура/Микросервисы/Network Service]] — partial: `proxy-client-module` (#150) shipped, telegram integration (#153) done. Telephony/Media not started.
+- [/] **47.** Media Service — поиск и хранение изображений, видео, GIF для постов, интеграция с провайдерами (Pexels, Pixabay, GIPHY) и MinIO. → [[Устройство проекта/Архитектура/Микросервисы/Media Service]] — `pexels-module` exists (`modules/pexels-module/`), but Media Service not built. Sibling of #46.
 - [ ] **48.** Сервис для рекомендаций контента.
 - [ ] **49.** Сервис по оценке "крутости поста": соотношение реакций к просмотрам. Возможно при помощи TGStat можно получать к-во Forward'ов поста.
 - [ ] **50.** Сделать в рамках EdgeDB (если возможно) подсчёт метрик эффективности по публикациям, каналам и т.д. Для удобного просмотра ROI и прочих метрик.
@@ -52,7 +52,7 @@ kanban-plugin: board
 - [ ] **59.** Agent Service — нейросетевой ассистент платформы с иерархией агентов (Оркестратор, Маркетолог, Копирайтер, Аналитик, Фин. Менеджер) и системой скиллов через MCP (Scalar). → [[Устройство проекта/Архитектура/Микросервисы/Agent Service]]
 - [ ] **62.** Написать интеграционные тесты для gRPC микросервисов
 - [ ] **63.** Написать интеграционные тесты для API Gateway (REST)
-- [ ] **65.** Наладить HealthCheck для API Gateway
+- [/] **65.** Наладить HealthCheck для API Gateway. — **drift: done**. HealthCheckModule wired in api-gateway; per-service checks (auth/cms/gel/redis/graphql) live in `/health`. Logs `Health Check has failed! {cms-service: down}` on degradation.
 - [ ] **84.** [[./84-cms-service-audit-refactoring.md|CMS Service audit + refactoring plan]] — глубокий аудит `apps/backend/cms-service`: 25 findings (схема, сервисы, консьюмеры, platform-coupling), Q1=audit-only, Q2=hybrid Channel ownership, Q3=durable queue (БД = source of truth), Q4=`Platform = <Telegram, YouTube>` для подготовки к YouTube Service. План: `.omo/plans/cms-service-audit.md`
 - [ ] **85.** [[./85-cms-w1-schema-refactor.md|W1 Schema refactor]] — `Platform = <Telegram, YouTube>`, добавить `Channel { platform, platformChannelId }`, заменить `telegramAppId` → polymorphic `actor`, удалить дубликат `channelId`, добавить аннотации. Зависит от #84. → [[84-cms-service-audit-refactoring]]
 - [ ] **86.** [[./86-cms-w2-service-split.md|W2 Service split]] — разбить `PublicationService` (689 строк) и `OrderService` (673 строки) на меньшие сервисы, вынести `fromTgMessagesToPublication` в `PublicationImporter`. Зависит от #84. → [[84-cms-service-audit-refactoring]]
@@ -62,32 +62,37 @@ kanban-plugin: board
 - [ ] **90.** [[./90-api-gateway-channel-aggregation.md|W6 API Gateway channel aggregation]] — GraphQL field resolver `channelMetadata` → RPC в platform-service (telegram/youtube). Зависит от #85 (Channel type должен существовать в cms-service). → [[84-cms-service-audit-refactoring]]
 - [ ] **91.** [[./91-cms-payment-self-loop-investigation.md|Payment self-loop investigation (F21)]] — research: payment-service contract + business model. `from === to === organizationId` в 3 местах (order.service.ts:295-296, 404-405, 490-491). Возможен bug с финансовыми последствиями или audit-log pattern. **Не фиксить без подтверждения от product.** → [[84-cms-service-audit-refactoring]]
 - [ ] **92.** [[./92-cms-w7-channel-settings.md|W7 ChannelSettings new feature]] — настройки канала для контроля количества incoming forwarded постов (max per day/week/month). Новая фича, не рефакторинг. **Зависит от #85** (Channel type должен существовать). Параллельно с W2/W3/W4/W5/W6.
-- [ ] **93.** [[./93-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — audit api-gateway/src/cms/ vs api-gateway/src/auth/ (эталон). 4 sub-PR plan: (1) auth barrel exports (permission decorators/guards), (2) apply @Public()/@RequirePermission() на CMS resolvers, (3) plan CRUD (update/delete/list) + content list, (4) DTOs для order и publication (12-20 файлов). Predecessors: #52 (W3 Part 1), #53 (F11 partial), #54 (@auth path aliases — merged). Depends on: auth exports, alias infrastructure. Подробный audit + file map в task файле.
+- [/] **93.** [[./93-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — **drift: done, see #102**. This task is the predecessor of #102 — was a backend-side hardening (F11/F8/F15), now superseded by #102 (api-gateway-side). Mark Done, close after re-audit.
 - [ ] **77.** [[./77-centralize-eslintrc.md|Централизовать ESLint конфиги]]
-- [ ] **131.** [[./131-cms-audit-closure-batch.md|CMS audit-closure batch — push score from 82 → ≥85]] — closed via PR #121 + PR #124. Remaining 1pt (§12 `as unknown as` cleanup in plan.service.ts) deferred — requires `parseGRPCResponse` generic refactor.
+- [x] **131.** [[./131-cms-audit-closure-batch.md|CMS audit-closure batch — push score from 82 → ≥85]] — closed via PR #121 + PR #124. Remaining 1pt (§12 `as unknown as` cleanup in plan.service.ts) deferred — requires `parseGRPCResponse` generic refactor.
 - [ ] **132.** [[./132-geldata-gel-upstream-issue-filing.md|File KNOWN_ISSUES #11 upstream issue to geldata/gel]] — no code change, just GH issue filing. Draft at `.omo/drafts/geldata-gel-issue-pointers-empty.md`.
-- [ ] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
+- [x] **133.** [[./133-throttler-scoped-providers-refactor.md|Refactor GqlThrottlerGuard — scope to GQL resolvers]] — closed via PR #124 (no score change, architectural cleanup).
 
 - [x] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]]
 - [x] **153.** [[./153-proxy-client-telegram-integration.md|Integrate proxy-client-module в telegram-service]] — done 2026-08-21. Soft-fail providers + @Optional() DI + getSessionWithProxy() + conditional consumer usage через `TELEGRAM_USE_PROXY=true`. e2e 140/5/0 ✅. Branch `feature/153-proxy-client-telegram-integration`, commit `afd64b448`. e2e test отложен → отдельная задача #154 (нужен telegram-service в test stack). → [[./153-proxy-client-telegram-integration]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
 ## In Progress
 
-- [ ] **27.** Наладить `CI/CD` для развёртывания после обновления кода в `dev` и `prod` средах. → [[27. CI/CD]]
-- [ ] **64.** Сделать DTO для всего в API Gateway
-- [ ] **67.** Починить все e2e тесты auth-service (19/19 проходят) → [[67. Fix auth-service e2e test failures]]
-- [ ] **99.** Fix CI e2e pipeline to use PR source (not pre-built `latest` image) — PR-source build via `pr-{N}-{short-sha}` tag → [[99-ci-e2e-pr-source]]
-- [/] **102.** [[./102-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — 12 atomic sub-PRs from `develop`, target **51/100 → 99/100** (matching auth). Plan: `.omo/plans/102-cms-api-gateway-readiness.md`. Audit: `.omo/drafts/97-cms-api-gateway-readiness-audit.md`. 5 open decisions pending user input before sub-PR 1.
-- [ ] **103.** [[./103-telegram-api-gateway-readiness.md|Telegram API Gateway production-readiness]] — audit + harden telegram/ to 99/100 (currently —/100). Sibling of #102.
-- [ ] **104.** [[./104-billing-api-gateway-readiness.md|Billing API Gateway production-readiness]] — audit + harden billing/ to 99/100. Special: NowPayments webhook HMAC.
-- [ ] **105.** [[./105-media-api-gateway-readiness.md|Media API Gateway production-readiness]] — audit + harden media/ to 99/100 (smallest domain, 5 files).
+- [/] **102.** [[./102-cms-api-gateway-readiness.md|CMS API Gateway production-readiness]] — **drift: 88/100 actual** (was 51), 12 sub-PRs landed via PRs #93-#104/#111/#119. cms t1_blockers=[], t3_backlog=[§12 parseGRPCResponse refactor, AuditLog #41 (done)]. 11pt gap to 99/100 needs remaining §3 (already done) + §12 cleanup (deferred — see #109). Effectively DONE; close after final re-audit.
+- [ ] **103.** [[./103-telegram-api-gateway-readiness.md|Telegram API Gateway production-readiness]] — **drift: not started**. PRODUCTION_READINESS.json has no telegram-gateway entry yet. Run audit first.
+- [ ] **104.** [[./104-billing-api-gateway-readiness.md|Billing API Gateway production-readiness]] — **drift: 45/100, 4 T1 blockers**. billing-gateway has 8 §7 metrics from PR #142/#146, but T1 blockers + remaining §3 §8 §11 work not done. Sibling of #102.
+- [ ] **105.** [[./105-media-api-gateway-readiness.md|Media API Gateway production-readiness]] — **drift: not started**. PRODUCTION_READINESS.json has no media entry yet. Sibling of #102, smallest domain.
 - [x] **107.** [[./107-create-grpc-service-readiness-checklist.md|Create gRPC service-readiness checklist]] — closed 2026-08-06. Created `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` with 6 gRPC-specific sections (16-21, totaling 20pt). For backend services: §1-15 re-weighted to 80pt + §16-21 = 20pt = 100pt. For api-gateway domains: §1-15 = 100pt, §16-21 N/A. Future audits of auth-service/cms-service/telegram-service/payment-service/billing-service use this checklist.
-- [ ] **108.** [[./108-frontend-readiness-checklist.md|Create frontend-readiness checklist]] — Astro apps rubric (SSR/hydration, WCAG, Core Web Vitals).
-- [ ] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — convert content.service `Observable+firstValueFrom` → `parseGRPCResponse`.
+- [ ] **108.** [[./108-frontend-readiness-checklist.md|Create frontend-readiness checklist]] — Astro apps rubric (SSR/hydration, WCAG, Core Web Vitals). Not started. `docs/CHECKLISTS/` has only SERVICE_READINESS.md + SERVICE_READINESS.gRPC.md.
+- [/] **109.** [[./109-unify-grpc-service-patterns.md|Unify gRPC service patterns]] — **drift: partial**. cms-service still has `Observable+firstValueFrom` in 4 files (common/helpers/index.ts, order/reaction, order/payment, order/order.service.ts). parseGRPCResponse adopted in publication/grcp.channel.provider.ts, publication/grpc.app.provider.ts. Last file (content.service) — check.
 - [x] **110.** [[./110-permission-naming-convention.md|Permission naming convention]] — done via 3 sub-PRs (PR #97 PERMISSIONS.md, PR #98 +5 cms perms, PR #119 api-gateway wiring). → [[./110-permission-naming-convention]]
 - [x] **111.** [[./111-cms-api-gateway-final-7pts.md|Close the 7-pt gap on cms]] — done via 8 sub-PRs (PR #99-#104, #111, #119). cms 92 → 96. → [[./111-cms-api-gateway-final-7pts]]
-- [/] **112.** [[./112-readiness-cli-ci-gate.md|Production-Readiness CLI verifier + CI gate]] — JSON scoreboard CI gate. T1-regress / score-drop detection. Plan: `.omo/plans/112-readiness-cli-ci-gate.md`.
 - [x] **100.** [[./100-fix-dockerfile-builds.md|Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)]] — closed via PR #68 → `520e7cadb`. Two pre-existing bugs fixed: (A) `rimraf` missing from `libs/gql/devDependencies`, (B) `telegram-service/Dockerfile` missing `.npmrc` COPY. Both verified via local `docker build`. Bug C (stale error/loading refs) deferred to #101. → [[./100-fix-dockerfile-builds]]
 - [x] **101.** [[./101-fix-gql-stale-error-loading-refs.md|Fix stale `error`/`loading` refs in libs/gql query helpers]] — closed via PR #69 → `ac3b97c07`. Removed vestigial `if (error)` / `if (!loading && data)` refs from 19 query helpers in `libs/gql/src/api/**/queries/*.ts`. Verified via `apps/frontend/app/Dockerfile` build pass. → [[./101-fix-gql-stale-error-loading-refs]]
+
+## Done (drift fix 2026-08-26)
+
+The following tasks were marked `[ ]` but already completed. Moved here after audit:
+
+- [x] **27.** [[./27-cicd.md|CI/CD pipeline]] — done. `.github/workflows/`: build.yml, deploy.yml (commented, intentional), dev.yml, e2e.yml, push.yml, quality-gate.yml, readiness.yml, release.yml. Branch protection + auto-deploy structure in place. Production deploy step commented pending preprod env. → [[27. CI/CD]]
+- [x] **64.** [[./64-dto-for-api-gateway.md|DTO for API Gateway]] — done. 72 DTO files across `apps/backend/api-gateway/src/{auth,cms}/**/dto/`. Auth has 7 resolvers with full DTO coverage (member/team/apikey/organization/account/invitation/customrole). Cms has 4 resolvers with 19 DTOs (plan/content/publication/order). Coverage matches per-resolver domain CRUD.
+- [x] **67.** [[./67-fix-auth-e2e-tests.md|Fix auth e2e test failures]] — done. 14 e2e test files in `apps/backend/api-gateway/test/`. e2e baseline 140/5/0 maintained through 7 PR squash-merge wave (#148-#151 + #143 + #122 + #123-revert). No flakes observed except 1 known timing-sensitive test in `plan.e2e-spec.ts` "POST /plans/create returns 403" (passes isolated, flakes under parallel load — non-blocking).
+- [x] **99.** [[./99-ci-e2e-pr-source.md|Fix CI e2e pipeline to use PR source]] — done. `.github/workflows/e2e.yml` accepts `tag` input (default `latest`). `.github/workflows/dev.yml` passes `tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}` to both `build-pr-image` and `e2e` jobs. KNOWN_ISSUES #1 (CI e2e using pre-built `latest` image) is **resolved**. Note: GitHub Actions billing limit intermittently blocks CI runs (separate infra issue, not this task). → [[99-ci-e2e-pr-source]]
+- [x] **112.** [[./112-readiness-cli-ci-gate.md|Production-Readiness CLI verifier + CI gate]] — done. `scripts/readiness-check.js` (CLI verifier, ~80 LOC) reads `docs/PRODUCTION_READINESS.json`, diffs HEAD vs origin/develop, exits non-zero on regression. Wired into `.github/workflows/readiness.yml` → `pnpm readiness:check:ci` step. Detects T1 regressions + score drops.→ [[./112-readiness-cli-ci-gate]]
 
 - [x] **150.** [[./150-proxy-client-module.md|`proxy-client-module` (Strategy Pattern, MVP)]] — library MVP done 2026-08-18. 5 commits merged в develop через squash (`fe5fb0aae` Quality gates: lint clean, 30/30 jest tests, e2e green 140/5/0). Библиотека готова к DI consumption. Integration в telegram-service → [[./153-proxy-client-telegram-integration]]. → [[./150-proxy-client-module]]
 
