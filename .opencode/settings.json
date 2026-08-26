@@ -1,0 +1,61 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "_comment": "Local OpenCode config for kvads — disables heavy MCPs that hang sessions in this monorepo. See .opencode/README.md for context.",
+
+  "mcp": {
+    "codegraph": {
+      "enabled": false
+    },
+    "figma": {
+      "enabled": false
+    },
+    "playwright": {
+      "enabled": false
+    },
+    "puppeteer": {
+      "enabled": false
+    },
+    "cloudwatch": {
+      "enabled": false
+    },
+    "dynamodb": {
+      "enabled": false
+    },
+    "browser_tools": {
+      "enabled": false
+    },
+    "aws_kb_retrieval_server": {
+      "enabled": false
+    },
+    "clickup": {
+      "enabled": false
+    },
+    "MiniMax": {
+      "enabled": false
+    },
+    "supabase": {
+      "enabled": false
+    },
+    "postgres": {
+      "enabled": false
+    },
+    "redis": {
+      "enabled": false
+    }
+  },
+
+  "_watcher_ignore": [
+    "node_modules/",
+    "**/node_modules/",
+    "dist/",
+    "build/",
+    ".codegraph/",
+    ".omo/",
+    "**/*.tsbuildinfo",
+    "**/__generated__/",
+    ".git/"
+  ],
+
+  "_comment_watcher_ignore": "Best-effort glob patterns for file watcher (chokidar). OpenCode 1.x does NOT consume these yet. Listed as forward-compatible. .gitignore already handles most cases."
+}
+
