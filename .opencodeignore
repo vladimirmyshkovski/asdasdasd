@@ -1,0 +1,50 @@
+# OpenCode ignore patterns for kvads
+# Convention file — not natively supported by OpenCode yet (2026-08-26).
+# .gitignore already excludes most of these. Listed here for documentation
+# and for future-proofing when opencode adds ignorePatterns support.
+#
+# Format: gitignore-style
+
+# Dependencies (huge, slow to scan)
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# Build artifacts
+dist/
+build/
+out/
+**/tsbuildinfo
+**/*.tsbuildinfo
+
+# Code generation artifacts (codegen output, regenerated on build)
+**/__generated__/
+**/cms.interfaces.ts
+apps/backend/*/edgeql/queries.js
+apps/backend/*/edgeql/queries.d.ts
+
+# Test artifacts
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Infra / build cache
+.codegraph/
+.omo/
+.sisyphus/
+.proto-cache/
+
+# Docker
+.dockerignore
+
+# Large docs/visualizations
+*.png
+*.jpg
+*.gif
+docs/architecture/*.visual-check.*
