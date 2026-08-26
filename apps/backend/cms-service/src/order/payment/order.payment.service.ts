@@ -12,7 +12,7 @@ import {
 } from '@kvads/proto/target/payment/operation/operation.pb';
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom, Observable } from 'rxjs';
+import { parseGRPCResponse } from '@kvads/common-module';
 
 /**
  * OrderPaymentService — payment/billing operations for publication orders.
@@ -48,17 +48,12 @@ export class OrderPaymentService {
     id: string;
   }): Promise<GetPaymentAmountByIdSuccessResponse> {
     const { id } = request;
-    const paymentAmountResponse =
-      this.paymentAmountGRPCService.getPaymentAmountById({
-        id,
-      });
+    const paymentAmountData = await parseGRPCResponse(
+      this.paymentAmountGRPCService.getPaymentAmountById({ id }),
+    );
 
-    if (paymentAmountResponse instanceof Observable) {
-      const paymentAmountData = await firstValueFrom(paymentAmountResponse);
-      if (paymentAmountData.success) {
-        return paymentAmountData.success;
-      }
-      throw new Error();
+    if (paymentAmountData.success) {
+      return paymentAmountData.success;
     }
     throw new Error();
   }
@@ -67,15 +62,11 @@ export class OrderPaymentService {
     organizationId: string;
   }): Promise<GetBalanceByAccountSuccessResponse> {
     const { organizationId } = request;
-    const response = this.paymentOperationGRPCService.getBalanceByAccount({
-      organizationId,
-    });
-    if (response instanceof Observable) {
-      const { success } = await firstValueFrom(response);
-      if (success) {
-        return success;
-      }
-      throw new Error();
+    const { success } = await parseGRPCResponse(
+      this.paymentOperationGRPCService.getBalanceByAccount({ organizationId }),
+    );
+    if (success) {
+      return success;
     }
     throw new Error();
   }
@@ -83,15 +74,12 @@ export class OrderPaymentService {
   async createPaymentOperation(
     request: CreatePaymentOperationRequest,
   ): Promise<CreatePaymentOperationSuccessResponse> {
-    const response =
-      await this.paymentOperationGRPCService.createPaymentOperation(request);
+    const { success, error } = await parseGRPCResponse(
+      this.paymentOperationGRPCService.createPaymentOperation(request),
+    );
 
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (!error && success) {
-        return success;
-      }
-      throw new Error();
+    if (!error && success) {
+      return success;
     }
     throw new Error();
   }
@@ -100,16 +88,11 @@ export class OrderPaymentService {
     value: number,
     currencyId: string,
   ): Promise<{ id: string }> {
-    const amountResponse =
-      await this.paymentAmountGRPCService.createPaymentAmount({
-        value,
-        currencyId,
-      });
-    if (amountResponse instanceof Observable) {
-      const amountData = await firstValueFrom(amountResponse);
-      if (amountData.success) {
-        return { id: amountData.success.id };
-      }
+    const amountData = await parseGRPCResponse(
+      this.paymentAmountGRPCService.createPaymentAmount({ value, currencyId }),
+    );
+    if (amountData.success) {
+      return { id: amountData.success.id };
     }
     throw new Error();
   }

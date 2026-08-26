@@ -10,7 +10,7 @@ import {
   TELEGRAM_POST_SERVICE_NAME,
   TelegramPostServiceController,
 } from '@kvads/proto/target/telegram/post.pb';
-import { parseGRPCResponse } from '../../common/helpers';
+import { parseGRPCResponse } from '@kvads/common-module';
 
 @Injectable()
 export class TelegramAppGrpcServiseProvider implements OnModuleInit {
