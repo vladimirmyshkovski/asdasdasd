@@ -17,7 +17,8 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { SchedulerRegistry } from '@nestjs/schedule';
-import { firstValueFrom, Observable } from 'rxjs';
+
+import { parseGRPCResponse } from '@kvads/common-module';
 
 import { PublicationService } from '../../publication';
 import { PublicationActionOrderDatabaseProvider } from '../provider';
@@ -69,30 +70,25 @@ export class OrderReactionService {
   }
 
   private async initResendersOnExistingtelegramAppIds() {
-    const usersResp = await this.telegramAppGRPCService.getAllTelegramAppIds(
-      {},
+    const users = await parseGRPCResponse(
+      this.telegramAppGRPCService.getAllTelegramAppIds({}),
     );
-    if (usersResp instanceof Observable) {
-      const users = await firstValueFrom(usersResp);
-      if (users.success) {
-        for (const _appId of users.success.appIds) {
-          try {
-            //this.addResender(appId);
-          } catch (e) {
-            console.log('onModuleInit.addResender::', e.message);
-          }
+    if (users.success) {
+      for (const _appId of users.success.appIds) {
+        try {
+          //this.addResender(appId);
+        } catch (e) {
+          console.log('onModuleInit.addResender::', e.message);
         }
       }
     }
   }
 
   private async getEmojisList(): Promise<string[]> {
-    const emojisResp = await this.telegramChannelGRPCService.getEmojisList({});
-    if (emojisResp instanceof Observable) {
-      const emojisList = await firstValueFrom(emojisResp);
-      return emojisList.emojis;
-    }
-    throw new Error('getEmojisList::internal error');
+    const emojisList = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getEmojisList({}),
+    );
+    return emojisList.emojis;
   }
 
   async getTelegramAppById(
@@ -100,16 +96,12 @@ export class OrderReactionService {
   ): Promise<GetTelegramAppByIdSuccessResponse> {
     const { id } = request;
 
-    const response = await this.telegramAppGRPCService.getTelegramAppById({
-      id,
-    });
+    const { success, error } = await parseGRPCResponse(
+      this.telegramAppGRPCService.getTelegramAppById({ id }),
+    );
 
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (!error && success) {
-        return success;
-      }
-      throw new Error();
+    if (!error && success) {
+      return success;
     }
     throw new Error();
   }
@@ -118,45 +110,29 @@ export class OrderReactionService {
     id: string;
   }): Promise<GetTelegramChannelByIdSuccessResponse> {
     const { id } = request;
-    const response =
-      await this.telegramChannelGRPCService.getTelegramChannelById({
-        id,
-      });
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelById({ id }),
+    );
 
-    if (response instanceof Observable) {
-      const { success, error } = await firstValueFrom(response);
-      if (!error && success) {
-        return success;
-      }
-      throw new Error();
+    if (!error && success) {
+      return success;
     }
     throw new Error();
   }
 
   async sendReaction(postId: string, emoji: string): Promise<void> {
-    const resp = await this.telegramChannelGRPCService.sendReaction({
-      postId,
-      emoji,
-    });
-    if (resp instanceof Observable) {
-      await firstValueFrom(resp);
-    }
+    await parseGRPCResponse(
+      this.telegramChannelGRPCService.sendReaction({ postId, emoji }),
+    );
   }
 
   async isOrderedPostReactedByUser(
     postId: string,
     emoji: string,
   ): Promise<boolean> {
-    const resp = await this.telegramChannelGRPCService.checkReaction({
-      postId,
-      emoji,
-    });
-    let checkResult: CheckReactionResponse;
-    if (resp instanceof Observable) {
-      checkResult = await firstValueFrom(resp);
-    } else {
-      checkResult = resp;
-    }
+    const checkResult = await parseGRPCResponse<CheckReactionResponse>(
+      this.telegramChannelGRPCService.checkReaction({ postId, emoji }),
+    );
     if (!checkResult.success) {
       if (checkResult.error) throw new Error(checkResult.error.message);
       throw new Error('isOrderedPostReactedByUser::UNRECOGNIZED');
@@ -202,13 +178,12 @@ export class OrderReactionService {
     }
     const isPostReacted = await this.isOrderedPostReactedByUser(postId, emoji);
     if (!isPostReacted) {
-      const resp = await this.telegramChannelGRPCService.sendReaction({
-        postId,
-        emoji: order.emoji.emoji,
-      });
-      if (resp instanceof Observable) {
-        await firstValueFrom(resp);
-      }
+      await parseGRPCResponse(
+        this.telegramChannelGRPCService.sendReaction({
+          postId,
+          emoji: order.emoji.emoji,
+        }),
+      );
     } else {
       console.log(
         'resendReaction::user: ' +
