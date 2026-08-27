@@ -5,7 +5,7 @@ import {
   listCustomRolesByOrgId,
   updateCustomRoleById,
   getCustomRoleById,
-} from '@edgeql/queries';
+} from '../edgeql/queries';
 
 @Injectable()
 export class RoleDatabaseProvider {

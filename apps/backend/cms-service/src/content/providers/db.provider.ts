@@ -19,7 +19,7 @@ import type {
   UpdateContentByIdReturns,
   UpdateMessageContentByIdArgs,
   UpdateMessageContentByIdReturns,
-} from '@edgeql/queries';
+} from '../../edgeql/queries';
 import {
   createContent,
   getContentById,
@@ -30,7 +30,7 @@ import {
   createMessageContent,
   getMessageContentByContentId,
   updateMessageContentById,
-} from '@edgeql/queries';
+} from '../../edgeql/queries';
 import { ContentProvider } from '../types';
 
 @Injectable()
