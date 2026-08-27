@@ -1041,3 +1041,20 @@ dist/main.js с require("@edgeql/queries") (preserved, не relative!)
 **Полный pipeline + debugging таблица:** `docs/AGENT_IMPLEMENTATION_GUIDE.md` §Layer 2 → "⚠️ ПОЛНЫЙ PIPELINE (Source → Runtime) — ОБЯЗАТЕЛЬНО ПОНЯТЬ".
 
 **Статус (2026-08-25):** resolved via infra fix. 4 AuditLog PRs (#148-#151) merged, e2e 140/5/0 maintained. Source refactor не revert (out of scope).
+
+**Update 2026-08-26 (PR #155):** **Permanent fix landed.** Reverted 18 source files from `from '@edgeql/queries'` (tsconfig path wildcard) to relative `from '<depth>/edgeql/queries'`. tsc now produces `require('../../../edgeql/queries')` in dist → Node resolves to the committed `edgeql/queries.js` file.
+
+**Why relative imports work:** tsc with `paths: {"@edgeql/*": ["./edgeql/*"]}` does NOT rewrite `require()` calls in dist output (preserves the original). Node.js module resolution doesn't honor tsconfig.paths. So `@edgeql/queries` fails at runtime but `../../../edgeql/queries` resolves correctly.
+
+**Side effects of the permanent fix:**
+- 16-line Dockerfile workaround (9d6bd15ac) now unnecessary — Dockerfiles restored to minimal `FROM kvads-local-base` form
+- `tsconfig.build.json` excludes updated: removed `"edgeql"` from exclude (tsc now reads queries.d.ts for type declarations)
+- `edgeql/queries.{js,d.ts}` stay force-added in git (per-service .gitignore has `edgeql`)
+
+**Verified (post-merge):**
+- pnpm test:e2e:local:teardown → 140/5/0 ✅
+- tsc --noEmit clean
+- dist contains relative path requires, NO `@edgeql/queries` references
+- All 4 Dockerfiles (cms/auth/api-gateway + docker compose) work without postinstall workaround
+
+**Issue resolution:** This entry can be considered RESOLVED with the permanent fix in #155. Future agents should not re-introduce `@edgeql/queries` (or any other tsconfig path wildcard) for runtime imports — see AGENT_RULES.md Rule 4a.
