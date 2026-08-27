@@ -3,8 +3,8 @@ import { GelService } from '@kvads/gel-module';
 import type {
   GetCurrentAccountReturns,
   CreateAccountReturns,
-} from '@edgeql/queries';
-import { getCurrentAccount, createAccount } from '@edgeql/queries';
+} from '../edgeql/queries';
+import { getCurrentAccount, createAccount } from '../edgeql/queries';
 
 @Injectable()
 export class AuthDatabaseProvider {

@@ -28,7 +28,7 @@ import type {
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
-} from '@edgeql/queries';
+} from '../../edgeql/queries';
 
 import { PublicationActionOrderDatabaseProvider } from '../provider';
 
