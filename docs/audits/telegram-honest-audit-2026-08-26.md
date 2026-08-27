@@ -1,6 +1,6 @@
 # Telegram Honest Audit — 2026-08-26
 
-> **Scope:** Two scopes audited together per architecture concerns captured in [`docs/telegram/ARCHITECTURE_CONCERNS.md`](../telegram/ARCHITECTURE_CONCERNS.md) (concern #3 — bidirectional coupling).
+> **Scope:** Two scopes audited together per architecture concerns captured in [`docs/telegram/ARCHITECTURE_CONCERNS.md`](../telegram/ARCHITECTURE_CONCERNS.md) (concerns #3 + #4 — coupling state, future direct-write design).
 >
 > - **api-gateway side** — `apps/backend/api-gateway/src/telegram/` (45 src files)
 > - **backend service side** — `apps/backend/telegram-service/` (189 src files, per `find . -name '*.ts' | wc -l`)
@@ -168,7 +168,9 @@ console.log('channels', channels);                      // line 161, 184 (app.re
 
 The "bidirectional" coupling is at the **logical** level: CMS publication flow → calls telegram-service (forward messages). Telegram content ingestion → writes to local DB (TelegramPost, TelegramMessage). cms-service reads these via its own copy of the data (not via gRPC). The data flow is one-way at runtime, but the coupling is bidirectional at the data-model level.
 
-**Action:** Update ARCHITECTURE_CONCERNS concern #3 to reflect this finding.
+**Project owner clarification (2026-08-27):** The current leaf state is **temporary**. When basic functionality is developed, telegram-service WILL need to call cms-service back (outbound gRPC) — specifically to write ingested Telegram messages directly to cms-service. This is the **4th architecture concern** (added after #103 audit). See [`ARCHITECTURE_CONCERNS.md`](../telegram/ARCHITECTURE_CONCERNS.md) concern #4.
+
+**Action:** Update ARCHITECTURE_CONCERNS concern #3 to reflect this finding AND add concern #4 for future direct-write design.
 
 ---
 
@@ -283,6 +285,7 @@ Proxy credentials (`ASOCKS_API_KEY`, `IPROYAL_API_KEY`) are read directly from `
 | Endpoint taxonomy (proxy MTProto vs our-own) per concern #1 | arch | RFC needed |
 | E2e seed infrastructure (sessionString + proxy) per concern #2 | arch | Research task |
 | Bidirectional CMS contract diagram per concern #3 | arch | Separate analysis task |
+| Direct write Telegram → CMS per concern #4 | arch | Future design task (post-Telegram-readiness) |
 | Legacy auth deprecation (`legacyauth/*`) | 14 | T3 — mark `@Deprecated()` |
 | Telegram custom metrics (kvads_telegram_*_total, *_duration_seconds) | 7 | T3 — follow billing PR #142/#146 pattern |
 | `getTelegramServiceError()` helper | 12 | T3 — per-domain error mapping |
@@ -318,7 +321,8 @@ Proxy credentials (`ASOCKS_API_KEY`, `IPROYAL_API_KEY`) are read directly from `
 - **#103.4** — T1-TS-2 fix (MEDIUM)
 - **#103.5** — §9 e2e tests for telegram (10 tests minimum)
 - **#103.6** — Permission naming convention for telegram (RFC; new perms like `TelegramAppCreate`, `TelegramChannelDelete`)
-- **#103.7** — Update ARCHITECTURE_CONCERNS concern #3 to reflect leaf-service finding
+- **#103.7** — Update ARCHITECTURE_CONCERNS concern #3 to reflect leaf-service finding (DONE 2026-08-27) + capture concern #4 (direct write Telegram → CMS, future direction)
+- **#4xx (NEW)** — Design + implement direct write from telegram-service to cms-service on message ingestion. Blocks on Telegram readiness (#103.1-#103.7 closed).
 
 ---
 
