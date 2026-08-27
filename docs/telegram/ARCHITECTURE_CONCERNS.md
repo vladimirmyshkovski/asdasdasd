@@ -100,56 +100,71 @@ This is the hardest part of the project's e2e story. The owner has never done it
 
 ## 3. Bidirectional Telegram ↔ CMS Service Interaction
 
-### Problem
+### Problem (REVISED 2026-08-26)
 
-Unlike **Auth Service** or **Billing Service** — which are largely standalone (they depend on others only via Guards, `@RequirePermission` decorators, JWT validation) — **Telegram Service directly invokes CMS Service**, and **CMS Service directly invokes Telegram Service**.
+**Update from #103 audit:** Telegram Service does **NOT** directly call CMS Service at runtime. The "bidirectional coupling" assumption was incorrect.
 
-This bidirectional coupling is unique to the Telegram ↔ CMS pair. Concrete examples:
+**Verified runtime call graph:**
 
-- **CMS → Telegram**: When CMS publishes a post, it calls Telegram Service to forward/send messages to a channel. (`PublicationService` → `telegramService.forwardMessages(...)` or similar.)
-- **Telegram → CMS**: When Telegram Service ingests new messages from a watched channel, it calls CMS Service to create Content / Post records. (`channel/consumer/` Bull processor → `cmsService.createContent(...)` or similar.)
+```
+┌─────────────┐                  ┌──────────────────┐
+│ api-gateway │ ──── gRPC ─────► │ telegram-service │
+└─────────────┘                  └──────────────────┘
+       │                                  ▲
+       │ gRPC                             │ gRPC
+       ▼                                  │
+┌─────────────┐                           │
+│ cms-service │ ──────────────────────────┘
+└─────────────┘
+```
 
-Flow example (post publication):
+- **api-gateway → telegram-service**: yes (5 client options in api-gateway/telegram)
+- **api-gateway → cms-service**: yes (existing)
+- **cms-service → telegram-service**: **yes** (5 client options in `apps/backend/cms-service/src/common/options/client.options.ts`: auth, legacyauth, app, channel, post)
+- **telegram-service → anything else**: **NO.** Confirmed via `grep -rln 'ClientGrpc\|getOptions\|parseGRPCResponse' apps/backend/telegram-service/src/` → 0 results. Telegram-service is a **leaf service** in the dependency graph.
+
+**The "bidirectional" coupling is at the data-model level, not at runtime:**
+
+- CMS publication flow → calls telegram-service (forward messages).
+- Telegram content ingestion → writes to local DB (`TelegramPost`, `TelegramMessage`).
+- cms-service reads Telegram data via **its own copy** in cms-service DB (synced via... TBD, possibly the same EdgeQL transactions or eventual consistency).
+
+**Flow example (post publication, simplified):**
 ```
 CMS OrderService.publish()
-  → TelegramService.sendMessageToChannelsByChannelId()   [gRPC]
+  → TelegramService.sendMessageToChannelsByChannelId()   [gRPC, CMS → telegram-service]
     → grammy client.sendMessage()                        [MTProto → Telegram]
       → DB write in telegram-service                     [TelegramMessage]
         → Bull job fired                                 [consumer queue]
-          → CMSService.createPost()                      [gRPC back to CMS]
-            → DB write in cms-service                    [Post, Content]
+          → handler writes to telegram-service DB only  (NOT back to cms-service)
+            → cms-service polls or syncs separately     (TBD mechanism)
 ```
 
-The end-to-end test for this flow must:
-- Spin up both services.
-- Have a sessionString + proxy (see concern #2).
-- Trigger CMS-side, observe CMS-side DB writes.
-- Observe Telegram-side DB writes.
-- Optionally observe actual MTProto side effects.
+**Implications:**
 
-If we cannot test this flow end-to-end, we cannot guarantee the platform works.
-
-### Current state
-
-- `apps/backend/telegram-service/src/channel/consumer/` exists (Bull processors — per `apps/backend/telegram-service/AGENTS.md`).
-- `apps/backend/cms-service/src/publication/` and `order/` call Telegram Service via gRPC (need to confirm — per AGENTS.md `apps/backend/cms-service/AGENTS.md`).
-- e2e tests currently do NOT exercise this flow. Tests use mocked gRPC clients.
+- The runtime coupling is **one-way at the gRPC level** (cms-service → telegram-service, not the reverse).
+- But the **logical coupling** is bidirectional: data flows from telegram into CMS-owned concepts (Content, Post).
+- A separate task is needed to document the data-sync mechanism (poll? event bus? direct DB read from gel?).
+- The "bidirectional" worry in the original concern was overblown — the actual coupling is simpler.
 
 ### Open questions (need decision)
 
-1. **Where is the integration contract documented?** Both services consume each other's protos via `@kvads/proto`. Is there a single doc that maps the gRPC methods each calls on the other?
-2. **Idempotency**: If CMS calls Telegram, Telegram fails mid-way, what state is CMS in? Are retries safe?
-3. **Test isolation**: How do we test the bidirectional flow without spamming a real Telegram channel? Mock the MTProto layer but keep real gRPC between services?
-4. **Failure modes**: If Telegram Service is down, what does CMS do? Does it queue? Reject? Partially publish?
+1. **Data-sync mechanism**: How does cms-service get Telegram-side data (TelegramPost, TelegramMessage)? Poll? Event? Direct gel cross-schema read? Same EdgeDB instance, different schemas?
+2. **Where is the integration contract documented?** cms-service consumes telegram protos via `@kvads/proto`. Is there a single doc that maps which cms-service methods call which telegram-service methods?
+3. **Idempotency**: If CMS calls Telegram, Telegram fails mid-way, what state is CMS in? Are retries safe?
+4. **Failure modes**: If Telegram Service is down, what does CMS do? Queue? Reject? Partial publish?
 5. **Migration ordering**: When data shapes change in Telegram Service or CMS, what is the migration ordering (CMS first or Telegram first)?
 
-### What the audit (#103) should do
+### What the audit (#103) did
 
-- Map ALL gRPC calls `apps/backend/telegram-service/` makes to other services (search for `ClientGrpc`, `@GrpcMethod` callers, `*.send()`).
-- Map ALL gRPC calls `apps/backend/cms-service/` makes to Telegram Service.
-- Document the bidirectional contract diagram in the audit doc.
-- Note any failure handling gaps (try/catch swallowing errors, no retry policy, etc.).
-- Recommend follow-up tasks for any gaps (do NOT try to fix them in audit scope).
+- Verified telegram-service is a leaf service (no outbound gRPC clients).
+- Mapped inbound gRPC: from api-gateway (5 options) and from cms-service (5 options).
+- Documented the actual call graph in `docs/audits/telegram-honest-audit-2026-08-26.md` Part 2 §"Cross-service gRPC contract".
+- Did NOT solve the data-sync mechanism question — that needs a separate research task.
+
+### Follow-up task needed
+
+**#103.7** — Document data-sync mechanism between telegram-service DB and cms-service DB. Investigate: gel cross-schema reads, polling jobs, event bus, or direct RPC. Single research task; output is a doc + RFC for sync strategy.
 
 ---
 
