@@ -65,6 +65,8 @@ docs/
 │   ├── AUTH.md                           ← Auth Service
 │   ├── CMS.md                            ← CMS Service
 │   ├── TELEGRAM.md                       ← Telegram Service
+│   ├── telegram/
+│   │   └── ARCHITECTURE_CONCERNS.md       ← 3 design concerns (proxy endpoints, e2e seed, ↔ CMS coupling)
 │   ├── PAYMENT.md                        ← Payment Service
 │   ├── BILLING.md                        ← Billing Service
 │   └── BILLING_AMOUNT_DESIGN.md          ← Дизайн биллинга
