@@ -2,11 +2,11 @@
 
 > **Owner:** Project owner / Telegram Service audits
 > **Status:** Design-level concerns identified; no decisions made yet.
-> **Last updated:** 2026-08-26
+> **Last updated:** 2026-08-27
 
-Three forward-looking concerns that affect any audit, refactor, or new feature work on Telegram Service (`apps/backend/telegram-service/` and `apps/backend/api-gateway/src/telegram/`).
+Four forward-looking concerns that affect any audit, refactor, or new feature work on Telegram Service (`apps/backend/telegram-service/` and `apps/backend/api-gateway/src/telegram/`).
 
-These were surfaced by the project owner during pre-audit review. They are **not** defects — they are structural design questions whose answers shape how Telegram Service should be audited, tested, and extended.
+These were surfaced by the project owner during pre-audit review (3 originally, +1 added 2026-08-27 after #103 audit). They are **not** defects — they are structural design questions whose answers shape how Telegram Service should be audited, tested, and extended.
 
 ---
 
@@ -98,13 +98,17 @@ This is the hardest part of the project's e2e story. The owner has never done it
 
 ---
 
-## 3. Bidirectional Telegram ↔ CMS Service Interaction
+## 3. Telegram ↔ CMS Coupling (CURRENT: leaf, FUTURE: bidirectional)
 
-### Problem (REVISED 2026-08-26)
+### Problem
 
-**Update from #103 audit:** Telegram Service does **NOT** directly call CMS Service at runtime. The "bidirectional coupling" assumption was incorrect.
+**Current state (verified 2026-08-26 in #103 audit):** Telegram Service does **NOT** directly call CMS Service. It is a **leaf service** — receives gRPC calls from api-gateway and cms-service, but does not call back.
 
-**Verified runtime call graph:**
+**Future state (project owner, 2026-08-27):** When basic functionality is developed, telegram-service will need **bidirectional coupling** with cms-service — specifically, telegram-service should write directly to cms-service when it ingests new messages. This is the 4th concern (added after the original 3).
+
+The current "leaf" state is **temporary**. Don't optimize for it.
+
+### Current call graph (2026-08-26)
 
 ```
 ┌─────────────┐                  ┌──────────────────┐
@@ -118,53 +122,93 @@ This is the hardest part of the project's e2e story. The owner has never done it
 └─────────────┘
 ```
 
-- **api-gateway → telegram-service**: yes (5 client options in api-gateway/telegram)
-- **api-gateway → cms-service**: yes (existing)
-- **cms-service → telegram-service**: **yes** (5 client options in `apps/backend/cms-service/src/common/options/client.options.ts`: auth, legacyauth, app, channel, post)
-- **telegram-service → anything else**: **NO.** Confirmed via `grep -rln 'ClientGrpc\|getOptions\|parseGRPCResponse' apps/backend/telegram-service/src/` → 0 results. Telegram-service is a **leaf service** in the dependency graph.
+- **api-gateway → telegram-service**: yes (5 client options)
+- **api-gateway → cms-service**: yes
+- **cms-service → telegram-service**: yes (5 client options: auth, legacyauth, app, channel, post)
+- **telegram-service → anything else**: **NO** (verified via grep — 0 outbound gRPC clients)
 
-**The "bidirectional" coupling is at the data-model level, not at runtime:**
+### Future call graph (when #4 is implemented)
 
-- CMS publication flow → calls telegram-service (forward messages).
-- Telegram content ingestion → writes to local DB (`TelegramPost`, `TelegramMessage`).
-- cms-service reads Telegram data via **its own copy** in cms-service DB (synced via... TBD, possibly the same EdgeQL transactions or eventual consistency).
-
-**Flow example (post publication, simplified):**
 ```
-CMS OrderService.publish()
-  → TelegramService.sendMessageToChannelsByChannelId()   [gRPC, CMS → telegram-service]
-    → grammy client.sendMessage()                        [MTProto → Telegram]
-      → DB write in telegram-service                     [TelegramMessage]
-        → Bull job fired                                 [consumer queue]
-          → handler writes to telegram-service DB only  (NOT back to cms-service)
-            → cms-service polls or syncs separately     (TBD mechanism)
+┌─────────────┐                  ┌──────────────────┐
+│ api-gateway │ ──── gRPC ─────► │ telegram-service │
+└─────────────┘                  └──────────────────┘
+       │                                  ▲ │
+       │ gRPC                             │ │ gRPC (NEW)
+       ▼                                  │ ▼
+┌─────────────┐ ◄──────────────────── ┌────────┐
+│ cms-service │                        │ cms-side│
+└─────────────┘                        │ writes  │
+                                       └────────┘
 ```
 
-**Implications:**
+Telegram ingestion flow will need:
+```
+TelegramService.ingestChannelMessage(msg)
+  → DB write in telegram-service           (TelegramMessage)
+    → cmsService.createContent(...)        [NEW: outbound gRPC]
+      → DB write in cms-service            (Content, Post)
+```
 
-- The runtime coupling is **one-way at the gRPC level** (cms-service → telegram-service, not the reverse).
-- But the **logical coupling** is bidirectional: data flows from telegram into CMS-owned concepts (Content, Post).
-- A separate task is needed to document the data-sync mechanism (poll? event bus? direct DB read from gel?).
-- The "bidirectional" worry in the original concern was overblown — the actual coupling is simpler.
+### Open questions (need decision when #4 is started)
 
-### Open questions (need decision)
-
-1. **Data-sync mechanism**: How does cms-service get Telegram-side data (TelegramPost, TelegramMessage)? Poll? Event? Direct gel cross-schema read? Same EdgeDB instance, different schemas?
-2. **Where is the integration contract documented?** cms-service consumes telegram protos via `@kvads/proto`. Is there a single doc that maps which cms-service methods call which telegram-service methods?
-3. **Idempotency**: If CMS calls Telegram, Telegram fails mid-way, what state is CMS in? Are retries safe?
-4. **Failure modes**: If Telegram Service is down, what does CMS do? Queue? Reject? Partial publish?
-5. **Migration ordering**: When data shapes change in Telegram Service or CMS, what is the migration ordering (CMS first or Telegram first)?
+1. **Sync mechanism (current):** How does cms-service get Telegram-side data **today**? Poll? Event? Direct gel cross-schema read? Same EdgeDB instance, different schemas? Need to investigate the current actual mechanism before designing #4.
+2. **Sync mechanism (future):** Should telegram-service call cms-service via gRPC (creating bidirectional gRPC coupling), or use gel cross-schema writes (same DB instance, different schemas)?
+3. **Where is the integration contract documented?** cms-service consumes telegram protos via `@kvads/proto`. Need a single doc that maps which cms-service methods call which telegram-service methods (and vice-versa, after #4).
+4. **Idempotency**: If CMS calls Telegram, Telegram fails mid-way, what state is CMS in? Are retries safe?
+5. **Failure modes**: If Telegram Service is down, what does CMS do? Queue? Reject? Partial publish?
+6. **Migration ordering**: When data shapes change in Telegram Service or CMS, what is the migration ordering (CMS first or Telegram first)?
 
 ### What the audit (#103) did
 
-- Verified telegram-service is a leaf service (no outbound gRPC clients).
+- Verified telegram-service is currently a leaf service (no outbound gRPC clients).
 - Mapped inbound gRPC: from api-gateway (5 options) and from cms-service (5 options).
-- Documented the actual call graph in `docs/audits/telegram-honest-audit-2026-08-26.md` Part 2 §"Cross-service gRPC contract".
-- Did NOT solve the data-sync mechanism question — that needs a separate research task.
+- Did NOT propose the future bidirectional design — that needs a separate design task.
+
+### Follow-up tasks needed
+
+- **#103.7** — Document current data-sync mechanism (research task). Investigate: gel cross-schema reads, polling jobs, event bus, or direct RPC. Output: a doc + RFC for the CURRENT sync strategy.
+- **#4xx (NEW)** — Design and implement bidirectional Telegram → CMS direct writes. Decision: outbound gRPC from telegram-service OR gel cross-schema writes. This is the 4th concern, captured by the project owner 2026-08-27.
+
+---
+
+## 4. Direct Write from Telegram → CMS (MISSED FROM ORIGINAL 3, ADDED 2026-08-27)
+
+### Problem
+
+When the basic functionality is developed, **telegram-service should write directly to cms-service** when it ingests new Telegram messages. Currently this is **NOT implemented** — telegram-service ingests messages into its own DB only, and cms-service reads them via some unknown sync mechanism (see concern #3 open question #1).
+
+This is the 4th concern the project owner missed mentioning when enumerating the original 3. It is a **future direction**, not a current defect.
+
+### Why this matters
+
+- **Logical ownership:** Content/Post records belong to cms-service domain. Telegram ingestion creates them.
+- **Transactional integrity:** Writing to both DBs in a saga is fragile. Direct gRPC write from telegram-service to cms-service keeps the data model cleaner.
+- **Future feature surface:** When CMS-side analytics / moderation features need Telegram data, the sync mechanism must be reliable. Direct write eliminates polling lag.
+
+### Current state
+
+- telegram-service ingests Telegram messages → writes to `telegram-service/edgeql/queries.js` → DB `TelegramMessage` etc.
+- cms-service does NOT have a corresponding `Content` / `Post` write triggered by telegram ingestion.
+- **No outbound gRPC from telegram-service to cms-service** (verified via grep).
+
+### Open questions (need decision before implementing)
+
+1. **Implementation choice**: outbound gRPC (telegram-service → cms-service) OR gel cross-schema writes (same DB instance, different schemas)?
+   - **Outbound gRPC**: clean separation, but adds another failure point (network, retries, idempotency).
+   - **Gel cross-schema**: faster, transactional, but breaks the database-per-service isolation principle (§20 in SERVICE_READINESS.gRPC.md).
+2. **Idempotency key**: how does telegram-service prevent double-creating Content if the write is retried?
+3. **Backpressure**: if cms-service is slow / down, does telegram-service buffer the writes or drop them?
+4. **Migration ordering**: when CMS schema changes, does telegram-service need to be re-deployed?
 
 ### Follow-up task needed
 
-**#103.7** — Document data-sync mechanism between telegram-service DB and cms-service DB. Investigate: gel cross-schema reads, polling jobs, event bus, or direct RPC. Single research task; output is a doc + RFC for sync strategy.
+- **#4xx (NEW)** — Design + implement direct write from telegram-service to cms-service on message ingestion. Blocks on:
+  1. First: investigate current sync mechanism (concern #3 open question #1)
+  2. Then: decide implementation choice (open question #1 above)
+  3. Then: implement + test
+
+This task is **post-Telegram-readiness** — it requires Telegram to be production-ready first (#103.1 - #103.7 all closed).
 
 ---
 
@@ -174,7 +218,8 @@ CMS OrderService.publish()
 - **Doing audit #103?** Each concern has a "What the audit (#103) should do" subsection. Follow those. Do NOT scope-creep into solving the design questions.
 - **Implementing a new feature in Telegram Service?** Check concern #1 (will this be a proxy or our-own endpoint?) before writing code.
 - **Setting up CI e2e for Telegram?** See concern #2 — this is the blocker.
-- **Refactoring the CMS ↔ Telegram flow?** See concern #3 — both sides need updating in lockstep.
+- **Refactoring the CMS ↔ Telegram flow?** See concern #3 — both sides need updating in lockstep. Note: current state is **leaf** (one-way); future state (post-#4) is **bidirectional**.
+- **Designing message ingestion flow?** See concern #4 — direct write from telegram-service to cms-service is the future direction.
 
 ## Related docs
 
@@ -191,4 +236,5 @@ CMS OrderService.publish()
 
 | Date       | Author        | Change                                                  |
 | ---------- | ------------- | ------------------------------------------------------- |
-| 2026-08-26 | Project owner | Initial — 3 concerns captured from pre-audit discussion |
+| 2026-08-27 | Project owner | Added concern #4 (direct write Telegram → CMS) — missed in initial 3-concern list. Concern #3 reframed as "current leaf, future bidirectional". |
+| 2026-08-26 | Project owner | Initial — 3 concerns captured from pre-audit discussion. Concern #3 verified by #103 audit (telegram-service is currently a leaf). |

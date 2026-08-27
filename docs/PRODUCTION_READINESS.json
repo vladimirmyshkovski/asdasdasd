@@ -1,6 +1,6 @@
 {
   "$schema_version": "1.0",
-  "schema_updated_at": "2026-08-26",
+  "schema_updated_at": "2026-08-27",
   "source_of_truth": "docs/CHECKLISTS/SERVICE_READINESS.md",
   "human_readable_mirror": "docs/PRODUCTION_READINESS.md",
   "audit_methodology": "Each domain audit reads the 15 sections from docs/CHECKLISTS/SERVICE_READINESS.md, performs grep + targeted reads across the domain code, scores per section, identifies T1 blockers (per Tier System), writes the audit at docs/audits/<domain>-honest-audit-<YYYY-MM-DD>.md, then updates this JSON.",
@@ -140,6 +140,11 @@
           "item": "Update ARCHITECTURE_CONCERNS #3 (leaf-service finding)",
           "section": "arch",
           "points_potential": 0
+        },
+        {
+          "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
+          "section": "arch",
+          "points_potential": 0
         }
       ]
     },
@@ -203,6 +208,11 @@
           "item": "§8 Per-proto-domain README files",
           "section": "8",
           "points_potential": 2
+        },
+        {
+          "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
+          "section": "arch",
+          "points_potential": 0
         }
       ]
     },
