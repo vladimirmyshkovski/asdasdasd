@@ -6,7 +6,7 @@ import {
   acceptInvitation,
   listInvitationsByOrgId,
   getInvitationById,
-} from '@edgeql/queries';
+} from '../edgeql/queries';
 
 @Injectable()
 export class InvitationDatabaseProvider {
