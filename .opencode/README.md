@@ -52,3 +52,16 @@ ps -eo pid,etime,cmd | grep 'codegraph.*serve' | grep -v grep \
 # Remove old worktrees
 git worktree remove <path>
 ```
+
+## Project skills
+
+`.opencode/skills/` contains project-level skills auto-loaded by all agents
+working in this repo. Add new skills here when you see a recurring pattern
+agents keep getting wrong.
+
+| Skill | Trigger |
+|-------|---------|
+| `e2e-tests-kvads` | "run e2e tests", "tests failing", "verify changes" — runs `pnpm test:e2e:local:teardown` with pre-check for queries files + 6 known failure patterns |
+
+To add a new skill: create `.opencode/skills/<name>/SKILL.md` with frontmatter
+(`name`, `description` with trigger verbs) + step-by-step content.
