@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
@@ -7,7 +7,7 @@ import {
   GetTelegramAppsByAccountResponseDto,
 } from './dtos';
 import { TelegramAppService } from './app.service';
-import { parseGRPCResponse } from '../../common/helpers';
+import { parseGRPCResponse } from '@kvads/common-module';
 import {
   DeleteTelegramAppByIdRequest,
   GetTelegramAppByIdRequest,
@@ -18,9 +18,12 @@ import {
   VerifyCodeByIdRequest,
 } from '@proto/telegram/app.pb';
 import { JwtUser } from '@auth';
+import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')
+@ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard)
 export class TelegramAppController {
   constructor(private readonly telegramAppService: TelegramAppService) {}
 
