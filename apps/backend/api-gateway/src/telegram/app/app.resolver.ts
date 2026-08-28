@@ -160,7 +160,6 @@ export class TelegramAppResolver {
       await this.telegramAppService.getAdminedPublicChannelsById({
         id,
       });
-    console.log('channels', channels);
     return channels;
   }
 
@@ -176,7 +175,6 @@ export class TelegramAppResolver {
         await this.telegramAppService.getAdminedPublicChannelsById({
           id,
         });
-      console.log('channels', channels);
       return channels;
     }
     return [];
