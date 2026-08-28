@@ -42,7 +42,6 @@ export class TelegramChannelResolver {
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
     @GqlUser() _user: { token: string; account: string },
   ): Promise<CreateTelegramChannelsOutput> {
-    console.log('input in createTelegramChannels', input);
     const { channels: channelInputs } = input;
     const resultChannels: CreateTelegramChannelByIdOutput[] = [];
 
@@ -60,7 +59,10 @@ export class TelegramChannelResolver {
           username: channelInput.username,
         });
       } else {
-        console.log('error', error);
+        this.logger.error(
+          `createTelegramChannels failed for appId=${channelInput.appId} username=${channelInput.username}`,
+          error?.stack,
+        );
         throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);
       }
     }
