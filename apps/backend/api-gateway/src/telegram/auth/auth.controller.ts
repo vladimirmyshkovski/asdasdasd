@@ -1,16 +1,19 @@
-import { ConsoleLogger, Controller, Logger, Param, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { TelegramLegacyAuthService } from './legacyauth.service';
-import { parseGRPCResponse } from '../../common/helpers';
+import { parseGRPCResponse } from '@kvads/common-module';
 import {
   SendCodeByAppIdRequest,
   SendCodeByAppIdResponse,
   VerifyCodeByAppIdRequest,
 } from '@proto/telegram/auth.pb';
 import { logger } from './auth.logger';
+import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 
 @Controller('telegram/auth')
 @ApiTags('telegram/auth')
+@ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard)
 export class TelegramAuthController {
   private logger: Logger | ConsoleLogger = logger;
   constructor(
