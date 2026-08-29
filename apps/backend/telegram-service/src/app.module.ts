@@ -19,10 +19,9 @@ import {
   redisConfig,
 } from '@kvads/proxy-client-module';
 
-const useProxy = process.env.TELEGRAM_USE_PROXY === 'true';
-const hasProxyCreds = !!(
-  process.env.ASOCKS_API_KEY || process.env.IPROYAL_API_KEY
-);
+const proxyConfig = config().proxy;
+const useProxy = proxyConfig.enabled;
+const hasProxyCreds = !!(proxyConfig.asocksApiKey || proxyConfig.iproyalApiKey);
 const proxyModuleImports =
   useProxy || hasProxyCreds
     ? [ProxyClientModule.register([asocksConfig, iproyalConfig, redisConfig])]

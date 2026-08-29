@@ -2,6 +2,7 @@ import { Processor, Process } from '@nestjs/bull';
 import { Job } from 'bull';
 import { TelegramAuthenticationClientProvider } from '../provider';
 import { TelegramAppDatabaseProvider } from '../../app/provider';
+import { config } from '../../common';
 
 @Processor('telegram:auth')
 export class TelegramAuthenticationConsumer {
@@ -26,8 +27,7 @@ export class TelegramAuthenticationConsumer {
     if (id) {
       try {
         const useProxy =
-          process.env.TELEGRAM_USE_PROXY === 'true' &&
-          Boolean(job.data.organizationId);
+          config().proxy.enabled && Boolean(job.data.organizationId);
         const result = useProxy
           ? await this.client.getSessionWithProxy({
               id,
