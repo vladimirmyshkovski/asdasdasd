@@ -1033,6 +1033,9 @@ importers:
       uuid:
         specifier: ^14.0.0
         version: 14.0.0
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
     devDependencies:
       '@grpc/proto-loader':
         specifier: ^0.8.1
