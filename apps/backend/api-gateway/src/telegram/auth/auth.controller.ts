@@ -1,5 +1,6 @@
 import { ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { parseGRPCResponse } from '@kvads/common-module';
 import {
@@ -21,6 +22,7 @@ export class TelegramAuthController {
   ) {}
 
   @Post('sendCode/:id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async sendCodeByAppId(
     request: SendCodeByAppIdRequest,
   ): Promise<SendCodeByAppIdResponse> {
@@ -40,6 +42,7 @@ export class TelegramAuthController {
   @ApiOkResponse({
     description: 'Verify code by app id (legacy)',
   })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async verifyCodeByAppId(
     @Param('id') id: string,
     body: { code: string },
