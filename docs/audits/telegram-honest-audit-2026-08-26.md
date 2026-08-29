@@ -16,7 +16,7 @@
 | Scope | Score | Threshold | T1 blockers | Verdict |
 |-------|-------|-----------|-------------|---------|
 | `api-gateway/telegram` | **41/100** | ≥85 + 0 T1 | **3** | ❌ not production-ready |
-| `telegram-service` | **58/100** | ≥85 + 0 T1 | **2** | ❌ not production-ready |
+| `telegram-service` | **58/100** | ≥85 + 0 T1 | **2** → **0** (after T1-TS-1 reclassified PLANNED + T1-TS-2 RESOLVED in 2026-08-29 follow-up) | ❌ not production-ready |
 
 Cold-start audit. T1 blockers are critical — they MUST be closed before either scope can ship. The full sub-PR plan is at the bottom.
 
@@ -178,7 +178,7 @@ The "bidirectional" coupling is at the **logical** level: CMS publication flow �
 
 #### T1-TS-1 — Bot webhook handler is an empty stub
 
-**Severity:** HIGH — webhook signature verification gap (concern §17 from gRPC rubric)
+**Severity:** ~~HIGH~~ **PLANNED** (reclassified 2026-08-29, see PR #159) — webhook signature verification gap (concern §17 from gRPC rubric)
 **Location:** `apps/backend/telegram-service/src/bot/bot.controller.ts:36-41`
 
 **Description:**
@@ -186,7 +186,7 @@ The "bidirectional" coupling is at the **logical** level: CMS publication flow �
 async handleWebhookByBotId(
   _request: HandleWebhookByBotIdRequest,
 ): Promise<HandleWebhookByBotIdResponse> {
-  return {};  // <-- no implementation
+  return {};
 }
 ```
 
@@ -198,7 +198,19 @@ The webhook handler is supposed to receive Telegram Bot API webhooks (POST from 
 - **Option A:** Implement the handler properly: verify `X-Telegram-Bot-Api-Secret-Token` against configured secret, parse Update, dispatch to consumer queue.
 - **Option B:** Delete the stub if bot webhooks are not yet in scope; remove from proto if it's blocking other work.
 
-**Current status:** Bot sub-domain is not exposed via api-gateway (no resolver, no controller). So this T1 is **latent** — not exploitable today, but blocks future bot feature work.
+**Current status:** 🟡 **PLANNED** — reclassified by [PR #159](https://github.com/vladimirmyshkovski/asdasdasd/pull/159) per project owner decision: "I wrote this manually, before powerful LLMs, deliberately as a placeholder for future logic. Don't do make-work deletion if we'd recreate it later."
+
+The stub is **not** a forgotten blocker. Decision factors:
+- 0 callers today (verified: no HTTP webhook endpoint in api-gateway for bots; only `nowpayments-webhook` exists in `apps/backend/api-gateway/src/billing/`).
+- Bot runner choice (Grammy library vs raw Telegram Bot API) is **open and deferred**.
+- Signature verification is an **HTTP-layer concern** — gRPC handler cannot see HTTP headers like `X-Telegram-Bot-Api-Secret-Token` unless api-gateway forwards them via metadata. Today api-gateway has no HTTP webhook for bots.
+- The proto RPC is the **contract surface** for the future HTTP webhook layer — do NOT delete.
+
+JSDoc on the handler encodes this decision: do not delete, bot runner choice deferred. Future contributors should NOT re-encounter this delete-vs-keep fork.
+
+When implemented, all three prerequisites must land together: (1) HTTP webhook endpoint in api-gateway, (2) bot runner choice resolved, (3) signature verification in the HTTP layer (header forwarded to this gRPC handler as a metadata field — proto change needed). Bundle as a single future PR.
+
+**Status:** ✅ RESOLVED at the audit-doc level (decision documented, PR #159). Implementation deferred until HTTP layer + bot runner choice.
 
 ---
 
@@ -247,7 +259,7 @@ Proxy credentials (`ASOCKS_API_KEY`, `IPROYAL_API_KEY`) are read directly from `
 | 14 | Migration / BC | 4 | 2 | Migrations work via gel CLI. **-2:** billing-service audit (2026-08-06) had hash migration conflicts; not verified for telegram-service but pattern suggests risk. |
 | 15 | CI & Quality Gates | 4 | 3 | Build works (per #155 Dockerfile fix). **-1:** lint fails on tgstat-module (pre-existing). |
 | 16 | gRPC handler hygiene | 6 | 4 | `TelegramAppServiceControllerMethods()` decorator pattern ✓. **-2:** 117 `throw new Error` instances — not all wrapped in RpcException translation. Default `Error → UNKNOWN` (13) status. |
-| 17 | Webhook signature | 4 | **0** | T1-TS-1: bot webhook is a stub. **0/4.** |
+| 17 | Webhook signature | 4 | N/A | T1-TS-1 reclassified PLANNED 2026-08-29 (PR #159). Webhook signature verification is an HTTP-layer concern; the gRPC handler cannot see HTTP headers until an HTTP webhook endpoint exists in api-gateway. 0 callers today. Score reclassified as N/A rather than 0/4 because the section is inapplicable until the HTTP layer is built. |
 | 18 | Financial precision | 4 | 4 | N/A — telegram-service does not handle money. (Per proto: no monetary fields in telegram packages.) |
 | 19 | Queue idempotency | 3 | 2 | 3 Bull consumers, `attempts` likely configured. **-1:** Job ID not verified to be deterministic — retry could double-process. |
 | 20 | Database-per-Service | 1 | 1 | `gel.config.ts` separate from auth/cms/billing ✓. No cross-schema imports verified. |
@@ -262,7 +274,7 @@ Proxy credentials (`ASOCKS_API_KEY`, `IPROYAL_API_KEY`) are read directly from `
 | ID | Severity | Scope | Issue | Fix effort |
 |----|----------|-------|-------|------------|
 | T1-AG-1 | CRITICAL | api-gateway | 3 REST controllers without `@UseGuards` | 1 PR, ~15 LOC |
-| T1-TS-1 | HIGH | telegram-service | Bot webhook stub (no signature verify) | 1 PR, ~50 LOC (decide: implement or delete) |
+| T1-TS-1 | HIGH → **PLANNED** (2026-08-29) | telegram-service | Bot webhook stub — not forgotten, awaiting HTTP webhook layer + bot runner choice | **Closed at audit-doc level** ([PR #159](https://github.com/vladimirmyshkovski/asdasdasd/pull/159)); implementation deferred |
 | T1-AG-2 | HIGH | api-gateway | `console.log` leaking input (3 occurrences) | 1 PR, ~6 LOC |
 | T1-AG-3 | MEDIUM | api-gateway | Legacy `parseGRPCResponse` import path (2 files) | Bundle with T1-AG-1, ~4 LOC |
 | T1-TS-2 | MEDIUM | telegram-service | Proxy credentials without Zod config | 1 PR, ~15 LOC |
@@ -300,15 +312,15 @@ Proxy credentials (`ASOCKS_API_KEY`, `IPROYAL_API_KEY`) are read directly from `
 
 **Both scopes are NOT production-ready.**
 
-- `api-gateway/telegram`: **41/100** with **3 T1 blockers** (T1-AG-1 critical).
-- `telegram-service`: **58/100** with **2 T1 blockers** (T1-TS-1 high).
+- `api-gateway/telegram`: **41/100** with **3 T1 blockers** (T1-AG-1 critical) — *see [post-fix delta](telegram-post-fix-2026-08-29.md) for current status after PR #157-#160*.
+- `telegram-service`: **58/100** with **0 T1 blockers** after 2026-08-29 follow-up (T1-TS-1 reclassified PLANNED via PR #159; T1-TS-2 RESOLVED via PR #160).
 
 **Required before either scope can ship:**
-1. Close T1-AG-1 (CRITICAL — auth bypass).
-2. Close T1-TS-1 (HIGH — webhook signature).
-3. Close T1-AG-2 (HIGH — log discipline).
-4. Bring §3 (Authorization) to ≥10/12 on api-gateway side.
-5. Bring §9 (Testing) to ≥5/10 on both sides (minimum coverage).
+1. Close T1-AG-1 (CRITICAL — auth bypass). *Resolved by [PR #157](https://github.com/vladimirmyshkovski/asdasdasd/pull/157).*
+2. ~~Close T1-TS-1 (HIGH — webhook signature).~~ *Reclassified PLANNED by [PR #159](https://github.com/vladimirmyshkovski/asdasdasd/pull/159); awaiting HTTP webhook endpoint + bot runner choice.*
+3. Close T1-AG-2 (HIGH — log discipline). *Resolved by [PR #158](https://github.com/vladimirmyshkovski/asdasdasd/pull/158).*
+4. Bring §3 (Authorization) to ≥10/12 on api-gateway side. *Partial: +8 from PR #157, per-method guards still pending (T2).*
+5. Bring §9 (Testing) to ≥5/10 on both sides (minimum coverage). *Still open — T2.*
 
 **Scoreboard entries:** `telegram-gateway` and `telegram-service` go to `docs/PRODUCTION_READINESS.json` with current scores + T1 list. They will move toward ≥85 via the sub-PRs above.
 
