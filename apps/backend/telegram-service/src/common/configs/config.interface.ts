@@ -2,6 +2,7 @@ import { StringSession } from 'telegram/sessions';
 
 export interface Config {
   telegramService: TelegramServiceConfig;
+  proxy: ProxyConfig;
 }
 
 export interface TelegramServiceConfigClientOptions {
@@ -14,4 +15,10 @@ export interface TelegramServiceConfig {
   session: string;
   stringSession: StringSession;
   options: TelegramServiceConfigClientOptions;
+}
+
+export interface ProxyConfig {
+  enabled: boolean;
+  asocksApiKey: string;
+  iproyalApiKey: string;
 }
