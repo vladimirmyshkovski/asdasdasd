@@ -1,5 +1,35 @@
+import { z } from 'zod';
 import type { Config } from './config.interface';
 import { StringSession } from 'telegram/sessions';
+
+/**
+ * Proxy env-var schema (T1-TS-2 audit).
+ *
+ * Fail-fast at boot if `TELEGRAM_USE_PROXY=true` but neither
+ * `ASOCKS_API_KEY` nor `IPROYAL_API_KEY` is set — otherwise the app
+ * silently boots without proxy and MTProto logins cascade-ban
+ * (PHONE_NUMBER_BANNED) on datacenter IP.
+ */
+const ProxyEnvSchema = z
+  .object({
+    TELEGRAM_USE_PROXY: z.coerce.boolean().default(false),
+    ASOCKS_API_KEY: z.string().optional(),
+    IPROYAL_API_KEY: z.string().optional(),
+  })
+  .refine(
+    (data) =>
+      !data.TELEGRAM_USE_PROXY || data.ASOCKS_API_KEY || data.IPROYAL_API_KEY,
+    {
+      message:
+        'TELEGRAM_USE_PROXY=true requires ASOCKS_API_KEY or IPROYAL_API_KEY',
+    },
+  );
+
+const proxyEnv = ProxyEnvSchema.parse({
+  TELEGRAM_USE_PROXY: process.env.TELEGRAM_USE_PROXY,
+  ASOCKS_API_KEY: process.env.ASOCKS_API_KEY,
+  IPROYAL_API_KEY: process.env.IPROYAL_API_KEY,
+});
 
 const config: Config = {
   telegramService: {
@@ -15,6 +45,11 @@ const config: Config = {
     options: {
       connectionRetries: 5,
     },
+  },
+  proxy: {
+    enabled: proxyEnv.TELEGRAM_USE_PROXY,
+    asocksApiKey: proxyEnv.ASOCKS_API_KEY ?? '',
+    iproyalApiKey: proxyEnv.IPROYAL_API_KEY ?? '',
   },
 };
 
