@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
@@ -64,6 +65,7 @@ export class TelegramAppController {
    * Send code by app id
    */
   @Post('sendCode/:id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async sendCodeByAppId(
     request: SendCodeByIdRequest,
   ): Promise<SendCodeByIdResponse> {
@@ -83,6 +85,7 @@ export class TelegramAppController {
   @ApiOkResponse({
     description: 'Verify code by app id',
   })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async verifyCodeById(
     @Param('id') id: string,
     @Body() body: { code: string },
