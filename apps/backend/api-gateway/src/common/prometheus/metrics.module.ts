@@ -9,6 +9,7 @@ import { HttpMetricsInterceptor } from './http-metrics.interceptor';
 import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
 import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
 import { BillingMetricsInterceptor } from './billing-metrics.interceptor';
+import { TelegramMetricsInterceptor } from './telegram-metrics.interceptor';
 
 /**
  * Prometheus metrics module.
@@ -163,6 +164,38 @@ import { BillingMetricsInterceptor } from './billing-metrics.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useExisting: BillingMetricsInterceptor,
+    },
+    /**
+     * Telegram domain operations counter (T2.7 audit fix).
+     * Labels:
+     *   - domain: app | auth | legacyauth | channel | bot | post | other
+     *   - action: create | read | update | delete | other
+     *   - result: success | error
+     *
+     * `legacyauth` tracked separately (deprecated per T2.5 but still
+     * serves traffic — dashboards need residual usage to know when to
+     * remove).
+     */
+    makeCounterProvider({
+      name: 'kvads_telegram_operations_total',
+      help: 'Total number of Telegram domain operations',
+      labelNames: ['domain', 'action', 'result'],
+    }),
+    /**
+     * Telegram domain operation duration in seconds. Buckets cover
+     * 5ms → 30s to account for slower sendCode/verifyCode flows
+     * (MTProto gRPC hops to telegram-service + Telegram API).
+     */
+    makeHistogramProvider({
+      name: 'kvads_telegram_operation_duration_seconds',
+      help: 'Telegram domain operation duration in seconds',
+      labelNames: ['domain', 'action', 'result'],
+      buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30],
+    }),
+    TelegramMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: TelegramMetricsInterceptor,
     },
   ],
 })
