@@ -20,6 +20,13 @@ export class TelegramLegacyAuthController {
     private readonly telegramLegacyAuthService: TelegramLegacyAuthService,
   ) {}
 
+  /**
+   * @deprecated Since 2026-08-29 (T2.5 audit fix). Use
+   * `TelegramAuthController.sendCodeByAppId` at `POST telegram/auth/sendCode/:id`
+   * instead — same proto path, current implementation.
+   * Will be removed once all clients migrate. Tracked in
+   * TASKS/103-telegram-api-gateway-readiness.md.
+   */
   @Post('sendCode/:id')
   async sendCodeByAppId(
     request: SendCodeByAppIdRequest,
@@ -34,11 +41,17 @@ export class TelegramLegacyAuthController {
   }
 
   /**
-   * Verify code by app id (legacy auth flow)
+   * Verify code by app id (legacy auth flow).
+   *
+   * @deprecated Since 2026-08-29 (T2.5 audit fix). Use
+   * `TelegramAuthController.verifyCodeByAppId` at `POST telegram/auth/verify/:id`
+   * instead — same proto path, current implementation.
+   * Will be removed once all clients migrate. Tracked in
+   * TASKS/103-telegram-api-gateway-readiness.md.
    */
   @Post('verify/:id')
   @ApiOkResponse({
-    description: 'Verify code by app id (legacy)',
+    description: 'Verify code by app id (legacy). DEPRECATED — use telegram/auth/verify/:id instead.',
   })
   async verifyCodeByAppId(
     @Param('id') id: string,
