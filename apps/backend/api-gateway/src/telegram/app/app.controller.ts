@@ -1,11 +1,14 @@
 import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
   GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
+  SendCodeByIdRequestDto,
 } from './dtos';
 import { TelegramAppService } from './app.service';
 import { parseGRPCResponse } from '@kvads/common-module';
@@ -14,12 +17,21 @@ import {
   GetTelegramAppByIdRequest,
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsCountByAccountRequest,
-  SendCodeByIdRequest,
-  SendCodeByIdResponse,
   VerifyCodeByIdRequest,
 } from '@proto/telegram/app.pb';
 import { JwtUser } from '@auth';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+
+/**
+ * Inline body DTO for verify endpoints. The id is in URL param;
+ * only `code` comes from body. Avoids breaking existing clients
+ * that send `{"code": "..."}` without also sending id.
+ */
+class VerifyCodeBody {
+  @ApiProperty({ example: '69746' })
+  @IsString()
+  code: string;
+}
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')
@@ -67,8 +79,8 @@ export class TelegramAppController {
   @Post('sendCode/:id')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async sendCodeByAppId(
-    request: SendCodeByIdRequest,
-  ): Promise<SendCodeByIdResponse> {
+    @Param() request: SendCodeByIdRequestDto,
+  ): Promise<unknown> {
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
       this.telegramAppService.sendCodeById(request),
     );
@@ -88,7 +100,7 @@ export class TelegramAppController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async verifyCodeById(
     @Param('id') id: string,
-    @Body() body: { code: string },
+    @Body() body: VerifyCodeBody,
   ): Promise<unknown> {
     const request: VerifyCodeByIdRequest = { id, code: body.code };
     return await this.telegramAppService.verifyCodeById(request);
