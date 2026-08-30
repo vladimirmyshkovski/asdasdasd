@@ -1,14 +1,23 @@
-import { ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { IsString } from 'class-validator';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { parseGRPCResponse } from '@kvads/common-module';
-import {
-  SendCodeByAppIdRequest,
-  SendCodeByAppIdResponse,
-  VerifyCodeByAppIdRequest,
-} from '@proto/telegram/legacyauth.pb';
+import { SendCodeByAppIdRequestDto } from './dtos/sendCodyByAppId.dto';
+import { VerifyCodeByAppIdRequest } from '@proto/telegram/legacyauth.pb';
 import { logger } from './auth.logger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+
+/**
+ * Inline body DTO for verify endpoints. The id is in URL param;
+ * only `code` comes from body. Avoids breaking existing clients
+ * that send `{"code": "..."}` without also sending id.
+ */
+class VerifyCodeBody {
+  @ApiProperty({ example: '69746' })
+  @IsString()
+  code: string;
+}
 
 @Controller('telegram/auth/legacy')
 @ApiTags('telegram/auth/legacy')
@@ -29,8 +38,8 @@ export class TelegramLegacyAuthController {
    */
   @Post('sendCode/:id')
   async sendCodeByAppId(
-    request: SendCodeByAppIdRequest,
-  ): Promise<SendCodeByAppIdResponse> {
+    @Param() request: SendCodeByAppIdRequestDto,
+  ): Promise<unknown> {
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
       this.telegramLegacyAuthService.sendCodeByAppId(request),
     );
@@ -55,7 +64,7 @@ export class TelegramLegacyAuthController {
   })
   async verifyCodeByAppId(
     @Param('id') id: string,
-    body: { code: string },
+    @Body() body: VerifyCodeBody,
   ): Promise<unknown> {
     const request: VerifyCodeByAppIdRequest = { id, code: body.code };
     return await this.telegramLegacyAuthService.verifyCodeByAppId(request);
