@@ -2,6 +2,10 @@
 dist/
 node_modules/
 
+# Host gel CLI binary (statically-linked) — baked into base.Dockerfile so e2e
+# helpers don't trigger npm wrapper's network download.
+infra/local/bin/
+
 # Environment files (NEVER commit credentials)
 .env
 .env.*
