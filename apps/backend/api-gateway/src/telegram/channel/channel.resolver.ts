@@ -180,13 +180,15 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async app(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ): Promise<TelegramAppModel> {
     const { id } = channel?.app;
+    const { account: organizationId } = user;
 
     if (id) {
       const app = await this.telegramAppService.getTelegramAppById({
         id,
+        organizationId,
       });
       if (app) {
         return {

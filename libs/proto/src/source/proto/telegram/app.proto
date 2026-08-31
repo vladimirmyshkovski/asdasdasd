@@ -74,6 +74,14 @@ message CreateTelegramAppResponse {
 
 message GetTelegramAppByIdRequest {
   string id = 1;
+  // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat with
+  // internal callers (sendCode/verifyCode RPCs that don't have JWT context).
+  // When provided: filter enforces tenant isolation (caller can only fetch
+  // apps from their own org). When omitted: query returns no match
+  // (fail-secure — internal callers must migrate to provide it).
+  // Phase 2 will make this required and break backward compat.
+  // See docs/audits/telegram-multitenancy-audit-2026-08-29.md.
+  optional string organization_id = 2;
 }
 
 message GetTelegramAppByIdSuccessResponse {
