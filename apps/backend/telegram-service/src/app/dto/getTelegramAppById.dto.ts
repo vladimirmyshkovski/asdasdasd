@@ -12,6 +12,8 @@ import type {
 
 export class GetTelegramAppByIdInputDto implements GetTelegramAppByIdArgs {
   id: string;
+  // Phase 1 (T2.3): optional for backward compat. Phase 2 will make required.
+  organizationId?: string;
 }
 
 export class GetTelegramAppByIdOutputDto implements NonNullable<GetTelegramAppByIdReturns> {
@@ -26,6 +28,7 @@ export class GetTelegramAppByIdOutputDto implements NonNullable<GetTelegramAppBy
 
 export class GetTelegramAppByIdRequestDto implements GetTelegramAppByIdRequest {
   id: string;
+  organizationId: string;
 }
 
 export class GetTelegramAppByIdSuccessResponseDto implements GetTelegramAppByIdSuccessResponse {

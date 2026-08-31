@@ -125,8 +125,12 @@ export class TelegramAppController {
   @ApiOkResponse({
     description: 'Get telegram app by id',
   })
-  async getTelegramAppById(@Param('id') id: string): Promise<unknown> {
-    const request: GetTelegramAppByIdRequest = { id };
+  async getTelegramAppById(
+    @Param('id') id: string,
+    @JwtUser() user: { token: string; account: string },
+  ): Promise<unknown> {
+    const { account: organizationId } = user;
+    const request: GetTelegramAppByIdRequest = { id, organizationId };
     return await this.telegramAppService.getTelegramAppById(request);
   }
 

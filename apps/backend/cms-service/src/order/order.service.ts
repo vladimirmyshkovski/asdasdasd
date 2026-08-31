@@ -194,6 +194,7 @@ export class PublicationActionOrderService {
 
       const app = await this.orderReactionService.getTelegramAppById({
         id: request.telegramAppId,
+        organizationId,
       });
 
       const { balance } = await this.orderPaymentService.getBalanceByAccount({

@@ -114,9 +114,14 @@ export class TelegramAppResolver {
 
   @Query(() => TelegramAppModel)
   @UseGuards(GqlAuthGuard)
-  async getTelegramAppById(@Args('id', { type: () => ID }) id: string) {
+  async getTelegramAppById(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account: organizationId } = user;
     return this.telegramAppService.getTelegramAppById({
       id,
+      organizationId,
     });
   }
 

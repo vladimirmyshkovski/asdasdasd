@@ -94,10 +94,13 @@ export class OrderReactionService {
   async getTelegramAppById(
     request: GetTelegramAppByIdRequest,
   ): Promise<GetTelegramAppByIdSuccessResponse> {
-    const { id } = request;
+    const { id, organizationId } = request;
 
     const { success, error } = await parseGRPCResponse(
-      this.telegramAppGRPCService.getTelegramAppById({ id }),
+      this.telegramAppGRPCService.getTelegramAppById({
+        id,
+        organizationId,
+      }),
     );
 
     if (!error && success) {
