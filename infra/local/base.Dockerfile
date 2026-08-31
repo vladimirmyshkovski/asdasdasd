@@ -63,11 +63,14 @@ RUN ls /workspace/libs/proto/dist/target/cms/*.pb.js || echo "cms proto .pb.js m
 RUN ls /workspace/apps/backend/auth-service/edgeql/ || echo "auth edgeql missing"
 RUN ls /workspace/apps/backend/cms-service/edgeql/ || echo "cms edgeql missing"
 
-# Install gel CLI binary so e2e helpers (freshApiKey) can use it without
-# triggering the npm wrapper's network download. The binary is glibc-linked
-# (from Debian-based geldata/gel:7.1), so install gcompat for musl compat.
-RUN apk add --no-cache gcompat
-COPY --from=geldata/gel:7.1 /usr/bin/gel /usr/local/bin/gel
+# Install statically-linked gel CLI binary so e2e helpers (freshApiKey) can
+# use it without triggering the npm wrapper's network download. The npm 'gel'
+# package at node_modules/.bin/gel is just a Node wrapper that fetches the
+# actual binary from geldata.com on first use. Container has no egress, so
+# the download fails with 'Client network socket disconnected before secure
+# TLS connection was established'. The host binary is static-pie (musl-safe)
+# so it runs on alpine without gcompat.
+COPY infra/local/bin/gel /usr/local/bin/gel
 RUN gel --version
 
 LABEL org.opencontainers.image.source="https://git.rmetalabs.ai/pia/kvads"

@@ -12,4 +12,5 @@ proto/
 TASKS/
 docs/
 infra/
+!infra/local/bin/
 test-results/
