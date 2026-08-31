@@ -70,10 +70,12 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
+    const { account: organizationId } = user;
     return await this.telegramAppService.deleteTelegramAppById({
       id,
+      organizationId,
     });
   }
 

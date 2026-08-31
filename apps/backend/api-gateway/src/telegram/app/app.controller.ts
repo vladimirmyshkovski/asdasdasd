@@ -113,8 +113,12 @@ export class TelegramAppController {
   @ApiOkResponse({
     description: 'Delete telegram app by id',
   })
-  async deleteTelegramAppById(@Param('id') id: string): Promise<unknown> {
-    const request: DeleteTelegramAppByIdRequest = { id };
+  async deleteTelegramAppById(
+    @Param('id') id: string,
+    @JwtUser() user: { token: string; account: string },
+  ): Promise<unknown> {
+    const { account: organizationId } = user;
+    const request: DeleteTelegramAppByIdRequest = { id, organizationId };
     return await this.telegramAppService.deleteTelegramAppById(request);
   }
 

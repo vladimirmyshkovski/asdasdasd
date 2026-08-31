@@ -112,6 +112,12 @@ message UpdateTelegramAppByIdRequest {
   optional string sessionString = 2;
   optional string password = 3;
   optional bool active = 4;
+  // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
+  // When provided, 4 internal EdgeQL updateById queries enforce tenant
+  // isolation. Phase 2 will make required and plumb organizationId
+  // through sendCode/verifyCode internal callers.
+  // See docs/audits/telegram-multitenancy-audit-2026-08-29.md.
+  optional string organization_id = 5;
 }
 
 message UpdateTelegramAppByIdSuccessResponse {
@@ -187,6 +193,10 @@ message GetTelegramAppsCountByAccountResponse {
 
 message DeleteTelegramAppByIdRequest {
   string id = 1;
+  // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
+  // When provided, deleteTelegramAppById EdgeQL enforces tenant isolation.
+  // Phase 2 will make required. See audit.
+  optional string organization_id = 2;
 }
 
 message DeleteTelegramAppByIdSuccessResponse {
