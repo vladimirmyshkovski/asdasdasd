@@ -8,6 +8,8 @@ import type {
 
 export class DeleteTelegramAppByIdRequestDto implements DeleteTelegramAppByIdRequest {
   id: string;
+  // Phase 1 (T2.3): optional for backward compat. Phase 2 will make required.
+  organizationId?: string;
 }
 
 export class DeleteTelegramAppByIdSuccessResponseDto implements DeleteTelegramAppByIdSuccessResponse {
