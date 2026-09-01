@@ -8,6 +8,8 @@ import {
 
 export class SendCodeByAppIdRequestDto implements SendCodeByAppIdRequest {
   id: string;
+  // Phase 2 (T2.3): optional for backward compat. Phase 3 will make required.
+  organizationId?: string;
 }
 
 export class SendCodeByAppIdSuccessResponseDto implements SendCodeByAppIdSuccessResponse {
