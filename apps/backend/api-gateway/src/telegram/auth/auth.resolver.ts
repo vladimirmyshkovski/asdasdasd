@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { TelegramAuthService } from './auth.service';
-import { GqlAuthGuard } from '@auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import {
   Logger as CommonLogger,
   ConsoleLogger,
@@ -22,18 +22,29 @@ export class TelegramAuthResolver {
 
   @Mutation(() => SendCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async sendCodeById(@Args('id') id: string) {
+  async sendCodeById(
+    @Args('id') id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account: organizationId } = user;
     return await this.telegramAuthService.sendCodeByAppId({
       id,
+      organizationId,
     });
   }
 
   @Mutation(() => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async verifyCodeById(@Args('id') id: string, @Args('code') code: string) {
+  async verifyCodeById(
+    @Args('id') id: string,
+    @Args('code') code: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account: organizationId } = user;
     return await this.telegramAuthService.verifyCodeByAppId({
       id,
       code,
+      organizationId,
     });
   }
 }

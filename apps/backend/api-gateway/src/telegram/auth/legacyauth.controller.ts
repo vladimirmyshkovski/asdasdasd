@@ -7,6 +7,7 @@ import { SendCodeByAppIdRequestDto } from './dtos/sendCodyByAppId.dto';
 import { VerifyCodeByAppIdRequest } from '@proto/telegram/legacyauth.pb';
 import { logger } from './auth.logger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUser } from '@auth/decorators';
 
 /**
  * Inline body DTO for verify endpoints. The id is in URL param;
@@ -39,9 +40,11 @@ export class TelegramLegacyAuthController {
   @Post('sendCode/:id')
   async sendCodeByAppId(
     @Param() request: SendCodeByAppIdRequestDto,
+    @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
+    const { account: organizationId } = user;
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
-      this.telegramLegacyAuthService.sendCodeByAppId(request),
+      this.telegramLegacyAuthService.sendCodeByAppId({ ...request, organizationId }),
     );
     if (phoneCodeHash && isCodeViaApp) {
       return {};
@@ -65,8 +68,10 @@ export class TelegramLegacyAuthController {
   async verifyCodeByAppId(
     @Param('id') id: string,
     @Body() body: VerifyCodeBody,
+    @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
-    const request: VerifyCodeByAppIdRequest = { id, code: body.code };
+    const { account: organizationId } = user;
+    const request: VerifyCodeByAppIdRequest = { id, code: body.code, organizationId };
     return await this.telegramLegacyAuthService.verifyCodeByAppId(request);
   }
 }

@@ -80,9 +80,11 @@ export class TelegramAppController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async sendCodeByAppId(
     @Param() request: SendCodeByIdRequestDto,
+    @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
+    const { account: organizationId } = user;
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
-      this.telegramAppService.sendCodeById(request),
+      this.telegramAppService.sendCodeById({ ...request, organizationId }),
     );
     if (phoneCodeHash && isCodeViaApp) {
       return {};
@@ -101,8 +103,10 @@ export class TelegramAppController {
   async verifyCodeById(
     @Param('id') id: string,
     @Body() body: VerifyCodeBody,
+    @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
-    const request: VerifyCodeByIdRequest = { id, code: body.code };
+    const { account: organizationId } = user;
+    const request: VerifyCodeByIdRequest = { id, code: body.code, organizationId };
     return await this.telegramAppService.verifyCodeById(request);
   }
 

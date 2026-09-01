@@ -10,6 +10,9 @@ export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequest {
   @IsUUID()
   id: string;
 
+  // Phase 2 (T2.3): extracted from JWT user.
+  organizationId?: string;
+
   /*
   @ApiProperty({ example: 69746 })
   @IsNumber()
