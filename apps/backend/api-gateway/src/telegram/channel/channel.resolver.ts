@@ -60,8 +60,7 @@ export class TelegramChannelResolver {
         });
       } else {
         this.logger.error(
-          `createTelegramChannels failed for appId=${channelInput.appId} username=${channelInput.username}`,
-          error?.stack,
+          `createTelegramChannels failed for appId=${channelInput.appId} username=${channelInput.username}: ${error?.message}`,
         );
         throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);
       }
