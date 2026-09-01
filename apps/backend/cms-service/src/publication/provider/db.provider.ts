@@ -39,7 +39,7 @@ import {
   CreatePublicationEmojisOrderArgs,
   CreatePublicationEmojisOrderReturns,
   CreatePublicationEmojisOrderExecutionArgs,
-} from '../../edgeql/queries';
+} from '../../../edgeql/queries';
 import {
   CreatePublicationOutputDto,
   GetPublicationsByPlanChannelIdInputDto,

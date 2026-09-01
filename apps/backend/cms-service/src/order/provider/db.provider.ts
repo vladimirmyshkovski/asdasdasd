@@ -48,7 +48,7 @@ import {
   GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
-} from '../../edgeql/queries';
+} from '../../../edgeql/queries';
 import { getLogger } from '../order.logger';
 
 @Injectable()

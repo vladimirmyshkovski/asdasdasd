@@ -13,7 +13,7 @@ import type {
   GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-} from '../../edgeql/queries';
+} from '../../../edgeql/queries';
 import { Injectable } from '@nestjs/common';
 import { UpdatePublicationByIdRequestDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationDatabaseProvider } from '../provider/db.provider';

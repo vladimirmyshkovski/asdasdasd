@@ -6,7 +6,7 @@ import {
   addMemberToTeam,
   findFirstMemberByOrgId,
   getTeamById,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 
 @Injectable()
 export class TeamDatabaseProvider {

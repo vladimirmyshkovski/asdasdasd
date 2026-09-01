@@ -5,13 +5,13 @@ import type {
   ValidateApiKeyReturns,
   RevokeApiKeyReturns,
   ListApiKeysReturns,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 import {
   createApiKey,
   validateApiKey,
   revokeApiKey,
   listApiKeys,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 
 @Injectable()
 export class ApikeyDatabaseProvider {

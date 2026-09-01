@@ -10,7 +10,7 @@ import type {
   LeaveOrganizationReturns,
   CountOrganizationsByAccountReturns,
   CountOtherMembersByOrganizationReturns,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 import {
   createOrganization,
   getOrganizationById,
@@ -21,7 +21,7 @@ import {
   leaveOrganization,
   countOrganizationsByAccount,
   countOtherMembersByOrganization,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 
 @Injectable()
 export class OrganizationDatabaseProvider {
