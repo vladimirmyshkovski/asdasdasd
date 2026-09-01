@@ -30,7 +30,7 @@ import type {
   GetPublicationViewsOrdersExecutionByTelegramAppIdArgs,
   GetPublicationViewsOrdersExecutionByTelegramAppIdReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 import { PublicationService } from '../publication';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 

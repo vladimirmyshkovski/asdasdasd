@@ -40,7 +40,7 @@ import type {
   GetPublicationsByChannelIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 import { ContentService } from '../content';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';

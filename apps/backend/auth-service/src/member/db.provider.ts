@@ -5,7 +5,7 @@ import {
   listMembersByOrgId,
   addMember,
   removeMember,
-} from '../edgeql/queries';
+} from '../../edgeql/queries';
 
 @Injectable()
 export class MemberDatabaseProvider {

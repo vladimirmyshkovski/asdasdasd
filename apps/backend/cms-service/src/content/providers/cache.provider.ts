@@ -6,7 +6,7 @@ import type {
   GetContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-} from '../../edgeql/queries';
+} from '../../../edgeql/queries';
 import type { ContentProvider } from '../types';
 import { ContentDatabaseProvider } from './db.provider';
 import { Cache } from 'cache-manager';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OrganizationDatabaseProvider } from './db.provider';
-import { checkPermission } from '../edgeql/queries';
+import { checkPermission } from '../../edgeql/queries';
 import {
   OrganizationServiceErrorCode,
   CreateOrganizationRequest,
