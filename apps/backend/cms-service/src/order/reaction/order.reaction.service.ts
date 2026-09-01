@@ -70,17 +70,29 @@ export class OrderReactionService {
   }
 
   private async initResendersOnExistingtelegramAppIds() {
-    const users = await parseGRPCResponse(
-      this.telegramAppGRPCService.getAllTelegramAppIds({}),
-    );
-    if (users.success) {
-      for (const _appId of users.success.appIds) {
-        try {
-          //this.addResender(appId);
-        } catch (e) {
-          console.log('onModuleInit.addResender::', e.message);
+    // T2.3 Phase 1c: getAllTelegramAppIds now requires organizationId.
+    // cms-service is a single-tenant service and never had a per-tenant
+    // context here. The body is currently a no-op (addResender commented
+    // out) — catch errors so we don't crash on startup while Phase 2
+    // designs proper org-scoping for cross-service admin calls.
+    try {
+      const users = await parseGRPCResponse(
+        this.telegramAppGRPCService.getAllTelegramAppIds({}),
+      );
+      if (users.success) {
+        for (const _appId of users.success.appIds) {
+          try {
+            //this.addResender(appId);
+          } catch (e) {
+            console.log('onModuleInit.addResender::', e.message);
+          }
         }
       }
+    } catch (e) {
+      console.log(
+        'onModuleInit.initResenders: skipped — getAllTelegramAppIds requires organizationId (T2.3 Phase 1c). Phase 2 will plumb tenant context. Err:',
+        e?.message,
+      );
     }
   }
 
