@@ -260,6 +260,11 @@ message VerifyCodeByIdResponse {
 message GetAllTelegramAppIdsRequest {
   optional int32 offset = 1;
   optional int32 limit = 2;
+  // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
+  // When provided, getAllTelegramAppIds EdgeQL filters by tenant.
+  // Phase 2 will make required and plumb organizationId through
+  // cms-service order.reaction caller. See audit.
+  optional string organization_id = 3;
 }
 
 message GetAllTelegramAppIdsSuccessResponse {
