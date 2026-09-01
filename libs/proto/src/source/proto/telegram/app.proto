@@ -218,6 +218,10 @@ message DeleteTelegramAppByIdResponse {
 
 message SendCodeByIdRequest {
   string id = 1;
+  // Phase 2 (T2.3 multi-tenancy audit): optional for backward compat.
+  // telegram-service internal callers (sendCode/verifyCode) MUST pass
+  // this from api-gateway JWT user. Phase 3 will make required.
+  optional string organization_id = 2;
 }
 
 message SendCodeByIdSuccessResponse {
@@ -239,6 +243,8 @@ message SendCodeByIdResponse {
 message VerifyCodeByIdRequest {
   string id = 1;
   string code = 2;
+  // Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest.
+  optional string organization_id = 3;
 }
 
 message VerifyCodeByIdSuccessResponse {

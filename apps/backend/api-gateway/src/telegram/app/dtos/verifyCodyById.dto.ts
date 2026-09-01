@@ -13,6 +13,9 @@ export class VerifyCodeByIdInputDto implements VerifyCodeByIdRequest {
   @ApiProperty({ example: '69746' })
   @IsString()
   code: string;
+
+  // Phase 2 (T2.3): extracted from JWT user, not from request body.
+  organizationId?: string;
 }
 
 export class VerifyCodeByIdRequestDto extends VerifyCodeByIdInputDto {}

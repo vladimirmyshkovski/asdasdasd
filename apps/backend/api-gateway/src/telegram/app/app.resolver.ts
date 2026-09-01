@@ -59,10 +59,12 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async sendCodeById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
+    const { account: organizationId } = user;
     return await this.telegramAppService.sendCodeById({
       id,
+      organizationId,
     });
   }
 
@@ -84,11 +86,13 @@ export class TelegramAppResolver {
   async verifyCodeById(
     @Args('id', { type: () => ID }) id: string,
     @Args('code', { type: () => String }) code: string,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
+    const { account: organizationId } = user;
     return await this.telegramAppService.verifyCodeById({
       id,
       code,
+      organizationId,
     });
   }
 

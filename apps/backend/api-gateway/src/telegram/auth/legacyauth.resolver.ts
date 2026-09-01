@@ -24,18 +24,29 @@ export class TelegramLegacyAuthResolver {
 
   @Mutation(() => SendCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async sendCodeByAppId(@Args('id') id: string) {
+  async sendCodeByAppId(
+    @Args('id') id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account: organizationId } = user;
     return await this.telegramLegacyAuthService.sendCodeByAppId({
       id,
+      organizationId,
     });
   }
 
   @Mutation((_returns) => VerifyCodeByIdOutput)
   @UseGuards(GqlAuthGuard)
-  async verifyCodeByAppId(@Args('id') id: string, @Args('code') code: string) {
+  async verifyCodeByAppId(
+    @Args('id') id: string,
+    @Args('code') code: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    const { account: organizationId } = user;
     return await this.telegramLegacyAuthService.verifyCodeByAppId({
       id,
       code,
+      organizationId,
     });
   }
 }
