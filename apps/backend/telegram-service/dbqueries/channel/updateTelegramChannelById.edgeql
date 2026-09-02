@@ -1,5 +1,5 @@
 update TelegramChannel
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .app.organizationId = <uuid>$organizationId
 set{
   app := (
     select TelegramApp {

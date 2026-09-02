@@ -198,6 +198,8 @@ message GetTelegramChannelsByAppIdRequest {
   string appId = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
+  // T2.3 Phase 3: optional for backward compat.
+  optional string organization_id = 4;
 }
 
 message GetTelegramChannelsByAppIdChannel {
@@ -229,6 +231,8 @@ message GetTelegramChannelsByAppIdResponse {
 
 message GetTelegramChannelByIdRequest {
   string id = 1;
+  // T2.3 Phase 3: optional for backward compat.
+  optional string organization_id = 2;
 }
 
 message GetTelegramChannelByIdSuccessResponse {
@@ -365,6 +369,8 @@ message GetTelegramChannelMessagesByIdSuccessResponse {
 //////////////////////////////
 message DeleteTelegramChannelByIdRequest {
   string id = 1;
+  // T2.3 Phase 3: optional for backward compat.
+  optional string organization_id = 2;
 }
 
 message DeleteTelegramChannelByIdSuccessResponse {

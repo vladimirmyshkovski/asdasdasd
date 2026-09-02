@@ -74,18 +74,26 @@ export class TelegramChannelResolver {
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    return this.telegramChannelService.updateTelegramChannelById(input);
+    const { account: organizationId } = user;
+    return this.telegramChannelService.updateTelegramChannelById({
+      ...input,
+      organizationId,
+    });
   }
 
   @Mutation(() => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async deleteTelegramChannelById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ) {
-    return this.telegramChannelService.deleteTelegramChannelById({ id });
+    const { account: organizationId } = user;
+    return this.telegramChannelService.deleteTelegramChannelById({
+      id,
+      organizationId,
+    });
   }
 
   @Query(() => TelegramChannelModel)
@@ -94,9 +102,11 @@ export class TelegramChannelResolver {
     @GqlUser() user: { token: string; account: string },
     @Args('id', { type: () => ID }) id: string,
   ) {
+    const { account: organizationId } = user;
     const { success } =
       await this.telegramChannelService.getTelegramChannelById({
         id,
+        organizationId,
       });
     if (success) {
       return { ...success };
