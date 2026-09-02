@@ -133,10 +133,12 @@ export class ChannelTelegramChannelService {
 
   async getTelegramChannelById({
     id,
+    organizationId,
   }: GetTelegramChannelByIdRequestDto): Promise<GetTelegramChannelByIdResponseDto> {
     try {
       const channel = await this.database.getTelegramChannelById({
         id,
+        organizationId,
       });
 
       if (channel) {
@@ -272,10 +274,16 @@ export class ChannelTelegramChannelService {
 
   async getChannelCredentials(request: {
     channelId: string;
+    // T2.3 Phase 3: optional for backward compat. Internal callers without
+    // organizationId will hit fail-secure (TELEGRAM_CHANNEL_DOES_NOT_EXISTS).
+    // Phase 2 plumbs organizationId through joinChannel/leaveChannel/
+    // inviteToChannelByUsernames flows.
+    organizationId?: string;
   }): Promise<ChannelCredentialsDto> {
     const id = request.channelId;
     const { success } = await this.getTelegramChannelById({
       id,
+      organizationId: request.organizationId,
     });
     if (!success) {
       return telegramChannelServiceErrorHandler({
