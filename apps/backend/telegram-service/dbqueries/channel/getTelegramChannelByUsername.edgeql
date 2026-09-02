@@ -9,4 +9,4 @@ select TelegramChannel {
   selected,
   channelId,
   accessHash
-} filter .username = <str>$username
+} filter .username = <str>$username and .app.organizationId = <uuid>$organizationId

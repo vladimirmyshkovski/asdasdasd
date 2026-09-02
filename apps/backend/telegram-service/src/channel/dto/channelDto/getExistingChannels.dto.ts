@@ -5,6 +5,8 @@ import {
 
 export class GetExistingChannelsInputDto implements GetExistingChannelsArgs {
   data: any;
+  // T2.3 Phase 3: optional for backward compat.
+  organizationId?: string;
 }
 
 type GetExistingChannelsUsername = GetExistingChannelsReturns[number];

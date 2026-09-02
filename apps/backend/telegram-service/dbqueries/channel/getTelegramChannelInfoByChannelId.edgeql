@@ -14,5 +14,5 @@ select TelegramChannelInfo {
   pinnedMsgId,
   linkedChatId,
   photo
-} filter .channel.id = <uuid>$channelId
+} filter .channel.id = <uuid>$channelId and .channel.app.organizationId = <uuid>$organizationId
 limit 1
