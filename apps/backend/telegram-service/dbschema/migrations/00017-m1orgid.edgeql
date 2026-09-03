@@ -1,4 +1,4 @@
-CREATE MIGRATION m1orgidc7xdnaobu36bxazzmi7idrydpdrdmxxdowfgc3ye5oufolqa
+CREATE MIGRATION m1hdnvbowhxpnv2csmbtmfor4ictlwph4uhsli7nmyvfklqhzpotnq
     ONTO m1zs2lic7xdnaobu36bxazzmi7idrydpdrdmxxdowfgc3ye5oufolq
 {
   ALTER TYPE default::TelegramPost {
