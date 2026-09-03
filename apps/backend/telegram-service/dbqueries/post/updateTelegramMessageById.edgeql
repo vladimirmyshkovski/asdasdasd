@@ -1,7 +1,7 @@
 update TelegramMessage
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
-  post := (( select TelegramPost filter .id = <uuid>$postId )),
+  post := assert_single(( select TelegramPost filter .id = <uuid>$postId and .organizationId = <uuid>$organizationId )),
   messageContentId := <uuid>$messageContentId,
   tgId := <str>$tgId
 }
