@@ -81,9 +81,8 @@ module default {
       multi link messages := .<post[is TelegramMessage];
       groupedId: str;
       raw: json;
-      # T2.3 Phase 4: optional for backward compat. Backfilled in 00017
-      # from channel.app.organizationId. Phase 5 will make required.
-      organizationId: uuid;
+      # T2.3 Phase 5: now required (was optional in 00017, backfilled atomically).
+      required organizationId: uuid;
 
       index on (.channel);
       index on (.platform);
@@ -100,9 +99,8 @@ module default {
       required pinned: bool{
         default := False;
       }
-      # T2.3 Phase 4: optional for backward compat. Backfilled in 00017
-      # from post.channel.app.organizationId. Phase 5 will make required.
-      organizationId: uuid;
+      # T2.3 Phase 5: now required (was optional in 00017, backfilled atomically).
+      required organizationId: uuid;
       index on (.post);
       index on (.messageContentId);
       index on (.tgId);
