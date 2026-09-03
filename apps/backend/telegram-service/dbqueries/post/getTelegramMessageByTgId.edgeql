@@ -3,5 +3,5 @@ select TelegramMessage {
   post,
   messageContentId,
 }
-filter .tgId = <str>$tgId
+filter .tgId = <str>$tgId and .organizationId = <uuid>$organizationId
 limit 1

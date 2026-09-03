@@ -17,6 +17,7 @@ export class UpdateTelegramPostByIdInputDto implements UpdateTelegramPostByIdArg
   url: string;
   channel: string;
   groupedId?: string;
+  organizationId: string;
 }
 
 export class UpdateTelegramPostByIdOutputDto implements NonNullable<UpdateTelegramPostByIdReturns> {
@@ -32,6 +33,7 @@ export class UpdateTelegramPostByIdRequestDto implements UpdateTelegramPostByIdR
   url: string;
   channel: string;
   groupedId?: string;
+  organizationId?: string;
 }
 
 export class UpdateTelegramPostByIdSuccessResponseDto implements UpdateTelegramPostByIdSuccessResponse {

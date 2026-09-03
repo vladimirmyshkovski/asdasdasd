@@ -1,5 +1,8 @@
 insert TelegramMessage {
-  post := (( select TelegramPost filter .id = <uuid>$postId )),
+  post := assert_single((
+    select TelegramPost filter .id = <uuid>$postId and .organizationId = <uuid>$organizationId
+  )),
   messageContentId := <uuid>$messageContentId,
-  tgId := <str>$tgId
+  tgId := <str>$tgId,
+  organizationId := <uuid>$organizationId,
 }

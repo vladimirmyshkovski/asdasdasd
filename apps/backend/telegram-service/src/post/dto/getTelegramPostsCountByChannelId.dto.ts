@@ -18,10 +18,11 @@ export class GetTelegramPostCountByChannelInputDto implements GetTelegramPostCou
 export class GetTelegramPostCountByChannelIdOutputDto {
     count: NonNullable<GetTelegramPostCountByChannelIdReturns>;
 }
-
 export class GetTelegramPostsCountByChannelIdRequestDto
-    implements GetTelegramPostsCountByChannelIdRequest {
-    id: string;
+  implements GetTelegramPostsCountByChannelIdRequest
+{
+  id: string;
+  organizationId?: string;
 }
 
 export class GetTelegramPostsCountByChannelIdSuccessResponseDto
