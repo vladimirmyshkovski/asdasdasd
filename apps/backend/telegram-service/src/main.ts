@@ -3,6 +3,7 @@ import { GrpcOptions, Transport } from '@nestjs/microservices';
 import { join } from 'path';
 import { AppModule } from './';
 import { initSentry } from '@kvads/sentry-module';
+import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 
 if (process.env.SENTRY_DSN) {
   initSentry({
@@ -47,5 +48,6 @@ async function bootstrap() {
     },
   });
   await app.listen();
+  app.useGlobalFilters(new GlobalRpcExceptionFilter());
 }
 bootstrap();
