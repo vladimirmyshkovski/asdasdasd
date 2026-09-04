@@ -9,6 +9,7 @@ import {
 export class EditChannelPhotoByIdRequestDto implements EditChannelPhotoByIdRequest {
   newPhotoUrl: string;
   channelId: string;
+  organizationId?: string;
 }
 
 export class EditChannelPhotoByIdSuccessResponseDto implements EditChannelPhotoByIdSuccessResponse {

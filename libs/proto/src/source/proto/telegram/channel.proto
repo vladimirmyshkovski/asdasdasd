@@ -324,6 +324,7 @@ message GetTelegramChannelInfoByIdSuccessResponse {
 message InviteToTelegramChannelByUsernamesRequest {
   string id = 1;
   repeated string usernames = 2;
+  optional string organizationId = 3;
 }
 
 message InviteToTelegramChannelByUsernamesResponse {
@@ -593,7 +594,7 @@ message UpdatePostByIdSuccessResponse{
 
 message GetChannelInfoRequest {
   string channelId = 1;
-
+  optional string organizationId = 2;
 }
 
 message GetChannelInfoResponse{
@@ -752,6 +753,7 @@ message CheckReactionSuccessResponse{
 
 message JoinLeaveChannelRequest {
   string channelId = 1;
+  optional string organizationId = 2;
 }
 
 message JoinLeaveChannelResponse{
@@ -845,6 +847,7 @@ message DownloadChannelPhotoByIdSuccessResponse{
 message EditChannelPhotoByIdRequest {
   string channelId = 1;
   string newPhotoUrl = 2;
+  optional string organizationId = 3;
 }
 
 message EditChannelPhotoByIdResponse{
