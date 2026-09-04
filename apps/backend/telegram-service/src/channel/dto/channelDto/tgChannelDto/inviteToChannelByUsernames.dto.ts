@@ -10,6 +10,7 @@ import { TelegramClient } from 'telegram';
 export class InviteToTelegramChannelByUsernamesRequestDto implements InviteToTelegramChannelByUsernamesRequest {
   id: string;
   usernames: string[];
+  organizationId?: string;
 }
 
 export class InviteToTelegramChannelByUsernamesInputDto {

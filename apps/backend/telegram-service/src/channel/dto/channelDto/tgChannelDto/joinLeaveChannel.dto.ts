@@ -15,6 +15,7 @@ export class JoinLeaveChannelInputDto {
 
 export class JoinLeaveChannelRequestDto implements JoinLeaveChannelRequest {
   channelId: string;
+  organizationId?: string;
 }
 
 export class JoinLeaveChannelSuccessResponseDto implements JoinLeaveChannelSuccessResponse {
