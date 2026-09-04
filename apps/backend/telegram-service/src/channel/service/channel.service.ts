@@ -318,6 +318,7 @@ export class ChannelTelegramChannelService {
   ): Promise<EditChannelPhotoByIdResponseDto> {
     const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
+      organizationId: request.organizationId,
     });
 
     if (!channel) return { error };
@@ -345,9 +346,10 @@ export class ChannelTelegramChannelService {
   async inviteToChannelByUsernames(
     input: InviteToTelegramChannelByUsernamesRequestDto,
   ): Promise<InviteToTelegramChannelByUsernamesResponseDto> {
-    const { id, usernames } = input;
+    const { id, usernames, organizationId } = input;
     const { channel, error } = await this.getChannelCredentials({
       channelId: id,
+      organizationId,
     });
 
     if (!channel) return { error };
@@ -394,6 +396,7 @@ export class ChannelTelegramChannelService {
     const { channel, error }: ChannelCredentialsDto =
       await this.getChannelCredentials({
         channelId: request.channelId,
+        organizationId: request.organizationId,
       });
 
     if (!channel) return { error };
@@ -485,6 +488,7 @@ export class ChannelTelegramChannelService {
   ): Promise<JoinLeaveChannelResponseDto> {
     const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
+      organizationId: request.organizationId,
     });
 
     if (!channel) return { error };
@@ -521,6 +525,7 @@ export class ChannelTelegramChannelService {
   ): Promise<JoinLeaveChannelResponseDto> {
     const { channel, error } = await this.getChannelCredentials({
       channelId: request.channelId,
+      organizationId: request.organizationId,
     });
 
     if (!channel) return { error };
