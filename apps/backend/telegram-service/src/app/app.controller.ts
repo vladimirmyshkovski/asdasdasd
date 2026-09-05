@@ -23,6 +23,7 @@ import {
 } from '@kvads/proto/target/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
 
 @Logger()
 @Controller()
@@ -68,12 +69,14 @@ export class TelegramAppController implements TelegramAppServiceController {
     return await this.telegramAppService.getTelegramAppsCountByAccount(request);
   }
 
+  @TelegramProxy()
   async sendCodeById(
     request: SendCodeByIdRequest,
   ): Promise<SendCodeByIdResponse> {
     return await this.telegramAppService.sendCodeByAppId(request);
   }
 
+  @TelegramProxy()
   async verifyCodeById(
     request: VerifyCodeByIdRequest,
   ): Promise<VerifyCodeByIdResponse> {
