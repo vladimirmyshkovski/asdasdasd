@@ -8,6 +8,7 @@ import {
   VerifyCodeByAppIdResponse,
 } from '@kvads/proto/target/telegram/auth.pb';
 import { TelegramAuthService } from './auth.service';
+import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
 import {} from './dto';
 
 @Controller()
@@ -15,12 +16,14 @@ import {} from './dto';
 export class TelegramAuthController implements TelegramAuthServiceController {
   constructor(private readonly telegramAuthService: TelegramAuthService) {}
 
+  @TelegramProxy()
   async sendCodeByAppId(
     request: SendCodeByAppIdRequest,
   ): Promise<SendCodeByAppIdResponse> {
     return await this.telegramAuthService.sendCodeByAppId(request);
   }
 
+  @TelegramProxy()
   async verifyCodeByAppId(
     request: VerifyCodeByAppIdRequest,
   ): Promise<VerifyCodeByAppIdResponse> {
