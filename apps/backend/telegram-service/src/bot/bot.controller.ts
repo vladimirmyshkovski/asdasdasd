@@ -12,6 +12,7 @@ import {
   HandleWebhookByBotIdResponse,
 } from '@kvads/proto/target/telegram/bot.pb';
 import { TelegramBotService } from './bot.service';
+import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
 
 @Controller()
 export class TelegramBotController {
@@ -64,6 +65,7 @@ export class TelegramBotController {
    * Reclassified PLANNED — awaiting HTTP webhook endpoint + bot runner
    * choice; not a forgotten stub.
    */
+  @TelegramProxy()
   async handleWebhookByBotId(
     _request: HandleWebhookByBotIdRequest,
   ): Promise<HandleWebhookByBotIdResponse> {
