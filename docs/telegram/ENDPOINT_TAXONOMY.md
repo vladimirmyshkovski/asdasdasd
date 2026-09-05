@@ -85,8 +85,8 @@ has a code reference.
 | `CreateTelegramPost` | own | DB insert |
 | `GetTelegramPostById` | own | DB read |
 | `GetTelegramPostsCountByChannelId` | own | DB count |
-| `UpdateTelegramPostById` | **mixed** | DB update + downstream MTProto ops (edit/delete messages) — `channel/service/post.service.ts:230` |
-| `DeleteTelegramPostById` | **mixed** | DB delete + downstream MTProto (`messageService.deleteMessagesFromChannelByAppId`) — `channel/service/post.service.ts:131` |
+| `UpdateTelegramPostById` | own | DB update only (post.service.ts delegates to provider, no MTProto) |
+| `DeleteTelegramPostById` | own | DB delete only (post.service.ts calls `deleteTelegramMessageByTelegramPostId` which is DB) |
 
 ---
 
@@ -102,12 +102,13 @@ has a code reference.
 | `UpdateTelegramChannelById` | own | DB update |
 | `DeleteTelegramChannelById` | own | DB delete |
 | `GetAdminedPublicChannelsById` | own | DB query |
+| `CreateTelegramChannel` | own | DB insert |
 | `SendMessageInChannelByChannelId` | **proxy** | `telegram.sendMessage()` MTProto |
 | `GetMessageHistoryOfChannelByChannelId` | **proxy** | MTProto `getHistory` |
 | `GetMessageHistoryOfChannelByChannelUsername` | **proxy** | MTProto `getHistory` |
 | `DeleteMessagesFromChannelByAppId` | **proxy** | MTProto `deleteMessages` |
-| `UpdatePostById` | **mixed** | DB + MTProto edits (post.service.ts) |
-| `DeletePostById` | **mixed** | DB + MTProto deletes |
+| `UpdatePostById` | **mixed** | DB + MTProto edits (channel/service/post.service.ts) |
+| `DeletePostById` | **mixed** | DB + MTProto deletes (channel/service/post.service.ts) |
 | `InviteToTelegramChannelByUsernames` | **proxy** | MTProto `inviteToChannel` |
 | `GetChannelInfo` | **proxy** | MTProto `getFullChannel` |
 | `GetChannelParticipant` | **proxy** | MTProto `getParticipant` |
@@ -123,8 +124,7 @@ has a code reference.
 | `DownloadChannelPhotoById` | **proxy** | MTProto media download |
 | `EditChannelPhotoById` | **proxy** | MTProto `editChannelPhoto` |
 | `GetContentFromTgMessagesById` | **proxy** | MTProto read |
-| `CreateTelegramChannel` | own | DB insert |
-| `PinMessage` | **proxy** | MTProto `pinMessage` (or DB only? TBD) |
+| `PinMessage` | **proxy** | MTProto `pinMessage` (delegates to telegram.pinMessage) |
 | `UnpinMessage` | **proxy** | MTProto `unpinMessage` |
 | `GetPinnedMessage` | **mixed** | DB + MTProto |
 | `GetAllPinnedMessages` | **mixed** | DB + MTProto |
@@ -145,9 +145,9 @@ has a code reference.
 
 | Type | Count | % |
 |---|---|---|
-| **proxy** | 38 | 63% |
-| **own** | 19 | 32% |
-| **mixed** | 3 | 5% |
+| **proxy** | 31 | 52% |
+| **own** | 25 | 42% |
+| **mixed** | 4 | 6% |
 | **TOTAL** | 60 | 100% |
 
 By service:
@@ -158,9 +158,18 @@ By service:
 | TelegramAuthService (auth.proto) | 2 | 0 | 0 |
 | TelegramLegacyAuthService | 2 | 0 | 0 |
 | TelegramBotService (bot.proto) | 1 | 4 | 0 |
-| TelegramPostService (post.proto) | 0 | 3 | 2 |
-| TelegramChannelService (channel.proto) | 22 | 8 | 4 |
+| TelegramPostService (post.proto) | 0 | 5 | 0 |
+| TelegramChannelService (channel.proto) | 21 | 9 | 4 |
 | TelegramService (telegram.proto) | 3 | 0 | 0 |
+
+### Decorator coverage (PR #183)
+
+`@TelegramProxy()` applied to all 32 unique implemented proxy/mixed methods
+(app: 2 + auth: 2 + legacyauth: 2 + bot: 1 + channel: 25 — includes 1 dead-code
+duplicate `sendMessageInChannelByAppId` that wraps the same gRPC RPC as
+`sendMessageInChannelByChannelId`).
+
+Not decorated: 3 placeholder RPCs in `telegram.proto` (no implementation yet).
 
 ---
 
