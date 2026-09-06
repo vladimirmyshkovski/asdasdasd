@@ -150,6 +150,7 @@ services:
       WATCHPACK_POLLING: 'true'
     volumes:
       - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
+      - ../../apps/backend/api-gateway/test:/workspace/apps/backend/api-gateway/test:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
     ports:

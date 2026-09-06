@@ -1,5 +1,5 @@
 insert TelegramBot {
-  account := <uuid>$account,
+  organizationId := <uuid>$organizationId,
   name := <str>$name,
   token  := <str>$token,
 }

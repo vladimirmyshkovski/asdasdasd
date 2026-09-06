@@ -1,6 +1,6 @@
 select TelegramChannel {
   id,
-	account,
+
 	app: {
     id
   },
