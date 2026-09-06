@@ -1,5 +1,5 @@
 insert TelegramApp {
-  account := <uuid>$account,
+  organizationId := <uuid>$organizationId,
   phone  := <str>$phone,
   apiId := <str>$apiId,
   apiHash := <str>$apiHash,
