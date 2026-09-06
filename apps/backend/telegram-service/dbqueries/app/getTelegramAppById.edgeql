@@ -1,5 +1,5 @@
 select TelegramApp {
-	account,
+
 	phone,
 	apiId,
 	apiHash,
