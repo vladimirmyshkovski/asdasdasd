@@ -32,6 +32,7 @@ export interface NormalizedErrorResponseBody {
   timestamp: string;
   path: string;
   correlationId: string;
+  message?: unknown;
 }
 
 @Catch()
@@ -60,12 +61,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
         : undefined) ??
       'unavailable';
 
-    const responseBody: NormalizedErrorResponseBody = {
+    const responseBody: NormalizedErrorResponseBody & { message?: unknown } = {
       statusCode: httpStatus,
       timestamp: new Date().toISOString(),
       path: httpAdapter.getRequestUrl(request),
       correlationId,
     };
+
+    if (exception instanceof HttpException) {
+      const res = exception.getResponse();
+      responseBody.message = typeof res === 'string' ? res : res;
+    } else if (exception instanceof Error) {
+      responseBody.message = exception.message;
+    } else {
+      responseBody.message = String(exception);
+    }
 
     httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
   }

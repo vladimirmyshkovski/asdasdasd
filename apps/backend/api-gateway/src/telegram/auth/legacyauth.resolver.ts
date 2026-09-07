@@ -1,7 +1,7 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { TelegramLegacyAuthService } from './legacyauth.service';
-import { GqlAuthGuard } from '@auth';
+import { GqlAuthGuard, GqlUser } from '@auth';
 import {
   Logger as CommonLogger,
   ConsoleLogger,
