@@ -151,8 +151,8 @@ services:
     volumes:
       - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
       - ../../apps/backend/api-gateway/test:/workspace/apps/backend/api-gateway/test:ro
-      - ../../libs:/workspace/libs:ro
-      - ../../modules:/workspace/modules:ro
+      - ../../libs:/workspace/libs
+      - ../../modules:/workspace/modules
     ports:
       - '127.0.0.1:4000:4000'
     depends_on:

@@ -13,4 +13,8 @@ RUN pnpm --filter @kvads/proto build \
 # run from /workspace/apps/backend/api-gateway/dist.
 RUN pnpm --filter api-gateway build
 
-CMD ["node", "apps/backend/api-gateway/dist/main.js"]
+# Rebuild at runtime — src/ is mounted :ro from host post-build (per
+# infra/test/docker-compose.yml), so the baked-in dist is stale. The
+# libs/ mount is also :rw there for the same reason. Costs ~3s on
+# container start; eliminates manual rebuild loop for local e2e.
+CMD ["sh", "-c", "pnpm --filter @kvads/proto build && pnpm --filter api-gateway build && node apps/backend/api-gateway/dist/main.js"]
