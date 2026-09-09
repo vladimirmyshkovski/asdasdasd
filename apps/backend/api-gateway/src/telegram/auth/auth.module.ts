@@ -7,7 +7,6 @@ import {
 } from '@proto/telegram/auth.pb';
 import { TelegramAuthService } from './auth.service';
 import { TelegramAuthResolver } from './auth.resolver';
-import { TelegramChannelModule } from '../channel';
 import { AuthModule } from '@auth';
 import { join } from 'path';
 import { TELEGRAM_LEGACY_AUTH_SERVICE_NAME } from '@proto/telegram/legacyauth.pb';
@@ -44,7 +43,6 @@ import { TelegramLegacyAuthController } from './legacyauth.controller';
         },
       },
     ]),
-    TelegramChannelModule,
   ],
   providers: [
     TelegramAuthService,

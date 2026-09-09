@@ -1,8 +1,8 @@
 # Telegram Service — Architecture Concerns
 
 > **Owner:** Project owner / Telegram Service audits
-> **Status:** Design-level concerns identified; no decisions made yet.
-> **Last updated:** 2026-08-27
+> **Status:** Decision #1 closed (PR-A + PR-B). Other concerns still open.
+> **Last updated:** 2026-09-08
 
 Four forward-looking concerns that affect any audit, refactor, or new feature work on Telegram Service (`apps/backend/telegram-service/` and `apps/backend/api-gateway/src/telegram/`).
 
@@ -211,6 +211,66 @@ This is the 4th concern the project owner missed mentioning when enumerating the
 This task is **post-Telegram-readiness** — it requires Telegram to be production-ready first (#103.1 - #103.7 all closed).
 
 ---
+
+## Decision #1 — Namespace + Decorator (CLOSED, 2026-09-08)
+
+Concern #1's open questions were closed via two PRs:
+
+### PR-A — Decorator (#183, merged)
+
+A `@TelegramProxy()` decorator is applied to all proxy methods in
+`apps/backend/telegram-service/src/` (app, auth, bot, channel,
+legacyauth). Decorator source:
+`apps/backend/telegram-service/src/common/decorators/telegram-proxy.decorator.ts`.
+
+Per-method, this is the AST-level signal: `Reflect.getMetadata('telegram:proxy',
+TargetClass.prototype, methodName)` returns truthy for proxy methods.
+
+### PR-B — REST namespace split (this PR, in progress)
+
+REST endpoints exposed by `api-gateway` now live under a dedicated prefix:
+
+- **proxy endpoints** (MTProto / Bot API side-effects):
+  - `POST /telegram/proxy/apps/sendCode/:id` (canonical app.proto auth flow)
+  - `POST /telegram/proxy/apps/verify/:id`
+- **own endpoints** (DB-only):
+  - `POST /telegram/apps`, `GET /telegram/apps`, `GET /telegram/apps/:id`,
+    `DELETE /telegram/apps/:id`, `GET /telegram/apps/count`
+  - `POST /telegram/channels`, `PATCH /telegram/channels/:id`,
+    `DELETE /telegram/channels/:id`, `GET /telegram/channels/:id`,
+    `GET /telegram/channels`, `GET /telegram/channels/count`,
+    `GET /telegram/channels/:id/history`
+- **legacy auth endpoints** (T2.5 deprecated, kept for backward compat):
+  - `POST /telegram/auth/legacy/sendCode/:id`
+  - `POST /telegram/auth/legacy/verify/:id`
+
+Controllers now follow the split:
+- `apps/backend/api-gateway/src/telegram/app/telegram-proxy.controller.ts`
+  — `TelegramProxyController` (`/telegram/proxy` prefix).
+- `apps/backend/api-gateway/src/telegram/app/app.controller.ts`
+  — `TelegramAppController` (`/telegram/apps` prefix, own only).
+- `apps/backend/api-gateway/src/telegram/auth/legacyauth.controller.ts`
+  — `TelegramLegacyAuthController` (`/telegram/auth/legacy` prefix).
+- `apps/backend/api-gateway/src/telegram/auth/auth.controller.ts`
+  — empty stub for API tag continuity.
+
+### GraphQL
+
+Apollo doesn't namespace by path; mutations keep their names. The decorator
+on the telegram-service side is the code-level marker; Apollo's
+`autoSchemaFile: true` aggregates all types. For MCP / agent filtering, see
+`apps/backend/api-gateway/src/common/mcp/` if it exists, or plan a
+`schemaTransforms` plugin as future work (TBC).
+
+### Open follow-ups
+
+- **Frontend consumers**: Astro pages (`/apps/[id]/send.astro`,
+  `/apps/[id]/verify.astro`) currently use the GQL mutations
+  `sendCodeByAppId` / `verifyCodeByAppId`, so PR-B does **not** affect the
+  frontend. If a future client switches to REST, it must hit the new
+  `/telegram/proxy/apps/*` paths.
+- **MCP tag**: when an MCP server exposes the GraphQL schema to agents,
+  proxy mutations should be tagged (`x-side-effect: external`). Deferred.
 
 ## How to use this doc
 

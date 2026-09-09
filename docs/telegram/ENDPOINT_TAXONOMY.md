@@ -1,8 +1,29 @@
 # Telegram Endpoint Taxonomy — Proxy vs Our-Own
 
-> **Status:** Catalog (Step 1 of Decision #1 — namespace + decorator)
-> **Last updated:** 2026-09-03
+> **Status:** Decision #1 fully applied — decorator (PR-A, #183) + REST namespace split (PR-B)
+> **Last updated:** 2026-09-08
 > **Refs:** [`docs/telegram/ARCHITECTURE_CONCERNS.md`](../telegram/ARCHITECTURE_CONCERNS.md) Concern #1
+
+## REST namespace split (Decision #1, PR-B)
+
+As of PR-B, the api-gateway exposes proxy endpoints under a dedicated
+namespace:
+
+| Tag | REST path prefix | Example |
+|---|---|---|
+| **proxy** | `/telegram/proxy/*` | `POST /telegram/proxy/apps/sendCode/:id` |
+| **own** | `/telegram/{apps,channels,posts}/*` | `POST /telegram/apps`, `POST /telegram/channels` |
+| **legacy** | `/telegram/auth/legacy/*` | `POST /telegram/auth/legacy/sendCode/:id` (`@Deprecated`, T2.5) |
+
+Controllers:
+- `apps/backend/api-gateway/src/telegram/app/telegram-proxy.controller.ts` →
+  `/telegram/proxy` (canonical proxy for app.proto auth flow)
+- `apps/backend/api-gateway/src/telegram/app/app.controller.ts` →
+  `/telegram/apps` (own only — sendCode/verify removed)
+- `apps/backend/api-gateway/src/telegram/auth/legacyauth.controller.ts` →
+  `/telegram/auth/legacy` (T2.5 deprecated)
+- `apps/backend/api-gateway/src/telegram/auth/auth.controller.ts` →
+  empty stub for backwards-compatible Swagger tag
 
 Inventory of all 60 gRPC RPCs exposed by telegram-service, classified by
 source of truth: **proxy** (calls user's Telegram account via MTProto or
