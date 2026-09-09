@@ -156,6 +156,7 @@ The following tasks were marked `[ ]` but already completed. Moved here after au
 - [x] **148.** [[./148-commit-astro-configs.md|Commit missing astro.config.mjs files]] — closed via PR #145 → `4f4692fbd chore(frontend): #148 commit missing astro.config.mjs files`. Both apps/frontend/{app,site}/astro.config.mjs теперь в tree.
 - [x] **149.** [[./149-hoist-package-json-from-dist.md|Hoist package-json-from-dist для rimraf@6]] — closed via infra workaround TASKS/151 (host-side builds всё ещё broken → выделено в TASKS/152).
 - [x] **151.** [[./151-fix-pnpm-hoisting.md|Fix pnpm hoisting blocker for e2e]] — closed 2026-08-18 via infra workaround (NOT config options A-D — все failed). Commits `b173b6265` (2-file fix: `infra/local/base.Dockerfile` `--ignore-scripts`, `infra/test/run.sh` `docker exec`), `fef055dfd` (KNOWN_ISSUES ## 18 RESOLVED). Branch `feature/151-pnpm-hoisting-fix` готов к merge.
+- [ ] **155.** [[./155-telegram-audit-closure.md|Telegram-service audit gap closure (DTO/Args `organizationId` mismatch)]] — Backlog, multi-day (2-4 days). Discovered 2026-09-08 during session C attempt. Real TS errors: ~42 across 25+ files (DTOs missing `organizationId: string`, callers passing only `{id}`). 5-PR plan: (1) add orgId to DTOs, (2) pass orgId at call sites, (3) build `@kvads/proxy-client-module` dist, (4) add telegram-service to e2e compose, (5) T2.1 own-method tests. Blocks T2.1. → [[./155-telegram-audit-closure]]
 
 
 
