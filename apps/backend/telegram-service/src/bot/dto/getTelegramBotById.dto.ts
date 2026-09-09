@@ -12,6 +12,7 @@ import type {
 
 export class GetTelegramBotByIdInputDto implements GetTelegramBotByIdArgs {
   id: string;
+  organizationId: string;
 }
 
 export class GetTelegramBotByIdOutputDto implements NonNullable<GetTelegramBotByIdReturns> {

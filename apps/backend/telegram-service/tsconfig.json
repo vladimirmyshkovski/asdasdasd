@@ -51,6 +51,9 @@
       "@kvads/pexels-module": [
         "../../../modules/pexels-module/dist"
       ],
+      "@kvads/proxy-client-module": [
+        "../../../modules/proxy-client-module/dist"
+      ],
       "@kvads/tgstat-module": [
         "../../../modules/tgstat-module/dist"
       ],

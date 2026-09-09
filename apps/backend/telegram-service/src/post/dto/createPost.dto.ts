@@ -40,6 +40,9 @@ export class CreateTelegramPostInputDto implements CreateTelegramPostArgs {
   @IsJSON()
   raw: string;
 
+  @IsUUID()
+  organizationId: string;
+
   @IsNumberString()
   groupedId?: string;
 }

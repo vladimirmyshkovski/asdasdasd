@@ -18,8 +18,7 @@ export class GetTelegramChannelByIdRequestDto implements GetTelegramChannelByIdR
 
 export class GetTelegramChannelByIdInputDto implements GetTelegramChannelByIdArgs {
   id: string;
-  // T2.3 Phase 3: optional for backward compat.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelByIdOutputDto implements NonNullable<GetTelegramChannelByIdReturns> {

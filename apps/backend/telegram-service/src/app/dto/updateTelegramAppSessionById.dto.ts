@@ -5,6 +5,7 @@ import type {
 
 export class UpdateTelegramAppSessionByIdInputDto implements UpdateTelegramAppSessionByIdArgs {
   id: string;
+  organizationId: string;
   sessionString: string;
 }
 

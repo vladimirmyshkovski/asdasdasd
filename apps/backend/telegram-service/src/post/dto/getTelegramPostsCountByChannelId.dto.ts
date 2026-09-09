@@ -13,6 +13,7 @@ import {
 
 export class GetTelegramPostCountByChannelInputDto implements GetTelegramPostCountByChannelIdArgs {
     channelId: string;
+    organizationId: string;
 }
 
 export class GetTelegramPostCountByChannelIdOutputDto {
