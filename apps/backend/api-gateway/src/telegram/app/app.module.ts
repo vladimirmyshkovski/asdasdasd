@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { ClientsModule } from '@nestjs/microservices';
 import { TelegramAppController } from './app.controller';
+import { TelegramProxyController } from './telegram-proxy.controller';
 import { TelegramAppService } from './app.service';
 import { TelegramAppResolver } from './app.resolver';
 import { TelegramChannelModule } from '../channel';
@@ -21,6 +22,6 @@ import {
   ],
   providers: [TelegramAppService, TelegramAppResolver],
   exports: [TelegramAppService, TelegramAppResolver],
-  controllers: [TelegramAppController],
+  controllers: [TelegramAppController, TelegramProxyController],
 })
 export class TelegramAppModule {}

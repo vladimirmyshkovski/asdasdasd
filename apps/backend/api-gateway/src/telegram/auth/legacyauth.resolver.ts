@@ -11,7 +11,7 @@ import {
   SendCodeByIdOutput,
   TelegramAppModel,
   VerifyCodeByIdOutput,
-} from '@proto/telegram/model';
+} from '../../telegram/app/models';
 import { logger } from './auth.logger';
 
 @Logger()
