@@ -12,7 +12,7 @@ export class SendCodeByIdInputDto implements SendCodeByIdRequest {
 
   // Phase 2 (T2.3): extracted from JWT user, not from request body.
   // Optional in DTO since callers may set it before forwarding to gRPC.
-  organizationId?: string;
+  organizationId: string;
 
   /*
   @ApiProperty({ example: 69746 })

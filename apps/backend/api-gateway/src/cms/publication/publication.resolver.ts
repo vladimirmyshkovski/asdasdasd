@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import {
   Args,
+  Context,
   ID,
   Mutation,
   Parent,
@@ -200,13 +201,15 @@ export class PublicationResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard, PermissionGuard)
-  async channel(@Parent() publication: PublicationModel) {
+  async channel(@Parent() publication: PublicationModel, @Context() context: any) {
     const id = publication.channelId;
+    const organizationId = context.req?.user?.organizationId ?? '';
 
     if (id) {
       const { success } =
         await this.telegramChannelService.getTelegramChannelById({
           id,
+          organizationId,
         });
       if (success) {
         return success;

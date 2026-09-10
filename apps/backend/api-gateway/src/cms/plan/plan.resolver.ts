@@ -1,5 +1,6 @@
 import {
   Args,
+  Context,
   ID,
   Mutation,
   Parent,
@@ -129,13 +130,15 @@ export class PlanResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard, PermissionGuard)
-  async channel(@Parent() plan: PlanModel) {
+  async channel(@Parent() plan: PlanModel, @Context() context: any) {
     const id = plan.channelId;
+    const organizationId = context.req?.user?.organizationId ?? '';
 
     if (id) {
       const { success } =
         await this.telegramChannelService.getTelegramChannelById({
           id,
+          organizationId,
         });
       if (success) {
         return success;
