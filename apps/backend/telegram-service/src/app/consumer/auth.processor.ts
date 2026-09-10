@@ -28,6 +28,7 @@ export class TelegramAuthenticationConsumer {
       });
       await this.database.updateTelegramAppById({
         id,
+        organizationId: '',
         password: '',
         sessionString: session,
         phoneCodeHash: '',

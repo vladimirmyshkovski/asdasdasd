@@ -24,8 +24,8 @@ export class TelegramLegacyAuthService {
     input: SendCodeByAppIdInputDto,
   ): Promise<SendCodeByAppIdOutputDto> {
     try {
-      const { id } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const { id, organizationId } = input;
+      const app = await this.appDatabase.getTelegramAppById({ id, organizationId });
       if (!app) {
         return { sent: false };
       }
@@ -44,8 +44,8 @@ export class TelegramLegacyAuthService {
     input: VerifyCodeByAppIdInputDto,
   ): Promise<VerifyCodeByAppIdOutputDto> {
     try {
-      const { id, code } = input;
-      const app = await this.appDatabase.getTelegramAppById({ id });
+      const { id, code, organizationId } = input;
+      const app = await this.appDatabase.getTelegramAppById({ id, organizationId });
       if (!app) {
         return { verified: false };
       }

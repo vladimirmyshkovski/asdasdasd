@@ -566,8 +566,8 @@ export class ChannelTelegramChannelService {
     input: GetAdminedPublicChannelsByIdInputDto,
   ): Promise<GetAdminedPublicChannelsByIdOutputDto> {
     try {
-      const { id } = input;
-      const app = await this.appService.getTelegramAppSuccessById({ id });
+      const { id, organizationId } = input;
+      const app = await this.appService.getTelegramAppSuccessById({ id, organizationId });
       if (!app) {
         throw new Error('Telegram App does not exist');
       }
@@ -675,26 +675,30 @@ export class ChannelTelegramChannelService {
 
   async getTelegramClientByChannelId(
     channelId: string,
+    organizationId = '',
   ): Promise<TelegramClientResponseDto> {
     const { success, error } = await this.getTelegramChannelById({
       id: channelId,
+      organizationId,
     });
     if (!success || error) {
       throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
     }
-    return await this.baseService.getTelegramClientByAppId(success.app.id);
+    return await this.baseService.getTelegramClientByAppId(success.app.id, organizationId);
   }
 
   async getTelegramClientByUsername(
     username: string,
+    organizationId = '',
   ): Promise<TelegramClientResponseDto> {
     const channel = await this.getTelegramChannelByUsername({
       username,
+      organizationId,
     });
     if (!channel) {
       throw new Error('TELEGRAM_CHANNEL_IS_NOT_EXISTS');
     }
-    return await this.baseService.getTelegramClientByAppId(channel.app.id);
+    return await this.baseService.getTelegramClientByAppId(channel.app.id, organizationId);
   }
 
   async createTelegramChannel(

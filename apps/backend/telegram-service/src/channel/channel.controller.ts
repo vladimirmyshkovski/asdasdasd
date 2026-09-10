@@ -133,7 +133,10 @@ export class TelegramChannelController implements TelegramChannelServiceControll
   async getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdRequest,
   ): Promise<GetAdminedPublicChannelsByIdResponse> {
-    return await this.service.getAdminedPublicChannelsById(request);
+    return await this.service.getAdminedPublicChannelsById({
+      ...request,
+      organizationId: request.organizationId ?? '',
+    });
   }
 
   @TelegramProxy()

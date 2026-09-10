@@ -16,8 +16,9 @@ export class BaseTelegramChannelService {
 
   async getTelegramClientByAppId(
     appId: string,
+    organizationId = '',
   ): Promise<TelegramClientResponseDto> {
-    const app = await this.appService.getTelegramAppSuccessById({ id: appId });
+    const app = await this.appService.getTelegramAppSuccessById({ id: appId, organizationId });
     if (!app) {
       throw new Error('TELEGRAM_APP_IS_NOT_EXISTS');
     }

@@ -18,6 +18,7 @@ export class SendMessageInChannelByChannelIdInputDto {
 export class SendMessageInChannelByChannelIdRequestDto implements SendMessageInChannelByChannelIdRequest {
   files: FileRequestDto[];
   channelId: string;
+  organizationId: string;
 }
 
 export class FileRequestDto implements FileRequest {
