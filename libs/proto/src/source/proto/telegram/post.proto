@@ -20,7 +20,7 @@ message CreateTelegramPostRequest {
     string raw = 2;
     string url = 3;
     optional string groupedId = 4;
-    optional string organizationId = 5;
+    string organizationId = 5;
   }
 
   message CreateTelegramPostSuccessResponse {
@@ -49,7 +49,7 @@ message CreateTelegramPostRequest {
 
   message GetTelegramPostByIdRequest {
     string id = 1;
-    optional string organizationId = 2;
+    string organizationId = 2;
   }
 
   message GetTelegramPostByIdSuccessResponse {
@@ -75,7 +75,7 @@ message CreateTelegramPostRequest {
 
   message GetTelegramPostsCountByChannelIdRequest {
     string id = 1;
-    optional string organizationId = 2;
+    string organizationId = 2;
   }
 
   message GetTelegramPostsCountByChannelIdSuccessResponse {
@@ -102,7 +102,7 @@ message CreateTelegramPostRequest {
     string raw = 3;
     string url = 4;
     optional string groupedId = 5;
-    optional string organizationId = 6;
+    string organizationId = 6;
   }
 
   message UpdateTelegramPostByIdSuccessResponse {
@@ -125,7 +125,7 @@ message CreateTelegramPostRequest {
 
   message DeleteTelegramPostByIdRequest {
     string id = 1;
-    optional string organizationId = 2;
+    string organizationId = 2;
   }
 
   message DeleteTelegramPostByIdSuccessResponse {

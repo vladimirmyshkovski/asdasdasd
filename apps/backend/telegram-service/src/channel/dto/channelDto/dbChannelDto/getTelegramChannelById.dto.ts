@@ -13,7 +13,7 @@ import {
 export class GetTelegramChannelByIdRequestDto implements GetTelegramChannelByIdRequest {
   id: string;
   // T2.3 Phase 3: optional for backward compat.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelByIdInputDto implements GetTelegramChannelByIdArgs {

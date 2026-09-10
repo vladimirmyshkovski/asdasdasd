@@ -23,7 +23,7 @@ export class GetTelegramPostsCountByChannelIdRequestDto
   implements GetTelegramPostsCountByChannelIdRequest
 {
   id: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramPostsCountByChannelIdSuccessResponseDto

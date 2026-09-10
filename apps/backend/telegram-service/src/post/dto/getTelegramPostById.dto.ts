@@ -48,7 +48,7 @@ export class GetTelegramPostByIdRequestDto
   implements GetTelegramPostByIdRequest
 {
   id: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramPostByIdSuccessResponseDto

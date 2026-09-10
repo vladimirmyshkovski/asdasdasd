@@ -83,20 +83,23 @@ export class TelegramAppDatabaseProvider {
   async updateTelegramAppById(
     input: UpdateTelegramAppByIdInputDto,
   ): Promise<UpdateTelegramAppByIdOutputDto | null> {
-    const { id, sessionString, password, phoneCodeHash, active } = input;
+    const { id, organizationId, sessionString, password, phoneCodeHash, active } = input;
     if (sessionString) {
       return await this.updateTelegramAppSessionById({
         id,
+        organizationId,
         sessionString,
       });
     } else if (password) {
       return await this.updateTelegramAppPasswordById({
         id,
+        organizationId,
         password,
       });
     } else if (phoneCodeHash) {
       return await this.updateTelegramAppPhoneCodeHashById({
-        ...input,
+        id,
+        organizationId,
         phoneCodeHash: input.phoneCodeHash
           ? input.phoneCodeHash.toString()
           : '',
@@ -104,6 +107,7 @@ export class TelegramAppDatabaseProvider {
     } else if (typeof active === 'boolean') {
       return await this.updateTelegramAppActiveById({
         id,
+        organizationId,
         active: Boolean(input.active),
       });
     } else {

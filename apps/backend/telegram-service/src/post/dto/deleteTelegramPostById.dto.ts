@@ -9,7 +9,7 @@ export class DeleteTelegramPostByIdRequestDto
   implements DeleteTelegramPostByIdRequest
 {
   id: string;
-  organizationId?: string;
+  organizationId: string;
 }
 export class DeleteTelegramPostByIdSuccessResponseDto implements DeleteTelegramPostByIdSuccessResponse {
   id: string;
