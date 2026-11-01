@@ -40,7 +40,7 @@
     "@nestjs/testing": "^11.1.23",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.2",
-    "@types/node": "^26.4.0",
+    "@types/node": "^26.6.6",
     "@types/node-fetch": "^2.6.13",
     "@types/supertest": "^7.2.1",
     "@types/tcp-port-used": "^1.0.4",
