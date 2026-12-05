@@ -14,9 +14,9 @@
     },
     "./package.json": "./package.json",
     "./target/*": {
-      "types": "./dist/target/*",
-      "import": "./dist/target/*",
-      "require": "./dist/target/*"
+      "types": "./dist/target/*.d.ts",
+      "import": "./dist/target/*.js",
+      "require": "./dist/target/*.js"
     }
   },
   "scripts": {
