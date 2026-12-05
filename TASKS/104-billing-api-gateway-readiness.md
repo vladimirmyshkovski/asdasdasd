@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🚧 In Progress — PR-1/2/3 merged, PR-4 (re-score + AGENTS + Swagger) in review
-**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198), `feature/104-billing-webhook-grpc-auth` (PR #199), `docs/104-billing-gateway-readiness` (PR-4)
+**Status**: ✅ Done — billing-gateway 87/100, production-ready, 0 open T1
+**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198), `feature/104-billing-webhook-grpc-auth` (PR #199), `docs/104-billing-gateway-readiness` (PR #200)
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -59,7 +59,7 @@ PR-3 (merged via PR #199, squash `6647a89ad`) closed the gRPC trust gap:
 - api-gateway attaches the metadata from `ConfigService`; empty secret fails closed.
 - 4 guard unit tests (match, wrong, missing, empty config).
 
-PR-4 (`docs/104-billing-gateway-readiness`, in progress) closes the documentation/score gap:
+PR-4 (merged via PR #200, squash `3f8ac9db5`) closed the documentation/score gap:
 
 - Honest re-audit: **45 → 87/100**, T1-A…F closed with evidence,
   `docs/audits/billing-gateway-readiness-reaudit-2026-12-06.md`.
@@ -107,7 +107,7 @@ Scoreboard status:
 - [ ] All sub-PRs merged via squash with conventional titles
 - [ ] E2E tests including webhook signature tests
 - [ ] `docs/PRODUCTION_READINESS.md` updated: `billing/` → `99/100`
-- [ ] payment/ row REMOVED from scoreboard (replaced by billing/)
+- [ ] payment/ row REMOVED from scoreboard (replaced by billing/) — deferred; old `payment-service` remains frozen, not deleted
 
 ---
 
@@ -127,3 +127,11 @@ Scoreboard status:
 - `docs/PRODUCTION_READINESS.md` — scoreboard
 - `TASKS/96-auth-api-gateway-production-readiness.md` — reference
 - `TASKS/102-cms-api-gateway-readiness.md` — sibling
+
+## Done (2026-12-06)
+
+- PRs #197, #198, #199, #200 merged to `develop`.
+- Billing-gateway **45 → 87/100**, `production-ready`, 0 open T1 (T1-A…F closed with evidence).
+- The original 99 target was not reached: resolver e2e/negative tests are the remaining 13pt
+  gap and need a billing-service test stack. T3 backlog recorded in the JSON scoreboard.
+- `payment-service` is still frozen/untouched; planned but not deleted.
