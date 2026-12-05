@@ -36,6 +36,10 @@ export class GetAdminedPublicChannelsByIdInputDto implements GetAdminedPublicCha
   @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
   @IsUUID()
   id: string;
+
+  @ApiProperty({ example: '487cba72-7e5a-11ed-846e-032c05ae1619' })
+  @IsUUID()
+  organizationId: string;
 }
 
 export class GetAdminedPublicChannelsByIdRequestDto extends GetAdminedPublicChannelsByIdInputDto {}

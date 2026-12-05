@@ -26,8 +26,7 @@ export class TelegramAuthenticationConsumer {
     const { id, organizationId } = job.data;
     if (id) {
       try {
-        const useProxy =
-          config().proxy.enabled && Boolean(organizationId);
+        const useProxy = config().proxy.enabled && Boolean(organizationId);
         const result = useProxy
           ? await this.client.getSessionWithProxy({
               id,
@@ -63,7 +62,10 @@ export class TelegramAuthenticationConsumer {
     const { id } = job.data;
     try {
       const { verified: _verified } = await this.client.verify(job.data);
-      const app = await this.database.getTelegramAppById({ id, organizationId: '' });
+      const app = await this.database.getTelegramAppById({
+        id,
+        organizationId: '',
+      });
       if (app) {
         const _updatedTelegramApp = await this.database.updateTelegramAppById({
           id,

@@ -15,7 +15,7 @@ import { ArrayElement } from '../../common/utils';
 
 export class GetTelegramPostByIdInputDto implements GetTelegramPostByIdArgs {
   id: string;
-  organizationId: string;
+  organizationId?: string;
 }
 
 export class TelegramMessageByPostOutputDto
@@ -31,6 +31,7 @@ export class GetTelegramPostByIdOutputDto
 {
   raw: unknown;
   id: string;
+  organizationId: string;
   channel: {
     id: string;
   };
@@ -57,6 +58,7 @@ export class GetTelegramPostByIdSuccessResponseDto
   raw: string;
   messages: TelegramMessageByPostOutputDto[];
   channel: string;
+  organizationId: string;
   url: string;
   groupedId?: string;
 }

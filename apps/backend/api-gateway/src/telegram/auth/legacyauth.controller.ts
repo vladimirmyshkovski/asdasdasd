@@ -1,5 +1,18 @@
-import { Body, ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  ConsoleLogger,
+  Controller,
+  Logger,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IsString } from 'class-validator';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { parseGRPCResponse } from '@kvads/common-module';
@@ -44,7 +57,10 @@ export class TelegramLegacyAuthController {
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
-      this.telegramLegacyAuthService.sendCodeByAppId({ ...request, organizationId }),
+      this.telegramLegacyAuthService.sendCodeByAppId({
+        ...request,
+        organizationId,
+      }),
     );
     if (phoneCodeHash && isCodeViaApp) {
       return {};
@@ -63,7 +79,8 @@ export class TelegramLegacyAuthController {
    */
   @Post('verify/:id')
   @ApiOkResponse({
-    description: 'Verify code by app id (legacy). DEPRECATED — use telegram/auth/verify/:id instead.',
+    description:
+      'Verify code by app id (legacy). DEPRECATED — use telegram/auth/verify/:id instead.',
   })
   async verifyCodeByAppId(
     @Param('id') id: string,
@@ -71,7 +88,11 @@ export class TelegramLegacyAuthController {
     @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
     const { account: organizationId } = user;
-    const request: VerifyCodeByAppIdRequest = { id, code: body.code, organizationId };
+    const request: VerifyCodeByAppIdRequest = {
+      id,
+      code: body.code,
+      organizationId,
+    };
     return await this.telegramLegacyAuthService.verifyCodeByAppId(request);
   }
 }

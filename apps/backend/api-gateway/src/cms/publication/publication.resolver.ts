@@ -201,7 +201,10 @@ export class PublicationResolver {
 
   @ResolveField()
   @UseGuards(GqlAuthGuard, PermissionGuard)
-  async channel(@Parent() publication: PublicationModel, @Context() context: any) {
+  async channel(
+    @Parent() publication: PublicationModel,
+    @Context() context: any,
+  ) {
     const id = publication.channelId;
     const organizationId = context.req?.user?.organizationId ?? '';
 

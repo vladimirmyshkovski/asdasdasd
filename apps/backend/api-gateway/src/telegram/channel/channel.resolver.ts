@@ -166,6 +166,7 @@ export class TelegramChannelResolver {
     const { messages } =
       await this.telegramChannelService.getMessageHistoryOfChannelByChannelId({
         channelId: id,
+        organizationId: user.account,
         offset: offset || 0,
         limit: limit || 10,
       });

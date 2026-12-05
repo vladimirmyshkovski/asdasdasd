@@ -166,11 +166,12 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async getAdminedPublicChannelsById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ): Promise<AdminedPublicChannelModel[]> {
     const { channels } =
       await this.telegramAppService.getAdminedPublicChannelsById({
         id,
+        organizationId: user.account,
       });
     return channels;
   }
@@ -179,13 +180,14 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async adminedPublicChannels(
     @Parent() app: TelegramAppModel,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ): Promise<AdminedPublicChannelModel[]> {
     const { id } = app;
     if (app.active) {
       const { channels } =
         await this.telegramAppService.getAdminedPublicChannelsById({
           id,
+          organizationId: user.account,
         });
       return channels;
     }

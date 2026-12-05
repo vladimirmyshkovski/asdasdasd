@@ -231,8 +231,10 @@ message GetTelegramChannelsByAppIdResponse {
 
 message GetTelegramChannelByIdRequest {
   string id = 1;
-  // T2.3 Phase 3: optional for backward compat.
-  string organization_id = 2;
+  // Optional bootstrap lookup for internal callers (cms-service resolves the
+  // channel's org before mutating calls). External api-gateway callers always
+  // pass organizationId; when provided the query is tenant-scoped.
+  optional string organization_id = 2;
 }
 
 message GetTelegramChannelByIdSuccessResponse {
@@ -396,6 +398,7 @@ message GetAdminedPublicChannelsByIdRequest {
   string id = 1;
   optional bool byLocation = 2;
   optional bool checkLimit = 3;
+  string organizationId = 4;
 }
 
 // message GetAdminedPublicChannelsByIdPhoto {
@@ -442,6 +445,7 @@ message FileRequest{
 message SendMessageInChannelByChannelIdRequest {
   string channelId = 1;
   repeated FileRequest files = 2;
+  string organizationId = 3;
 }
 
 message SendMessageInChannelByChannelIdResponse{
@@ -464,6 +468,7 @@ message GetMessageHistoryOfChannelByChannelIdRequest {
   string channelId = 1;
   int32 limit = 2;
   int32 offset = 3;
+  string organizationId = 4;
 }
 
 message GetMessageHistoryOfChannelByChannelUsernameRequest {
@@ -574,6 +579,7 @@ message UpdatePostByIdRequest {
   string postId = 1;
   Content oldContent = 2;
   Content newContent = 3;
+  string organizationId = 4;
 }
 
 message UpdatePostByIdResponse{

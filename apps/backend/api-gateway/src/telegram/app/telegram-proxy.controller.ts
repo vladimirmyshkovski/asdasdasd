@@ -1,16 +1,21 @@
-import { Body, ConsoleLogger, Controller, Logger, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  ConsoleLogger,
+  Controller,
+  Logger,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
-  ApiOkResponse,
   ApiOperation,
   ApiProperty,
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { IsString } from 'class-validator';
-import {
-  SendCodeByIdRequestDto,
-} from './dtos/sendCodyById.dto';
+import { SendCodeByIdRequestDto } from './dtos/sendCodyById.dto';
 import {
   SendCodeByIdRequest,
   VerifyCodeByIdRequest,
@@ -56,9 +61,7 @@ class VerifyCodeBody {
 @UseGuards(JwtAuthGuard)
 export class TelegramProxyController {
   private readonly logger: Logger | ConsoleLogger;
-  constructor(
-    private readonly telegramAppService: TelegramAppService,
-  ) {}
+  constructor(private readonly telegramAppService: TelegramAppService) {}
 
   /**
    * Send code by app id (MTProto proxy).
@@ -86,7 +89,7 @@ export class TelegramProxyController {
   @Post('apps/verify/:id')
   @ApiOperation({
     summary: 'Verify code and sign in to Telegram account (MTProto proxy)',
-    description: 'Calls telegram.signIn() on the user\'s Telegram account.',
+    description: "Calls telegram.signIn() on the user's Telegram account.",
   })
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async verifyCodeByAppId(
@@ -95,7 +98,11 @@ export class TelegramProxyController {
     @JwtUser() user: { token: string; account: string },
   ): Promise<unknown> {
     const { account: organizationId } = user;
-    const request: VerifyCodeByIdRequest = { id, code: body.code, organizationId };
+    const request: VerifyCodeByIdRequest = {
+      id,
+      code: body.code,
+      organizationId,
+    };
     return await this.telegramAppService.verifyCodeById(request);
   }
 }

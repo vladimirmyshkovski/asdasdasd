@@ -83,7 +83,14 @@ export class TelegramAppDatabaseProvider {
   async updateTelegramAppById(
     input: UpdateTelegramAppByIdInputDto,
   ): Promise<UpdateTelegramAppByIdOutputDto | null> {
-    const { id, organizationId, sessionString, password, phoneCodeHash, active } = input;
+    const {
+      id,
+      organizationId,
+      sessionString,
+      password,
+      phoneCodeHash,
+      active,
+    } = input;
     if (sessionString) {
       return await this.updateTelegramAppSessionById({
         id,

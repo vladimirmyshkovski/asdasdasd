@@ -150,7 +150,7 @@ export class MessageTelegramChannelService {
       channel: request.channelId,
       url: response.url,
       raw: JSON.stringify({ groupedId, fileIds }),
-      organizationId: request.organizationId ?? '',
+      organizationId: request.organizationId,
     });
     return { success: { postId: id } };
   }
@@ -347,7 +347,7 @@ export class MessageTelegramChannelService {
     const { channelId, offset, limit, organizationId } = input;
     const { success } = await this.channelService.getTelegramChannelById({
       id: channelId,
-      organizationId: organizationId ?? '',
+      organizationId,
     });
     let username = '';
     if (success) {
