@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🚧 In Progress — PR-1/2/3 merged, readiness re-score + AGENTS/swagger pending
-**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198), `feature/104-billing-webhook-grpc-auth` (PR #199)
+**Status**: 🚧 In Progress — PR-1/2/3 merged, PR-4 (re-score + AGENTS + Swagger) in review
+**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198), `feature/104-billing-webhook-grpc-auth` (PR #199), `docs/104-billing-gateway-readiness` (PR-4)
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -59,7 +59,17 @@ PR-3 (merged via PR #199, squash `6647a89ad`) closed the gRPC trust gap:
 - api-gateway attaches the metadata from `ConfigService`; empty secret fails closed.
 - 4 guard unit tests (match, wrong, missing, empty config).
 
-Still open (next PR): readiness re-score, `billing/AGENTS.md`, swagger polish.
+PR-4 (`docs/104-billing-gateway-readiness`, in progress) closes the documentation/score gap:
+
+- Honest re-audit: **45 → 87/100**, T1-A…F closed with evidence,
+  `docs/audits/billing-gateway-readiness-reaudit-2026-12-06.md`.
+- `PRODUCTION_READINESS.json/.md`: billing-gateway → 87, production-ready, 0 open T1.
+- `apps/backend/api-gateway/src/billing/AGENTS.md` added.
+- Webhook Swagger: `@ApiTags`, `@ApiOperation`, signature header, 200/400/401/403.
+- `pnpm readiness:check:ci` passes with 0 warnings.
+
+No open PR items after PR-4; remaining work is T3 (resolver negative e2e, domain error helper,
+billing-service CI matrix).
 
 ---
 

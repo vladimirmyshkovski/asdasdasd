@@ -322,69 +322,61 @@
     },
     "billing-gateway": {
       "scope": "apps/backend/api-gateway/src/billing/",
-      "score": 45,
-      "status": "not-production-ready",
-      "last_audit": "2026-08-06",
-      "audit_doc": "docs/audits/billing-gateway-honest-audit-2026-08-06.md",
-      "t1_blockers": [
+      "score": 87,
+      "status": "production-ready",
+      "last_audit": "2026-12-06",
+      "audit_doc": "docs/audits/billing-gateway-readiness-reaudit-2026-12-06.md",
+      "t1_blockers": [],
+      "t1_closed": [
         {
           "id": "T1-A",
-          "severity": "CRITICAL",
-          "location": "apps/backend/api-gateway/src/billing/billing.resolver.ts",
-          "description": "Zero @UseGuards / @RequirePermission on BillingResolver — every mutation is public"
+          "closed_in": "billing resolver hardening",
+          "evidence": "GqlAuthGuard + PermissionGuard + BillingView/BillingDeposit/BillingWithdraw on every resolver operation."
         },
         {
           "id": "T1-B",
-          "severity": "CRITICAL",
-          "location": "apps/backend/api-gateway/src/billing/nowpayments-webhook.controller.ts",
-          "description": "POST /api/billing/nowpayments/webhook has no HMAC signature verify, no IP whitelist, no @Throttle, @Body() body: any"
+          "closed_in": "PR #197",
+          "evidence": "HMAC-SHA512 + source-IP allowlist + @Throttle(100/60s) + NowPaymentsWebhookDto."
         },
         {
           "id": "T1-C",
-          "severity": "HIGH",
-          "location": "apps/backend/api-gateway/src/billing/billing.resolver.ts + nowpayments-webhook.controller.ts",
-          "description": "No @Throttle on any endpoint — webhook vulnerable to DoS, mutations vulnerable to brute-force"
+          "closed_in": "billing resolver hardening + PR #197",
+          "evidence": "Per-method @Throttle on resolver operations and the webhook."
         },
         {
           "id": "T1-D",
-          "severity": "HIGH",
-          "location": "apps/backend/api-gateway/src/billing/nowpayments-webhook.controller.ts:30",
-          "description": "@Body() body: any — explicit any in TS, no class-validator, no DTO"
+          "closed_in": "PR #197",
+          "evidence": "NowPaymentsWebhookDto with class-validator; global whitelist + forbidNonWhitelisted."
+        },
+        {
+          "id": "T1-E",
+          "closed_in": "PR #198",
+          "evidence": "Atomic markInvoicePaid; duplicate invoice_paid returns status=duplicate without crediting the wallet."
+        },
+        {
+          "id": "T1-F",
+          "closed_in": "PR #199",
+          "evidence": "InternalWebhookGuard verifies x-internal-webhook-secret on the billing gRPC webhook; gateway attaches it from ConfigService."
         }
       ],
       "t3_backlog": [
         {
-          "item": "§9 e2e tests (smoke for getWallet/checkAndConsumeResource/lockEscrowFunds)",
+          "item": "§9 Resolver e2e + permission/validation/auth negative tests",
           "section": "9",
-          "points_potential": 10
+          "points_potential": 6
         },
         {
-          "item": "§12 architectural helper getBillingServiceError",
+          "item": "§12 getBillingServiceError() domain helper",
           "section": "12",
           "points_potential": 1
         },
         {
-          "item": "§7 kvads_billing_* metrics + BillingMetricsInterceptor",
-          "section": "7",
-          "points_potential": 4
-        },
-        {
-          "item": "§13 billing/AGENTS.md",
-          "section": "13",
-          "points_potential": 2
-        },
-        {
-          "item": "§8 swagger @ApiTags/@ApiOperation",
-          "section": "8",
-          "points_potential": 4
-        },
-        {
-          "item": "§11 billing-specific config (NOWPAYMENTS_PUBLIC_KEY, WEBHOOK_HMAC_SECRET)",
-          "section": "11",
-          "points_potential": 2
+          "item": "§15 Add billing-service to CI (generate edgeql in pipeline)",
+          "section": "15",
+          "points_potential": 1
         }
       ],
-      "cross_cutting": "T1-A and T1-B share attack surface with billing-service T1-1+T1-2+T1-3. HMAC verify must be implemented at api-gateway webhook layer (calls billing-service verifyWebhookSignature which is currently stubbed). Fix PRs must address BOTH layers."
+      "next_steps": "Production-ready at 87/100 with 0 T1. Remaining T3: resolver negative tests, domain error helper, billing-service CI matrix."
     }
   },
   "untracked": {
