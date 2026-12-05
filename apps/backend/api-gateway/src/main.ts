@@ -113,10 +113,9 @@ async function bootstrap() {
       limit: '50mb',
       type: 'application/json',
       // Capture the raw request body so the NowPayments webhook
-      // controller can verify the HMAC-SHA512 signature against the
-      // exact bytes NowPayments signed. T1-2 audit fix — without this,
-      // the controller cannot compute HMAC over what NowPayments sent
-      // (NestJS would have already mutated whitespace / key order).
+      // controller can verify the HMAC-SHA512 signature. NowPayments
+      // signs the key-sorted JSON body; the raw bytes are kept as a
+      // fallback for clients that sign the exact payload.
       verify: (req, _res, buf) => {
         (req as unknown as Request & { rawBody?: Buffer }).rawBody =
           Buffer.from(buf);
