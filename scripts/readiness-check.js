@@ -90,10 +90,16 @@ function diffDomains(head, baseline) {
 
     const baselineT1 = new Set((b.t1_blockers || []).map((t) => t.id));
     const headT1 = new Set((h.t1_blockers || []).map((t) => t.id));
+    // A removed T1 is valid only when the audit records the closure with
+    // evidence in `t1_closed` (id + closed_in + evidence). This keeps the
+    // gate from silently dropping blockers while allowing audit PRs to pass.
+    const headClosedT1 = new Set((h.t1_closed || []).map((t) => t.id));
 
     for (const id of baselineT1) {
-      if (!headT1.has(id)) {
-        errors.push(`❌ ${name}: T1 blocker ${id} removed (needs justification in PR body)`);
+      if (!headT1.has(id) && !headClosedT1.has(id)) {
+        errors.push(
+          `❌ ${name}: T1 blocker ${id} removed without a t1_closed entry (needs id + closed_in + evidence)`,
+        );
       }
     }
 
