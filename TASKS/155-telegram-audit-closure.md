@@ -94,7 +94,8 @@ The "Pass organizationId" step is not search-replace — each call needs context
   50 errors. Module build scripts switched from `nest build` to `tsc` (pnpm 9 does not link
   `@nestjs/cli` transitive deps reliably).
 - **PR-1/PR-2/PR-3 complete:** DTO `organizationId`, proto call sites, `@kvads/proxy-client-module`
-  path mapping.
+  path mapping. The module is now built via `tsc` in `build:sequential` and the base Dockerfile,
+  so telegram-service resolves its `dist/` in CI and e2e.
 - **Call sites completed:** telegram-service internal flows (reads bootstrap by id, writes take org
   from the request/post), cms-service (channel lookup → `createPost`/`publishPost`/`updatePost`),
   api-gateway (admined channels, message history, update-post DTO).
