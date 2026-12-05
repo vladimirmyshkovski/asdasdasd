@@ -1,7 +1,8 @@
 # Task #156: CI/CD cost optimization
 
-**Status**: In Progress
-**Branch**: `feature/156-ci-cost-optimization`
+**Status**: ✅ Done
+**Branch**: `feature/156-ci-cost-optimization` (merged)
+**Merged**: PR #194 → `develop` `80909ad22` (squash, 2026-12-05)
 
 ---
 
@@ -42,4 +43,9 @@ same verification coverage with a fraction of the minutes.
 ## Notes
 
 - Concurrency (`dev.yml` cancel-in-progress) and Docker GHA cache already exist.
-- The first backend PR after this change must be watched: it exercises the dynamic matrix end to end.
+- **Merged** via PR #194 (`80909ad22`). Actionlint clean; matrix simulations verified
+  (backend+app=5, docs=0, frontend+label=4, shared push=6).
+- **Watch the first backend PR:** it exercises the `prepare` dynamic matrix end to end. If the
+  backend build matrix or the e2e gating misbehaves, fix before relying on the new pipeline.
+- Follow-up: move chat-confirm out of per-push Task Lifecycle into a merge-time gate (the current
+  regex can be satisfied by any `chat-confirm` mention in the body).
