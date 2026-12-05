@@ -15,7 +15,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard } from '@auth';
-import { ApiKeyUser, JwtUser } from '@auth';
+import { ApiKeyUser } from '@auth';
 import {
   CreateTelegramChannelRequest,
   DeleteTelegramChannelByIdRequest,
@@ -58,9 +58,9 @@ export class TelegramChannelController {
   })
   async updateTelegramChannelById(
     @Body() request: UpdateTelegramChannelByIdRequest,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
-    const { account: organizationId } = user;
+    const { organizationId } = user;
     return await this.telegramChannelService.updateTelegramChannelById({
       ...request,
       organizationId,
@@ -76,31 +76,15 @@ export class TelegramChannelController {
   })
   async deleteTelegramChannelById(
     @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
+    @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
-    const { account: organizationId } = user;
+    const { organizationId } = user;
     const request: DeleteTelegramChannelByIdRequest = { id, organizationId };
     return await this.telegramChannelService.deleteTelegramChannelById(request);
   }
 
   /**
-   * Get telegram channel by id
-   */
-  @Get(':id')
-  @ApiOkResponse({
-    description: 'Get telegram channel by id',
-  })
-  async getTelegramChannelById(
-    @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
-    const { account: organizationId } = user;
-    const request: GetTelegramChannelByIdRequest = { id, organizationId };
-    return await this.telegramChannelService.getTelegramChannelById(request);
-  }
-
-  /**
-   * Get telegram channels by account (current JWT user)
+   * Get telegram channels by account (current API-key org)
    */
   @Get()
   @ApiOkResponse({
@@ -122,7 +106,8 @@ export class TelegramChannelController {
   }
 
   /**
-   * Get count of telegram channels for current account
+   * Get count of telegram channels for current account.
+   * Must stay above `:id`, otherwise Express matches "count" as an id.
    */
   @Get('count')
   @ApiOkResponse({
@@ -143,6 +128,22 @@ export class TelegramChannelController {
     return await this.telegramChannelService.getTelegramChannelsCountByAccount(
       request,
     );
+  }
+
+  /**
+   * Get telegram channel by id
+   */
+  @Get(':id')
+  @ApiOkResponse({
+    description: 'Get telegram channel by id',
+  })
+  async getTelegramChannelById(
+    @Param('id') id: string,
+    @ApiKeyUser() user: { organizationId: string },
+  ): Promise<unknown> {
+    const { organizationId } = user;
+    const request: GetTelegramChannelByIdRequest = { id, organizationId };
+    return await this.telegramChannelService.getTelegramChannelById(request);
   }
 
   /**

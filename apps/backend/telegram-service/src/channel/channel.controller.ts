@@ -88,6 +88,7 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     private readonly helper: TelegramChannelHelper,
   ) {}
 
+  @TelegramProxy()
   async setAdminedPublicChannels(
     request: SetAdminedPublicChannelsRequestDto,
   ): Promise<SetAdminedPublicChannelsResponseDto> {
@@ -130,6 +131,7 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     return await this.service.deleteTelegramChannelById(request);
   }
 
+  @TelegramProxy()
   async getAdminedPublicChannelsById(
     request: GetAdminedPublicChannelsByIdRequest,
   ): Promise<GetAdminedPublicChannelsByIdResponse> {
@@ -296,6 +298,7 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     return this.service.getContentFromTgMessagesById(request);
   }
 
+  @TelegramProxy()
   async createTelegramChannel(
     request: CreateTelegramChannelRequest,
   ): Promise<CreateTelegramChannelResponse> {
