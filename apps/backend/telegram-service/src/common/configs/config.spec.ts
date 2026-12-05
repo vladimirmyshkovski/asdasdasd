@@ -17,8 +17,8 @@ describe('ProxyEnvSchema', () => {
   });
 
   it('rejects TELEGRAM_USE_PROXY=true without a proxy key', () => {
-    expect(() =>
-      ProxyEnvSchema.parse({ TELEGRAM_USE_PROXY: 'true' }),
-    ).toThrow('TELEGRAM_USE_PROXY=true requires ASOCKS_API_KEY or IPROYAL_API_KEY');
+    expect(() => ProxyEnvSchema.parse({ TELEGRAM_USE_PROXY: 'true' })).toThrow(
+      'TELEGRAM_USE_PROXY=true requires ASOCKS_API_KEY or IPROYAL_API_KEY',
+    );
   });
 });
