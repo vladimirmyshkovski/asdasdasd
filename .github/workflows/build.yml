@@ -13,6 +13,11 @@ on:
         type: string
         default: ''
         required: false
+      services:
+        description: 'JSON array of {service,file} to build (empty = all changed/all)'
+        type: string
+        default: '[]'
+        required: false
   workflow_dispatch:
     inputs:
       tag:
@@ -22,6 +27,11 @@ on:
         required: false
   push:
     branches: [develop]
+    paths-ignore:
+      - 'docs/**'
+      - 'TASKS/**'
+      - '**/*.md'
+      - '.github/**'
 
 permissions:
   contents: read
@@ -32,27 +42,78 @@ env:
 
 concurrency:
   group: atomic-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
+  prepare:
+    name: Prepare image matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.prepare.outputs.matrix }}
+      has_services: ${{ steps.prepare.outputs.has_services }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'push' }}
+        with:
+          fetch-depth: 0
+      - id: prepare
+        shell: bash
+        env:
+          INPUT_SERVICES: ${{ inputs.services }}
+        run: |
+          set -euo pipefail
+          all='[{"service":"api-gateway","file":"apps/backend/api-gateway/Dockerfile"},{"service":"auth-service","file":"apps/backend/auth-service/Dockerfile"},{"service":"cms-service","file":"apps/backend/cms-service/Dockerfile"},{"service":"telegram-service","file":"apps/backend/telegram-service/Dockerfile"},{"service":"app","file":"apps/frontend/app/Dockerfile"},{"service":"site","file":"apps/frontend/site/Dockerfile"}]'
+          matrix=''
+          if [ -n "$INPUT_SERVICES" ] && [ "$INPUT_SERVICES" != '[]' ]; then
+            matrix="$INPUT_SERVICES"
+          elif [ "${{ github.event_name }}" = 'push' ]; then
+            before='${{ github.event.before }}'
+            if [ -z "$before" ] || [ "$before" = '0000000000000000000000000000000000000000' ]; then
+              matrix="$all"
+            else
+              files=$(git diff --name-only "$before" '${{ github.sha }}' || true)
+              services='[]'
+              add() {
+                services=$(jq -c --arg service "$1" --arg file "$2" '. + [{"service":$service,"file":$file}]' <<<"$services")
+              }
+              if printf '%s\n' "$files" | grep -qE '^(libs/|modules/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$|infra/)'; then
+                add api-gateway apps/backend/api-gateway/Dockerfile
+                add auth-service apps/backend/auth-service/Dockerfile
+                add cms-service apps/backend/cms-service/Dockerfile
+                add telegram-service apps/backend/telegram-service/Dockerfile
+                add app apps/frontend/app/Dockerfile
+                add site apps/frontend/site/Dockerfile
+              else
+                if printf '%s\n' "$files" | grep -qE '^apps/backend/api-gateway/'; then add api-gateway apps/backend/api-gateway/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^apps/backend/auth-service/'; then add auth-service apps/backend/auth-service/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^apps/backend/cms-service/'; then add cms-service apps/backend/cms-service/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^apps/backend/telegram-service/'; then add telegram-service apps/backend/telegram-service/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^(apps/frontend/app/|libs/gql/)'; then add app apps/frontend/app/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^(apps/frontend/site/|libs/gql/)'; then add site apps/frontend/site/Dockerfile; fi
+              fi
+              matrix="$services"
+            fi
+          else
+            matrix="$all"
+          fi
+
+          if [ -z "$matrix" ] || [ "$matrix" = '[]' ]; then
+            echo 'matrix=[{"service":"none","file":"none"}]' >> "$GITHUB_OUTPUT"
+            echo 'has_services=false' >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+            echo 'has_services=true' >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-push:
+    name: build-and-push
+    needs: prepare
+    if: needs.prepare.outputs.has_services == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - service: api-gateway
-            file: apps/backend/api-gateway/Dockerfile
-          - service: auth-service
-            file: apps/backend/auth-service/Dockerfile
-          - service: cms-service
-            file: apps/backend/cms-service/Dockerfile
-          - service: telegram-service
-            file: apps/backend/telegram-service/Dockerfile
-          - service: app
-            file: apps/frontend/app/Dockerfile
-          - service: site
-            file: apps/frontend/site/Dockerfile
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:

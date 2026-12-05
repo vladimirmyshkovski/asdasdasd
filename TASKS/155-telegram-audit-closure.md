@@ -1,7 +1,8 @@
 # Task #155: Telegram-service audit gap closure (DTO/Args `organizationId` mismatch)
 
-**Status**: 🔧 In Progress
-**Branch**: `feature/155-telegram-audit-closure` (PR #186)
+**Status**: ✅ Done
+**Branch**: `feature/155-telegram-audit-closure` (merged)
+**Merged**: PR #186 → `develop` `dabad87ca` (squash, 2026-12-05)
 **Predecessors**: Task #103 (telegram readiness audit), PR #13 (account→organizationId rename), PR #185 (Edgeql queries regen)
 **Blocks**: Task #2.1 (T2.1 — own-method e2e tests for 25 telegram endpoints)
 
@@ -105,4 +106,7 @@ The "Pass organizationId" step is not search-replace — each call needs context
   migrations in `init-edgedb.sh`, `TELEGRAM_SERVICE_URL` for api, gRPC URL from env, health test).
   Fixed `z.coerce.boolean()` proxy-env bug that made `TELEGRAM_USE_PROXY=false` crash the service.
   `pnpm test:e2e:local:teardown` → **14 suites, 140 passed, 5 skipped, 0 failed** with telegram up.
-- **Remaining:** PR-5 (T2.1 own-method e2e tests) and PR #186 CI chat-confirm / merge.
+- **Merged:** PR #186 → `develop` `dabad87ca` (squash, 2026-12-05). CI Lint/Build/Readiness,
+  all six images and REST E2E passed; Task Lifecycle was admin-merged after explicit chat-confirm.
+- **Follow-up:** PR-5 / T2.1 own-method e2e moved to `TASKS/158`.
+- **Remaining:** none for #155.
