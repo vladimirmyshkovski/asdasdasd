@@ -1,5 +1,6 @@
 select TelegramChannel {
   id,
+  organizationId,
 
   app: {
     id

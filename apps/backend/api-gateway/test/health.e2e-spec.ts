@@ -2,13 +2,15 @@ import request from 'supertest';
 import { apiKeyAuth } from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
+const telegramConfigured = Boolean(process.env.TELEGRAM_SERVICE_URL);
 
 /**
  * Health endpoint coverage for TASKS/114 healthcheck indicators.
  * Tests api-gateway `/health`:
  * - Returns 200 OK with all expected indicator keys when stack is up
- * - Test infra sets `AUTH_SERVICE_URL` and `CMS_SERVICE_URL` only,
- *   so telegram/payment/billing report `skipped: true`
+ * - Local test infra sets `AUTH_SERVICE_URL`, `CMS_SERVICE_URL` and
+ *   `TELEGRAM_SERVICE_URL`; payment/billing stay skipped.
+ * - CI e2e (infra/ci) does not set TELEGRAM, so telegram is skipped there.
  * - Read endpoints do NOT require auth (internal LB scrape)
  */
 describe('CMS Health (e2e)', () => {
@@ -39,11 +41,17 @@ describe('CMS Health (e2e)', () => {
     expect(response.body.info['auth-service'].port).toBe(4001);
   });
 
-  it('telegram-service indicator is skipped in test infra (no TELEGRAM_SERVICE_URL)', async () => {
+  it(`telegram-service indicator is ${telegramConfigured ? '"up"' : 'skipped'} in test infra`, async () => {
     const response = await request(BASE_URL).get('/health');
     expect(response.status).toBe(200);
     expect(response.body.info['telegram-service'].status).toBe('up');
-    expect(response.body.info['telegram-service'].skipped).toBe(true);
+    if (telegramConfigured) {
+      expect(response.body.info['telegram-service'].host).toBe('telegram');
+      expect(response.body.info['telegram-service'].port).toBe(4003);
+      expect(response.body.info['telegram-service'].skipped).toBe(false);
+    } else {
+      expect(response.body.info['telegram-service'].skipped).toBe(true);
+    }
   });
 
   it('payment-service indicator is skipped in test infra (no PAYMENT_SERVICE_URL)', async () => {

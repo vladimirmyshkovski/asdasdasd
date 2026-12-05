@@ -21,7 +21,7 @@ export interface CreateTelegramPostRequest {
   raw: string;
   url: string;
   groupedId?: string | undefined;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface CreateTelegramPostSuccessResponse {
@@ -46,7 +46,7 @@ export interface TelegramMessage {
 
 export interface GetTelegramPostByIdRequest {
   id: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface GetTelegramPostByIdSuccessResponse {
@@ -68,7 +68,7 @@ export interface GetTelegramPostByIdResponse {
 
 export interface GetTelegramPostsCountByChannelIdRequest {
   id: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface GetTelegramPostsCountByChannelIdSuccessResponse {
@@ -91,7 +91,7 @@ export interface UpdateTelegramPostByIdRequest {
   raw: string;
   url: string;
   groupedId?: string | undefined;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface UpdateTelegramPostByIdSuccessResponse {
@@ -110,7 +110,7 @@ export interface UpdateTelegramPostByIdResponse {
 
 export interface DeleteTelegramPostByIdRequest {
   id: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface DeleteTelegramPostByIdSuccessResponse {

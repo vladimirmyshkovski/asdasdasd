@@ -179,6 +179,9 @@ export class UpdatePostByIdInput implements UpdatePostByIdRequest {
   postId: string;
 
   @Field(() => String)
+  organizationId: string;
+
+  @Field(() => String)
   oldContent: ContentInput;
 
   @Field(() => String)

@@ -67,11 +67,13 @@ export class ContentDto implements Content {
 export class UpdatePostByIdRequestDto implements UpdatePostByIdRequest {
   constructor(request: UpdatePostByIdRequest) {
     this.postId = request.postId;
+    this.organizationId = request.organizationId;
     this.oldContent = ContentAdapter.toContentDto(request.oldContent);
     this.newContent = ContentAdapter.toContentDto(request.newContent);
   }
 
   postId: string;
+  organizationId: string;
   oldContent: ContentDto | undefined;
   newContent: ContentDto | undefined;
 }

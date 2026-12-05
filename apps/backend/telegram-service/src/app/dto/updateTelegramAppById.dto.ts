@@ -13,7 +13,7 @@ export class UpdateTelegramAppByIdRequestDto implements UpdateTelegramAppByIdReq
   phoneCodeHash?: string;
   active?: boolean;
   // Phase 1 (T2.3): optional for backward compat. Phase 2 will make required.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class UpdateTelegramAppByIdInputDto extends UpdateTelegramAppByIdRequestDto {}

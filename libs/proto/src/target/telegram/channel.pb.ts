@@ -159,7 +159,7 @@ export interface GetTelegramChannelsByAppIdRequest {
     | number
     | undefined;
   /** T2.3 Phase 3: optional for backward compat. */
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface GetTelegramChannelsByAppIdChannel {
@@ -188,7 +188,11 @@ export interface GetTelegramChannelsByAppIdResponse {
 
 export interface GetTelegramChannelByIdRequest {
   id: string;
-  /** T2.3 Phase 3: optional for backward compat. */
+  /**
+   * Optional bootstrap lookup for internal callers (cms-service resolves the
+   * channel's org before mutating calls). External api-gateway callers always
+   * pass organizationId; when provided the query is tenant-scoped.
+   */
   organizationId?: string | undefined;
 }
 
@@ -273,7 +277,7 @@ export interface GetTelegramChannelInfoByIdSuccessResponse {
 export interface InviteToTelegramChannelByUsernamesRequest {
   id: string;
   usernames: string[];
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface InviteToTelegramChannelByUsernamesResponse {
@@ -314,7 +318,7 @@ export interface GetTelegramChannelMessagesByIdSuccessResponse {
 export interface DeleteTelegramChannelByIdRequest {
   id: string;
   /** T2.3 Phase 3: optional for backward compat. */
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface DeleteTelegramChannelByIdSuccessResponse {
@@ -335,6 +339,7 @@ export interface GetAdminedPublicChannelsByIdRequest {
   id: string;
   byLocation?: boolean | undefined;
   checkLimit?: boolean | undefined;
+  organizationId: string;
 }
 
 export interface GetAdminedPublicChannelByIdSuccessResponse {
@@ -372,6 +377,7 @@ export interface FileRequest {
 export interface SendMessageInChannelByChannelIdRequest {
   channelId: string;
   files: FileRequest[];
+  organizationId: string;
 }
 
 export interface SendMessageInChannelByChannelIdResponse {
@@ -392,6 +398,7 @@ export interface GetMessageHistoryOfChannelByChannelIdRequest {
   channelId: string;
   limit: number;
   offset: number;
+  organizationId: string;
 }
 
 export interface GetMessageHistoryOfChannelByChannelUsernameRequest {
@@ -498,6 +505,7 @@ export interface UpdatePostByIdRequest {
   postId: string;
   oldContent: Content | undefined;
   newContent: Content | undefined;
+  organizationId: string;
 }
 
 export interface UpdatePostByIdResponse {
@@ -516,7 +524,7 @@ export interface UpdatePostByIdSuccessResponse {
 
 export interface GetChannelInfoRequest {
   channelId: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface GetChannelInfoResponse {
@@ -653,7 +661,7 @@ export interface CheckReactionSuccessResponse {
 
 export interface JoinLeaveChannelRequest {
   channelId: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface JoinLeaveChannelResponse {
@@ -731,7 +739,7 @@ export interface DownloadChannelPhotoByIdSuccessResponse {
 export interface EditChannelPhotoByIdRequest {
   channelId: string;
   newPhotoUrl: string;
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface EditChannelPhotoByIdResponse {

@@ -112,6 +112,7 @@ export class PublicationImporter {
       groupedId,
       channel: channelId,
       raw: JSON.stringify(raw),
+      organizationId: channelResp.success.organizationId,
     });
 
     if (!postResp.success) {

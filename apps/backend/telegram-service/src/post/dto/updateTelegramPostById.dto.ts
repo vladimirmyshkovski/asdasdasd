@@ -33,7 +33,7 @@ export class UpdateTelegramPostByIdRequestDto implements UpdateTelegramPostByIdR
   url: string;
   channel: string;
   groupedId?: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class UpdateTelegramPostByIdSuccessResponseDto implements UpdateTelegramPostByIdSuccessResponse {

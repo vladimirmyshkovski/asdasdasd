@@ -41,6 +41,9 @@ RUN pnpm --filter @kvads/minio-client-module build
 # Build common-module: creates modules/common-module/dist/ (needed by api-gateway at runtime)
 RUN pnpm --filter @kvads/common-module build
 
+# Build proxy-client-module: telegram-service tsconfig paths resolve its dist/
+RUN pnpm --filter @kvads/proxy-client-module build
+
 # Build posthog-module and sentry-module (consumed by api-gateway at runtime)
 RUN pnpm --filter @kvads/posthog-module build
 RUN pnpm --filter @kvads/sentry-module build

@@ -1,7 +1,7 @@
 # Task #155: Telegram-service audit gap closure (DTO/Args `organizationId` mismatch)
 
-**Status**: 📋 Backlog
-**Branch**: TBD (`feature/155-telegram-audit-closure` from `develop`)
+**Status**: 🔧 In Progress
+**Branch**: `feature/155-telegram-audit-closure` (PR #186)
 **Predecessors**: Task #103 (telegram readiness audit), PR #13 (account→organizationId rename), PR #185 (Edgeql queries regen)
 **Blocks**: Task #2.1 (T2.1 — own-method e2e tests for 25 telegram endpoints)
 
@@ -85,3 +85,24 @@ The "Pass organizationId" step is not search-replace — each call needs context
   account→organizationId migration) closed a sibling case for cms/auth but did not touch telegram.
 - **Priority**: medium-low. T2.1 was already deferred before this session.
 - **Estimate**: 2-4 days.
+
+## Progress (2026-12-05)
+
+- **Toolchain unblocked:** `typescript` → ^5.9.3 in auth/cms/billing/telegram-services and the
+  9 shared modules. `@types/node` 26.4.0 (dependabot, 2026-09-01) uses `const` type parameters in
+  `ffi.d.ts`, which TS 4.x cannot parse — every TS 4.x package failed `pnpm build` with the same
+  50 errors. Module build scripts switched from `nest build` to `tsc` (pnpm 9 does not link
+  `@nestjs/cli` transitive deps reliably).
+- **PR-1/PR-2/PR-3 complete:** DTO `organizationId`, proto call sites, `@kvads/proxy-client-module`
+  path mapping. The module is now built via `tsc` in `build:sequential` and the base Dockerfile,
+  so telegram-service resolves its `dist/` in CI and e2e.
+- **Call sites completed:** telegram-service internal flows (reads bootstrap by id, writes take org
+  from the request/post), cms-service (channel lookup → `createPost`/`publishPost`/`updatePost`),
+  api-gateway (admined channels, message history, update-post DTO).
+- **Bootstrap policy:** `GetTelegramChannelById` and the internal post read accept optional
+  `organizationId` (tenant filter applies when provided). Mutating RPCs remain org-scoped.
+- **PR-4 complete:** telegram-service added to `infra/test/docker-compose.yml` (+ `telegram` DB
+  migrations in `init-edgedb.sh`, `TELEGRAM_SERVICE_URL` for api, gRPC URL from env, health test).
+  Fixed `z.coerce.boolean()` proxy-env bug that made `TELEGRAM_USE_PROXY=false` crash the service.
+  `pnpm test:e2e:local:teardown` → **14 suites, 140 passed, 5 skipped, 0 failed** with telegram up.
+- **Remaining:** PR-5 (T2.1 own-method e2e tests) and PR #186 CI chat-confirm / merge.

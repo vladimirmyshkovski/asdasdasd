@@ -5,6 +5,7 @@ import type {
 
 export class UpdateTelegramAppActiveByIdInputDto implements UpdateTelegramAppActiveByIdArgs {
   id: string;
+  organizationId: string;
   active: boolean;
 }
 

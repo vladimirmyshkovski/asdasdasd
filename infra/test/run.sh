@@ -36,7 +36,7 @@ Options:
 What happens behind the scenes:
   1. Free ports 6379/5656/4000/4001
   2. Build auth + api from source
-  3. Start 5 containers (edgedb, redis, init-edgedb, auth, api)
+  3. Start 7 containers (edgedb, redis, init-edgedb, auth, cms, telegram, api)
   4. Wait for api-gateway /health
   5. Run jest e2e tests
   6. (with --teardown) Stop stack + remove volumes

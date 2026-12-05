@@ -2,13 +2,14 @@
 # ----------------------------------------------------------------------------
 # Minimal LOCAL e2e test stack. Built from source — no ghcr.io dependency.
 #
-# 6 services only (vs 10 in infra/local/):
+# 7 services only (vs 10 in infra/local/):
 #   - edgedb      : public image, working healthcheck (gel query, not edgedb ping)
 #   - redis       : public image
 #   - init-edgedb : reuses infra/ci/Dockerfile.init-edgedb + init-edgedb.sh seed script
 #   - auth        : built from infra/local/services/auth-service/Dockerfile.dev
 #   - api         : built from infra/local/services/api-gateway/Dockerfile.dev
 #   - cms         : built from infra/local/services/cms-service/Dockerfile.dev
+#   - telegram    : built from infra/local/services/telegram-service/Dockerfile.dev
 #
 # Why NOT infra/ci/docker-compose.yml:
 #   - infra/ci/ pulls pre-built images from ghcr.io/kvads (private registry, no auth locally)
@@ -65,6 +66,7 @@ services:
       - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
       - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
       - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
+      - ../../apps/backend/telegram-service/dbschema:/dbschema/telegram:ro
     environment:
       EDGEDB_HOST: edgedb
       EDGEDB_PORT: '5656'
@@ -133,6 +135,40 @@ services:
         condition: service_healthy
       init-edgedb:
         condition: service_completed_successfully
+  telegram:
+    build:
+      context: ../../
+      dockerfile: infra/local/services/telegram-service/Dockerfile.dev
+    container_name: kvads-e2e-telegram
+    hostname: telegram
+    environment:
+      PORT: 4003
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/telegram?tls_security=insecure
+      GEL_CLIENT_TLS_SECURITY: insecure
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      TELEGRAM_USE_PROXY: 'false'
+      POSTHOG_API_KEY: test-posthog-key
+      NOVU_API_KEY: test-api-key-for-ci
+      CHOKIDAR_USEPOLLING: 'true'
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - ../../apps/backend/telegram-service/src:/workspace/apps/backend/telegram-service/src:ro
+      - ../../apps/backend/telegram-service/dbqueries:/workspace/apps/backend/telegram-service/dbqueries:ro
+      - ../../apps/backend/telegram-service/edgeql:/workspace/apps/backend/telegram-service/edgeql
+      - ../../apps/backend/telegram-service/package.json:/workspace/apps/backend/telegram-service/package.json:ro
+      - ../../libs:/workspace/libs:ro
+      - ../../modules:/workspace/modules:ro
+    ports:
+      - '127.0.0.1:4003:4003'
+    depends_on:
+      redis:
+        condition: service_healthy
+      edgedb:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
   api:
     build:
       context: ../../
@@ -144,6 +180,7 @@ services:
       JWT_ACCESS_SECRET: ci-test-secret
       AUTH_SERVICE_URL: auth:4001
       CMS_SERVICE_URL: cms:4002
+      TELEGRAM_SERVICE_URL: telegram:4003
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main?tls_security=insecure
       GEL_CLIENT_TLS_SECURITY: insecure
       CHOKIDAR_USEPOLLING: 'true'
@@ -163,4 +200,6 @@ services:
       init-edgedb:
         condition: service_completed_successfully
       cms:
+        condition: service_started
+      telegram:
         condition: service_started

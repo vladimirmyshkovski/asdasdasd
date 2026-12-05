@@ -16,7 +16,7 @@ export class CreateTelegramPostRequestDto implements CreateTelegramPostRequest {
   channel: string;
   url: string;
   groupedId?: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class CreateTelegramPostSuccessResponseDto
@@ -39,6 +39,9 @@ export class CreateTelegramPostInputDto implements CreateTelegramPostArgs {
 
   @IsJSON()
   raw: string;
+
+  @IsUUID()
+  organizationId: string;
 
   @IsNumberString()
   groupedId?: string;

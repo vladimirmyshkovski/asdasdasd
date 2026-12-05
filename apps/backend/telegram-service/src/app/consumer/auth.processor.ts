@@ -14,6 +14,7 @@ export class TelegramAuthenticationConsumer {
   async sendCodeByAppId(
     job: Job<{
       id: string;
+      organizationId: string;
       phone: string;
       password: string;
       apiId: number;
@@ -28,6 +29,7 @@ export class TelegramAuthenticationConsumer {
       });
       await this.database.updateTelegramAppById({
         id,
+        organizationId: job.data.organizationId,
         password: '',
         sessionString: session,
         phoneCodeHash: '',

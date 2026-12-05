@@ -276,10 +276,18 @@ export class PublicationService {
     channelId,
     files,
   }: PublishPostInputDto): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
+    const channelResp =
+      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
+        id: channelId,
+      });
+    if (!channelResp.success) {
+      throw new Error(channelResp.error?.message ?? 'UNRECOGNISED');
+    }
     const { success, error } =
       await this.telegramChannelGrcpServiseProvider.publishPost({
         channelId,
         files,
+        organizationId: channelResp.success.organizationId,
       });
     if (!success) {
       if (error) throw new Error(error.message);
@@ -409,11 +417,29 @@ export class PublicationService {
     const newContent =
       await this.contentService.handleGetContentErrors(newContentResp);
 
+    if (!publication.channelId) {
+      throw new CmsServiceError({
+        code: 'UNRECOGNIZED',
+        message: 'Publication has no channel',
+      });
+    }
+    const channelResp =
+      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
+        id: publication.channelId,
+      });
+    if (!channelResp.success) {
+      throw new CmsServiceError({
+        code: 'UNRECOGNIZED',
+        message: channelResp.error?.message ?? 'UNRECOGNISED',
+      });
+    }
+
     const updatedPost =
       await this.telegramChannelGrcpServiseProvider.updatePost({
         postId: publication.postId,
         oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
         newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
+        organizationId: channelResp.success.organizationId,
       });
     if (!updatedPost.success) {
       const message = updatedPost.error?.message ?? 'Failed to update post';
@@ -623,6 +649,7 @@ export class PublicationService {
       groupedId,
       channel: channelId,
       raw: JSON.stringify(raw),
+      organizationId: channelResp.success.organizationId,
     });
 
     if (!postResp.success) {

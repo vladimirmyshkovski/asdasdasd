@@ -15,7 +15,7 @@ export class TelegramAuthenticationConsumer {
   async sendCode(
     job: Job<{
       id: string;
-      organizationId?: string;
+      organizationId: string;
       phone: string;
       password: string;
       apiId: number;
@@ -23,15 +23,14 @@ export class TelegramAuthenticationConsumer {
       countryCode?: string;
     }>,
   ) {
-    const { id } = job.data;
+    const { id, organizationId } = job.data;
     if (id) {
       try {
-        const useProxy =
-          config().proxy.enabled && Boolean(job.data.organizationId);
+        const useProxy = config().proxy.enabled && Boolean(organizationId);
         const result = useProxy
           ? await this.client.getSessionWithProxy({
               id,
-              organizationId: job.data.organizationId as string,
+              organizationId,
               apiId: job.data.apiId,
               apiHash: job.data.apiHash,
               phone: job.data.phone,
@@ -41,6 +40,7 @@ export class TelegramAuthenticationConsumer {
           : await this.client.getSession({ ...job.data, id });
         await this.database.updateTelegramAppById({
           id,
+          organizationId,
           password: '',
           sessionString: result.session,
           phoneCodeHash: '',
@@ -58,14 +58,20 @@ export class TelegramAuthenticationConsumer {
   }
 
   @Process('verifyCode')
-  async verifyCode(job: Job<{ id: string; code: string }>) {
-    const { id } = job.data;
+  async verifyCode(
+    job: Job<{ id: string; code: string; organizationId: string }>,
+  ) {
+    const { id, organizationId } = job.data;
     try {
       const { verified: _verified } = await this.client.verify(job.data);
-      const app = await this.database.getTelegramAppById({ id });
+      const app = await this.database.getTelegramAppById({
+        id,
+        organizationId,
+      });
       if (app) {
         const _updatedTelegramApp = await this.database.updateTelegramAppById({
           id,
+          organizationId,
           active: true,
         });
       }

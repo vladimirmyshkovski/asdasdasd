@@ -10,7 +10,7 @@ import {
 
 export class GetChannelInfoRequestDto implements GetChannelInfoRequest {
   channelId: string;
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetChannelInfoSuccessResponseDto implements GetChannelInfoSuccessResponse {

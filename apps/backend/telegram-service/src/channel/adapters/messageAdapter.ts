@@ -8,6 +8,7 @@ export class MessageAdapter {
   ): SendMessageInChannelByChannelIdRequestDto {
     return {
       channelId: request.channelId,
+      organizationId: request.organizationId,
       files:
         request.files == undefined
           ? []

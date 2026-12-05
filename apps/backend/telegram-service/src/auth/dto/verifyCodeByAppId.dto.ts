@@ -10,7 +10,7 @@ export class VerifyCodeByAppIdRequestDto implements VerifyCodeByAppIdRequest {
   id: string;
   code: string;
   // Phase 2 (T2.3): optional for backward compat. Phase 3 will make required.
-  organizationId?: string;
+  organizationId: string;
 }
 
 class VerifyCodeByAppIdSuccessResponseDto implements VerifyCodeByAppIdSuccessResponse {
@@ -20,6 +20,7 @@ class VerifyCodeByAppIdSuccessResponseDto implements VerifyCodeByAppIdSuccessRes
 export class VerifyCodeByAppIdInputDto implements VerifyCodeByAppIdRequestDto {
   id: string;
   code: string;
+  organizationId: string;
 }
 
 export class VerifyCodeByAppIdOutputDto implements VerifyCodeByAppIdSuccessResponseDto {

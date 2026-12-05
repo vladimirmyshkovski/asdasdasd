@@ -63,7 +63,7 @@ export class PexelsService {
     request: PexelsRequestDto,
   ): Promise<PexelsResponseDto> {
     const { query, page } = request;
-    const key: string = `${query}_${page}`;
+    const key = `${query}_${page}`;
     const cache: string | undefined = await this.cacheManager.get(key);
 
     let response: PexelsResponseDto;

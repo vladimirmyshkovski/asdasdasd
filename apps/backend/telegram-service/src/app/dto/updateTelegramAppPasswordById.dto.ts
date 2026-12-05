@@ -5,6 +5,7 @@ import type {
 
 export class UpdateTelegramAppPasswordByIdInputDto implements UpdateTelegramAppPasswordByIdArgs {
   id: string;
+  organizationId: string;
   password: string;
 }
 
