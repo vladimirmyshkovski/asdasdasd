@@ -142,7 +142,7 @@ describe('Telegram own methods (e2e)', () => {
         .send({
           organizationId,
           name: uniqueId('app'),
-          phone: `+9955${String(Date.now()).slice(-8)}`,
+          phone: `+99559${String(Date.now()).slice(-6)}${Math.floor(Math.random() * 10)}`,
           apiId: String(Date.now()),
           apiHash: uniqueId('hash'),
           password: '',
