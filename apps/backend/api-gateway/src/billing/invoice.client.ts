@@ -62,7 +62,8 @@ export class InvoiceGrpcService implements OnModuleInit {
 
     // Generated client types omit the metadata argument; the runtime
     // unary method forwards it to gRPC.
-    const rpc = this.invoiceGrpcService.processNowPaymentsWebhook as unknown as (
+    const rpc = this.invoiceGrpcService
+      .processNowPaymentsWebhook as unknown as (
       request: Parameters<InvoiceServiceClient['processNowPaymentsWebhook']>[0],
       metadata: Metadata,
     ) => ReturnType<InvoiceServiceClient['processNowPaymentsWebhook']>;
