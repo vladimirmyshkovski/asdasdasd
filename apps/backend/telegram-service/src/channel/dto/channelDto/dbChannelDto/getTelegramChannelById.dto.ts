@@ -12,13 +12,12 @@ import {
 
 export class GetTelegramChannelByIdRequestDto implements GetTelegramChannelByIdRequest {
   id: string;
-  // T2.3 Phase 3: optional for backward compat.
+  // Bootstrap lookup for internal callers (cms-service); external callers pass it.
   organizationId?: string;
 }
 
 export class GetTelegramChannelByIdInputDto implements GetTelegramChannelByIdArgs {
   id: string;
-  // T2.3 Phase 3: optional for backward compat.
   organizationId?: string;
 }
 

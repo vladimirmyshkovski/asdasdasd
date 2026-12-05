@@ -13,7 +13,7 @@ export const protobufPackage = "telegram";
 export interface SendCodeByAppIdRequest {
   id: string;
   /** Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest in app.proto. */
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface SendCodeByAppIdSuccessResponse {
@@ -39,7 +39,7 @@ export interface VerifyCodeByAppIdRequest {
   id: string;
   code: string;
   /** Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest in app.proto. */
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface VerifyCodeByAppIdSuccessResponse {

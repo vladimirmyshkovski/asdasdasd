@@ -9,7 +9,7 @@ import {
 export class SendCodeByIdRequestDto implements SendCodeByIdRequest {
   id: string;
   // Phase 2 (T2.3): optional for backward compat. Phase 3 will make required.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class SendCodeByIdSuccessResponseDto implements SendCodeByIdSuccessResponse {
@@ -18,6 +18,7 @@ export class SendCodeByIdSuccessResponseDto implements SendCodeByIdSuccessRespon
 
 export class SendCodeByIdInputDto implements SendCodeByIdRequestDto {
   id: string;
+  organizationId: string;
 }
 
 export class SendCodeByIdOutputDto implements SendCodeByIdSuccessResponseDto {

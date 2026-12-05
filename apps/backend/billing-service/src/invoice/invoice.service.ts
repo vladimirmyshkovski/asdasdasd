@@ -147,7 +147,14 @@ export class InvoiceService {
       await this.creditWalletOnPayment(payload.invoiceId);
     }
 
-    const actionByStatus: Record<string, 'InvoicePaid' | 'InvoicePartial' | 'InvoiceCancelled' | 'InvoiceExpired' | 'InvoiceWebhookReceived'> = {
+    const actionByStatus: Record<
+      string,
+      | 'InvoicePaid'
+      | 'InvoicePartial'
+      | 'InvoiceCancelled'
+      | 'InvoiceExpired'
+      | 'InvoiceWebhookReceived'
+    > = {
       invoice_paid: 'InvoicePaid',
       invoice_partial: 'InvoicePartial',
       invoice_cancelled: 'InvoiceCancelled',

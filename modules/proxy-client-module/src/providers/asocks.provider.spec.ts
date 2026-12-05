@@ -1,5 +1,4 @@
-import { Test } from '@nestjs/testing';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
 import { ASocksProvider } from './asocks.provider';
@@ -160,17 +159,26 @@ describe('ASocksProvider', () => {
 
 describe('ASocksProvider soft-fail', () => {
   it('does NOT throw on construction when apiKey is missing', () => {
-    const http = makeHttp(() => of({}), () => of({}));
+    const http = makeHttp(
+      () => of({}),
+      () => of({}),
+    );
     const emptyConfig = { asocks: {}, iproyal: {} };
-    expect(() =>
-      new ASocksProvider(http, new ConfigService(emptyConfig as any)),
+    expect(
+      () => new ASocksProvider(http, new ConfigService(emptyConfig as any)),
     ).not.toThrow();
   });
 
   it('allocateSlot throws ProviderError when not configured', async () => {
-    const http = makeHttp(() => of({}), () => of({}));
+    const http = makeHttp(
+      () => of({}),
+      () => of({}),
+    );
     const emptyConfig = { asocks: {}, iproyal: {} };
-    const provider = new ASocksProvider(http, new ConfigService(emptyConfig as any));
+    const provider = new ASocksProvider(
+      http,
+      new ConfigService(emptyConfig as any),
+    );
     await expect(
       provider.allocateSlot({
         organizationId: 'org-1',
@@ -185,9 +193,11 @@ describe('ASocksProvider soft-fail', () => {
     const post = jest.fn(() => of({}));
     const http = makeHttp(post, () => of({}));
     const emptyConfig = { asocks: {}, iproyal: {} };
-    const provider = new ASocksProvider(http, new ConfigService(emptyConfig as any));
+    const provider = new ASocksProvider(
+      http,
+      new ConfigService(emptyConfig as any),
+    );
     await provider.releaseSlot({ stickySessionId: 'session-xyz' });
     expect(post).not.toHaveBeenCalled();
   });
 });
-

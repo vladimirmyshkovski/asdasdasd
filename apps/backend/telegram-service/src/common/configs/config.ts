@@ -10,9 +10,12 @@ import { StringSession } from 'telegram/sessions';
  * silently boots without proxy and MTProto logins cascade-ban
  * (PHONE_NUMBER_BANNED) on datacenter IP.
  */
-const ProxyEnvSchema = z
+export const ProxyEnvSchema = z
   .object({
-    TELEGRAM_USE_PROXY: z.coerce.boolean().default(false),
+    TELEGRAM_USE_PROXY: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
     ASOCKS_API_KEY: z.string().optional(),
     IPROYAL_API_KEY: z.string().optional(),
   })

@@ -81,7 +81,7 @@ message GetTelegramAppByIdRequest {
   // (fail-secure — internal callers must migrate to provide it).
   // Phase 2 will make this required and break backward compat.
   // See docs/audits/telegram-multitenancy-audit-2026-08-29.md.
-  optional string organization_id = 2;
+  string organization_id = 2;
 }
 
 message GetTelegramAppByIdSuccessResponse {
@@ -117,7 +117,7 @@ message UpdateTelegramAppByIdRequest {
   // isolation. Phase 2 will make required and plumb organizationId
   // through sendCode/verifyCode internal callers.
   // See docs/audits/telegram-multitenancy-audit-2026-08-29.md.
-  optional string organization_id = 5;
+  string organization_id = 5;
 }
 
 message UpdateTelegramAppByIdSuccessResponse {
@@ -196,7 +196,7 @@ message DeleteTelegramAppByIdRequest {
   // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
   // When provided, deleteTelegramAppById EdgeQL enforces tenant isolation.
   // Phase 2 will make required. See audit.
-  optional string organization_id = 2;
+  string organization_id = 2;
 }
 
 message DeleteTelegramAppByIdSuccessResponse {
@@ -221,7 +221,7 @@ message SendCodeByIdRequest {
   // Phase 2 (T2.3 multi-tenancy audit): optional for backward compat.
   // telegram-service internal callers (sendCode/verifyCode) MUST pass
   // this from api-gateway JWT user. Phase 3 will make required.
-  optional string organization_id = 2;
+  string organization_id = 2;
 }
 
 message SendCodeByIdSuccessResponse {
@@ -244,7 +244,7 @@ message VerifyCodeByIdRequest {
   string id = 1;
   string code = 2;
   // Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest.
-  optional string organization_id = 3;
+  string organization_id = 3;
 }
 
 message VerifyCodeByIdSuccessResponse {

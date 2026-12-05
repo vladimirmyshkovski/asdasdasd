@@ -1060,3 +1060,35 @@ dist/main.js с require("@edgeql/queries") (preserved, не relative!)
 **Issue resolution:** This entry can be considered RESOLVED with the permanent fix in #155. Future agents should not re-introduce `@edgeql/queries` (or any other tsconfig path wildcard) for runtime imports — see AGENT_RULES.md Rule 4a.
 
 ---
+
+## 21. `@kvads/proto/target/*` runtime require fails after base rebuild (extensionless exports)
+
+**Симптом:** После пересборки `kvads-local-base` api-gateway падает на старте:
+```
+Error: Cannot find module '/workspace/modules/common-module/node_modules/@kvads/proto/dist/target/telegram/legacyauth.pb'
+```
+Файл `libs/proto/dist/target/telegram/legacyauth.pb.js` при этом существует. Ошибка возникает в `require('@kvads/proto/target/telegram/legacyauth.pb')` из `modules/common-module/dist/options/client.options.js`.
+
+**Причина:** `libs/proto/package.json` → `exports["./target/*"]` мапил на `./dist/target/*` **без расширения**. Package `exports` targets резолвятся как точные файлы; Node не добавляет `.js` к wildcard-цели. Проблема была латентной: старая `kvads-local-base` содержала `common-module/dist` без runtime-импорта legacyauth, поэтому e2e не доходил до этого require. Пересборка base (после proto/TS изменений) собрала common-module из текущего source и вскрыла баг.
+
+**Фикс** (`libs/proto/package.json`):
+```json
+"./target/*": {
+  "types": "./dist/target/*.d.ts",
+  "import": "./dist/target/*.js",
+  "require": "./dist/target/*.js"
+}
+```
+
+**Проверка:**
+```bash
+cd modules/common-module
+node -e "require('@kvads/proto/target/telegram/legacyauth.pb'); console.log('OK')"
+```
+Должно печатать `OK`.
+
+**Связанные записи:** §8 и §17 — после изменений в proto/base обязательна пересборка `kvads-local-base`; но сама пересборка не спасает, если exports map extensionless. После фикса — `docker build -f infra/local/base.Dockerfile -t kvads-local-base:latest .`, затем `pnpm test:e2e:local:teardown`.
+
+**Где встречалось:** 2026-12-05, task #155 (PR #186), два подряд e2e-прогона с одинаковым `MODULE_NOT_FOUND`; первый — stale base (Sep 1), второй — уже после пересборки base, что и выявило exports-баг.
+
+---

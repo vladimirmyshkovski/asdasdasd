@@ -4,7 +4,6 @@ import { TelegramPostServiceErrorCode } from '@kvads/proto/target/telegram/post.
 import {
   CreateTelegramPostRequestDto,
   CreateTelegramPostResponseDto,
-  GetTelegramPostByIdRequestDto,
   GetTelegramPostByIdResponseDto,
   UpdateTelegramPostByIdRequestDto,
   UpdateTelegramPostByIdResponseDto,
@@ -37,14 +36,16 @@ export class TelegramPostService {
         messageContentId: element.messageContentId,
         tgId: element.tgId,
         postId: success.id,
+        organizationId: request.organizationId,
       });
     }
     return { success };
   }
 
-  async getTelegramPostById(
-    request: GetTelegramPostByIdRequestDto,
-  ): Promise<GetTelegramPostByIdResponseDto> {
+  async getTelegramPostById(request: {
+    id: string;
+    organizationId?: string;
+  }): Promise<GetTelegramPostByIdResponseDto> {
     const success = await this.postDatabaseProvider.getTelegramPostById({
       ...request,
     });
@@ -70,11 +71,14 @@ export class TelegramPostService {
     }
   }
 
-  async deleteTelegramMessagesById(ids: string[]): Promise<string[]> {
+  async deleteTelegramMessagesById(
+    ids: string[],
+    organizationId: string,
+  ): Promise<string[]> {
     const resp: string[] = [];
     for (const id of ids) {
       const success = await this.postDatabaseProvider.deleteTelegramMessageById(
-        { id },
+        { id, organizationId },
       );
       if (success) {
         resp.push(success.id);
@@ -97,6 +101,7 @@ export class TelegramPostService {
           messageContentId: element.messageContentId,
           tgId: element.tgId,
           postId: success.id,
+          organizationId: request.organizationId,
         });
       }
       return {
@@ -119,6 +124,7 @@ export class TelegramPostService {
   ): Promise<DeleteTelegramPostByIdResponseDto> {
     const result = await this.postDatabaseProvider.getTelegramPostById({
       id: request.id,
+      organizationId: request.organizationId,
     });
     if (!result)
       return {
@@ -130,6 +136,7 @@ export class TelegramPostService {
 
     this.postDatabaseProvider.deleteTelegramMessageByTelegramPostId({
       postId: request.id,
+      organizationId: request.organizationId,
     });
 
     const success = await this.postDatabaseProvider.deleteTelegramPostById({
@@ -157,6 +164,7 @@ export class TelegramPostService {
     const res =
       await this.postDatabaseProvider.getTelegramPostsCountByChannelId({
         channelId: request.id,
+        organizationId: request.organizationId,
       });
     return {
       success: {

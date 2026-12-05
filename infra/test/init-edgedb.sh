@@ -124,6 +124,36 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 3.6 Create telegram database + run migrations
+# ---------------------------------------------------------------------------
+CURRENT_STEP="Create telegram database"
+step "Creating telegram database..."
+if retry 3 2 gel --no-cli-update-check --dsn "$MAIN_DSN" database create telegram 2>/dev/null; then
+  pass "Telegram database created."
+else
+  pass "Telegram database already exists."
+fi
+
+TELEGRAM_DSN="gel://edgedb:${EDGEDB_PASSWORD}@${EDGEDB_HOST}:${EDGEDB_PORT}/telegram?tls_security=insecure"
+
+CURRENT_STEP="Run migrations for telegram"
+step "Running migrations for telegram (schema-dir=/dbschema/telegram)..."
+TELEGRAM_MIGRATION_COUNT=$(retry 3 2 gel --no-cli-update-check --dsn "$TELEGRAM_DSN" query "SELECT count(schema::Migration)" -F json 2>/dev/null | jq -r '.[0]' 2>/dev/null || echo "0")
+TELEGRAM_MIGRATION_COUNT=${TELEGRAM_MIGRATION_COUNT:-0}
+
+if [ "$TELEGRAM_MIGRATION_COUNT" -gt 0 ]; then
+  pass "Telegram migrations already applied ($TELEGRAM_MIGRATION_COUNT migration(s) found). Skipping gel migrate."
+else
+  step "No Telegram migrations found -- running gel migrate..."
+  if retry 3 5 gel --no-cli-update-check migrate --schema-dir /dbschema/telegram --dsn "$TELEGRAM_DSN"; then
+    pass "Telegram migrations applied successfully."
+  else
+    fail "Telegram migrations failed."
+    exit 1
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 # 4. Seed test Identity + Account
 # ---------------------------------------------------------------------------
 CURRENT_STEP="Seed test Identity + Account"

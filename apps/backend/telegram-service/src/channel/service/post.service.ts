@@ -39,11 +39,13 @@ export class PostTelegramChannelService {
     channel,
     url,
     raw,
+    organizationId,
   }: CreateTelegramPostRequestDto): Promise<CreateTelegramPostSuccessResponseDto> {
     const { success, error } = await this.postService.createTelegramPost({
       channel,
       url,
       raw,
+      organizationId,
     });
     if (!success) {
       if (error) throw new Error(error.message);
@@ -54,10 +56,12 @@ export class PostTelegramChannelService {
 
   async getTelegramPostById(request: {
     id: string;
+    organizationId?: string;
   }): Promise<GetTelegramPostByIdSuccessResponseDto> {
-    const { id } = request;
+    const { id, organizationId } = request;
     const { success, error } = await this.postService.getTelegramPostById({
       id,
+      organizationId,
     });
 
     if (!success) {
@@ -84,7 +88,7 @@ export class PostTelegramChannelService {
           channelId: post.channel,
           messageIds,
         });
-      await this.deletePostInfo(postId);
+      await this.deletePostInfo(postId, post.organizationId);
 
       if (success) {
         return {
@@ -111,9 +115,13 @@ export class PostTelegramChannelService {
     }
   }
 
-  private async deletePostInfo(id: string): Promise<string> {
+  private async deletePostInfo(
+    id: string,
+    organizationId: string,
+  ): Promise<string> {
     const postId = await this.postService.deleteTelegramPostById({
       id,
+      organizationId,
     });
     if (!postId.success) {
       if (postId.error) throw new Error(postId.error.message);
@@ -178,6 +186,7 @@ export class PostTelegramChannelService {
     postId: string,
     diff: ContentDiff,
     post: GetTelegramPostByIdSuccessResponseDto,
+    organizationId: string,
   ) {
     if (diff.mutatedFiles.length > 0) {
       for (const file of diff.mutatedFiles) {
@@ -194,6 +203,7 @@ export class PostTelegramChannelService {
         channel: post.channel,
         raw: '{}',
         messages: post.messages,
+        organizationId,
       });
     }
   }
@@ -212,10 +222,12 @@ export class PostTelegramChannelService {
 
     const post = await this.getTelegramPostById({
       id: postId,
+      organizationId: input.organizationId,
     });
 
     const { channel, error } = await this.channelService.getChannelCredentials({
       channelId: post.channel,
+      organizationId: input.organizationId,
     });
     if (!channel) return { error };
 
@@ -231,12 +243,23 @@ export class PostTelegramChannelService {
       await this.editMessagesInTgPost(diff, post, newFiles);
 
       if (post.messages.length > 0) {
-        await this.postService.deleteTelegramMessagesById(deleteMessagesIds);
+        await this.postService.deleteTelegramMessagesById(
+          deleteMessagesIds,
+          input.organizationId,
+        );
       } else {
-        await this.postService.deleteTelegramPostById({ id: postId });
+        await this.postService.deleteTelegramPostById({
+          id: postId,
+          organizationId: input.organizationId,
+        });
       }
 
-      await this.updateMessagesInDbPost(input.postId, diff, post);
+      await this.updateMessagesInDbPost(
+        input.postId,
+        diff,
+        post,
+        input.organizationId,
+      );
       return {
         success: { postId },
       };

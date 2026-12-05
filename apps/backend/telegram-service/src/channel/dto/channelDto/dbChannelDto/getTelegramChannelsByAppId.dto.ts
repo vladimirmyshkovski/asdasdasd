@@ -16,13 +16,12 @@ type GetTelegramChannelsByAppIdChannel =
 export class GetTelegramChannelsByAppIdRequestDto implements GetTelegramChannelsByAppIdRequest {
   appId: string;
   // T2.3 Phase 3: optional for backward compat.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsByAppIdInputDto implements GetTelegramChannelsByAppIdArgs {
   appId: string;
-  // T2.3 Phase 3: optional for backward compat.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class GetTelegramChannelsByAppIdOutputDto implements GetTelegramChannelsByAppIdChannel {

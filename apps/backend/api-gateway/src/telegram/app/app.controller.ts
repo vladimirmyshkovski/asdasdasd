@@ -1,5 +1,18 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
@@ -7,7 +20,6 @@ import {
   GetTelegramAppsByAccountResponseDto,
 } from './dtos';
 import { TelegramAppService } from './app.service';
-import { parseGRPCResponse } from '@kvads/common-module';
 import {
   DeleteTelegramAppByIdRequest,
   GetTelegramAppByIdRequest,

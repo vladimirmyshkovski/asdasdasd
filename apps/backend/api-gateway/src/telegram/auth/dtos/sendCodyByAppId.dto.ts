@@ -11,7 +11,7 @@ export class SendCodeByAppIdInputDto implements SendCodeByAppIdRequest {
   id: string;
 
   // Phase 2 (T2.3): extracted from JWT user.
-  organizationId?: string;
+  organizationId: string;
 
   /*
   @ApiProperty({ example: 69746 })

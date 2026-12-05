@@ -1,7 +1,23 @@
 # Dependencies
 
-> Last updated: 2026-05-23
-> Branch: `11_12_25_ivan`
+> Last updated: 2026-12-05
+> Branch: `feature/155-telegram-audit-closure`
+
+---
+
+## Changes (2026-12-05)
+
+### TypeScript 4.x → 5.9.3 (services + shared modules)
+- **Updated:** `typescript` → ^5.9.3 in `apps/backend/{auth,cms,billing,telegram}-service` and
+  `modules/{gel,minio-client,logger,novu,posthog,sentry,tgstat,yandex-kassa}-module`.
+- **Why:** `@types/node` 26.4.0 (dependabot, 2026-09-01) uses `const` type parameters in
+  `ffi.d.ts`, which TS 4.x cannot parse. Every package pinned to TS 4.x failed `pnpm build` with
+  the same 50 errors. TS 5.9.3 matches `libs/proto`.
+- **Module build scripts:** `nest build` → `tsc -p tsconfig.build.json` (gel: `tsconfig.json`).
+  pnpm 9 does not link `@nestjs/cli` transitive deps (`glob`) reliably; `tsc` produces the same
+  library output without that dependency.
+- **Verified:** `pnpm lint` (all packages), `tsc --noEmit` for auth/cms/telegram/api-gateway and
+  all 9 modules, builds for proto/content-parser/modules/cms/telegram/api-gateway.
 
 ---
 
@@ -202,7 +218,7 @@
 | `@types/express` | 4.17.21 | 5.0.6 | HIGH |
 | `@typescript-eslint/*` | 5.62.0 → 6.13.2 | 8.59.4 | HIGH |
 | `eslint` | 8.55.0 | 10.4.0 | HIGH |
-| `typescript` | 5.5.4 | 6.0.3 | HIGH |
+| `typescript` | 5.9.3 | 6.0.3 | HIGH |
 | `wagmi` | 2.12.8 | 3.6.15 | VERY HIGH |
 | `@wagmi/*` | 2.x | 8.x | VERY HIGH |
 | `viem` | 2.21.2 | 2.50.4 | HIGH |

@@ -98,7 +98,7 @@ export const options = {
     name: TELEGRAM_AUTH_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
       package: TELEGRAM_PACKAGE_NAME,
       protoPath: baseProtoPath + '/telegram/auth.proto',
     },
@@ -107,7 +107,7 @@ export const options = {
     name: TELEGRAM_LEGACY_AUTH_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
       package: TELEGRAM_PACKAGE_NAME,
       protoPath: baseProtoPath + '/telegram/legacyauth.proto',
     },
@@ -116,7 +116,7 @@ export const options = {
     name: TELEGRAM_APP_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
       package: TELEGRAM_PACKAGE_NAME,
       protoPath: baseProtoPath + '/telegram/app.proto',
     },
@@ -125,7 +125,7 @@ export const options = {
     name: TELEGRAM_BOT_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
       package: TELEGRAM_PACKAGE_NAME,
       protoPath: baseProtoPath + '/telegram/bot.proto',
     },
@@ -134,7 +134,7 @@ export const options = {
     name: TELEGRAM_CHANNEL_SERVICE_NAME,
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
       package: TELEGRAM_PACKAGE_NAME,
       protoPath: baseProtoPath + '/telegram/channel.proto',
     },

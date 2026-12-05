@@ -1,7 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import Redis from 'ioredis';
-import RedisMock from 'ioredis-mock';
+import redisMock from 'ioredis-mock';
 import { ProxySlotStorage } from './proxy-slot.storage';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { ProxyProviderName } from '../providers/proxy-provider.enum';
@@ -24,10 +22,10 @@ const SLOT = {
 
 describe('ProxySlotStorage (Redis)', () => {
   let storage: ProxySlotStorage;
-  let mockRedis: InstanceType<typeof RedisMock>;
+  let mockRedis: InstanceType<typeof redisMock>;
 
   beforeEach(async () => {
-    mockRedis = new RedisMock();
+    mockRedis = new redisMock();
     const module = await Test.createTestingModule({
       providers: [
         ProxySlotStorage,

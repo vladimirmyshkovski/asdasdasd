@@ -98,7 +98,7 @@ export interface GetTelegramBotByIdRequest {
    * Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
    * Phase 2 will make required. See audit.
    */
-  organizationId?: string | undefined;
+  organizationId: string;
 }
 
 export interface GetTelegramBotByIdSuccessResponse {

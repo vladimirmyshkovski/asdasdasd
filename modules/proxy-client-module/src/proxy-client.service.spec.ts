@@ -1,4 +1,3 @@
-import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { ProxyClientService } from './proxy-client.service';
 import { ProxySlotStorage } from './storage/proxy-slot.storage';
@@ -7,10 +6,8 @@ import { ProxySlot } from './dto/proxy-slot.dto';
 import { ProxySubType } from './dto/proxy-sub-type.enum';
 import { ProxyProviderName } from './providers/proxy-provider.enum';
 import {
-  AllocateSlotInput,
   ProxyProvider,
   ProxySlotCredentials,
-  ProviderSessionRef,
   ProviderTrafficStatsRaw,
 } from './providers/proxy-provider.interface';
 import { ProxyErrorCode } from './errors/proxy.errors';
@@ -32,16 +29,14 @@ function fakeProvider(
   return {
     name,
     supportedSubTypes,
-    allocateSlot: jest.fn(async (_input: AllocateSlotInput) => slot),
-    releaseSlot: jest.fn(async (_s: ProviderSessionRef) => undefined),
-    rotateIp: jest.fn(
-      async (_s: ProviderSessionRef, _input: AllocateSlotInput) => ({
-        ...slot,
-        stickySessionId: `sess-${name.toLowerCase()}-rotated`,
-      }),
-    ),
+    allocateSlot: jest.fn(async () => slot),
+    releaseSlot: jest.fn(async () => undefined),
+    rotateIp: jest.fn(async () => ({
+      ...slot,
+      stickySessionId: `sess-${name.toLowerCase()}-rotated`,
+    })),
     getTrafficStats: jest.fn(
-      async (_s: ProviderSessionRef): Promise<ProviderTrafficStatsRaw> => ({
+      async (): Promise<ProviderTrafficStatsRaw> => ({
         bytesSent: 1024,
         bytesReceived: 2048,
       }),

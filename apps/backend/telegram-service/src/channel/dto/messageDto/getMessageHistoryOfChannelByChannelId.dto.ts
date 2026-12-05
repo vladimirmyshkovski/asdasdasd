@@ -15,6 +15,7 @@ export class GetMessageHistoryOfChannelByChannelIdRequestDto implements GetMessa
   limit: number;
   offset: number;
   channelId: string;
+  organizationId: string;
 }
 
 export class GetMessageHistoryOfChannelByChannelIdSuccessResponseDto implements MessageOfChannel {

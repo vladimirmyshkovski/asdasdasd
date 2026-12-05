@@ -9,6 +9,7 @@ import type {
 
 export class GetAdminedPublicChannelsByIdRequestDto implements GetAdminedPublicChannelsByIdRequest {
   id: string;
+  organizationId: string;
   byLocation?: boolean;
   checkLimit?: boolean;
 }

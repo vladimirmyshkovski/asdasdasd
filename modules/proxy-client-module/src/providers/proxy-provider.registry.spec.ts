@@ -1,5 +1,5 @@
 import { ProxyProviderRegistry } from './proxy-provider.registry';
-import { ProxyProvider, PROXY_PROVIDER } from './proxy-provider.interface';
+import { ProxyProvider } from './proxy-provider.interface';
 import { ProxyProviderName } from './proxy-provider.enum';
 import { ProxySubType } from '../dto/proxy-sub-type.enum';
 import { ConfigurationError } from '../errors/configuration-error';

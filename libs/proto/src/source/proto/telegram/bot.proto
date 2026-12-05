@@ -100,7 +100,7 @@ message GetTelegramBotByIdRequest {
   string id = 1;
   // Phase 1 (T2.3 multi-tenancy audit): optional for backward compat.
   // Phase 2 will make required. See audit.
-  optional string organization_id = 2;
+  string organization_id = 2;
 }
 
 message GetTelegramBotByIdSuccessResponse {

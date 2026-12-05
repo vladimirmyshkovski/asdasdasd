@@ -209,10 +209,18 @@ export class PublicationPublisherService {
     channelId,
     files,
   }: PublishPostInputDto): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
+    const channelResp =
+      await this.telegramChannelGrpcServiseProvider.getTelegramChannelById({
+        id: channelId,
+      });
+    if (!channelResp.success) {
+      throw new Error(channelResp.error?.message ?? 'UNRECOGNISED');
+    }
     const { success, error } =
       await this.telegramChannelGrpcServiseProvider.publishPost({
         channelId,
         files,
+        organizationId: channelResp.success.organizationId,
       });
     if (!success) {
       if (error) throw new Error(error.message);

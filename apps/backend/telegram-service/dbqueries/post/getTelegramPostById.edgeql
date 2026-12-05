@@ -1,4 +1,5 @@
 select TelegramPost {
+  organizationId,
   channel: { 
     id 
   },
@@ -12,5 +13,8 @@ select TelegramPost {
   raw,
   groupedId,
 }
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+filter .id = <uuid>$id and (
+  not exists <optional uuid>$organizationId
+  or .organizationId = <uuid>$organizationId
+)
 limit 1

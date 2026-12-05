@@ -20,7 +20,7 @@ let GelModule = GelModule_1 = class GelModule {
         };
     }
 };
-GelModule = GelModule_1 = tslib_1.__decorate([
+exports.GelModule = GelModule;
+exports.GelModule = GelModule = GelModule_1 = tslib_1.__decorate([
     (0, common_1.Module)({})
 ], GelModule);
-exports.GelModule = GelModule;

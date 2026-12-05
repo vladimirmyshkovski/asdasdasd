@@ -5,6 +5,7 @@ import type {
 
 export class UpdateTelegramAppPhoneCodeHashByIdInputDto implements UpdateTelegramAppPhoneCodeHashByIdArgs {
   id: string;
+  organizationId: string;
   phoneCodeHash: string;
 }
 

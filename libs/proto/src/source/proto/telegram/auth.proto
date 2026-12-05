@@ -11,7 +11,7 @@ service TelegramAuthService {
 message SendCodeByAppIdRequest {
   string id = 1;
   // Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest in app.proto.
-  optional string organization_id = 2;
+  string organization_id = 2;
 }
 
 message SendCodeByAppIdSuccessResponse {
@@ -38,7 +38,7 @@ message VerifyCodeByAppIdRequest {
   string id = 1;
   string code = 2;
   // Phase 2 (T2.3 multi-tenancy audit): see SendCodeByIdRequest in app.proto.
-  optional string organization_id = 3;
+  string organization_id = 3;
 }
 
 message VerifyCodeByAppIdSuccessResponse {

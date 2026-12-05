@@ -15,7 +15,7 @@ export class VerifyCodeByAppIdInputDto implements VerifyCodeByAppIdRequest {
   code: string;
 
   // Phase 2 (T2.3): extracted from JWT user.
-  organizationId?: string;
+  organizationId: string;
 }
 
 export class VerifyCodeByAppIdRequestDto extends VerifyCodeByAppIdInputDto {}

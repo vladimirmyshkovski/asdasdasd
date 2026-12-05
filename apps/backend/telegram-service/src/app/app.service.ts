@@ -280,7 +280,10 @@ export class TelegramAppService {
   ): Promise<SendCodeByIdResponseDto> {
     try {
       const { id, organizationId } = input;
-      const app = await this.database.getTelegramAppById({ id, organizationId });
+      const app = await this.database.getTelegramAppById({
+        id,
+        organizationId,
+      });
       if (!app) {
         return {
           error: {
@@ -315,7 +318,10 @@ export class TelegramAppService {
   ): Promise<VerifyCodeByIdResponseDto> {
     try {
       const { id, code, organizationId } = input;
-      const app = await this.database.getTelegramAppById({ id, organizationId });
+      const app = await this.database.getTelegramAppById({
+        id,
+        organizationId,
+      });
       if (!app) {
         return {
           error: {
