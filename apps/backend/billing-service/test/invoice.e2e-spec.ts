@@ -148,6 +148,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         planExpiresAt: new Date(),
         isActive: true,
       } as never);
+      app.invoiceDb.markInvoicePaid.mockResolvedValue({ id: invoiceId });
       app.walletDb.updateWalletBalances.mockResolvedValue(undefined);
       app.ledgerDb.createLedgerEntry.mockResolvedValue(undefined);
 
@@ -158,10 +159,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
       });
 
       expect(result.received).toBe(true);
-      expect(app.invoiceDb.updateInvoiceStatus).toHaveBeenCalledWith(
-        invoiceId,
-        'Paid',
-      );
+      expect(app.invoiceDb.markInvoicePaid).toHaveBeenCalledWith(invoiceId);
       expect(app.walletDb.updateWalletBalances).toHaveBeenCalledTimes(1);
       const callArgs = app.walletDb.updateWalletBalances.mock.calls[0];
       expect(callArgs[0]).toBeDefined();
@@ -203,6 +201,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
           planExpiresAt: new Date(),
           isActive: true,
         } as never);
+      app.invoiceDb.markInvoicePaid.mockResolvedValue({ id: invoiceId });
       app.walletDb.createWallet.mockResolvedValue(undefined);
       app.walletDb.updateWalletBalances.mockResolvedValue(undefined);
       app.ledgerDb.createLedgerEntry.mockResolvedValue(undefined);
@@ -216,6 +215,22 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
       expect(app.walletDb.createWallet).toHaveBeenCalledWith(orgId);
       const callArgs = app.walletDb.updateWalletBalances.mock.calls[0];
       expect(JSON.parse(callArgs[1] as string)[ResourceType.USD]).toBe(1000);
+    });
+
+    it('credits the wallet only once when invoice_paid is replayed', async () => {
+      const invoiceId = uuid();
+      app.invoiceDb.markInvoicePaid.mockResolvedValue(null);
+
+      const result = await invoiceService.processNowPaymentsWebhook({
+        invoiceId,
+        paymentStatus: 'invoice_paid',
+        paymentId: 'np-1',
+      });
+
+      expect(result).toEqual({ received: true, status: 'duplicate' });
+      expect(app.invoiceDb.markInvoicePaid).toHaveBeenCalledWith(invoiceId);
+      expect(app.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
 
     it('does NOT credit wallet on invoice_waiting (still pending)', async () => {

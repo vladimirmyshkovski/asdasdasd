@@ -30,6 +30,7 @@ type InvoiceMock = {
   getInvoicesByOrganizationId: jest.Mock;
   createInvoice: jest.Mock;
   updateInvoiceStatus: jest.Mock;
+  markInvoicePaid: jest.Mock;
   updateInvoiceNowPayments: jest.Mock;
 };
 
@@ -64,6 +65,7 @@ export const mockInvoiceDb = (): InvoiceMock => ({
   getInvoicesByOrganizationId: jest.fn(),
   createInvoice: jest.fn(),
   updateInvoiceStatus: jest.fn(),
+  markInvoicePaid: jest.fn(),
   updateInvoiceNowPayments: jest.fn(),
 });
 

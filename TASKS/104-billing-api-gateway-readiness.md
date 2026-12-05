@@ -45,8 +45,15 @@ PR-1 (merged via PR #197, squash `9bfb013e1`) closed the remaining webhook gaps:
 - Canonical key-sorted HMAC (NowPayments spec) with raw-body fallback.
 - 7 in-process e2e tests (valid, 401, 403, 400, key order, legacy header).
 
-Still open (next PRs): webhook replay/double-credit idempotency, gRPC webhook HMAC in
-billing-service, readiness re-score, `billing/AGENTS.md`, swagger polish.
+PR-2 (`feature/104-billing-webhook-idempotency`, in progress) closes the double-credit gap:
+
+- New EdgeQL `markInvoicePaid` updates the invoice **only if status != Paid**; the duplicate
+  webhook gets no row and returns `{ received: true, status: 'duplicate' }` without crediting.
+- Concurrent `invoice_paid` webhooks can no longer both credit the wallet.
+- Billing-service tests: 23 passed (new duplicate-replay case).
+
+Still open (next PRs): gRPC webhook HMAC in billing-service, readiness re-score,
+`billing/AGENTS.md`, swagger polish.
 
 ---
 
