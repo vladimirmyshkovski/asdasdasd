@@ -48,6 +48,24 @@ const ConfigSchema = z.object({
     refreshIn: z.string().default('7d'),
     bcryptSaltOrRound: z.coerce.number().int().min(4).max(15).default(10),
   }),
+  billing: z.object({
+    // Empty default = every webhook rejected; production must set the
+    // IPN secret from the NowPayments dashboard.
+    nowpaymentsWebhookSecret: z.string().default(''),
+    // Official NowPayments notification IPs + loopback for local dev.
+    // Override with a comma-separated NOWPAYMENTS_ALLOWED_IPS.
+    nowpaymentsAllowedIps: z
+      .string()
+      .default(
+        '51.89.194.21,51.75.77.69,138.201.172.58,65.21.158.36,127.0.0.1,::1',
+      )
+      .transform((s) =>
+        s
+          .split(',')
+          .map((ip) => ip.trim())
+          .filter((ip) => ip.length > 0),
+      ),
+  }),
 });
 
 const parsed = ConfigSchema.parse({
@@ -70,6 +88,10 @@ const parsed = ConfigSchema.parse({
     refreshIn: process.env.SECURITY_REFRESH_IN,
     bcryptSaltOrRound: process.env.SECURITY_BCRYPT_ROUNDS,
   },
+  billing: {
+    nowpaymentsWebhookSecret: process.env.NOWPAYMENTS_WEBHOOK_SECRET,
+    nowpaymentsAllowedIps: process.env.NOWPAYMENTS_ALLOWED_IPS,
+  },
 });
 
 const config: Config = {
@@ -91,6 +113,10 @@ const config: Config = {
     expiresIn: parsed.security.expiresIn,
     refreshIn: parsed.security.refreshIn,
     bcryptSaltOrRound: parsed.security.bcryptSaltOrRound,
+  },
+  billing: {
+    nowpaymentsWebhookSecret: parsed.billing.nowpaymentsWebhookSecret,
+    nowpaymentsAllowedIps: parsed.billing.nowpaymentsAllowedIps,
   },
 };
 

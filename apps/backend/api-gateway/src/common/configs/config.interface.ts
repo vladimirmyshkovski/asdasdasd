@@ -5,6 +5,7 @@ export interface Config {
   cors: CorsConfig;
   swagger: SwaggerConfig;
   security: SecurityConfig;
+  billing: BillingConfig;
 }
 
 export interface NestConfig {
@@ -35,6 +36,20 @@ export interface SecurityConfig {
   expiresIn: string;
   refreshIn: string;
   bcryptSaltOrRound: string | number;
+}
+
+export interface BillingConfig {
+  /**
+   * HMAC-SHA512 IPN secret from NowPayments dashboard. Empty = all
+   * webhooks rejected (secure default; production must set it).
+   */
+  nowpaymentsWebhookSecret: string;
+  /**
+   * Source IPs allowed to call the webhook. Defaults to the four
+   * NowPayments notification IPs plus loopback for local dev.
+   * Override with NOWPAYMENTS_ALLOWED_IPS (comma-separated).
+   */
+  nowpaymentsAllowedIps: string[];
 }
 
 export interface MailerConfig {

@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🟡 Backlog → 🚧 In Progress — audit pass done 2026-08-06 via PR (`feature/104-billing-api-gateway-audit`)
-**Branch**: `feature/104-billing-api-gateway-audit` from `develop`
+**Status**: 🚧 In Progress — webhook hardening (PR-1), audit re-check pending
+**Branch**: `feature/104-billing-webhook-hardening` from `develop`
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -26,6 +26,27 @@ Currently: 11 src files in api-gateway/billing (resolver-only + `nowpayments-web
 7. sub-PR 6: error handling + metrics (`kvads_billing_*`)
 8. sub-PR 7: AGENTS.md
 9. Final: e2e green + PRODUCTION_READINESS.md update
+
+---
+
+## Current state (2026-12-06)
+
+The 2026-08-06 audit is stale relative to code. Already landed before this pass:
+
+- `BillingResolver`: `GqlAuthGuard` + `PermissionGuard` + `BillingView/BillingDeposit/BillingWithdraw` + per-method throttles.
+- Webhook: HMAC-SHA512 verification, raw-body capture, `@Throttle(100/60s)`, `@Public()`.
+
+PR-1 (`feature/104-billing-webhook-hardening`) closes the remaining webhook gaps:
+
+- `NowPaymentsWebhookDto` with class-validator (global `whitelist` + `forbidNonWhitelisted` safe).
+- Source-IP allowlist (official NowPayments IPs + loopback) via `NOWPAYMENTS_ALLOWED_IPS`.
+- Config via `ConfigService` (`NOWPAYMENTS_WEBHOOK_SECRET`, allowlist) instead of `process.env`.
+- Official `x-nowpayments-sig` header + legacy `x-nowpayments-signature`.
+- Canonical key-sorted HMAC (NowPayments spec) with raw-body fallback.
+- 7 in-process e2e tests (valid, 401, 403, 400, key order, legacy header).
+
+Still open (next PRs): webhook replay/double-credit idempotency, gRPC webhook HMAC in
+billing-service, readiness re-score, `billing/AGENTS.md`, swagger polish.
 
 ---
 

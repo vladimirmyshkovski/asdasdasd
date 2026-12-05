@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Headers,
   HttpCode,
   HttpStatus,
@@ -9,104 +10,168 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
-import { Public } from '@auth';
+import { Public } from '../auth/decorators/public.decorator';
 import * as crypto from 'crypto';
 import { InvoiceGrpcService } from './invoice.client';
+import { NowPaymentsWebhookDto } from './dtos/nowpayments-webhook.dto';
 
 /**
  * NowPaymentsWebhookController — receives crypto payment callbacks from
  * NowPayments. Public endpoint (no JWT, no API key — NowPayments cannot
- * authenticate), protected by HMAC-SHA512 signature on the raw request
- * body. T1-2 audit fix.
+ * authenticate), protected by:
+ * - source-IP allowlist (official NowPayments notification IPs);
+ * - HMAC-SHA512 signature on the canonical (key-sorted) JSON body;
+ * - `@Throttle` to bound unauthenticated traffic.
  *
- * Security properties:
- * - `@Public()` bypasses `ApiKeyGuard` (no creds from NowPayments).
- * - `@Throttle({ default: { limit: 100, ttl: 60_000 } })` — 100 req/min/IP,
- *   protects against DoS while leaving headroom for legitimate retries.
- * - HMAC verification uses `crypto.timingSafeEqual` (constant-time) and
- *   validates length-mismatch early.
- * - 401 on missing/invalid signature — webhook is dropped, never
- *   forwarded to billing-service.
- * - Throttle runs BEFORE the signature check so unauthenticated traffic
- *   is rate-limited (cost-based DoS protection).
+ * HMAC accepts both `x-nowpayments-sig` (current NowPayments header) and
+ * the legacy `x-nowpayments-signature`. Verification tries the canonical
+ * sorted body first (NowPayments signs `JSON.stringify(sortObject(body))`)
+ * and falls back to the raw body for older clients that signed raw bytes.
  */
 @Controller('api/billing/nowpayments')
 @Public()
 export class NowPaymentsWebhookController {
   private readonly logger = new Logger(NowPaymentsWebhookController.name);
 
-  constructor(private readonly invoiceClient: InvoiceGrpcService) {}
+  constructor(
+    private readonly invoiceClient: InvoiceGrpcService,
+    private readonly config: ConfigService,
+  ) {}
 
   @Post('webhook')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 100, ttl: 60_000 } })
   async handleWebhook(
-    @Req() req: Request & { rawBody?: Buffer },
-    @Headers('x-nowpayments-signature') signature: string | undefined,
-    @Body() body: unknown,
+    @Req() req: Request & { rawBody?: Buffer; ip?: string },
+    @Headers('x-nowpayments-sig') signature: string | undefined,
+    @Headers('x-nowpayments-signature') legacySignature: string | undefined,
+    @Body() body: NowPaymentsWebhookDto,
   ): Promise<{ received: boolean }> {
-    if (!this.verifyWebhookSignature(req.rawBody, signature)) {
+    const clientIp = this.getClientIp(req);
+    if (!this.isAllowedIp(clientIp)) {
+      this.logger.warn(`Rejected NowPayments webhook from IP ${clientIp}`);
+      throw new ForbiddenException('Webhook source IP is not allowed');
+    }
+
+    if (
+      !this.verifyWebhookSignature(
+        req.rawBody,
+        body,
+        signature ?? legacySignature,
+      )
+    ) {
       this.logger.warn(
-        `Rejected NowPayments webhook: missing or invalid signature`,
+        `Rejected NowPayments webhook from ${clientIp}: missing or invalid signature`,
       );
       throw new UnauthorizedException('Invalid webhook signature');
     }
 
-    this.logger.log(`NowPayments webhook received: ${JSON.stringify(body)}`);
-
-    const payload = body as {
-      invoice_id?: string;
-      payment_status?: string;
-      payment_id?: string;
-      pay_address?: string;
-      pay_amount?: number;
-      pay_currency?: string;
-      actually_paid?: number;
-      order_id?: string;
-    };
+    this.logger.log(
+      `NowPayments webhook received: invoice=${body.invoice_id ?? ''} status=${body.payment_status}`,
+    );
 
     await this.invoiceClient.processNowPaymentsWebhook({
-      invoiceId: payload.invoice_id ?? '',
-      paymentStatus: payload.payment_status ?? '',
-      paymentId: payload.payment_id ?? '',
-      payAddress: payload.pay_address,
-      payAmount: payload.pay_amount,
-      payCurrency: payload.pay_currency,
-      actuallyPaid: payload.actually_paid,
-      orderId: payload.order_id,
+      invoiceId: body.invoice_id ?? '',
+      paymentStatus: body.payment_status,
+      paymentId: body.payment_id ?? '',
+      payAddress: body.pay_address,
+      payAmount: body.pay_amount,
+      payCurrency: body.pay_currency,
+      actuallyPaid: body.actually_paid,
+      orderId: body.order_id,
     });
 
     return { received: true };
   }
 
+  private getClientIp(req: Request & { ip?: string }): string {
+    const forwarded = req.headers?.['x-forwarded-for'];
+    const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    const first = raw?.split(',')[0]?.trim();
+    return this.normalizeIp(first || req.ip || '');
+  }
+
+  private normalizeIp(ip: string): string {
+    return ip.replace(/^::ffff:/, '').trim();
+  }
+
+  private isAllowedIp(ip: string): boolean {
+    const allowed =
+      this.config.get<string[]>('billing.nowpaymentsAllowedIps') ?? [];
+    return ip.length > 0 && allowed.includes(ip);
+  }
+
   private verifyWebhookSignature(
     rawBody: Buffer | undefined,
+    body: NowPaymentsWebhookDto,
     signature: string | undefined,
   ): boolean {
-    const secret = process.env.NOWPAYMENTS_WEBHOOK_SECRET;
-    if (!rawBody || !signature || !secret) {
+    const secret =
+      this.config.get<string>('billing.nowpaymentsWebhookSecret') ?? '';
+    if (!signature || !secret) {
       return false;
     }
 
-    const expectedHex = crypto
-      .createHmac('sha512', secret)
-      .update(rawBody)
-      .digest('hex');
+    const sig = signature.trim().toLowerCase();
+    if (this.safeEqual(sig, this.hmac(secret, stableStringify(body)))) {
+      return true;
+    }
 
-    let sigBuffer: Buffer;
-    let expBuffer: Buffer;
+    if (rawBody) {
+      try {
+        const rawPayload: unknown = JSON.parse(rawBody.toString('utf8'));
+        if (
+          this.safeEqual(sig, this.hmac(secret, stableStringify(rawPayload)))
+        ) {
+          return true;
+        }
+      } catch {
+        // Not valid JSON — fall through to the raw-bytes comparison.
+      }
+      return this.safeEqual(sig, this.hmac(secret, rawBody));
+    }
+
+    return false;
+  }
+
+  private hmac(secret: string, value: string | Buffer): string {
+    return crypto.createHmac('sha512', secret).update(value).digest('hex');
+  }
+
+  private safeEqual(expectedHex: string, actualHex: string): boolean {
+    let expected: Buffer;
+    let actual: Buffer;
     try {
-      sigBuffer = Buffer.from(signature, 'hex');
-      expBuffer = Buffer.from(expectedHex, 'hex');
+      expected = Buffer.from(expectedHex, 'hex');
+      actual = Buffer.from(actualHex, 'hex');
     } catch {
       return false;
     }
-
-    if (sigBuffer.length !== expBuffer.length) {
-      return false;
-    }
-
-    return crypto.timingSafeEqual(sigBuffer, expBuffer);
+    return (
+      expected.length === actual.length &&
+      crypto.timingSafeEqual(expected, actual)
+    );
   }
+}
+
+/**
+ * NowPayments signs a JSON body whose object keys are sorted recursively
+ * (see their IPN docs). JSON.stringify of this function matches their
+ * canonical form. Arrays keep their order.
+ */
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringify(item)).join(',')}]`;
+  }
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record).sort();
+    return `{${keys
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
 }
