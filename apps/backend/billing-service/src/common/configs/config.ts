@@ -34,6 +34,8 @@ const billingConfigSchema = z.object({
     apiKey: z.string().min(1, 'NOWPAYMENTS_API_KEY is required'),
     baseUrl: z.string().url().default('https://api.nowpayments.io/v1'),
     webhookSecret: z.string().min(1, 'NOWPAYMENTS_WEBHOOK_SECRET is required'),
+    // Shared with api-gateway. Empty = reject all gRPC webhook calls.
+    internalWebhookSecret: z.string().default(''),
   }),
   sentry: z.object({
     dsn: z.string().url().optional(),
@@ -60,6 +62,7 @@ const rawConfig = {
     apiKey: process.env.NOWPAYMENTS_API_KEY,
     baseUrl: process.env.NOWPAYMENTS_BASE_URL,
     webhookSecret: process.env.NOWPAYMENTS_WEBHOOK_SECRET,
+    internalWebhookSecret: process.env.INTERNAL_WEBHOOK_SECRET,
   },
   sentry: {
     dsn: process.env.SENTRY_DSN,
