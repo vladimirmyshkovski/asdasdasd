@@ -10,8 +10,8 @@ class GelService {
         });
     }
 }
+exports.GelService = GelService;
 tslib_1.__decorate([
     (0, common_1.Inject)("GEL_CLIENT"),
     tslib_1.__metadata("design:type", Object)
 ], GelService.prototype, "client", void 0);
-exports.GelService = GelService;
