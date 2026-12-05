@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🚧 In Progress — PR-1 merged, replay/idempotency + audit re-check pending
-**Branch**: `feature/104-billing-webhook-hardening` (merged, PR #197, squash `9bfb013e1`)
+**Status**: 🚧 In Progress — PR-1 + PR-2 merged, gRPC webhook auth + audit re-check pending
+**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198)
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -45,7 +45,7 @@ PR-1 (merged via PR #197, squash `9bfb013e1`) closed the remaining webhook gaps:
 - Canonical key-sorted HMAC (NowPayments spec) with raw-body fallback.
 - 7 in-process e2e tests (valid, 401, 403, 400, key order, legacy header).
 
-PR-2 (`feature/104-billing-webhook-idempotency`, in progress) closes the double-credit gap:
+PR-2 (merged via PR #198, squash `aaca6aaf2`) closed the double-credit gap:
 
 - New EdgeQL `markInvoicePaid` updates the invoice **only if status != Paid**; the duplicate
   webhook gets no row and returns `{ received: true, status: 'duplicate' }` without crediting.
