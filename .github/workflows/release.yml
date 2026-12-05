@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 env:
@@ -30,10 +30,10 @@ jobs:
           version: 9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.9.0
+          node-version: 22.22.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_PAT }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PAT || github.token }}
         run: pnpm exec semantic-release
