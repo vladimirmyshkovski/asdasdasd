@@ -20,6 +20,7 @@ export const getInvoiceById = jest.fn();
 export const getInvoicesByOrganizationId = jest.fn();
 export const createInvoice = jest.fn();
 export const updateInvoiceStatus = jest.fn();
+export const markInvoicePaid = jest.fn();
 export const updateInvoiceNowPayments = jest.fn();
 
 export const getBillingPlanById = jest.fn();

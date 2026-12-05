@@ -140,11 +140,21 @@ export class InvoiceService {
       invoice_expired: PaymentStatus.Expired,
     };
 
-    const gelStatus = statusMap[payload.paymentStatus] ?? PaymentStatus.Pending;
-    await this.db.updateInvoiceStatus(payload.invoiceId, gelStatus);
-
     if (payload.paymentStatus === 'invoice_paid') {
+      // Atomic transition prevents duplicate/replayed webhooks from
+      // double-crediting the wallet. Only the first caller gets a row.
+      const markedPaid = await this.db.markInvoicePaid(payload.invoiceId);
+      if (!markedPaid) {
+        this.logger.warn(
+          `processNowPaymentsWebhook: duplicate invoice_paid for ${payload.invoiceId}`,
+        );
+        return { received: true, status: 'duplicate' };
+      }
       await this.creditWalletOnPayment(payload.invoiceId);
+    } else {
+      const gelStatus =
+        statusMap[payload.paymentStatus] ?? PaymentStatus.Pending;
+      await this.db.updateInvoiceStatus(payload.invoiceId, gelStatus);
     }
 
     const actionByStatus: Record<
