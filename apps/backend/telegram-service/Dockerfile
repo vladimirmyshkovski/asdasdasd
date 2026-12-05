@@ -23,6 +23,7 @@ RUN apk add --no-cache protobuf
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
 RUN pnpm --filter @kvads/proto build && \
     pnpm --filter @kvads/common-module build && \
+    pnpm --filter @kvads/proxy-client-module build && \
     pnpm --filter @kvads/gel-module build && \
     pnpm --filter @kvads/logger-module build && \
     pnpm --filter @kvads/minio-client-module build && \
@@ -38,7 +39,7 @@ RUN pnpm --filter telegram-service --prod deploy /prod && \
     cp -r apps/backend/telegram-service/dist/ /prod/dist/ && \
     cp -r apps/backend/telegram-service/edgeql/ /prod/edgeql/ && \
     # Copy dist/ of workspace packages (pnpm deploy doesn't include them)
-    for mod in @kvads/gel-module @kvads/common-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
+    for mod in @kvads/gel-module @kvads/common-module @kvads/proxy-client-module @kvads/logger-module @kvads/minio-client-module @kvads/proto; do \
         pkg_name=${mod#@kvads/}; \
         if [ -d "modules/$pkg_name/dist" ]; then \
             cp -r "modules/$pkg_name/dist" "/prod/node_modules/$mod/dist" 2>/dev/null || true; \
