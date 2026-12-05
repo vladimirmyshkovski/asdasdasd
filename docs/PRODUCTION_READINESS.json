@@ -61,55 +61,46 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 41,
+      "score": 67,
       "status": "not-production-ready",
-      "last_audit": "2026-08-26",
-      "audit_doc": "docs/audits/telegram-honest-audit-2026-08-26.md",
+      "last_audit": "2026-12-06",
+      "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
       "t1_blockers": [
-        {
-          "id": "T1-AG-1",
-          "severity": "CRITICAL",
-          "location": "apps/backend/api-gateway/src/telegram/{app,auth,legacyauth}/*.controller.ts",
-          "description": "3 REST controllers (app, auth, legacyauth) have NO @UseGuards. sendCode/verify endpoints unauthenticated trigger MTProto on user Telegram accounts."
-        },
         {
           "id": "T1-AG-2",
           "severity": "HIGH",
-          "location": "apps/backend/api-gateway/src/telegram/channel/channel.resolver.ts:45,63",
-          "description": "console.log of input and error bypass structured logger; production log leak."
+          "location": "apps/backend/api-gateway/src/telegram/app/app.service.ts:267,291",
+          "description": "console.log of full request payloads in verifyCodeById and deactivateById. Original channel.resolver sites are clean; this is a re-opened T1 at a new location."
+        },
+        {
+          "id": "T1-AG-4",
+          "severity": "HIGH",
+          "location": "apps/backend/api-gateway/src/telegram/app/app.controller.ts:createTelegramApp",
+          "description": "createTelegramApp passes payload.organizationId from the request body instead of the JWT account; a caller can create an app under another tenant."
+        }
+      ],
+      "t1_closed": [
+        {
+          "id": "T1-AG-1",
+          "closed_in": "PR #157",
+          "evidence": "JwtAuthGuard on app/proxy/legacy controllers; ApiKeyGuard on channel; auth controller is an empty stub."
         },
         {
           "id": "T1-AG-3",
-          "severity": "MEDIUM",
-          "location": "apps/backend/api-gateway/src/telegram/auth/{auth,legacyauth}.controller.ts:4",
-          "description": "parseGRPCResponse imported from legacy ../../common/helpers path; canonical is @kvads/common-module per #109/#152."
+          "closed_in": "PR #157",
+          "evidence": "parseGRPCResponse imported from @kvads/common-module; legacy path removed."
         }
       ],
       "t3_backlog": [
         {
-          "item": "§9 E2e tests for telegram endpoints (minimum 5 happy + 5 negative)",
+          "item": "§9 Negative e2e: 401/403/400 for telegram REST + auth/legacy/proxy happy paths",
           "section": "9",
-          "points_potential": 10
+          "points_potential": 6
         },
         {
-          "item": "§13 AGENTS.md for api-gateway/src/telegram/ (does not exist)",
-          "section": "13",
+          "item": "§3 Permission model for telegram mutations (TelegramApp*/TelegramChannel*)",
+          "section": "3",
           "points_potential": 4
-        },
-        {
-          "item": "§1 Inline anon user types → JwtUserPayload",
-          "section": "1",
-          "points_potential": 2
-        },
-        {
-          "item": "§12 app.service.ts uses raw Observable+firstValueFrom instead of parseGRPCResponse",
-          "section": "12",
-          "points_potential": 4
-        },
-        {
-          "item": "§14 Mark legacyauth/* endpoints @Deprecated()",
-          "section": "14",
-          "points_potential": 5
         },
         {
           "item": "§6 REST controllers use proto types as @Body() instead of validated DTOs",
@@ -117,82 +108,73 @@
           "points_potential": 3
         },
         {
-          "item": "§7 kvads_telegram_* custom metrics (mirror billing PR #142/#146)",
-          "section": "7",
-          "points_potential": 2
-        },
-        {
-          "item": "§4 @Throttle on sendCode/verify (MTProto rate-limit exposure)",
-          "section": "4",
+          "item": "§12 app.service.ts uses raw Observable+firstValueFrom; no getTelegramServiceError helper",
+          "section": "12",
           "points_potential": 4
         },
         {
-          "item": "Endpoint taxonomy per ARCHITECTURE_CONCERNS #1",
-          "section": "arch",
-          "points_potential": 0
+          "item": "§14 Runtime @Deprecated marker + removal date for legacyauth",
+          "section": "14",
+          "points_potential": 4
         },
         {
-          "item": "E2e seed infrastructure per ARCHITECTURE_CONCERNS #2",
-          "section": "arch",
-          "points_potential": 0
+          "item": "§4 Per-endpoint throttles on remaining proxy methods (send/join/leave/forward)",
+          "section": "4",
+          "points_potential": 2
         },
         {
-          "item": "Update ARCHITECTURE_CONCERNS #3 (leaf-service finding)",
-          "section": "arch",
-          "points_potential": 0
+          "item": "§2 getTelegramServiceError() helper",
+          "section": "2",
+          "points_potential": 2
+        },
+        {
+          "item": "§1 Inline anon user types → JwtUserPayload",
+          "section": "1",
+          "points_potential": 1
+        },
+        {
+          "item": "§8 @ApiOperation on remaining methods",
+          "section": "8",
+          "points_potential": 1
+        },
+        {
+          "item": "§13 Per-subdomain documentation",
+          "section": "13",
+          "points_potential": 1
         },
         {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
-      ]
+      ],
+      "next_steps": "Fix T1-AG-2 (remove console.log payloads) and T1-AG-4 (take organizationId from JWT in createTelegramApp), then permission model + negative e2e + DTO refactor."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 58,
+      "score": 68,
       "status": "not-production-ready",
-      "last_audit": "2026-08-26",
-      "audit_doc": "docs/audits/telegram-honest-audit-2026-08-26.md",
-      "t1_blockers": [
+      "last_audit": "2026-12-06",
+      "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
+      "t1_blockers": [],
+      "t1_closed": [
         {
           "id": "T1-TS-1",
-          "severity": "HIGH",
-          "location": "apps/backend/telegram-service/src/bot/bot.controller.ts:36-41",
-          "description": "handleWebhookByBotId is empty stub returning {}. No signature verification, no update parsing."
+          "status": "planned",
+          "closed_in": "PR #159 (reclassified PLANNED)",
+          "evidence": "handleWebhookByBotId remains a documented stub; TelegramBotModule registers no controller, so the RPC has 0 callers. Revisit with HTTP webhook + bot runner."
         },
         {
           "id": "T1-TS-2",
-          "severity": "MEDIUM",
-          "location": "apps/backend/telegram-service/src/app.module.ts:6-25",
-          "description": "Proxy credentials (ASOCKS_API_KEY, IPROYAL_API_KEY) read from process.env without Zod validation."
+          "closed_in": "PR #160",
+          "evidence": "ProxyEnvSchema + config.spec.ts fail fast when TELEGRAM_USE_PROXY=true without credentials."
         }
       ],
       "t3_backlog": [
         {
-          "item": "§9 Unit/integration tests for telegram-service (0 tests currently)",
+          "item": "§9 Unit/integration tests for telegram-service (only config.spec.ts exists)",
           "section": "9",
-          "points_potential": 8
-        },
-        {
-          "item": "§21 Multi-tenancy EdgeQL filter verification",
-          "section": "21",
-          "points_potential": 2
-        },
-        {
-          "item": "§16 117 throw new Error → RpcException translation",
-          "section": "16",
-          "points_potential": 2
-        },
-        {
-          "item": "§19 Job ID determinism for Bull queue idempotency",
-          "section": "19",
-          "points_potential": 1
-        },
-        {
-          "item": "§2 gRPC health check (grpc.health.v1.Health.Check) for k8s",
-          "section": "2",
-          "points_potential": 1
+          "points_potential": 7
         },
         {
           "item": "§3 Internal call validation for inter-service organizationId",
@@ -210,11 +192,37 @@
           "points_potential": 2
         },
         {
+          "item": "§21 Review 6 EdgeQL queries without organizationId (bulk inserts + getAllTelegramAppIds)",
+          "section": "21",
+          "points_potential": 1
+        },
+        {
+          "item": "§16 Remaining raw throw new Error paths → structured RpcException",
+          "section": "16",
+          "points_potential": 1
+        },
+        {
+          "item": "§19 Job ID determinism for Bull queue idempotency",
+          "section": "19",
+          "points_potential": 1
+        },
+        {
+          "item": "§2 gRPC health check (grpc.health.v1.Health.Check) for k8s",
+          "section": "2",
+          "points_potential": 1
+        },
+        {
+          "item": "Bot controller registration + list/count implementation (enables bot e2e)",
+          "section": "arch",
+          "points_potential": 0
+        },
+        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
-      ]
+      ],
+      "next_steps": "Service is T1-clean. Focus on provider/integration tests, internal organizationId validation, and the bot controller gap before bot e2e."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
