@@ -1,7 +1,7 @@
 # Task #157: Telegram readiness re-audit
 
-**Status**: In Progress
-**Branch**: `docs/157-telegram-readiness-reaudit`
+**Status**: Done
+**Branch**: `docs/157-telegram-readiness-reaudit` (merged, PR #196, squash `cd9a21ef3`)
 
 ---
 
@@ -38,3 +38,10 @@ files, and update the machine-readable and human scoreboards with evidence.
 
 - Scope: audit + scoreboard only; new fixes go to separate tasks.
 - Do not inflate: score only what the checklist sections actually verify.
+
+## Done (2026-12-06)
+
+- PR #196 merged to `develop` as `cd9a21ef3`; Readiness JSON Gate green.
+- Follow-ups tracked in the audit: T1-AG-2 (console.log payloads), T1-AG-4 (app tenant
+  spoofing), bot controller registration, permission model, DTO refactor, negative e2e,
+  service tests.

@@ -70,7 +70,7 @@ kanban-plugin: board
 
 - [x] **152.** [[./152-host-build-rimraf-fix.md|`rimraf dist` → `rm -rf dist` механическая замена]]
 - [x] **153.** [[./153-proxy-client-telegram-integration.md|Integrate proxy-client-module в telegram-service]] — done 2026-08-21. Soft-fail providers + @Optional() DI + getSessionWithProxy() + conditional consumer usage через `TELEGRAM_USE_PROXY=true`. e2e 140/5/0 ✅. Branch `feature/153-proxy-client-telegram-integration`, commit `afd64b448`. e2e test отложен → отдельная задача #154 (нужен telegram-service в test stack). → [[./153-proxy-client-telegram-integration]] — permanent fix для host-side `pnpm --filter @kvads/*-module build` (после закрытия TASKS/151 через infra workaround). pnpm 9.15.0 hoisting bug не лечится config'ом, но конкретный симптом в prebuild скриптах обходится заменой `rimraf` на встроенный `rm -rf`. Backlog — не блокирует e2e.
-- [/] **157.** [[./157-telegram-readiness-reaudit.md|Telegram readiness re-audit]] — In Progress. Gateway 67/100 (2 T1), service 68/100 (0 open T1); audit doc `telegram-readiness-reaudit-2026-12-06.md`; readiness gate now supports `t1_closed`.
+- [x] **157.** [[./157-telegram-readiness-reaudit.md|Telegram readiness re-audit]] — Done via PR #196 (squash `cd9a21ef3`, 2026-12-06). Gateway 67/100 (2 T1), service 68/100 (0 open T1); readiness gate now supports `t1_closed`.
 ## In Progress
 
 - [x] **158.** [[./158-t2.1-telegram-own-e2e.md|T2.1 telegram own-method e2e (18 reachable endpoints)]] — Done via PR #195 (squash `5bf51e58e`, 2026-12-05). E2E 158/5/0; telegram-service wired into infra/ci; bot RPCs remain a follow-up.
