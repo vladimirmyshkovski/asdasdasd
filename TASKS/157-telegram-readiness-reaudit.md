@@ -1,7 +1,7 @@
 # Task #157: Telegram readiness re-audit
 
-**Status**: Backlog
-**Branch**: TBD
+**Status**: In Progress
+**Branch**: `docs/157-telegram-readiness-reaudit`
 
 ---
 
@@ -24,6 +24,15 @@ files, and update the machine-readable and human scoreboards with evidence.
 - `docs/PRODUCTION_READINESS.md` scoreboard and history updated.
 - `TASKS/103`, `TASKS/155` cross-references updated where needed.
 - `pnpm readiness:check` passes; no unrelated score changes.
+
+## Result (2026-12-06)
+
+- `api-gateway/telegram`: **57 → 67/100**; T1-AG-1 + T1-AG-3 closed, T1-AG-2 re-opened at
+  `app.service.ts:267,291`, new T1-AG-4 (createTelegramApp trusts body `organizationId`).
+- `telegram-service`: **60 → 68/100**; T1-TS-2 closed, T1-TS-1 PLANNED; 0 open T1.
+- New audit: `docs/audits/telegram-readiness-reaudit-2026-12-06.md`.
+- Readiness verifier now accepts a removed T1 only when the domain lists it in `t1_closed`
+  with `id`, `closed_in`, `evidence`; `pnpm readiness:check` passes (1 expected warning: new T1-AG-4).
 
 ## Notes
 
