@@ -20,7 +20,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/auth.proto',
       ),
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
     },
   } as const,
   [TELEGRAM_LEGACY_AUTH_SERVICE_NAME]: {
@@ -33,7 +33,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/legacyauth.proto',
       ),
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
     },
   } as const,
   [TELEGRAM_APP_SERVICE_NAME]: {
@@ -46,7 +46,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
       ),
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
     },
   } as const,
   [TELEGRAM_BOT_SERVICE_NAME]: {
@@ -58,7 +58,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/bot.proto',
       ),
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
     },
   } as const,
   [TELEGRAM_POST_SERVICE_NAME]: {
@@ -70,7 +70,7 @@ export const options = {
         __dirname,
         '../../../node_modules/@kvads/proto/src/source/proto/telegram/post.proto',
       ),
-      url: 'localhost:4003',
+      url: process.env.TELEGRAM_SERVICE_URL ?? 'localhost:4003',
     },
   } as const,
 } as const;

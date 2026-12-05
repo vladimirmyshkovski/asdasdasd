@@ -101,5 +101,8 @@ The "Pass organizationId" step is not search-replace — each call needs context
   api-gateway (admined channels, message history, update-post DTO).
 - **Bootstrap policy:** `GetTelegramChannelById` and the internal post read accept optional
   `organizationId` (tenant filter applies when provided). Mutating RPCs remain org-scoped.
-- **Remaining:** PR-4 (add telegram-service to `infra/test/docker-compose.yml`), PR-5 (T2.1
-  own-method e2e tests), auth queue `verifyCode` org plumbing, PR #186 CI green.
+- **PR-4 complete:** telegram-service added to `infra/test/docker-compose.yml` (+ `telegram` DB
+  migrations in `init-edgedb.sh`, `TELEGRAM_SERVICE_URL` for api, gRPC URL from env, health test).
+  Fixed `z.coerce.boolean()` proxy-env bug that made `TELEGRAM_USE_PROXY=false` crash the service.
+  `pnpm test:e2e:local:teardown` → **14 suites, 140 passed, 5 skipped, 0 failed** with telegram up.
+- **Remaining:** PR-5 (T2.1 own-method e2e tests) and PR #186 CI chat-confirm / merge.
