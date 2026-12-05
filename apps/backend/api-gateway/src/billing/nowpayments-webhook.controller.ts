@@ -11,6 +11,15 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  ApiBadRequestResponse,
+  ApiForbiddenResponse,
+  ApiHeader,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { Request } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../auth/decorators/public.decorator';
@@ -32,6 +41,7 @@ import { NowPaymentsWebhookDto } from './dtos/nowpayments-webhook.dto';
  * and falls back to the raw body for older clients that signed raw bytes.
  */
 @Controller('api/billing/nowpayments')
+@ApiTags('billing')
 @Public()
 export class NowPaymentsWebhookController {
   private readonly logger = new Logger(NowPaymentsWebhookController.name);
@@ -44,6 +54,20 @@ export class NowPaymentsWebhookController {
   @Post('webhook')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 100, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Receive a NowPayments IPN webhook',
+    description:
+      'Public endpoint authenticated by the NowPayments HMAC-SHA512 signature and a source-IP allowlist. Replays are deduplicated in billing-service.',
+  })
+  @ApiHeader({
+    name: 'x-nowpayments-sig',
+    description: 'HMAC-SHA512 hex digest of the key-sorted JSON body',
+    required: true,
+  })
+  @ApiOkResponse({ description: 'Webhook accepted' })
+  @ApiBadRequestResponse({ description: 'Invalid payload shape' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid signature' })
+  @ApiForbiddenResponse({ description: 'Source IP is not allowlisted' })
   async handleWebhook(
     @Req() req: Request & { rawBody?: Buffer; ip?: string },
     @Headers('x-nowpayments-sig') signature: string | undefined,
