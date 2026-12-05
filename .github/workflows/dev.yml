@@ -66,11 +66,12 @@ jobs:
           if [ "$site" = true ]; then
             add site apps/frontend/site/Dockerfile
           fi
-          # A label-only e2e run still needs the three backend images the REST suite pulls.
+          # A label-only e2e run still needs the four backend images the REST suite pulls.
           if [ "$RUN_E2E_LABEL" = 'true' ] && [ "$backend" = false ]; then
             add api-gateway apps/backend/api-gateway/Dockerfile
             add auth-service apps/backend/auth-service/Dockerfile
             add cms-service apps/backend/cms-service/Dockerfile
+            add telegram-service apps/backend/telegram-service/Dockerfile
           fi
 
           {

@@ -55,6 +55,7 @@ services:
       - ../../apps/backend/auth-service/dbschema:/dbschema/auth:ro
       - ../../apps/backend/cms-service/dbschema:/dbschema/cms:ro
       - ../../apps/backend/api-gateway/dbschema:/dbschema/api:ro
+      - ../../apps/backend/telegram-service/dbschema:/dbschema/telegram:ro
     environment:
       EDGEDB_HOST: edgedb
       EDGEDB_PORT: '5656'
@@ -104,6 +105,29 @@ services:
       init-edgedb:
         condition: service_completed_successfully
 
+  telegram:
+    image: ghcr.io/vladimirmyshkovski/telegram-service:${TAG:-latest}
+    container_name: kvads-ci-telegram
+    hostname: telegram
+    environment:
+      PORT: 4003
+      GEL_DSN: gel://edgedb:secret@edgedb:5656/telegram
+      GEL_CLIENT_TLS_SECURITY: insecure
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      TELEGRAM_USE_PROXY: 'false'
+      POSTHOG_API_KEY: test-posthog-key
+      NOVU_API_KEY: test-api-key-for-ci
+    ports:
+      - '4003:4003'
+    depends_on:
+      edgedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init-edgedb:
+        condition: service_completed_successfully
+
   api:
     image: ghcr.io/vladimirmyshkovski/api-gateway:${TAG:-latest}
     container_name: kvads-ci-api
@@ -113,6 +137,7 @@ services:
       JWT_ACCESS_SECRET: ci-test-secret
       AUTH_SERVICE_URL: auth:4001
       CMS_SERVICE_URL: cms:4002
+      TELEGRAM_SERVICE_URL: telegram:4003
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main
       GEL_CLIENT_TLS_SECURITY: insecure
     ports:
@@ -121,6 +146,8 @@ services:
       auth:
         condition: service_started
       cms:
+        condition: service_started
+      telegram:
         condition: service_started
       redis:
         condition: service_healthy

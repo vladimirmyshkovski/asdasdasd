@@ -16,7 +16,6 @@ import {
 import {
   CreateTelegramAppRequestDto,
   CreateTelegramAppResponseDto,
-  GetTelegramAppsByAccountRequestDto,
   GetTelegramAppsByAccountResponseDto,
 } from './dtos';
 import { TelegramAppService } from './app.service';
@@ -59,7 +58,6 @@ export class TelegramAppController {
     type: GetTelegramAppsByAccountResponseDto,
   })
   async getTelegramAppsByAccount(
-    @Param() request: GetTelegramAppsByAccountRequestDto,
     @JwtUser() user: { token: string; account: string },
   ) {
     const { account: organizationId } = user;
@@ -96,23 +94,8 @@ export class TelegramAppController {
   }
 
   /**
-   * Get telegram app by id
-   */
-  @Get(':id')
-  @ApiOkResponse({
-    description: 'Get telegram app by id',
-  })
-  async getTelegramAppById(
-    @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
-  ): Promise<unknown> {
-    const { account: organizationId } = user;
-    const request: GetTelegramAppByIdRequest = { id, organizationId };
-    return await this.telegramAppService.getTelegramAppById(request);
-  }
-
-  /**
-   * Get count of telegram apps for current account
+   * Get count of telegram apps for current account.
+   * Must stay above `:id`, otherwise Express matches "count" as an id.
    */
   @Get('count')
   @ApiOkResponse({
@@ -126,5 +109,21 @@ export class TelegramAppController {
     return await this.telegramAppService.getTelegramAppsCountByAccount(
       request as GetTelegramAppsCountByAccountRequest,
     );
+  }
+
+  /**
+   * Get telegram app by id
+   */
+  @Get(':id')
+  @ApiOkResponse({
+    description: 'Get telegram app by id',
+  })
+  async getTelegramAppById(
+    @Param('id') id: string,
+    @JwtUser() user: { token: string; account: string },
+  ): Promise<unknown> {
+    const { account: organizationId } = user;
+    const request: GetTelegramAppByIdRequest = { id, organizationId };
+    return await this.telegramAppService.getTelegramAppById(request);
   }
 }
