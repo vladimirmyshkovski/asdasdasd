@@ -1,4 +1,4 @@
-import { Controller, Logger } from '@nestjs/common';
+import { Controller, Logger, UseGuards } from '@nestjs/common';
 import {
   InvoiceServiceController,
   InvoiceServiceControllerMethods,
@@ -8,6 +8,7 @@ import {
   type NowPaymentsWebhookResponse,
 } from '@kvads/proto/target/billing/invoice.pb';
 import { InvoiceService } from './invoice.service';
+import { InternalWebhookGuard } from './guards/internal-webhook.guard';
 
 /**
  * InvoiceController — implements InvoiceServiceController from generated proto.
@@ -30,6 +31,7 @@ export class InvoiceController implements InvoiceServiceController {
     );
   }
 
+  @UseGuards(InternalWebhookGuard)
   async processNowPaymentsWebhook(
     request: NowPaymentsWebhookRequest,
   ): Promise<NowPaymentsWebhookResponse> {

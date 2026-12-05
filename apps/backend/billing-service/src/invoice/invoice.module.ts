@@ -8,6 +8,7 @@ import { IdempotencyModule } from '../idempotency/idempotency.module';
 import { WalletModule } from '../wallet/wallet.module';
 import { LedgerModule } from '../ledger/ledger.module';
 import { AuditLogModule } from '../audit-log';
+import { InternalWebhookGuard } from './guards/internal-webhook.guard';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { AuditLogModule } from '../audit-log';
     AuditLogModule,
   ],
   controllers: [InvoiceController],
-  providers: [InvoiceService, InvoiceDatabaseProvider],
+  providers: [InvoiceService, InvoiceDatabaseProvider, InternalWebhookGuard],
   exports: [InvoiceService, InvoiceDatabaseProvider],
 })
 export class InvoiceModule {}

@@ -1,7 +1,10 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClientGrpc } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import {
   INVOICE_SERVICE_NAME,
+  type InvoiceServiceClient,
   type InvoiceServiceController,
 } from './proto-exports';
 import { parseGRPCResponse } from '../common/helpers';
@@ -13,6 +16,7 @@ export class InvoiceGrpcService implements OnModuleInit {
   constructor(
     @Inject(INVOICE_SERVICE_NAME)
     private invoiceGrpcClient: ClientGrpc,
+    private readonly config: ConfigService,
   ) {}
 
   onModuleInit() {
@@ -50,17 +54,33 @@ export class InvoiceGrpcService implements OnModuleInit {
     actuallyPaid?: number;
     orderId?: string;
   }) {
+    const metadata = new Metadata();
+    metadata.set(
+      'x-internal-webhook-secret',
+      this.config.get<string>('billing.internalWebhookSecret') ?? '',
+    );
+
+    // Generated client types omit the metadata argument; the runtime
+    // unary method forwards it to gRPC.
+    const rpc = this.invoiceGrpcService.processNowPaymentsWebhook as unknown as (
+      request: Parameters<InvoiceServiceClient['processNowPaymentsWebhook']>[0],
+      metadata: Metadata,
+    ) => ReturnType<InvoiceServiceClient['processNowPaymentsWebhook']>;
+
     return parseGRPCResponse(
-      this.invoiceGrpcService.processNowPaymentsWebhook({
-        invoiceId: args.invoiceId,
-        paymentStatus: args.paymentStatus,
-        paymentId: args.paymentId,
-        payAddress: args.payAddress ?? '',
-        payAmount: args.payAmount ?? 0,
-        payCurrency: args.payCurrency ?? '',
-        actuallyPaid: args.actuallyPaid ?? 0,
-        orderId: args.orderId ?? '',
-      }),
+      rpc(
+        {
+          invoiceId: args.invoiceId,
+          paymentStatus: args.paymentStatus,
+          paymentId: args.paymentId,
+          payAddress: args.payAddress ?? '',
+          payAmount: args.payAmount ?? 0,
+          payCurrency: args.payCurrency ?? '',
+          actuallyPaid: args.actuallyPaid ?? 0,
+          orderId: args.orderId ?? '',
+        },
+        metadata,
+      ),
     );
   }
 }
