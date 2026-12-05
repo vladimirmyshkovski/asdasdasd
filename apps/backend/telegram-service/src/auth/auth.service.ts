@@ -79,6 +79,7 @@ export class TelegramAuthService {
       await this.authQueue.add('verifyCode', {
         id,
         code,
+        organizationId,
       });
       return { success: { verified: true } };
     } catch (error) {

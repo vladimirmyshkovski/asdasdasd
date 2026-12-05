@@ -15,7 +15,7 @@ export class TelegramAuthenticationConsumer {
   async sendCode(
     job: Job<{
       id: string;
-      organizationId?: string;
+      organizationId: string;
       phone: string;
       password: string;
       apiId: number;
@@ -30,7 +30,7 @@ export class TelegramAuthenticationConsumer {
         const result = useProxy
           ? await this.client.getSessionWithProxy({
               id,
-              organizationId: organizationId as string,
+              organizationId,
               apiId: job.data.apiId,
               apiHash: job.data.apiHash,
               phone: job.data.phone,
@@ -40,7 +40,7 @@ export class TelegramAuthenticationConsumer {
           : await this.client.getSession({ ...job.data, id });
         await this.database.updateTelegramAppById({
           id,
-          organizationId: organizationId ?? '',
+          organizationId,
           password: '',
           sessionString: result.session,
           phoneCodeHash: '',
@@ -58,18 +58,20 @@ export class TelegramAuthenticationConsumer {
   }
 
   @Process('verifyCode')
-  async verifyCode(job: Job<{ id: string; code: string }>) {
-    const { id } = job.data;
+  async verifyCode(
+    job: Job<{ id: string; code: string; organizationId: string }>,
+  ) {
+    const { id, organizationId } = job.data;
     try {
       const { verified: _verified } = await this.client.verify(job.data);
       const app = await this.database.getTelegramAppById({
         id,
-        organizationId: '',
+        organizationId,
       });
       if (app) {
         const _updatedTelegramApp = await this.database.updateTelegramAppById({
           id,
-          organizationId: '',
+          organizationId,
           active: true,
         });
       }
