@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🚧 In Progress — webhook hardening (PR-1), audit re-check pending
-**Branch**: `feature/104-billing-webhook-hardening` from `develop`
+**Status**: 🚧 In Progress — PR-1 merged, replay/idempotency + audit re-check pending
+**Branch**: `feature/104-billing-webhook-hardening` (merged, PR #197, squash `9bfb013e1`)
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -36,7 +36,7 @@ The 2026-08-06 audit is stale relative to code. Already landed before this pass:
 - `BillingResolver`: `GqlAuthGuard` + `PermissionGuard` + `BillingView/BillingDeposit/BillingWithdraw` + per-method throttles.
 - Webhook: HMAC-SHA512 verification, raw-body capture, `@Throttle(100/60s)`, `@Public()`.
 
-PR-1 (`feature/104-billing-webhook-hardening`) closes the remaining webhook gaps:
+PR-1 (merged via PR #197, squash `9bfb013e1`) closed the remaining webhook gaps:
 
 - `NowPaymentsWebhookDto` with class-validator (global `whitelist` + `forbidNonWhitelisted` safe).
 - Source-IP allowlist (official NowPayments IPs + loopback) via `NOWPAYMENTS_ALLOWED_IPS`.
