@@ -5,7 +5,11 @@ const config: Config = {
   rootDir: '.',
   testEnvironment: 'node',
   testRegex: '.e2e-spec.ts$',
-  transform: { '^.+\\.ts$': 'ts-jest' },
+  transform: {
+    // Runtime imports of gateway source use moduleNameMapper; type-checking
+    // of src is done by Quality Gate, not by the e2e transformer.
+    '^.+\\.ts$': ['ts-jest', { diagnostics: false }],
+  },
   moduleNameMapper: {
     '^@api/(.*)$': '<rootDir>/../src/$1',
     '^@auth$': '<rootDir>/../src/auth/index.ts',
