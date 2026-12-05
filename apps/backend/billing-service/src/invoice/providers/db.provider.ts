@@ -4,6 +4,7 @@ import {
   createInvoice,
   getInvoiceById,
   getInvoicesByOrganizationId,
+  markInvoicePaid,
   updateInvoiceNowPayments,
   updateInvoiceStatus,
 } from '@edgeql/queries';
@@ -50,6 +51,14 @@ export class InvoiceDatabaseProvider {
         | 'Expired',
       plan_id: input.planId ?? null,
     });
+  }
+
+  /**
+   * Atomically transition an invoice to Paid. Returns null when the
+   * invoice was already Paid (duplicate webhook) or does not exist.
+   */
+  markInvoicePaid(id: string) {
+    return markInvoicePaid(this.client, { id });
   }
 
   updateInvoiceStatus(id: string, status: string) {
