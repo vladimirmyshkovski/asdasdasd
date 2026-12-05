@@ -1,7 +1,7 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { ConfigFactory, ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
-import Redis from 'ioredis';
+import redis from 'ioredis';
 import { ProxyClientService } from './proxy-client.service';
 import { ProxySlotStorage } from './storage/proxy-slot.storage';
 import { ProxyProviderRegistry } from './providers/proxy-provider.registry';
@@ -39,8 +39,8 @@ export class ProxyClientModule {
       },
       {
         provide: 'REDIS_CLIENT',
-        useFactory: (): Redis => {
-          return new Redis({
+        useFactory: (): redis => {
+          return new redis({
             host: process.env.REDIS_HOST ?? 'localhost',
             port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
             password: process.env.REDIS_PASSWORD,
