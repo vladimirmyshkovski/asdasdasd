@@ -13,6 +13,11 @@ on:
         type: boolean
         default: false
         required: false
+      run_e2e:
+        description: 'Run REST e2e tests'
+        type: boolean
+        default: true
+        required: false
       tag:
         description: 'Image tag to test (default: latest). Caller (dev.yml) passes pr-{N}-{sha} so PR source is tested, not stale latest.'
         type: string
@@ -30,6 +35,11 @@ on:
         type: boolean
         default: false
         required: false
+      run_e2e:
+        description: 'Run REST e2e tests'
+        type: boolean
+        default: true
+        required: false
 
 permissions:
   contents: read
@@ -45,6 +55,7 @@ concurrency:
 jobs:
   e2e-rest:
     name: "E2E REST"
+    if: ${{ inputs.run_e2e }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +73,7 @@ jobs:
         run: |
           set -e
           for svc in api-gateway auth-service cms-service; do
-            docker pull ghcr.io/vladimirmyshkovski/${svc}:${TAG}
+            docker pull "ghcr.io/vladimirmyshkovski/${svc}:${TAG}"
           done
       - name: Setup test infrastructure
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}

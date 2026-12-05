@@ -16,8 +16,73 @@ env:
   HUSKY: 0
 
 jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      services: ${{ steps.filter.outputs.services }}
+      run_e2e: ${{ steps.filter.outputs.run_e2e }}
+    env:
+      RUN_E2E_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'run-e2e') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" || true)
+
+          backend=false; app=false; site=false; code=false
+          if printf '%s\n' "$files" | grep -qE '^(apps/backend/|libs/|modules/|infra/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
+            backend=true; code=true
+          fi
+          if printf '%s\n' "$files" | grep -qE '^(apps/frontend/app/|libs/gql/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
+            app=true; code=true
+          fi
+          if printf '%s\n' "$files" | grep -qE '^(apps/frontend/site/|libs/gql/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
+            site=true; code=true
+          fi
+          if printf '%s\n' "$files" | grep -qE '^apps/frontend/publications/'; then
+            code=true
+          fi
+
+          services='[]'
+          add() {
+            services=$(jq -c --arg service "$1" --arg file "$2" '. + [{"service":$service,"file":$file}]' <<<"$services")
+          }
+          if [ "$backend" = true ]; then
+            add api-gateway apps/backend/api-gateway/Dockerfile
+            add auth-service apps/backend/auth-service/Dockerfile
+            add cms-service apps/backend/cms-service/Dockerfile
+            add telegram-service apps/backend/telegram-service/Dockerfile
+          fi
+          if [ "$app" = true ]; then
+            add app apps/frontend/app/Dockerfile
+          fi
+          if [ "$site" = true ]; then
+            add site apps/frontend/site/Dockerfile
+          fi
+          # A label-only e2e run still needs the three backend images the REST suite pulls.
+          if [ "$RUN_E2E_LABEL" = 'true' ] && [ "$backend" = false ]; then
+            add api-gateway apps/backend/api-gateway/Dockerfile
+            add auth-service apps/backend/auth-service/Dockerfile
+            add cms-service apps/backend/cms-service/Dockerfile
+          fi
+
+          {
+            echo "services=$services"
+            echo "code=$code"
+            echo "run_e2e=$backend"
+          } >> "$GITHUB_OUTPUT"
+
   quality-gate:
     name: Quality Gate
+    needs: [changes]
+    if: ${{ needs.changes.outputs.code == 'true' }}
     uses: ./.github/workflows/quality-gate.yml
 
   task-lifecycle-check:
@@ -79,8 +144,8 @@ jobs:
 
   build-pr-image:
     name: Build PR image
-    needs: quality-gate
-    if: github.event_name == 'pull_request'
+    needs: [quality-gate, changes]
+    if: ${{ needs.changes.outputs.services != '[]' }}
     permissions:
       contents: read
       packages: write
@@ -88,16 +153,19 @@ jobs:
     secrets: inherit
     with:
       push-images: true
+      services: ${{ needs.changes.outputs.services }}
       tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
 
   e2e:
     name: E2E Tests
-    needs: [quality-gate, build-pr-image]
+    needs: [quality-gate, build-pr-image, changes]
+    if: ${{ needs.changes.outputs.run_e2e == 'true' || contains(github.event.pull_request.labels.*.name, 'run-e2e') }}
     uses: ./.github/workflows/e2e.yml
     secrets: inherit
     with:
       setup-infra: true
       run-gql: false
+      run_e2e: true
       tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
 
   # --- deploy — закомментирован до готовности e2e + preprod ---
@@ -108,4 +176,3 @@ jobs:
   #   with:
   #     environment: dev
   #   secrets: inherit
-# Trigger CI re-run
