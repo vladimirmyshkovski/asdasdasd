@@ -50,6 +50,11 @@ export interface BillingConfig {
    * Override with NOWPAYMENTS_ALLOWED_IPS (comma-separated).
    */
   nowpaymentsAllowedIps: string[];
+  /**
+   * Shared secret attached as gRPC metadata to the billing webhook RPC.
+   * Empty = billing-service rejects the call (secure default).
+   */
+  internalWebhookSecret: string;
 }
 
 export interface MailerConfig {

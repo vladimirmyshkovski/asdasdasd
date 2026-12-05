@@ -65,6 +65,7 @@ const ConfigSchema = z.object({
           .map((ip) => ip.trim())
           .filter((ip) => ip.length > 0),
       ),
+    internalWebhookSecret: z.string().default(''),
   }),
 });
 
@@ -91,6 +92,7 @@ const parsed = ConfigSchema.parse({
   billing: {
     nowpaymentsWebhookSecret: process.env.NOWPAYMENTS_WEBHOOK_SECRET,
     nowpaymentsAllowedIps: process.env.NOWPAYMENTS_ALLOWED_IPS,
+    internalWebhookSecret: process.env.INTERNAL_WEBHOOK_SECRET,
   },
 });
 
@@ -117,6 +119,7 @@ const config: Config = {
   billing: {
     nowpaymentsWebhookSecret: parsed.billing.nowpaymentsWebhookSecret,
     nowpaymentsAllowedIps: parsed.billing.nowpaymentsAllowedIps,
+    internalWebhookSecret: parsed.billing.internalWebhookSecret,
   },
 };
 

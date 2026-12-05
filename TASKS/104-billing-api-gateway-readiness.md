@@ -1,7 +1,7 @@
 # Task #104: billing API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🚧 In Progress — PR-1 + PR-2 merged, gRPC webhook auth + audit re-check pending
-**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198)
+**Status**: 🚧 In Progress — PR-1 + PR-2 merged, PR-3 in review, audit re-check pending
+**Branch**: `feature/104-billing-webhook-hardening` (PR #197), `feature/104-billing-webhook-idempotency` (PR #198), `feature/104-billing-webhook-grpc-auth` (PR-3)
 **Sibling**: Task #102 (cms, ✅ 88/100) / #103 (telegram) / #105 (media) — same checklist (`docs/CHECKLISTS/SERVICE_READINESS.md`)
 **Predecessors**: Task #96 (auth, ✅), Task #93 (cms, ✅ closed via PR #121 + #124)
 
@@ -52,8 +52,14 @@ PR-2 (merged via PR #198, squash `aaca6aaf2`) closed the double-credit gap:
 - Concurrent `invoice_paid` webhooks can no longer both credit the wallet.
 - Billing-service tests: 23 passed (new duplicate-replay case).
 
-Still open (next PRs): gRPC webhook HMAC in billing-service, readiness re-score,
-`billing/AGENTS.md`, swagger polish.
+PR-3 (`feature/104-billing-webhook-grpc-auth`, in progress) closes the gRPC trust gap:
+
+- `InternalWebhookGuard` on `ProcessNowPaymentsWebhook` requires the
+  `x-internal-webhook-secret` gRPC metadata value to match `INTERNAL_WEBHOOK_SECRET`.
+- api-gateway attaches the metadata from `ConfigService`; empty secret fails closed.
+- 4 guard unit tests (match, wrong, missing, empty config).
+
+Still open (next PR): readiness re-score, `billing/AGENTS.md`, swagger polish.
 
 ---
 

@@ -1,3 +1,4 @@
+import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule, TestingModuleBuilder } from '@nestjs/testing';
 import { WalletModule } from '../../src/wallet/wallet.module';
 import { LedgerModule } from '../../src/ledger/ledger.module';
@@ -100,7 +101,19 @@ export function buildBillingTestModule(): {
   };
 
   const builder = Test.createTestingModule({
-    imports: [WalletModule, LedgerModule, PlanModule, InvoiceModule],
+    imports: [
+      ConfigModule.forRoot({
+        isGlobal: true,
+        ignoreEnvFile: true,
+        load: [
+          () => ({ nowPayments: { internalWebhookSecret: 'test-internal' } }),
+        ],
+      }),
+      WalletModule,
+      LedgerModule,
+      PlanModule,
+      InvoiceModule,
+    ],
   })
     .overrideProvider(WalletDatabaseProvider)
     .useValue(mocks.walletDb)
