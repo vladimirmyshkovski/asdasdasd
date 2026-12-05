@@ -1,7 +1,7 @@
 # Telegram Endpoint Taxonomy — Proxy vs Our-Own
 
 > **Status:** Decision #1 fully applied — decorator (PR-A, #183) + REST namespace split (PR-B)
-> **Last updated:** 2026-09-08
+> **Last updated:** 2026-12-05
 > **Refs:** [`docs/telegram/ARCHITECTURE_CONCERNS.md`](../telegram/ARCHITECTURE_CONCERNS.md) Concern #1
 
 ## REST namespace split (Decision #1, PR-B)
@@ -115,15 +115,15 @@ has a code reference.
 
 | RPC | Type | Notes |
 |---|---|---|
-| `SetAdminedPublicChannels` | own | DB bulk set |
+| `SetAdminedPublicChannels` | **mixed** | `checkExistingChannels()` calls MTProto `checkUsername`, then DB insert |
 | `GetTelegramChannelsByAccount` | own | DB query |
 | `GetTelegramChannelsCountByAccount` | own | DB count |
 | `GetTelegramChannelsByAppId` | own | DB query |
 | `GetTelegramChannelById` | own | DB query |
 | `UpdateTelegramChannelById` | own | DB update |
 | `DeleteTelegramChannelById` | own | DB delete |
-| `GetAdminedPublicChannelsById` | own | DB query |
-| `CreateTelegramChannel` | own | DB insert |
+| `GetAdminedPublicChannelsById` | **proxy** | MTProto `getAdminedPublicChannels` |
+| `CreateTelegramChannel` | **mixed** | MTProto `createChannel` + DB insert |
 | `SendMessageInChannelByChannelId` | **proxy** | `telegram.sendMessage()` MTProto |
 | `GetMessageHistoryOfChannelByChannelId` | **proxy** | MTProto `getHistory` |
 | `GetMessageHistoryOfChannelByChannelUsername` | **proxy** | MTProto `getHistory` |
@@ -166,9 +166,9 @@ has a code reference.
 
 | Type | Count | % |
 |---|---|---|
-| **proxy** | 31 | 52% |
-| **own** | 25 | 42% |
-| **mixed** | 4 | 6% |
+| **proxy** | 32 | 53% |
+| **own** | 22 | 37% |
+| **mixed** | 6 | 10% |
 | **TOTAL** | 60 | 100% |
 
 By service:
@@ -180,13 +180,20 @@ By service:
 | TelegramLegacyAuthService | 2 | 0 | 0 |
 | TelegramBotService (bot.proto) | 1 | 4 | 0 |
 | TelegramPostService (post.proto) | 0 | 5 | 0 |
-| TelegramChannelService (channel.proto) | 21 | 9 | 4 |
+| TelegramChannelService (channel.proto) | 22 | 6 | 6 |
 | TelegramService (telegram.proto) | 3 | 0 | 0 |
+
+> **Correction 2026-12-05 (#158):** re-checked the channel rows against code.
+> `CreateTelegramChannel`, `SetAdminedPublicChannels` and
+> `GetAdminedPublicChannelsById` call MTProto, so they are no longer counted as
+> own. The 4 bot own RPCs are also currently unreachable:
+> `TelegramBotModule` registers no controller and `TelegramBotController` lacks
+> `@TelegramBotServiceControllerMethods()`.
 
 ### Decorator coverage (PR #183)
 
-`@TelegramProxy()` applied to all 32 unique implemented proxy/mixed methods
-(app: 2 + auth: 2 + legacyauth: 2 + bot: 1 + channel: 25 — includes 1 dead-code
+`@TelegramProxy()` applied to all 35 unique implemented proxy/mixed methods
+(app: 2 + auth: 2 + legacyauth: 2 + bot: 1 + channel: 28 — includes 1 dead-code
 duplicate `sendMessageInChannelByAppId` that wraps the same gRPC RPC as
 `sendMessageInChannelByChannelId`).
 

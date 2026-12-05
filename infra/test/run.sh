@@ -81,7 +81,12 @@ TEST_EXIT=0
 #   (host's localhost works for host runs, but tests inside container must
 #   use the docker-compose service name)
 docker exec -w /workspace/apps/backend/api-gateway kvads-e2e-api sh -c \
-    'PATH="$(pwd)/node_modules/.bin:$PATH" AUTH_GEL_DSN="gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure" pnpm test:e2e' || TEST_EXIT=$?
+    'PATH="$(pwd)/node_modules/.bin:$PATH" \
+     JWT_ACCESS_SECRET="ci-test-secret" \
+     AUTH_GEL_DSN="gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure" \
+     TELEGRAM_GEL_DSN="gel://edgedb:secret@edgedb:5656/telegram?tls_security=insecure" \
+     TELEGRAM_GRPC_URL="telegram:4003" \
+     pnpm test:e2e' || TEST_EXIT=$?
 
 # ----------------------------------------------------------------------------
 # Step 5: Teardown (optional)

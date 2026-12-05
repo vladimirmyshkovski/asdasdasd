@@ -42,7 +42,7 @@ module base {
     access policy allow_all
      allow all;
     access policy hide_deleted
-     deny all
+     deny select
      using (.isDeleted AND global enableSoftDeliting);
   }
 

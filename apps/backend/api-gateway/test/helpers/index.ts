@@ -17,10 +17,13 @@ function base64urlEncode(buffer: Buffer): string {
   return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
-function signAs(userId: string = DEFAULT_USER_ID): string {
+function signAs(
+  userId: string = DEFAULT_USER_ID,
+  account: string = userId,
+): string {
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'HS256', typ: 'JWT' };
-  const payload = { sub: userId, account: userId, iat: now, exp: now + 3600 };
+  const payload = { sub: userId, account, iat: now, exp: now + 3600 };
 
   const encodedHeader = base64urlEncode(Buffer.from(JSON.stringify(header)));
   const encodedPayload = base64urlEncode(Buffer.from(JSON.stringify(payload)));
