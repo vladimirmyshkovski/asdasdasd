@@ -2,6 +2,7 @@ import {
   Body,
   ConsoleLogger,
   Controller,
+  Header,
   Logger,
   Param,
   Post,
@@ -10,6 +11,7 @@ import {
 import {
   ApiBearerAuth,
   ApiOkResponse,
+  ApiOperation,
   ApiProperty,
   ApiTags,
 } from '@nestjs/swagger';
@@ -53,6 +55,8 @@ export class TelegramLegacyAuthController {
    */
   @Post('sendCode/:id')
   @RequirePermission('TelegramAppUpdate')
+  @Header('Deprecation', 'true')
+  @ApiOperation({ summary: 'Deprecated legacy sendCode', deprecated: true })
   async sendCodeByAppId(
     @Param() request: SendCodeByAppIdRequestDto,
     @JwtUser() user: { token: string; account: string },
@@ -81,6 +85,8 @@ export class TelegramLegacyAuthController {
    */
   @Post('verify/:id')
   @RequirePermission('TelegramAppUpdate')
+  @Header('Deprecation', 'true')
+  @ApiOperation({ summary: 'Deprecated legacy verify', deprecated: true })
   @ApiOkResponse({
     description:
       'Verify code by app id (legacy). DEPRECATED — use telegram/auth/verify/:id instead.',
