@@ -26,10 +26,10 @@ RUN pnpm --filter @kvads/logger-module build 2>/dev/null || true
 RUN pnpm --filter @kvads/proto build 2>/dev/null || true
 
 # Build the service
-RUN pnpm --filter billing-service build
+RUN pnpm --filter @kvads/billing-service build
 
 # Deploy prod-only deps + dist + edgeql to /prod (self-contained)
-RUN pnpm --filter billing-service --prod deploy /prod && \
+RUN pnpm --filter @kvads/billing-service --prod deploy /prod && \
     cp -r apps/backend/billing-service/dist/ /prod/dist/ && \
     cp -r apps/backend/billing-service/edgeql/ /prod/edgeql/ && \
     # Copy dist/ of workspace packages (pnpm deploy doesn't include them)

@@ -62,7 +62,7 @@ jobs:
           INPUT_SERVICES: ${{ inputs.services }}
         run: |
           set -euo pipefail
-          all='[{"service":"api-gateway","file":"apps/backend/api-gateway/Dockerfile"},{"service":"auth-service","file":"apps/backend/auth-service/Dockerfile"},{"service":"cms-service","file":"apps/backend/cms-service/Dockerfile"},{"service":"telegram-service","file":"apps/backend/telegram-service/Dockerfile"},{"service":"app","file":"apps/frontend/app/Dockerfile"},{"service":"site","file":"apps/frontend/site/Dockerfile"}]'
+          all='[{"service":"api-gateway","file":"apps/backend/api-gateway/Dockerfile"},{"service":"auth-service","file":"apps/backend/auth-service/Dockerfile"},{"service":"cms-service","file":"apps/backend/cms-service/Dockerfile"},{"service":"telegram-service","file":"apps/backend/telegram-service/Dockerfile"},{"service":"billing-service","file":"apps/backend/billing-service/Dockerfile"},{"service":"app","file":"apps/frontend/app/Dockerfile"},{"service":"site","file":"apps/frontend/site/Dockerfile"}]'
           matrix=''
           if [ -n "$INPUT_SERVICES" ] && [ "$INPUT_SERVICES" != '[]' ]; then
             matrix="$INPUT_SERVICES"
@@ -81,6 +81,7 @@ jobs:
                 add auth-service apps/backend/auth-service/Dockerfile
                 add cms-service apps/backend/cms-service/Dockerfile
                 add telegram-service apps/backend/telegram-service/Dockerfile
+                add billing-service apps/backend/billing-service/Dockerfile
                 add app apps/frontend/app/Dockerfile
                 add site apps/frontend/site/Dockerfile
               else
@@ -88,6 +89,7 @@ jobs:
                 if printf '%s\n' "$files" | grep -qE '^apps/backend/auth-service/'; then add auth-service apps/backend/auth-service/Dockerfile; fi
                 if printf '%s\n' "$files" | grep -qE '^apps/backend/cms-service/'; then add cms-service apps/backend/cms-service/Dockerfile; fi
                 if printf '%s\n' "$files" | grep -qE '^apps/backend/telegram-service/'; then add telegram-service apps/backend/telegram-service/Dockerfile; fi
+                if printf '%s\n' "$files" | grep -qE '^apps/backend/billing-service/'; then add billing-service apps/backend/billing-service/Dockerfile; fi
                 if printf '%s\n' "$files" | grep -qE '^(apps/frontend/app/|libs/gql/)'; then add app apps/frontend/app/Dockerfile; fi
                 if printf '%s\n' "$files" | grep -qE '^(apps/frontend/site/|libs/gql/)'; then add site apps/frontend/site/Dockerfile; fi
               fi
