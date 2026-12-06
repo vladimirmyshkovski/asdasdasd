@@ -134,11 +134,17 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   create/get/list/count are covered by 4 gRPC e2e tests.
 - `HandleWebhookByBotId` remains PLANNED (T1-TS-1).
 
+## Addendum — negative e2e (#161 / PR #203)
+
+- 15 negative tests: app 401/400, channel 401/400, proxy/legacy 401,
+  proxy verify without code 400.
+- Gateway score **70 → 72** (§9 4 → 6). Permission-model negative tests (403) remain T2.
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 169 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 184 passed / 5 skipped / 0 failed
 ```
