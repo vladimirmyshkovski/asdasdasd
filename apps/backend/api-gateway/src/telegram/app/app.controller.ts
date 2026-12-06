@@ -11,6 +11,7 @@ import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import {
@@ -40,6 +41,7 @@ export class TelegramAppController {
    */
   @Post('')
   @RequirePermission('TelegramAppCreate')
+  @ApiOperation({ summary: 'Create a Telegram app' })
   @ApiCreatedResponse({
     description: 'Returns account id (uuid)',
     type: CreateTelegramAppResponseDto,
@@ -63,6 +65,7 @@ export class TelegramAppController {
    */
   @Get()
   @RequirePermission('TelegramAppRead')
+  @ApiOperation({ summary: 'List Telegram apps for the current organization' })
   @ApiOkResponse({
     description: 'Telegram accounts',
     type: GetTelegramAppsByAccountResponseDto,
@@ -92,6 +95,7 @@ export class TelegramAppController {
    */
   @Delete(':id')
   @RequirePermission('TelegramAppDelete')
+  @ApiOperation({ summary: 'Delete a Telegram app by id' })
   @ApiOkResponse({
     description: 'Delete telegram app by id',
   })
@@ -110,6 +114,7 @@ export class TelegramAppController {
    */
   @Get('count')
   @RequirePermission('TelegramAppRead')
+  @ApiOperation({ summary: 'Count Telegram apps for the current organization' })
   @ApiOkResponse({
     description: 'Get telegram apps count by account',
   })
@@ -128,6 +133,7 @@ export class TelegramAppController {
    */
   @Get(':id')
   @RequirePermission('TelegramAppRead')
+  @ApiOperation({ summary: 'Get a Telegram app by id' })
   @ApiOkResponse({
     description: 'Get telegram app by id',
   })

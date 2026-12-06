@@ -255,16 +255,8 @@ export class TelegramAppService {
     try {
       const { count } =
         await this.database.getTelegramAppsCountByAccount(request);
-      if (count) {
-        return { success: { count } };
-      }
-
-      return {
-        error: {
-          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
-          message: '',
-        },
-      };
+      // count=0 is a valid answer (new organization), not an error.
+      return { success: { count: count ?? 0 } };
     } catch {
       return {
         error: {
