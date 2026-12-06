@@ -37,6 +37,13 @@ interface PostRpc {
   deleteTelegramPostById(request: unknown): Observable<unknown>;
 }
 
+interface BotRpc {
+  createTelegramBot(request: unknown): Observable<unknown>;
+  getTelegramBotById(request: unknown): Observable<unknown>;
+  getTelegramBotsByAccount(request: unknown): Observable<unknown>;
+  getTelegramBotsCountByAccount(request: unknown): Observable<unknown>;
+}
+
 interface SeededChannel {
   id: string;
   username: string;
@@ -101,9 +108,11 @@ describe('Telegram own methods (e2e)', () => {
   let appRpc: AppRpc;
   let channelRpc: ChannelRpc;
   let postRpc: PostRpc;
+  let botRpc: BotRpc;
   let appClient: ClientGrpcProxy;
   let channelGrpcClient: ClientGrpcProxy;
   let postGrpcClient: ClientGrpcProxy;
+  let botGrpcClient: ClientGrpcProxy;
 
   let appId: string;
   let channel: SeededChannel;
@@ -120,11 +129,13 @@ describe('Telegram own methods (e2e)', () => {
     appClient = createGrpcClient('app.proto');
     channelGrpcClient = createGrpcClient('channel.proto');
     postGrpcClient = createGrpcClient('post.proto');
+    botGrpcClient = createGrpcClient('bot.proto');
     appRpc = appClient.getService<AppRpc>('TelegramAppService');
     channelRpc = channelGrpcClient.getService<ChannelRpc>(
       'TelegramChannelService',
     );
     postRpc = postGrpcClient.getService<PostRpc>('TelegramPostService');
+    botRpc = botGrpcClient.getService<BotRpc>('TelegramBotService');
   }, 60000);
 
   afterAll(async () => {
@@ -132,6 +143,7 @@ describe('Telegram own methods (e2e)', () => {
       appClient?.close(),
       channelGrpcClient?.close(),
       postGrpcClient?.close(),
+      botGrpcClient?.close(),
     ]);
   });
 
@@ -145,7 +157,7 @@ describe('Telegram own methods (e2e)', () => {
           // override it with the authenticated account.
           organizationId: uniqueUuid(),
           name: uniqueId('app'),
-          phone: `+99559${String(Date.now()).slice(-6)}${Math.floor(Math.random() * 10)}`,
+          phone: `+995599${String(Date.now()).slice(-5)}${Math.floor(Math.random() * 10)}`,
           apiId: String(Date.now()),
           apiHash: uniqueId('hash'),
           password: '',
@@ -339,6 +351,52 @@ describe('Telegram own methods (e2e)', () => {
       )) as { success?: { id: string }; error?: unknown };
 
       expect(response.success?.id).toBe(postId);
+    });
+  });
+
+  describe('TelegramBotService', () => {
+    let botId: string;
+
+    it('creates a bot', async () => {
+      const response = (await firstValueFrom(
+        botRpc.createTelegramBot({
+          organizationId,
+          name: uniqueId('bot'),
+          token: uniqueId('token'),
+        }),
+      )) as { success?: { id: string }; error?: unknown };
+
+      expect(response.success?.id).toBeDefined();
+      botId = response.success!.id;
+    });
+
+    it('gets a bot by id', async () => {
+      const response = (await firstValueFrom(
+        botRpc.getTelegramBotById({ id: botId, organizationId }),
+      )) as { success?: { id: string }; error?: unknown };
+
+      expect(response.success?.id).toBe(botId);
+    });
+
+    it('lists bots by organization', async () => {
+      const response = (await firstValueFrom(
+        botRpc.getTelegramBotsByAccount({ organizationId }),
+      )) as {
+        success?: { bots: Array<{ id: string }> };
+        error?: unknown;
+      };
+
+      expect(response.success?.bots?.some((bot) => bot.id === botId)).toBe(
+        true,
+      );
+    });
+
+    it('counts bots by organization', async () => {
+      const response = (await firstValueFrom(
+        botRpc.getTelegramBotsCountByAccount({ organizationId }),
+      )) as { success?: { count: number }; error?: unknown };
+
+      expect(response.success?.count).toBeGreaterThanOrEqual(1);
     });
   });
 
