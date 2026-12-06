@@ -25,13 +25,13 @@ import {
   GetTelegramAppsByAccountRequest,
   GetTelegramAppsCountByAccountRequest,
 } from '@proto/telegram/app.pb';
-import { JwtUser } from '@auth';
+import { JwtUser, PermissionGuard, RequirePermission } from '@auth';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 
 @Controller('telegram/apps')
 @ApiTags('telegram/apps')
 @ApiBearerAuth('JWT-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionGuard)
 export class TelegramAppController {
   constructor(private readonly telegramAppService: TelegramAppService) {}
 
@@ -39,6 +39,7 @@ export class TelegramAppController {
    * Create Telegram Account
    */
   @Post('')
+  @RequirePermission('TelegramAppCreate')
   @ApiCreatedResponse({
     description: 'Returns account id (uuid)',
     type: CreateTelegramAppResponseDto,
@@ -61,6 +62,7 @@ export class TelegramAppController {
    * Get Telegram accounts by account
    */
   @Get()
+  @RequirePermission('TelegramAppRead')
   @ApiOkResponse({
     description: 'Telegram accounts',
     type: GetTelegramAppsByAccountResponseDto,
@@ -89,6 +91,7 @@ export class TelegramAppController {
    * Delete telegram app by id
    */
   @Delete(':id')
+  @RequirePermission('TelegramAppDelete')
   @ApiOkResponse({
     description: 'Delete telegram app by id',
   })
@@ -106,6 +109,7 @@ export class TelegramAppController {
    * Must stay above `:id`, otherwise Express matches "count" as an id.
    */
   @Get('count')
+  @RequirePermission('TelegramAppRead')
   @ApiOkResponse({
     description: 'Get telegram apps count by account',
   })
@@ -123,6 +127,7 @@ export class TelegramAppController {
    * Get telegram app by id
    */
   @Get(':id')
+  @RequirePermission('TelegramAppRead')
   @ApiOkResponse({
     description: 'Get telegram app by id',
   })

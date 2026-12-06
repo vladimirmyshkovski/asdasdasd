@@ -21,6 +21,7 @@ import { VerifyCodeByAppIdRequest } from '@proto/telegram/legacyauth.pb';
 import { logger } from './auth.logger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators';
+import { PermissionGuard, RequirePermission } from '@auth';
 
 /**
  * Inline body DTO for verify endpoints. The id is in URL param;
@@ -36,7 +37,7 @@ class VerifyCodeBody {
 @Controller('telegram/auth/legacy')
 @ApiTags('telegram/auth/legacy')
 @ApiBearerAuth('JWT-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionGuard)
 export class TelegramLegacyAuthController {
   private logger: Logger | ConsoleLogger = logger;
   constructor(
@@ -51,6 +52,7 @@ export class TelegramLegacyAuthController {
    * TASKS/103-telegram-api-gateway-readiness.md.
    */
   @Post('sendCode/:id')
+  @RequirePermission('TelegramAppUpdate')
   async sendCodeByAppId(
     @Param() request: SendCodeByAppIdRequestDto,
     @JwtUser() user: { token: string; account: string },
@@ -78,6 +80,7 @@ export class TelegramLegacyAuthController {
    * TASKS/103-telegram-api-gateway-readiness.md.
    */
   @Post('verify/:id')
+  @RequirePermission('TelegramAppUpdate')
   @ApiOkResponse({
     description:
       'Verify code by app id (legacy). DEPRECATED — use telegram/auth/verify/:id instead.',
