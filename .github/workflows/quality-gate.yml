@@ -71,3 +71,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:sequential
+      # billing-service is not in build:sequential or the docker matrix
+      # (edgeql/ is generated), so run its mocked tests explicitly.
+      - name: Billing-service tests (mocked)
+        run: |
+          pnpm --filter @kvads/billing-service test
+          pnpm --filter @kvads/billing-service test:e2e
+      - name: Telegram-service unit tests
+        run: pnpm --filter @kvads/telegram-service test
