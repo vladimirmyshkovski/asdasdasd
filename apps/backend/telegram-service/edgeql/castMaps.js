@@ -49,6 +49,30 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
+  if (a.__name__ === "sys::TransactionDeferrability") {
+    if(b.__name__ === "sys::TransactionDeferrability") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "sys::TransactionAccessMode") {
+    if(b.__name__ === "sys::TransactionAccessMode") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "sys::QueryType") {
+    if(b.__name__ === "sys::QueryType") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "sys::OutputFormat") {
+    if(b.__name__ === "sys::OutputFormat") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
   if (a.__name__ === "std::uuid") {
     if(b.__name__ === "std::uuid") {
       return b;
@@ -57,6 +81,54 @@ function getSharedParentScalar(a, b) {
     }
   if (a.__name__ === "std::str") {
     if(b.__name__ === "std::str") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::pg::timestamptz") {
+    if(b.__name__ === "std::pg::timestamptz") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::pg::timestamp") {
+    if(b.__name__ === "std::pg::timestamp") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::pg::json") {
+    if(b.__name__ === "std::pg::json") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::pg::interval") {
+    if(b.__name__ === "std::pg::interval") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::pg::date") {
+    if(b.__name__ === "std::pg::date") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::net::http::Method") {
+    if(b.__name__ === "std::net::http::Method") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::net::RequestState") {
+    if(b.__name__ === "std::net::RequestState") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::net::RequestFailureKind") {
+    if(b.__name__ === "std::net::RequestFailureKind") {
       return b;
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
@@ -81,6 +153,42 @@ function getSharedParentScalar(a, b) {
     }
   if (a.__name__ === "std::int16") {
     if(b.__name__ === "std::int16") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::document") {
+    if(b.__name__ === "std::fts::document") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::Weight") {
+    if(b.__name__ === "std::fts::Weight") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::PGLanguage") {
+    if(b.__name__ === "std::fts::PGLanguage") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::LuceneLanguage") {
+    if(b.__name__ === "std::fts::LuceneLanguage") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::Language") {
+    if(b.__name__ === "std::fts::Language") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::fts::ElasticLanguage") {
+    if(b.__name__ === "std::fts::ElasticLanguage") {
       return b;
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
@@ -120,6 +228,48 @@ function getSharedParentScalar(a, b) {
     }
   if (a.__name__ === "std::datetime") {
     if(b.__name__ === "std::datetime") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::cal::relative_duration") {
+    if(b.__name__ === "std::cal::relative_duration") {
+      return b;
+    }
+    if(b.__name__ === "std::cal::date_duration") {
+      return a;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::cal::local_time") {
+    if(b.__name__ === "std::cal::local_time") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::cal::local_datetime") {
+    if(b.__name__ === "std::cal::local_datetime") {
+      return b;
+    }
+    if(b.__name__ === "std::cal::local_date") {
+      return a;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::cal::local_date") {
+    if(b.__name__ === "std::cal::local_datetime") {
+      return b;
+    }
+    if(b.__name__ === "std::cal::local_date") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "std::cal::date_duration") {
+    if(b.__name__ === "std::cal::relative_duration") {
+      return b;
+    }
+    if(b.__name__ === "std::cal::date_duration") {
       return b;
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
@@ -193,6 +343,12 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
+  if (a.__name__ === "schema::SplatStrategy") {
+    if(b.__name__ === "schema::SplatStrategy") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
   if (a.__name__ === "schema::SourceDeleteAction") {
     if(b.__name__ === "schema::SourceDeleteAction") {
       return b;
@@ -223,6 +379,12 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
+  if (a.__name__ === "schema::IndexDeferrability") {
+    if(b.__name__ === "schema::IndexDeferrability") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
   if (a.__name__ === "schema::Cardinality") {
     if(b.__name__ === "schema::Cardinality") {
       return b;
@@ -241,44 +403,26 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
-  if (a.__name__ === "fts::document") {
-    if(b.__name__ === "fts::document") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "fts::Weight") {
-    if(b.__name__ === "fts::Weight") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "fts::PGLanguage") {
-    if(b.__name__ === "fts::PGLanguage") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "fts::LuceneLanguage") {
-    if(b.__name__ === "fts::LuceneLanguage") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "fts::Language") {
-    if(b.__name__ === "fts::Language") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "fts::ElasticLanguage") {
-    if(b.__name__ === "fts::ElasticLanguage") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
   if (a.__name__ === "ext::pgvector::vector") {
     if(b.__name__ === "ext::pgvector::vector") {
+      return b;
+    }
+    if(b.__name__ === "ext::pgvector::halfvec") {
+      return a;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "ext::pgvector::sparsevec") {
+    if(b.__name__ === "ext::pgvector::sparsevec") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "ext::pgvector::halfvec") {
+    if(b.__name__ === "ext::pgvector::vector") {
+      return b;
+    }
+    if(b.__name__ === "ext::pgvector::halfvec") {
       return b;
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
@@ -313,8 +457,32 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
+  if (a.__name__ === "default::AuditAction") {
+    if(b.__name__ === "default::AuditAction") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
   if (a.__name__ === "cfg::memory") {
     if(b.__name__ === "cfg::memory") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "cfg::StoreMigrationSDL") {
+    if(b.__name__ === "cfg::StoreMigrationSDL") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "cfg::SMTPSecurity") {
+    if(b.__name__ === "cfg::SMTPSecurity") {
+      return b;
+    }
+    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
+    }
+  if (a.__name__ === "cfg::QueryStatsOption") {
+    if(b.__name__ === "cfg::QueryStatsOption") {
       return b;
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
@@ -337,48 +505,6 @@ function getSharedParentScalar(a, b) {
     }
     throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
     }
-  if (a.__name__ === "cal::relative_duration") {
-    if(b.__name__ === "cal::relative_duration") {
-      return b;
-    }
-    if(b.__name__ === "cal::date_duration") {
-      return a;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "cal::local_time") {
-    if(b.__name__ === "cal::local_time") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "cal::local_datetime") {
-    if(b.__name__ === "cal::local_datetime") {
-      return b;
-    }
-    if(b.__name__ === "cal::local_date") {
-      return a;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "cal::local_date") {
-    if(b.__name__ === "cal::local_datetime") {
-      return b;
-    }
-    if(b.__name__ === "cal::local_date") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
-  if (a.__name__ === "cal::date_duration") {
-    if(b.__name__ === "cal::relative_duration") {
-      return b;
-    }
-    if(b.__name__ === "cal::date_duration") {
-      return b;
-    }
-    throw new Error(`Types are not castable: ${a.__name__}, ${b.__name__}`);
-    }
   if (a.__name__ === "base::Platform") {
     if(b.__name__ === "base::Platform") {
       return b;
@@ -389,8 +515,9 @@ function getSharedParentScalar(a, b) {
 }
 
 const implicitCastMap = new Map([
-  ["cal::date_duration", new Set(["cal::relative_duration"])],
-  ["cal::local_date", new Set(["cal::local_datetime"])],
+  ["ext::pgvector::halfvec", new Set(["ext::pgvector::vector"])],
+  ["std::cal::date_duration", new Set(["std::cal::relative_duration"])],
+  ["std::cal::local_date", new Set(["std::cal::local_datetime"])],
   ["std::bigint", new Set(["std::decimal"])],
 ]);
 function isImplicitlyCastableTo(from, to) {

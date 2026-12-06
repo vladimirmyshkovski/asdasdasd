@@ -10,6 +10,7 @@ import {
 } from './dto';
 import { TelegramAppDatabaseProvider } from '../app';
 import { InjectQueue } from '@nestjs/bull';
+import { authJobId } from '../common/utils/job-id';
 import {
   SendCodeByAppIdErrorResponse_SendCodeByAppIdErrorCode,
   VerifyCodeByAppIdErrorResponse_VerifyCodeByAppIdErrorCode,
@@ -42,10 +43,17 @@ export class TelegramAuthService {
         };
       }
 
-      await this.authQueue.add('sendCode', {
-        id: input.id,
-        ...app,
-      });
+      await this.authQueue.add(
+        'sendCode',
+        {
+          id: input.id,
+          ...app,
+        },
+        {
+          jobId: authJobId('sendCode', input.id),
+          removeOnComplete: true,
+        },
+      );
       return { success: { sent: true } };
     } catch (error) {
       return {
@@ -76,11 +84,18 @@ export class TelegramAuthService {
           },
         };
       }
-      await this.authQueue.add('verifyCode', {
-        id,
-        code,
-        organizationId,
-      });
+      await this.authQueue.add(
+        'verifyCode',
+        {
+          id,
+          code,
+          organizationId,
+        },
+        {
+          jobId: authJobId('verifyCode', id, code),
+          removeOnComplete: true,
+        },
+      );
       return { success: { verified: true } };
     } catch (error) {
       return {
