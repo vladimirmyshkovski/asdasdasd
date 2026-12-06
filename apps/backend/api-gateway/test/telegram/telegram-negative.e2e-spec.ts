@@ -1,0 +1,136 @@
+import request from 'supertest';
+import {
+  freshApiKey,
+  signAs,
+  uniqueUuid,
+} from '../helpers';
+
+const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
+
+describe('Telegram negative paths (e2e)', () => {
+  const api = request(BASE_URL);
+  let apiKey: string;
+  let authorization: string;
+
+  beforeAll(async () => {
+    const fresh = await freshApiKey();
+    apiKey = fresh.apiKey;
+    authorization = signAs(fresh.accountId, fresh.organizationId);
+  });
+
+  describe('TelegramAppService auth', () => {
+    it('rejects create without JWT', async () => {
+      const response = await api.post('/telegram/apps').send({});
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects list without JWT', async () => {
+      const response = await api.get('/telegram/apps');
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects count without JWT', async () => {
+      const response = await api.get('/telegram/apps/count');
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects delete without JWT', async () => {
+      const response = await api.delete(`/telegram/apps/${uniqueUuid()}`);
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('TelegramAppService validation', () => {
+    const validBody = {
+      organizationId: '00000000-0000-0000-0000-000000000000',
+      name: 'negative-test',
+      phone: '+995599130125',
+      apiId: '1',
+      apiHash: 'hash',
+      password: '',
+    };
+
+    it('rejects an invalid phone with 400', async () => {
+      const response = await api
+        .post('/telegram/apps')
+        .set('Authorization', authorization)
+        .send({ ...validBody, phone: 'not-a-phone' });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects an unknown field with 400', async () => {
+      const response = await api
+        .post('/telegram/apps')
+        .set('Authorization', authorization)
+        .send({ ...validBody, isAdmin: true });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects a non-UUID app id with 400', async () => {
+      const response = await api
+        .get('/telegram/apps/not-a-uuid')
+        .set('Authorization', authorization);
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('TelegramChannelService auth', () => {
+    it('rejects list without an API key', async () => {
+      const response = await api.get('/telegram/channels');
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects count without an API key', async () => {
+      const response = await api.get('/telegram/channels/count');
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects update without an API key', async () => {
+      const response = await api
+        .patch(`/telegram/channels/${uniqueUuid()}`)
+        .send({});
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects delete without an API key', async () => {
+      const response = await api.delete(`/telegram/channels/${uniqueUuid()}`);
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects a non-UUID channel id with 400', async () => {
+      const response = await api
+        .get('/telegram/channels/not-a-uuid')
+        .set('X-API-KEY', apiKey);
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe('Telegram proxy / legacy auth', () => {
+    it('rejects proxy sendCode without JWT', async () => {
+      const response = await api.post(
+        `/telegram/proxy/apps/sendCode/${uniqueUuid()}`,
+      );
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects legacy sendCode without JWT', async () => {
+      const response = await api.post(
+        `/telegram/auth/legacy/sendCode/${uniqueUuid()}`,
+      );
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects proxy verify without a code with 400', async () => {
+      const response = await api
+        .post(`/telegram/proxy/apps/verify/${uniqueUuid()}`)
+        .set('Authorization', authorization)
+        .send({});
+
+      expect(response.status).toBe(400);
+    });
+  });
+});
