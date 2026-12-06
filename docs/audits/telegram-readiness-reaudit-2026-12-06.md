@@ -183,6 +183,15 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   `INVALID_ARGUMENT` before EdgeQL casts.
 - telegram-service score **70 → 72** (§3 9→10, §9 3→4).
 
+## Addendum — EdgeQL count + Bull job ids (#171 / PR #213)
+
+- Bot count uses a real EdgeQL `count(...)`; list query now includes `name`, removing the
+  per-bot N+1 fetch.
+- `sendCode`/`verifyCode` producers use deterministic Bull job ids with
+  `removeOnComplete: true` — duplicate queued/active MTProto jobs are dropped, later retries
+  still work.
+- telegram-service score **72 → 74** (§9 4→5, §19 2→3).
+
 ## Verification
 
 ```bash
