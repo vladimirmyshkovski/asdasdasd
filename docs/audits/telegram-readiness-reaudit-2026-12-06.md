@@ -175,6 +175,14 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   get/count/update/delete); 4 suites / 15 unit tests total.
 - telegram-service score **68 → 70** (§9 1 → 3). Remaining: app/channel provider tests.
 
+## Addendum — provider tests + orgId guard (#170 / PR #212)
+
+- App/channel DB provider unit tests (update dispatch, count fallback, delegation);
+  7 suites / 27 tests total.
+- Global `OrganizationIdGuard` rejects malformed non-empty `organizationId` with gRPC
+  `INVALID_ARGUMENT` before EdgeQL casts.
+- telegram-service score **70 → 72** (§3 9→10, §9 3→4).
+
 ## Verification
 
 ```bash
