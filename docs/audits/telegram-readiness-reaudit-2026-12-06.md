@@ -154,6 +154,14 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   app/channel list.
 - Gateway score **75 → 79** (§3 8 → 12).
 
+## Addendum — app service refactor (#164 / PR #206)
+
+- `getTelegramAppServiceError` + `unwrapTelegramAppResponse`; all app methods use
+  `parseGRPCResponse`; raw `firstValueFrom` removed.
+- telegram-service count=0 is a success (new orgs get 0, not 400).
+- Gateway score **79 → 83** (§2 +1, §12 +3). Remaining to 85: channel log/error cleanup and
+  runtime deprecation marker.
+
 ## Verification
 
 ```bash

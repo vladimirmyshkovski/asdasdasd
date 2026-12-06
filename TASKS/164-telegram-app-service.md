@@ -1,7 +1,7 @@
 # Task #164: Telegram app service error helper + parseGRPCResponse
 
-**Status**: In Progress
-**Branch**: `refactor/164-telegram-app-service`
+**Status**: Done
+**Branch**: `refactor/164-telegram-app-service` (merged, PR #206, squash `5aa00a1af`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §2/§12
 
 ---
@@ -31,3 +31,8 @@ error helper and use `parseGRPCResponse` consistently.
 ## Notes
 
 - Channel service still has its own error mapping/console.error; separate follow-up.
+
+## Done (2026-12-06)
+
+- Merged via PR #206 (squash `5aa00a1af`); CI e2e green.
+- Gateway readiness 79 → 83.

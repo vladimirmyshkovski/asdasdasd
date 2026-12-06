@@ -61,7 +61,7 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 79,
+      "score": 83,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -93,11 +93,6 @@
           "item": "§9 Permission-model negative tests (403) + happy paths for auth/legacy/proxy",
           "section": "9",
           "points_potential": 3
-        },
-        {
-          "item": "§12 app.service.ts uses raw Observable+firstValueFrom; no getTelegramServiceError helper",
-          "section": "12",
-          "points_potential": 4
         },
         {
           "item": "§14 Runtime @Deprecated marker + removal date for legacyauth",
@@ -135,7 +130,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 79/100 (telegram permissions #205). Remaining: §12 firstValueFrom/helper, §14 runtime deprecation marker, §9 permission negatives."
+      "next_steps": "T1-clean at 83/100 (app service helper + parseGRPCResponse #206). Remaining: §14 runtime deprecation marker, §7 channel console.error cleanup, §9 permission negatives."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
