@@ -21,7 +21,7 @@ export class IdempotencyDatabaseProvider {
       organizationId,
       key,
     });
-    return result[0] ?? null;
+    return result ?? null;
   }
 
   async storeKey(input: {
