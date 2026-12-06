@@ -59,6 +59,7 @@ jobs:
             add auth-service apps/backend/auth-service/Dockerfile
             add cms-service apps/backend/cms-service/Dockerfile
             add telegram-service apps/backend/telegram-service/Dockerfile
+            add billing-service apps/backend/billing-service/Dockerfile
           fi
           if [ "$app" = true ]; then
             add app apps/frontend/app/Dockerfile
