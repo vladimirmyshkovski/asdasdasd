@@ -1,7 +1,7 @@
 # Task #160: Register telegram bot controller + list/count
 
-**Status**: In Progress
-**Branch**: `feat/160-telegram-bot-controller`
+**Status**: Done
+**Branch**: `feat/160-telegram-bot-controller` (merged, PR #202, squash `0bffed7b6`)
 
 ---
 
@@ -33,3 +33,8 @@ count had none. This blocked bot e2e.
 
 - `HandleWebhookByBotId` remains a documented PLANNED stub (T1-TS-1).
 - Follow-up: regenerate EdgeQL for the count query and remove the N+1 name fetch.
+
+## Done (2026-12-06)
+
+- Merged via PR #202 (squash `0bffed7b6`).
+- E2E 169/5/0 (+4 bot tests); bot RPCs no longer UNIMPLEMENTED.
