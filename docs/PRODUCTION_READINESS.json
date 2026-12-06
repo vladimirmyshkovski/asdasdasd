@@ -129,7 +129,7 @@
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 72,
+      "score": 74,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -149,9 +149,9 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 App/channel service-level tests (27 unit tests now, MTProto paths remain)",
+          "item": "§9 App/channel service-level tests (31 unit tests now, MTProto paths remain)",
           "section": "9",
-          "points_potential": 4
+          "points_potential": 3
         },
         {
           "item": "§12 Evaluate 7-way channel service split",
@@ -174,11 +174,6 @@
           "points_potential": 1
         },
         {
-          "item": "§19 Job ID determinism for Bull queue idempotency",
-          "section": "19",
-          "points_potential": 1
-        },
-        {
           "item": "§2 gRPC health check (grpc.health.v1.Health.Check) for k8s",
           "section": "2",
           "points_potential": 1
@@ -189,7 +184,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 72/100 (provider tests + OrganizationIdGuard #170). Remaining: app/channel service-level MTProto tests, gRPC health, EdgeQL count regeneration, Bull job-id determinism."
+      "next_steps": "T1-clean at 74/100 (EdgeQL count + deterministic Bull job ids #171). Remaining: app/channel service-level MTProto tests, gRPC health."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
