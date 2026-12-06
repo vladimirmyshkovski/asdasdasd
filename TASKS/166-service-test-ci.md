@@ -1,7 +1,7 @@
 # Task #166: Test CI coverage for billing/telegram-service
 
-**Status**: In Progress
-**Branch**: `test/166-telegram-service-tests`
+**Status**: Done
+**Branch**: `test/166-telegram-service-tests` (merged, PR #208, squash `3f0680696`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §9; billing T3 CI gap
 
 ---
@@ -26,3 +26,8 @@ Two gaps:
 - `pnpm --filter @kvads/billing-service test` → 4 tests.
 - `pnpm --filter @kvads/billing-service test:e2e` → 23 tests.
 - CI quality-gate executes both steps.
+
+## Done (2026-12-06)
+
+- Merged via PR #208 (squash `3f0680696`); Quality Gate ran billing/telegram tests successfully.
+- Billing-service tests are now CI-enforced; filter spec added.
