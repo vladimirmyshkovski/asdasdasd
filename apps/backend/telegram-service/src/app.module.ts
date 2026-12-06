@@ -9,6 +9,7 @@ import { TelegramChannelModule } from './channel';
 import { TelegramPostModule } from './post';
 import { AuditLogModule } from './audit-log';
 import { OrganizationIdGuard } from './common/guards/organization-id.guard';
+import { HealthController } from './health/health.controller';
 import { BullModule } from '@nestjs/bull';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PostHogModule } from '@kvads/posthog-module';
@@ -61,6 +62,7 @@ const proxyModuleImports =
     TelegramPostModule,
     AuditLogModule,
   ],
+  controllers: [HealthController],
   exports: [],
 })
 export class AppModule {}
