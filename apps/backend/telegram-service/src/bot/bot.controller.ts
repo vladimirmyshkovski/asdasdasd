@@ -2,20 +2,27 @@ import { Controller } from '@nestjs/common';
 import {
   GetTelegramBotByIdRequestDto,
   GetTelegramBotByIdResponseDto,
+  GetTelegramBotsByAccountRequestDto,
+  GetTelegramBotsByAccountResponseDto,
 } from './dto';
 import {
   CreateTelegramBotErrorCode,
   CreateTelegramBotRequest,
   CreateTelegramBotResponse,
   GetTelegramBotByIdErrorCode,
+  GetTelegramBotsCountByAccountRequest,
+  GetTelegramBotsCountByAccountResponse,
   HandleWebhookByBotIdRequest,
   HandleWebhookByBotIdResponse,
+  TelegramBotServiceController,
+  TelegramBotServiceControllerMethods,
 } from '@kvads/proto/target/telegram/bot.pb';
 import { TelegramBotService } from './bot.service';
 import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
 
 @Controller()
-export class TelegramBotController {
+@TelegramBotServiceControllerMethods()
+export class TelegramBotController implements TelegramBotServiceController {
   constructor(private readonly telegramBotService: TelegramBotService) {}
 
   async getTelegramBotById(
@@ -29,6 +36,25 @@ export class TelegramBotController {
         error: { code: GetTelegramBotByIdErrorCode.UNRECOGNIZED, message: '' },
       };
     }
+  }
+
+  async getTelegramBotsByAccount(
+    request: GetTelegramBotsByAccountRequestDto,
+  ): Promise<GetTelegramBotsByAccountResponseDto> {
+    const bots =
+      await this.telegramBotService.getTelegramBotsByAccount(request);
+    return { success: { bots } };
+  }
+
+  async getTelegramBotsCountByAccount(
+    request: GetTelegramBotsCountByAccountRequest,
+  ): Promise<GetTelegramBotsCountByAccountResponse> {
+    // shortcut: count via the list query until an EdgeQL count query is
+    // regenerated; bot counts per org are small.
+    const bots = await this.telegramBotService.getTelegramBotsByAccount({
+      organizationId: request.organizationId,
+    });
+    return { success: { count: bots.length } };
   }
 
   async createTelegramBot(

@@ -5,6 +5,8 @@ import {
   GetTelegramBotByIdInputDto,
   GetTelegramBotByIdOutputDto,
   CreateTelegramBotOutputDto,
+  GetTelegramBotsByAccountIntputDto,
+  GetTelegramBotsByAccountOutputDto,
 } from './dto';
 import { logger } from './bot.logger';
 import { TelegramBotDatabaseProvider } from './providers';
@@ -25,5 +27,11 @@ export class TelegramBotService {
     input: GetTelegramBotByIdInputDto,
   ): Promise<GetTelegramBotByIdOutputDto | null> {
     return await this.database.getTelegramBotById(input);
+  }
+
+  async getTelegramBotsByAccount(
+    input: GetTelegramBotsByAccountIntputDto,
+  ): Promise<GetTelegramBotsByAccountOutputDto[]> {
+    return await this.database.getTelegramBotsByAccount(input);
   }
 }
