@@ -7,6 +7,7 @@ import {
   freshApiKey,
   signAs,
   uniqueId,
+  uniqueUuid,
 } from '../helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
@@ -140,7 +141,9 @@ describe('Telegram own methods (e2e)', () => {
         .post('/telegram/apps')
         .set('Authorization', authorization)
         .send({
-          organizationId,
+          // Deliberately different from the JWT org: the controller must
+          // override it with the authenticated account.
+          organizationId: uniqueUuid(),
           name: uniqueId('app'),
           phone: `+99559${String(Date.now()).slice(-6)}${Math.floor(Math.random() * 10)}`,
           apiId: String(Date.now()),
