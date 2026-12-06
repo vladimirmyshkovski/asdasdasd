@@ -169,6 +169,12 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
 - Legacy auth returns `Deprecation: true` + Swagger `deprecated: true`.
 - Gateway score **83 → 85**, status **production-ready**, 0 T1.
 
+## Addendum — service unit tests (#167 / PR #209)
+
+- Bot/post services covered with mocked DB providers (create/get/list, create+fileIds,
+  get/count/update/delete); 4 suites / 15 unit tests total.
+- telegram-service score **68 → 70** (§9 1 → 3). Remaining: app/channel provider tests.
+
 ## Verification
 
 ```bash

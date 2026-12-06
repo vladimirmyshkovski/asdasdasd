@@ -129,7 +129,7 @@
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 68,
+      "score": 70,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -149,9 +149,9 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 Unit/integration tests for telegram-service (only config.spec.ts exists)",
+          "item": "§9 App/channel/provider tests beyond bot/post (15 unit tests now)",
           "section": "9",
-          "points_potential": 7
+          "points_potential": 5
         },
         {
           "item": "§3 Internal call validation for inter-service organizationId",
@@ -194,7 +194,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "Service is T1-clean; bot RPCs are registered and e2e-covered (#160). Focus on provider/integration tests and internal organizationId validation."
+      "next_steps": "T1-clean at 70/100 (bot/post unit tests #167). Remaining: app/channel provider tests, internal organizationId validation, gRPC health, EdgeQL count regeneration."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",

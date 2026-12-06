@@ -1,7 +1,7 @@
 # Task #167: Telegram-service bot/post unit tests
 
-**Status**: In Progress
-**Branch**: `test/167-telegram-service-unit`
+**Status**: Done
+**Branch**: `test/167-telegram-service-unit` (merged, PR #209, squash `bbc448a7d`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §9
 
 ---
@@ -24,3 +24,8 @@ post services using mocked database providers (no Gel, no MTProto).
 
 - `pnpm --filter @kvads/telegram-service test` → 4 suites / 15 tests.
 - CI Good.
+
+## Done (2026-12-06)
+
+- Merged via PR #209 (squash `bbc448a7d`); Quality Gate ran 4 suites / 15 tests.
+- telegram-service readiness 68 → 70.
