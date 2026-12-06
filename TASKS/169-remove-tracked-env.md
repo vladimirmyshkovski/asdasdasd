@@ -1,7 +1,7 @@
 # Task #169: Remove tracked .env secrets from git
 
-**Status**: In Progress
-**Branch**: `security/169-remove-tracked-env`
+**Status**: Done
+**Branch**: `security/169-remove-tracked-env` (merged, PR #211, squash `380b45951`)
 
 ---
 
@@ -25,3 +25,8 @@ payment credentials.
 - `git ls-files | grep .env` returns only `.env.example` files.
 - Local `.env` files still exist and are ignored.
 - CI build/tests unaffected (env comes from compose/CI variables).
+
+## Done (2026-12-07)
+
+- Merged via PR #211 (squash `380b45951`); no real `.env` tracked; 5 Docker images + e2e green.
+- Keys rotation owned by user; history not rewritten.
