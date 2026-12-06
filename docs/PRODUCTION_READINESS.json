@@ -61,8 +61,8 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 83,
-      "status": "not-production-ready",
+      "score": 85,
+      "status": "production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
       "t1_blockers": [],
@@ -95,11 +95,6 @@
           "points_potential": 3
         },
         {
-          "item": "§14 Runtime @Deprecated marker + removal date for legacyauth",
-          "section": "14",
-          "points_potential": 4
-        },
-        {
           "item": "§4 Per-endpoint throttles on remaining proxy methods (send/join/leave/forward)",
           "section": "4",
           "points_potential": 2
@@ -130,7 +125,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 83/100 (app service helper + parseGRPCResponse #206). Remaining: §14 runtime deprecation marker, §7 channel console.error cleanup, §9 permission negatives."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths + permission negatives, §4 remaining proxy throttles, §1 typed user payloads, §8/§13 polish."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
@@ -144,7 +139,7 @@
           "id": "T1-TS-1",
           "status": "planned",
           "closed_in": "PR #159 (reclassified PLANNED)",
-          "evidence": "handleWebhookByBotId remains a documented stub; TelegramBotModule registers no controller, so the RPC has 0 callers. Revisit with HTTP webhook + bot runner."
+          "evidence": "handleWebhookByBotId remains a documented stub with 0 callers; bot CRUD controller/list/count now registered (#160). Revisit with HTTP webhook + bot runner."
         },
         {
           "id": "T1-TS-2",
