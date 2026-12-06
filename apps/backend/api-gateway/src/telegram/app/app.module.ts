@@ -10,6 +10,7 @@ import {
   TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
 } from '@kvads/common-module';
+import { ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '../../common/options/client.options';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import {
     ClientsModule.register([
       TELEGRAM_APP_SERVICE_CLIENT_OPTIONS,
       TELEGRAM_CHANNEL_SERVICE_CLIENT_OPTIONS,
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
     forwardRef(() => TelegramChannelModule),
   ],
