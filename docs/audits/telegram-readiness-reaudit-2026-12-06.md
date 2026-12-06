@@ -140,11 +140,18 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   proxy verify without code 400.
 - Gateway score **70 → 72** (§9 4 → 6). Permission-model negative tests (403) remain T2.
 
+## Addendum — channel DTOs (#162 / PR #204)
+
+- `CreateTelegramChannelDto` / `UpdateTelegramChannelDto` replace raw proto bodies; global
+  ValidationPipe now enforces UUIDs, required fields and max lengths.
+- 2 negative tests (create without appId, update without fields) → 400.
+- Gateway score **72 → 75** (§6 5 → 8).
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 184 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 186 passed / 5 skipped / 0 failed
 ```

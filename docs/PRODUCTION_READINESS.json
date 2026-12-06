@@ -61,7 +61,7 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 72,
+      "score": 75,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -98,11 +98,6 @@
           "item": "§3 Permission model for telegram mutations (TelegramApp*/TelegramChannel*)",
           "section": "3",
           "points_potential": 4
-        },
-        {
-          "item": "§6 REST controllers use proto types as @Body() instead of validated DTOs",
-          "section": "6",
-          "points_potential": 3
         },
         {
           "item": "§12 app.service.ts uses raw Observable+firstValueFrom; no getTelegramServiceError helper",
@@ -145,7 +140,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 72/100 (15 negative e2e added in #203). Remaining: §3 permission model, §6 DTO refactor, §12 firstValueFrom/helper, §14 runtime deprecation marker."
+      "next_steps": "T1-clean at 75/100 (channel DTOs + 2 negative tests #204). Remaining: §3 permission model, §12 firstValueFrom/helper, §14 runtime deprecation marker."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
