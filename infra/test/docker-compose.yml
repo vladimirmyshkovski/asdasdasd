@@ -188,6 +188,7 @@ services:
     volumes:
       - ../../apps/backend/api-gateway/src:/workspace/apps/backend/api-gateway/src:ro
       - ../../apps/backend/api-gateway/test:/workspace/apps/backend/api-gateway/test:ro
+      - ../../apps/backend/telegram-service/proto:/workspace/apps/backend/telegram-service/proto:ro
       - ../../libs:/workspace/libs
       - ../../modules:/workspace/modules
     ports:
