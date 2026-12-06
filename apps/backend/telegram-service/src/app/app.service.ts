@@ -35,6 +35,7 @@ import {
 } from '@kvads/proto/target/telegram/app.pb';
 import { ConstraintViolationError } from 'gel';
 import { AuditLogService } from '../audit-log';
+import { authJobId } from '../common/utils/job-id';
 
 @Injectable()
 export class TelegramAppService {
@@ -291,7 +292,11 @@ export class TelegramAppService {
           id: input.id,
           ...app,
         },
-        { timeout: 30000 },
+        {
+          timeout: 30000,
+          jobId: authJobId('sendCode', input.id),
+          removeOnComplete: true,
+        },
       );
 
       return { success: { sent: true } };
@@ -328,7 +333,11 @@ export class TelegramAppService {
           id,
           code,
         },
-        { timeout: 30000 },
+        {
+          timeout: 30000,
+          jobId: authJobId('verifyCode', id, code),
+          removeOnComplete: true,
+        },
       );
       return { success: { verified: true } };
     } catch (error) {

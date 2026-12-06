@@ -49,12 +49,10 @@ export class TelegramBotController implements TelegramBotServiceController {
   async getTelegramBotsCountByAccount(
     request: GetTelegramBotsCountByAccountRequest,
   ): Promise<GetTelegramBotsCountByAccountResponse> {
-    // shortcut: count via the list query until an EdgeQL count query is
-    // regenerated; bot counts per org are small.
-    const bots = await this.telegramBotService.getTelegramBotsByAccount({
+    const count = await this.telegramBotService.getTelegramBotsCountByAccount({
       organizationId: request.organizationId,
     });
-    return { success: { count: bots.length } };
+    return { success: { count } };
   }
 
   async createTelegramBot(

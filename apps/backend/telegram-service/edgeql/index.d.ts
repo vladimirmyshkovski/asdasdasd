@@ -9,14 +9,11 @@ import * as $syntax from "./syntax";
 import * as $op from "./operators";
 import _std from "./modules/std";
 import _base from "./modules/base";
-import _cal from "./modules/cal";
 import _cfg from "./modules/cfg";
 import _default from "./modules/default";
 import _ext from "./modules/ext";
-import _fts from "./modules/fts";
 import _schema from "./modules/schema";
 import _sys from "./modules/sys";
-import _math from "./modules/math";
 
 declare const ExportDefault: typeof _std & 
   typeof _default & 
@@ -24,14 +21,11 @@ declare const ExportDefault: typeof _std &
   typeof $op & {
   "std": typeof _std;
   "base": typeof _base;
-  "cal": typeof _cal;
   "cfg": typeof _cfg;
   "default": typeof _default;
   "ext": typeof _ext;
-  "fts": typeof _fts;
   "schema": typeof _schema;
   "sys": typeof _sys;
-  "math": typeof _math;
 }
 declare type Cardinality = $.Cardinality;
 export declare type Set<

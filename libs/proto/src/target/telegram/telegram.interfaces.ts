@@ -5,182 +5,314 @@
 import type * as gel from "gel";
 export namespace std {
   export interface BaseObject {
-    id: string;
+    "id": string;
   }
   export interface $Object extends BaseObject {}
   export type Endian = "Little" | "Big";
-  export interface FreeObject extends BaseObject {}
-  export type JsonEmpty =
-    | "ReturnEmpty"
-    | "ReturnTarget"
-    | "Error"
-    | "UseNull"
-    | "DeleteKey";
+  export interface FreeObject {}
+  export type JsonEmpty = "ReturnEmpty" | "ReturnTarget" | "Error" | "UseNull" | "DeleteKey";
   export namespace enc {
     export type Base64Alphabet = "standard" | "urlsafe";
+  }
+  export namespace fts {
+    export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
+    export type Language = "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tur";
+    export type LuceneLanguage = "ara" | "ben" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "est" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "lit" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "srp" | "swe" | "tha" | "tur" | "edb_Brazilian" | "edb_ChineseJapaneseKorean" | "edb_Indian";
+    export type PGLanguage = "xxx_simple" | "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "lit" | "npi" | "nor" | "por" | "ron" | "rus" | "srp" | "spa" | "swe" | "tam" | "tur" | "yid";
+    export type Weight = "A" | "B" | "C" | "D";
+  }
+  export namespace net {
+    export type RequestFailureKind = "NetworkError" | "Timeout";
+    export type RequestState = "Pending" | "InProgress" | "Completed" | "Failed";
+    export namespace http {
+      export type Method = "GET" | "POST" | "PUT" | "DELETE" | "HEAD" | "OPTIONS" | "PATCH";
+      export interface Response extends std.BaseObject {
+        "created_at": Date;
+        "status"?: number | null;
+        "headers"?: {name: string, value: string}[] | null;
+        "body"?: Uint8Array | null;
+        "request"?: ScheduledRequest | null;
+      }
+      export interface ScheduledRequest extends std.BaseObject {
+        "state": std.net.RequestState;
+        "created_at": Date;
+        "updated_at": Date;
+        "failure"?: {kind: std.net.RequestFailureKind, message: string} | null;
+        "url": string;
+        "method": Method;
+        "headers"?: {name: string, value: string}[] | null;
+        "body"?: Uint8Array | null;
+        "response"?: Response | null;
+      }
+    }
   }
 }
 export namespace base {
   export interface Amount extends std.$Object {
-    value: string;
-    currency: Currency;
+    "value": string;
+    "currency": Currency;
   }
   export interface Timestamp extends std.$Object {
-    createdAt: Date;
-    updatedAt: Date;
+    "createdAt": Date;
+    "updatedAt": Date;
   }
   export interface Creator extends Timestamp {
-    creator: string;
+    "creator": string;
   }
   export interface Currency extends std.$Object {
-    name: string;
-    symbol: string;
+    "name": string;
+    "symbol": string;
   }
   export interface Enabled extends std.$Object {
-    enabled: boolean;
+    "enabled": boolean;
   }
   export interface Event extends std.$Object {
-    endAt: Date;
-    startAt: Date;
+    "endAt": Date;
+    "startAt": Date;
   }
   export interface Owner extends Creator {
-    owner: string;
+    "owner": string;
   }
   export type Platform = "Telegram";
   export interface SoftDeleteble extends std.$Object {
-    isDeleted: boolean;
-    deletedAt?: Date | null;
+    "isDeleted": boolean;
+    "deletedAt"?: Date | null;
   }
   export interface TimestampEvent extends Timestamp, Event {}
   export interface Verified extends std.$Object {
-    verified: boolean;
+    "verified": boolean;
   }
 }
 export namespace cfg {
   export interface ConfigObject extends std.BaseObject {}
   export interface AbstractConfig extends ConfigObject {
-    session_idle_timeout: gel.Duration;
-    session_idle_transaction_timeout: gel.Duration;
-    query_execution_timeout: gel.Duration;
-    listen_port: number;
-    listen_addresses: string[];
-    allow_dml_in_functions?: boolean | null;
-    allow_bare_ddl?: AllowBareDDL | null;
-    apply_access_policies?: boolean | null;
-    allow_user_specified_id?: boolean | null;
-    cors_allow_origins: string[];
-    auto_rebuild_query_cache?: boolean | null;
-    auto_rebuild_query_cache_timeout?: gel.Duration | null;
-    query_cache_mode?: QueryCacheMode | null;
-    shared_buffers?: gel.ConfigMemory | null;
-    query_work_mem?: gel.ConfigMemory | null;
-    maintenance_work_mem?: gel.ConfigMemory | null;
-    effective_cache_size?: gel.ConfigMemory | null;
-    effective_io_concurrency?: number | null;
-    default_statistics_target?: number | null;
-    force_database_error?: string | null;
-    _pg_prepared_statement_cache_size: number;
-    extensions: ExtensionConfig[];
-    auth: Auth[];
+    "session_idle_timeout": gel.Duration;
+    "default_transaction_isolation": sys.TransactionIsolation;
+    "default_transaction_access_mode": sys.TransactionAccessMode;
+    "default_transaction_deferrable": sys.TransactionDeferrability;
+    "session_idle_transaction_timeout": gel.Duration;
+    "query_execution_timeout": gel.Duration;
+    "listen_port": number;
+    "listen_addresses": string[];
+    "current_email_provider_name"?: string | null;
+    "allow_dml_in_functions"?: boolean | null;
+    "allow_bare_ddl"?: AllowBareDDL | null;
+    "store_migration_sdl"?: StoreMigrationSDL | null;
+    "apply_access_policies"?: boolean | null;
+    "apply_access_policies_pg"?: boolean | null;
+    "allow_user_specified_id"?: boolean | null;
+    "simple_scoping"?: boolean | null;
+    "warn_old_scoping"?: boolean | null;
+    "cors_allow_origins": string[];
+    "auto_rebuild_query_cache"?: boolean | null;
+    "auto_rebuild_query_cache_timeout"?: gel.Duration | null;
+    "query_cache_mode"?: QueryCacheMode | null;
+    "query_cache_size"?: number | null;
+    "http_max_connections"?: number | null;
+    "shared_buffers"?: gel.ConfigMemory | null;
+    "query_work_mem"?: gel.ConfigMemory | null;
+    "maintenance_work_mem"?: gel.ConfigMemory | null;
+    "effective_cache_size"?: gel.ConfigMemory | null;
+    "effective_io_concurrency"?: number | null;
+    "default_statistics_target"?: number | null;
+    "force_database_error"?: string | null;
+    "_pg_prepared_statement_cache_size": number;
+    "track_query_stats"?: QueryStatsOption | null;
+    "extensions": ExtensionConfig[];
+    "auth": Auth[];
+    "email_providers": EmailProviderConfig[];
   }
   export type AllowBareDDL = "AlwaysAllow" | "NeverAllow";
   export interface Auth extends ConfigObject {
-    priority: number;
-    user: string[];
-    comment?: string | null;
-    method?: AuthMethod | null;
+    "priority": number;
+    "user": string[];
+    "comment"?: string | null;
+    "method"?: AuthMethod | null;
   }
   export interface AuthMethod extends ConfigObject {
-    transports: ConnectionTransport[];
+    "transports": ConnectionTransport[];
   }
   export interface DatabaseConfig extends AbstractConfig {}
   export interface BranchConfig extends DatabaseConfig {}
   export interface Config extends AbstractConfig {}
-  export type ConnectionTransport =
-    | "TCP"
-    | "TCP_PG"
-    | "HTTP"
-    | "SIMPLE_HTTP"
-    | "HTTP_METRICS"
-    | "HTTP_HEALTH";
+  export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP" | "SIMPLE_HTTP" | "HTTP_METRICS" | "HTTP_HEALTH";
+  export interface EmailProviderConfig extends ConfigObject {
+    "name": string;
+  }
   export interface ExtensionConfig extends ConfigObject {
-    cfg: AbstractConfig;
+    "cfg": AbstractConfig;
   }
   export interface InstanceConfig extends AbstractConfig {}
   export interface JWT extends AuthMethod {
-    transports: ConnectionTransport[];
+    "transports": ConnectionTransport[];
   }
   export interface Password extends AuthMethod {
-    transports: ConnectionTransport[];
+    "transports": ConnectionTransport[];
   }
   export type QueryCacheMode = "InMemory" | "RegInline" | "PgFunc" | "Default";
+  export type QueryStatsOption = "None" | "All";
   export interface SCRAM extends AuthMethod {
-    transports: ConnectionTransport[];
+    "transports": ConnectionTransport[];
   }
+  export interface SMTPProviderConfig extends EmailProviderConfig {
+    "validate_certs": boolean;
+    "sender"?: string | null;
+    "host"?: string | null;
+    "port"?: number | null;
+    "username"?: string | null;
+    "password"?: string | null;
+    "security": SMTPSecurity;
+    "timeout_per_email": gel.Duration;
+    "timeout_per_attempt": gel.Duration;
+  }
+  export type SMTPSecurity = "PlainText" | "TLS" | "STARTTLS" | "STARTTLSOrPlainText";
+  export type StoreMigrationSDL = "AlwaysStore" | "NeverStore";
   export interface Trust extends AuthMethod {}
   export interface mTLS extends AuthMethod {
-    transports: ConnectionTransport[];
+    "transports": ConnectionTransport[];
   }
+}
+export namespace sys {
+  export interface SystemObject extends schema.$Object {}
+  export interface ExternalObject extends SystemObject {}
+  export interface Branch extends ExternalObject, schema.AnnotationSubject {
+    "name": string;
+    "last_migration"?: string | null;
+  }
+  export interface Database extends Branch {}
+  export interface ExtensionPackage extends SystemObject, schema.AnnotationSubject {
+    "script": string;
+    "version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+  }
+  export interface ExtensionPackageMigration extends SystemObject, schema.AnnotationSubject {
+    "script": string;
+    "from_version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+    "to_version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+  }
+  export type OutputFormat = "BINARY" | "JSON" | "JSON_ELEMENTS" | "NONE";
+  export interface QueryStats extends ExternalObject {
+    "mean_exec_time"?: gel.Duration | null;
+    "query"?: string | null;
+    "query_type"?: QueryType | null;
+    "tag"?: string | null;
+    "compilation_config"?: unknown | null;
+    "protocol_version"?: {major: number, minor: number} | null;
+    "default_namespace"?: string | null;
+    "namespace_aliases"?: unknown | null;
+    "output_format"?: OutputFormat | null;
+    "expect_one"?: boolean | null;
+    "implicit_limit"?: number | null;
+    "inline_typeids"?: boolean | null;
+    "inline_typenames"?: boolean | null;
+    "inline_objectids"?: boolean | null;
+    "plans"?: number | null;
+    "total_plan_time"?: gel.Duration | null;
+    "min_plan_time"?: gel.Duration | null;
+    "max_plan_time"?: gel.Duration | null;
+    "mean_plan_time"?: gel.Duration | null;
+    "stddev_plan_time"?: gel.Duration | null;
+    "calls"?: number | null;
+    "total_exec_time"?: gel.Duration | null;
+    "min_exec_time"?: gel.Duration | null;
+    "max_exec_time"?: gel.Duration | null;
+    "stddev_exec_time"?: gel.Duration | null;
+    "rows"?: number | null;
+    "stats_since"?: Date | null;
+    "minmax_stats_since"?: Date | null;
+    "branch"?: Branch | null;
+  }
+  export type QueryType = "EdgeQL" | "SQL";
+  export interface Role extends SystemObject, schema.InheritingObject, schema.AnnotationSubject {
+    "name": string;
+    "superuser": boolean;
+    "is_superuser": boolean;
+    "password"?: string | null;
+    "permissions": string[];
+    "branches": string[];
+    "apply_access_policies_pg_default"?: boolean | null;
+    "all_permissions": string[];
+    "member_of": Role[];
+  }
+  export type TransactionAccessMode = "ReadOnly" | "ReadWrite";
+  export type TransactionDeferrability = "Deferrable" | "NotDeferrable";
+  export type TransactionIsolation = "RepeatableRead" | "Serializable";
+  export type VersionStage = "dev" | "alpha" | "beta" | "rc" | "final";
 }
 export namespace $default {
+  export type AuditAction = "TelegramAppCreate" | "TelegramAppDelete" | "TelegramAppSignIn" | "TelegramBotCreate" | "TelegramBotDelete" | "TelegramChannelCreate" | "TelegramChannelDelete" | "TelegramPostCreate" | "TelegramPostDelete" | "TelegramMessageSend";
+  export interface AuditLogEntry extends std.$Object {
+    "action": AuditAction;
+    "createdAt": Date;
+    "actorId"?: string | null;
+    "actorPlatform"?: string | null;
+    "metadata"?: unknown | null;
+    "resourceId": string;
+    "resourceType": string;
+    "telegramApp"?: TelegramApp | null;
+    "telegramChannel"?: TelegramChannel | null;
+  }
   export type Platform = "Telegram";
   export interface TelegramApp extends base.Timestamp, base.SoftDeleteble {
-    organizationId: string;
-    active: boolean;
-    apiHash: string;
-    apiId: string;
-    password: string;
-    phone: string;
-    phoneCodeHash: string;
-    sessionString: string;
-    channels: TelegramChannel[];
+    "active": boolean;
+    "organizationId": string;
+    "apiHash": string;
+    "apiId": string;
+    "password": string;
+    "phone": string;
+    "phoneCodeHash": string;
+    "sessionString": string;
+    "channels": TelegramChannel[];
   }
   export interface TelegramBot extends base.Timestamp, base.SoftDeleteble {
-    organizationId: string;
-    name: string;
-    token: string;
+    "name": string;
+    "token": string;
+    "organizationId": string;
   }
   export interface TelegramChannel extends base.Timestamp, base.SoftDeleteble {
-    username: string;
-    accessHash: string;
-    channelId: string;
-    raw: unknown;
-    selected: boolean;
-    organizationId: string;
-    app: TelegramApp;
+    "username": string;
+    "accessHash": string;
+    "channelId": string;
+    "raw": unknown;
+    "selected": boolean;
+    "organizationId": string;
+    "app": TelegramApp;
   }
   export interface TelegramChannelInfo extends std.$Object {
-    adminsCount: string;
-    bannedCount: string;
-    photo?: string | null;
-    kickedCount: string;
-    linkedChatId?: string | null;
-    onlineCount: string;
-    participantsCount: string;
-    pinnedMsgId?: string | null;
-    unreadCount: string;
-    about: string;
-    antispam: boolean;
-    blocked: boolean;
-    hiddenPrehistory: boolean;
-    participantsHidden: boolean;
-    channel: TelegramChannel;
+    "blocked": boolean;
+    "about": string;
+    "antispam": boolean;
+    "hiddenPrehistory": boolean;
+    "participantsHidden": boolean;
+    "adminsCount": string;
+    "bannedCount": string;
+    "photo"?: string | null;
+    "kickedCount": string;
+    "linkedChatId"?: string | null;
+    "onlineCount": string;
+    "participantsCount": string;
+    "pinnedMsgId"?: string | null;
+    "unreadCount": string;
+    "channel": TelegramChannel;
   }
   export interface TelegramMessage extends base.Timestamp, base.SoftDeleteble {
-    pinned: boolean;
-    messageContentId: string;
-    tgId: string;
-    post: TelegramPost;
+    "messageContentId": string;
+    "tgId": string;
+    "pinned": boolean;
+    "organizationId": string;
+    "post": TelegramPost;
   }
   export interface TelegramPost extends base.Timestamp, base.SoftDeleteble {
-    platform: Platform;
-    raw?: unknown | null;
-    url: string;
-    groupedId?: string | null;
-    channel: TelegramChannel;
-    messages: TelegramMessage[];
+    "platform": Platform;
+    "raw"?: unknown | null;
+    "url": string;
+    "groupedId"?: string | null;
+    "organizationId": string;
+    "channel": TelegramChannel;
+    "messages": TelegramMessage[];
   }
 }
+export type AuditAction = $default.AuditAction;
+export type AuditLogEntry = $default.AuditLogEntry;
 export type Platform = $default.Platform;
 export type TelegramApp = $default.TelegramApp;
 export type TelegramBot = $default.TelegramBot;
@@ -190,621 +322,527 @@ export type TelegramMessage = $default.TelegramMessage;
 export type TelegramPost = $default.TelegramPost;
 export namespace ext {
   export namespace ai {
-    export interface Model extends std.$Object {}
+    export interface Model extends std.BaseObject {}
     export interface TextGenerationModel extends Model {}
     export interface AnthropicClaude3HaikuModel extends TextGenerationModel {}
     export interface AnthropicClaude3OpusModel extends TextGenerationModel {}
     export interface AnthropicClaude3SonnetModel extends TextGenerationModel {}
+    export interface AnthropicClaude_3_5_HaikuModel extends TextGenerationModel {}
+    export interface AnthropicClaude_3_5_SonnetModel extends TextGenerationModel {}
     export interface ProviderConfig extends cfg.ConfigObject {
-      name: string;
-      display_name: string;
-      api_url: string;
-      client_id?: string | null;
-      secret: string;
-      api_style: ProviderAPIStyle;
+      "name": string;
+      "display_name": string;
+      "api_url": string;
+      "client_id"?: string | null;
+      "secret": string;
+      "api_style": ProviderAPIStyle;
     }
     export interface AnthropicProviderConfig extends ProviderConfig {
-      name: string;
-      display_name: string;
-      api_url: string;
-      api_style: ProviderAPIStyle;
+      "name": string;
+      "display_name": string;
+      "api_url": string;
+      "api_style": ProviderAPIStyle;
     }
     export type ChatParticipantRole = "System" | "User" | "Assistant" | "Tool";
-    export interface ChatPrompt extends std.$Object {
-      name: string;
-      messages: ChatPromptMessage[];
+    export interface ChatPrompt extends std.BaseObject {
+      "name": string;
+      "messages": ChatPromptMessage[];
     }
-    export interface ChatPromptMessage extends std.$Object {
-      participant_role: ChatParticipantRole;
-      participant_name?: string | null;
-      content: string;
+    export interface ChatPromptMessage extends std.BaseObject {
+      "participant_role": ChatParticipantRole;
+      "participant_name"?: string | null;
+      "content": string;
     }
+    export interface CodestralMamba extends TextGenerationModel {}
+    export interface CodestralModel extends TextGenerationModel {}
     export interface Config extends cfg.ExtensionConfig {
-      indexer_naptime: gel.Duration;
-      providers: ProviderConfig[];
+      "indexer_naptime": gel.Duration;
+      "providers": ProviderConfig[];
     }
     export interface CustomProviderConfig extends ProviderConfig {
-      display_name: string;
-      api_style: ProviderAPIStyle;
+      "display_name": string;
+      "api_style": ProviderAPIStyle;
     }
     export type DistanceFunction = "Cosine" | "InnerProduct" | "L2";
     export interface EmbeddingModel extends Model {}
     export type IndexType = "HNSW";
+    export interface Ministral_3B_Model extends TextGenerationModel {}
+    export interface Ministral_8B_Model extends TextGenerationModel {}
     export interface MistralEmbedModel extends EmbeddingModel {}
     export interface MistralLargeModel extends TextGenerationModel {}
     export interface MistralMediumModel extends TextGenerationModel {}
+    export interface MistralNemo extends TextGenerationModel {}
     export interface MistralProviderConfig extends ProviderConfig {
-      name: string;
-      display_name: string;
-      api_url: string;
-      api_style: ProviderAPIStyle;
+      "name": string;
+      "display_name": string;
+      "api_url": string;
+      "api_style": ProviderAPIStyle;
     }
     export interface MistralSmallModel extends TextGenerationModel {}
+    export interface OllamaBgeM3Model extends EmbeddingModel {}
+    export interface OllamaLlama_3_2_Model extends TextGenerationModel {}
+    export interface OllamaLlama_3_3_Model extends TextGenerationModel {}
+    export interface OllamaNomicEmbedTextModel extends EmbeddingModel {}
+    export interface OllamaProviderConfig extends ProviderConfig {
+      "name": string;
+      "display_name": string;
+      "api_url": string;
+      "secret": string;
+      "api_style": ProviderAPIStyle;
+    }
     export interface OpenAIGPT_3_5_TurboModel extends TextGenerationModel {}
+    export interface OpenAIGPT_4_Model extends TextGenerationModel {}
     export interface OpenAIGPT_4_TurboModel extends TextGenerationModel {}
+    export interface OpenAIGPT_4_TurboPreviewModel extends TextGenerationModel {}
+    export interface OpenAIGPT_4o_MiniModel extends TextGenerationModel {}
+    export interface OpenAIGPT_4o_Model extends TextGenerationModel {}
     export interface OpenAIProviderConfig extends ProviderConfig {
-      name: string;
-      display_name: string;
-      api_url: string;
-      api_style: ProviderAPIStyle;
+      "name": string;
+      "display_name": string;
+      "api_url": string;
+      "api_style": ProviderAPIStyle;
     }
     export interface OpenAITextEmbedding3LargeModel extends EmbeddingModel {}
     export interface OpenAITextEmbedding3SmallModel extends EmbeddingModel {}
     export interface OpenAITextEmbeddingAda002Model extends EmbeddingModel {}
-    export type ProviderAPIStyle = "OpenAI" | "Anthropic";
+    export interface OpenAI_O1_MiniModel extends TextGenerationModel {}
+    export interface OpenAI_O1_PreviewModel extends TextGenerationModel {}
+    export interface PixtralLargeModel extends TextGenerationModel {}
+    export interface PixtralModel extends TextGenerationModel {}
+    export type ProviderAPIStyle = "OpenAI" | "Anthropic" | "Ollama";
   }
   export namespace pgvector {
     export interface Config extends cfg.ExtensionConfig {
-      probes: number;
-      ef_search: number;
+      "probes": number;
+      "ef_search": number;
     }
   }
 }
-export namespace fts {
-  export type ElasticLanguage =
-    | "ara"
-    | "bul"
-    | "cat"
-    | "ces"
-    | "ckb"
-    | "dan"
-    | "deu"
-    | "ell"
-    | "eng"
-    | "eus"
-    | "fas"
-    | "fin"
-    | "fra"
-    | "gle"
-    | "glg"
-    | "hin"
-    | "hun"
-    | "hye"
-    | "ind"
-    | "ita"
-    | "lav"
-    | "nld"
-    | "nor"
-    | "por"
-    | "ron"
-    | "rus"
-    | "spa"
-    | "swe"
-    | "tha"
-    | "tur"
-    | "zho"
-    | "edb_Brazilian"
-    | "edb_ChineseJapaneseKorean";
-  export type Language =
-    | "ara"
-    | "hye"
-    | "eus"
-    | "cat"
-    | "dan"
-    | "nld"
-    | "eng"
-    | "fin"
-    | "fra"
-    | "deu"
-    | "ell"
-    | "hin"
-    | "hun"
-    | "ind"
-    | "gle"
-    | "ita"
-    | "nor"
-    | "por"
-    | "ron"
-    | "rus"
-    | "spa"
-    | "swe"
-    | "tur";
-  export type LuceneLanguage =
-    | "ara"
-    | "ben"
-    | "bul"
-    | "cat"
-    | "ces"
-    | "ckb"
-    | "dan"
-    | "deu"
-    | "ell"
-    | "eng"
-    | "est"
-    | "eus"
-    | "fas"
-    | "fin"
-    | "fra"
-    | "gle"
-    | "glg"
-    | "hin"
-    | "hun"
-    | "hye"
-    | "ind"
-    | "ita"
-    | "lav"
-    | "lit"
-    | "nld"
-    | "nor"
-    | "por"
-    | "ron"
-    | "rus"
-    | "spa"
-    | "srp"
-    | "swe"
-    | "tha"
-    | "tur"
-    | "edb_Brazilian"
-    | "edb_ChineseJapaneseKorean"
-    | "edb_Indian";
-  export type PGLanguage =
-    | "xxx_simple"
-    | "ara"
-    | "hye"
-    | "eus"
-    | "cat"
-    | "dan"
-    | "nld"
-    | "eng"
-    | "fin"
-    | "fra"
-    | "deu"
-    | "ell"
-    | "hin"
-    | "hun"
-    | "ind"
-    | "gle"
-    | "ita"
-    | "lit"
-    | "npi"
-    | "nor"
-    | "por"
-    | "ron"
-    | "rus"
-    | "srp"
-    | "spa"
-    | "swe"
-    | "tam"
-    | "tur"
-    | "yid";
-  export type Weight = "A" | "B" | "C" | "D";
-}
 export namespace schema {
-  export type AccessKind =
-    | "Select"
-    | "UpdateRead"
-    | "UpdateWrite"
-    | "Delete"
-    | "Insert";
+  export type AccessKind = "Select" | "UpdateRead" | "UpdateWrite" | "Delete" | "Insert";
   export interface $Object extends std.BaseObject {
-    name: string;
-    internal: boolean;
-    builtin: boolean;
-    computed_fields?: string[] | null;
+    "name": string;
+    "internal": boolean;
+    "builtin": boolean;
+    "computed_fields"?: string[] | null;
   }
   export interface SubclassableObject extends $Object {
-    abstract?: boolean | null;
-    is_abstract?: boolean | null;
-    final: boolean;
-    is_final: boolean;
+    "abstract"?: boolean | null;
+    "is_abstract"?: boolean | null;
+    "final": boolean;
+    "is_final": boolean;
   }
   export interface InheritingObject extends SubclassableObject {
-    inherited_fields?: string[] | null;
-    bases: InheritingObject[];
-    ancestors: InheritingObject[];
+    "inherited_fields"?: string[] | null;
+    "bases": InheritingObject[];
+    "ancestors": InheritingObject[];
   }
   export interface AnnotationSubject extends $Object {
-    annotations: Annotation[];
+    "annotations": Annotation[];
   }
   export interface AccessPolicy extends InheritingObject, AnnotationSubject {
-    access_kinds: AccessKind[];
-    condition?: string | null;
-    action: AccessPolicyAction;
-    expr?: string | null;
-    errmessage?: string | null;
-    subject: ObjectType;
+    "access_kinds": AccessKind[];
+    "condition"?: string | null;
+    "action": AccessPolicyAction;
+    "expr"?: string | null;
+    "errmessage"?: string | null;
+    "subject": ObjectType;
   }
   export type AccessPolicyAction = "Allow" | "Deny";
   export interface Alias extends AnnotationSubject {
-    expr: string;
-    type?: Type | null;
+    "expr": string;
+    "type"?: Type | null;
   }
   export interface Annotation extends InheritingObject, AnnotationSubject {
-    inheritable?: boolean | null;
+    "inheritable"?: boolean | null;
   }
   export interface Type extends SubclassableObject, AnnotationSubject {
-    expr?: string | null;
-    from_alias?: boolean | null;
-    is_from_alias?: boolean | null;
+    "expr"?: string | null;
+    "from_alias"?: boolean | null;
+    "is_from_alias"?: boolean | null;
   }
   export interface PrimitiveType extends Type {}
   export interface CollectionType extends PrimitiveType {}
   export interface Array extends CollectionType {
-    dimensions?: number[] | null;
-    element_type: Type;
+    "dimensions"?: number[] | null;
+    "element_type": Type;
   }
   export interface ArrayExprAlias extends Array {}
   export interface CallableObject extends AnnotationSubject {
-    return_typemod?: TypeModifier | null;
-    params: Parameter[];
-    return_type?: Type | null;
+    "return_typemod"?: TypeModifier | null;
+    "params": Parameter[];
+    "return_type"?: Type | null;
   }
   export type Cardinality = "One" | "Many";
   export interface VolatilitySubject extends $Object {
-    volatility?: Volatility | null;
+    "volatility"?: Volatility | null;
   }
   export interface Cast extends AnnotationSubject, VolatilitySubject {
-    allow_implicit?: boolean | null;
-    allow_assignment?: boolean | null;
-    from_type?: Type | null;
-    to_type?: Type | null;
+    "allow_implicit"?: boolean | null;
+    "allow_assignment"?: boolean | null;
+    "from_type"?: Type | null;
+    "to_type"?: Type | null;
   }
-  export interface ConsistencySubject
-    extends InheritingObject, AnnotationSubject {
-    constraints: Constraint[];
+  export interface ConsistencySubject extends InheritingObject, AnnotationSubject {
+    "constraints": Constraint[];
   }
   export interface Constraint extends CallableObject, InheritingObject {
-    expr?: string | null;
-    subjectexpr?: string | null;
-    finalexpr?: string | null;
-    errmessage?: string | null;
-    delegated?: boolean | null;
-    except_expr?: string | null;
-    subject?: ConsistencySubject | null;
-    params: Parameter[];
+    "expr"?: string | null;
+    "subjectexpr"?: string | null;
+    "finalexpr"?: string | null;
+    "errmessage"?: string | null;
+    "delegated"?: boolean | null;
+    "except_expr"?: string | null;
+    "subject"?: ConsistencySubject | null;
+    "params": Parameter[];
   }
   export interface Delta extends $Object {
-    parents: Delta[];
+    "parents": Delta[];
   }
   export interface Extension extends AnnotationSubject, $Object {
-    package: sys.ExtensionPackage;
+    "package": sys.ExtensionPackage;
   }
   export interface Function extends CallableObject, VolatilitySubject {
-    preserves_optionality?: boolean | null;
-    body?: string | null;
-    language: string;
-    used_globals: Global[];
+    "preserves_optionality"?: boolean | null;
+    "body"?: string | null;
+    "language": string;
+    "used_globals": Global[];
+    "used_permissions": Permission[];
+    "required_permissions": Permission[];
   }
   export interface FutureBehavior extends $Object {}
   export interface Global extends AnnotationSubject {
-    required?: boolean | null;
-    cardinality?: Cardinality | null;
-    expr?: string | null;
-    default?: string | null;
-    target?: Type | null;
+    "required"?: boolean | null;
+    "cardinality"?: Cardinality | null;
+    "expr"?: string | null;
+    "default"?: string | null;
+    "target"?: Type | null;
   }
   export interface Index extends InheritingObject, AnnotationSubject {
-    expr?: string | null;
-    except_expr?: string | null;
-    kwargs?: { name: string; expr: string }[] | null;
-    params: Parameter[];
+    "expr"?: string | null;
+    "except_expr"?: string | null;
+    "deferrability"?: IndexDeferrability | null;
+    "deferred"?: boolean | null;
+    "active"?: boolean | null;
+    "build_concurrently"?: boolean | null;
+    "kwargs"?: {name: string, expr: string}[] | null;
+    "params": Parameter[];
   }
+  export type IndexDeferrability = "Prohibited" | "Permitted" | "Required";
   export interface Pointer extends ConsistencySubject, AnnotationSubject {
-    cardinality?: Cardinality | null;
-    required?: boolean | null;
-    readonly?: boolean | null;
-    default?: string | null;
-    expr?: string | null;
-    secret?: boolean | null;
-    source?: Source | null;
-    target?: Type | null;
-    rewrites: Rewrite[];
+    "cardinality"?: Cardinality | null;
+    "required"?: boolean | null;
+    "readonly"?: boolean | null;
+    "default"?: string | null;
+    "expr"?: string | null;
+    "secret"?: boolean | null;
+    "splat_strategy"?: SplatStrategy | null;
+    "linkful"?: boolean | null;
+    "protected"?: boolean | null;
+    "source"?: Source | null;
+    "target"?: Type | null;
+    "rewrites": Rewrite[];
   }
   export interface Source extends $Object {
-    pointers: Pointer[];
-    indexes: Index[];
+    "pointers": Pointer[];
+    "indexes": Index[];
   }
   export interface Link extends Pointer, Source {
-    on_target_delete?: TargetDeleteAction | null;
-    on_source_delete?: SourceDeleteAction | null;
-    target?: ObjectType | null;
-    properties: Property[];
+    "on_target_delete"?: TargetDeleteAction | null;
+    "on_source_delete"?: SourceDeleteAction | null;
+    "target"?: ObjectType | null;
+    "properties": Property[];
   }
   export interface Migration extends AnnotationSubject, $Object {
-    script: string;
-    message?: string | null;
-    generated_by?: MigrationGeneratedBy | null;
-    parents: Migration[];
+    "script": string;
+    "sdl"?: string | null;
+    "message"?: string | null;
+    "generated_by"?: MigrationGeneratedBy | null;
+    "parents": Migration[];
   }
   export type MigrationGeneratedBy = "DevMode" | "DDLStatement";
   export interface Module extends AnnotationSubject, $Object {}
   export interface MultiRange extends CollectionType {
-    element_type: Type;
+    "element_type": Type;
   }
   export interface MultiRangeExprAlias extends MultiRange {}
-  export interface ObjectType
-    extends
-      Source,
-      ConsistencySubject,
-      InheritingObject,
-      Type,
-      AnnotationSubject {
-    compound_type: boolean;
-    is_compound_type: boolean;
-    union_of: ObjectType[];
-    intersection_of: ObjectType[];
-    links: Link[];
-    properties: Property[];
-    access_policies: AccessPolicy[];
-    triggers: Trigger[];
+  export interface ObjectType extends Source, ConsistencySubject, InheritingObject, Type, AnnotationSubject {
+    "compound_type": boolean;
+    "is_compound_type": boolean;
+    "union_of": ObjectType[];
+    "intersection_of": ObjectType[];
+    "links": Link[];
+    "properties": Property[];
+    "access_policies": AccessPolicy[];
+    "triggers": Trigger[];
   }
   export interface Operator extends CallableObject, VolatilitySubject {
-    operator_kind?: OperatorKind | null;
-    is_abstract?: boolean | null;
-    abstract?: boolean | null;
+    "operator_kind"?: OperatorKind | null;
+    "is_abstract"?: boolean | null;
+    "abstract"?: boolean | null;
   }
   export type OperatorKind = "Infix" | "Postfix" | "Prefix" | "Ternary";
   export interface Parameter extends $Object {
-    typemod: TypeModifier;
-    kind: ParameterKind;
-    num: number;
-    default?: string | null;
-    type: Type;
+    "typemod": TypeModifier;
+    "kind": ParameterKind;
+    "num": number;
+    "default"?: string | null;
+    "type": Type;
   }
-  export type ParameterKind =
-    | "VariadicParam"
-    | "NamedOnlyParam"
-    | "PositionalParam";
+  export type ParameterKind = "VariadicParam" | "NamedOnlyParam" | "PositionalParam";
+  export interface Permission extends AnnotationSubject {}
   export interface Property extends Pointer {}
   export interface PseudoType extends InheritingObject, Type {}
   export interface Range extends CollectionType {
-    element_type: Type;
+    "element_type": Type;
   }
   export interface RangeExprAlias extends Range {}
   export interface Rewrite extends InheritingObject, AnnotationSubject {
-    kind: TriggerKind;
-    expr: string;
-    subject: Pointer;
+    "kind": TriggerKind;
+    "expr": string;
+    "subject": Pointer;
   }
   export type RewriteKind = "Update" | "Insert";
-  export interface ScalarType
-    extends PrimitiveType, ConsistencySubject, AnnotationSubject {
-    default?: string | null;
-    enum_values?: string[] | null;
-    arg_values?: string[] | null;
+  export interface ScalarType extends PrimitiveType, ConsistencySubject, AnnotationSubject {
+    "default"?: string | null;
+    "enum_values"?: string[] | null;
+    "arg_values"?: string[] | null;
   }
-  export type SourceDeleteAction =
-    | "DeleteTarget"
-    | "Allow"
-    | "DeleteTargetIfOrphan";
-  export type TargetDeleteAction =
-    | "Restrict"
-    | "DeleteSource"
-    | "Allow"
-    | "DeferredRestrict";
+  export type SourceDeleteAction = "DeleteTarget" | "Allow" | "DeleteTargetIfOrphan";
+  export type SplatStrategy = "Default" | "Explicit" | "Implicit";
+  export type TargetDeleteAction = "Restrict" | "DeleteSource" | "Allow" | "DeferredRestrict";
   export interface Trigger extends InheritingObject, AnnotationSubject {
-    timing: TriggerTiming;
-    kinds: TriggerKind[];
-    scope: TriggerScope;
-    expr?: string | null;
-    condition?: string | null;
-    subject: ObjectType;
+    "condition"?: string | null;
+    "expr"?: string | null;
+    "timing": TriggerTiming;
+    "kinds": TriggerKind[];
+    "scope": TriggerScope;
+    "subject": ObjectType;
   }
   export type TriggerKind = "Update" | "Delete" | "Insert";
   export type TriggerScope = "All" | "Each";
   export type TriggerTiming = "After" | "AfterCommitOf";
   export interface Tuple extends CollectionType {
-    named: boolean;
-    element_types: TupleElement[];
+    "named": boolean;
+    "element_types": TupleElement[];
   }
   export interface TupleElement extends std.BaseObject {
-    name?: string | null;
-    type: Type;
+    "name"?: string | null;
+    "type": Type;
   }
   export interface TupleExprAlias extends Tuple {}
   export type TypeModifier = "SetOfType" | "OptionalType" | "SingletonType";
-  export type Volatility = "Immutable" | "Stable" | "Volatile";
-}
-export namespace sys {
-  export interface SystemObject extends schema.$Object {}
-  export interface ExternalObject extends SystemObject {}
-  export interface Database extends ExternalObject, schema.AnnotationSubject {
-    name: string;
-  }
-  export interface ExtensionPackage
-    extends SystemObject, schema.AnnotationSubject {
-    script: string;
-    version: {
-      major: number;
-      minor: number;
-      stage: VersionStage;
-      stage_no: number;
-      local: string[];
-    };
-  }
-  export interface Role
-    extends SystemObject, schema.InheritingObject, schema.AnnotationSubject {
-    name: string;
-    superuser: boolean;
-    is_superuser: boolean;
-    password?: string | null;
-    member_of: Role[];
-  }
-  export type TransactionIsolation = "RepeatableRead" | "Serializable";
-  export type VersionStage = "dev" | "alpha" | "beta" | "rc" | "final";
+  export type Volatility = "Immutable" | "Stable" | "Volatile" | "Modifying";
 }
 export interface types {
-  std: {
-    BaseObject: std.BaseObject;
-    Object: std.$Object;
-    Endian: std.Endian;
-    FreeObject: std.FreeObject;
-    JsonEmpty: std.JsonEmpty;
-    enc: {
-      Base64Alphabet: std.enc.Base64Alphabet;
+  "std": {
+    "BaseObject": std.BaseObject;
+    "Object": std.$Object;
+    "Endian": std.Endian;
+    "FreeObject": std.FreeObject;
+    "JsonEmpty": std.JsonEmpty;
+    "enc": {
+      "Base64Alphabet": std.enc.Base64Alphabet;
+    };
+    "fts": {
+      "ElasticLanguage": std.fts.ElasticLanguage;
+      "Language": std.fts.Language;
+      "LuceneLanguage": std.fts.LuceneLanguage;
+      "PGLanguage": std.fts.PGLanguage;
+      "Weight": std.fts.Weight;
+    };
+    "net": {
+      "RequestFailureKind": std.net.RequestFailureKind;
+      "RequestState": std.net.RequestState;
+      "http": {
+        "Method": std.net.http.Method;
+        "Response": std.net.http.Response;
+        "ScheduledRequest": std.net.http.ScheduledRequest;
+      };
     };
   };
-  base: {
-    Amount: base.Amount;
-    Timestamp: base.Timestamp;
-    Creator: base.Creator;
-    Currency: base.Currency;
-    Enabled: base.Enabled;
-    Event: base.Event;
-    Owner: base.Owner;
-    Platform: base.Platform;
-    SoftDeleteble: base.SoftDeleteble;
-    TimestampEvent: base.TimestampEvent;
-    Verified: base.Verified;
+  "base": {
+    "Amount": base.Amount;
+    "Timestamp": base.Timestamp;
+    "Creator": base.Creator;
+    "Currency": base.Currency;
+    "Enabled": base.Enabled;
+    "Event": base.Event;
+    "Owner": base.Owner;
+    "Platform": base.Platform;
+    "SoftDeleteble": base.SoftDeleteble;
+    "TimestampEvent": base.TimestampEvent;
+    "Verified": base.Verified;
   };
-  cfg: {
-    ConfigObject: cfg.ConfigObject;
-    AbstractConfig: cfg.AbstractConfig;
-    AllowBareDDL: cfg.AllowBareDDL;
-    Auth: cfg.Auth;
-    AuthMethod: cfg.AuthMethod;
-    DatabaseConfig: cfg.DatabaseConfig;
-    BranchConfig: cfg.BranchConfig;
-    Config: cfg.Config;
-    ConnectionTransport: cfg.ConnectionTransport;
-    ExtensionConfig: cfg.ExtensionConfig;
-    InstanceConfig: cfg.InstanceConfig;
-    JWT: cfg.JWT;
-    Password: cfg.Password;
-    QueryCacheMode: cfg.QueryCacheMode;
-    SCRAM: cfg.SCRAM;
-    Trust: cfg.Trust;
-    mTLS: cfg.mTLS;
+  "cfg": {
+    "ConfigObject": cfg.ConfigObject;
+    "AbstractConfig": cfg.AbstractConfig;
+    "AllowBareDDL": cfg.AllowBareDDL;
+    "Auth": cfg.Auth;
+    "AuthMethod": cfg.AuthMethod;
+    "DatabaseConfig": cfg.DatabaseConfig;
+    "BranchConfig": cfg.BranchConfig;
+    "Config": cfg.Config;
+    "ConnectionTransport": cfg.ConnectionTransport;
+    "EmailProviderConfig": cfg.EmailProviderConfig;
+    "ExtensionConfig": cfg.ExtensionConfig;
+    "InstanceConfig": cfg.InstanceConfig;
+    "JWT": cfg.JWT;
+    "Password": cfg.Password;
+    "QueryCacheMode": cfg.QueryCacheMode;
+    "QueryStatsOption": cfg.QueryStatsOption;
+    "SCRAM": cfg.SCRAM;
+    "SMTPProviderConfig": cfg.SMTPProviderConfig;
+    "SMTPSecurity": cfg.SMTPSecurity;
+    "StoreMigrationSDL": cfg.StoreMigrationSDL;
+    "Trust": cfg.Trust;
+    "mTLS": cfg.mTLS;
   };
-  default: {
-    Platform: $default.Platform;
-    TelegramApp: $default.TelegramApp;
-    TelegramBot: $default.TelegramBot;
-    TelegramChannel: $default.TelegramChannel;
-    TelegramChannelInfo: $default.TelegramChannelInfo;
-    TelegramMessage: $default.TelegramMessage;
-    TelegramPost: $default.TelegramPost;
+  "sys": {
+    "SystemObject": sys.SystemObject;
+    "ExternalObject": sys.ExternalObject;
+    "Branch": sys.Branch;
+    "Database": sys.Database;
+    "ExtensionPackage": sys.ExtensionPackage;
+    "ExtensionPackageMigration": sys.ExtensionPackageMigration;
+    "OutputFormat": sys.OutputFormat;
+    "QueryStats": sys.QueryStats;
+    "QueryType": sys.QueryType;
+    "Role": sys.Role;
+    "TransactionAccessMode": sys.TransactionAccessMode;
+    "TransactionDeferrability": sys.TransactionDeferrability;
+    "TransactionIsolation": sys.TransactionIsolation;
+    "VersionStage": sys.VersionStage;
   };
-  ext: {
-    ai: {
-      Model: ext.ai.Model;
-      TextGenerationModel: ext.ai.TextGenerationModel;
-      AnthropicClaude3HaikuModel: ext.ai.AnthropicClaude3HaikuModel;
-      AnthropicClaude3OpusModel: ext.ai.AnthropicClaude3OpusModel;
-      AnthropicClaude3SonnetModel: ext.ai.AnthropicClaude3SonnetModel;
-      ProviderConfig: ext.ai.ProviderConfig;
-      AnthropicProviderConfig: ext.ai.AnthropicProviderConfig;
-      ChatParticipantRole: ext.ai.ChatParticipantRole;
-      ChatPrompt: ext.ai.ChatPrompt;
-      ChatPromptMessage: ext.ai.ChatPromptMessage;
-      Config: ext.ai.Config;
-      CustomProviderConfig: ext.ai.CustomProviderConfig;
-      DistanceFunction: ext.ai.DistanceFunction;
-      EmbeddingModel: ext.ai.EmbeddingModel;
-      IndexType: ext.ai.IndexType;
-      MistralEmbedModel: ext.ai.MistralEmbedModel;
-      MistralLargeModel: ext.ai.MistralLargeModel;
-      MistralMediumModel: ext.ai.MistralMediumModel;
-      MistralProviderConfig: ext.ai.MistralProviderConfig;
-      MistralSmallModel: ext.ai.MistralSmallModel;
-      OpenAIGPT_3_5_TurboModel: ext.ai.OpenAIGPT_3_5_TurboModel;
-      OpenAIGPT_4_TurboModel: ext.ai.OpenAIGPT_4_TurboModel;
-      OpenAIProviderConfig: ext.ai.OpenAIProviderConfig;
-      OpenAITextEmbedding3LargeModel: ext.ai.OpenAITextEmbedding3LargeModel;
-      OpenAITextEmbedding3SmallModel: ext.ai.OpenAITextEmbedding3SmallModel;
-      OpenAITextEmbeddingAda002Model: ext.ai.OpenAITextEmbeddingAda002Model;
-      ProviderAPIStyle: ext.ai.ProviderAPIStyle;
+  "default": {
+    "AuditAction": $default.AuditAction;
+    "AuditLogEntry": $default.AuditLogEntry;
+    "Platform": $default.Platform;
+    "TelegramApp": $default.TelegramApp;
+    "TelegramBot": $default.TelegramBot;
+    "TelegramChannel": $default.TelegramChannel;
+    "TelegramChannelInfo": $default.TelegramChannelInfo;
+    "TelegramMessage": $default.TelegramMessage;
+    "TelegramPost": $default.TelegramPost;
+  };
+  "ext": {
+    "ai": {
+      "Model": ext.ai.Model;
+      "TextGenerationModel": ext.ai.TextGenerationModel;
+      "AnthropicClaude3HaikuModel": ext.ai.AnthropicClaude3HaikuModel;
+      "AnthropicClaude3OpusModel": ext.ai.AnthropicClaude3OpusModel;
+      "AnthropicClaude3SonnetModel": ext.ai.AnthropicClaude3SonnetModel;
+      "AnthropicClaude_3_5_HaikuModel": ext.ai.AnthropicClaude_3_5_HaikuModel;
+      "AnthropicClaude_3_5_SonnetModel": ext.ai.AnthropicClaude_3_5_SonnetModel;
+      "ProviderConfig": ext.ai.ProviderConfig;
+      "AnthropicProviderConfig": ext.ai.AnthropicProviderConfig;
+      "ChatParticipantRole": ext.ai.ChatParticipantRole;
+      "ChatPrompt": ext.ai.ChatPrompt;
+      "ChatPromptMessage": ext.ai.ChatPromptMessage;
+      "CodestralMamba": ext.ai.CodestralMamba;
+      "CodestralModel": ext.ai.CodestralModel;
+      "Config": ext.ai.Config;
+      "CustomProviderConfig": ext.ai.CustomProviderConfig;
+      "DistanceFunction": ext.ai.DistanceFunction;
+      "EmbeddingModel": ext.ai.EmbeddingModel;
+      "IndexType": ext.ai.IndexType;
+      "Ministral_3B_Model": ext.ai.Ministral_3B_Model;
+      "Ministral_8B_Model": ext.ai.Ministral_8B_Model;
+      "MistralEmbedModel": ext.ai.MistralEmbedModel;
+      "MistralLargeModel": ext.ai.MistralLargeModel;
+      "MistralMediumModel": ext.ai.MistralMediumModel;
+      "MistralNemo": ext.ai.MistralNemo;
+      "MistralProviderConfig": ext.ai.MistralProviderConfig;
+      "MistralSmallModel": ext.ai.MistralSmallModel;
+      "OllamaBgeM3Model": ext.ai.OllamaBgeM3Model;
+      "OllamaLlama_3_2_Model": ext.ai.OllamaLlama_3_2_Model;
+      "OllamaLlama_3_3_Model": ext.ai.OllamaLlama_3_3_Model;
+      "OllamaNomicEmbedTextModel": ext.ai.OllamaNomicEmbedTextModel;
+      "OllamaProviderConfig": ext.ai.OllamaProviderConfig;
+      "OpenAIGPT_3_5_TurboModel": ext.ai.OpenAIGPT_3_5_TurboModel;
+      "OpenAIGPT_4_Model": ext.ai.OpenAIGPT_4_Model;
+      "OpenAIGPT_4_TurboModel": ext.ai.OpenAIGPT_4_TurboModel;
+      "OpenAIGPT_4_TurboPreviewModel": ext.ai.OpenAIGPT_4_TurboPreviewModel;
+      "OpenAIGPT_4o_MiniModel": ext.ai.OpenAIGPT_4o_MiniModel;
+      "OpenAIGPT_4o_Model": ext.ai.OpenAIGPT_4o_Model;
+      "OpenAIProviderConfig": ext.ai.OpenAIProviderConfig;
+      "OpenAITextEmbedding3LargeModel": ext.ai.OpenAITextEmbedding3LargeModel;
+      "OpenAITextEmbedding3SmallModel": ext.ai.OpenAITextEmbedding3SmallModel;
+      "OpenAITextEmbeddingAda002Model": ext.ai.OpenAITextEmbeddingAda002Model;
+      "OpenAI_O1_MiniModel": ext.ai.OpenAI_O1_MiniModel;
+      "OpenAI_O1_PreviewModel": ext.ai.OpenAI_O1_PreviewModel;
+      "PixtralLargeModel": ext.ai.PixtralLargeModel;
+      "PixtralModel": ext.ai.PixtralModel;
+      "ProviderAPIStyle": ext.ai.ProviderAPIStyle;
     };
-    pgvector: {
-      Config: ext.pgvector.Config;
+    "pgvector": {
+      "Config": ext.pgvector.Config;
     };
   };
-  fts: {
-    ElasticLanguage: fts.ElasticLanguage;
-    Language: fts.Language;
-    LuceneLanguage: fts.LuceneLanguage;
-    PGLanguage: fts.PGLanguage;
-    Weight: fts.Weight;
-  };
-  schema: {
-    AccessKind: schema.AccessKind;
-    Object: schema.$Object;
-    SubclassableObject: schema.SubclassableObject;
-    InheritingObject: schema.InheritingObject;
-    AnnotationSubject: schema.AnnotationSubject;
-    AccessPolicy: schema.AccessPolicy;
-    AccessPolicyAction: schema.AccessPolicyAction;
-    Alias: schema.Alias;
-    Annotation: schema.Annotation;
-    Type: schema.Type;
-    PrimitiveType: schema.PrimitiveType;
-    CollectionType: schema.CollectionType;
-    Array: schema.Array;
-    ArrayExprAlias: schema.ArrayExprAlias;
-    CallableObject: schema.CallableObject;
-    Cardinality: schema.Cardinality;
-    VolatilitySubject: schema.VolatilitySubject;
-    Cast: schema.Cast;
-    ConsistencySubject: schema.ConsistencySubject;
-    Constraint: schema.Constraint;
-    Delta: schema.Delta;
-    Extension: schema.Extension;
-    Function: schema.Function;
-    FutureBehavior: schema.FutureBehavior;
-    Global: schema.Global;
-    Index: schema.Index;
-    Pointer: schema.Pointer;
-    Source: schema.Source;
-    Link: schema.Link;
-    Migration: schema.Migration;
-    MigrationGeneratedBy: schema.MigrationGeneratedBy;
-    Module: schema.Module;
-    MultiRange: schema.MultiRange;
-    MultiRangeExprAlias: schema.MultiRangeExprAlias;
-    ObjectType: schema.ObjectType;
-    Operator: schema.Operator;
-    OperatorKind: schema.OperatorKind;
-    Parameter: schema.Parameter;
-    ParameterKind: schema.ParameterKind;
-    Property: schema.Property;
-    PseudoType: schema.PseudoType;
-    Range: schema.Range;
-    RangeExprAlias: schema.RangeExprAlias;
-    Rewrite: schema.Rewrite;
-    RewriteKind: schema.RewriteKind;
-    ScalarType: schema.ScalarType;
-    SourceDeleteAction: schema.SourceDeleteAction;
-    TargetDeleteAction: schema.TargetDeleteAction;
-    Trigger: schema.Trigger;
-    TriggerKind: schema.TriggerKind;
-    TriggerScope: schema.TriggerScope;
-    TriggerTiming: schema.TriggerTiming;
-    Tuple: schema.Tuple;
-    TupleElement: schema.TupleElement;
-    TupleExprAlias: schema.TupleExprAlias;
-    TypeModifier: schema.TypeModifier;
-    Volatility: schema.Volatility;
-  };
-  sys: {
-    SystemObject: sys.SystemObject;
-    ExternalObject: sys.ExternalObject;
-    Database: sys.Database;
-    ExtensionPackage: sys.ExtensionPackage;
-    Role: sys.Role;
-    TransactionIsolation: sys.TransactionIsolation;
-    VersionStage: sys.VersionStage;
+  "schema": {
+    "AccessKind": schema.AccessKind;
+    "Object": schema.$Object;
+    "SubclassableObject": schema.SubclassableObject;
+    "InheritingObject": schema.InheritingObject;
+    "AnnotationSubject": schema.AnnotationSubject;
+    "AccessPolicy": schema.AccessPolicy;
+    "AccessPolicyAction": schema.AccessPolicyAction;
+    "Alias": schema.Alias;
+    "Annotation": schema.Annotation;
+    "Type": schema.Type;
+    "PrimitiveType": schema.PrimitiveType;
+    "CollectionType": schema.CollectionType;
+    "Array": schema.Array;
+    "ArrayExprAlias": schema.ArrayExprAlias;
+    "CallableObject": schema.CallableObject;
+    "Cardinality": schema.Cardinality;
+    "VolatilitySubject": schema.VolatilitySubject;
+    "Cast": schema.Cast;
+    "ConsistencySubject": schema.ConsistencySubject;
+    "Constraint": schema.Constraint;
+    "Delta": schema.Delta;
+    "Extension": schema.Extension;
+    "Function": schema.Function;
+    "FutureBehavior": schema.FutureBehavior;
+    "Global": schema.Global;
+    "Index": schema.Index;
+    "IndexDeferrability": schema.IndexDeferrability;
+    "Pointer": schema.Pointer;
+    "Source": schema.Source;
+    "Link": schema.Link;
+    "Migration": schema.Migration;
+    "MigrationGeneratedBy": schema.MigrationGeneratedBy;
+    "Module": schema.Module;
+    "MultiRange": schema.MultiRange;
+    "MultiRangeExprAlias": schema.MultiRangeExprAlias;
+    "ObjectType": schema.ObjectType;
+    "Operator": schema.Operator;
+    "OperatorKind": schema.OperatorKind;
+    "Parameter": schema.Parameter;
+    "ParameterKind": schema.ParameterKind;
+    "Permission": schema.Permission;
+    "Property": schema.Property;
+    "PseudoType": schema.PseudoType;
+    "Range": schema.Range;
+    "RangeExprAlias": schema.RangeExprAlias;
+    "Rewrite": schema.Rewrite;
+    "RewriteKind": schema.RewriteKind;
+    "ScalarType": schema.ScalarType;
+    "SourceDeleteAction": schema.SourceDeleteAction;
+    "SplatStrategy": schema.SplatStrategy;
+    "TargetDeleteAction": schema.TargetDeleteAction;
+    "Trigger": schema.Trigger;
+    "TriggerKind": schema.TriggerKind;
+    "TriggerScope": schema.TriggerScope;
+    "TriggerTiming": schema.TriggerTiming;
+    "Tuple": schema.Tuple;
+    "TupleElement": schema.TupleElement;
+    "TupleExprAlias": schema.TupleExprAlias;
+    "TypeModifier": schema.TypeModifier;
+    "Volatility": schema.Volatility;
   };
 }
+
 
 export namespace helper {
   type LinkType = std.BaseObject | std.BaseObject[];

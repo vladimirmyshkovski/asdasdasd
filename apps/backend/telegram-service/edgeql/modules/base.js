@@ -25,45 +25,45 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 const $ = __importStar(require("../reflection"));
 const _ = __importStar(require("../imports"));
-const Platform = $.makeType(_.spec, "206251a5-812b-11ef-8902-25a5cedf591d", _.syntax.literal);
+const Platform = $.makeType(_.spec, "d937b115-f1c8-11f1-acd7-3f60fd58b383", _.syntax.literal);
 
-const $Amount = $.makeType(_.spec, "203c66e0-812b-11ef-9848-7ba42e23a928", _.syntax.literal);
+const $Amount = $.makeType(_.spec, "d8d8efdb-f1c8-11f1-9801-bb85b5a6c6cb", _.syntax.literal);
 
 const Amount= _.syntax.$PathNode($.$toSet($Amount, $.Cardinality.Many), null);
 
-const $Timestamp = $.makeType(_.spec, "203ddfb5-812b-11ef-b06d-47927731313c", _.syntax.literal);
+const $Timestamp = $.makeType(_.spec, "d8dddab2-f1c8-11f1-b957-05270da7173c", _.syntax.literal);
 
 const Timestamp= _.syntax.$PathNode($.$toSet($Timestamp, $.Cardinality.Many), null);
 
-const $Creator = $.makeType(_.spec, "20400a7a-812b-11ef-a33c-35dd0c460f0d", _.syntax.literal);
+const $Creator = $.makeType(_.spec, "d8e6963c-f1c8-11f1-aca1-7738b1d0721e", _.syntax.literal);
 
 const Creator= _.syntax.$PathNode($.$toSet($Creator, $.Cardinality.Many), null);
 
-const $Currency = $.makeType(_.spec, "203b2d52-812b-11ef-bd0f-010135823745", _.syntax.literal);
+const $Currency = $.makeType(_.spec, "d8d2eb01-f1c8-11f1-ba8a-1dff4666bfa2", _.syntax.literal);
 
 const Currency= _.syntax.$PathNode($.$toSet($Currency, $.Cardinality.Many), null);
 
-const $Enabled = $.makeType(_.spec, "20435fa0-812b-11ef-957b-cdc1cae4f982", _.syntax.literal);
+const $Enabled = $.makeType(_.spec, "d8f2238f-f1c8-11f1-bd26-97b825e60550", _.syntax.literal);
 
 const Enabled= _.syntax.$PathNode($.$toSet($Enabled, $.Cardinality.Many), null);
 
-const $Event = $.makeType(_.spec, "2044b768-812b-11ef-828c-9538e695432c", _.syntax.literal);
+const $Event = $.makeType(_.spec, "d8f7a1e0-f1c8-11f1-93df-d92352091e9b", _.syntax.literal);
 
 const Event= _.syntax.$PathNode($.$toSet($Event, $.Cardinality.Many), null);
 
-const $Owner = $.makeType(_.spec, "2041a109-812b-11ef-8359-0de69ebcbb8b", _.syntax.literal);
+const $Owner = $.makeType(_.spec, "d8ec9276-f1c8-11f1-88b8-03c5f60d88c7", _.syntax.literal);
 
 const Owner= _.syntax.$PathNode($.$toSet($Owner, $.Cardinality.Many), null);
 
-const $SoftDeleteble = $.makeType(_.spec, "2038ec2e-812b-11ef-97ef-07f18168ad67", _.syntax.literal);
+const $SoftDeleteble = $.makeType(_.spec, "d8c9a82a-f1c8-11f1-a803-83b1db3710b9", _.syntax.literal);
 
 const SoftDeleteble= _.syntax.$PathNode($.$toSet($SoftDeleteble, $.Cardinality.Many), null);
 
-const $TimestampEvent = $.makeType(_.spec, "2047b563-812b-11ef-a335-8bd386ad5e2d", _.syntax.literal);
+const $TimestampEvent = $.makeType(_.spec, "d90358eb-f1c8-11f1-a828-51a5a540be53", _.syntax.literal);
 
 const TimestampEvent= _.syntax.$PathNode($.$toSet($TimestampEvent, $.Cardinality.Many), null);
 
-const $Verified = $.makeType(_.spec, "2056ce14-812b-11ef-b172-d5c418f39f76", _.syntax.literal);
+const $Verified = $.makeType(_.spec, "d9166b3c-f1c8-11f1-8fbe-85b752b1f1d9", _.syntax.literal);
 
 const Verified= _.syntax.$PathNode($.$toSet($Verified, $.Cardinality.Many), null);
 

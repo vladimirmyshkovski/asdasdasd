@@ -4,6 +4,7 @@ import {
   createTelegramBot,
   getTelegramBotById,
   getTelegramBotsByAccount,
+  getTelegramBotsCountByAccount,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 import {
@@ -37,22 +38,12 @@ export class TelegramBotDatabaseProvider {
   async getTelegramBotsByAccount(
     input: GetTelegramBotsByAccountIntputDto,
   ): Promise<GetTelegramBotsByAccountOutputDto[]> {
-    // shortcut: the generated list query currently returns id + organizationId
-    // only; fetch each name by id until `pnpm generate:edgeql` is re-run for
-    // the updated dbqueries/bot/getTelegramBotsByAccount.edgeql.
-    const rows = await getTelegramBotsByAccount(this.$gel.client, input);
-    return Promise.all(
-      rows.map(async (row) => {
-        const bot = await getTelegramBotById(this.$gel.client, {
-          id: row.id,
-          organizationId: input.organizationId,
-        });
-        return {
-          id: row.id,
-          organizationId: row.organizationId,
-          name: bot?.name ?? '',
-        };
-      }),
-    );
+    return getTelegramBotsByAccount(this.$gel.client, input);
+  }
+
+  async getTelegramBotsCountByAccount(
+    input: GetTelegramBotsByAccountIntputDto,
+  ): Promise<number> {
+    return getTelegramBotsCountByAccount(this.$gel.client, input);
   }
 }

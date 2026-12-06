@@ -4,16 +4,48 @@
 
 import * as $ from "../reflection";
 import * as _ from "../imports";
-import type * as _base from "./base";
 import type * as _std from "./std";
+import type * as _base from "./base";
+export declare type $AuditAction = {
+  "TelegramAppCreate": $.$expr_Literal<$AuditAction>;
+  "TelegramAppDelete": $.$expr_Literal<$AuditAction>;
+  "TelegramAppSignIn": $.$expr_Literal<$AuditAction>;
+  "TelegramBotCreate": $.$expr_Literal<$AuditAction>;
+  "TelegramBotDelete": $.$expr_Literal<$AuditAction>;
+  "TelegramChannelCreate": $.$expr_Literal<$AuditAction>;
+  "TelegramChannelDelete": $.$expr_Literal<$AuditAction>;
+  "TelegramPostCreate": $.$expr_Literal<$AuditAction>;
+  "TelegramPostDelete": $.$expr_Literal<$AuditAction>;
+  "TelegramMessageSend": $.$expr_Literal<$AuditAction>;
+} & $.EnumType<"default::AuditAction", ["TelegramAppCreate", "TelegramAppDelete", "TelegramAppSignIn", "TelegramBotCreate", "TelegramBotDelete", "TelegramChannelCreate", "TelegramChannelDelete", "TelegramPostCreate", "TelegramPostDelete", "TelegramMessageSend"]>;
+declare const AuditAction: $AuditAction
+
 export declare type $Platform = {
   "Telegram": $.$expr_Literal<$Platform>;
 } & $.EnumType<"default::Platform", ["Telegram"]>;
 declare const Platform: $Platform
 
+export declare type $AuditLogEntryλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "action": $.PropertyDesc<$AuditAction, $.Cardinality.One, false, false, false, false>;
+  "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "actorId": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "actorPlatform": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "metadata": $.PropertyDesc<_std.$json, $.Cardinality.AtMostOne, false, false, false, false>;
+  "resourceId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
+  "resourceType": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "telegramApp": $.LinkDesc<$TelegramApp, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
+  "telegramChannel": $.LinkDesc<$TelegramChannel, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
+}>;
+declare type $AuditLogEntry = $.ObjectType<"default::AuditLogEntry", $AuditLogEntryλShape, null, [
+  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+], "default::AuditLogEntry">;
+declare const $AuditLogEntry: $AuditLogEntry
+
+declare const AuditLogEntry: $.$expr_PathNode<$.TypeSet<$AuditLogEntry, $.Cardinality.Many>, null> 
+
 export declare type $TelegramAppλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$SoftDeletebleλShape & {
-  "account": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "active": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
+  "organizationId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "apiHash": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "apiId": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "password": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
@@ -22,7 +54,9 @@ export declare type $TelegramAppλShape = $.typeutil.flatten<_base.$TimestampλS
   "sessionString": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "channels": $.LinkDesc<$TelegramChannel, $.Cardinality.Many, {}, false, true,  false, false>;
   "<app[is TelegramChannel]": $.LinkDesc<$TelegramChannel, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<telegramApp[is AuditLogEntry]": $.LinkDesc<$AuditLogEntry, $.Cardinality.Many, {}, false, false,  false, false>;
   "<app": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<telegramApp": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $TelegramApp = $.ObjectType<"default::TelegramApp", $TelegramAppλShape, null, [
   ..._base.$Timestamp['__exclusives__'],
@@ -35,9 +69,9 @@ declare const $TelegramApp: $TelegramApp
 declare const TelegramApp: $.$expr_PathNode<$.TypeSet<$TelegramApp, $.Cardinality.Many>, null> 
 
 export declare type $TelegramBotλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$SoftDeletebleλShape & {
-  "account": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "token": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "organizationId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
 }>;
 declare type $TelegramBot = $.ObjectType<"default::TelegramBot", $TelegramBotλShape, null, [
   ..._base.$Timestamp['__exclusives__'],
@@ -53,19 +87,21 @@ export declare type $TelegramChannelλShape = $.typeutil.flatten<_base.$Timestam
   "channelId": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "raw": $.PropertyDesc<_std.$json, $.Cardinality.One, false, false, false, false>;
   "selected": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
-  "account": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, true, false, false>;
+  "organizationId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, true, false, false>;
   "app": $.LinkDesc<$TelegramApp, $.Cardinality.One, {}, false, false,  false, false>;
   "<channels[is TelegramApp]": $.LinkDesc<$TelegramApp, $.Cardinality.Many, {}, false, false,  false, false>;
   "<channel[is TelegramPost]": $.LinkDesc<$TelegramPost, $.Cardinality.Many, {}, false, false,  false, false>;
   "<channel[is TelegramChannelInfo]": $.LinkDesc<$TelegramChannelInfo, $.Cardinality.AtMostOne, {}, true, false,  false, false>;
+  "<telegramChannel[is AuditLogEntry]": $.LinkDesc<$AuditLogEntry, $.Cardinality.Many, {}, false, false,  false, false>;
   "<channel": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<channels": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<telegramChannel": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $TelegramChannel = $.ObjectType<"default::TelegramChannel", $TelegramChannelλShape, null, [
   ..._base.$Timestamp['__exclusives__'],
   ..._base.$SoftDeleteble['__exclusives__'],
-  {username: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {accessHash: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {username: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {channelId: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], "default::TelegramChannel">;
 declare const $TelegramChannel: $TelegramChannel
@@ -73,6 +109,11 @@ declare const $TelegramChannel: $TelegramChannel
 declare const TelegramChannel: $.$expr_PathNode<$.TypeSet<$TelegramChannel, $.Cardinality.Many>, null> 
 
 export declare type $TelegramChannelInfoλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "blocked": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
+  "about": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "antispam": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
+  "hiddenPrehistory": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
+  "participantsHidden": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
   "adminsCount": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "bannedCount": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "photo": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
@@ -82,11 +123,6 @@ export declare type $TelegramChannelInfoλShape = $.typeutil.flatten<_std.$Objec
   "participantsCount": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "pinnedMsgId": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "unreadCount": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "about": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
-  "antispam": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
-  "blocked": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
-  "hiddenPrehistory": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
-  "participantsHidden": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, false>;
   "channel": $.LinkDesc<$TelegramChannel, $.Cardinality.One, {}, true, false,  false, false>;
 }>;
 declare type $TelegramChannelInfo = $.ObjectType<"default::TelegramChannelInfo", $TelegramChannelInfoλShape, null, [
@@ -98,9 +134,10 @@ declare const $TelegramChannelInfo: $TelegramChannelInfo
 declare const TelegramChannelInfo: $.$expr_PathNode<$.TypeSet<$TelegramChannelInfo, $.Cardinality.Many>, null> 
 
 export declare type $TelegramMessageλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$SoftDeletebleλShape & {
-  "pinned": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
   "messageContentId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "tgId": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "pinned": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
+  "organizationId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "post": $.LinkDesc<$TelegramPost, $.Cardinality.One, {}, false, false,  false, false>;
   "<messages[is TelegramPost]": $.LinkDesc<$TelegramPost, $.Cardinality.Many, {}, false, false,  false, false>;
   "<messages": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -118,6 +155,7 @@ export declare type $TelegramPostλShape = $.typeutil.flatten<_base.$Timestampλ
   "raw": $.PropertyDesc<_std.$json, $.Cardinality.AtMostOne, false, false, false, false>;
   "url": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "groupedId": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "organizationId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "channel": $.LinkDesc<$TelegramChannel, $.Cardinality.One, {}, false, false,  false, false>;
   "messages": $.LinkDesc<$TelegramMessage, $.Cardinality.Many, {}, false, true,  false, false>;
   "<post[is TelegramMessage]": $.LinkDesc<$TelegramMessage, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -133,10 +171,12 @@ declare const TelegramPost: $.$expr_PathNode<$.TypeSet<$TelegramPost, $.Cardinal
 
 
 
-export { Platform, $TelegramApp, TelegramApp, $TelegramBot, TelegramBot, $TelegramChannel, TelegramChannel, $TelegramChannelInfo, TelegramChannelInfo, $TelegramMessage, TelegramMessage, $TelegramPost, TelegramPost };
+export { AuditAction, Platform, $AuditLogEntry, AuditLogEntry, $TelegramApp, TelegramApp, $TelegramBot, TelegramBot, $TelegramChannel, TelegramChannel, $TelegramChannelInfo, TelegramChannelInfo, $TelegramMessage, TelegramMessage, $TelegramPost, TelegramPost };
 
 declare type __defaultExports = {
+  "AuditAction": typeof AuditAction;
   "Platform": typeof Platform;
+  "AuditLogEntry": typeof AuditLogEntry;
   "TelegramApp": typeof TelegramApp;
   "TelegramBot": typeof TelegramBot;
   "TelegramChannel": typeof TelegramChannel;

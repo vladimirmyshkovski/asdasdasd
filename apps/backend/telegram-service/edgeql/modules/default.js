@@ -25,38 +25,46 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 const $ = __importStar(require("../reflection"));
 const _ = __importStar(require("../imports"));
-const Platform = $.makeType(_.spec, "20550591-812b-11ef-9445-ddfd0bb8bfe9", _.syntax.literal);
+const AuditAction = $.makeType(_.spec, "06354313-f1c9-11f1-95f0-7350c64031a5", _.syntax.literal);
 
-const $TelegramApp = $.makeType(_.spec, "205840d6-812b-11ef-8739-1b25cee433eb", _.syntax.literal);
+const Platform = $.makeType(_.spec, "d90f920a-f1c8-11f1-8552-6b31e8074a42", _.syntax.literal);
+
+const $AuditLogEntry = $.makeType(_.spec, "06356c7b-f1c9-11f1-a12c-cdcd705c505b", _.syntax.literal);
+
+const AuditLogEntry= _.syntax.$PathNode($.$toSet($AuditLogEntry, $.Cardinality.Many), null);
+
+const $TelegramApp = $.makeType(_.spec, "d91b0b2e-f1c8-11f1-81c4-4d48ebc106e4", _.syntax.literal);
 
 const TelegramApp= _.syntax.$PathNode($.$toSet($TelegramApp, $.Cardinality.Many), null);
 
-const $TelegramBot = $.makeType(_.spec, "20603702-812b-11ef-b0a8-77581e34d3cc", _.syntax.literal);
+const $TelegramBot = $.makeType(_.spec, "d93245d1-f1c8-11f1-9f5b-7f8fb89c5497", _.syntax.literal);
 
 const TelegramBot= _.syntax.$PathNode($.$toSet($TelegramBot, $.Cardinality.Many), null);
 
-const $TelegramChannel = $.makeType(_.spec, "205b237d-812b-11ef-85c2-973f4498f301", _.syntax.literal);
+const $TelegramChannel = $.makeType(_.spec, "d9264492-f1c8-11f1-958c-d5942a62c3da", _.syntax.literal);
 
 const TelegramChannel= _.syntax.$PathNode($.$toSet($TelegramChannel, $.Cardinality.Many), null);
 
-const $TelegramChannelInfo = $.makeType(_.spec, "eef9fd62-5bae-11f1-ab1e-a9f93b3caa6d", _.syntax.literal);
+const $TelegramChannelInfo = $.makeType(_.spec, "0370c0fb-f1c9-11f1-9402-a1ab5ded15cf", _.syntax.literal);
 
 const TelegramChannelInfo= _.syntax.$PathNode($.$toSet($TelegramChannelInfo, $.Cardinality.Many), null);
 
-const $TelegramMessage = $.makeType(_.spec, "28f3be94-812b-11ef-80b3-657825ade6bb", _.syntax.literal);
+const $TelegramMessage = $.makeType(_.spec, "fe9c1d56-f1c8-11f1-b103-b7965c0965c1", _.syntax.literal);
 
 const TelegramMessage= _.syntax.$PathNode($.$toSet($TelegramMessage, $.Cardinality.Many), null);
 
-const $TelegramPost = $.makeType(_.spec, "2055138e-812b-11ef-a0a0-6fc6ca01674a", _.syntax.literal);
+const $TelegramPost = $.makeType(_.spec, "d90fc915-f1c8-11f1-b1c6-f5ac1f17c24e", _.syntax.literal);
 
 const TelegramPost= _.syntax.$PathNode($.$toSet($TelegramPost, $.Cardinality.Many), null);
 
 
 
-Object.assign(exports, { Platform: Platform, $TelegramApp: $TelegramApp, TelegramApp: TelegramApp, $TelegramBot: $TelegramBot, TelegramBot: TelegramBot, $TelegramChannel: $TelegramChannel, TelegramChannel: TelegramChannel, $TelegramChannelInfo: $TelegramChannelInfo, TelegramChannelInfo: TelegramChannelInfo, $TelegramMessage: $TelegramMessage, TelegramMessage: TelegramMessage, $TelegramPost: $TelegramPost, TelegramPost: TelegramPost });
+Object.assign(exports, { AuditAction: AuditAction, Platform: Platform, $AuditLogEntry: $AuditLogEntry, AuditLogEntry: AuditLogEntry, $TelegramApp: $TelegramApp, TelegramApp: TelegramApp, $TelegramBot: $TelegramBot, TelegramBot: TelegramBot, $TelegramChannel: $TelegramChannel, TelegramChannel: TelegramChannel, $TelegramChannelInfo: $TelegramChannelInfo, TelegramChannelInfo: TelegramChannelInfo, $TelegramMessage: $TelegramMessage, TelegramMessage: TelegramMessage, $TelegramPost: $TelegramPost, TelegramPost: TelegramPost });
 
 const __defaultExports = {
+  "AuditAction": AuditAction,
   "Platform": Platform,
+  "AuditLogEntry": AuditLogEntry,
   "TelegramApp": TelegramApp,
   "TelegramBot": TelegramBot,
   "TelegramChannel": TelegramChannel,

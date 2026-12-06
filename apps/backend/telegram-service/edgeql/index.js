@@ -40,22 +40,16 @@ const _std = __importDefault(
                 require("./modules/std")).default;
 const _base = __importDefault(
                 require("./modules/base")).default;
-const _cal = __importDefault(
-                require("./modules/cal")).default;
 const _cfg = __importDefault(
                 require("./modules/cfg")).default;
 const _default = __importDefault(
                 require("./modules/default")).default;
 const _ext = __importDefault(
                 require("./modules/ext")).default;
-const _fts = __importDefault(
-                require("./modules/fts")).default;
 const _schema = __importDefault(
                 require("./modules/schema")).default;
 const _sys = __importDefault(
                 require("./modules/sys")).default;
-const _math = __importDefault(
-                require("./modules/math")).default;
 
 const ExportDefault
  = {
@@ -65,14 +59,11 @@ const ExportDefault
   ...$op,
   "std": _std,
   "base": _base,
-  "cal": _cal,
   "cfg": _cfg,
   "default": _default,
   "ext": _ext,
-  "fts": _fts,
   "schema": _schema,
   "sys": _sys,
-  "math": _math,
 };
 const Cardinality = $.Cardinality;
 

@@ -5,6 +5,7 @@
 import * as $ from "../reflection";
 import * as _ from "../imports";
 import type * as _std from "./std";
+import type * as _sys from "./sys";
 import type * as _extpgvector from "./ext/pgvector";
 import type * as _extai from "./ext/ai";
 export declare type $AllowBareDDL = {
@@ -31,6 +32,26 @@ export declare type $QueryCacheMode = {
 } & $.EnumType<"cfg::QueryCacheMode", ["InMemory", "RegInline", "PgFunc", "Default"]>;
 declare const QueryCacheMode: $QueryCacheMode
 
+export declare type $QueryStatsOption = {
+  "None": $.$expr_Literal<$QueryStatsOption>;
+  "All": $.$expr_Literal<$QueryStatsOption>;
+} & $.EnumType<"cfg::QueryStatsOption", ["None", "All"]>;
+declare const QueryStatsOption: $QueryStatsOption
+
+export declare type $SMTPSecurity = {
+  "PlainText": $.$expr_Literal<$SMTPSecurity>;
+  "TLS": $.$expr_Literal<$SMTPSecurity>;
+  "STARTTLS": $.$expr_Literal<$SMTPSecurity>;
+  "STARTTLSOrPlainText": $.$expr_Literal<$SMTPSecurity>;
+} & $.EnumType<"cfg::SMTPSecurity", ["PlainText", "TLS", "STARTTLS", "STARTTLSOrPlainText"]>;
+declare const SMTPSecurity: $SMTPSecurity
+
+export declare type $StoreMigrationSDL = {
+  "AlwaysStore": $.$expr_Literal<$StoreMigrationSDL>;
+  "NeverStore": $.$expr_Literal<$StoreMigrationSDL>;
+} & $.EnumType<"cfg::StoreMigrationSDL", ["AlwaysStore", "NeverStore"]>;
+declare const StoreMigrationSDL: $StoreMigrationSDL
+
 export declare type $memory = $.ScalarType<"cfg::memory", _.gel.ConfigMemory>;
 declare const memory: $.scalarTypeWithConstructor<$memory, string>
 
@@ -38,25 +59,35 @@ export declare type $ConfigObjectλShape = $.typeutil.flatten<_std.$BaseObjectλ
 }>;
 declare type $ConfigObject = $.ObjectType<"cfg::ConfigObject", $ConfigObjectλShape, null, [
   ..._std.$BaseObject['__exclusives__'],
-], "cfg::Auth" | "cfg::DatabaseConfig" | "cfg::BranchConfig" | "cfg::Config" | "cfg::InstanceConfig" | "cfg::JWT" | "cfg::Password" | "cfg::SCRAM" | "cfg::Trust" | "cfg::mTLS" | "ext::ai::AnthropicProviderConfig" | "ext::ai::Config" | "ext::ai::CustomProviderConfig" | "ext::ai::MistralProviderConfig" | "ext::ai::OpenAIProviderConfig" | "ext::pgvector::Config">;
+], "cfg::Auth" | "cfg::DatabaseConfig" | "cfg::BranchConfig" | "cfg::Config" | "cfg::InstanceConfig" | "cfg::JWT" | "cfg::Password" | "cfg::SCRAM" | "cfg::SMTPProviderConfig" | "cfg::Trust" | "cfg::mTLS" | "ext::ai::AnthropicProviderConfig" | "ext::ai::Config" | "ext::ai::CustomProviderConfig" | "ext::ai::MistralProviderConfig" | "ext::ai::OllamaProviderConfig" | "ext::ai::OpenAIProviderConfig" | "ext::pgvector::Config">;
 declare const $ConfigObject: $ConfigObject
 
 declare const ConfigObject: $.$expr_PathNode<$.TypeSet<$ConfigObject, $.Cardinality.Many>, null> 
 
 export declare type $AbstractConfigλShape = $.typeutil.flatten<$ConfigObjectλShape & {
   "session_idle_timeout": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, true>;
+  "default_transaction_isolation": $.PropertyDesc<_sys.$TransactionIsolation, $.Cardinality.One, false, false, false, true>;
+  "default_transaction_access_mode": $.PropertyDesc<_sys.$TransactionAccessMode, $.Cardinality.One, false, false, false, true>;
+  "default_transaction_deferrable": $.PropertyDesc<_sys.$TransactionDeferrability, $.Cardinality.One, false, false, false, true>;
   "session_idle_transaction_timeout": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, true>;
   "query_execution_timeout": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, false>;
   "listen_port": $.PropertyDesc<_std.$int32, $.Cardinality.One, false, false, false, true>;
   "listen_addresses": $.PropertyDesc<_std.$str, $.Cardinality.Many, false, false, false, false>;
+  "current_email_provider_name": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "allow_dml_in_functions": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
   "allow_bare_ddl": $.PropertyDesc<$AllowBareDDL, $.Cardinality.AtMostOne, false, false, false, true>;
+  "store_migration_sdl": $.PropertyDesc<$StoreMigrationSDL, $.Cardinality.AtMostOne, false, false, false, true>;
   "apply_access_policies": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
+  "apply_access_policies_pg": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
   "allow_user_specified_id": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
+  "simple_scoping": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
+  "warn_old_scoping": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
   "cors_allow_origins": $.PropertyDesc<_std.$str, $.Cardinality.Many, false, false, false, false>;
   "auto_rebuild_query_cache": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, true>;
   "auto_rebuild_query_cache_timeout": $.PropertyDesc<_std.$duration, $.Cardinality.AtMostOne, false, false, false, true>;
   "query_cache_mode": $.PropertyDesc<$QueryCacheMode, $.Cardinality.AtMostOne, false, false, false, true>;
+  "query_cache_size": $.PropertyDesc<_std.$int32, $.Cardinality.AtMostOne, false, false, false, true>;
+  "http_max_connections": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne, false, false, false, true>;
   "shared_buffers": $.PropertyDesc<$memory, $.Cardinality.AtMostOne, false, false, false, false>;
   "query_work_mem": $.PropertyDesc<$memory, $.Cardinality.AtMostOne, false, false, false, false>;
   "maintenance_work_mem": $.PropertyDesc<$memory, $.Cardinality.AtMostOne, false, false, false, false>;
@@ -65,8 +96,10 @@ export declare type $AbstractConfigλShape = $.typeutil.flatten<$ConfigObjectλS
   "default_statistics_target": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne, false, false, false, false>;
   "force_database_error": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, true>;
   "_pg_prepared_statement_cache_size": $.PropertyDesc<_std.$int16, $.Cardinality.One, false, false, false, true>;
+  "track_query_stats": $.PropertyDesc<$QueryStatsOption, $.Cardinality.AtMostOne, false, false, false, false>;
   "extensions": $.LinkDesc<$ExtensionConfig, $.Cardinality.Many, {}, false, true,  false, false>;
   "auth": $.LinkDesc<$Auth, $.Cardinality.Many, {}, false, false,  false, false>;
+  "email_providers": $.LinkDesc<$EmailProviderConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<cfg[is cfg::ExtensionConfig]": $.LinkDesc<$ExtensionConfig, $.Cardinality.AtMostOne, {}, true, false,  false, false>;
   "<cfg[is ext::pgvector::Config]": $.LinkDesc<_extpgvector.$Config, $.Cardinality.AtMostOne, {}, true, false,  false, false>;
   "<cfg[is ext::ai::Config]": $.LinkDesc<_extai.$Config, $.Cardinality.AtMostOne, {}, true, false,  false, false>;
@@ -93,8 +126,8 @@ export declare type $AuthλShape = $.typeutil.flatten<$ConfigObjectλShape & {
 }>;
 declare type $Auth = $.ObjectType<"cfg::Auth", $AuthλShape, null, [
   ...$ConfigObject['__exclusives__'],
-  {priority: {__element__: _std.$int64, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {method: {__element__: $AuthMethod, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {priority: {__element__: _std.$int64, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], "cfg::Auth">;
 declare const $Auth: $Auth
 
@@ -138,6 +171,23 @@ declare type $Config = $.ObjectType<"cfg::Config", $ConfigλShape, null, [
 declare const $Config: $Config
 
 declare const Config: $.$expr_PathNode<$.TypeSet<$Config, $.Cardinality.Many>, null> 
+
+export declare type $EmailProviderConfigλShape = $.typeutil.flatten<$ConfigObjectλShape & {
+  "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
+  "<email_providers[is cfg::AbstractConfig]": $.LinkDesc<$AbstractConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<email_providers[is cfg::Config]": $.LinkDesc<$Config, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<email_providers[is cfg::InstanceConfig]": $.LinkDesc<$InstanceConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<email_providers[is cfg::DatabaseConfig]": $.LinkDesc<$DatabaseConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<email_providers[is cfg::BranchConfig]": $.LinkDesc<$BranchConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<email_providers": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+}>;
+declare type $EmailProviderConfig = $.ObjectType<"cfg::EmailProviderConfig", $EmailProviderConfigλShape, null, [
+  ...$ConfigObject['__exclusives__'],
+  {name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+], "cfg::SMTPProviderConfig">;
+declare const $EmailProviderConfig: $EmailProviderConfig
+
+declare const EmailProviderConfig: $.$expr_PathNode<$.TypeSet<$EmailProviderConfig, $.Cardinality.Many>, null> 
 
 export declare type $ExtensionConfigλShape = $.typeutil.flatten<$ConfigObjectλShape & {
   "cfg": $.LinkDesc<$AbstractConfig, $.Cardinality.One, {}, true, false,  false, false>;
@@ -195,6 +245,24 @@ declare const $SCRAM: $SCRAM
 
 declare const SCRAM: $.$expr_PathNode<$.TypeSet<$SCRAM, $.Cardinality.Many>, null> 
 
+export declare type $SMTPProviderConfigλShape = $.typeutil.flatten<$EmailProviderConfigλShape & {
+  "validate_certs": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
+  "sender": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "host": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "port": $.PropertyDesc<_std.$int32, $.Cardinality.AtMostOne, false, false, false, false>;
+  "username": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "password": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "security": $.PropertyDesc<$SMTPSecurity, $.Cardinality.One, false, false, false, true>;
+  "timeout_per_email": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, true>;
+  "timeout_per_attempt": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, true>;
+}>;
+declare type $SMTPProviderConfig = $.ObjectType<"cfg::SMTPProviderConfig", $SMTPProviderConfigλShape, null, [
+  ...$EmailProviderConfig['__exclusives__'],
+], "cfg::SMTPProviderConfig">;
+declare const $SMTPProviderConfig: $SMTPProviderConfig
+
+declare const SMTPProviderConfig: $.$expr_PathNode<$.TypeSet<$SMTPProviderConfig, $.Cardinality.Many>, null> 
+
 export declare type $TrustλShape = $.typeutil.flatten<$AuthMethodλShape & {
 }>;
 declare type $Trust = $.ObjectType<"cfg::Trust", $TrustλShape, null, [
@@ -233,12 +301,15 @@ declare function get_config_json<
 
 
 
-export { AllowBareDDL, ConnectionTransport, QueryCacheMode, memory, $ConfigObject, ConfigObject, $AbstractConfig, AbstractConfig, $Auth, Auth, $AuthMethod, AuthMethod, $DatabaseConfig, DatabaseConfig, $BranchConfig, BranchConfig, $Config, Config, $ExtensionConfig, ExtensionConfig, $InstanceConfig, InstanceConfig, $JWT, JWT, $Password, Password, $SCRAM, SCRAM, $Trust, Trust, $mTLS, mTLS };
+export { AllowBareDDL, ConnectionTransport, QueryCacheMode, QueryStatsOption, SMTPSecurity, StoreMigrationSDL, memory, $ConfigObject, ConfigObject, $AbstractConfig, AbstractConfig, $Auth, Auth, $AuthMethod, AuthMethod, $DatabaseConfig, DatabaseConfig, $BranchConfig, BranchConfig, $Config, Config, $EmailProviderConfig, EmailProviderConfig, $ExtensionConfig, ExtensionConfig, $InstanceConfig, InstanceConfig, $JWT, JWT, $Password, Password, $SCRAM, SCRAM, $SMTPProviderConfig, SMTPProviderConfig, $Trust, Trust, $mTLS, mTLS };
 
 declare type __defaultExports = {
   "AllowBareDDL": typeof AllowBareDDL;
   "ConnectionTransport": typeof ConnectionTransport;
   "QueryCacheMode": typeof QueryCacheMode;
+  "QueryStatsOption": typeof QueryStatsOption;
+  "SMTPSecurity": typeof SMTPSecurity;
+  "StoreMigrationSDL": typeof StoreMigrationSDL;
   "memory": typeof memory;
   "ConfigObject": typeof ConfigObject;
   "AbstractConfig": typeof AbstractConfig;
@@ -247,11 +318,13 @@ declare type __defaultExports = {
   "DatabaseConfig": typeof DatabaseConfig;
   "BranchConfig": typeof BranchConfig;
   "Config": typeof Config;
+  "EmailProviderConfig": typeof EmailProviderConfig;
   "ExtensionConfig": typeof ExtensionConfig;
   "InstanceConfig": typeof InstanceConfig;
   "JWT": typeof JWT;
   "Password": typeof Password;
   "SCRAM": typeof SCRAM;
+  "SMTPProviderConfig": typeof SMTPProviderConfig;
   "Trust": typeof Trust;
   "mTLS": typeof mTLS;
   "get_config_json": typeof get_config_json

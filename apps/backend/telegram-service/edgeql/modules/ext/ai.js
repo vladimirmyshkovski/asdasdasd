@@ -53,6 +53,14 @@ const $AnthropicClaude3SonnetModel = $.makeType(_.spec, "4622657a-238a-58eb-95e8
 
 const AnthropicClaude3SonnetModel= _.syntax.$PathNode($.$toSet($AnthropicClaude3SonnetModel, $.Cardinality.Many), null);
 
+const $AnthropicClaude_3_5_HaikuModel = $.makeType(_.spec, "2b241d5b-6b75-5af5-874f-e66762c0eee5", _.syntax.literal);
+
+const AnthropicClaude_3_5_HaikuModel= _.syntax.$PathNode($.$toSet($AnthropicClaude_3_5_HaikuModel, $.Cardinality.Many), null);
+
+const $AnthropicClaude_3_5_SonnetModel = $.makeType(_.spec, "fe492ee6-e4f5-56c3-9770-81868cb30f5b", _.syntax.literal);
+
+const AnthropicClaude_3_5_SonnetModel= _.syntax.$PathNode($.$toSet($AnthropicClaude_3_5_SonnetModel, $.Cardinality.Many), null);
+
 const $ProviderConfig = $.makeType(_.spec, "b3da3af2-6dc0-5e6d-94fe-9e9d95bb6ada", _.syntax.literal);
 
 const ProviderConfig= _.syntax.$PathNode($.$toSet($ProviderConfig, $.Cardinality.Many), null);
@@ -69,6 +77,14 @@ const $ChatPromptMessage = $.makeType(_.spec, "66bb9784-2d30-5686-b4b6-1d1e86e44
 
 const ChatPromptMessage= _.syntax.$PathNode($.$toSet($ChatPromptMessage, $.Cardinality.Many), null);
 
+const $CodestralMamba = $.makeType(_.spec, "52246ec0-4b11-54b5-a4d0-9946055c4354", _.syntax.literal);
+
+const CodestralMamba= _.syntax.$PathNode($.$toSet($CodestralMamba, $.Cardinality.Many), null);
+
+const $CodestralModel = $.makeType(_.spec, "899d82ba-aad8-5ec5-b77e-1bf4d63cc409", _.syntax.literal);
+
+const CodestralModel= _.syntax.$PathNode($.$toSet($CodestralModel, $.Cardinality.Many), null);
+
 const $Config = $.makeType(_.spec, "ed18b571-eb08-5592-bf88-ae9387228948", _.syntax.literal);
 
 const Config= _.syntax.$PathNode($.$toSet($Config, $.Cardinality.Many), null);
@@ -80,6 +96,14 @@ const CustomProviderConfig= _.syntax.$PathNode($.$toSet($CustomProviderConfig, $
 const $EmbeddingModel = $.makeType(_.spec, "2be00162-862e-5ed0-98aa-3fd5d838117b", _.syntax.literal);
 
 const EmbeddingModel= _.syntax.$PathNode($.$toSet($EmbeddingModel, $.Cardinality.Many), null);
+
+const $Ministral_3B_Model = $.makeType(_.spec, "8cf0b963-6ce8-5fa6-8bd5-71bcd260d70d", _.syntax.literal);
+
+const Ministral_3B_Model= _.syntax.$PathNode($.$toSet($Ministral_3B_Model, $.Cardinality.Many), null);
+
+const $Ministral_8B_Model = $.makeType(_.spec, "e15ba470-2fc6-56a3-aa1c-6403a2e1f0b7", _.syntax.literal);
+
+const Ministral_8B_Model= _.syntax.$PathNode($.$toSet($Ministral_8B_Model, $.Cardinality.Many), null);
 
 const $MistralEmbedModel = $.makeType(_.spec, "c9e561a3-cf66-5393-8a28-a0488934fa59", _.syntax.literal);
 
@@ -93,6 +117,10 @@ const $MistralMediumModel = $.makeType(_.spec, "2e0d7995-3406-5200-9bec-066defa8
 
 const MistralMediumModel= _.syntax.$PathNode($.$toSet($MistralMediumModel, $.Cardinality.Many), null);
 
+const $MistralNemo = $.makeType(_.spec, "8dfbdae3-23a7-5f08-ac5e-859ef8c3e641", _.syntax.literal);
+
+const MistralNemo= _.syntax.$PathNode($.$toSet($MistralNemo, $.Cardinality.Many), null);
+
 const $MistralProviderConfig = $.makeType(_.spec, "df20a776-d6bb-586c-b3a7-9b8efe33c10b", _.syntax.literal);
 
 const MistralProviderConfig= _.syntax.$PathNode($.$toSet($MistralProviderConfig, $.Cardinality.Many), null);
@@ -101,13 +129,49 @@ const $MistralSmallModel = $.makeType(_.spec, "b990f170-257c-5c25-8344-c193406c4
 
 const MistralSmallModel= _.syntax.$PathNode($.$toSet($MistralSmallModel, $.Cardinality.Many), null);
 
+const $OllamaBgeM3Model = $.makeType(_.spec, "4dd35449-9ebe-5da6-87dc-035376804b73", _.syntax.literal);
+
+const OllamaBgeM3Model= _.syntax.$PathNode($.$toSet($OllamaBgeM3Model, $.Cardinality.Many), null);
+
+const $OllamaLlama_3_2_Model = $.makeType(_.spec, "ff9675f0-51c1-5fc1-91c7-0d540d029e12", _.syntax.literal);
+
+const OllamaLlama_3_2_Model= _.syntax.$PathNode($.$toSet($OllamaLlama_3_2_Model, $.Cardinality.Many), null);
+
+const $OllamaLlama_3_3_Model = $.makeType(_.spec, "f02ae7b3-5fc9-5ac4-80fe-703b4c6073e3", _.syntax.literal);
+
+const OllamaLlama_3_3_Model= _.syntax.$PathNode($.$toSet($OllamaLlama_3_3_Model, $.Cardinality.Many), null);
+
+const $OllamaNomicEmbedTextModel = $.makeType(_.spec, "73ef8fa8-c501-5498-b946-32ffa6f60661", _.syntax.literal);
+
+const OllamaNomicEmbedTextModel= _.syntax.$PathNode($.$toSet($OllamaNomicEmbedTextModel, $.Cardinality.Many), null);
+
+const $OllamaProviderConfig = $.makeType(_.spec, "f5e0e8f7-27ff-5b17-b5b1-4dae9c672340", _.syntax.literal);
+
+const OllamaProviderConfig= _.syntax.$PathNode($.$toSet($OllamaProviderConfig, $.Cardinality.Many), null);
+
 const $OpenAIGPT_3_5_TurboModel = $.makeType(_.spec, "b01401ba-5419-5e67-870e-b4276a47a526", _.syntax.literal);
 
 const OpenAIGPT_3_5_TurboModel= _.syntax.$PathNode($.$toSet($OpenAIGPT_3_5_TurboModel, $.Cardinality.Many), null);
 
+const $OpenAIGPT_4_Model = $.makeType(_.spec, "9de49120-fc60-5245-aa5a-9e8b7a69d5f2", _.syntax.literal);
+
+const OpenAIGPT_4_Model= _.syntax.$PathNode($.$toSet($OpenAIGPT_4_Model, $.Cardinality.Many), null);
+
 const $OpenAIGPT_4_TurboModel = $.makeType(_.spec, "a9d69c57-a337-5e5c-b089-5a7c110c19fd", _.syntax.literal);
 
 const OpenAIGPT_4_TurboModel= _.syntax.$PathNode($.$toSet($OpenAIGPT_4_TurboModel, $.Cardinality.Many), null);
+
+const $OpenAIGPT_4_TurboPreviewModel = $.makeType(_.spec, "ebac75c3-ae8d-51f5-8de3-c6725c4f579a", _.syntax.literal);
+
+const OpenAIGPT_4_TurboPreviewModel= _.syntax.$PathNode($.$toSet($OpenAIGPT_4_TurboPreviewModel, $.Cardinality.Many), null);
+
+const $OpenAIGPT_4o_MiniModel = $.makeType(_.spec, "14e27ae2-8a1e-528d-9c33-68c4de8e77fe", _.syntax.literal);
+
+const OpenAIGPT_4o_MiniModel= _.syntax.$PathNode($.$toSet($OpenAIGPT_4o_MiniModel, $.Cardinality.Many), null);
+
+const $OpenAIGPT_4o_Model = $.makeType(_.spec, "4ea63d9b-b034-5898-877b-b471bf0ee245", _.syntax.literal);
+
+const OpenAIGPT_4o_Model= _.syntax.$PathNode($.$toSet($OpenAIGPT_4o_Model, $.Cardinality.Many), null);
 
 const $OpenAIProviderConfig = $.makeType(_.spec, "c3e3c79e-2bb1-58fa-8820-2a7cde39e36b", _.syntax.literal);
 
@@ -125,19 +189,21 @@ const $OpenAITextEmbeddingAda002Model = $.makeType(_.spec, "a6ed4f8e-5803-577d-b
 
 const OpenAITextEmbeddingAda002Model= _.syntax.$PathNode($.$toSet($OpenAITextEmbeddingAda002Model, $.Cardinality.Many), null);
 
-function search(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::ai::search', args, _.spec, [
-    {args: [{typeId: "00000000-0000-0000-0000-000000000003", optional: false, setoftype: false, variadic: false}, {typeId: "a2e5149c-6c82-58a4-a588-c4a064088ad5", optional: false, setoftype: false, variadic: false}], returnTypeId: "e192a3f3-7f95-53e9-a954-697d4bebfd84", returnTypemod: "OptionalType"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "ext::ai::search",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
+const $OpenAI_O1_MiniModel = $.makeType(_.spec, "2831749f-ce4b-5d2d-9bd7-5feeb714385f", _.syntax.literal);
+
+const OpenAI_O1_MiniModel= _.syntax.$PathNode($.$toSet($OpenAI_O1_MiniModel, $.Cardinality.Many), null);
+
+const $OpenAI_O1_PreviewModel = $.makeType(_.spec, "eaa8d52e-1a7a-53ce-8433-6cc51f38ed22", _.syntax.literal);
+
+const OpenAI_O1_PreviewModel= _.syntax.$PathNode($.$toSet($OpenAI_O1_PreviewModel, $.Cardinality.Many), null);
+
+const $PixtralLargeModel = $.makeType(_.spec, "1857e48d-07d4-5b85-8c60-d02a73f5309b", _.syntax.literal);
+
+const PixtralLargeModel= _.syntax.$PathNode($.$toSet($PixtralLargeModel, $.Cardinality.Many), null);
+
+const $PixtralModel = $.makeType(_.spec, "56c15b6b-2b92-571a-a8d6-f1d7d0eb70db", _.syntax.literal);
+
+const PixtralModel= _.syntax.$PathNode($.$toSet($PixtralModel, $.Cardinality.Many), null);
 
 function to_context(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::ai::to_context', args, _.spec, [
@@ -153,9 +219,24 @@ function to_context(...args) {
   });
 };
 
+function search(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::ai::search', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000003", optional: false, setoftype: false, variadic: false}, {typeId: "a2e5149c-6c82-58a4-a588-c4a064088ad5", optional: false, setoftype: false, variadic: false}], returnTypeId: "e192a3f3-7f95-53e9-a954-697d4bebfd84", returnTypemod: "OptionalType"},
+    {args: [{typeId: "00000000-0000-0000-0000-000000000003", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], returnTypeId: "e192a3f3-7f95-53e9-a954-697d4bebfd84", returnTypemod: "OptionalType"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::ai::search",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
 
 
-Object.assign(exports, { ChatParticipantRole: ChatParticipantRole, DistanceFunction: DistanceFunction, IndexType: IndexType, ProviderAPIStyle: ProviderAPIStyle, $Model: $Model, Model: Model, $TextGenerationModel: $TextGenerationModel, TextGenerationModel: TextGenerationModel, $AnthropicClaude3HaikuModel: $AnthropicClaude3HaikuModel, AnthropicClaude3HaikuModel: AnthropicClaude3HaikuModel, $AnthropicClaude3OpusModel: $AnthropicClaude3OpusModel, AnthropicClaude3OpusModel: AnthropicClaude3OpusModel, $AnthropicClaude3SonnetModel: $AnthropicClaude3SonnetModel, AnthropicClaude3SonnetModel: AnthropicClaude3SonnetModel, $ProviderConfig: $ProviderConfig, ProviderConfig: ProviderConfig, $AnthropicProviderConfig: $AnthropicProviderConfig, AnthropicProviderConfig: AnthropicProviderConfig, $ChatPrompt: $ChatPrompt, ChatPrompt: ChatPrompt, $ChatPromptMessage: $ChatPromptMessage, ChatPromptMessage: ChatPromptMessage, $Config: $Config, Config: Config, $CustomProviderConfig: $CustomProviderConfig, CustomProviderConfig: CustomProviderConfig, $EmbeddingModel: $EmbeddingModel, EmbeddingModel: EmbeddingModel, $MistralEmbedModel: $MistralEmbedModel, MistralEmbedModel: MistralEmbedModel, $MistralLargeModel: $MistralLargeModel, MistralLargeModel: MistralLargeModel, $MistralMediumModel: $MistralMediumModel, MistralMediumModel: MistralMediumModel, $MistralProviderConfig: $MistralProviderConfig, MistralProviderConfig: MistralProviderConfig, $MistralSmallModel: $MistralSmallModel, MistralSmallModel: MistralSmallModel, $OpenAIGPT_3_5_TurboModel: $OpenAIGPT_3_5_TurboModel, OpenAIGPT_3_5_TurboModel: OpenAIGPT_3_5_TurboModel, $OpenAIGPT_4_TurboModel: $OpenAIGPT_4_TurboModel, OpenAIGPT_4_TurboModel: OpenAIGPT_4_TurboModel, $OpenAIProviderConfig: $OpenAIProviderConfig, OpenAIProviderConfig: OpenAIProviderConfig, $OpenAITextEmbedding3LargeModel: $OpenAITextEmbedding3LargeModel, OpenAITextEmbedding3LargeModel: OpenAITextEmbedding3LargeModel, $OpenAITextEmbedding3SmallModel: $OpenAITextEmbedding3SmallModel, OpenAITextEmbedding3SmallModel: OpenAITextEmbedding3SmallModel, $OpenAITextEmbeddingAda002Model: $OpenAITextEmbeddingAda002Model, OpenAITextEmbeddingAda002Model: OpenAITextEmbeddingAda002Model });
+
+Object.assign(exports, { ChatParticipantRole: ChatParticipantRole, DistanceFunction: DistanceFunction, IndexType: IndexType, ProviderAPIStyle: ProviderAPIStyle, $Model: $Model, Model: Model, $TextGenerationModel: $TextGenerationModel, TextGenerationModel: TextGenerationModel, $AnthropicClaude3HaikuModel: $AnthropicClaude3HaikuModel, AnthropicClaude3HaikuModel: AnthropicClaude3HaikuModel, $AnthropicClaude3OpusModel: $AnthropicClaude3OpusModel, AnthropicClaude3OpusModel: AnthropicClaude3OpusModel, $AnthropicClaude3SonnetModel: $AnthropicClaude3SonnetModel, AnthropicClaude3SonnetModel: AnthropicClaude3SonnetModel, $AnthropicClaude_3_5_HaikuModel: $AnthropicClaude_3_5_HaikuModel, AnthropicClaude_3_5_HaikuModel: AnthropicClaude_3_5_HaikuModel, $AnthropicClaude_3_5_SonnetModel: $AnthropicClaude_3_5_SonnetModel, AnthropicClaude_3_5_SonnetModel: AnthropicClaude_3_5_SonnetModel, $ProviderConfig: $ProviderConfig, ProviderConfig: ProviderConfig, $AnthropicProviderConfig: $AnthropicProviderConfig, AnthropicProviderConfig: AnthropicProviderConfig, $ChatPrompt: $ChatPrompt, ChatPrompt: ChatPrompt, $ChatPromptMessage: $ChatPromptMessage, ChatPromptMessage: ChatPromptMessage, $CodestralMamba: $CodestralMamba, CodestralMamba: CodestralMamba, $CodestralModel: $CodestralModel, CodestralModel: CodestralModel, $Config: $Config, Config: Config, $CustomProviderConfig: $CustomProviderConfig, CustomProviderConfig: CustomProviderConfig, $EmbeddingModel: $EmbeddingModel, EmbeddingModel: EmbeddingModel, $Ministral_3B_Model: $Ministral_3B_Model, Ministral_3B_Model: Ministral_3B_Model, $Ministral_8B_Model: $Ministral_8B_Model, Ministral_8B_Model: Ministral_8B_Model, $MistralEmbedModel: $MistralEmbedModel, MistralEmbedModel: MistralEmbedModel, $MistralLargeModel: $MistralLargeModel, MistralLargeModel: MistralLargeModel, $MistralMediumModel: $MistralMediumModel, MistralMediumModel: MistralMediumModel, $MistralNemo: $MistralNemo, MistralNemo: MistralNemo, $MistralProviderConfig: $MistralProviderConfig, MistralProviderConfig: MistralProviderConfig, $MistralSmallModel: $MistralSmallModel, MistralSmallModel: MistralSmallModel, $OllamaBgeM3Model: $OllamaBgeM3Model, OllamaBgeM3Model: OllamaBgeM3Model, $OllamaLlama_3_2_Model: $OllamaLlama_3_2_Model, OllamaLlama_3_2_Model: OllamaLlama_3_2_Model, $OllamaLlama_3_3_Model: $OllamaLlama_3_3_Model, OllamaLlama_3_3_Model: OllamaLlama_3_3_Model, $OllamaNomicEmbedTextModel: $OllamaNomicEmbedTextModel, OllamaNomicEmbedTextModel: OllamaNomicEmbedTextModel, $OllamaProviderConfig: $OllamaProviderConfig, OllamaProviderConfig: OllamaProviderConfig, $OpenAIGPT_3_5_TurboModel: $OpenAIGPT_3_5_TurboModel, OpenAIGPT_3_5_TurboModel: OpenAIGPT_3_5_TurboModel, $OpenAIGPT_4_Model: $OpenAIGPT_4_Model, OpenAIGPT_4_Model: OpenAIGPT_4_Model, $OpenAIGPT_4_TurboModel: $OpenAIGPT_4_TurboModel, OpenAIGPT_4_TurboModel: OpenAIGPT_4_TurboModel, $OpenAIGPT_4_TurboPreviewModel: $OpenAIGPT_4_TurboPreviewModel, OpenAIGPT_4_TurboPreviewModel: OpenAIGPT_4_TurboPreviewModel, $OpenAIGPT_4o_MiniModel: $OpenAIGPT_4o_MiniModel, OpenAIGPT_4o_MiniModel: OpenAIGPT_4o_MiniModel, $OpenAIGPT_4o_Model: $OpenAIGPT_4o_Model, OpenAIGPT_4o_Model: OpenAIGPT_4o_Model, $OpenAIProviderConfig: $OpenAIProviderConfig, OpenAIProviderConfig: OpenAIProviderConfig, $OpenAITextEmbedding3LargeModel: $OpenAITextEmbedding3LargeModel, OpenAITextEmbedding3LargeModel: OpenAITextEmbedding3LargeModel, $OpenAITextEmbedding3SmallModel: $OpenAITextEmbedding3SmallModel, OpenAITextEmbedding3SmallModel: OpenAITextEmbedding3SmallModel, $OpenAITextEmbeddingAda002Model: $OpenAITextEmbeddingAda002Model, OpenAITextEmbeddingAda002Model: OpenAITextEmbeddingAda002Model, $OpenAI_O1_MiniModel: $OpenAI_O1_MiniModel, OpenAI_O1_MiniModel: OpenAI_O1_MiniModel, $OpenAI_O1_PreviewModel: $OpenAI_O1_PreviewModel, OpenAI_O1_PreviewModel: OpenAI_O1_PreviewModel, $PixtralLargeModel: $PixtralLargeModel, PixtralLargeModel: PixtralLargeModel, $PixtralModel: $PixtralModel, PixtralModel: PixtralModel });
 
 const __defaultExports = {
   "ChatParticipantRole": ChatParticipantRole,
@@ -167,25 +248,45 @@ const __defaultExports = {
   "AnthropicClaude3HaikuModel": AnthropicClaude3HaikuModel,
   "AnthropicClaude3OpusModel": AnthropicClaude3OpusModel,
   "AnthropicClaude3SonnetModel": AnthropicClaude3SonnetModel,
+  "AnthropicClaude_3_5_HaikuModel": AnthropicClaude_3_5_HaikuModel,
+  "AnthropicClaude_3_5_SonnetModel": AnthropicClaude_3_5_SonnetModel,
   "ProviderConfig": ProviderConfig,
   "AnthropicProviderConfig": AnthropicProviderConfig,
   "ChatPrompt": ChatPrompt,
   "ChatPromptMessage": ChatPromptMessage,
+  "CodestralMamba": CodestralMamba,
+  "CodestralModel": CodestralModel,
   "Config": Config,
   "CustomProviderConfig": CustomProviderConfig,
   "EmbeddingModel": EmbeddingModel,
+  "Ministral_3B_Model": Ministral_3B_Model,
+  "Ministral_8B_Model": Ministral_8B_Model,
   "MistralEmbedModel": MistralEmbedModel,
   "MistralLargeModel": MistralLargeModel,
   "MistralMediumModel": MistralMediumModel,
+  "MistralNemo": MistralNemo,
   "MistralProviderConfig": MistralProviderConfig,
   "MistralSmallModel": MistralSmallModel,
+  "OllamaBgeM3Model": OllamaBgeM3Model,
+  "OllamaLlama_3_2_Model": OllamaLlama_3_2_Model,
+  "OllamaLlama_3_3_Model": OllamaLlama_3_3_Model,
+  "OllamaNomicEmbedTextModel": OllamaNomicEmbedTextModel,
+  "OllamaProviderConfig": OllamaProviderConfig,
   "OpenAIGPT_3_5_TurboModel": OpenAIGPT_3_5_TurboModel,
+  "OpenAIGPT_4_Model": OpenAIGPT_4_Model,
   "OpenAIGPT_4_TurboModel": OpenAIGPT_4_TurboModel,
+  "OpenAIGPT_4_TurboPreviewModel": OpenAIGPT_4_TurboPreviewModel,
+  "OpenAIGPT_4o_MiniModel": OpenAIGPT_4o_MiniModel,
+  "OpenAIGPT_4o_Model": OpenAIGPT_4o_Model,
   "OpenAIProviderConfig": OpenAIProviderConfig,
   "OpenAITextEmbedding3LargeModel": OpenAITextEmbedding3LargeModel,
   "OpenAITextEmbedding3SmallModel": OpenAITextEmbedding3SmallModel,
   "OpenAITextEmbeddingAda002Model": OpenAITextEmbeddingAda002Model,
-  "search": search,
-  "to_context": to_context
+  "OpenAI_O1_MiniModel": OpenAI_O1_MiniModel,
+  "OpenAI_O1_PreviewModel": OpenAI_O1_PreviewModel,
+  "PixtralLargeModel": PixtralLargeModel,
+  "PixtralModel": PixtralModel,
+  "to_context": to_context,
+  "search": search
 };
 exports.default = __defaultExports;

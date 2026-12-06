@@ -6,6 +6,7 @@ describe('TelegramBotService', () => {
     createTelegramBot: jest.fn(),
     getTelegramBotById: jest.fn(),
     getTelegramBotsByAccount: jest.fn(),
+    getTelegramBotsCountByAccount: jest.fn(),
   } as unknown as TelegramBotDatabaseProvider;
   const service = new TelegramBotService(db);
 
@@ -33,6 +34,14 @@ describe('TelegramBotService', () => {
     await expect(
       service.getTelegramBotById({ id: 'missing', organizationId: 'org-1' }),
     ).resolves.toBeNull();
+  });
+
+  it('delegates getTelegramBotsCountByAccount', async () => {
+    jest.spyOn(db, 'getTelegramBotsCountByAccount').mockResolvedValueOnce(2);
+
+    await expect(
+      service.getTelegramBotsCountByAccount({ organizationId: 'org-1' }),
+    ).resolves.toBe(2);
   });
 
   it('delegates getTelegramBotsByAccount', async () => {
