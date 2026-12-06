@@ -14,8 +14,12 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { ApiKeyGuard } from '@auth';
-import { ApiKeyUser } from '@auth';
+import {
+  ApiKeyGuard,
+  ApiKeyUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import {
   DeleteTelegramChannelByIdRequest,
   GetMessageHistoryOfChannelByChannelIdRequest,
@@ -29,7 +33,7 @@ import { CreateTelegramChannelDto, UpdateTelegramChannelDto } from './dtos';
 @Controller('telegram/channels')
 @ApiTags('telegram/channels')
 @ApiSecurity('api-key')
-@UseGuards(ApiKeyGuard)
+@UseGuards(ApiKeyGuard, PermissionGuard)
 export class TelegramChannelController {
   constructor(
     private readonly telegramChannelService: TelegramChannelService,
@@ -39,6 +43,7 @@ export class TelegramChannelController {
    * Create telegram channel
    */
   @Post()
+  @RequirePermission('TelegramChannelCreate')
   @ApiCreatedResponse({
     description: 'Create telegram channel',
   })
@@ -52,6 +57,7 @@ export class TelegramChannelController {
    * Update telegram channel by id
    */
   @Patch(':id')
+  @RequirePermission('TelegramChannelUpdate')
   @ApiOkResponse({
     description: 'Update telegram channel by id',
   })
@@ -70,6 +76,7 @@ export class TelegramChannelController {
    * Delete telegram channel by id
    */
   @Delete(':id')
+  @RequirePermission('TelegramChannelDelete')
   @ApiOkResponse({
     description: 'Delete telegram channel by id',
   })
@@ -86,6 +93,7 @@ export class TelegramChannelController {
    * Get telegram channels by account (current API-key org)
    */
   @Get()
+  @RequirePermission('TelegramChannelRead')
   @ApiOkResponse({
     description: 'Get telegram channels by account',
   })
@@ -109,6 +117,7 @@ export class TelegramChannelController {
    * Must stay above `:id`, otherwise Express matches "count" as an id.
    */
   @Get('count')
+  @RequirePermission('TelegramChannelRead')
   @ApiOkResponse({
     description: 'Get telegram channels count by account',
   })
@@ -133,6 +142,7 @@ export class TelegramChannelController {
    * Get telegram channel by id
    */
   @Get(':id')
+  @RequirePermission('TelegramChannelRead')
   @ApiOkResponse({
     description: 'Get telegram channel by id',
   })
@@ -149,6 +159,7 @@ export class TelegramChannelController {
    * Get message history of a channel
    */
   @Get(':id/history')
+  @RequirePermission('TelegramChannelRead')
   @ApiOkResponse({
     description: 'Get message history of telegram channel',
   })

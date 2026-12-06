@@ -23,6 +23,7 @@ import {
 import { TelegramAppService } from './app.service';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators';
+import { PermissionGuard, RequirePermission } from '@auth';
 
 class VerifyCodeBody {
   @ApiProperty({ example: '69746' })
@@ -58,7 +59,7 @@ class VerifyCodeBody {
 @Controller('telegram/proxy')
 @ApiTags('telegram/proxy')
 @ApiBearerAuth('JWT-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionGuard)
 export class TelegramProxyController {
   private readonly logger: Logger | ConsoleLogger;
   constructor(private readonly telegramAppService: TelegramAppService) {}
@@ -67,6 +68,7 @@ export class TelegramProxyController {
    * Send code by app id (MTProto proxy).
    */
   @Post('apps/sendCode/:id')
+  @RequirePermission('TelegramAppUpdate')
   @ApiOperation({
     summary: 'Send verification code to Telegram account (MTProto proxy)',
     description:
@@ -87,6 +89,7 @@ export class TelegramProxyController {
    * Verify code by app id (MTProto proxy).
    */
   @Post('apps/verify/:id')
+  @RequirePermission('TelegramAppUpdate')
   @ApiOperation({
     summary: 'Verify code and sign in to Telegram account (MTProto proxy)',
     description: "Calls telegram.signIn() on the user's Telegram account.",

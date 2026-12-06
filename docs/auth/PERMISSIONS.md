@@ -2,13 +2,13 @@
 
 Single source of truth for permission names, naming convention, and role mapping. Owned by Task #110 (`TASKS/110-permission-naming-convention.md`).
 
-**Last updated:** 2026-07-20
+**Last updated:** 2026-12-06
 
 ---
 
 ## TL;DR
 
-- **19 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
+- **27 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
 - Each name follows `Domain{Verb}{Noun}` PascalCase (no separators). Examples: `OrgInvite`, `BillingView`, `CmsPostCreate`, `TaskModerate`.
 - Roles (`apps/backend/auth-service/src/auth/customrole/*`) hold `array<Permission>` — there is no global role, every role is per-organization.
 - `Permission.Owner` is a sentinel that matches any permission (no need to enumerate Owner perms).
@@ -24,7 +24,7 @@ Single source of truth for permission names, naming convention, and role mapping
 | `Billing` | View, Deposit, Withdraw                  | —                                                       |
 | `Cms`   | AppConnect, AppDisconnect, PostCreate, PostDelete, PostRead, PostRestore, PostResend, PostPublish, PostUpdate | Post (umbrella for plan/content/publication/order) |
 | `Task`  | Create, Cancel, Moderate                  | —                                                       |
-| `Telegram` | (reserved, no perms yet)              | —                                                       |
+| `Telegram` | Create, Read, Update, Delete           | App, Channel                                            |
 
 **Pattern:** `Domain{Verb}{Noun}` PascalCase, no separators.
 
@@ -32,7 +32,7 @@ Single source of truth for permission names, naming convention, and role mapping
 
 **Avoid:** verbs that overlap (Create vs Connect — pick one per resource), verbs in the imperative that imply state (Toggle, Switch).
 
-## Current permission enum (19)
+## Current permission enum (27)
 
 ```edgel
 scalar type Permission extending enum<
@@ -42,7 +42,9 @@ scalar type Permission extending enum<
     CmsAppConnect, CmsAppDisconnect,
     CmsPostCreate, CmsPostUpdate, CmsPostDelete, CmsPostRestore, CmsPostPublish,
     CmsPostRead, CmsPostResend,
-    TaskCreate, TaskCancel, TaskModerate
+    TaskCreate, TaskCancel, TaskModerate,
+    TelegramAppCreate, TelegramAppRead, TelegramAppUpdate, TelegramAppDelete,
+    TelegramChannelCreate, TelegramChannelRead, TelegramChannelUpdate, TelegramChannelDelete
 >;
 ```
 
@@ -57,11 +59,11 @@ Defined as `tuple<str, array<Permission>>` functions in `auth.esdl`. Invoked by 
 | Role        | Permissions (TOTAL)                                                                                                                       |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `Owner`     | `[Permission.Owner]` (sentinel — matches everything)                                                                                      |
-| `Admin`     | All `Org*`, all `Billing*`, all `CmsApp*`, all `CmsPost*`, all `Task*`                                                                    |
-| `Manager`   | `OrgInvite`, `CmsPostRead`, `CmsPostCreate`, `CmsPostUpdate`, `CmsPostPublish`, `CmsPostDelete`, `CmsPostRestore`, `TaskCreate`, `TaskCancel`, `TaskModerate` |
+| `Admin`     | All `Org*`, all `Billing*`, all `CmsApp*`, all `CmsPost*`, all `Task*`, all `Telegram*`                                                      |
+| `Manager`   | `OrgInvite`, `CmsPostRead`, `CmsPostCreate`, `CmsPostUpdate`, `CmsPostPublish`, `CmsPostDelete`, `CmsPostRestore`, `TaskCreate`, `TaskCancel`, `TaskModerate`, `TelegramAppRead`, `TelegramChannelRead`, `TelegramChannelCreate`, `TelegramChannelUpdate` |
 | `Accountant`| `BillingView`, `BillingDeposit`, `BillingWithdraw`                                                                                       |
 
-`Manager` deliberately excludes `CmsApp*`, `BillingDeposit/Withdraw`, and `CmsPostResend` (admin-only DLQ action).
+`Manager` deliberately excludes `CmsApp*`, `BillingDeposit/Withdraw`, `CmsPostResend` (admin-only DLQ action), `TelegramApp*` writes and `TelegramChannelDelete`.
 
 ## Permission ↔ endpoint matrix (cms only)
 
@@ -118,3 +120,17 @@ Five-step ritual. Each step is its own sub-PR under Task #110.
 - `apps/backend/api-gateway/AGENTS.md` — how the gateway consumes it
 - `TASKS/110-permission-naming-convention.md` — source task
 - `TASKS/111-cms-api-gateway-final-7pts.md` — parallel follow-up (uses this doc)
+
+## Permission ↔ endpoint matrix (telegram)
+
+| HTTP | Permission |
+| --- | --- |
+| `POST /telegram/apps` | `TelegramAppCreate` |
+| `GET /telegram/apps`, `GET /telegram/apps/:id`, `GET /telegram/apps/count` | `TelegramAppRead` |
+| `DELETE /telegram/apps/:id` | `TelegramAppDelete` |
+| `POST /telegram/proxy/apps/sendCode/:id`, `verify/:id` | `TelegramAppUpdate` |
+| `POST /telegram/auth/legacy/sendCode/:id`, `verify/:id` | `TelegramAppUpdate` (deprecated surface) |
+| `POST /telegram/channels` | `TelegramChannelCreate` |
+| `GET /telegram/channels`, `/:id`, `/count`, `/:id/history` | `TelegramChannelRead` |
+| `PATCH /telegram/channels/:id` | `TelegramChannelUpdate` |
+| `DELETE /telegram/channels/:id` | `TelegramChannelDelete` |

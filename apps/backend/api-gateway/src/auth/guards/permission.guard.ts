@@ -54,7 +54,7 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
     const { req } = ctx.getContext();
 
     // Extract account_id and org_id from the request (set by GqlAuthGuard)
-    const accountId = req.user?.accountId ?? req.user?.account;
+    const accountId = req.user?.accountId ?? req.user?.sub ?? req.user?.account;
     // Prefer the explicit `X-Org-Id` header so cross-org operations
     // (e.g. a freshApiKey carrier org acting on a newly created org)
     // resolve to the resource's actual org instead of the api-key's
@@ -65,7 +65,9 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
     const organizationId =
       (typeof req.headers['x-org-id'] === 'string'
         ? (req.headers['x-org-id'] as string)
-        : undefined) ?? req.user?.organizationId;
+        : undefined) ??
+      req.user?.organizationId ??
+      req.user?.account;
 
     if (!accountId) {
       throw new ForbiddenException('Account not found in context');
