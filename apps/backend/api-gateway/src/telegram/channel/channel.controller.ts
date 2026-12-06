@@ -17,15 +17,14 @@ import {
 import { ApiKeyGuard } from '@auth';
 import { ApiKeyUser } from '@auth';
 import {
-  CreateTelegramChannelRequest,
   DeleteTelegramChannelByIdRequest,
   GetMessageHistoryOfChannelByChannelIdRequest,
   GetTelegramChannelByIdRequest,
   GetTelegramChannelsByAccountRequest,
   GetTelegramChannelsCountByAccountRequest,
-  UpdateTelegramChannelByIdRequest,
 } from '@proto/telegram/channel.pb';
 import { TelegramChannelService } from './channel.service';
+import { CreateTelegramChannelDto, UpdateTelegramChannelDto } from './dtos';
 
 @Controller('telegram/channels')
 @ApiTags('telegram/channels')
@@ -44,7 +43,7 @@ export class TelegramChannelController {
     description: 'Create telegram channel',
   })
   async createTelegramChannel(
-    @Body() request: CreateTelegramChannelRequest,
+    @Body() request: CreateTelegramChannelDto,
   ): Promise<unknown> {
     return await this.telegramChannelService.createTelegramChannel(request);
   }
@@ -57,7 +56,7 @@ export class TelegramChannelController {
     description: 'Update telegram channel by id',
   })
   async updateTelegramChannelById(
-    @Body() request: UpdateTelegramChannelByIdRequest,
+    @Body() request: UpdateTelegramChannelDto,
     @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
     const { organizationId } = user;
