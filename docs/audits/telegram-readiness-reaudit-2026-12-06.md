@@ -162,6 +162,13 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
 - Gateway score **79 → 83** (§2 +1, §12 +3). Remaining to 85: channel log/error cleanup and
   runtime deprecation marker.
 
+## Addendum — production-ready (#165 / PR #207)
+
+- Channel list/count no longer bypass structured logging with `console.error`; they use the
+  standard `parseGRPCResponse` → `BadRequestException` path.
+- Legacy auth returns `Deprecation: true` + Swagger `deprecated: true`.
+- Gateway score **83 → 85**, status **production-ready**, 0 T1.
+
 ## Verification
 
 ```bash

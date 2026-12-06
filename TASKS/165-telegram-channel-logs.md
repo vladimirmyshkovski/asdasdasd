@@ -1,7 +1,7 @@
 # Task #165: Telegram channel log cleanup + deprecation headers
 
-**Status**: In Progress
-**Branch**: `fix/165-telegram-channel-logs`
+**Status**: Done
+**Branch**: `fix/165-telegram-channel-logs` (merged, PR #207, squash `71b20a4dc`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §7/§14
 
 ---
@@ -25,3 +25,8 @@ signal.
 
 - `pnpm --filter @kvads/api-gateway lint` + tsc clean.
 - CI e2e green (expected 188/5/0).
+
+## Done (2026-12-06)
+
+- Merged via PR #207 (squash `71b20a4dc`); CI e2e green.
+- Telegram gateway 83 → **85/100, production-ready**.
