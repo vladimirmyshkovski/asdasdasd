@@ -117,11 +117,20 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
 | T3 | Review `getAllTelegramAppIds` cross-tenant exposure | telegram-service |
 | T3 | gRPC health check for k8s | telegram-service |
 
+## Addendum — T1 closure (#159 / PR #201)
+
+- **T1-AG-2** closed: the last two `console.log` payloads removed from
+  `app.service.ts` (`verifyCodeById`, `deactivateById`).
+- **T1-AG-4** closed: `createTelegramApp` takes `organizationId` from the JWT account;
+  e2e sends a mismatched body org and still reads the app via the JWT org.
+- Gateway score rises **67 → 70** (T1 clean). Remaining gap is T2 hardening (§9 negative
+  tests, permission model, DTO refactor), not a blocker.
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 158 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 165 passed / 5 skipped / 0 failed
 ```

@@ -1,7 +1,7 @@
 # Task #159: Telegram T1 closure (logs + tenant spoofing)
 
-**Status**: In Progress
-**Branch**: `fix/159-telegram-t1-closure`
+**Status**: Done
+**Branch**: `fix/159-telegram-t1-closure` (merged, PR #201, squash `0f468591a`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` (T1-AG-2, T1-AG-4)
 
 ---
@@ -29,3 +29,8 @@ Re-audit #157 left two open T1 blockers on `api-gateway/src/telegram/`:
 
 - Bot controller registration/lists are a separate follow-up (`TelegramBotModule` has no
   controller; `getTelegramBotsByAccount` exists, count query does not).
+
+## Done (2026-12-06)
+
+- Merged via PR #201 (squash `0f468591a`).
+- E2E 165/5/0; readiness: telegram gateway 70/100, 0 open T1.
