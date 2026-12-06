@@ -29,13 +29,14 @@ declare const IndexType: $IndexType
 export declare type $ProviderAPIStyle = {
   "OpenAI": $.$expr_Literal<$ProviderAPIStyle>;
   "Anthropic": $.$expr_Literal<$ProviderAPIStyle>;
-} & $.EnumType<"ext::ai::ProviderAPIStyle", ["OpenAI", "Anthropic"]>;
+  "Ollama": $.$expr_Literal<$ProviderAPIStyle>;
+} & $.EnumType<"ext::ai::ProviderAPIStyle", ["OpenAI", "Anthropic", "Ollama"]>;
 declare const ProviderAPIStyle: $ProviderAPIStyle
 
-export declare type $ModelλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+export declare type $ModelλShape = $.typeutil.flatten<_std.$BaseObjectλShape & {
 }>;
 declare type $Model = $.ObjectType<"ext::ai::Model", $ModelλShape, null, [
-  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+  ..._std.$BaseObject['__exclusives__'],
 ], never>;
 declare const $Model: $Model
 
@@ -77,6 +78,24 @@ declare const $AnthropicClaude3SonnetModel: $AnthropicClaude3SonnetModel
 
 declare const AnthropicClaude3SonnetModel: $.$expr_PathNode<$.TypeSet<$AnthropicClaude3SonnetModel, $.Cardinality.Many>, null> 
 
+export declare type $AnthropicClaude_3_5_HaikuModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $AnthropicClaude_3_5_HaikuModel = $.ObjectType<"ext::ai::AnthropicClaude_3_5_HaikuModel", $AnthropicClaude_3_5_HaikuModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $AnthropicClaude_3_5_HaikuModel: $AnthropicClaude_3_5_HaikuModel
+
+declare const AnthropicClaude_3_5_HaikuModel: $.$expr_PathNode<$.TypeSet<$AnthropicClaude_3_5_HaikuModel, $.Cardinality.Many>, null> 
+
+export declare type $AnthropicClaude_3_5_SonnetModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $AnthropicClaude_3_5_SonnetModel = $.ObjectType<"ext::ai::AnthropicClaude_3_5_SonnetModel", $AnthropicClaude_3_5_SonnetModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $AnthropicClaude_3_5_SonnetModel: $AnthropicClaude_3_5_SonnetModel
+
+declare const AnthropicClaude_3_5_SonnetModel: $.$expr_PathNode<$.TypeSet<$AnthropicClaude_3_5_SonnetModel, $.Cardinality.Many>, null> 
+
 export declare type $ProviderConfigλShape = $.typeutil.flatten<_cfg.$ConfigObjectλShape & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, true, false>;
   "display_name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, true, false>;
@@ -90,7 +109,7 @@ export declare type $ProviderConfigλShape = $.typeutil.flatten<_cfg.$ConfigObje
 declare type $ProviderConfig = $.ObjectType<"ext::ai::ProviderConfig", $ProviderConfigλShape, null, [
   ..._cfg.$ConfigObject['__exclusives__'],
   {name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
-], "ext::ai::AnthropicProviderConfig" | "ext::ai::CustomProviderConfig" | "ext::ai::MistralProviderConfig" | "ext::ai::OpenAIProviderConfig">;
+], "ext::ai::AnthropicProviderConfig" | "ext::ai::CustomProviderConfig" | "ext::ai::MistralProviderConfig" | "ext::ai::OllamaProviderConfig" | "ext::ai::OpenAIProviderConfig">;
 declare const $ProviderConfig: $ProviderConfig
 
 declare const ProviderConfig: $.$expr_PathNode<$.TypeSet<$ProviderConfig, $.Cardinality.Many>, null> 
@@ -109,20 +128,20 @@ declare const $AnthropicProviderConfig: $AnthropicProviderConfig
 
 declare const AnthropicProviderConfig: $.$expr_PathNode<$.TypeSet<$AnthropicProviderConfig, $.Cardinality.Many>, null> 
 
-export declare type $ChatPromptλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+export declare type $ChatPromptλShape = $.typeutil.flatten<_std.$BaseObjectλShape & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "messages": $.LinkDesc<$ChatPromptMessage, $.Cardinality.AtLeastOne, {}, true, false,  false, false>;
 }>;
 declare type $ChatPrompt = $.ObjectType<"ext::ai::ChatPrompt", $ChatPromptλShape, null, [
-  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
-  {messages: {__element__: $ChatPromptMessage, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  ..._std.$BaseObject['__exclusives__'],
   {name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {messages: {__element__: $ChatPromptMessage, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], "ext::ai::ChatPrompt">;
 declare const $ChatPrompt: $ChatPrompt
 
 declare const ChatPrompt: $.$expr_PathNode<$.TypeSet<$ChatPrompt, $.Cardinality.Many>, null> 
 
-export declare type $ChatPromptMessageλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+export declare type $ChatPromptMessageλShape = $.typeutil.flatten<_std.$BaseObjectλShape & {
   "participant_role": $.PropertyDesc<$ChatParticipantRole, $.Cardinality.One, false, false, false, false>;
   "participant_name": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "content": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
@@ -130,11 +149,29 @@ export declare type $ChatPromptMessageλShape = $.typeutil.flatten<_std.$Object_
   "<messages": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $ChatPromptMessage = $.ObjectType<"ext::ai::ChatPromptMessage", $ChatPromptMessageλShape, null, [
-  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+  ..._std.$BaseObject['__exclusives__'],
 ], "ext::ai::ChatPromptMessage">;
 declare const $ChatPromptMessage: $ChatPromptMessage
 
 declare const ChatPromptMessage: $.$expr_PathNode<$.TypeSet<$ChatPromptMessage, $.Cardinality.Many>, null> 
+
+export declare type $CodestralMambaλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $CodestralMamba = $.ObjectType<"ext::ai::CodestralMamba", $CodestralMambaλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $CodestralMamba: $CodestralMamba
+
+declare const CodestralMamba: $.$expr_PathNode<$.TypeSet<$CodestralMamba, $.Cardinality.Many>, null> 
+
+export declare type $CodestralModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $CodestralModel = $.ObjectType<"ext::ai::CodestralModel", $CodestralModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $CodestralModel: $CodestralModel
+
+declare const CodestralModel: $.$expr_PathNode<$.TypeSet<$CodestralModel, $.Cardinality.Many>, null> 
 
 export declare type $ConfigλShape = $.typeutil.flatten<_cfg.$ExtensionConfigλShape & {
   "indexer_naptime": $.PropertyDesc<_std.$duration, $.Cardinality.One, false, false, false, true>;
@@ -167,6 +204,24 @@ declare const $EmbeddingModel: $EmbeddingModel
 
 declare const EmbeddingModel: $.$expr_PathNode<$.TypeSet<$EmbeddingModel, $.Cardinality.Many>, null> 
 
+export declare type $Ministral_3B_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $Ministral_3B_Model = $.ObjectType<"ext::ai::Ministral_3B_Model", $Ministral_3B_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $Ministral_3B_Model: $Ministral_3B_Model
+
+declare const Ministral_3B_Model: $.$expr_PathNode<$.TypeSet<$Ministral_3B_Model, $.Cardinality.Many>, null> 
+
+export declare type $Ministral_8B_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $Ministral_8B_Model = $.ObjectType<"ext::ai::Ministral_8B_Model", $Ministral_8B_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $Ministral_8B_Model: $Ministral_8B_Model
+
+declare const Ministral_8B_Model: $.$expr_PathNode<$.TypeSet<$Ministral_8B_Model, $.Cardinality.Many>, null> 
+
 export declare type $MistralEmbedModelλShape = $.typeutil.flatten<$EmbeddingModelλShape & {
 }>;
 declare type $MistralEmbedModel = $.ObjectType<"ext::ai::MistralEmbedModel", $MistralEmbedModelλShape, null, [
@@ -194,6 +249,15 @@ declare const $MistralMediumModel: $MistralMediumModel
 
 declare const MistralMediumModel: $.$expr_PathNode<$.TypeSet<$MistralMediumModel, $.Cardinality.Many>, null> 
 
+export declare type $MistralNemoλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $MistralNemo = $.ObjectType<"ext::ai::MistralNemo", $MistralNemoλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $MistralNemo: $MistralNemo
+
+declare const MistralNemo: $.$expr_PathNode<$.TypeSet<$MistralNemo, $.Cardinality.Many>, null> 
+
 export declare type $MistralProviderConfigλShape = $.typeutil.flatten<Omit<$ProviderConfigλShape, "name" | "display_name" | "api_url" | "api_style"> & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, true, true>;
   "display_name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, true, true>;
@@ -217,6 +281,57 @@ declare const $MistralSmallModel: $MistralSmallModel
 
 declare const MistralSmallModel: $.$expr_PathNode<$.TypeSet<$MistralSmallModel, $.Cardinality.Many>, null> 
 
+export declare type $OllamaBgeM3ModelλShape = $.typeutil.flatten<$EmbeddingModelλShape & {
+}>;
+declare type $OllamaBgeM3Model = $.ObjectType<"ext::ai::OllamaBgeM3Model", $OllamaBgeM3ModelλShape, null, [
+  ...$EmbeddingModel['__exclusives__'],
+], never>;
+declare const $OllamaBgeM3Model: $OllamaBgeM3Model
+
+declare const OllamaBgeM3Model: $.$expr_PathNode<$.TypeSet<$OllamaBgeM3Model, $.Cardinality.Many>, null> 
+
+export declare type $OllamaLlama_3_2_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OllamaLlama_3_2_Model = $.ObjectType<"ext::ai::OllamaLlama_3_2_Model", $OllamaLlama_3_2_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OllamaLlama_3_2_Model: $OllamaLlama_3_2_Model
+
+declare const OllamaLlama_3_2_Model: $.$expr_PathNode<$.TypeSet<$OllamaLlama_3_2_Model, $.Cardinality.Many>, null> 
+
+export declare type $OllamaLlama_3_3_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OllamaLlama_3_3_Model = $.ObjectType<"ext::ai::OllamaLlama_3_3_Model", $OllamaLlama_3_3_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OllamaLlama_3_3_Model: $OllamaLlama_3_3_Model
+
+declare const OllamaLlama_3_3_Model: $.$expr_PathNode<$.TypeSet<$OllamaLlama_3_3_Model, $.Cardinality.Many>, null> 
+
+export declare type $OllamaNomicEmbedTextModelλShape = $.typeutil.flatten<$EmbeddingModelλShape & {
+}>;
+declare type $OllamaNomicEmbedTextModel = $.ObjectType<"ext::ai::OllamaNomicEmbedTextModel", $OllamaNomicEmbedTextModelλShape, null, [
+  ...$EmbeddingModel['__exclusives__'],
+], never>;
+declare const $OllamaNomicEmbedTextModel: $OllamaNomicEmbedTextModel
+
+declare const OllamaNomicEmbedTextModel: $.$expr_PathNode<$.TypeSet<$OllamaNomicEmbedTextModel, $.Cardinality.Many>, null> 
+
+export declare type $OllamaProviderConfigλShape = $.typeutil.flatten<Omit<$ProviderConfigλShape, "name" | "display_name" | "api_url" | "secret" | "api_style"> & {
+  "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, true, true>;
+  "display_name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, true, true>;
+  "api_url": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, true, true>;
+  "secret": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, true, true>;
+  "api_style": $.PropertyDesc<$ProviderAPIStyle, $.Cardinality.One, false, false, false, true>;
+}>;
+declare type $OllamaProviderConfig = $.ObjectType<"ext::ai::OllamaProviderConfig", $OllamaProviderConfigλShape, null, [
+  ...$ProviderConfig['__exclusives__'],
+  {name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+], "ext::ai::OllamaProviderConfig">;
+declare const $OllamaProviderConfig: $OllamaProviderConfig
+
+declare const OllamaProviderConfig: $.$expr_PathNode<$.TypeSet<$OllamaProviderConfig, $.Cardinality.Many>, null> 
+
 export declare type $OpenAIGPT_3_5_TurboModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
 }>;
 declare type $OpenAIGPT_3_5_TurboModel = $.ObjectType<"ext::ai::OpenAIGPT_3_5_TurboModel", $OpenAIGPT_3_5_TurboModelλShape, null, [
@@ -226,6 +341,15 @@ declare const $OpenAIGPT_3_5_TurboModel: $OpenAIGPT_3_5_TurboModel
 
 declare const OpenAIGPT_3_5_TurboModel: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_3_5_TurboModel, $.Cardinality.Many>, null> 
 
+export declare type $OpenAIGPT_4_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAIGPT_4_Model = $.ObjectType<"ext::ai::OpenAIGPT_4_Model", $OpenAIGPT_4_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAIGPT_4_Model: $OpenAIGPT_4_Model
+
+declare const OpenAIGPT_4_Model: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_4_Model, $.Cardinality.Many>, null> 
+
 export declare type $OpenAIGPT_4_TurboModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
 }>;
 declare type $OpenAIGPT_4_TurboModel = $.ObjectType<"ext::ai::OpenAIGPT_4_TurboModel", $OpenAIGPT_4_TurboModelλShape, null, [
@@ -234,6 +358,33 @@ declare type $OpenAIGPT_4_TurboModel = $.ObjectType<"ext::ai::OpenAIGPT_4_TurboM
 declare const $OpenAIGPT_4_TurboModel: $OpenAIGPT_4_TurboModel
 
 declare const OpenAIGPT_4_TurboModel: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_4_TurboModel, $.Cardinality.Many>, null> 
+
+export declare type $OpenAIGPT_4_TurboPreviewModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAIGPT_4_TurboPreviewModel = $.ObjectType<"ext::ai::OpenAIGPT_4_TurboPreviewModel", $OpenAIGPT_4_TurboPreviewModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAIGPT_4_TurboPreviewModel: $OpenAIGPT_4_TurboPreviewModel
+
+declare const OpenAIGPT_4_TurboPreviewModel: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_4_TurboPreviewModel, $.Cardinality.Many>, null> 
+
+export declare type $OpenAIGPT_4o_MiniModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAIGPT_4o_MiniModel = $.ObjectType<"ext::ai::OpenAIGPT_4o_MiniModel", $OpenAIGPT_4o_MiniModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAIGPT_4o_MiniModel: $OpenAIGPT_4o_MiniModel
+
+declare const OpenAIGPT_4o_MiniModel: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_4o_MiniModel, $.Cardinality.Many>, null> 
+
+export declare type $OpenAIGPT_4o_ModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAIGPT_4o_Model = $.ObjectType<"ext::ai::OpenAIGPT_4o_Model", $OpenAIGPT_4o_ModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAIGPT_4o_Model: $OpenAIGPT_4o_Model
+
+declare const OpenAIGPT_4o_Model: $.$expr_PathNode<$.TypeSet<$OpenAIGPT_4o_Model, $.Cardinality.Many>, null> 
 
 export declare type $OpenAIProviderConfigλShape = $.typeutil.flatten<Omit<$ProviderConfigλShape, "name" | "display_name" | "api_url" | "api_style"> & {
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, true, true>;
@@ -276,9 +427,65 @@ declare const $OpenAITextEmbeddingAda002Model: $OpenAITextEmbeddingAda002Model
 
 declare const OpenAITextEmbeddingAda002Model: $.$expr_PathNode<$.TypeSet<$OpenAITextEmbeddingAda002Model, $.Cardinality.Many>, null> 
 
+export declare type $OpenAI_O1_MiniModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAI_O1_MiniModel = $.ObjectType<"ext::ai::OpenAI_O1_MiniModel", $OpenAI_O1_MiniModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAI_O1_MiniModel: $OpenAI_O1_MiniModel
+
+declare const OpenAI_O1_MiniModel: $.$expr_PathNode<$.TypeSet<$OpenAI_O1_MiniModel, $.Cardinality.Many>, null> 
+
+export declare type $OpenAI_O1_PreviewModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $OpenAI_O1_PreviewModel = $.ObjectType<"ext::ai::OpenAI_O1_PreviewModel", $OpenAI_O1_PreviewModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $OpenAI_O1_PreviewModel: $OpenAI_O1_PreviewModel
+
+declare const OpenAI_O1_PreviewModel: $.$expr_PathNode<$.TypeSet<$OpenAI_O1_PreviewModel, $.Cardinality.Many>, null> 
+
+export declare type $PixtralLargeModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $PixtralLargeModel = $.ObjectType<"ext::ai::PixtralLargeModel", $PixtralLargeModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $PixtralLargeModel: $PixtralLargeModel
+
+declare const PixtralLargeModel: $.$expr_PathNode<$.TypeSet<$PixtralLargeModel, $.Cardinality.Many>, null> 
+
+export declare type $PixtralModelλShape = $.typeutil.flatten<$TextGenerationModelλShape & {
+}>;
+declare type $PixtralModel = $.ObjectType<"ext::ai::PixtralModel", $PixtralModelλShape, null, [
+  ...$TextGenerationModel['__exclusives__'],
+], never>;
+declare const $PixtralModel: $PixtralModel
+
+declare const PixtralModel: $.$expr_PathNode<$.TypeSet<$PixtralModel, $.Cardinality.Many>, null> 
+
+declare type to_contextλFuncExpr<
+  P1 extends $.TypeSet<$.AnyObjectType>,
+> = $.$expr_Function<
+  _std.$str, $.cardutil.paramCardinality<P1>
+>;
+/**
+ * Evaluate the expression of an ai::index defined on the passed object type and return it.
+ */
+declare function to_context<
+  P1 extends $.TypeSet<$.AnyObjectType>,
+>(
+  object: P1,
+): to_contextλFuncExpr<P1>;
+
 declare type searchλFuncExpr<
   P1 extends $.TypeSet<$.AnyObjectType>,
   P2 extends $.TypeSet<$.ArrayType<_std.$float32>>,
+> = $.$expr_Function<
+  $.NamedTupleType<{object: $.AnyObjectType, distance: _std.$float64}>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type searchλFuncExpr2<
+  P1 extends $.TypeSet<$.AnyObjectType>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_std.$str>>,
 > = $.$expr_Function<
   $.NamedTupleType<{object: $.AnyObjectType, distance: _std.$float64}>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
 >;
@@ -296,24 +503,25 @@ declare function search<
   object: P1,
   query: P2,
 ): searchλFuncExpr<P1, P2>;
-
-declare type to_contextλFuncExpr<
-  P1 extends $.TypeSet<$.AnyObjectType>,
-> = $.$expr_Function<
-  _std.$str, $.cardutil.paramCardinality<P1>
->;
 /**
- * Evaluate the expression of an ai::index defined on the passed object type and return it.
+ * 
+        Search an object using its ext::ai::index index.
+        Gets an embedding for the query from the ai provider then
+        returns objects that match the specified semantic query and the
+        similarity score.
+    
  */
-declare function to_context<
+declare function search<
   P1 extends $.TypeSet<$.AnyObjectType>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_std.$str>>,
 >(
   object: P1,
-): to_contextλFuncExpr<P1>;
+  query: P2,
+): searchλFuncExpr2<P1, P2>;
 
 
 
-export { ChatParticipantRole, DistanceFunction, IndexType, ProviderAPIStyle, $Model, Model, $TextGenerationModel, TextGenerationModel, $AnthropicClaude3HaikuModel, AnthropicClaude3HaikuModel, $AnthropicClaude3OpusModel, AnthropicClaude3OpusModel, $AnthropicClaude3SonnetModel, AnthropicClaude3SonnetModel, $ProviderConfig, ProviderConfig, $AnthropicProviderConfig, AnthropicProviderConfig, $ChatPrompt, ChatPrompt, $ChatPromptMessage, ChatPromptMessage, $Config, Config, $CustomProviderConfig, CustomProviderConfig, $EmbeddingModel, EmbeddingModel, $MistralEmbedModel, MistralEmbedModel, $MistralLargeModel, MistralLargeModel, $MistralMediumModel, MistralMediumModel, $MistralProviderConfig, MistralProviderConfig, $MistralSmallModel, MistralSmallModel, $OpenAIGPT_3_5_TurboModel, OpenAIGPT_3_5_TurboModel, $OpenAIGPT_4_TurboModel, OpenAIGPT_4_TurboModel, $OpenAIProviderConfig, OpenAIProviderConfig, $OpenAITextEmbedding3LargeModel, OpenAITextEmbedding3LargeModel, $OpenAITextEmbedding3SmallModel, OpenAITextEmbedding3SmallModel, $OpenAITextEmbeddingAda002Model, OpenAITextEmbeddingAda002Model };
+export { ChatParticipantRole, DistanceFunction, IndexType, ProviderAPIStyle, $Model, Model, $TextGenerationModel, TextGenerationModel, $AnthropicClaude3HaikuModel, AnthropicClaude3HaikuModel, $AnthropicClaude3OpusModel, AnthropicClaude3OpusModel, $AnthropicClaude3SonnetModel, AnthropicClaude3SonnetModel, $AnthropicClaude_3_5_HaikuModel, AnthropicClaude_3_5_HaikuModel, $AnthropicClaude_3_5_SonnetModel, AnthropicClaude_3_5_SonnetModel, $ProviderConfig, ProviderConfig, $AnthropicProviderConfig, AnthropicProviderConfig, $ChatPrompt, ChatPrompt, $ChatPromptMessage, ChatPromptMessage, $CodestralMamba, CodestralMamba, $CodestralModel, CodestralModel, $Config, Config, $CustomProviderConfig, CustomProviderConfig, $EmbeddingModel, EmbeddingModel, $Ministral_3B_Model, Ministral_3B_Model, $Ministral_8B_Model, Ministral_8B_Model, $MistralEmbedModel, MistralEmbedModel, $MistralLargeModel, MistralLargeModel, $MistralMediumModel, MistralMediumModel, $MistralNemo, MistralNemo, $MistralProviderConfig, MistralProviderConfig, $MistralSmallModel, MistralSmallModel, $OllamaBgeM3Model, OllamaBgeM3Model, $OllamaLlama_3_2_Model, OllamaLlama_3_2_Model, $OllamaLlama_3_3_Model, OllamaLlama_3_3_Model, $OllamaNomicEmbedTextModel, OllamaNomicEmbedTextModel, $OllamaProviderConfig, OllamaProviderConfig, $OpenAIGPT_3_5_TurboModel, OpenAIGPT_3_5_TurboModel, $OpenAIGPT_4_Model, OpenAIGPT_4_Model, $OpenAIGPT_4_TurboModel, OpenAIGPT_4_TurboModel, $OpenAIGPT_4_TurboPreviewModel, OpenAIGPT_4_TurboPreviewModel, $OpenAIGPT_4o_MiniModel, OpenAIGPT_4o_MiniModel, $OpenAIGPT_4o_Model, OpenAIGPT_4o_Model, $OpenAIProviderConfig, OpenAIProviderConfig, $OpenAITextEmbedding3LargeModel, OpenAITextEmbedding3LargeModel, $OpenAITextEmbedding3SmallModel, OpenAITextEmbedding3SmallModel, $OpenAITextEmbeddingAda002Model, OpenAITextEmbeddingAda002Model, $OpenAI_O1_MiniModel, OpenAI_O1_MiniModel, $OpenAI_O1_PreviewModel, OpenAI_O1_PreviewModel, $PixtralLargeModel, PixtralLargeModel, $PixtralModel, PixtralModel };
 
 declare type __defaultExports = {
   "ChatParticipantRole": typeof ChatParticipantRole;
@@ -325,26 +533,46 @@ declare type __defaultExports = {
   "AnthropicClaude3HaikuModel": typeof AnthropicClaude3HaikuModel;
   "AnthropicClaude3OpusModel": typeof AnthropicClaude3OpusModel;
   "AnthropicClaude3SonnetModel": typeof AnthropicClaude3SonnetModel;
+  "AnthropicClaude_3_5_HaikuModel": typeof AnthropicClaude_3_5_HaikuModel;
+  "AnthropicClaude_3_5_SonnetModel": typeof AnthropicClaude_3_5_SonnetModel;
   "ProviderConfig": typeof ProviderConfig;
   "AnthropicProviderConfig": typeof AnthropicProviderConfig;
   "ChatPrompt": typeof ChatPrompt;
   "ChatPromptMessage": typeof ChatPromptMessage;
+  "CodestralMamba": typeof CodestralMamba;
+  "CodestralModel": typeof CodestralModel;
   "Config": typeof Config;
   "CustomProviderConfig": typeof CustomProviderConfig;
   "EmbeddingModel": typeof EmbeddingModel;
+  "Ministral_3B_Model": typeof Ministral_3B_Model;
+  "Ministral_8B_Model": typeof Ministral_8B_Model;
   "MistralEmbedModel": typeof MistralEmbedModel;
   "MistralLargeModel": typeof MistralLargeModel;
   "MistralMediumModel": typeof MistralMediumModel;
+  "MistralNemo": typeof MistralNemo;
   "MistralProviderConfig": typeof MistralProviderConfig;
   "MistralSmallModel": typeof MistralSmallModel;
+  "OllamaBgeM3Model": typeof OllamaBgeM3Model;
+  "OllamaLlama_3_2_Model": typeof OllamaLlama_3_2_Model;
+  "OllamaLlama_3_3_Model": typeof OllamaLlama_3_3_Model;
+  "OllamaNomicEmbedTextModel": typeof OllamaNomicEmbedTextModel;
+  "OllamaProviderConfig": typeof OllamaProviderConfig;
   "OpenAIGPT_3_5_TurboModel": typeof OpenAIGPT_3_5_TurboModel;
+  "OpenAIGPT_4_Model": typeof OpenAIGPT_4_Model;
   "OpenAIGPT_4_TurboModel": typeof OpenAIGPT_4_TurboModel;
+  "OpenAIGPT_4_TurboPreviewModel": typeof OpenAIGPT_4_TurboPreviewModel;
+  "OpenAIGPT_4o_MiniModel": typeof OpenAIGPT_4o_MiniModel;
+  "OpenAIGPT_4o_Model": typeof OpenAIGPT_4o_Model;
   "OpenAIProviderConfig": typeof OpenAIProviderConfig;
   "OpenAITextEmbedding3LargeModel": typeof OpenAITextEmbedding3LargeModel;
   "OpenAITextEmbedding3SmallModel": typeof OpenAITextEmbedding3SmallModel;
   "OpenAITextEmbeddingAda002Model": typeof OpenAITextEmbeddingAda002Model;
-  "search": typeof search;
-  "to_context": typeof to_context
+  "OpenAI_O1_MiniModel": typeof OpenAI_O1_MiniModel;
+  "OpenAI_O1_PreviewModel": typeof OpenAI_O1_PreviewModel;
+  "PixtralLargeModel": typeof PixtralLargeModel;
+  "PixtralModel": typeof PixtralModel;
+  "to_context": typeof to_context;
+  "search": typeof search
 };
 declare const __defaultExports: __defaultExports;
 export default __defaultExports;

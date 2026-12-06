@@ -31,6 +31,8 @@ const AccessPolicyAction = $.makeType(_.spec, "d8c466cc-109e-587c-aff8-42e50705b
 
 const Cardinality = $.makeType(_.spec, "94abc2f6-2e3e-55fc-8e97-b44ba70a3950", _.syntax.literal);
 
+const IndexDeferrability = $.makeType(_.spec, "b31b2d9a-681c-5709-bec5-321897ea5bd6", _.syntax.literal);
+
 const MigrationGeneratedBy = $.makeType(_.spec, "8fcfde20-139b-5c17-93b9-9a49512b83dc", _.syntax.literal);
 
 const OperatorKind = $.makeType(_.spec, "e48403f0-7017-5bf5-ab92-22825d9f1090", _.syntax.literal);
@@ -40,6 +42,8 @@ const ParameterKind = $.makeType(_.spec, "8037d84a-de95-5e63-ab76-727112419261",
 const RewriteKind = $.makeType(_.spec, "a06f04aa-88b7-5d9a-b520-b8139fd64d0c", _.syntax.literal);
 
 const SourceDeleteAction = $.makeType(_.spec, "1c938388-8739-57a7-8095-cc173226ad8e", _.syntax.literal);
+
+const SplatStrategy = $.makeType(_.spec, "10ef0e45-1091-5878-be75-073907ffde72", _.syntax.literal);
 
 const TargetDeleteAction = $.makeType(_.spec, "6b925c92-5e48-5e6d-96f2-4125d9119b66", _.syntax.literal);
 
@@ -185,6 +189,10 @@ const $Parameter = $.makeType(_.spec, "87f7d583-3e3c-507e-9fbb-4bf3b9e5aa24", _.
 
 const Parameter= _.syntax.$PathNode($.$toSet($Parameter, $.Cardinality.Many), null);
 
+const $Permission = $.makeType(_.spec, "9b5cb8b8-0168-5166-a9cf-fc64c762f327", _.syntax.literal);
+
+const Permission= _.syntax.$PathNode($.$toSet($Permission, $.Cardinality.Many), null);
+
 const $Property = $.makeType(_.spec, "a57f48ff-3bb9-5693-a2e1-bf328a2ddbfc", _.syntax.literal);
 
 const Property= _.syntax.$PathNode($.$toSet($Property, $.Cardinality.Many), null);
@@ -227,17 +235,19 @@ const TupleExprAlias= _.syntax.$PathNode($.$toSet($TupleExprAlias, $.Cardinality
 
 
 
-Object.assign(exports, { AccessKind: AccessKind, AccessPolicyAction: AccessPolicyAction, Cardinality: Cardinality, MigrationGeneratedBy: MigrationGeneratedBy, OperatorKind: OperatorKind, ParameterKind: ParameterKind, RewriteKind: RewriteKind, SourceDeleteAction: SourceDeleteAction, TargetDeleteAction: TargetDeleteAction, TriggerKind: TriggerKind, TriggerScope: TriggerScope, TriggerTiming: TriggerTiming, TypeModifier: TypeModifier, Volatility: Volatility, $Object_32faaa35947553cf88fce68ecf1be4d9: $Object_32faaa35947553cf88fce68ecf1be4d9, Object_32faaa35947553cf88fce68ecf1be4d9: Object_32faaa35947553cf88fce68ecf1be4d9, $SubclassableObject: $SubclassableObject, SubclassableObject: SubclassableObject, $InheritingObject: $InheritingObject, InheritingObject: InheritingObject, $AnnotationSubject: $AnnotationSubject, AnnotationSubject: AnnotationSubject, $AccessPolicy: $AccessPolicy, AccessPolicy: AccessPolicy, $Alias: $Alias, Alias: Alias, $Annotation: $Annotation, Annotation: Annotation, $Type: $Type, Type: Type, $PrimitiveType: $PrimitiveType, PrimitiveType: PrimitiveType, $CollectionType: $CollectionType, CollectionType: CollectionType, $Array: $Array, Array: Array, $ArrayExprAlias: $ArrayExprAlias, ArrayExprAlias: ArrayExprAlias, $CallableObject: $CallableObject, CallableObject: CallableObject, $VolatilitySubject: $VolatilitySubject, VolatilitySubject: VolatilitySubject, $Cast: $Cast, Cast: Cast, $ConsistencySubject: $ConsistencySubject, ConsistencySubject: ConsistencySubject, $Constraint: $Constraint, Constraint: Constraint, $Delta: $Delta, Delta: Delta, $Extension: $Extension, Extension: Extension, $Function: $Function, Function: Function, $FutureBehavior: $FutureBehavior, FutureBehavior: FutureBehavior, $Global: $Global, Global: Global, $Index: $Index, Index: Index, $Pointer: $Pointer, Pointer: Pointer, $Source: $Source, Source: Source, $Link: $Link, Link: Link, $Migration: $Migration, Migration: Migration, $Module: $Module, Module: Module, $MultiRange: $MultiRange, MultiRange: MultiRange, $MultiRangeExprAlias: $MultiRangeExprAlias, MultiRangeExprAlias: MultiRangeExprAlias, $ObjectType: $ObjectType, ObjectType: ObjectType, $Operator: $Operator, Operator: Operator, $Parameter: $Parameter, Parameter: Parameter, $Property: $Property, Property: Property, $PseudoType: $PseudoType, PseudoType: PseudoType, $Range: $Range, Range: Range, $RangeExprAlias: $RangeExprAlias, RangeExprAlias: RangeExprAlias, $Rewrite: $Rewrite, Rewrite: Rewrite, $ScalarType: $ScalarType, ScalarType: ScalarType, $Trigger: $Trigger, Trigger: Trigger, $Tuple: $Tuple, Tuple: Tuple, $TupleElement: $TupleElement, TupleElement: TupleElement, $TupleExprAlias: $TupleExprAlias, TupleExprAlias: TupleExprAlias });
+Object.assign(exports, { AccessKind: AccessKind, AccessPolicyAction: AccessPolicyAction, Cardinality: Cardinality, IndexDeferrability: IndexDeferrability, MigrationGeneratedBy: MigrationGeneratedBy, OperatorKind: OperatorKind, ParameterKind: ParameterKind, RewriteKind: RewriteKind, SourceDeleteAction: SourceDeleteAction, SplatStrategy: SplatStrategy, TargetDeleteAction: TargetDeleteAction, TriggerKind: TriggerKind, TriggerScope: TriggerScope, TriggerTiming: TriggerTiming, TypeModifier: TypeModifier, Volatility: Volatility, $Object_32faaa35947553cf88fce68ecf1be4d9: $Object_32faaa35947553cf88fce68ecf1be4d9, Object_32faaa35947553cf88fce68ecf1be4d9: Object_32faaa35947553cf88fce68ecf1be4d9, $SubclassableObject: $SubclassableObject, SubclassableObject: SubclassableObject, $InheritingObject: $InheritingObject, InheritingObject: InheritingObject, $AnnotationSubject: $AnnotationSubject, AnnotationSubject: AnnotationSubject, $AccessPolicy: $AccessPolicy, AccessPolicy: AccessPolicy, $Alias: $Alias, Alias: Alias, $Annotation: $Annotation, Annotation: Annotation, $Type: $Type, Type: Type, $PrimitiveType: $PrimitiveType, PrimitiveType: PrimitiveType, $CollectionType: $CollectionType, CollectionType: CollectionType, $Array: $Array, Array: Array, $ArrayExprAlias: $ArrayExprAlias, ArrayExprAlias: ArrayExprAlias, $CallableObject: $CallableObject, CallableObject: CallableObject, $VolatilitySubject: $VolatilitySubject, VolatilitySubject: VolatilitySubject, $Cast: $Cast, Cast: Cast, $ConsistencySubject: $ConsistencySubject, ConsistencySubject: ConsistencySubject, $Constraint: $Constraint, Constraint: Constraint, $Delta: $Delta, Delta: Delta, $Extension: $Extension, Extension: Extension, $Function: $Function, Function: Function, $FutureBehavior: $FutureBehavior, FutureBehavior: FutureBehavior, $Global: $Global, Global: Global, $Index: $Index, Index: Index, $Pointer: $Pointer, Pointer: Pointer, $Source: $Source, Source: Source, $Link: $Link, Link: Link, $Migration: $Migration, Migration: Migration, $Module: $Module, Module: Module, $MultiRange: $MultiRange, MultiRange: MultiRange, $MultiRangeExprAlias: $MultiRangeExprAlias, MultiRangeExprAlias: MultiRangeExprAlias, $ObjectType: $ObjectType, ObjectType: ObjectType, $Operator: $Operator, Operator: Operator, $Parameter: $Parameter, Parameter: Parameter, $Permission: $Permission, Permission: Permission, $Property: $Property, Property: Property, $PseudoType: $PseudoType, PseudoType: PseudoType, $Range: $Range, Range: Range, $RangeExprAlias: $RangeExprAlias, RangeExprAlias: RangeExprAlias, $Rewrite: $Rewrite, Rewrite: Rewrite, $ScalarType: $ScalarType, ScalarType: ScalarType, $Trigger: $Trigger, Trigger: Trigger, $Tuple: $Tuple, Tuple: Tuple, $TupleElement: $TupleElement, TupleElement: TupleElement, $TupleExprAlias: $TupleExprAlias, TupleExprAlias: TupleExprAlias });
 
 const __defaultExports = {
   "AccessKind": AccessKind,
   "AccessPolicyAction": AccessPolicyAction,
   "Cardinality": Cardinality,
+  "IndexDeferrability": IndexDeferrability,
   "MigrationGeneratedBy": MigrationGeneratedBy,
   "OperatorKind": OperatorKind,
   "ParameterKind": ParameterKind,
   "RewriteKind": RewriteKind,
   "SourceDeleteAction": SourceDeleteAction,
+  "SplatStrategy": SplatStrategy,
   "TargetDeleteAction": TargetDeleteAction,
   "TriggerKind": TriggerKind,
   "TriggerScope": TriggerScope,
@@ -277,6 +287,7 @@ const __defaultExports = {
   "ObjectType": ObjectType,
   "Operator": Operator,
   "Parameter": Parameter,
+  "Permission": Permission,
   "Property": Property,
   "PseudoType": PseudoType,
   "Range": Range,

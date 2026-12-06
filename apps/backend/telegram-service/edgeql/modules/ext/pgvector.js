@@ -25,53 +25,15 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 const $ = __importStar(require("../../reflection"));
 const _ = __importStar(require("../../imports"));
+const halfvec = $.makeType(_.spec, "4ba84534-188e-43b4-a7ce-cea2af0f405b", _.syntax.literal);
+
+const sparsevec = $.makeType(_.spec, "003e434d-cac2-430a-b238-fb39d73447d2", _.syntax.literal);
+
 const vector = $.makeType(_.spec, "9565dd88-04f5-11ee-a691-0b6ebe179825", _.syntax.literal);
 
 const $Config = $.makeType(_.spec, "1d09ac5f-649a-5c54-b0ed-eb5eb9b819dc", _.syntax.literal);
 
 const Config= _.syntax.$PathNode($.$toSet($Config, $.Cardinality.Many), null);
-
-function neg_inner_product(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::neg_inner_product', args, _.spec, [
-    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "ext::pgvector::neg_inner_product",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
-function cosine_distance(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::cosine_distance', args, _.spec, [
-    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "ext::pgvector::cosine_distance",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
-function euclidean_norm(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::euclidean_norm', args, _.spec, [
-    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "ext::pgvector::euclidean_norm",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
 
 function set_probes(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::set_probes', args, _.spec, [
@@ -89,6 +51,8 @@ function set_probes(...args) {
 
 function euclidean_distance(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::euclidean_distance', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}, {typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}, {typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
     {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
   ]);
   return _.syntax.$expressionify({
@@ -101,17 +65,117 @@ function euclidean_distance(...args) {
   });
 };
 
+function neg_inner_product(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::neg_inner_product', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}, {typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}, {typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::neg_inner_product",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function cosine_distance(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::cosine_distance', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}, {typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}, {typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::cosine_distance",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function taxicab_distance(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::taxicab_distance', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}, {typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}, {typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::taxicab_distance",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function euclidean_norm(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::euclidean_norm', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::euclidean_norm",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function l2_normalize(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::l2_normalize', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}], returnTypeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b"},
+    {args: [{typeId: "003e434d-cac2-430a-b238-fb39d73447d2", optional: false, setoftype: false, variadic: false}], returnTypeId: "003e434d-cac2-430a-b238-fb39d73447d2"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}], returnTypeId: "9565dd88-04f5-11ee-a691-0b6ebe179825"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::l2_normalize",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function subvector(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('ext::pgvector::subvector', args, _.spec, [
+    {args: [{typeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "4ba84534-188e-43b4-a7ce-cea2af0f405b"},
+    {args: [{typeId: "9565dd88-04f5-11ee-a691-0b6ebe179825", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "9565dd88-04f5-11ee-a691-0b6ebe179825"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "ext::pgvector::subvector",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
 
 
-Object.assign(exports, { vector: vector, $Config: $Config, Config: Config });
+
+Object.assign(exports, { halfvec: halfvec, sparsevec: sparsevec, vector: vector, $Config: $Config, Config: Config });
 
 const __defaultExports = {
+  "halfvec": halfvec,
+  "sparsevec": sparsevec,
   "vector": vector,
   "Config": Config,
+  "set_probes": set_probes,
+  "euclidean_distance": euclidean_distance,
   "neg_inner_product": neg_inner_product,
   "cosine_distance": cosine_distance,
+  "taxicab_distance": taxicab_distance,
   "euclidean_norm": euclidean_norm,
-  "set_probes": set_probes,
-  "euclidean_distance": euclidean_distance
+  "l2_normalize": l2_normalize,
+  "subvector": subvector
 };
 exports.default = __defaultExports;

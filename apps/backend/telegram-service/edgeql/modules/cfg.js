@@ -31,6 +31,12 @@ const ConnectionTransport = $.makeType(_.spec, "1adbf789-39c3-5070-bc17-776f94d5
 
 const QueryCacheMode = $.makeType(_.spec, "7cb23cda-17b8-575c-9561-05e2e9351897", _.syntax.literal);
 
+const QueryStatsOption = $.makeType(_.spec, "258dbe3b-cb49-5713-b9fb-b220c8065c01", _.syntax.literal);
+
+const SMTPSecurity = $.makeType(_.spec, "6dc9f7f4-5b6b-5afc-9e5e-57a6b2f15cbc", _.syntax.literal);
+
+const StoreMigrationSDL = $.makeType(_.spec, "43ce9f9e-00cd-5303-a1b3-fea515a046d8", _.syntax.literal);
+
 const memory = $.makeType(_.spec, "00000000-0000-0000-0000-000000000130", _.syntax.literal);
 
 const $ConfigObject = $.makeType(_.spec, "d408002f-3891-5b9a-b19c-23589a88998b", _.syntax.literal);
@@ -61,6 +67,10 @@ const $Config = $.makeType(_.spec, "363133b1-e993-50a0-94d3-aa0472b1a0a7", _.syn
 
 const Config= _.syntax.$PathNode($.$toSet($Config, $.Cardinality.Many), null);
 
+const $EmailProviderConfig = $.makeType(_.spec, "0caa4e7a-7c52-5cff-aee4-920ede8a569c", _.syntax.literal);
+
+const EmailProviderConfig= _.syntax.$PathNode($.$toSet($EmailProviderConfig, $.Cardinality.Many), null);
+
 const $ExtensionConfig = $.makeType(_.spec, "89fb9b8b-d3b2-5075-9d1a-f5b116a0f188", _.syntax.literal);
 
 const ExtensionConfig= _.syntax.$PathNode($.$toSet($ExtensionConfig, $.Cardinality.Many), null);
@@ -80,6 +90,10 @@ const Password= _.syntax.$PathNode($.$toSet($Password, $.Cardinality.Many), null
 const $SCRAM = $.makeType(_.spec, "ca43bc46-6dd2-55fc-98dc-358978df0f24", _.syntax.literal);
 
 const SCRAM= _.syntax.$PathNode($.$toSet($SCRAM, $.Cardinality.Many), null);
+
+const $SMTPProviderConfig = $.makeType(_.spec, "519a3483-0198-576f-932d-508587433ec7", _.syntax.literal);
+
+const SMTPProviderConfig= _.syntax.$PathNode($.$toSet($SMTPProviderConfig, $.Cardinality.Many), null);
 
 const $Trust = $.makeType(_.spec, "7fc09ace-4af4-5d90-a9ab-94f9bb4cdb42", _.syntax.literal);
 
@@ -105,12 +119,15 @@ function get_config_json(...args) {
 
 
 
-Object.assign(exports, { AllowBareDDL: AllowBareDDL, ConnectionTransport: ConnectionTransport, QueryCacheMode: QueryCacheMode, memory: memory, $ConfigObject: $ConfigObject, ConfigObject: ConfigObject, $AbstractConfig: $AbstractConfig, AbstractConfig: AbstractConfig, $Auth: $Auth, Auth: Auth, $AuthMethod: $AuthMethod, AuthMethod: AuthMethod, $DatabaseConfig: $DatabaseConfig, DatabaseConfig: DatabaseConfig, $BranchConfig: $BranchConfig, BranchConfig: BranchConfig, $Config: $Config, Config: Config, $ExtensionConfig: $ExtensionConfig, ExtensionConfig: ExtensionConfig, $InstanceConfig: $InstanceConfig, InstanceConfig: InstanceConfig, $JWT: $JWT, JWT: JWT, $Password: $Password, Password: Password, $SCRAM: $SCRAM, SCRAM: SCRAM, $Trust: $Trust, Trust: Trust, $mTLS: $mTLS, mTLS: mTLS });
+Object.assign(exports, { AllowBareDDL: AllowBareDDL, ConnectionTransport: ConnectionTransport, QueryCacheMode: QueryCacheMode, QueryStatsOption: QueryStatsOption, SMTPSecurity: SMTPSecurity, StoreMigrationSDL: StoreMigrationSDL, memory: memory, $ConfigObject: $ConfigObject, ConfigObject: ConfigObject, $AbstractConfig: $AbstractConfig, AbstractConfig: AbstractConfig, $Auth: $Auth, Auth: Auth, $AuthMethod: $AuthMethod, AuthMethod: AuthMethod, $DatabaseConfig: $DatabaseConfig, DatabaseConfig: DatabaseConfig, $BranchConfig: $BranchConfig, BranchConfig: BranchConfig, $Config: $Config, Config: Config, $EmailProviderConfig: $EmailProviderConfig, EmailProviderConfig: EmailProviderConfig, $ExtensionConfig: $ExtensionConfig, ExtensionConfig: ExtensionConfig, $InstanceConfig: $InstanceConfig, InstanceConfig: InstanceConfig, $JWT: $JWT, JWT: JWT, $Password: $Password, Password: Password, $SCRAM: $SCRAM, SCRAM: SCRAM, $SMTPProviderConfig: $SMTPProviderConfig, SMTPProviderConfig: SMTPProviderConfig, $Trust: $Trust, Trust: Trust, $mTLS: $mTLS, mTLS: mTLS });
 
 const __defaultExports = {
   "AllowBareDDL": AllowBareDDL,
   "ConnectionTransport": ConnectionTransport,
   "QueryCacheMode": QueryCacheMode,
+  "QueryStatsOption": QueryStatsOption,
+  "SMTPSecurity": SMTPSecurity,
+  "StoreMigrationSDL": StoreMigrationSDL,
   "memory": memory,
   "ConfigObject": ConfigObject,
   "AbstractConfig": AbstractConfig,
@@ -119,11 +136,13 @@ const __defaultExports = {
   "DatabaseConfig": DatabaseConfig,
   "BranchConfig": BranchConfig,
   "Config": Config,
+  "EmailProviderConfig": EmailProviderConfig,
   "ExtensionConfig": ExtensionConfig,
   "InstanceConfig": InstanceConfig,
   "JWT": JWT,
   "Password": Password,
   "SCRAM": SCRAM,
+  "SMTPProviderConfig": SMTPProviderConfig,
   "Trust": Trust,
   "mTLS": mTLS,
   "get_config_json": get_config_json

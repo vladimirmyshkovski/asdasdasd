@@ -34,4 +34,10 @@ export class TelegramBotService {
   ): Promise<GetTelegramBotsByAccountOutputDto[]> {
     return await this.database.getTelegramBotsByAccount(input);
   }
+
+  async getTelegramBotsCountByAccount(
+    input: GetTelegramBotsByAccountIntputDto,
+  ): Promise<number> {
+    return await this.database.getTelegramBotsCountByAccount(input);
+  }
 }
