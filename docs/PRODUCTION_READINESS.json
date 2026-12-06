@@ -294,7 +294,7 @@
     },
     "billing-gateway": {
       "scope": "apps/backend/api-gateway/src/billing/",
-      "score": 87,
+      "score": 88,
       "status": "production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/billing-gateway-readiness-reaudit-2026-12-06.md",
@@ -341,14 +341,9 @@
           "item": "§12 getBillingServiceError() domain helper",
           "section": "12",
           "points_potential": 1
-        },
-        {
-          "item": "§15 Add billing-service to CI (generate edgeql in pipeline)",
-          "section": "15",
-          "points_potential": 1
         }
       ],
-      "next_steps": "Production-ready at 87/100 with 0 T1. Remaining T3: resolver negative tests, domain error helper, billing-service CI matrix."
+      "next_steps": "Production-ready at 88/100 with 0 T1 (billing-service Docker image now built in CI). Remaining T3: resolver negative tests, domain error helper."
     }
   },
   "untracked": {

@@ -1,7 +1,7 @@
 # Task #168: Billing-service Docker build in CI
 
-**Status**: In Progress
-**Branch**: `build/168-billing-service-ci`
+**Status**: Done
+**Branch**: `build/168-billing-service-ci` (merged, PR #210, squash `d9bd2ed39`)
 
 ---
 
@@ -31,3 +31,9 @@ checkout.
 
 - Generated files must be regenerated (`pnpm --filter @kvads/billing-service generate:edgeql`)
   after schema/query changes; document in AGENTS.
+
+## Done (2026-12-06)
+
+- Merged via PR #210 (squash `d9bd2ed39`); billing-service image built and e2e green.
+- Found and fixed a real bug: `getIdempotencyKey` returned an object, provider read `[0]` → cache always null.
+- billing-gateway readiness 87 → 88 (§15).
