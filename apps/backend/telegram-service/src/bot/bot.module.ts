@@ -3,6 +3,7 @@ import { ClientsModule } from '@nestjs/microservices';
 import { GelModule } from '@kvads/gel-module';
 import { gelClient } from './clients';
 import { TelegramBotService } from './bot.service';
+import { TelegramBotController } from './bot.controller';
 import {
   TelegramBotClientProvider,
   TelegramBotDatabaseProvider,
@@ -14,6 +15,7 @@ import { TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS } from '../common';
     GelModule.register(gelClient),
     ClientsModule.register([TELEGRAM_BOT_SERVICE_CLIENT_OPTIONS]),
   ],
+  controllers: [TelegramBotController],
   providers: [
     TelegramBotDatabaseProvider,
     TelegramBotClientProvider,
