@@ -57,6 +57,15 @@ the webhook (replay/double-credit and unauthenticated internal gRPC).
 - Add billing-service to CI (requires generating `edgeql` in pipeline) (§15).
 - Optional: request-id propagation test through the webhook path.
 
+## Addendum — billing-service CI (#168 / PR #210)
+
+- billing-service generated `edgeql/` + `app.interfaces.ts` committed; Dockerfile filters fixed
+  and protoc/workspace builds added.
+- The Docker image now builds in the PR matrix; Quality Gate runs billing tests. §15 4 → 5.
+- The first build exposed a real bug: `getIdempotencyKey` returns an object, but the provider
+  read `result[0]` (always undefined) — idempotency cache was silently disabled. Fixed.
+- Billing-gateway score **87 → 88**.
+
 ## Verification
 
 ```bash
