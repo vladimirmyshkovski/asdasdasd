@@ -209,17 +209,12 @@
           "points_potential": 1
         },
         {
-          "item": "Bot controller registration + list/count implementation (enables bot e2e)",
-          "section": "arch",
-          "points_potential": 0
-        },
-        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
       ],
-      "next_steps": "Service is T1-clean. Focus on provider/integration tests, internal organizationId validation, and the bot controller gap before bot e2e."
+      "next_steps": "Service is T1-clean; bot RPCs are registered and e2e-covered (#160). Focus on provider/integration tests and internal organizationId validation."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",

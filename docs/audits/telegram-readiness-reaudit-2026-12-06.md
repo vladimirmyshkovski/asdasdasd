@@ -126,11 +126,19 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
 - Gateway score rises **67 → 70** (T1 clean). Remaining gap is T2 hardening (§9 negative
   tests, permission model, DTO refactor), not a blocker.
 
+## Addendum — bot controller (#160 / PR #202)
+
+- `TelegramBotModule` now registers `TelegramBotController` with the generated
+  `@TelegramBotServiceControllerMethods()` decorator.
+- `GetTelegramBotsByAccount` and `GetTelegramBotsCountByAccount` are implemented;
+  create/get/list/count are covered by 4 gRPC e2e tests.
+- `HandleWebhookByBotId` remains PLANNED (T1-TS-1).
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 165 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 169 passed / 5 skipped / 0 failed
 ```
