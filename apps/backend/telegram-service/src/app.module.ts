@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { config } from './common';
 import { TelegramAppModule } from './app';
@@ -7,6 +8,7 @@ import { TelegramBotModule } from './bot';
 import { TelegramChannelModule } from './channel';
 import { TelegramPostModule } from './post';
 import { AuditLogModule } from './audit-log';
+import { OrganizationIdGuard } from './common/guards/organization-id.guard';
 import { BullModule } from '@nestjs/bull';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PostHogModule } from '@kvads/posthog-module';
@@ -28,7 +30,12 @@ const proxyModuleImports =
     : [];
 
 @Module({
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: OrganizationIdGuard,
+    },
+  ],
   imports: [
     ScheduleModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true, load: [config] }),
