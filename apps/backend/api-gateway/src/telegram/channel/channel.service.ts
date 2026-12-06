@@ -25,7 +25,6 @@ import {
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
 } from '@proto/telegram/channel.pb';
-import { GraphQLError } from 'graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
@@ -81,47 +80,27 @@ export class TelegramChannelService implements OnModuleInit {
   async getTelegramChannelsByAccount(
     request: GetTelegramChannelsByAccountRequest,
   ): Promise<GetTelegramChannelsByAccountResponse> {
-    try {
-      const { success, error } = await parseGRPCResponse(
-        this.telegramChannelGRPCService.getTelegramChannelsByAccount(request),
-      );
-      if (success) {
-        return { success };
-      } else if (error) {
-        throw new BadRequestException(error.message);
-      }
-      throw new GraphQLError(
-        `Error in getTelegramChannelsByAccount: Unknown error`,
-      );
-    } catch (error) {
-      console.error('error in getTelegramChannelsByAccount', error);
-      throw new GraphQLError(`Error in getTelegramChannelsByAccount: ${error}`);
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelsByAccount(request),
+    );
+    if (success) {
+      return { success };
     }
+    throw new BadRequestException(error?.message);
   }
 
   async getTelegramChannelsCountByAccount(
     request: GetTelegramChannelsCountByAccountRequest,
   ): Promise<GetTelegramChannelsCountByAccountResponse> {
-    try {
-      const { success, error } = await parseGRPCResponse(
-        this.telegramChannelGRPCService.getTelegramChannelsCountByAccount(
-          request,
-        ),
-      );
-      if (success) {
-        return { success };
-      } else if (error) {
-        throw new BadRequestException(error.message);
-      }
-      throw new GraphQLError(
-        `Error in getTelegramChannelsCountByAccount: Unknown error`,
-      );
-    } catch (error) {
-      console.error('error in getTelegramChannelsCountByAccount', error);
-      throw new GraphQLError(
-        `Error in getTelegramChannelsCountByAccount: ${error}`,
-      );
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.getTelegramChannelsCountByAccount(
+        request,
+      ),
+    );
+    if (success) {
+      return { success };
     }
+    throw new BadRequestException(error?.message);
   }
 
   async getTelegramChannelsByAppId(
