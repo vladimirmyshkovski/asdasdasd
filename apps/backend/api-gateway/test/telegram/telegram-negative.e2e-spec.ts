@@ -107,6 +107,24 @@ describe('Telegram negative paths (e2e)', () => {
 
       expect(response.status).toBe(400);
     });
+
+    it('rejects channel create without appId with 400', async () => {
+      const response = await api
+        .post('/telegram/channels')
+        .set('X-API-KEY', apiKey)
+        .send({ username: 'channel', title: 'title', about: 'about' });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('rejects channel update without required fields with 400', async () => {
+      const response = await api
+        .patch(`/telegram/channels/${uniqueUuid()}`)
+        .set('X-API-KEY', apiKey)
+        .send({});
+
+      expect(response.status).toBe(400);
+    });
   });
 
   describe('Telegram proxy / legacy auth', () => {
