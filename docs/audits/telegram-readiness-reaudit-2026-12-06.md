@@ -147,11 +147,18 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
 - 2 negative tests (create without appId, update without fields) → 400.
 - Gateway score **72 → 75** (§6 5 → 8).
 
+## Addendum — permission model (#163 / PR #205)
+
+- 8 permissions (`TelegramApp*`, `TelegramChannel*`) + migrations 00020/00021.
+- `PermissionGuard` on app/channel/proxy/legacy controllers; 403 tests for no-permission
+  app/channel list.
+- Gateway score **75 → 79** (§3 8 → 12).
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 186 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 188 passed / 5 skipped / 0 failed
 ```

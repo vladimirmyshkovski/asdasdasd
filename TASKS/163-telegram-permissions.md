@@ -1,7 +1,7 @@
 # Task #163: Telegram permission model
 
-**Status**: In Progress
-**Branch**: `feat/163-telegram-permissions`
+**Status**: Done
+**Branch**: `feat/163-telegram-permissions` (merged, PR #205, squash `364e306ee`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §3
 
 ---
@@ -33,3 +33,9 @@ and enforce them with `PermissionGuard`.
 
 - Permission migration generated on a temporary Gel 7.1 instance; 00020 adds enum values,
   00021 updates role functions (Gel cannot add+use a value in one migration).
+
+## Done (2026-12-06)
+
+- Merged via PR #205 (squash `364e306ee`); CI e2e green (expected 188/5).
+- 8 Telegram permissions + migrations 00020/00021; guards on app/channel/proxy/legacy; 403 tests.
+- Gateway readiness 75 → 79 (§3 8→12).
