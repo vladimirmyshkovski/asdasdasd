@@ -61,24 +61,11 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 67,
+      "score": 70,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
-      "t1_blockers": [
-        {
-          "id": "T1-AG-2",
-          "severity": "HIGH",
-          "location": "apps/backend/api-gateway/src/telegram/app/app.service.ts:267,291",
-          "description": "console.log of full request payloads in verifyCodeById and deactivateById. Original channel.resolver sites are clean; this is a re-opened T1 at a new location."
-        },
-        {
-          "id": "T1-AG-4",
-          "severity": "HIGH",
-          "location": "apps/backend/api-gateway/src/telegram/app/app.controller.ts:createTelegramApp",
-          "description": "createTelegramApp passes payload.organizationId from the request body instead of the JWT account; a caller can create an app under another tenant."
-        }
-      ],
+      "t1_blockers": [],
       "t1_closed": [
         {
           "id": "T1-AG-1",
@@ -89,6 +76,16 @@
           "id": "T1-AG-3",
           "closed_in": "PR #157",
           "evidence": "parseGRPCResponse imported from @kvads/common-module; legacy path removed."
+        },
+        {
+          "id": "T1-AG-2",
+          "closed_in": "PR #201",
+          "evidence": "Removed the remaining console.log payloads in verifyCodeById/deactivateById."
+        },
+        {
+          "id": "T1-AG-4",
+          "closed_in": "PR #201",
+          "evidence": "createTelegramApp takes organizationId from the JWT account; e2e sends a mismatched body org and is still readable via the JWT org."
         }
       ],
       "t3_backlog": [
@@ -148,7 +145,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "Fix T1-AG-2 (remove console.log payloads) and T1-AG-4 (take organizationId from JWT in createTelegramApp), then permission model + negative e2e + DTO refactor."
+      "next_steps": "T1-clean at 70/100. Remaining: §9 negative e2e, §3 permission model, §6 DTO refactor, §12 firstValueFrom/helper, §14 runtime deprecation marker."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
