@@ -61,7 +61,7 @@
     },
     "telegram-gateway": {
       "scope": "apps/backend/api-gateway/src/telegram/",
-      "score": 70,
+      "score": 72,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -90,9 +90,9 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 Negative e2e: 401/403/400 for telegram REST + auth/legacy/proxy happy paths",
+          "item": "§9 Permission-model negative tests (403) + happy paths for auth/legacy/proxy",
           "section": "9",
-          "points_potential": 6
+          "points_potential": 3
         },
         {
           "item": "§3 Permission model for telegram mutations (TelegramApp*/TelegramChannel*)",
@@ -145,7 +145,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 70/100. Remaining: §9 negative e2e, §3 permission model, §6 DTO refactor, §12 firstValueFrom/helper, §14 runtime deprecation marker."
+      "next_steps": "T1-clean at 72/100 (15 negative e2e added in #203). Remaining: §3 permission model, §6 DTO refactor, §12 firstValueFrom/helper, §14 runtime deprecation marker."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
