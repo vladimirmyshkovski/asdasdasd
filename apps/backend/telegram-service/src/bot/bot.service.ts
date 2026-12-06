@@ -9,7 +9,7 @@ import {
   GetTelegramBotsByAccountOutputDto,
 } from './dto';
 import { logger } from './bot.logger';
-import { TelegramBotDatabaseProvider } from './providers';
+import { TelegramBotDatabaseProvider } from './providers/db.provider';
 
 @Injectable()
 export class TelegramBotService {
