@@ -264,7 +264,6 @@ export class TelegramAppService implements OnModuleInit {
       }
       throw new Error();
     } else {
-      console.log('request in verifyCodeById after else', request);
       if ('error' in response) {
       }
       if ('success' in response) {
@@ -288,7 +287,6 @@ export class TelegramAppService implements OnModuleInit {
       }
       throw new Error();
     } else {
-      console.log('request in deactivateById after else', request);
       if ('error' in response) {
       }
       if ('success' in response) {
