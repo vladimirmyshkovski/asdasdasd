@@ -43,8 +43,16 @@ export class TelegramAppController {
     description: 'Returns account id (uuid)',
     type: CreateTelegramAppResponseDto,
   })
-  async createTelegramApp(@Body() payload: CreateTelegramAppRequestDto) {
-    const response = await this.telegramAppService.createTelegramApp(payload);
+  async createTelegramApp(
+    @Body() payload: CreateTelegramAppRequestDto,
+    @JwtUser() user: { token: string; account: string },
+  ) {
+    // organizationId is not client-controlled: a caller with a valid JWT
+    // for org A must not be able to create an app under org B.
+    const response = await this.telegramAppService.createTelegramApp({
+      ...payload,
+      organizationId: user.account,
+    });
     const success = response;
     return { success };
   }
