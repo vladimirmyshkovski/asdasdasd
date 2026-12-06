@@ -8,6 +8,7 @@ import {
 import { TelegramAuthService } from './auth.service';
 import { TelegramAuthResolver } from './auth.resolver';
 import { AuthModule } from '@auth';
+import { ORGANIZATION_SERVICE_CLIENT_OPTIONS } from '../../common/options/client.options';
 import { join } from 'path';
 import { TELEGRAM_LEGACY_AUTH_SERVICE_NAME } from '@proto/telegram/legacyauth.pb';
 import { TelegramLegacyAuthService } from './legacyauth.service';
@@ -18,6 +19,7 @@ import { TelegramLegacyAuthController } from './legacyauth.controller';
   imports: [
     AuthModule,
     ClientsModule.register([
+      ORGANIZATION_SERVICE_CLIENT_OPTIONS,
       {
         name: TELEGRAM_AUTH_SERVICE_NAME,
         transport: Transport.GRPC,

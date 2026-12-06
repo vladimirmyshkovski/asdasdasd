@@ -261,6 +261,10 @@ if [ -z "$ORG_ID" ]; then
           auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
           auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead, auth::Permission.CmsPostResend,
           auth::Permission.TaskCreate, auth::Permission.TaskCancel, auth::Permission.TaskModerate,
+          auth::Permission.TelegramAppCreate, auth::Permission.TelegramAppRead,
+          auth::Permission.TelegramAppUpdate, auth::Permission.TelegramAppDelete,
+          auth::Permission.TelegramChannelCreate, auth::Permission.TelegramChannelRead,
+          auth::Permission.TelegramChannelUpdate, auth::Permission.TelegramChannelDelete,
         ]
       }),
       member_role := (INSERT auth::CustomRole {
@@ -272,6 +276,8 @@ if [ -z "$ORG_ID" ]; then
           auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
           auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead,
           auth::Permission.TaskCreate, auth::Permission.TaskCancel, auth::Permission.TaskModerate,
+          auth::Permission.TelegramAppRead, auth::Permission.TelegramChannelRead,
+          auth::Permission.TelegramChannelCreate, auth::Permission.TelegramChannelUpdate,
         ]
       }),
       m1 := (INSERT auth::Member {

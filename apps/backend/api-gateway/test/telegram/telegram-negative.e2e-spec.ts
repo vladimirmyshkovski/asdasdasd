@@ -1,6 +1,7 @@
 import request from 'supertest';
 import {
   freshApiKey,
+  freshApiKeyWithoutPermissions,
   signAs,
   uniqueUuid,
 } from '../helpers';
@@ -11,11 +12,17 @@ describe('Telegram negative paths (e2e)', () => {
   const api = request(BASE_URL);
   let apiKey: string;
   let authorization: string;
+  let noPermsAuthorization: string;
+  let noPermsApiKey: string;
 
   beforeAll(async () => {
     const fresh = await freshApiKey();
     apiKey = fresh.apiKey;
     authorization = signAs(fresh.accountId, fresh.organizationId);
+
+    const noPerms = await freshApiKeyWithoutPermissions();
+    noPermsApiKey = noPerms.apiKey;
+    noPermsAuthorization = signAs(noPerms.accountId, noPerms.organizationId);
   });
 
   describe('TelegramAppService auth', () => {
@@ -38,6 +45,14 @@ describe('Telegram negative paths (e2e)', () => {
       const response = await api.delete(`/telegram/apps/${uniqueUuid()}`);
       expect(response.status).toBe(401);
     });
+  });
+
+  it('returns 403 for app list with a key that lacks TelegramAppRead', async () => {
+    const response = await api
+      .get('/telegram/apps')
+      .set('Authorization', noPermsAuthorization);
+
+    expect(response.status).toBe(403);
   });
 
   describe('TelegramAppService validation', () => {
@@ -106,6 +121,14 @@ describe('Telegram negative paths (e2e)', () => {
         .set('X-API-KEY', apiKey);
 
       expect(response.status).toBe(400);
+    });
+
+    it('returns 403 for channel list with a key lacking TelegramChannelRead', async () => {
+      const response = await api
+        .get('/telegram/channels')
+        .set('X-API-KEY', noPermsApiKey);
+
+      expect(response.status).toBe(403);
     });
 
     it('rejects channel create without appId with 400', async () => {
