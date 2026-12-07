@@ -86,7 +86,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run REST E2E tests
         env:
