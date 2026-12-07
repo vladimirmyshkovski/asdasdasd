@@ -274,14 +274,19 @@
           "id": "§13",
           "closed_in": "PR #142 (#146)",
           "description": "Added audit-scorecard subsection to apps/backend/billing-service/AGENTS.md with chronological score table (20→50→70→80→85→91), closed T1+T2+T3 entries, T3 backlog with §12 row-lock + EdgeQL refactor, and out-of-scope items (swagger, config) noted as not applicable or already closed."
+        },
+        {
+          "id": "Boot-GelModule",
+          "closed_in": "PR #216 (TASKS/174)",
+          "description": "Runtime DI graph repaired: every billing domain module registers GelModule with the shared gel client; AppModule no longer passes a plain { database } object as GEL_CLIENT. AppModule compile smoke test added; production image boot verified."
         }
       ]
     },
     "billing-gateway": {
       "scope": "apps/backend/api-gateway/src/billing/",
-      "score": 88,
+      "score": 93,
       "status": "production-ready",
-      "last_audit": "2026-12-06",
+      "last_audit": "2026-12-07",
       "audit_doc": "docs/audits/billing-gateway-readiness-reaudit-2026-12-06.md",
       "t1_blockers": [],
       "t1_closed": [
@@ -318,9 +323,9 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 Resolver e2e + permission/validation/auth negative tests",
+          "item": "§9 Full-stack gateway→billing e2e (real Gel Auth token + billing container)",
           "section": "9",
-          "points_potential": 6
+          "points_potential": 1
         },
         {
           "item": "§12 getBillingServiceError() domain helper",
@@ -328,7 +333,14 @@
           "points_potential": 1
         }
       ],
-      "next_steps": "Production-ready at 88/100 with 0 T1 (billing-service Docker image now built in CI). Remaining T3: resolver negative tests, domain error helper."
+      "closed_in": [
+        {
+          "id": "§9",
+          "closed_in": "PR #216 (TASKS/174)",
+          "description": "26-test in-process resolver e2e: real GraphQL + GqlAuthGuard + PermissionGuard, mocked gRPC clients. Covers 401 (missing/invalid/expired), 403 for all 7 operations, BillingDeposit-without-BillingWithdraw, GraphQL validation, and happy paths for every resolver method."
+        }
+      ],
+      "next_steps": "Production-ready at 93/100 with 0 T1. Remaining T3: full-stack gateway→billing e2e (blocked on a real Gel Auth client token; REST signAs JWT is not accepted by getCurrentAccount), domain error helper."
     }
   },
   "untracked": {

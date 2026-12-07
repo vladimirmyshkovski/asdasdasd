@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { GelModule } from '@kvads/gel-module';
+import { gelClient } from '../clients';
 import { InvoiceController } from './invoice.controller';
 import { InvoiceService } from './invoice.service';
 import { InvoiceDatabaseProvider } from './providers/db.provider';
@@ -12,7 +13,7 @@ import { InternalWebhookGuard } from './guards/internal-webhook.guard';
 
 @Module({
   imports: [
-    GelModule,
+    GelModule.register(gelClient),
     NowPaymentsModule,
     IdempotencyModule,
     WalletModule,

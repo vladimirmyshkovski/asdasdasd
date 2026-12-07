@@ -17,13 +17,12 @@ COPY libs/ ./libs/
 COPY apps/backend/billing-service/edgeql/ ./apps/backend/billing-service/edgeql/
 
 # Install all deps (incl. devDependencies for compilation)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir=/pnpm/store
 
-# protoc is required by @kvads/proto build (generate .pb.ts before tsc)
-RUN apk add --no-cache protobuf
 
 # Pre-build workspace dependencies so they have dist/ available
-RUN pnpm --filter @kvads/proto build && \
+# .pb.ts artifacts are committed, so tsc alone builds the proto package
+RUN pnpm --filter @kvads/proto exec tsc && \
     pnpm --filter @kvads/common-module build && \
     pnpm --filter @kvads/gel-module build && \
     pnpm --filter @kvads/logger-module build && \

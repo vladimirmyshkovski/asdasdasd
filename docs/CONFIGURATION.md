@@ -196,6 +196,7 @@ if (process.env.SENTRY_DSN) {
 | `POSTHOG_API_KEY` | `''` | no | `app.module.ts` | PostHog key. См. § 3.3 |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | no | `app.module.ts` | PostHog host. См. § 3.4 |
 | `AUTH_SERVICE_URL` | `localhost:4001` | no | `common/options/client.options.ts` | gRPC URL для auth-сервиса. Переопределяет дефолт **только** для auth-сервисов (`ACCOUNT`, `ORGANIZATION`, `TEAM`, `MEMBER`, `CUSTOM_ROLE`, `INVITATION`, `API_KEY`). |
+| `BILLING_SERVICE_URL` | `localhost:4005` | no | `common/options/client.options.ts` | gRPC URL для billing-сервиса (`WALLET`, `LEDGER`, `BILLING_PLAN`, `INVOICE`). |
 | `JWT_ACCESS_SECRET` | `'local-test-secret'` | no | `test/helpers/index.ts` | JWT secret — **используется только в e2e-хелпере** (не в runtime). |
 | `BASE_URL` | `http://localhost:4000` | no | `test/helpers/index.ts` | Базовый URL для e2e-тестов. |
 
@@ -208,8 +209,8 @@ if (process.env.SENTRY_DSN) {
 | CMS (Plan, Content, Publication, Order) | `localhost:4002` |
 | Telegram (Auth, LegacyAuth, App, Bot, Channel) | `localhost:4003` |
 | Payment (Invoice, Plan, Currency, Amount, Operation) | `localhost:4004` |
-| Billing (Wallet, Ledger, Plan, Invoice) | `localhost:4005` |
 | Auth (Account, Organization, Team, Member, CustomRole, Invitation, ApiKey) | `process.env.AUTH_SERVICE_URL \|\| 'localhost:4001'` |
+| Billing (Wallet, Ledger, Plan, Invoice) | `process.env.BILLING_SERVICE_URL \|\| 'localhost:4005'` |
 
 ### 4.3 Swagger / CORS (захардкожено в `config.ts`)
 

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { GelModule } from '@kvads/gel-module';
-import { config } from '../common/configs/config';
+import { gelClient } from '../clients';
 import { AuditLogService } from './audit-log.service';
 
 @Module({
-  imports: [GelModule.register({ database: config.database })],
+  imports: [GelModule.register(gelClient)],
   providers: [AuditLogService],
   exports: [AuditLogService],
 })

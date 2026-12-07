@@ -56,7 +56,7 @@ jobs:
   e2e-rest:
     name: "E2E REST"
     if: ${{ inputs.run_e2e }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Login to GitHub Container Registry
@@ -86,8 +86,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Run REST E2E tests
         env:
           JWT_ACCESS_SECRET: ci-test-secret
@@ -118,7 +117,7 @@ jobs:
   #
   # e2e-gql:
   #   if: ${{ inputs.run-gql == true }}
-  #   runs-on: ubuntu-latest
+  #   runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
   #   steps:
   #     - uses: actions/checkout@v4
   #     - name: Login to GitHub Container Registry
@@ -151,7 +150,7 @@ jobs:
   #       with:
   #         node-version: 22.9.0
   #         cache: pnpm
-  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm install --frozen-lockfile --ignore-scripts
   #     - run: pnpm exec playwright install --with-deps
   #     - name: Run GraphQL/Playwright tests
   #       run: cd apps/backend/api-gateway && pnpm exec playwright test

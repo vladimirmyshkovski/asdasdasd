@@ -140,3 +140,31 @@ billing is **NOT production-ready**. 6 Tier-1 blockers, 0/100 on §3 authorizati
 A new `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` is needed before any backend-service score can be considered authoritative. This audit scored billing-service against the api-gateway checklist as a proxy and flagged gRPC-specific gaps in a separate table.
 
 **Recommended next step:** Open TASKS/138-style tracker for billing-service audit-closure (T1 blockers first, then §9 tests, then architectural fixes, then api-gateway billing domain audit-closure mirroring the auth/cms pattern). Estimated ~2-3 weeks of focused work to reach 85/100 + T1 clean.
+
+---
+
+## Addendum 2026-12-07 — runtime DI blocker (TASKS/174 / PR #216)
+
+The service could not boot. Domain modules imported the bare `GelModule` class
+(`@Module({})`, no providers), while `AppModule` registered
+`GelModule.register({ database })` — a plain object — as `GEL_CLIENT`.
+`GelService.onModuleInit()` calls `client.ensureConnected()`, and the DB
+providers could not resolve `GelService` at all. Unit tests mocked the DB
+providers, and CI only built the image, so neither caught it.
+
+Fix:
+
+- `src/clients.ts` exports one `createClient()` (standard `GEL_*` env vars).
+- Every domain module (`wallet`, `ledger`, `plan`, `invoice`, `audit-log`,
+  `idempotency`) registers `GelModule.register(gelClient)`.
+- `AppModule` no longer registers a plain object.
+- `test/app-wiring.e2e-spec.ts` compiles the real `AppModule`, so a missing
+  provider fails CI.
+- `main.ts` used `NestFactory.create()`, which requires an HTTP adapter
+  (`@nestjs/platform-express`) that the production image does not ship. It now
+  uses `NestFactory.createMicroservice()` / `app.listen()`, matching
+  auth-service.
+
+No score change: 91/100 assumed a bootable service; this restores that
+baseline. The production image boot and gRPC registration are verified
+separately.

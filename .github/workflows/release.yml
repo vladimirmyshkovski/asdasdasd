@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # Only dispatch or a successful E2E run from this repository (never a fork).
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +35,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.22.0
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Release
         env:

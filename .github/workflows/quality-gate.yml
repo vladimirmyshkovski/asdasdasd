@@ -13,7 +13,7 @@ concurrency:
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     env:
       HUSKY: 0
     steps:
@@ -21,30 +21,23 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-      - name: Get pnpm store path
-        id: pnpm-cache
-        shell: bash
-        run: echo "store-path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-          cache: pnpm
-      - name: Restore pnpm store cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pnpm-cache.outputs.store-path }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
       - name: Install protoc
-        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-      - run: pnpm install --frozen-lockfile
+        run: |
+          if ! command -v protoc >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y protobuf-compiler
+          fi
+      # postinstall scripts only generate committed artifacts (gel/edgeql);
+      # skipping them avoids OOM on the shared self-hosted runner.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run --parallel lint
 
   build:
     name: Build
     needs: lint
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     env:
       HUSKY: 0
     steps:
@@ -52,24 +45,15 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-      - name: Get pnpm store path
-        id: pnpm-cache
-        shell: bash
-        run: echo "store-path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22.9.0
-          cache: pnpm
-      - name: Restore pnpm store cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pnpm-cache.outputs.store-path }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
       - name: Install protoc
-        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
-      - run: pnpm install --frozen-lockfile
+        run: |
+          if ! command -v protoc >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y protobuf-compiler
+          fi
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build:sequential
       # billing-service is not in build:sequential or the docker matrix
       # (edgeql/ is generated), so run its mocked tests explicitly.

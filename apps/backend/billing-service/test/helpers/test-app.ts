@@ -9,6 +9,7 @@ import { LedgerDatabaseProvider } from '../../src/ledger/providers/db.provider';
 import { InvoiceDatabaseProvider } from '../../src/invoice/providers/db.provider';
 import { PlanDatabaseProvider } from '../../src/plan/providers/db.provider';
 import { IdempotencyDatabaseProvider } from '../../src/idempotency/providers/db.provider';
+import { AuditLogService } from '../../src/audit-log';
 
 type WalletMock = {
   getWalletByOrganizationId: jest.Mock;
@@ -124,7 +125,11 @@ export function buildBillingTestModule(): {
     .overrideProvider(PlanDatabaseProvider)
     .useValue(mocks.planDb)
     .overrideProvider(IdempotencyDatabaseProvider)
-    .useValue(mocks.idempotencyDb);
+    .useValue(mocks.idempotencyDb)
+    // Audit logging is fire-and-forget and must not open a real Gel connection
+    // in these mocked tests (it uses GelService directly, not a DB provider).
+    .overrideProvider(AuditLogService)
+    .useValue({ recordAction: jest.fn().mockResolvedValue(undefined) });
 
   return { builder, mocks };
 }
