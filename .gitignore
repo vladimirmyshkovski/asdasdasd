@@ -12,6 +12,7 @@ infra/local/bin/
 !.env.example
 infra/local/.env
 infra/development/.env
+infra/development/.development.env
 
 # Logs
 logs
