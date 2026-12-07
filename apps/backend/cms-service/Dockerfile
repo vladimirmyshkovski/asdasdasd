@@ -14,14 +14,12 @@ COPY modules/ ./modules/
 COPY libs/ ./libs/
 
 # Install all deps (incl. devDependencies for compilation)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
-
-# Install tools needed for workspace dependency builds
-RUN apk add --no-cache protobuf
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir=/pnpm/store
 
 # Pre-build workspace dependencies so they have dist/ available
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
-RUN pnpm --filter @kvads/proto build && \
+# .pb.ts artifacts are committed, so tsc alone builds the proto package
+RUN pnpm --filter @kvads/proto exec tsc && \
     pnpm --filter @kvads/common-module build && \
     pnpm --filter @kvads/gel-module build && \
     pnpm --filter @kvads/logger-module build && \

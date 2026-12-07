@@ -136,6 +136,11 @@ jobs:
           password: ${{ secrets.GHCR_PAT }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          # Reuse one builder (and its layer + pnpm store cache) across matrix
+          # jobs and CI runs on the persistent self-hosted runner.
+          name: kvads-ci
+          keep-state: true
       - name: Prepare Docker Tags
         id: prep
         run: |
