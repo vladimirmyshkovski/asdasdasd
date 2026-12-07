@@ -192,11 +192,17 @@ Both scopes remain **NOT production-ready** (threshold ≥85 + T1 clean).
   still work.
 - telegram-service score **72 → 74** (§9 4→5, §19 2→3).
 
+## Addendum — gRPC health (#172 / PR #214)
+
+- Standard `grpc.health.v1.Health/Check` registered; proto copied into the runtime image.
+- Real e2e probe loads health.proto and asserts `SERVING` against the telegram container.
+- telegram-service score **74 → 75** (§2 4→5).
+
 ## Verification
 
 ```bash
 pnpm readiness:check          # scoreboard diff vs HEAD~1
 pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
-pnpm test:e2e:local:teardown  # 188 passed / 5 skipped / 0 failed
+pnpm test:e2e:local:teardown  # 189 passed / 5 skipped / 0 failed
 ```

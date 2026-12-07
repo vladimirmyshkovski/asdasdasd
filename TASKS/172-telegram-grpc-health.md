@@ -1,7 +1,7 @@
 # Task #172: Telegram-service gRPC health check
 
-**Status**: In Progress
-**Branch**: `feat/172-telegram-grpc-health`
+**Status**: Done
+**Branch**: `feat/172-telegram-grpc-health` (merged, PR #214, squash `d61073cbf`)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §2
 
 ---
@@ -30,3 +30,8 @@ telegram-service exposed only domain RPCs; k8s/grpc-health-probe had no
 
 - `Watch` is declared but not implemented (probes use Check); implement if streaming
   health is needed.
+
+## Done (2026-12-07)
+
+- Merged via PR #214 (squash `d61073cbf`); image built with proto, e2e health Check passed.
+- telegram-service readiness 74 → 75 (§2).

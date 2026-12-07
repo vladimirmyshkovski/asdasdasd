@@ -129,7 +129,7 @@
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 74,
+      "score": 75,
       "status": "not-production-ready",
       "last_audit": "2026-12-06",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
@@ -174,17 +174,12 @@
           "points_potential": 1
         },
         {
-          "item": "§2 gRPC health check (grpc.health.v1.Health.Check) for k8s",
-          "section": "2",
-          "points_potential": 1
-        },
-        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 74/100 (EdgeQL count + deterministic Bull job ids #171). Remaining: app/channel service-level MTProto tests, gRPC health."
+      "next_steps": "T1-clean at 75/100 (gRPC health #172). Remaining: app/channel service-level MTProto tests, channel service split."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",
