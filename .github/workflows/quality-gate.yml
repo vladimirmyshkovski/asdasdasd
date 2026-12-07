@@ -29,7 +29,9 @@ jobs:
           if ! command -v protoc >/dev/null; then
             sudo apt-get update && sudo apt-get install -y protobuf-compiler
           fi
-      - run: pnpm install --frozen-lockfile
+      # postinstall scripts only generate committed artifacts (gel/edgeql);
+      # skipping them avoids OOM on the shared self-hosted runner.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run --parallel lint
 
   build:
@@ -51,7 +53,7 @@ jobs:
           if ! command -v protoc >/dev/null; then
             sudo apt-get update && sudo apt-get install -y protobuf-compiler
           fi
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build:sequential
       # billing-service is not in build:sequential or the docker matrix
       # (edgeql/ is generated), so run its mocked tests explicitly.
