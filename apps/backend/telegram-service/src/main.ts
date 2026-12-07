@@ -18,8 +18,9 @@ async function bootstrap() {
     transport: Transport.GRPC,
     options: {
       url: '0.0.0.0:4003',
-      package: 'telegram',
+      package: ['telegram', 'grpc.health.v1'],
       protoPath: [
+        join(__dirname, '../proto/health.proto'),
         join(
           __dirname,
           '../node_modules/@kvads/proto/src/source/proto/telegram/app.proto',
