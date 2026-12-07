@@ -73,6 +73,7 @@ kanban-plugin: board
 - [x] **157.** [[./157-telegram-readiness-reaudit.md|Telegram readiness re-audit]] — Done via PR #196 (squash `cd9a21ef3`, 2026-12-06). Gateway 67/100 (2 T1), service 68/100 (0 open T1); readiness gate now supports `t1_closed`.
 ## In Progress
 
+- [ ] **173.** [[./173-billing-migrations.md|Billing-service migration chain repair]] — в работе. Удалены bogus `00002–00004` с фейковыми хешами, `00005` перенумерована в `00002`; clean-DB `gel migrate` проверен. Prerequisite для billing resolver e2e.
 - [x] **158.** [[./158-t2.1-telegram-own-e2e.md|T2.1 telegram own-method e2e (18 reachable endpoints)]] — Done via PR #195 (squash `5bf51e58e`, 2026-12-05). E2E 158/5/0; telegram-service wired into infra/ci; bot RPCs remain a follow-up.
 - [x] **159.** [[./159-telegram-t1-closure.md|Telegram T1 closure (logs + tenant spoofing)]] — Done via PR #201 (squash `0f468591a`, 2026-12-06). Console payload logs removed; `createTelegramApp` org from JWT; e2e 165/5/0. Telegram gateway 70/100, 0 T1.
 - [x] **160.** [[./160-telegram-bot-controller.md|Register telegram bot controller + list/count]] — Done via PR #202 (squash `0bffed7b6`, 2026-12-06). Bot RPCs reachable; 4 bot e2e tests; e2e 169/5/0.
