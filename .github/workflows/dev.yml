@@ -20,7 +20,7 @@ jobs:
     name: Detect changed areas
     # Public repo + self-hosted runner: never execute fork PR code on this host.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ vars.CI_RUNNER || "ubuntu-latest" }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     outputs:
       code: ${{ steps.filter.outputs.code }}
       services: ${{ steps.filter.outputs.services }}
@@ -91,7 +91,7 @@ jobs:
 
   task-lifecycle-check:
     name: "Task Lifecycle Check (§2.5)"
-    runs-on: ${{ vars.CI_RUNNER || "ubuntu-latest" }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/checkout@v4

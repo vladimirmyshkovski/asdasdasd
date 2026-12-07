@@ -16,7 +16,7 @@ on:
 
 jobs:
   deprecated:
-    runs-on: ${{ vars.CI_RUNNER || "ubuntu-latest" }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: "Push logic moved to build.yml"
         run: |
