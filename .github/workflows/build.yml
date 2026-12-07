@@ -178,5 +178,5 @@ jobs:
           push: ${{ inputs.push-images == true || github.event_name == 'push' || github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ github.workflow }}-${{ matrix.service }}
-          cache-to: type=gha,mode=max
+          # No GHA cache on the self-hosted runner: cache export hangs the
+          # build. Layer cache is not shared between jobs; keep it simple.
