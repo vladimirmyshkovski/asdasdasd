@@ -13,9 +13,9 @@ if (process.env.SENTRY_DSN) {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-
-  app.connectMicroservice<GrpcOptions>({
+  // gRPC-only service: createMicroservice avoids requiring an HTTP adapter
+  // (@nestjs/platform-express is not shipped in the production image).
+  const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC,
     options: {
       url: '0.0.0.0:4005',
@@ -49,7 +49,7 @@ async function bootstrap() {
     },
   });
 
-  await app.startAllMicroservices();
+  await app.listen();
   console.log(
     'Billing service running on gRPC:4005 (4 services: Wallet/Ledger/Plan/Invoice)',
   );

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { GelModule } from '@kvads/gel-module';
+import { gelClient } from '../clients';
 import { IdempotencyService } from './idempotency.service';
 import { IdempotencyDatabaseProvider } from './providers/db.provider';
 
@@ -9,7 +10,7 @@ import { IdempotencyDatabaseProvider } from './providers/db.provider';
  * for all financial operations (T1-4 audit fix).
  */
 @Module({
-  imports: [GelModule.register({ database: 'billing' })],
+  imports: [GelModule.register(gelClient)],
   providers: [IdempotencyService, IdempotencyDatabaseProvider],
   exports: [IdempotencyService],
 })

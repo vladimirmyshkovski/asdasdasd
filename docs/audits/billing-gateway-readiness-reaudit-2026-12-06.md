@@ -66,6 +66,26 @@ the webhook (replay/double-credit and unauthenticated internal gRPC).
   read `result[0]` (always undefined) — idempotency cache was silently disabled. Fixed.
 - Billing-gateway score **87 → 88**.
 
+## Addendum — resolver e2e (TASKS/174 / PR #216)
+
+- `test/billing/billing-resolver.e2e-spec.ts` boots a real Nest GraphQL app with the
+  real `GqlAuthGuard` and `PermissionGuard`; wallet/ledger/plan/invoice gRPC clients
+  are mocked. 26 tests:
+  - 401: all 7 operations without a token, invalid token, expired token;
+  - 403: all 7 operations with a role lacking `Billing*`, plus
+    `BillingDeposit`-without-`BillingWithdraw` on `releaseEscrowFunds`;
+  - GraphQL validation: missing required argument, non-integer `Int`;
+  - happy paths for all 7 operations, asserting the exact gRPC payload.
+- §9 4 → 9 (−1 for the remaining full-stack test), total **88 → 93**.
+- The remaining full-stack gateway→billing test is blocked on a real Gel Auth
+  client token: `GqlAuthGuard` calls auth-service `getCurrentAccount`, which
+  resolves `ext::auth::ClientTokenIdentity`; the REST `signAs()` JWT helper is
+  not accepted by that global.
+- Runtime wiring found while preparing the full-stack test: billing-service
+  imported the bare `GelModule` (no providers) and api-gateway ignored
+  `BILLING_SERVICE_URL`. Both fixed in the same PR (see billing-service
+  addendum).
+
 ## Verification
 
 ```bash

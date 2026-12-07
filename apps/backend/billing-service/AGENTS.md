@@ -59,6 +59,13 @@ test/              # e2e test suite (22 tests, 4 files) — see §9 closure in T
 | 85/100 | **production-ready** | §12 dead-code removed (PR #141) | 2026-08-11 | TASKS/145 |
 | 91/100 | **production-ready** | §7 metrics + §13 AGENTS.md (PR #142) | 2026-08-12 | TASKS/146 |
 
+**2026-12-07 (TASKS/174, PR #216):** two boot blockers fixed — domain modules
+now register `GelModule.register(gelClient)` instead of the bare `GelModule`,
+`AppModule` no longer passes a plain `{ database }` object as `GEL_CLIENT`, and
+`main.ts` uses `createMicroservice()` instead of `NestFactory.create()` (the
+production image has no HTTP adapter). `test/app-wiring.e2e-spec.ts` compiles
+the real `AppModule`. Score unchanged: 91/100 assumed a bootable service.
+
 **Closed T1 blockers (6):** T1-1 (auth), T1-2 (HMAC verification), T1-3 (idempotency), T1-4 (Zod config), T1-5 (int64 pricing), T1-6 (Telegram secret leak in billing config).
 
 **Closed T2 (TASKS/139 — merged as #139):** §12 architectural bugs (wallet credit edge case + plan features missing), BillingPeriod spec drift, BillingModule DI surface bugs (AuthModule import + ORGANIZATION_SERVICE_CLIENT_OPTIONS).

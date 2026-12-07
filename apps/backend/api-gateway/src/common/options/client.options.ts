@@ -48,6 +48,8 @@ const baseProtoPath = join(
   'src/source/proto',
 );
 
+const BILLING_SERVICE_URL = process.env.BILLING_SERVICE_URL || 'localhost:4005';
+
 export const options = {
   [ACCOUNT_SERVICE_NAME]: {
     name: ACCOUNT_SERVICE_NAME,
@@ -259,7 +261,7 @@ export const options = {
     options: {
       package: BILLING_PACKAGE_NAME,
       protoPath: baseProtoPath + '/billing/wallet.proto',
-      url: 'localhost:4005',
+      url: BILLING_SERVICE_URL,
     },
   } as const,
   [LEDGER_SERVICE_NAME]: {
@@ -268,7 +270,7 @@ export const options = {
     options: {
       package: BILLING_PACKAGE_NAME,
       protoPath: baseProtoPath + '/billing/ledger.proto',
-      url: 'localhost:4005',
+      url: BILLING_SERVICE_URL,
     },
   } as const,
   [BILLING_PLAN_SERVICE_NAME]: {
@@ -277,7 +279,7 @@ export const options = {
     options: {
       package: BILLING_PACKAGE_NAME,
       protoPath: baseProtoPath + '/billing/plan.proto',
-      url: 'localhost:4005',
+      url: BILLING_SERVICE_URL,
     },
   } as const,
   [INVOICE_SERVICE_NAME]: {
@@ -286,7 +288,7 @@ export const options = {
     options: {
       package: BILLING_PACKAGE_NAME,
       protoPath: baseProtoPath + '/billing/invoice.proto',
-      url: 'localhost:4005',
+      url: BILLING_SERVICE_URL,
     },
   } as const,
 } as const;
