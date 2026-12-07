@@ -114,6 +114,9 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.has_services == 'true'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    # A stalled registry/CDN download would otherwise block the single
+    # self-hosted runner forever; fail fast instead of hanging.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
