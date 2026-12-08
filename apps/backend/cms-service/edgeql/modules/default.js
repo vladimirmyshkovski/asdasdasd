@@ -25,80 +25,85 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 const $ = __importStar(require("../reflection"));
 const _ = __importStar(require("../imports"));
-const Platform = $.makeType(_.spec, "102163a4-7ea4-11ef-a2f0-3fd15640510c", _.syntax.literal);
+const AuditAction = $.makeType(_.spec, "c79f031e-f318-11f1-aa7c-a74abc7681c8", _.syntax.literal);
 
-const PublicationActionOrderStatus = $.makeType(_.spec, "0ea6c27d-7ea4-11ef-b5c6-c59d4b1d980c", _.syntax.literal);
+const Platform = $.makeType(_.spec, "b6866935-f318-11f1-9b81-af869c0b827c", _.syntax.literal);
 
-const PublicationStatus = $.makeType(_.spec, "0ea018e7-7ea4-11ef-bb53-8df0ea2e2374", _.syntax.literal);
+const PublicationActionOrderStatus = $.makeType(_.spec, "b53c638f-f318-11f1-abf6-4d2597de7232", _.syntax.literal);
 
-const $Content = $.makeType(_.spec, "0e9311b8-7ea4-11ef-b028-bb174881cf6d", _.syntax.literal);
+const PublicationStatus = $.makeType(_.spec, "b535e047-f318-11f1-8cb0-1fec14181c18", _.syntax.literal);
+
+const $AuditLogEntry = $.makeType(_.spec, "c79f1ac3-f318-11f1-a253-43e7fcffcd5e", _.syntax.literal);
+
+const AuditLogEntry= _.syntax.$PathNode($.$toSet($AuditLogEntry, $.Cardinality.Many), null);
+
+const $Channel = $.makeType(_.spec, "c5e70fe7-f318-11f1-aa78-05026b6d1027", _.syntax.literal);
+
+const Channel= _.syntax.$PathNode($.$toSet($Channel, $.Cardinality.Many), null);
+
+const $Content = $.makeType(_.spec, "b5293571-f318-11f1-8ddf-01316826ab71", _.syntax.literal);
 
 const Content= _.syntax.$PathNode($.$toSet($Content, $.Cardinality.Many), null);
 
-const $Language = $.makeType(_.spec, "0fc1721c-7ea4-11ef-a2e7-d1c11b64e050", _.syntax.literal);
+const $Language = $.makeType(_.spec, "b636a37d-f318-11f1-819c-07bb5d990b16", _.syntax.literal);
 
 const Language= _.syntax.$PathNode($.$toSet($Language, $.Cardinality.Many), null);
 
-const $MessageContent = $.makeType(_.spec, "0e983c88-7ea4-11ef-91a2-bf1307e57c4b", _.syntax.literal);
+const $MessageContent = $.makeType(_.spec, "b52e261d-f318-11f1-bda2-0df52375bd2c", _.syntax.literal);
 
 const MessageContent= _.syntax.$PathNode($.$toSet($MessageContent, $.Cardinality.Many), null);
 
-const $Plan = $.makeType(_.spec, "0ea02bfe-7ea4-11ef-ab20-0945d4a28179", _.syntax.literal);
+const $Plan = $.makeType(_.spec, "b535f6ec-f318-11f1-81be-fde30b766a98", _.syntax.literal);
 
 const Plan= _.syntax.$PathNode($.$toSet($Plan, $.Cardinality.Many), null);
 
-const $Publication = $.makeType(_.spec, "0ea6d32b-7ea4-11ef-8d86-d7bb50d2b0ab", _.syntax.literal);
+const $Publication = $.makeType(_.spec, "b53c7dff-f318-11f1-84a1-95c12289fbeb", _.syntax.literal);
 
 const Publication= _.syntax.$PathNode($.$toSet($Publication, $.Cardinality.Many), null);
 
-const $PublicationActionOrder = $.makeType(_.spec, "0eaf83e4-7ea4-11ef-8b86-f3b1535796d7", _.syntax.literal);
+const $PublicationActionOrder = $.makeType(_.spec, "b544b73a-f318-11f1-89e6-c3bf24c126c3", _.syntax.literal);
 
 const PublicationActionOrder= _.syntax.$PathNode($.$toSet($PublicationActionOrder, $.Cardinality.Many), null);
 
-const $PublicationActionOrderExecution = $.makeType(_.spec, "0eb6c201-7ea4-11ef-a4d5-ff7ddf8a5c88", _.syntax.literal);
+const $PublicationActionOrderExecution = $.makeType(_.spec, "b54b800b-f318-11f1-94f2-715deab96507", _.syntax.literal);
 
 const PublicationActionOrderExecution= _.syntax.$PathNode($.$toSet($PublicationActionOrderExecution, $.Cardinality.Many), null);
 
-const $PublicationChannel = $.makeType(_.spec, "101f9921-7ea4-11ef-8e74-5bebee280e3e", _.syntax.literal);
-
-const PublicationChannel= _.syntax.$PathNode($.$toSet($PublicationChannel, $.Cardinality.Many), null);
-
-const $PublicationChannelSetting = $.makeType(_.spec, "0fbc1bf1-7ea4-11ef-8350-a3a1049c96bb", _.syntax.literal);
-
-const PublicationChannelSetting= _.syntax.$PathNode($.$toSet($PublicationChannelSetting, $.Cardinality.Many), null);
-
-const $PublicationEmoji = $.makeType(_.spec, "0ebdb28c-7ea4-11ef-9ba1-e1f193f555f3", _.syntax.literal);
+const $PublicationEmoji = $.makeType(_.spec, "b5521b63-f318-11f1-b748-dfbd8d732d28", _.syntax.literal);
 
 const PublicationEmoji= _.syntax.$PathNode($.$toSet($PublicationEmoji, $.Cardinality.Many), null);
 
-const $PublicationEmojisOrder = $.makeType(_.spec, "0efbe6f9-7ea4-11ef-8d08-c9ba6ff49fca", _.syntax.literal);
+const $PublicationEmojisOrder = $.makeType(_.spec, "b57bf423-f318-11f1-be82-53a3cfefdc7f", _.syntax.literal);
 
 const PublicationEmojisOrder= _.syntax.$PathNode($.$toSet($PublicationEmojisOrder, $.Cardinality.Many), null);
 
-const $PublicationJob = $.makeType(_.spec, "0f2d23cc-7ea4-11ef-9419-d5c7a8eec18a", _.syntax.literal);
+const $PublicationJob = $.makeType(_.spec, "b5b395b1-f318-11f1-b5fa-d19324cbce21", _.syntax.literal);
 
 const PublicationJob= _.syntax.$PathNode($.$toSet($PublicationJob, $.Cardinality.Many), null);
 
-const $PublicationJoinsOrder = $.makeType(_.spec, "0f3432bc-7ea4-11ef-ab9f-f1f29ae07c0c", _.syntax.literal);
+const $PublicationJoinsOrder = $.makeType(_.spec, "b5ba3784-f318-11f1-98e9-090877b071b7", _.syntax.literal);
 
 const PublicationJoinsOrder= _.syntax.$PathNode($.$toSet($PublicationJoinsOrder, $.Cardinality.Many), null);
 
-const $PublicationViewsOrder = $.makeType(_.spec, "0f660e89-7ea4-11ef-bd48-33d6990d807d", _.syntax.literal);
+const $PublicationViewsOrder = $.makeType(_.spec, "b5e6927b-f318-11f1-9cfe-cdc48fd9b4a9", _.syntax.literal);
 
 const PublicationViewsOrder= _.syntax.$PathNode($.$toSet($PublicationViewsOrder, $.Cardinality.Many), null);
 
-const $Tag = $.makeType(_.spec, "0fc38bfd-7ea4-11ef-8c48-977b57d6ad17", _.syntax.literal);
+const $Tag = $.makeType(_.spec, "b6389ff3-f318-11f1-aab3-8f06260e7152", _.syntax.literal);
 
 const Tag= _.syntax.$PathNode($.$toSet($Tag, $.Cardinality.Many), null);
 
 
 
-Object.assign(exports, { Platform: Platform, PublicationActionOrderStatus: PublicationActionOrderStatus, PublicationStatus: PublicationStatus, $Content: $Content, Content: Content, $Language: $Language, Language: Language, $MessageContent: $MessageContent, MessageContent: MessageContent, $Plan: $Plan, Plan: Plan, $Publication: $Publication, Publication: Publication, $PublicationActionOrder: $PublicationActionOrder, PublicationActionOrder: PublicationActionOrder, $PublicationActionOrderExecution: $PublicationActionOrderExecution, PublicationActionOrderExecution: PublicationActionOrderExecution, $PublicationChannel: $PublicationChannel, PublicationChannel: PublicationChannel, $PublicationChannelSetting: $PublicationChannelSetting, PublicationChannelSetting: PublicationChannelSetting, $PublicationEmoji: $PublicationEmoji, PublicationEmoji: PublicationEmoji, $PublicationEmojisOrder: $PublicationEmojisOrder, PublicationEmojisOrder: PublicationEmojisOrder, $PublicationJob: $PublicationJob, PublicationJob: PublicationJob, $PublicationJoinsOrder: $PublicationJoinsOrder, PublicationJoinsOrder: PublicationJoinsOrder, $PublicationViewsOrder: $PublicationViewsOrder, PublicationViewsOrder: PublicationViewsOrder, $Tag: $Tag, Tag: Tag });
+Object.assign(exports, { AuditAction: AuditAction, Platform: Platform, PublicationActionOrderStatus: PublicationActionOrderStatus, PublicationStatus: PublicationStatus, $AuditLogEntry: $AuditLogEntry, AuditLogEntry: AuditLogEntry, $Channel: $Channel, Channel: Channel, $Content: $Content, Content: Content, $Language: $Language, Language: Language, $MessageContent: $MessageContent, MessageContent: MessageContent, $Plan: $Plan, Plan: Plan, $Publication: $Publication, Publication: Publication, $PublicationActionOrder: $PublicationActionOrder, PublicationActionOrder: PublicationActionOrder, $PublicationActionOrderExecution: $PublicationActionOrderExecution, PublicationActionOrderExecution: PublicationActionOrderExecution, $PublicationEmoji: $PublicationEmoji, PublicationEmoji: PublicationEmoji, $PublicationEmojisOrder: $PublicationEmojisOrder, PublicationEmojisOrder: PublicationEmojisOrder, $PublicationJob: $PublicationJob, PublicationJob: PublicationJob, $PublicationJoinsOrder: $PublicationJoinsOrder, PublicationJoinsOrder: PublicationJoinsOrder, $PublicationViewsOrder: $PublicationViewsOrder, PublicationViewsOrder: PublicationViewsOrder, $Tag: $Tag, Tag: Tag });
 
 const __defaultExports = {
+  "AuditAction": AuditAction,
   "Platform": Platform,
   "PublicationActionOrderStatus": PublicationActionOrderStatus,
   "PublicationStatus": PublicationStatus,
+  "AuditLogEntry": AuditLogEntry,
+  "Channel": Channel,
   "Content": Content,
   "Language": Language,
   "MessageContent": MessageContent,
@@ -106,8 +111,6 @@ const __defaultExports = {
   "Publication": Publication,
   "PublicationActionOrder": PublicationActionOrder,
   "PublicationActionOrderExecution": PublicationActionOrderExecution,
-  "PublicationChannel": PublicationChannel,
-  "PublicationChannelSetting": PublicationChannelSetting,
   "PublicationEmoji": PublicationEmoji,
   "PublicationEmojisOrder": PublicationEmojisOrder,
   "PublicationJob": PublicationJob,

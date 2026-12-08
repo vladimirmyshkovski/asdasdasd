@@ -23,43 +23,43 @@ var __importStar = (this && this.__importStar) || function (mod) {
   __setModuleDefault(result, mod);
   return result;
 };
-const $ = __importStar(require("../reflection"));
-const _ = __importStar(require("../imports"));
-const ElasticLanguage = $.makeType(_.spec, "68098129-5cf4-5272-8c64-2504e3dd95ad", _.syntax.literal);
+const $ = __importStar(require("../../reflection"));
+const _ = __importStar(require("../../imports"));
+const ElasticLanguage = $.makeType(_.spec, "de04eafc-46d5-5037-aae6-52774a4cf421", _.syntax.literal);
 
-const Language = $.makeType(_.spec, "4e291f3c-c871-56fb-b07a-0e841552c500", _.syntax.literal);
+const Language = $.makeType(_.spec, "efb3a506-d101-5c65-b845-abf56604c8e3", _.syntax.literal);
 
-const LuceneLanguage = $.makeType(_.spec, "30696cb3-efd2-5146-8338-9ccc4ada0523", _.syntax.literal);
+const LuceneLanguage = $.makeType(_.spec, "17c3aca3-4464-5257-bc9f-591fb7bf704c", _.syntax.literal);
 
-const PGLanguage = $.makeType(_.spec, "946d99dc-5330-5d27-9c74-3e8e522e0df3", _.syntax.literal);
+const PGLanguage = $.makeType(_.spec, "f613baf6-1ed8-557e-8f68-e91a0d39e65d", _.syntax.literal);
 
-const Weight = $.makeType(_.spec, "6ff6d8f7-ff4e-5653-af31-2976f6d87159", _.syntax.literal);
+const Weight = $.makeType(_.spec, "cb579c2d-cc54-54e6-9636-fff6c1643771", _.syntax.literal);
 
-const document = $.makeType(_.spec, "82a03701-64a0-526d-9e43-397ce1e2022f", _.syntax.literal);
+const document = $.makeType(_.spec, "1d63520b-60fc-5ffe-a70c-ebdb1b3887c2", _.syntax.literal);
 
 function with_options(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('fts::with_options', args, _.spec, [
-    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], namedArgs: {"language": {typeId: "48896eaf-b8af-5f80-9073-0884475d6ee5", optional: false, setoftype: false, variadic: false}, "weight_category": {typeId: "6ff6d8f7-ff4e-5653-af31-2976f6d87159", optional: true, setoftype: false, variadic: false}}, returnTypeId: "82a03701-64a0-526d-9e43-397ce1e2022f"},
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::fts::with_options', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], namedArgs: {"language": {typeId: "48896eaf-b8af-5f80-9073-0884475d6ee5", optional: false, setoftype: false, variadic: false}, "weight_category": {typeId: "cb579c2d-cc54-54e6-9636-fff6c1643771", optional: true, setoftype: false, variadic: false}}, returnTypeId: "1d63520b-60fc-5ffe-a70c-ebdb1b3887c2"},
   ]);
   return _.syntax.$expressionify({
     __kind__: $.ExpressionKind.Function,
     __element__: returnType,
     __cardinality__: cardinality,
-    __name__: "fts::with_options",
+    __name__: "std::fts::with_options",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
 };
 
 function search(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('fts::search', args, _.spec, [
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::fts::search', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000003", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], namedArgs: {"language": {typeId: "00000000-0000-0000-0000-000000000101", optional: true, setoftype: false, variadic: false}, "weights": {typeId: "2b65df4c-4942-59b1-8819-061ca68b2f4e", optional: true, setoftype: false, variadic: false}}, returnTypeId: "c13eb6f1-a05c-533f-bfe8-a50b1a077fd0", returnTypemod: "OptionalType"},
   ]);
   return _.syntax.$expressionify({
     __kind__: $.ExpressionKind.Function,
     __element__: returnType,
     __cardinality__: cardinality,
-    __name__: "fts::search",
+    __name__: "std::fts::search",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { gelClient } from '../clients/db.client';
+import type { Executor } from 'gel';
 import type {
   CreateContentArgs,
   CreateContentReturns,
@@ -13,12 +14,12 @@ import type {
   GetMessageContentByContentIdReturns,
   IsContentDeletedByIdArgs,
   IsContentDeletedByIdReturns,
+  LinkMessageContentArgs,
+  LinkMessageContentReturns,
   SwitchIsDeletedContentByIdArgs,
   SwitchIsDeletedContentByIdReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
-  UpdateMessageContentByIdArgs,
-  UpdateMessageContentByIdReturns,
 } from '../../../edgeql/queries';
 import {
   createContent,
@@ -29,32 +30,47 @@ import {
   switchIsDeletedContentById,
   createMessageContent,
   getMessageContentByContentId,
-  updateMessageContentById,
+  linkMessageContent,
 } from '../../../edgeql/queries';
 import { ContentProvider } from '../types';
 
 @Injectable()
 export class ContentDatabaseProvider implements ContentProvider {
+  /**
+   * Every write runs inside an explicit Gel transaction: a content version
+   * is composed of several statements (create version + attach every
+   * message + close the chain) and must not be left half-written.
+   */
+  async transaction<T>(action: (executor: Executor) => Promise<T>): Promise<T> {
+    return await gelClient.transaction(async (tx) => await action(tx));
+  }
+
   async createMessageContent(
     input: CreateMessageContentArgs,
+    executor: Executor = gelClient,
   ): Promise<CreateMessageContentReturns> {
-    return await createMessageContent(gelClient, input);
+    return await createMessageContent(executor, input);
   }
 
-  async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
-    return await createContent(gelClient, { ...input, raw: {} });
+  async linkMessageContent(
+    input: LinkMessageContentArgs,
+    executor: Executor = gelClient,
+  ): Promise<LinkMessageContentReturns> {
+    return await linkMessageContent(executor, input);
   }
 
-  async updateMessageContentById(
-    input: UpdateMessageContentByIdArgs,
-  ): Promise<UpdateMessageContentByIdReturns> {
-    return await updateMessageContentById(gelClient, input);
+  async createContent(
+    input: CreateContentArgs,
+    executor: Executor = gelClient,
+  ): Promise<CreateContentReturns> {
+    return await createContent(executor, { ...input, raw: {} });
   }
 
   async updateContentById(
     input: UpdateContentByIdArgs,
+    executor: Executor = gelClient,
   ): Promise<UpdateContentByIdReturns> {
-    return await updateContentById(gelClient, input);
+    return await updateContentById(executor, input);
   }
 
   async getContentById(

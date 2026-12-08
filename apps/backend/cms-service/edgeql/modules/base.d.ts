@@ -38,8 +38,8 @@ declare const $Creator: $Creator
 declare const Creator: $.$expr_PathNode<$.TypeSet<$Creator, $.Cardinality.Many>, null> 
 
 export declare type $CurrencyλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "symbol": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "name": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
+  "symbol": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
   "<currency[is base::Amount]": $.LinkDesc<$Amount, $.Cardinality.Many, {}, false, false,  false, false>;
   "<currency": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
@@ -68,7 +68,7 @@ export declare type $EventλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa
 }>;
 declare type $Event = $.ObjectType<"base::Event", $EventλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
-], "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationChannelSetting" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder">;
+], "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder">;
 declare const $Event: $Event
 
 declare const Event: $.$expr_PathNode<$.TypeSet<$Event, $.Cardinality.Many>, null> 

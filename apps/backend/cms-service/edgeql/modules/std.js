@@ -28,15 +28,25 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 const $ = __importStar(require("../reflection"));
 const _ = __importStar(require("../imports"));
+const _module__cal = __importDefault(
+                require("./std/cal")).default;
 const _module__enc = __importDefault(
                 require("./std/enc")).default;
-
-
-
+const _module__fts = __importDefault(
+                require("./std/fts")).default;
+const _module__net = __importDefault(
+                require("./std/net")).default;
+const _module__pg = __importDefault(
+                require("./std/pg")).default;
+const _module__math = __importDefault(
+                require("./std/math")).default;
 
 const Endian = $.makeType(_.spec, "e4a1d11b-227e-5744-a0c9-31f9cd756e7b", _.syntax.literal);
 
 const JsonEmpty = $.makeType(_.spec, "584feb89-c83d-561d-aa78-24e6d779f044", _.syntax.literal);
+
+
+
 
 
 
@@ -142,6 +152,20 @@ function assert(...args) {
   });
 };
 
+function materialized(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::materialized', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000001"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::materialized",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
 function len(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::len', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
@@ -212,11 +236,11 @@ function min(...args) {
     {args: [{typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-00000000010d", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010d", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000112", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000112", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "3a39c464-a115-5b5e-8968-fb30b2c6a7a1", optional: false, setoftype: true, variadic: false}], returnTypeId: "3a39c464-a115-5b5e-8968-fb30b2c6a7a1", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "80d4b62c-e31c-51c6-b994-afaae5b6eff6", optional: false, setoftype: true, variadic: false}], returnTypeId: "80d4b62c-e31c-51c6-b994-afaae5b6eff6", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "d9d5e4a4-d545-5a03-a9da-571d8807619f", optional: false, setoftype: true, variadic: false}], returnTypeId: "d9d5e4a4-d545-5a03-a9da-571d8807619f", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "2417884d-4995-5a45-8c61-614adab347a7", optional: false, setoftype: true, variadic: false}], returnTypeId: "2417884d-4995-5a45-8c61-614adab347a7", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "fd652c7f-67e3-516f-b508-c8e6f227311e", optional: false, setoftype: true, variadic: false}], returnTypeId: "fd652c7f-67e3-516f-b508-c8e6f227311e", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "c05958e2-0753-5a63-b7c4-db3626b0d6b5", optional: false, setoftype: true, variadic: false}], returnTypeId: "c05958e2-0753-5a63-b7c4-db3626b0d6b5", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "8571477b-d954-5809-b360-4b1f03253699", optional: false, setoftype: true, variadic: false}], returnTypeId: "8571477b-d954-5809-b360-4b1f03253699", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "75ba1b6e-7f51-5c49-b955-e32f20e4f72e", optional: false, setoftype: true, variadic: false}], returnTypeId: "75ba1b6e-7f51-5c49-b955-e32f20e4f72e", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "d50ba716-d5fd-5f69-8afe-9c82fe7436d9", optional: false, setoftype: true, variadic: false}], returnTypeId: "d50ba716-d5fd-5f69-8afe-9c82fe7436d9", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "5b410a6f-a231-524b-8682-4ce2020c1d98", optional: false, setoftype: true, variadic: false}], returnTypeId: "5b410a6f-a231-524b-8682-4ce2020c1d98", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-00000000010b", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010b", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000111", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000111", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000001", returnTypemod: "OptionalType", preservesOptionality: true},
@@ -241,13 +265,13 @@ function max(...args) {
     {args: [{typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-00000000010d", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010d", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000112", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000112", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "3a39c464-a115-5b5e-8968-fb30b2c6a7a1", optional: false, setoftype: true, variadic: false}], returnTypeId: "3a39c464-a115-5b5e-8968-fb30b2c6a7a1", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "80d4b62c-e31c-51c6-b994-afaae5b6eff6", optional: false, setoftype: true, variadic: false}], returnTypeId: "80d4b62c-e31c-51c6-b994-afaae5b6eff6", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "d9d5e4a4-d545-5a03-a9da-571d8807619f", optional: false, setoftype: true, variadic: false}], returnTypeId: "d9d5e4a4-d545-5a03-a9da-571d8807619f", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "2417884d-4995-5a45-8c61-614adab347a7", optional: false, setoftype: true, variadic: false}], returnTypeId: "2417884d-4995-5a45-8c61-614adab347a7", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "fd652c7f-67e3-516f-b508-c8e6f227311e", optional: false, setoftype: true, variadic: false}], returnTypeId: "fd652c7f-67e3-516f-b508-c8e6f227311e", returnTypemod: "OptionalType", preservesOptionality: true},
-    {args: [{typeId: "00000000-0000-0000-0000-00000000010b", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010b", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "c05958e2-0753-5a63-b7c4-db3626b0d6b5", optional: false, setoftype: true, variadic: false}], returnTypeId: "c05958e2-0753-5a63-b7c4-db3626b0d6b5", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "8571477b-d954-5809-b360-4b1f03253699", optional: false, setoftype: true, variadic: false}], returnTypeId: "8571477b-d954-5809-b360-4b1f03253699", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "75ba1b6e-7f51-5c49-b955-e32f20e4f72e", optional: false, setoftype: true, variadic: false}], returnTypeId: "75ba1b6e-7f51-5c49-b955-e32f20e4f72e", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "d50ba716-d5fd-5f69-8afe-9c82fe7436d9", optional: false, setoftype: true, variadic: false}], returnTypeId: "d50ba716-d5fd-5f69-8afe-9c82fe7436d9", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "5b410a6f-a231-524b-8682-4ce2020c1d98", optional: false, setoftype: true, variadic: false}], returnTypeId: "5b410a6f-a231-524b-8682-4ce2020c1d98", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000111", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000111", returnTypemod: "OptionalType", preservesOptionality: true},
+    {args: [{typeId: "00000000-0000-0000-0000-00000000010b", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010b", returnTypemod: "OptionalType", preservesOptionality: true},
     {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: true, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000001", returnTypemod: "OptionalType", preservesOptionality: true},
   ]);
   return _.syntax.$expressionify({
@@ -329,8 +353,8 @@ function contains(...args) {
     {args: [{typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}, {typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
     {args: [{typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}, {typeId: "49748e47-8d91-5269-9a34-2e8ca194e0f2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
     {args: [{typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}, {typeId: "581b0325-a044-58d4-aa37-3a85ea671313", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
-    {args: [{typeId: "1e76d7c5-b67c-542c-bc8f-238b93ff1726", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
-    {args: [{typeId: "e294f13d-34ee-529f-b7f8-7c3e2fd17e6e", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
+    {args: [{typeId: "c38cc584-72e2-5b3d-a9cc-e8e256c2dd0d", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
+    {args: [{typeId: "74568c88-a8c3-5a02-9acd-64616d07ab8b", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010c", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
     {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
   ]);
   return _.syntax.$expressionify({
@@ -343,15 +367,15 @@ function contains(...args) {
   });
 };
 
-function array_get(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_get', args, _.spec, [
-    {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], namedArgs: {"default": {typeId: "00000000-0000-0000-0000-000000000001", optional: true, setoftype: false, variadic: false}}, returnTypeId: "00000000-0000-0000-0000-000000000001", returnTypemod: "OptionalType"},
+function array_fill(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_fill', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
   ]);
   return _.syntax.$expressionify({
     __kind__: $.ExpressionKind.Function,
     __element__: returnType,
     __cardinality__: cardinality,
-    __name__: "std::array_get",
+    __name__: "std::array_fill",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -457,6 +481,21 @@ function bit_lshift(...args) {
   });
 };
 
+function bit_count(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::bit_count', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+    {args: [{typeId: "00000000-0000-0000-0000-000000000102", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::bit_count",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
 function array_agg(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_agg', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: true, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
@@ -485,20 +524,6 @@ function array_unpack(...args) {
   });
 };
 
-function array_fill(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_fill', args, _.spec, [
-    {args: [{typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "std::array_fill",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
 function array_replace(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_replace', args, _.spec, [
     {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
@@ -508,6 +533,48 @@ function array_replace(...args) {
     __element__: returnType,
     __cardinality__: cardinality,
     __name__: "std::array_replace",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function array_get(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_get', args, _.spec, [
+    {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], namedArgs: {"default": {typeId: "00000000-0000-0000-0000-000000000001", optional: true, setoftype: false, variadic: false}}, returnTypeId: "00000000-0000-0000-0000-000000000001", returnTypemod: "OptionalType"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::array_get",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function array_set(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_set', args, _.spec, [
+    {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::array_set",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function array_insert(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::array_insert', args, _.spec, [
+    {args: [{typeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000001", optional: false, setoftype: false, variadic: false}], returnTypeId: "a6f5468c-c2a6-5852-8f73-57484b1c6831"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::array_insert",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -608,6 +675,34 @@ function datetime_truncate(...args) {
     __element__: returnType,
     __cardinality__: cardinality,
     __name__: "std::datetime_truncate",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function str_pad_start(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::str_pad_start', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: true, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000101"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::str_pad_start",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function str_lpad(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::str_lpad', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: true, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000101"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::str_lpad",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -743,30 +838,6 @@ function json_set(...args) {
   });
 };
 
-function range_unpack(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::range_unpack', args, _.spec, [
-    {args: [{typeId: "356c02b7-20fa-5d27-90fc-aa628dd37c5e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "38b58945-dfd2-572c-bf7e-8cadf204a2ec", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "1e76d7c5-b67c-542c-bc8f-238b93ff1726", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "SetOfType"},
-    {args: [{typeId: "38b58945-dfd2-572c-bf7e-8cadf204a2ec", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "356c02b7-20fa-5d27-90fc-aa628dd37c5e", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "ef0fdfe1-43f9-5954-b804-56e9b7015ffc", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "b2f8ab6d-ebca-517d-9f16-086423c5bb9c", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
-    {args: [{typeId: "10674aaf-8d88-5593-abe9-f7d82be5162b", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010a", returnTypemod: "SetOfType"},
-    {args: [{typeId: "1e76d7c5-b67c-542c-bc8f-238b93ff1726", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000112", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "SetOfType"},
-    {args: [{typeId: "c61dd200-697a-5b70-9ff0-6c623a700c14", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000108", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000108", returnTypemod: "SetOfType"},
-    {args: [{typeId: "c4441320-c6b5-5f6a-95e4-0dd4aad4e49f", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000111", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010b", returnTypemod: "SetOfType"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "std::range_unpack",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
 function re_match(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::re_match', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], returnTypeId: "bb221d39-09f1-507e-8851-62075bb61823"},
@@ -874,34 +945,6 @@ function str_title(...args) {
     __element__: returnType,
     __cardinality__: cardinality,
     __name__: "std::str_title",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
-function str_pad_start(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::str_pad_start', args, _.spec, [
-    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: true, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000101"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "std::str_pad_start",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
-function str_lpad(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::str_lpad', args, _.spec, [
-    {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000101", optional: true, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000101"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "std::str_lpad",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -1106,16 +1149,25 @@ function range_is_empty(...args) {
   });
 };
 
-function strictly_above(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::strictly_above', args, _.spec, [
-    {args: [{typeId: "49748e47-8d91-5269-9a34-2e8ca194e0f2", optional: false, setoftype: false, variadic: false}, {typeId: "49748e47-8d91-5269-9a34-2e8ca194e0f2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
-    {args: [{typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}, {typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
+function range_unpack(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::range_unpack', args, _.spec, [
+    {args: [{typeId: "38b58945-dfd2-572c-bf7e-8cadf204a2ec", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "356c02b7-20fa-5d27-90fc-aa628dd37c5e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "c38cc584-72e2-5b3d-a9cc-e8e256c2dd0d", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "SetOfType"},
+    {args: [{typeId: "38b58945-dfd2-572c-bf7e-8cadf204a2ec", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "356c02b7-20fa-5d27-90fc-aa628dd37c5e", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "ef0fdfe1-43f9-5954-b804-56e9b7015ffc", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "b2f8ab6d-ebca-517d-9f16-086423c5bb9c", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+    {args: [{typeId: "10674aaf-8d88-5593-abe9-f7d82be5162b", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-00000000010e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010a", returnTypemod: "SetOfType"},
+    {args: [{typeId: "c38cc584-72e2-5b3d-a9cc-e8e256c2dd0d", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000112", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010c", returnTypemod: "SetOfType"},
+    {args: [{typeId: "c61dd200-697a-5b70-9ff0-6c623a700c14", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000108", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000108", returnTypemod: "SetOfType"},
+    {args: [{typeId: "44825479-8abf-55f6-93bf-572798ec8f12", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-000000000111", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-00000000010b", returnTypemod: "SetOfType"},
   ]);
   return _.syntax.$expressionify({
     __kind__: $.ExpressionKind.Function,
     __element__: returnType,
     __cardinality__: cardinality,
-    __name__: "std::strictly_above",
+    __name__: "std::range_unpack",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -1204,8 +1256,8 @@ function multirange_unpack(...args) {
     {args: [{typeId: "75f5b5c7-f201-56a8-9fd0-bd139e69fdbe", optional: false, setoftype: false, variadic: false}], returnTypeId: "b2f8ab6d-ebca-517d-9f16-086423c5bb9c", returnTypemod: "SetOfType"},
     {args: [{typeId: "80da35c5-4ed6-5799-8eea-1c5923a3f8d3", optional: false, setoftype: false, variadic: false}], returnTypeId: "c61dd200-697a-5b70-9ff0-6c623a700c14", returnTypemod: "SetOfType"},
     {args: [{typeId: "58da8bd4-709a-50bc-b0b4-a1918b7dc2ba", optional: false, setoftype: false, variadic: false}], returnTypeId: "10674aaf-8d88-5593-abe9-f7d82be5162b", returnTypemod: "SetOfType"},
-    {args: [{typeId: "1990bea3-4cb3-5881-9641-8727f5d2af59", optional: false, setoftype: false, variadic: false}], returnTypeId: "c4441320-c6b5-5f6a-95e4-0dd4aad4e49f", returnTypemod: "SetOfType"},
-    {args: [{typeId: "e294f13d-34ee-529f-b7f8-7c3e2fd17e6e", optional: false, setoftype: false, variadic: false}], returnTypeId: "1e76d7c5-b67c-542c-bc8f-238b93ff1726", returnTypemod: "SetOfType"},
+    {args: [{typeId: "37c39ed3-114c-5835-b662-80d80db0199d", optional: false, setoftype: false, variadic: false}], returnTypeId: "44825479-8abf-55f6-93bf-572798ec8f12", returnTypemod: "SetOfType"},
+    {args: [{typeId: "74568c88-a8c3-5a02-9acd-64616d07ab8b", optional: false, setoftype: false, variadic: false}], returnTypeId: "c38cc584-72e2-5b3d-a9cc-e8e256c2dd0d", returnTypemod: "SetOfType"},
   ]);
   return _.syntax.$expressionify({
     __kind__: $.ExpressionKind.Function,
@@ -1227,6 +1279,21 @@ function strictly_below(...args) {
     __element__: returnType,
     __cardinality__: cardinality,
     __name__: "std::strictly_below",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
+function strictly_above(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::strictly_above', args, _.spec, [
+    {args: [{typeId: "49748e47-8d91-5269-9a34-2e8ca194e0f2", optional: false, setoftype: false, variadic: false}, {typeId: "49748e47-8d91-5269-9a34-2e8ca194e0f2", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
+    {args: [{typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}, {typeId: "c3231f27-c8a1-5a0c-9830-c71206020eac", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000109"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::strictly_above",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -1277,6 +1344,20 @@ function adjacent(...args) {
   });
 };
 
+function _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::__pg_generate_series', args, _.spec, [
+    {args: [{typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff", returnTypemod: "SetOfType"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::__pg_generate_series",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
 function to_str(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::to_str', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000102", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000101"},
@@ -1305,6 +1386,7 @@ function to_str(...args) {
 function to_bytes(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::to_bytes', args, _.spec, [
     {args: [{typeId: "00000000-0000-0000-0000-000000000101", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000102"},
+    {args: [{typeId: "00000000-0000-0000-0000-00000000010f", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000102"},
     {args: [{typeId: "00000000-0000-0000-0000-000000000100", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000102"},
     {args: [{typeId: "00000000-0000-0000-0000-0000000001ff", optional: false, setoftype: false, variadic: false}, {typeId: "e4a1d11b-227e-5744-a0c9-31f9cd756e7b", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-000000000102"},
   ]);
@@ -1479,6 +1561,20 @@ function to_uuid(...args) {
   });
 };
 
+function sequence_next(...args) {
+  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::sequence_next', args, _.spec, [
+    {args: [{typeId: "d055dd47-3eb9-5a31-9d8f-5e7053bbe11e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
+  ]);
+  return _.syntax.$expressionify({
+    __kind__: $.ExpressionKind.Function,
+    __element__: returnType,
+    __cardinality__: cardinality,
+    __name__: "std::sequence_next",
+    __args__: positionalArgs,
+    __namedargs__: namedArgs,
+  });
+};
+
 function sequence_reset(...args) {
   const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::sequence_reset', args, _.spec, [
     {args: [{typeId: "d055dd47-3eb9-5a31-9d8f-5e7053bbe11e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
@@ -1489,20 +1585,6 @@ function sequence_reset(...args) {
     __element__: returnType,
     __cardinality__: cardinality,
     __name__: "std::sequence_reset",
-    __args__: positionalArgs,
-    __namedargs__: namedArgs,
-  });
-};
-
-function sequence_next(...args) {
-  const {returnType, cardinality, args: positionalArgs, namedArgs} = _.syntax.$resolveOverload('std::sequence_next', args, _.spec, [
-    {args: [{typeId: "d055dd47-3eb9-5a31-9d8f-5e7053bbe11e", optional: false, setoftype: false, variadic: false}], returnTypeId: "00000000-0000-0000-0000-0000000001ff"},
-  ]);
-  return _.syntax.$expressionify({
-    __kind__: $.ExpressionKind.Function,
-    __element__: returnType,
-    __cardinality__: cardinality,
-    __name__: "std::sequence_next",
     __args__: positionalArgs,
     __namedargs__: namedArgs,
   });
@@ -1536,6 +1618,7 @@ const __defaultExports = {
   "assert_exists": assert_exists,
   "assert_distinct": assert_distinct,
   "assert": assert,
+  "materialized": materialized,
   "len": len,
   "sum": sum,
   "count": count,
@@ -1547,7 +1630,7 @@ const __defaultExports = {
   "enumerate": enumerate,
   "round": round,
   "contains": contains,
-  "array_get": array_get,
+  "array_fill": array_fill,
   "find": find,
   "bit_and": bit_and,
   "bit_or": bit_or,
@@ -1555,10 +1638,13 @@ const __defaultExports = {
   "bit_not": bit_not,
   "bit_rshift": bit_rshift,
   "bit_lshift": bit_lshift,
+  "bit_count": bit_count,
   "array_agg": array_agg,
   "array_unpack": array_unpack,
-  "array_fill": array_fill,
   "array_replace": array_replace,
+  "array_get": array_get,
+  "array_set": array_set,
+  "array_insert": array_insert,
   "array_join": array_join,
   "bytes_get_bit": bytes_get_bit,
   "datetime_current": datetime_current,
@@ -1566,6 +1652,8 @@ const __defaultExports = {
   "datetime_of_statement": datetime_of_statement,
   "datetime_get": datetime_get,
   "datetime_truncate": datetime_truncate,
+  "str_pad_start": str_pad_start,
+  "str_lpad": str_lpad,
   "duration_get": duration_get,
   "duration_truncate": duration_truncate,
   "duration_to_seconds": duration_to_seconds,
@@ -1575,7 +1663,6 @@ const __defaultExports = {
   "json_object_pack": json_object_pack,
   "json_get": json_get,
   "json_set": json_set,
-  "range_unpack": range_unpack,
   "re_match": re_match,
   "re_match_all": re_match_all,
   "re_test": re_test,
@@ -1584,8 +1671,6 @@ const __defaultExports = {
   "str_lower": str_lower,
   "str_upper": str_upper,
   "str_title": str_title,
-  "str_pad_start": str_pad_start,
-  "str_lpad": str_lpad,
   "str_pad_end": str_pad_end,
   "str_rpad": str_rpad,
   "str_trim_start": str_trim_start,
@@ -1601,7 +1686,7 @@ const __defaultExports = {
   "range": range,
   "multirange": multirange,
   "range_is_empty": range_is_empty,
-  "strictly_above": strictly_above,
+  "range_unpack": range_unpack,
   "range_get_upper": range_get_upper,
   "range_get_lower": range_get_lower,
   "range_is_inclusive_upper": range_is_inclusive_upper,
@@ -1609,9 +1694,11 @@ const __defaultExports = {
   "overlaps": overlaps,
   "multirange_unpack": multirange_unpack,
   "strictly_below": strictly_below,
+  "strictly_above": strictly_above,
   "bounded_above": bounded_above,
   "bounded_below": bounded_below,
   "adjacent": adjacent,
+  "__pg_generate_series": _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7,
   "to_str": to_str,
   "to_bytes": to_bytes,
   "to_json": to_json,
@@ -1625,8 +1712,13 @@ const __defaultExports = {
   "to_float64": to_float64,
   "to_float32": to_float32,
   "to_uuid": to_uuid,
-  "sequence_reset": sequence_reset,
   "sequence_next": sequence_next,
-  "enc": _module__enc
+  "sequence_reset": sequence_reset,
+  "cal": _module__cal,
+  "enc": _module__enc,
+  "fts": _module__fts,
+  "net": _module__net,
+  "pg": _module__pg,
+  "math": _module__math
 };
 exports.default = __defaultExports;

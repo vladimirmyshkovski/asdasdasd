@@ -15,6 +15,7 @@ export enum ContentServiceErrorCode {
   INVALID_RAW = 1,
   DOES_NOT_EXIST = 2,
   IS_NOT_DELETED = 3,
+  CONFLICT = 4,
   UNRECOGNIZED = -1,
 }
 

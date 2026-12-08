@@ -7,8 +7,9 @@ import * as _ from "../imports";
 import type * as _std from "./std";
 import type * as _sys from "./sys";
 import type * as _cfg from "./cfg";
-import type * as _$default from "./default";
+import type * as _stdnethttp from "./std/net/http";
 import type * as _base from "./base";
+import type * as _$default from "./default";
 export declare type $AccessKind = {
   "Select": $.$expr_Literal<$AccessKind>;
   "UpdateRead": $.$expr_Literal<$AccessKind>;
@@ -29,6 +30,13 @@ export declare type $Cardinality = {
   "Many": $.$expr_Literal<$Cardinality>;
 } & $.EnumType<"schema::Cardinality", ["One", "Many"]>;
 declare const Cardinality: $Cardinality
+
+export declare type $IndexDeferrability = {
+  "Prohibited": $.$expr_Literal<$IndexDeferrability>;
+  "Permitted": $.$expr_Literal<$IndexDeferrability>;
+  "Required": $.$expr_Literal<$IndexDeferrability>;
+} & $.EnumType<"schema::IndexDeferrability", ["Prohibited", "Permitted", "Required"]>;
+declare const IndexDeferrability: $IndexDeferrability
 
 export declare type $MigrationGeneratedBy = {
   "DevMode": $.$expr_Literal<$MigrationGeneratedBy>;
@@ -63,6 +71,13 @@ export declare type $SourceDeleteAction = {
   "DeleteTargetIfOrphan": $.$expr_Literal<$SourceDeleteAction>;
 } & $.EnumType<"schema::SourceDeleteAction", ["DeleteTarget", "Allow", "DeleteTargetIfOrphan"]>;
 declare const SourceDeleteAction: $SourceDeleteAction
+
+export declare type $SplatStrategy = {
+  "Default": $.$expr_Literal<$SplatStrategy>;
+  "Explicit": $.$expr_Literal<$SplatStrategy>;
+  "Implicit": $.$expr_Literal<$SplatStrategy>;
+} & $.EnumType<"schema::SplatStrategy", ["Default", "Explicit", "Implicit"]>;
+declare const SplatStrategy: $SplatStrategy
 
 export declare type $TargetDeleteAction = {
   "Restrict": $.$expr_Literal<$TargetDeleteAction>;
@@ -102,7 +117,8 @@ export declare type $Volatility = {
   "Immutable": $.$expr_Literal<$Volatility>;
   "Stable": $.$expr_Literal<$Volatility>;
   "Volatile": $.$expr_Literal<$Volatility>;
-} & $.EnumType<"schema::Volatility", ["Immutable", "Stable", "Volatile"]>;
+  "Modifying": $.$expr_Literal<$Volatility>;
+} & $.EnumType<"schema::Volatility", ["Immutable", "Stable", "Volatile", "Modifying"]>;
 declare const Volatility: $Volatility
 
 export declare type $Object_32faaa35947553cf88fce68ecf1be4d9λShape = $.typeutil.flatten<_std.$BaseObjectλShape & {
@@ -113,7 +129,7 @@ export declare type $Object_32faaa35947553cf88fce68ecf1be4d9λShape = $.typeutil
 }>;
 declare type $Object_32faaa35947553cf88fce68ecf1be4d9 = $.ObjectType<"schema::Object", $Object_32faaa35947553cf88fce68ecf1be4d9λShape, null, [
   ..._std.$BaseObject['__exclusives__'],
-], "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Delta" | "schema::Extension" | "schema::Function" | "schema::FutureBehavior" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Parameter" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleExprAlias" | "sys::Database" | "sys::ExtensionPackage" | "sys::Role">;
+], "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Delta" | "schema::Extension" | "schema::Function" | "schema::FutureBehavior" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Parameter" | "schema::Permission" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleExprAlias" | "sys::Branch" | "sys::Database" | "sys::ExtensionPackage" | "sys::ExtensionPackageMigration" | "sys::QueryStats" | "sys::Role">;
 declare const $Object_32faaa35947553cf88fce68ecf1be4d9: $Object_32faaa35947553cf88fce68ecf1be4d9
 
 declare const Object_32faaa35947553cf88fce68ecf1be4d9: $.$expr_PathNode<$.TypeSet<$Object_32faaa35947553cf88fce68ecf1be4d9, $.Cardinality.Many>, null> 
@@ -143,9 +159,8 @@ export declare type $InheritingObjectλShape = $.typeutil.flatten<$SubclassableO
   "<ancestors[is schema::InheritingObject]": $.LinkDesc<$InheritingObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<ancestors[is sys::Role]": $.LinkDesc<_sys.$Role, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is sys::Role]": $.LinkDesc<_sys.$Role, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<bases[is schema::Link]": $.LinkDesc<$Link, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<ancestors[is schema::Constraint]": $.LinkDesc<$Constraint, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::Constraint]": $.LinkDesc<$Constraint, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<ancestors[is schema::Constraint]": $.LinkDesc<$Constraint, $.Cardinality.Many, {}, false, false,  false, false>;
   "<ancestors[is schema::ConsistencySubject]": $.LinkDesc<$ConsistencySubject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::ConsistencySubject]": $.LinkDesc<$ConsistencySubject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::Rewrite]": $.LinkDesc<$Rewrite, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -159,6 +174,7 @@ export declare type $InheritingObjectλShape = $.typeutil.flatten<$SubclassableO
   "<ancestors[is schema::Index]": $.LinkDesc<$Index, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::Index]": $.LinkDesc<$Index, $.Cardinality.Many, {}, false, false,  false, false>;
   "<ancestors[is schema::Link]": $.LinkDesc<$Link, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<bases[is schema::Link]": $.LinkDesc<$Link, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::AccessPolicy]": $.LinkDesc<$AccessPolicy, $.Cardinality.Many, {}, false, false,  false, false>;
   "<ancestors[is schema::AccessPolicy]": $.LinkDesc<$AccessPolicy, $.Cardinality.Many, {}, false, false,  false, false>;
   "<bases[is schema::Trigger]": $.LinkDesc<$Trigger, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -184,7 +200,7 @@ export declare type $AnnotationSubjectλShape = $.typeutil.flatten<$Object_32faa
 }>;
 declare type $AnnotationSubject = $.ObjectType<"schema::AnnotationSubject", $AnnotationSubjectλShape, null, [
   ...$Object_32faaa35947553cf88fce68ecf1be4d9['__exclusives__'],
-], "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Extension" | "schema::Function" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleExprAlias" | "sys::Database" | "sys::ExtensionPackage" | "sys::Role">;
+], "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Extension" | "schema::Function" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Permission" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleExprAlias" | "sys::Branch" | "sys::Database" | "sys::ExtensionPackage" | "sys::ExtensionPackageMigration" | "sys::Role">;
 declare const $AnnotationSubject: $AnnotationSubject
 
 declare const AnnotationSubject: $.$expr_PathNode<$.TypeSet<$AnnotationSubject, $.Cardinality.Many>, null> 
@@ -221,12 +237,15 @@ declare const Alias: $.$expr_PathNode<$.TypeSet<$Alias, $.Cardinality.Many>, nul
 export declare type $AnnotationλShape = $.typeutil.flatten<$InheritingObjectλShape & $AnnotationSubjectλShape & {
   "inheritable": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
   "<annotations[is schema::AnnotationSubject]": $.LinkDesc<$AnnotationSubject, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<annotations[is sys::Branch]": $.LinkDesc<_sys.$Branch, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is sys::Database]": $.LinkDesc<_sys.$Database, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is sys::ExtensionPackage]": $.LinkDesc<_sys.$ExtensionPackage, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<annotations[is sys::ExtensionPackageMigration]": $.LinkDesc<_sys.$ExtensionPackageMigration, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is sys::Role]": $.LinkDesc<_sys.$Role, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::Annotation]": $.LinkDesc<$Annotation, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::Alias]": $.LinkDesc<$Alias, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::Global]": $.LinkDesc<$Global, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<annotations[is schema::Permission]": $.LinkDesc<$Permission, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::CallableObject]": $.LinkDesc<$CallableObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::Function]": $.LinkDesc<$Function, $.Cardinality.Many, {}, false, false,  false, false>;
   "<annotations[is schema::Operator]": $.LinkDesc<$Operator, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -442,6 +461,12 @@ export declare type $FunctionλShape = $.typeutil.flatten<$CallableObjectλShape
   "used_globals": $.LinkDesc<$Global, $.Cardinality.Many, {
     "@index": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne>;
   }, false, false, false, false>;
+  "used_permissions": $.LinkDesc<$Permission, $.Cardinality.Many, {
+    "@index": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne>;
+  }, false, false, false, false>;
+  "required_permissions": $.LinkDesc<$Permission, $.Cardinality.Many, {
+    "@index": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne>;
+  }, false, false, false, false>;
 }>;
 declare type $Function = $.ObjectType<"schema::Function", $FunctionλShape, null, [
   ...$CallableObject['__exclusives__'],
@@ -479,6 +504,10 @@ declare const Global: $.$expr_PathNode<$.TypeSet<$Global, $.Cardinality.Many>, n
 export declare type $IndexλShape = $.typeutil.flatten<$InheritingObjectλShape & $AnnotationSubjectλShape & {
   "expr": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "except_expr": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "deferrability": $.PropertyDesc<$IndexDeferrability, $.Cardinality.AtMostOne, false, false, false, false>;
+  "deferred": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
+  "active": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
+  "build_concurrently": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
   "kwargs": $.PropertyDesc<$.ArrayType<$.NamedTupleType<{name: _std.$str, expr: _std.$str}>>, $.Cardinality.AtMostOne, false, false, false, false>;
   "params": $.LinkDesc<$Parameter, $.Cardinality.Many, {
     "@index": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne>;
@@ -503,14 +532,17 @@ export declare type $PointerλShape = $.typeutil.flatten<Omit<$ConsistencySubjec
   "default": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "expr": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "secret": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
+  "splat_strategy": $.PropertyDesc<$SplatStrategy, $.Cardinality.AtMostOne, false, false, false, false>;
+  "linkful": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
+  "protected": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne, false, false, false, false>;
   "source": $.LinkDesc<$Source, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "target": $.LinkDesc<$Type, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "rewrites": $.LinkDesc<$Rewrite, $.Cardinality.Many, {
     "@owned": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne>;
     "@is_owned": $.PropertyDesc<_std.$bool, $.Cardinality.AtMostOne>;
   }, true, false, false, false>;
-  "<pointers[is schema::Source]": $.LinkDesc<$Source, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "<subject[is schema::Rewrite]": $.LinkDesc<$Rewrite, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<pointers[is schema::Source]": $.LinkDesc<$Source, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "<pointers[is schema::Link]": $.LinkDesc<$Link, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "<pointers[is schema::ObjectType]": $.LinkDesc<$ObjectType, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "<pointers": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -541,8 +573,8 @@ export declare type $SourceλShape = $.typeutil.flatten<$Object_32faaa35947553cf
 }>;
 declare type $Source = $.ObjectType<"schema::Source", $SourceλShape, null, [
   ...$Object_32faaa35947553cf88fce68ecf1be4d9['__exclusives__'],
-  {indexes: {__element__: $Index, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {pointers: {__element__: $Pointer, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {indexes: {__element__: $Index, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], "schema::Link" | "schema::ObjectType">;
 declare const $Source: $Source
 
@@ -566,6 +598,7 @@ declare const Link: $.$expr_PathNode<$.TypeSet<$Link, $.Cardinality.Many>, null>
 
 export declare type $MigrationλShape = $.typeutil.flatten<$AnnotationSubjectλShape & $Object_32faaa35947553cf88fce68ecf1be4d9λShape & {
   "script": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "sdl": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "message": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "generated_by": $.PropertyDesc<$MigrationGeneratedBy, $.Cardinality.AtMostOne, false, false, false, false>;
   "parents": $.LinkDesc<$Migration, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -632,7 +665,6 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is schema::InheritingObject]": $.LinkDesc<$InheritingObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Delta]": $.LinkDesc<$Delta, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::AnnotationSubject]": $.LinkDesc<$AnnotationSubject, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is std::FreeObject]": $.LinkDesc<_std.$FreeObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is std::Object]": $.LinkDesc<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588, $.Cardinality.Many, {}, false, false,  false, false>;
   "<union_of[is schema::ObjectType]": $.LinkDesc<$ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<intersection_of[is schema::ObjectType]": $.LinkDesc<$ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -641,9 +673,12 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is schema::FutureBehavior]": $.LinkDesc<$FutureBehavior, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is sys::SystemObject]": $.LinkDesc<_sys.$SystemObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is sys::ExternalObject]": $.LinkDesc<_sys.$ExternalObject, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is sys::Branch]": $.LinkDesc<_sys.$Branch, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is sys::Database]": $.LinkDesc<_sys.$Database, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is sys::ExtensionPackage]": $.LinkDesc<_sys.$ExtensionPackage, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is sys::ExtensionPackageMigration]": $.LinkDesc<_sys.$ExtensionPackageMigration, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is sys::Role]": $.LinkDesc<_sys.$Role, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is sys::QueryStats]": $.LinkDesc<_sys.$QueryStats, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::ConfigObject]": $.LinkDesc<_cfg.$ConfigObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::AuthMethod]": $.LinkDesc<_cfg.$AuthMethod, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::Trust]": $.LinkDesc<_cfg.$Trust, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -652,12 +687,16 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is cfg::Password]": $.LinkDesc<_cfg.$Password, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::mTLS]": $.LinkDesc<_cfg.$mTLS, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::Auth]": $.LinkDesc<_cfg.$Auth, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is cfg::EmailProviderConfig]": $.LinkDesc<_cfg.$EmailProviderConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is cfg::SMTPProviderConfig]": $.LinkDesc<_cfg.$SMTPProviderConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::AbstractConfig]": $.LinkDesc<_cfg.$AbstractConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::ExtensionConfig]": $.LinkDesc<_cfg.$ExtensionConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::Config]": $.LinkDesc<_cfg.$Config, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::InstanceConfig]": $.LinkDesc<_cfg.$InstanceConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::DatabaseConfig]": $.LinkDesc<_cfg.$DatabaseConfig, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is cfg::BranchConfig]": $.LinkDesc<_cfg.$BranchConfig, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is std::net::http::Response]": $.LinkDesc<_stdnethttp.$Response, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is std::net::http::ScheduledRequest]": $.LinkDesc<_stdnethttp.$ScheduledRequest, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Annotation]": $.LinkDesc<$Annotation, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Type]": $.LinkDesc<$Type, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::PrimitiveType]": $.LinkDesc<$PrimitiveType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -672,6 +711,7 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is schema::MultiRangeExprAlias]": $.LinkDesc<$MultiRangeExprAlias, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Alias]": $.LinkDesc<$Alias, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Global]": $.LinkDesc<$Global, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is schema::Permission]": $.LinkDesc<$Permission, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Parameter]": $.LinkDesc<$Parameter, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::CallableObject]": $.LinkDesc<$CallableObject, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Function]": $.LinkDesc<$Function, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -694,19 +734,17 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is schema::Trigger]": $.LinkDesc<$Trigger, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::ObjectType]": $.LinkDesc<$ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is schema::Extension]": $.LinkDesc<$Extension, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is Plan]": $.LinkDesc<_$default.$Plan, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::SoftDeleteble]": $.LinkDesc<_base.$SoftDeleteble, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::Timestamp]": $.LinkDesc<_base.$Timestamp, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is Content]": $.LinkDesc<_$default.$Content, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is MessageContent]": $.LinkDesc<_$default.$MessageContent, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::Event]": $.LinkDesc<_base.$Event, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is Plan]": $.LinkDesc<_$default.$Plan, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is Publication]": $.LinkDesc<_$default.$Publication, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationActionOrder]": $.LinkDesc<_$default.$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationActionOrderExecution]": $.LinkDesc<_$default.$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationEmoji]": $.LinkDesc<_$default.$PublicationEmoji, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationEmojisOrder]": $.LinkDesc<_$default.$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is Language]": $.LinkDesc<_$default.$Language, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is Tag]": $.LinkDesc<_$default.$Tag, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationJob]": $.LinkDesc<_$default.$PublicationJob, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationJoinsOrder]": $.LinkDesc<_$default.$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is PublicationViewsOrder]": $.LinkDesc<_$default.$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -716,9 +754,11 @@ export declare type $ObjectTypeλShape = $.typeutil.flatten<$SourceλShape & Omi
   "<__type__[is base::Owner]": $.LinkDesc<_base.$Owner, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::Enabled]": $.LinkDesc<_base.$Enabled, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::TimestampEvent]": $.LinkDesc<_base.$TimestampEvent, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is PublicationChannelSetting]": $.LinkDesc<_$default.$PublicationChannelSetting, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__[is base::Verified]": $.LinkDesc<_base.$Verified, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<__type__[is PublicationChannel]": $.LinkDesc<_$default.$PublicationChannel, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is Language]": $.LinkDesc<_$default.$Language, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is Tag]": $.LinkDesc<_$default.$Tag, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is Channel]": $.LinkDesc<_$default.$Channel, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<__type__[is AuditLogEntry]": $.LinkDesc<_$default.$AuditLogEntry, $.Cardinality.Many, {}, false, false,  false, false>;
   "<__type__": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<intersection_of": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<subject": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -731,8 +771,8 @@ declare type $ObjectType = $.ObjectType<"schema::ObjectType", $ObjectTypeλShape
   ...$InheritingObject['__exclusives__'],
   ...$Type['__exclusives__'],
   ...$AnnotationSubject['__exclusives__'],
-  {access_policies: {__element__: $AccessPolicy, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {triggers: {__element__: $Trigger, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {access_policies: {__element__: $AccessPolicy, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], "schema::ObjectType">;
 declare const $ObjectType: $ObjectType
 
@@ -770,6 +810,19 @@ declare type $Parameter = $.ObjectType<"schema::Parameter", $ParameterλShape, n
 declare const $Parameter: $Parameter
 
 declare const Parameter: $.$expr_PathNode<$.TypeSet<$Parameter, $.Cardinality.Many>, null> 
+
+export declare type $PermissionλShape = $.typeutil.flatten<$AnnotationSubjectλShape & {
+  "<used_permissions[is schema::Function]": $.LinkDesc<$Function, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<required_permissions[is schema::Function]": $.LinkDesc<$Function, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<required_permissions": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<used_permissions": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
+}>;
+declare type $Permission = $.ObjectType<"schema::Permission", $PermissionλShape, null, [
+  ...$AnnotationSubject['__exclusives__'],
+], "schema::Permission">;
+declare const $Permission: $Permission
+
+declare const Permission: $.$expr_PathNode<$.TypeSet<$Permission, $.Cardinality.Many>, null> 
 
 export declare type $PropertyλShape = $.typeutil.flatten<$PointerλShape & {
   "<properties[is schema::Link]": $.LinkDesc<$Link, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -844,11 +897,11 @@ declare const $ScalarType: $ScalarType
 declare const ScalarType: $.$expr_PathNode<$.TypeSet<$ScalarType, $.Cardinality.Many>, null> 
 
 export declare type $TriggerλShape = $.typeutil.flatten<$InheritingObjectλShape & $AnnotationSubjectλShape & {
+  "condition": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "expr": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "timing": $.PropertyDesc<$TriggerTiming, $.Cardinality.One, false, false, false, false>;
   "kinds": $.PropertyDesc<$TriggerKind, $.Cardinality.Many, false, false, false, false>;
   "scope": $.PropertyDesc<$TriggerScope, $.Cardinality.One, false, false, false, false>;
-  "expr": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
-  "condition": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "subject": $.LinkDesc<$ObjectType, $.Cardinality.One, {}, false, false,  false, false>;
   "<triggers[is schema::ObjectType]": $.LinkDesc<$ObjectType, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
   "<triggers": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -900,17 +953,19 @@ declare const TupleExprAlias: $.$expr_PathNode<$.TypeSet<$TupleExprAlias, $.Card
 
 
 
-export { AccessKind, AccessPolicyAction, Cardinality, MigrationGeneratedBy, OperatorKind, ParameterKind, RewriteKind, SourceDeleteAction, TargetDeleteAction, TriggerKind, TriggerScope, TriggerTiming, TypeModifier, Volatility, $Object_32faaa35947553cf88fce68ecf1be4d9, Object_32faaa35947553cf88fce68ecf1be4d9, $SubclassableObject, SubclassableObject, $InheritingObject, InheritingObject, $AnnotationSubject, AnnotationSubject, $AccessPolicy, AccessPolicy, $Alias, Alias, $Annotation, Annotation, $Type, Type, $PrimitiveType, PrimitiveType, $CollectionType, CollectionType, $Array, Array, $ArrayExprAlias, ArrayExprAlias, $CallableObject, CallableObject, $VolatilitySubject, VolatilitySubject, $Cast, Cast, $ConsistencySubject, ConsistencySubject, $Constraint, Constraint, $Delta, Delta, $Extension, Extension, $Function, Function, $FutureBehavior, FutureBehavior, $Global, Global, $Index, Index, $Pointer, Pointer, $Source, Source, $Link, Link, $Migration, Migration, $Module, Module, $MultiRange, MultiRange, $MultiRangeExprAlias, MultiRangeExprAlias, $ObjectType, ObjectType, $Operator, Operator, $Parameter, Parameter, $Property, Property, $PseudoType, PseudoType, $Range, Range, $RangeExprAlias, RangeExprAlias, $Rewrite, Rewrite, $ScalarType, ScalarType, $Trigger, Trigger, $Tuple, Tuple, $TupleElement, TupleElement, $TupleExprAlias, TupleExprAlias };
+export { AccessKind, AccessPolicyAction, Cardinality, IndexDeferrability, MigrationGeneratedBy, OperatorKind, ParameterKind, RewriteKind, SourceDeleteAction, SplatStrategy, TargetDeleteAction, TriggerKind, TriggerScope, TriggerTiming, TypeModifier, Volatility, $Object_32faaa35947553cf88fce68ecf1be4d9, Object_32faaa35947553cf88fce68ecf1be4d9, $SubclassableObject, SubclassableObject, $InheritingObject, InheritingObject, $AnnotationSubject, AnnotationSubject, $AccessPolicy, AccessPolicy, $Alias, Alias, $Annotation, Annotation, $Type, Type, $PrimitiveType, PrimitiveType, $CollectionType, CollectionType, $Array, Array, $ArrayExprAlias, ArrayExprAlias, $CallableObject, CallableObject, $VolatilitySubject, VolatilitySubject, $Cast, Cast, $ConsistencySubject, ConsistencySubject, $Constraint, Constraint, $Delta, Delta, $Extension, Extension, $Function, Function, $FutureBehavior, FutureBehavior, $Global, Global, $Index, Index, $Pointer, Pointer, $Source, Source, $Link, Link, $Migration, Migration, $Module, Module, $MultiRange, MultiRange, $MultiRangeExprAlias, MultiRangeExprAlias, $ObjectType, ObjectType, $Operator, Operator, $Parameter, Parameter, $Permission, Permission, $Property, Property, $PseudoType, PseudoType, $Range, Range, $RangeExprAlias, RangeExprAlias, $Rewrite, Rewrite, $ScalarType, ScalarType, $Trigger, Trigger, $Tuple, Tuple, $TupleElement, TupleElement, $TupleExprAlias, TupleExprAlias };
 
 declare type __defaultExports = {
   "AccessKind": typeof AccessKind;
   "AccessPolicyAction": typeof AccessPolicyAction;
   "Cardinality": typeof Cardinality;
+  "IndexDeferrability": typeof IndexDeferrability;
   "MigrationGeneratedBy": typeof MigrationGeneratedBy;
   "OperatorKind": typeof OperatorKind;
   "ParameterKind": typeof ParameterKind;
   "RewriteKind": typeof RewriteKind;
   "SourceDeleteAction": typeof SourceDeleteAction;
+  "SplatStrategy": typeof SplatStrategy;
   "TargetDeleteAction": typeof TargetDeleteAction;
   "TriggerKind": typeof TriggerKind;
   "TriggerScope": typeof TriggerScope;
@@ -950,6 +1005,7 @@ declare type __defaultExports = {
   "ObjectType": typeof ObjectType;
   "Operator": typeof Operator;
   "Parameter": typeof Parameter;
+  "Permission": typeof Permission;
   "Property": typeof Property;
   "PseudoType": typeof PseudoType;
   "Range": typeof Range;

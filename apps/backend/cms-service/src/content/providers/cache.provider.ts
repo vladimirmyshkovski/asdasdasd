@@ -2,8 +2,14 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   CreateContentArgs,
   CreateContentReturns,
+  CreateMessageContentArgs,
+  CreateMessageContentReturns,
   GetContentByIdArgs,
   GetContentByIdReturns,
+  GetMessageContentByContentIdArgs,
+  GetMessageContentByContentIdReturns,
+  LinkMessageContentArgs,
+  LinkMessageContentReturns,
   UpdateContentByIdArgs,
   UpdateContentByIdReturns,
 } from '../../../edgeql/queries';
@@ -47,5 +53,23 @@ export class ContentCacheProvider implements ContentProvider {
     const result = await this.database.getContentById(input);
     await this.cacheManager.set(key, result);
     return result;
+  }
+
+  async getMessageContentByContentId(
+    input: GetMessageContentByContentIdArgs,
+  ): Promise<GetMessageContentByContentIdReturns> {
+    return await this.database.getMessageContentByContentId(input);
+  }
+
+  async createMessageContent(
+    input: CreateMessageContentArgs,
+  ): Promise<CreateMessageContentReturns> {
+    return await this.database.createMessageContent(input);
+  }
+
+  async linkMessageContent(
+    input: LinkMessageContentArgs,
+  ): Promise<LinkMessageContentReturns> {
+    return await this.database.linkMessageContent(input);
   }
 }

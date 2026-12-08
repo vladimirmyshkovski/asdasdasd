@@ -3,7 +3,7 @@ import type { Content } from "../../cms.interfaces";
 import { CreateContentRequest } from "../content.pb";
 
 @ObjectType()
-export class ContentModel implements Content {
+export class ContentModel implements Omit<Content, "messages"> {
   @Field(() => String)
   id: string;
 

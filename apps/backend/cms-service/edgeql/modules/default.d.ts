@@ -4,11 +4,30 @@
 
 import * as $ from "../reflection";
 import * as _ from "../imports";
-import type * as _base from "./base";
 import type * as _std from "./std";
+import type * as _base from "./base";
+export declare type $AuditAction = {
+  "PublicationCreate": $.$expr_Literal<$AuditAction>;
+  "PublicationUpdate": $.$expr_Literal<$AuditAction>;
+  "PublicationDelete": $.$expr_Literal<$AuditAction>;
+  "PublicationRestore": $.$expr_Literal<$AuditAction>;
+  "PublicationPublish": $.$expr_Literal<$AuditAction>;
+  "PublicationUnpublish": $.$expr_Literal<$AuditAction>;
+  "PublicationResend": $.$expr_Literal<$AuditAction>;
+  "FromTgMessagesToPublication": $.$expr_Literal<$AuditAction>;
+  "PlanCreate": $.$expr_Literal<$AuditAction>;
+  "PlanUpdate": $.$expr_Literal<$AuditAction>;
+  "PlanDelete": $.$expr_Literal<$AuditAction>;
+  "ContentCreate": $.$expr_Literal<$AuditAction>;
+  "ContentUpdate": $.$expr_Literal<$AuditAction>;
+  "ContentDelete": $.$expr_Literal<$AuditAction>;
+} & $.EnumType<"default::AuditAction", ["PublicationCreate", "PublicationUpdate", "PublicationDelete", "PublicationRestore", "PublicationPublish", "PublicationUnpublish", "PublicationResend", "FromTgMessagesToPublication", "PlanCreate", "PlanUpdate", "PlanDelete", "ContentCreate", "ContentUpdate", "ContentDelete"]>;
+declare const AuditAction: $AuditAction
+
 export declare type $Platform = {
   "Telegram": $.$expr_Literal<$Platform>;
-} & $.EnumType<"default::Platform", ["Telegram"]>;
+  "YouTube": $.$expr_Literal<$Platform>;
+} & $.EnumType<"default::Platform", ["Telegram", "YouTube"]>;
 declare const Platform: $Platform
 
 export declare type $PublicationActionOrderStatus = {
@@ -28,12 +47,43 @@ export declare type $PublicationStatus = {
 } & $.EnumType<"default::PublicationStatus", ["Archived", "Created", "Planned", "Published"]>;
 declare const PublicationStatus: $PublicationStatus
 
+export declare type $AuditLogEntryλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "action": $.PropertyDesc<$AuditAction, $.Cardinality.One, false, false, false, false>;
+  "createdAt": $.PropertyDesc<_std.$datetime, $.Cardinality.One, false, false, false, true>;
+  "actorId": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "actorPlatform": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
+  "metadata": $.PropertyDesc<_std.$json, $.Cardinality.AtMostOne, false, false, false, false>;
+  "resourceId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
+  "resourceType": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "publication": $.LinkDesc<$Publication, $.Cardinality.AtMostOne, {}, false, false,  false, false>;
+}>;
+declare type $AuditLogEntry = $.ObjectType<"default::AuditLogEntry", $AuditLogEntryλShape, null, [
+  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+], "default::AuditLogEntry">;
+declare const $AuditLogEntry: $AuditLogEntry
+
+declare const AuditLogEntry: $.$expr_PathNode<$.TypeSet<$AuditLogEntry, $.Cardinality.Many>, null> 
+
+export declare type $ChannelλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
+  "channelId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
+  "platform": $.PropertyDesc<$Platform, $.Cardinality.One, false, false, false, false>;
+}>;
+declare type $Channel = $.ObjectType<"default::Channel", $ChannelλShape, null, [
+  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
+  {platform: {__element__: $Platform, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },channelId: {__element__: _std.$uuid, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+], "default::Channel">;
+declare const $Channel: $Channel
+
+declare const Channel: $.$expr_PathNode<$.TypeSet<$Channel, $.Cardinality.Many>, null> 
+
 export declare type $ContentλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$SoftDeletebleλShape & {
-  "versionId": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, true>;
   "raw": $.PropertyDesc<_std.$json, $.Cardinality.One, false, false, false, false>;
   "next": $.PropertyDesc<_std.$uuid, $.Cardinality.AtMostOne, false, false, false, false>;
   "prev": $.PropertyDesc<_std.$uuid, $.Cardinality.AtMostOne, false, false, false, false>;
-  "<content[is MessageContent]": $.LinkDesc<$MessageContent, $.Cardinality.Many, {}, false, false,  false, false>;
+  "versionId": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, true>;
+  "messages": $.LinkDesc<$MessageContent, $.Cardinality.Many, {
+    "@position": $.PropertyDesc<_std.$int64, $.Cardinality.AtMostOne>;
+  }, false, false, false, false>;
   "<content[is Publication]": $.LinkDesc<$Publication, $.Cardinality.Many, {}, false, false,  false, false>;
   "<content": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
@@ -53,8 +103,8 @@ export declare type $LanguageλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee
 }>;
 declare type $Language = $.ObjectType<"default::Language", $LanguageλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
-  {slug: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
   {name: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
+  {slug: {__element__: _std.$str, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
 ], never>;
 declare const $Language: $Language
 
@@ -64,7 +114,8 @@ export declare type $MessageContentλShape = $.typeutil.flatten<_base.$Timestamp
   "prev": $.PropertyDesc<_std.$uuid, $.Cardinality.AtMostOne, false, false, false, false>;
   "text": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
   "url": $.PropertyDesc<_std.$str, $.Cardinality.AtMostOne, false, false, false, false>;
-  "content": $.LinkDesc<$Content, $.Cardinality.One, {}, false, false,  false, false>;
+  "<messages[is Content]": $.LinkDesc<$Content, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<messages": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $MessageContent = $.ObjectType<"default::MessageContent", $MessageContentλShape, null, [
   ..._base.$Timestamp['__exclusives__'],
@@ -128,6 +179,7 @@ export declare type $PublicationλShape = $.typeutil.flatten<_base.$TimestampλS
   "<createdPublications[is Plan]": $.LinkDesc<$Plan, $.Cardinality.Many, {}, false, false,  false, false>;
   "<publishedPublications[is Plan]": $.LinkDesc<$Plan, $.Cardinality.Many, {}, false, false,  false, false>;
   "<plannedPublications[is Plan]": $.LinkDesc<$Plan, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<publication[is AuditLogEntry]": $.LinkDesc<$AuditLogEntry, $.Cardinality.Many, {}, false, false,  false, false>;
   "<archivedPublications": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<createdPublications": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<plannedPublications": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -148,21 +200,21 @@ export declare type $PublicationActionOrderλShape = $.typeutil.flatten<_base.$T
   "amountId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
   "count": $.PropertyDesc<_std.$int32, $.Cardinality.One, false, false, false, true>;
   "status": $.PropertyDesc<$PublicationActionOrderStatus, $.Cardinality.One, false, false, false, true>;
-  "processedExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
-  "completed": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, true, false, false>;
-  "archivedExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
-  "canceledExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
   "completedExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
+  "archivedExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
   "totalExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
+  "completed": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, true, false, false>;
+  "canceledExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
   "createdExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
+  "processedExecutionsCount": $.PropertyDesc<_std.$int64, $.Cardinality.One, false, true, false, false>;
   "expireAt": $.PropertyDesc<_std.$datetime, $.Cardinality.AtMostOne, false, false, false, false>;
   "publication": $.LinkDesc<$Publication, $.Cardinality.One, {}, false, false,  false, false>;
   "executions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
   "processedExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
-  "completedExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
-  "archivedExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
   "createdExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
+  "completedExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
   "canceledExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
+  "archivedExecutions": $.LinkDesc<$PublicationActionOrderExecution, $.Cardinality.Many, {}, false, true,  false, false>;
   "<orders[is Publication]": $.LinkDesc<$Publication, $.Cardinality.Many, {}, false, false,  false, false>;
   "<archivedOrders[is Publication]": $.LinkDesc<$Publication, $.Cardinality.Many, {}, false, false,  false, false>;
   "<canceledOrders[is Publication]": $.LinkDesc<$Publication, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -189,32 +241,32 @@ declare const PublicationActionOrder: $.$expr_PathNode<$.TypeSet<$PublicationAct
 
 export declare type $PublicationActionOrderExecutionλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$EventλShape & _base.$SoftDeletebleλShape & {
   "status": $.PropertyDesc<$PublicationActionOrderStatus, $.Cardinality.One, false, false, false, true>;
-  "telegramAppId": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
-  "order": $.LinkDesc<$PublicationActionOrder, $.Cardinality.One, {}, false, false,  false, true>;
+  "actor": $.PropertyDesc<$.NamedTupleType<{platform: $Platform, actorId: _std.$uuid}>, $.Cardinality.AtMostOne, false, false, false, false>;
+  "order": $.LinkDesc<$PublicationActionOrder, $.Cardinality.One, {}, false, false,  false, false>;
   "<executions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<executions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<processedExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<completedExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<archivedExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<executions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<processedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<archivedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<executions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<executions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<processedExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<completedExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<archivedExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<archivedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<processedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<createdExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<createdExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<createdExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<completedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<completedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<executions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<createdExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<processedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<completedExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<completedExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<canceledExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<canceledExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<canceledExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<canceledExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<canceledExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<processedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<archivedExecutions[is PublicationActionOrder]": $.LinkDesc<$PublicationActionOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<archivedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<archivedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<archivedExecutions[is PublicationEmojisOrder]": $.LinkDesc<$PublicationEmojisOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<completedExecutions[is PublicationViewsOrder]": $.LinkDesc<$PublicationViewsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
+  "<completedExecutions[is PublicationJoinsOrder]": $.LinkDesc<$PublicationJoinsOrder, $.Cardinality.Many, {}, false, false,  false, false>;
   "<archivedExecutions": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<canceledExecutions": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
   "<completedExecutions": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
@@ -230,30 +282,6 @@ declare type $PublicationActionOrderExecution = $.ObjectType<"default::Publicati
 declare const $PublicationActionOrderExecution: $PublicationActionOrderExecution
 
 declare const PublicationActionOrderExecution: $.$expr_PathNode<$.TypeSet<$PublicationActionOrderExecution, $.Cardinality.Many>, null> 
-
-export declare type $PublicationChannelλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "channel": $.PropertyDesc<_std.$uuid, $.Cardinality.One, false, false, false, false>;
-  "settings": $.LinkDesc<$PublicationChannelSetting, $.Cardinality.Many, {}, false, false,  false, false>;
-  "tags": $.LinkDesc<$Tag, $.Cardinality.Many, {}, false, false,  false, false>;
-}>;
-declare type $PublicationChannel = $.ObjectType<"default::PublicationChannel", $PublicationChannelλShape, null, [
-  ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
-], "default::PublicationChannel">;
-declare const $PublicationChannel: $PublicationChannel
-
-declare const PublicationChannel: $.$expr_PathNode<$.TypeSet<$PublicationChannel, $.Cardinality.Many>, null> 
-
-export declare type $PublicationChannelSettingλShape = $.typeutil.flatten<_base.$EventλShape & {
-  "verifiable": $.PropertyDesc<_std.$bool, $.Cardinality.One, false, false, false, true>;
-  "<settings[is PublicationChannel]": $.LinkDesc<$PublicationChannel, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<settings": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
-}>;
-declare type $PublicationChannelSetting = $.ObjectType<"default::PublicationChannelSetting", $PublicationChannelSettingλShape, null, [
-  ..._base.$Event['__exclusives__'],
-], "default::PublicationChannelSetting">;
-declare const $PublicationChannelSetting: $PublicationChannelSetting
-
-declare const PublicationChannelSetting: $.$expr_PathNode<$.TypeSet<$PublicationChannelSetting, $.Cardinality.Many>, null> 
 
 export declare type $PublicationEmojiλShape = $.typeutil.flatten<_base.$TimestampλShape & _base.$SoftDeletebleλShape & {
   "emoji": $.PropertyDesc<_std.$str, $.Cardinality.One, true, false, false, false>;
@@ -313,11 +341,9 @@ declare const $PublicationViewsOrder: $PublicationViewsOrder
 declare const PublicationViewsOrder: $.$expr_PathNode<$.TypeSet<$PublicationViewsOrder, $.Cardinality.Many>, null> 
 
 export declare type $TagλShape = $.typeutil.flatten<_std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape & {
-  "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "slug": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
+  "name": $.PropertyDesc<_std.$str, $.Cardinality.One, false, false, false, false>;
   "language": $.LinkDesc<$Language, $.Cardinality.One, {}, false, false,  false, false>;
-  "<tags[is PublicationChannel]": $.LinkDesc<$PublicationChannel, $.Cardinality.Many, {}, false, false,  false, false>;
-  "<tags": $.LinkDesc<$.ObjectType, $.Cardinality.Many, {}, false, false,  false, false>;
 }>;
 declare type $Tag = $.ObjectType<"default::Tag", $TagλShape, null, [
   ..._std.$Object_8ce8c71ee4fa5f73840c22d7eaa58588['__exclusives__'],
@@ -328,12 +354,15 @@ declare const Tag: $.$expr_PathNode<$.TypeSet<$Tag, $.Cardinality.Many>, null>
 
 
 
-export { Platform, PublicationActionOrderStatus, PublicationStatus, $Content, Content, $Language, Language, $MessageContent, MessageContent, $Plan, Plan, $Publication, Publication, $PublicationActionOrder, PublicationActionOrder, $PublicationActionOrderExecution, PublicationActionOrderExecution, $PublicationChannel, PublicationChannel, $PublicationChannelSetting, PublicationChannelSetting, $PublicationEmoji, PublicationEmoji, $PublicationEmojisOrder, PublicationEmojisOrder, $PublicationJob, PublicationJob, $PublicationJoinsOrder, PublicationJoinsOrder, $PublicationViewsOrder, PublicationViewsOrder, $Tag, Tag };
+export { AuditAction, Platform, PublicationActionOrderStatus, PublicationStatus, $AuditLogEntry, AuditLogEntry, $Channel, Channel, $Content, Content, $Language, Language, $MessageContent, MessageContent, $Plan, Plan, $Publication, Publication, $PublicationActionOrder, PublicationActionOrder, $PublicationActionOrderExecution, PublicationActionOrderExecution, $PublicationEmoji, PublicationEmoji, $PublicationEmojisOrder, PublicationEmojisOrder, $PublicationJob, PublicationJob, $PublicationJoinsOrder, PublicationJoinsOrder, $PublicationViewsOrder, PublicationViewsOrder, $Tag, Tag };
 
 declare type __defaultExports = {
+  "AuditAction": typeof AuditAction;
   "Platform": typeof Platform;
   "PublicationActionOrderStatus": typeof PublicationActionOrderStatus;
   "PublicationStatus": typeof PublicationStatus;
+  "AuditLogEntry": typeof AuditLogEntry;
+  "Channel": typeof Channel;
   "Content": typeof Content;
   "Language": typeof Language;
   "MessageContent": typeof MessageContent;
@@ -341,8 +370,6 @@ declare type __defaultExports = {
   "Publication": typeof Publication;
   "PublicationActionOrder": typeof PublicationActionOrder;
   "PublicationActionOrderExecution": typeof PublicationActionOrderExecution;
-  "PublicationChannel": typeof PublicationChannel;
-  "PublicationChannelSetting": typeof PublicationChannelSetting;
   "PublicationEmoji": typeof PublicationEmoji;
   "PublicationEmojisOrder": typeof PublicationEmojisOrder;
   "PublicationJob": typeof PublicationJob;

@@ -12,6 +12,7 @@ import { ContentAdapter } from '../../adapters/contentAdapter';
 export class ContentDiff {
   deletedFiles: FileRequestDto[];
   mutatedFiles: FileRequestDto[];
+  addedFiles: FileRequestDto[];
 }
 
 export class ContentDto implements Content {

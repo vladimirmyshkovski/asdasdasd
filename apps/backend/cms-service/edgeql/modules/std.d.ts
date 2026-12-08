@@ -4,17 +4,17 @@
 
 import * as $ from "../reflection";
 import * as _ from "../imports";
+import _module__cal from "./std/cal";
 import _module__enc from "./std/enc";
-import type * as _cal from "./cal";
+import _module__fts from "./std/fts";
+import _module__net from "./std/net";
+import _module__pg from "./std/pg";
+import _module__math from "./std/math";
 import type * as _cfg from "./cfg";
+import type * as _stdcal from "./std/cal";
+import type * as _stdpg from "./std/pg";
 import type * as _schema from "./schema";
-declare type $anyscalar = $anypoint | $anyreal | $.EnumType | $bool | $bytes | $uuid | $str | _cal.$local_time | _cal.$relative_duration | _cal.$date_duration | $json | _cfg.$memory;
-
-declare type $anypoint = $anydiscrete | $anycontiguous;
-
-declare type $anydiscrete = _cal.$local_date | $number;
-
-declare type $anycontiguous = $anyfloat | _cal.$local_datetime | $datetime | $duration | $decimal;
+declare type $anyscalar = $anypoint | $anyreal | $.EnumType | $bool | $bytes | $uuid | $str | $json | _cfg.$memory | _stdcal.$local_time | _stdcal.$relative_duration | _stdcal.$date_duration | _stdpg.$json;
 
 export declare type $Endian = {
   "Little": $.$expr_Literal<$Endian>;
@@ -30,6 +30,12 @@ export declare type $JsonEmpty = {
   "DeleteKey": $.$expr_Literal<$JsonEmpty>;
 } & $.EnumType<"std::JsonEmpty", ["ReturnEmpty", "ReturnTarget", "Error", "UseNull", "DeleteKey"]>;
 declare const JsonEmpty: $JsonEmpty
+
+declare type $anypoint = $anydiscrete | $anycontiguous;
+
+declare type $anycontiguous = $anyfloat | $datetime | $duration | $decimal | _stdcal.$local_datetime | _stdpg.$timestamptz | _stdpg.$timestamp | _stdpg.$interval;
+
+declare type $anydiscrete = $number | _stdcal.$local_date | _stdpg.$date;
 
 declare type $anyreal = $anyint | $anyfloat | $anynumeric;
 
@@ -95,7 +101,7 @@ export declare type $BaseObjectλShape = $.typeutil.flatten<{
 }>;
 declare type $BaseObject = $.ObjectType<"std::BaseObject", $BaseObjectλShape, null, [
   {id: {__element__: $uuid, __cardinality__: $.Cardinality.One | $.Cardinality.AtMostOne },},
-], "cfg::Auth" | "cfg::DatabaseConfig" | "cfg::BranchConfig" | "cfg::Config" | "cfg::InstanceConfig" | "cfg::JWT" | "cfg::Password" | "cfg::SCRAM" | "cfg::Trust" | "cfg::mTLS" | "default::Content" | "default::MessageContent" | "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationChannel" | "default::PublicationChannelSetting" | "default::PublicationEmoji" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder" | "default::Tag" | "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Delta" | "schema::Extension" | "schema::Function" | "schema::FutureBehavior" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Parameter" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleElement" | "schema::TupleExprAlias" | "std::FreeObject" | "sys::Database" | "sys::ExtensionPackage" | "sys::Role">;
+], "cfg::Auth" | "cfg::DatabaseConfig" | "cfg::BranchConfig" | "cfg::Config" | "cfg::InstanceConfig" | "cfg::JWT" | "cfg::Password" | "cfg::SCRAM" | "cfg::SMTPProviderConfig" | "cfg::Trust" | "cfg::mTLS" | "default::AuditLogEntry" | "default::Channel" | "default::Content" | "default::MessageContent" | "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationEmoji" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder" | "default::Tag" | "schema::AccessPolicy" | "schema::Alias" | "schema::Annotation" | "schema::Array" | "schema::ArrayExprAlias" | "schema::Cast" | "schema::Constraint" | "schema::Delta" | "schema::Extension" | "schema::Function" | "schema::FutureBehavior" | "schema::Global" | "schema::Index" | "schema::Link" | "schema::Migration" | "schema::Module" | "schema::MultiRange" | "schema::MultiRangeExprAlias" | "schema::ObjectType" | "schema::Operator" | "schema::Parameter" | "schema::Permission" | "schema::Property" | "schema::PseudoType" | "schema::Range" | "schema::RangeExprAlias" | "schema::Rewrite" | "schema::ScalarType" | "schema::Trigger" | "schema::Tuple" | "schema::TupleElement" | "schema::TupleExprAlias" | "std::net::http::Response" | "std::net::http::ScheduledRequest" | "sys::Branch" | "sys::Database" | "sys::ExtensionPackage" | "sys::ExtensionPackageMigration" | "sys::QueryStats" | "sys::Role">;
 declare const $BaseObject: $BaseObject
 
 declare const BaseObject: $.$expr_PathNode<$.TypeSet<$BaseObject, $.Cardinality.Many>, null> 
@@ -104,16 +110,15 @@ export declare type $Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape = $.typeutil
 }>;
 declare type $Object_8ce8c71ee4fa5f73840c22d7eaa58588 = $.ObjectType<"std::Object", $Object_8ce8c71ee4fa5f73840c22d7eaa58588λShape, null, [
   ...$BaseObject['__exclusives__'],
-], "default::Content" | "default::MessageContent" | "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationChannel" | "default::PublicationChannelSetting" | "default::PublicationEmoji" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder" | "default::Tag">;
+], "default::AuditLogEntry" | "default::Channel" | "default::Content" | "default::MessageContent" | "default::Plan" | "default::Publication" | "default::PublicationActionOrderExecution" | "default::PublicationEmoji" | "default::PublicationEmojisOrder" | "default::PublicationJob" | "default::PublicationJoinsOrder" | "default::PublicationViewsOrder" | "default::Tag">;
 export declare type $Object = $Object_8ce8c71ee4fa5f73840c22d7eaa58588
 declare const $Object_8ce8c71ee4fa5f73840c22d7eaa58588: $Object_8ce8c71ee4fa5f73840c22d7eaa58588
 
 declare const Object_8ce8c71ee4fa5f73840c22d7eaa58588: $.$expr_PathNode<$.TypeSet<$Object_8ce8c71ee4fa5f73840c22d7eaa58588, $.Cardinality.Many>, null> 
 
-export declare type $FreeObjectλShape = $.typeutil.flatten<$BaseObjectλShape & {
+export declare type $FreeObjectλShape = $.typeutil.flatten<{
 }>;
 declare type $FreeObject = $.ObjectType<"std::FreeObject", $FreeObjectλShape, null, [
-  ...$BaseObject['__exclusives__'],
 ], "std::FreeObject">;
 declare const $FreeObject: $FreeObject
 
@@ -261,6 +266,20 @@ declare function assert<
   input: P1,
 ): assertλFuncExpr2<P1>;
 
+declare type materializedλFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.BaseType>>,
+> = $.$expr_Function<
+  $.getPrimitiveBaseType<_.castMaps.literalToTypeSet<P1>["__element__"]>, $.cardutil.paramCardinality<P1>
+>;
+/**
+ * Force materialization of a set.
+ */
+declare function materialized<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.BaseType>>,
+>(
+  input: P1,
+): materializedλFuncExpr<P1>;
+
 declare type lenλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
@@ -389,54 +408,54 @@ declare type minλFuncExpr5<
   $duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr6<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 > = $.$expr_Function<
-  _cal.$local_date, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_date, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr7<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
 > = $.$expr_Function<
-  _cal.$local_time, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_time, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr8<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
 > = $.$expr_Function<
-  _cal.$date_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$date_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr9<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_datetime>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_datetime>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr10<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_date>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_date>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_date>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr11<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_time>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_time>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_time>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_time>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr12<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$relative_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$relative_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr13<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$date_duration>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$date_duration>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$date_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$date_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr14<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
 > = $.$expr_Function<
-  _cal.$local_datetime, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_datetime, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr15<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
 > = $.$expr_Function<
-  _cal.$relative_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$relative_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type minλFuncExpr16<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.BaseType>>,
@@ -487,7 +506,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 >(
   vals: P1,
 ): minλFuncExpr6<P1>;
@@ -495,7 +514,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
 >(
   vals: P1,
 ): minλFuncExpr7<P1>;
@@ -503,7 +522,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
 >(
   vals: P1,
 ): minλFuncExpr8<P1>;
@@ -511,7 +530,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
 >(
   vals: P1,
 ): minλFuncExpr9<P1>;
@@ -519,7 +538,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_date>>,
 >(
   vals: P1,
 ): minλFuncExpr10<P1>;
@@ -527,7 +546,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_time>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_time>>,
 >(
   vals: P1,
 ): minλFuncExpr11<P1>;
@@ -535,7 +554,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
 >(
   vals: P1,
 ): minλFuncExpr12<P1>;
@@ -543,7 +562,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$date_duration>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$date_duration>>,
 >(
   vals: P1,
 ): minλFuncExpr13<P1>;
@@ -551,7 +570,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
 >(
   vals: P1,
 ): minλFuncExpr14<P1>;
@@ -559,7 +578,7 @@ declare function min<
  * Return the smallest value of the input set.
  */
 declare function min<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
 >(
   vals: P1,
 ): minλFuncExpr15<P1>;
@@ -598,54 +617,54 @@ declare type maxλFuncExpr5<
   $duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr6<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 > = $.$expr_Function<
-  _cal.$local_date, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_date, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr7<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
 > = $.$expr_Function<
-  _cal.$local_time, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_time, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr8<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
 > = $.$expr_Function<
-  _cal.$date_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$date_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr9<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_datetime>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_datetime>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr10<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_date>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_date>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_date>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr11<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_time>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_time>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$local_time>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$local_time>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr12<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$relative_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$relative_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr13<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$date_duration>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$date_duration>>,
 > = $.$expr_Function<
-  $.ArrayType<_cal.$date_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  $.ArrayType<_stdcal.$date_duration>, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr14<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
 > = $.$expr_Function<
-  _cal.$local_datetime, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$relative_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr15<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
 > = $.$expr_Function<
-  _cal.$relative_duration, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
+  _stdcal.$local_datetime, $.cardutil.overrideUpperBound<$.cardutil.paramCardinality<P1>, "One">
 >;
 declare type maxλFuncExpr16<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.BaseType>>,
@@ -696,7 +715,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 >(
   vals: P1,
 ): maxλFuncExpr6<P1>;
@@ -704,7 +723,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
 >(
   vals: P1,
 ): maxλFuncExpr7<P1>;
@@ -712,7 +731,7 @@ declare function max<
  * Return the greatest value of the input set.
  */
 declare function max<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
 >(
   vals: P1,
 ): maxλFuncExpr8<P1>;
@@ -720,7 +739,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
 >(
   vals: P1,
 ): maxλFuncExpr9<P1>;
@@ -728,7 +747,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_date>>,
 >(
   vals: P1,
 ): maxλFuncExpr10<P1>;
@@ -736,7 +755,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_time>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_time>>,
 >(
   vals: P1,
 ): maxλFuncExpr11<P1>;
@@ -744,7 +763,7 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
 >(
   vals: P1,
 ): maxλFuncExpr12<P1>;
@@ -752,23 +771,23 @@ declare function max<
  * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$date_duration>>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$date_duration>>,
 >(
   vals: P1,
 ): maxλFuncExpr13<P1>;
 /**
- * Return the smallest value of the input set.
+ * Return the greatest value of the input set.
  */
 declare function max<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
 >(
   vals: P1,
 ): maxλFuncExpr14<P1>;
 /**
- * Return the greatest value of the input set.
+ * Return the smallest value of the input set.
  */
 declare function max<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
 >(
   vals: P1,
 ): maxλFuncExpr15<P1>;
@@ -928,26 +947,26 @@ declare type containsλFuncExpr8<
   $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type containsλFuncExpr9<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 > = $.$expr_Function<
   $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type containsλFuncExpr10<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 > = $.$expr_Function<
   $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type containsλFuncExpr11<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
 > = $.$expr_Function<
   $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type containsλFuncExpr12<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
 > = $.$expr_Function<
   $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
@@ -1041,15 +1060,15 @@ declare function contains<
   needle: P2,
 ): containsλFuncExpr8<P1, P2>;
 declare function contains<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 >(
   haystack: P1,
   needle: P2,
 ): containsλFuncExpr9<P1, P2>;
 declare function contains<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
 >(
   haystack: P1,
   needle: P2,
@@ -1058,8 +1077,8 @@ declare function contains<
  * A polymorphic function to test if a sequence contains a certain element.
  */
 declare function contains<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
 >(
   haystack: P1,
   needle: P2,
@@ -1068,8 +1087,8 @@ declare function contains<
  * A polymorphic function to test if a sequence contains a certain element.
  */
 declare function contains<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
 >(
   haystack: P1,
   needle: P2,
@@ -1115,240 +1134,22 @@ declare function contains<
   needle: P2,
 ): containsλFuncExpr16<P1, P2>;
 
-declare type array_getλFuncExpr<
-  NamedArgs extends {
-    "default"?: $.TypeSet<_cal.$relative_durationλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+declare type array_fillλFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.NonArrayType>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
 > = $.$expr_Function<
-  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr2<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
->;
-declare type array_getλFuncExpr3<
-  NamedArgs extends {
-    "default"?: $.TypeSet<_cal.$local_datetimeλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr4<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
->;
-declare type array_getλFuncExpr5<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$decimalλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr6<
-  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
->;
-declare type array_getλFuncExpr7<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$.ObjectType>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  _.syntax.mergeObjectTypes<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr8<
-  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
->;
-declare type array_getλFuncExpr9<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$.AnyTupleType>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr10<
-  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
->;
-declare type array_getλFuncExpr11<
-  NamedArgs extends {
-    "default"?: _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
->;
-declare type array_getλFuncExpr12<
-  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+  $.ArrayType<$.getPrimitiveNonArrayBaseType<_.castMaps.literalToTypeSet<P1>["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 /**
- * Return the element of *array* at the specified *index*.
+ * Return an array filled with the given value repeated as many times as specified.
  */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: $.TypeSet<_cal.$relative_durationλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
+declare function array_fill<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.NonArrayType>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
 >(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr2<P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: $.TypeSet<_cal.$local_datetimeλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr3<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr4<P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$decimalλICastableTo>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr5<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr6<P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$.ObjectType>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr7<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr8<P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: $.TypeSet<$.AnyTupleType>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr9<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr10<P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  NamedArgs extends {
-    "default"?: _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
-  },
-  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  namedArgs: NamedArgs,
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr11<NamedArgs, P1, P2>;
-/**
- * Return the element of *array* at the specified *index*.
- */
-declare function array_get<
-  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  array: P1,
-  idx: P2,
-): array_getλFuncExpr12<P1, P2>;
+  val: P1,
+  n: P2,
+): array_fillλFuncExpr<P1, P2>;
 
 declare type findλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
@@ -1363,15 +1164,15 @@ declare type findλFuncExpr2<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type findλFuncExpr3<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
   P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>> | undefined,
 > = $.$expr_Function<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
 >;
 declare type findλFuncExpr4<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
   P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>> | undefined,
 > = $.$expr_Function<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
@@ -1428,8 +1229,8 @@ declare function find<
  * A polymorphic function to find index of an element in a sequence.
  */
 declare function find<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
   P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>> | undefined,
 >(
   haystack: P1,
@@ -1440,8 +1241,8 @@ declare function find<
  * A polymorphic function to find index of an element in a sequence.
  */
 declare function find<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
   P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>> | undefined,
 >(
   haystack: P1,
@@ -1596,6 +1397,33 @@ declare function bit_lshift<
   n: P2,
 ): bit_lshiftλFuncExpr<P1, P2>;
 
+declare type bit_countλFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.cardutil.paramCardinality<P1>
+>;
+declare type bit_countλFuncExpr2<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$bytes>>,
+> = $.$expr_Function<
+  $number, $.cardutil.paramCardinality<P1>
+>;
+/**
+ * Count the number of set bits in a 16-bit integer.
+ */
+declare function bit_count<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  val: P1,
+): bit_countλFuncExpr<P1>;
+/**
+ * Count the number of set bits the bytes value.
+ */
+declare function bit_count<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$bytes>>,
+>(
+  bytes: P1,
+): bit_countλFuncExpr2<P1>;
+
 declare type array_aggλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.NonArrayType>>,
 > = $.$expr_Function<
@@ -1624,34 +1452,17 @@ declare function array_unpack<
   array: P1,
 ): array_unpackλFuncExpr<P1>;
 
-declare type array_fillλFuncExpr<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $.ArrayType<$.getPrimitiveNonArrayBaseType<_.castMaps.literalToTypeSet<P1>["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
->;
-/**
- * Return an array filled with the given value repeated as many times as specified.
- */
-declare function array_fill<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$.NonArrayType>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  val: P1,
-  n: P2,
-): array_fillλFuncExpr<P1, P2>;
-
 declare type array_replaceλFuncExpr<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
-  P3 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
 > = $.$expr_Function<
   $.ArrayType<_.syntax.getSharedParentPrimitive<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P2["__element__"]>, P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
 >;
 declare type array_replaceλFuncExpr2<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
-  P3 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
 > = $.$expr_Function<
   $.ArrayType<_.syntax.getSharedParentPrimitive<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P2["__element__"]>, P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
 >;
@@ -1687,9 +1498,9 @@ declare type array_replaceλFuncExpr6<
  * Replace each array element equal to the second argument with the third argument.
  */
 declare function array_replace<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$relative_durationλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
-  P3 extends $.TypeSet<_cal.$relative_durationλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
 >(
   array: P1,
   old: P2,
@@ -1699,9 +1510,9 @@ declare function array_replace<
  * Replace each array element equal to the second argument with the third argument.
  */
 declare function array_replace<
-  P1 extends $.TypeSet<$.ArrayType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
-  P3 extends $.TypeSet<_cal.$local_datetimeλICastableTo>,
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
 >(
   array: P1,
   old: P2,
@@ -1755,6 +1566,471 @@ declare function array_replace<
   old: P2,
   new_2: P3,
 ): array_replaceλFuncExpr6<P1, P2, P3>;
+
+declare type array_getλFuncExpr<
+  NamedArgs extends {
+    "default"?: $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr2<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type array_getλFuncExpr3<
+  NamedArgs extends {
+    "default"?: $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr4<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type array_getλFuncExpr5<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$decimalλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr6<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type array_getλFuncExpr7<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$.ObjectType>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  _.syntax.mergeObjectTypes<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr8<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type array_getλFuncExpr9<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$.AnyTupleType>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  _.syntax.getSharedParentPrimitive<NamedArgs["default"] extends $.TypeSet ? NamedArgs["default"]["__element__"] : undefined, P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr10<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  P1["__element__"]["__element__"], $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+declare type array_getλFuncExpr11<
+  NamedArgs extends {
+    "default"?: _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<NamedArgs["default"]>>, "Zero">
+>;
+declare type array_getλFuncExpr12<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>, $.cardutil.overrideLowerBound<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, "Zero">
+>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr2<P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr3<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr4<P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$decimalλICastableTo>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr5<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr6<P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$.ObjectType>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr7<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr8<P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: $.TypeSet<$.AnyTupleType>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr9<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr10<P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  NamedArgs extends {
+    "default"?: _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+  },
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  namedArgs: NamedArgs,
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr11<NamedArgs, P1, P2>;
+/**
+ * Return the element of *array* at the specified *index*.
+ */
+declare function array_get<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  array: P1,
+  idx: P2,
+): array_getλFuncExpr12<P1, P2>;
+
+declare type array_setλFuncExpr<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_setλFuncExpr2<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_setλFuncExpr3<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$decimalλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_setλFuncExpr4<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.ObjectType>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.mergeObjectTypes<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_setλFuncExpr5<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.AnyTupleType>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_setλFuncExpr6<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+> = $.$expr_Function<
+  $.ArrayType<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr<P1, P2, P3>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr2<P1, P2, P3>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$decimalλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr3<P1, P2, P3>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.ObjectType>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr4<P1, P2, P3>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.AnyTupleType>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr5<P1, P2, P3>;
+/**
+ * Set the element of *array* at the specified *index*.
+ */
+declare function array_set<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_setλFuncExpr6<P1, P2, P3>;
+
+declare type array_insertλFuncExpr<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_insertλFuncExpr2<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_insertλFuncExpr3<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$decimalλICastableTo>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_insertλFuncExpr4<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.ObjectType>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.mergeObjectTypes<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_insertλFuncExpr5<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.AnyTupleType>,
+> = $.$expr_Function<
+  $.ArrayType<_.syntax.getSharedParentPrimitive<P1["__element__"]["__element__"], P3["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+declare type array_insertλFuncExpr6<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+> = $.$expr_Function<
+  $.ArrayType<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.paramCardinality<P3>>
+>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$relative_durationλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$relative_durationλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr<P1, P2, P3>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<_stdcal.$local_datetimeλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr2<P1, P2, P3>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$decimalλICastableTo>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr3<P1, P2, P3>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<$.ObjectType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.ObjectType>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr4<P1, P2, P3>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<$.AnyTupleType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends $.TypeSet<$.AnyTupleType>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr5<P1, P2, P3>;
+/**
+ * Insert *val* at the specified *index* of the *array*.
+ */
+declare function array_insert<
+  P1 extends $.TypeSet<$.ArrayType<$.NonArrayType>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$.getPrimitiveNonArrayBaseType<P1["__element__"]["__element__"]>>>,
+>(
+  array: P1,
+  idx: P2,
+  val: P3,
+): array_insertλFuncExpr6<P1, P2, P3>;
 
 declare type array_joinλFuncExpr<
   P1 extends $.TypeSet<$.ArrayType<$str>>,
@@ -1837,7 +2113,7 @@ declare type datetime_getλFuncExpr<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type datetime_getλFuncExpr2<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
@@ -1856,7 +2132,7 @@ declare function datetime_get<
  * Extract a specific element of input datetime by name.
  */
 declare function datetime_get<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   dt: P1,
@@ -1880,6 +2156,46 @@ declare function datetime_truncate<
   unit: P2,
 ): datetime_truncateλFuncExpr<P1, P2>;
 
+declare type str_pad_startλFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
+> = $.$expr_Function<
+  $str, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
+>;
+/**
+ * Return the input string padded at the start to the length *n*.
+ */
+declare function str_pad_start<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
+>(
+  s: P1,
+  n: P2,
+  fill?: P3,
+): str_pad_startλFuncExpr<P1, P2, P3>;
+
+declare type str_lpadλFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
+> = $.$expr_Function<
+  $str, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
+>;
+/**
+ * Return the input string left-padded to the length *n*.
+ */
+declare function str_lpad<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
+>(
+  s: P1,
+  n: P2,
+  fill?: P3,
+): str_lpadλFuncExpr<P1, P2, P3>;
+
 declare type duration_getλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$duration>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
@@ -1887,13 +2203,13 @@ declare type duration_getλFuncExpr<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type duration_getλFuncExpr2<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type duration_getλFuncExpr3<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
   $number, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
@@ -1912,7 +2228,7 @@ declare function duration_get<
  * Extract a specific element of input duration by name.
  */
 declare function duration_get<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   dt: P1,
@@ -1922,7 +2238,7 @@ declare function duration_get<
  * Extract a specific element of input duration by name.
  */
 declare function duration_get<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   dt: P1,
@@ -1936,16 +2252,16 @@ declare type duration_truncateλFuncExpr<
   $duration, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type duration_truncateλFuncExpr2<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
-  _cal.$date_duration, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+  _stdcal.$date_duration, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 declare type duration_truncateλFuncExpr3<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
-  _cal.$relative_duration, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+  _stdcal.$relative_duration, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
 >;
 /**
  * Truncate the input duration to a particular precision.
@@ -1961,7 +2277,7 @@ declare function duration_truncate<
  * Truncate the input duration to a particular precision.
  */
 declare function duration_truncate<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   dt: P1,
@@ -1971,7 +2287,7 @@ declare function duration_truncate<
  * Truncate the input duration to a particular precision.
  */
 declare function duration_truncate<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   dt: P1,
@@ -2132,141 +2448,6 @@ declare function json_set<
   ...path: P2
 ): json_setλFuncExpr2<P1, P2>;
 
-declare type range_unpackλFuncExpr<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr2<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr3<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
-> = $.$expr_Function<
-  _cal.$local_date, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr4<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr5<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr6<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr7<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-> = $.$expr_Function<
-  $number, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr8<
-  P1 extends $.TypeSet<$.RangeType<$datetime>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$duration>>,
-> = $.$expr_Function<
-  $datetime, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr9<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
-> = $.$expr_Function<
-  _cal.$local_date, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr10<
-  P1 extends $.TypeSet<$.RangeType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$decimalλICastableTo>>,
-> = $.$expr_Function<
-  $decimal, $.Cardinality.Many
->;
-declare type range_unpackλFuncExpr11<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
-> = $.$expr_Function<
-  _cal.$local_datetime, $.Cardinality.Many
->;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
->(
-  val: P1,
-): range_unpackλFuncExpr<P1>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
->(
-  val: P1,
-): range_unpackλFuncExpr2<P1>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
->(
-  val: P1,
-): range_unpackλFuncExpr3<P1>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr4<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr5<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr6<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$number>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr7<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$datetime>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$duration>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr8<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_date>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$date_duration>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr9<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<$decimalλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$decimalλICastableTo>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr10<P1, P2>;
-declare function range_unpack<
-  P1 extends $.TypeSet<$.RangeType<_cal.$local_datetimeλICastableTo>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
->(
-  val: P1,
-  step: P2,
-): range_unpackλFuncExpr11<P1, P2>;
-
 declare type re_matchλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
@@ -2422,46 +2603,6 @@ declare function str_title<
 >(
   s: P1,
 ): str_titleλFuncExpr<P1>;
-
-declare type str_pad_startλFuncExpr<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
-> = $.$expr_Function<
-  $str, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
->;
-/**
- * Return the input string padded at the start to the length *n*.
- */
-declare function str_pad_start<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
->(
-  s: P1,
-  n: P2,
-  fill?: P3,
-): str_pad_startλFuncExpr<P1, P2, P3>;
-
-declare type str_lpadλFuncExpr<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
-> = $.$expr_Function<
-  $str, $.cardutil.multiplyCardinalities<$.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>, $.cardutil.optionalParamCardinality<P3>>
->;
-/**
- * Return the input string left-padded to the length *n*.
- */
-declare function str_lpad<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
-  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
-  P3 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
->(
-  s: P1,
-  n: P2,
-  fill?: P3,
-): str_lpadλFuncExpr<P1, P2, P3>;
 
 declare type str_pad_endλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
@@ -2689,32 +2830,140 @@ declare function range_is_empty<
   val: P1,
 ): range_is_emptyλFuncExpr2<P1>;
 
-declare type strictly_aboveλFuncExpr<
-  P1 extends $.TypeSet<$.RangeType<$anypoint>>,
-  P2 extends $.TypeSet<$.RangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+declare type range_unpackλFuncExpr<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
 > = $.$expr_Function<
-  $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+  $number, $.Cardinality.Many
 >;
-declare type strictly_aboveλFuncExpr2<
-  P1 extends $.TypeSet<$.MultiRangeType<$anypoint>>,
-  P2 extends $.TypeSet<$.MultiRangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+declare type range_unpackλFuncExpr2<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
 > = $.$expr_Function<
-  $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+  $number, $.Cardinality.Many
 >;
-declare function strictly_above<
-  P1 extends $.TypeSet<$.RangeType<$anypoint>>,
-  P2 extends $.TypeSet<$.RangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+declare type range_unpackλFuncExpr3<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+> = $.$expr_Function<
+  _stdcal.$local_date, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr4<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr5<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr6<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr7<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr8<
+  P1 extends $.TypeSet<$.RangeType<$datetime>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$duration>>,
+> = $.$expr_Function<
+  $datetime, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr9<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
+> = $.$expr_Function<
+  _stdcal.$local_date, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr10<
+  P1 extends $.TypeSet<$.RangeType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$decimalλICastableTo>>,
+> = $.$expr_Function<
+  $decimal, $.Cardinality.Many
+>;
+declare type range_unpackλFuncExpr11<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
+> = $.$expr_Function<
+  _stdcal.$local_datetime, $.Cardinality.Many
+>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
 >(
-  l: P1,
-  r: P2,
-): strictly_aboveλFuncExpr<P1, P2>;
-declare function strictly_above<
-  P1 extends $.TypeSet<$.MultiRangeType<$anypoint>>,
-  P2 extends $.TypeSet<$.MultiRangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+  val: P1,
+): range_unpackλFuncExpr<P1>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
 >(
-  l: P1,
-  r: P2,
-): strictly_aboveλFuncExpr2<P1, P2>;
+  val: P1,
+): range_unpackλFuncExpr2<P1>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+>(
+  val: P1,
+): range_unpackλFuncExpr3<P1>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr4<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr5<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr6<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr7<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$datetime>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$duration>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr8<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_date>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$date_duration>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr9<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<$decimalλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$decimalλICastableTo>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr10<P1, P2>;
+declare function range_unpack<
+  P1 extends $.TypeSet<$.RangeType<_stdcal.$local_datetimeλICastableTo>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
+>(
+  val: P1,
+  step: P2,
+): range_unpackλFuncExpr11<P1, P2>;
 
 declare type range_get_upperλFuncExpr<
   P1 extends $.TypeSet<$.RangeType<$anypoint>>,
@@ -2858,14 +3107,14 @@ declare type multirange_unpackλFuncExpr6<
   $.RangeType<$datetime>, $.Cardinality.Many
 >;
 declare type multirange_unpackλFuncExpr7<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_datetimeλICastableTo>>,
 > = $.$expr_Function<
-  $.RangeType<_cal.$local_datetime>, $.Cardinality.Many
+  $.RangeType<_stdcal.$local_datetime>, $.Cardinality.Many
 >;
 declare type multirange_unpackλFuncExpr8<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_date>>,
 > = $.$expr_Function<
-  $.RangeType<_cal.$local_date>, $.Cardinality.Many
+  $.RangeType<_stdcal.$local_date>, $.Cardinality.Many
 >;
 declare function multirange_unpack<
   P1 extends $.TypeSet<$.MultiRangeType<$number>>,
@@ -2898,12 +3147,12 @@ declare function multirange_unpack<
   val: P1,
 ): multirange_unpackλFuncExpr6<P1>;
 declare function multirange_unpack<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_datetimeλICastableTo>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_datetimeλICastableTo>>,
 >(
   val: P1,
 ): multirange_unpackλFuncExpr7<P1>;
 declare function multirange_unpack<
-  P1 extends $.TypeSet<$.MultiRangeType<_cal.$local_date>>,
+  P1 extends $.TypeSet<$.MultiRangeType<_stdcal.$local_date>>,
 >(
   val: P1,
 ): multirange_unpackλFuncExpr8<P1>;
@@ -2934,6 +3183,33 @@ declare function strictly_below<
   l: P1,
   r: P2,
 ): strictly_belowλFuncExpr2<P1, P2>;
+
+declare type strictly_aboveλFuncExpr<
+  P1 extends $.TypeSet<$.RangeType<$anypoint>>,
+  P2 extends $.TypeSet<$.RangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+> = $.$expr_Function<
+  $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+>;
+declare type strictly_aboveλFuncExpr2<
+  P1 extends $.TypeSet<$.MultiRangeType<$anypoint>>,
+  P2 extends $.TypeSet<$.MultiRangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+> = $.$expr_Function<
+  $bool, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
+>;
+declare function strictly_above<
+  P1 extends $.TypeSet<$.RangeType<$anypoint>>,
+  P2 extends $.TypeSet<$.RangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+>(
+  l: P1,
+  r: P2,
+): strictly_aboveλFuncExpr<P1, P2>;
+declare function strictly_above<
+  P1 extends $.TypeSet<$.MultiRangeType<$anypoint>>,
+  P2 extends $.TypeSet<$.MultiRangeType<$.getPrimitiveBaseType<P1["__element__"]["__element__"]>>>,
+>(
+  l: P1,
+  r: P2,
+): strictly_aboveλFuncExpr2<P1, P2>;
 
 declare type bounded_aboveλFuncExpr<
   P1 extends $.TypeSet<$.RangeType<$anypoint>>,
@@ -3016,6 +3292,20 @@ declare function adjacent<
   r: P2,
 ): adjacentλFuncExpr2<P1, P2>;
 
+declare type _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7λFuncExpr<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+> = $.$expr_Function<
+  $number, $.Cardinality.Many
+>;
+declare function _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+  P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
+>(
+  start: P1,
+  stop: P2,
+): _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7λFuncExpr<P1, P2>;
+
 declare type to_strλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$bytes>>,
 > = $.$expr_Function<
@@ -3058,13 +3348,13 @@ declare type to_strλFuncExpr7<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
 >;
 declare type to_strλFuncExpr8<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 > = $.$expr_Function<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
 >;
 declare type to_strλFuncExpr9<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 > = $.$expr_Function<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
@@ -3076,13 +3366,13 @@ declare type to_strλFuncExpr10<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
 >;
 declare type to_strλFuncExpr11<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 > = $.$expr_Function<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
 >;
 declare type to_strλFuncExpr12<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 > = $.$expr_Function<
   $str, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.optionalParamCardinality<P2>>
@@ -3159,7 +3449,7 @@ declare function to_str<
  * Return string representation of the input value.
  */
 declare function to_str<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_date>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_date>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 >(
   d: P1,
@@ -3169,7 +3459,7 @@ declare function to_str<
  * Return string representation of the input value.
  */
 declare function to_str<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_time>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_time>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 >(
   nt: P1,
@@ -3189,7 +3479,7 @@ declare function to_str<
  * Return string representation of the input value.
  */
 declare function to_str<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 >(
   dt: P1,
@@ -3199,7 +3489,7 @@ declare function to_str<
  * Return string representation of the input value.
  */
 declare function to_str<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$relative_durationλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$relative_durationλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>> | undefined,
 >(
   rd: P1,
@@ -3212,11 +3502,16 @@ declare type to_bytesλFuncExpr<
   $bytes, $.cardutil.paramCardinality<P1>
 >;
 declare type to_bytesλFuncExpr2<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$uuid>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$json>>,
 > = $.$expr_Function<
   $bytes, $.cardutil.paramCardinality<P1>
 >;
 declare type to_bytesλFuncExpr3<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$uuid>>,
+> = $.$expr_Function<
+  $bytes, $.cardutil.paramCardinality<P1>
+>;
+declare type to_bytesλFuncExpr4<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$number>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$Endian>>,
 > = $.$expr_Function<
@@ -3231,13 +3526,21 @@ declare function to_bytes<
   s: P1,
 ): to_bytesλFuncExpr<P1>;
 /**
+ * Convert a json value to a binary UTF-8 string.
+ */
+declare function to_bytes<
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$json>>,
+>(
+  j: P1,
+): to_bytesλFuncExpr2<P1>;
+/**
  * Convert an UUID to binary format.
  */
 declare function to_bytes<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$uuid>>,
 >(
   val: P1,
-): to_bytesλFuncExpr2<P1>;
+): to_bytesλFuncExpr3<P1>;
 /**
  * Convert an int16 using specified endian binary format.
  */
@@ -3247,7 +3550,7 @@ declare function to_bytes<
 >(
   val: P1,
   endian: P2,
-): to_bytesλFuncExpr3<P1, P2>;
+): to_bytesλFuncExpr4<P1, P2>;
 
 declare type to_jsonλFuncExpr<
   P1 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
@@ -3291,7 +3594,7 @@ declare type to_datetimeλFuncExpr4<
   $datetime, $.cardutil.paramCardinality<P1>
 >;
 declare type to_datetimeλFuncExpr5<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 > = $.$expr_Function<
   $datetime, $.cardutil.multiplyCardinalities<$.cardutil.paramCardinality<P1>, $.cardutil.paramCardinality<P2>>
@@ -3346,7 +3649,7 @@ declare function to_datetime<
  * Create a `datetime` value.
  */
 declare function to_datetime<
-  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_cal.$local_datetimeλICastableTo>>,
+  P1 extends _.castMaps.orScalarLiteral<$.TypeSet<_stdcal.$local_datetimeλICastableTo>>,
   P2 extends _.castMaps.orScalarLiteral<$.TypeSet<$str>>,
 >(
   local: P1,
@@ -3558,6 +3861,17 @@ declare function to_uuid<
   val: P1,
 ): to_uuidλFuncExpr<P1>;
 
+declare type sequence_nextλFuncExpr<
+  P1 extends $.TypeSet<_schema.$ScalarType>,
+> = $.$expr_Function<
+  $number, $.cardutil.paramCardinality<P1>
+>;
+declare function sequence_next<
+  P1 extends $.TypeSet<_schema.$ScalarType>,
+>(
+  seq: P1,
+): sequence_nextλFuncExpr<P1>;
+
 declare type sequence_resetλFuncExpr<
   P1 extends $.TypeSet<_schema.$ScalarType>,
 > = $.$expr_Function<
@@ -3582,22 +3896,11 @@ declare function sequence_reset<
   value: P2,
 ): sequence_resetλFuncExpr2<P1, P2>;
 
-declare type sequence_nextλFuncExpr<
-  P1 extends $.TypeSet<_schema.$ScalarType>,
-> = $.$expr_Function<
-  $number, $.cardutil.paramCardinality<P1>
->;
-declare function sequence_next<
-  P1 extends $.TypeSet<_schema.$ScalarType>,
->(
-  seq: P1,
-): sequence_nextλFuncExpr<P1>;
-
 
 
 export { Endian, JsonEmpty, bigint, bool, bytes, datetime, decimal, duration, float32, float64, int16, int32, int64, json, $sequence, str, uuid, number, $BaseObject, BaseObject, $Object_8ce8c71ee4fa5f73840c22d7eaa58588, Object_8ce8c71ee4fa5f73840c22d7eaa58588, $FreeObject, FreeObject };
 
-export type { $anyscalar, $anypoint, $anydiscrete, $anycontiguous, $anyreal, $anyfloat, $anyint, $anynumeric };
+export type { $anyscalar, $anypoint, $anycontiguous, $anydiscrete, $anyreal, $anyfloat, $anyint, $anynumeric };
 
 declare type __defaultExports = {
   "Endian": typeof Endian;
@@ -3623,6 +3926,7 @@ declare type __defaultExports = {
   "assert_exists": typeof assert_exists;
   "assert_distinct": typeof assert_distinct;
   "assert": typeof assert;
+  "materialized": typeof materialized;
   "len": typeof len;
   "sum": typeof sum;
   "count": typeof count;
@@ -3634,7 +3938,7 @@ declare type __defaultExports = {
   "enumerate": typeof enumerate;
   "round": typeof round;
   "contains": typeof contains;
-  "array_get": typeof array_get;
+  "array_fill": typeof array_fill;
   "find": typeof find;
   "bit_and": typeof bit_and;
   "bit_or": typeof bit_or;
@@ -3642,10 +3946,13 @@ declare type __defaultExports = {
   "bit_not": typeof bit_not;
   "bit_rshift": typeof bit_rshift;
   "bit_lshift": typeof bit_lshift;
+  "bit_count": typeof bit_count;
   "array_agg": typeof array_agg;
   "array_unpack": typeof array_unpack;
-  "array_fill": typeof array_fill;
   "array_replace": typeof array_replace;
+  "array_get": typeof array_get;
+  "array_set": typeof array_set;
+  "array_insert": typeof array_insert;
   "array_join": typeof array_join;
   "bytes_get_bit": typeof bytes_get_bit;
   "datetime_current": typeof datetime_current;
@@ -3653,6 +3960,8 @@ declare type __defaultExports = {
   "datetime_of_statement": typeof datetime_of_statement;
   "datetime_get": typeof datetime_get;
   "datetime_truncate": typeof datetime_truncate;
+  "str_pad_start": typeof str_pad_start;
+  "str_lpad": typeof str_lpad;
   "duration_get": typeof duration_get;
   "duration_truncate": typeof duration_truncate;
   "duration_to_seconds": typeof duration_to_seconds;
@@ -3662,7 +3971,6 @@ declare type __defaultExports = {
   "json_object_pack": typeof json_object_pack;
   "json_get": typeof json_get;
   "json_set": typeof json_set;
-  "range_unpack": typeof range_unpack;
   "re_match": typeof re_match;
   "re_match_all": typeof re_match_all;
   "re_test": typeof re_test;
@@ -3671,8 +3979,6 @@ declare type __defaultExports = {
   "str_lower": typeof str_lower;
   "str_upper": typeof str_upper;
   "str_title": typeof str_title;
-  "str_pad_start": typeof str_pad_start;
-  "str_lpad": typeof str_lpad;
   "str_pad_end": typeof str_pad_end;
   "str_rpad": typeof str_rpad;
   "str_trim_start": typeof str_trim_start;
@@ -3688,7 +3994,7 @@ declare type __defaultExports = {
   "range": typeof range;
   "multirange": typeof multirange;
   "range_is_empty": typeof range_is_empty;
-  "strictly_above": typeof strictly_above;
+  "range_unpack": typeof range_unpack;
   "range_get_upper": typeof range_get_upper;
   "range_get_lower": typeof range_get_lower;
   "range_is_inclusive_upper": typeof range_is_inclusive_upper;
@@ -3696,9 +4002,11 @@ declare type __defaultExports = {
   "overlaps": typeof overlaps;
   "multirange_unpack": typeof multirange_unpack;
   "strictly_below": typeof strictly_below;
+  "strictly_above": typeof strictly_above;
   "bounded_above": typeof bounded_above;
   "bounded_below": typeof bounded_below;
   "adjacent": typeof adjacent;
+  "__pg_generate_series": typeof _pg_generate_series_9045e2a9ba5f5d288595c71d08e0d9d7;
   "to_str": typeof to_str;
   "to_bytes": typeof to_bytes;
   "to_json": typeof to_json;
@@ -3712,9 +4020,14 @@ declare type __defaultExports = {
   "to_float64": typeof to_float64;
   "to_float32": typeof to_float32;
   "to_uuid": typeof to_uuid;
-  "sequence_reset": typeof sequence_reset;
   "sequence_next": typeof sequence_next;
-  "enc": typeof _module__enc & typeof _module__enc
+  "sequence_reset": typeof sequence_reset;
+  "cal": typeof _module__cal & typeof _module__cal;
+  "enc": typeof _module__enc & typeof _module__enc;
+  "fts": typeof _module__fts & typeof _module__fts;
+  "net": typeof _module__net & typeof _module__net;
+  "pg": typeof _module__pg & typeof _module__pg;
+  "math": typeof _module__math & typeof _module__math
 };
 declare const __defaultExports: __defaultExports;
 export default __defaultExports;

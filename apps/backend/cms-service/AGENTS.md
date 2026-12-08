@@ -42,6 +42,19 @@ gRPC only (no HTTP/REST). Transport in `src/common/transport/`.
 | EdgeQL | `edgeql/` directory |
 | Controllers / Consumers | `src/*/*.controller.ts` / `src/*/*.consumer.ts` |
 
+## CONTENT VERSIONING
+
+- `Content` = версия контента; альбом сообщений — link `multi messages: MessageContent { position: int64 }`
+  на `Content` (не на `MessageContent`).
+- `MessageContent` = **неизменяемое поколение** сообщения `{id, text, url, prev}`.
+  Строка **общая** для всех версий, где сообщение не менялось → дублей нет.
+- Изменённое сообщение = новая строка с `prev = <id старой строки>`.
+- Порядок альбома — link property `position`, сортировка в TS.
+- `raw.files[].prevId` должен принадлежать обновляемой версии, иначе
+  `CONFLICT` (`ContentServiceErrorCode.CONFLICT`).
+- Сборка версии — одна Gel-транзакция (`ContentDatabaseProvider.transaction`).
+- Подробности: `docs/services/CMS.md`, `docs/user-context/decisions/content-versioning-message-sharing.md`.
+
 ## CONVENTIONS
 
 - **NestJS gRPC** pattern: controller -> service -> DB. Consumer handles queues.

@@ -11,6 +11,12 @@ export const getContentServiceError = (error: {
   if (error.code === ContentServiceErrorCode.INVALID_RAW) {
     return new GraphQLError(error.message || 'Invalid content payload');
   }
+  if (error.code === ContentServiceErrorCode.CONFLICT) {
+    return new GraphQLError(
+      error.message ||
+        'Content version conflict: payload does not match the current version',
+    );
+  }
   if (error.code === ContentServiceErrorCode.UNRECOGNIZED) {
     return new GraphQLError(error.message || 'Unexpected behavior');
   }

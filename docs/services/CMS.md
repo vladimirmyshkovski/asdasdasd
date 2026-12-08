@@ -19,6 +19,17 @@ NestJS gRPC микросервис для управления контенто�
 ### Content Module (`src/content/`)
 Управление версионированным контентом (JSON с `MessageContent` записями). Поддерживает `getContentById`, `createContent`, `updateContentById`, `deleteContentById`, `restoreContentById`.
 
+#### Модель версионирования
+
+`Content` — версия контента, `MessageContent` — **неизменяемое поколение одного сообщения**.
+
+- Ссылка на альбом сообщений живёт на `Content`: `multi messages: MessageContent { position: int64 }`. Порядок задаётся link property `position` (не порядком вставки), потому что одна строка `MessageContent` может входить в несколько версий.
+- `MessageContent` — это «поколение»: `{id, text, url, prev}`. `prev` указывает на строку, которую данное поколение заменило.
+- **Неизменённое сообщение не создаёт новую строку.** При обновлении версии сервис переиспользует существующий `MessageContent` (строка становится общей для обеих версий) и создаёт новую строку только для реально изменившихся сообщений.
+- `prevId` в payload (`raw.files[].prevId`) — id сообщения обновляемой версии, которое заменяется. Если он не принадлежит этой версии — ответ `ContentServiceErrorCode.CONFLICT` (`CONTENT_CONFLICT`), payload считается устаревшим.
+- Цепочка версий: `Content.prev` / `Content.next` (uuid-свойства). Новая версия всегда добавляется **в конец цепочки** (после её головы), поэтому обновление старой версии не ломает цепочку. Откат = `PATCH` старой версии с её значениями: строки `MessageContent` переиспользуются, новые не создаются.
+- Сборка версии выполняется в одной Gel-транзакции (`ContentDatabaseProvider.transaction`).
+
 ### Plan Module (`src/plan/`)
 Группировка публикаций по каналам с временными рамками. `getPlansByChannelId`, `createPlan`, `getPlanById`, `updatePlanById`, `deletePlanById`, `restorePlanById`.
 
@@ -34,7 +45,7 @@ NestJS gRPC микросервис для управления контенто�
 - `Currency`, `Amount`, `Verified`, `Enabled`, `SoftDeleteble`, `Timestamp`, `Event`, `Creator`, `Owner`
 
 ### Domain Models
-- `Content`, `MessageContent` — версионированный контент
+- `Content`, `MessageContent` — версионированный контент (см. «Модель версионирования» выше)
 - `Plan` — план публикаций для канала
 - `Publication` — отложенная или завершённая публикация
 - `PublicationActionOrder` — заказ на платное действие (join/view/emoji)
