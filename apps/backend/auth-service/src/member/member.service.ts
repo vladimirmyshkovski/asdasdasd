@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   MemberServiceErrorCode,
   CreateMemberRequest,
@@ -16,6 +16,7 @@ import { MemberDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class MemberService {
+  private readonly logger = new Logger(MemberService.name);
   constructor(
     private readonly memberDatabaseProvider: MemberDatabaseProvider,
   ) {}
@@ -57,7 +58,11 @@ export class MemberService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'createMember failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: MemberServiceErrorCode.MEMBER_INTERNAL,
@@ -100,7 +105,11 @@ export class MemberService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getMember failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: MemberServiceErrorCode.MEMBER_INTERNAL,
@@ -141,7 +150,11 @@ export class MemberService {
           total: members.length,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'listMembersByOrgId failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: MemberServiceErrorCode.MEMBER_INTERNAL,
@@ -188,7 +201,11 @@ export class MemberService {
           joinedAt: result.joinedAt?.getTime() || Date.now(),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'updateMember failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: MemberServiceErrorCode.MEMBER_INTERNAL,
@@ -230,7 +247,11 @@ export class MemberService {
           id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'deleteMember failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: MemberServiceErrorCode.MEMBER_INTERNAL,

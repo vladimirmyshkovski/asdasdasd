@@ -33,6 +33,9 @@ message CreateTeamRequest {
   string slug = 2;
   string organizationId = 3;
   bool isPublic = 4;
+  // Account that creates the team; the service attributes creation to this
+  // member. Empty keeps the legacy first-member fallback.
+  string accountId = 5;
 }
 
 message CreateTeamSuccessResponse {

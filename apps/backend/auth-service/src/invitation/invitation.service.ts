@@ -79,7 +79,6 @@ export class InvitationService {
         };
       }
     } catch (error) {
-      console.error('[InvitationService] createInvitation error:', error);
       this.logger.error(
         'createInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -130,7 +129,6 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      console.error('[InvitationService] getInvitation error:', error);
       this.logger.error(
         'getInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -182,7 +180,11 @@ export class InvitationService {
           accepted: invitation.accepted,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getInvitationByToken failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -227,7 +229,6 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      console.error('[InvitationService] listInvitationsByOrgId error:', error);
       this.logger.error(
         'listInvitationsByOrgId error',
         error instanceof Error ? error.stack : String(error),
@@ -321,7 +322,6 @@ export class InvitationService {
         };
       }
     } catch (error) {
-      console.error('[InvitationService] acceptInvitation error:', error);
       this.logger.error(
         'acceptInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -367,7 +367,11 @@ export class InvitationService {
           id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'revokeInvitation failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,

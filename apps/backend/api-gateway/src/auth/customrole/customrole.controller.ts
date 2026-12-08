@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { OrganizationService } from '../organization/organization.service';
@@ -147,6 +148,7 @@ export class CustomRoleController {
    * Requires `OrgChangeRoles` permission.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
   @ApiOperation({
@@ -190,6 +192,7 @@ export class CustomRoleController {
    * Requires `OrgChangeRoles` permission.
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
   @ApiOperation({

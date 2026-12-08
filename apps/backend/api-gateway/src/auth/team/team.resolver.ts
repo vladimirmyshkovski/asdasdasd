@@ -43,6 +43,7 @@ export class TeamResolver {
         input.name,
         input.slug ?? '',
         input.isPublic ?? false,
+        user.account,
       );
 
       if (success) {

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { status } from '@grpc/grpc-js';
 import { AuthDatabaseProvider } from '../providers';
@@ -12,6 +12,7 @@ import {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   constructor(private readonly authDatabaseProvider: AuthDatabaseProvider) {}
 
   async getCurrentAccount(
@@ -52,7 +53,11 @@ export class AuthService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getCurrentAccount failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           message: 'Unrecognized error!',

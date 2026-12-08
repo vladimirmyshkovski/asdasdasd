@@ -81,7 +81,8 @@ kanban-plugin: board
 - [ ] **179.** [[./179-auth-tenant-scoping.md|auth-service tenant scoping (T1-AS-1..3)]] — Backlog: body/path org vs authenticated org, unscoped `roleId`, API-key minting, cross-tenant e2e.
 - [ ] **180.** [[./180-auth-invitation-accept.md|auth-service invitation acceptance (T1-AS-5)]] — Backlog: accept route unusable for invitees, Member never inserted.
 - [ ] **181.** [[./181-auth-noop-mutations.md|auth-service no-op mutations (T1-AS-6)]] — Backlog: seven mutations return fake success without DB writes.
-- [ ] **182.** [[./182-auth-public-pii.md|auth-service public PII endpoints (T1-AS-4) + re-audit]] — Backlog: `@Public` member/invitation lookups leak emails.
+- [ ] **182.** [[./182-auth-public-pii.md|auth-service public PII endpoints (T1-AS-4) + re-audit]] — PR #226: `@Public` снят с member/invitation by-id, 401/404 e2e; re-audit 65/100, 0 T1.
+- [ ] **183.** [[./183-auth-service-hardening.md|auth-service hardening to production-ready (65 → 85)]] — health/graceful, throttles, logging, config fail-fast, unit tests, docs, dead wiring.
 - [ ] **173.** [[./173-billing-migrations.md|Billing-service migration chain repair]] — в работе. Удалены bogus `00002–00004` с фейковыми хешами, `00005` перенумерована в `00002`; clean-DB `gel migrate` проверен. Prerequisite для billing resolver e2e.
 - [x] **158.** [[./158-t2.1-telegram-own-e2e.md|T2.1 telegram own-method e2e (18 reachable endpoints)]] — Done via PR #195 (squash `5bf51e58e`, 2026-12-05). E2E 158/5/0; telegram-service wired into infra/ci; bot RPCs remain a follow-up.
 - [x] **159.** [[./159-telegram-t1-closure.md|Telegram T1 closure (logs + tenant spoofing)]] — Done via PR #201 (squash `0f468591a`, 2026-12-06). Console payload logs removed; `createTelegramApp` org from JWT; e2e 165/5/0. Telegram gateway 70/100, 0 T1.

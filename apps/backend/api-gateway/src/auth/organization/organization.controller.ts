@@ -16,6 +16,7 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
@@ -168,6 +169,7 @@ export class OrganizationController {
    * Update an organization's name and/or description.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: "Update an organization's name and/or description",
     description: 'Patches any subset of editable fields.',
@@ -203,6 +205,7 @@ export class OrganizationController {
    * Delete an organization by id.
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Delete an organization by id',
     description: 'Hard-deletes the organization entity.',
@@ -234,6 +237,7 @@ export class OrganizationController {
    * Safer than hard delete — Organization.isDeleted flag, recoverable.
    */
   @Post(':id/soft-delete')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Soft-delete an organization',
     description:

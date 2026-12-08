@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   CustomRoleServiceErrorCode,
   CreateCustomRoleRequest,
@@ -16,6 +16,7 @@ import { RoleDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class RoleService {
+  private readonly logger = new Logger(RoleService.name);
   constructor(private readonly roleDatabaseProvider: RoleDatabaseProvider) {}
 
   async createCustomRole(
@@ -60,7 +61,11 @@ export class RoleService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'createCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -103,7 +108,11 @@ export class RoleService {
           permissions: [...role.permissions],
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -143,7 +152,11 @@ export class RoleService {
           total: customRoles.length,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'listCustomRolesByOrgId failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -195,7 +208,11 @@ export class RoleService {
           permissions: [...result.permissions],
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'updateCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -250,7 +267,11 @@ export class RoleService {
           id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'deleteCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,

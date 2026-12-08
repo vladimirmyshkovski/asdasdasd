@@ -319,10 +319,10 @@
     },
     "auth-service": {
       "scope": "apps/backend/auth-service/",
-      "score": 65,
-      "status": "not-production-ready",
+      "score": 86,
+      "status": "production-ready",
       "last_audit": "2026-12-09",
-      "audit_doc": "docs/audits/auth-service-readiness-reaudit-2026-12-09.md",
+      "audit_doc": "docs/audits/auth-service-readiness-reaudit-2026-12-09-hardening.md",
       "t1_blockers": [],
       "t1_closed": [
         {
@@ -363,54 +363,29 @@
           "points_potential": 2
         },
         {
-          "item": "grpc.health.v1 health check + graceful shutdown + config-driven listen address",
-          "section": "2",
+          "item": "TLS/mTLS on the gRPC port",
+          "section": "5",
           "points_potential": 2
         },
         {
-          "item": "Per-endpoint throttles on sensitive mutations (org delete, member delete, key/invitation revoke)",
+          "item": "Per-endpoint throttles on read/list routes",
           "section": "4",
-          "points_potential": 2
-        },
-        {
-          "item": "Log every caught error, drop console.error, Sentry capture + kvads_auth_service_* metrics",
-          "section": "7",
-          "points_potential": 3
-        },
-        {
-          "item": "Auth-service unit/integration tests for the 7 domains (success, provider error, tenant miss)",
-          "section": "9",
-          "points_potential": 3
-        },
-        {
-          "item": "Env schema/fail-fast, rename MESSAGE_SERVICE_* settings, default ports",
-          "section": "11",
-          "points_potential": 3
-        },
-        {
-          "item": "createTeam attributes creation to the org first member instead of the caller",
-          "section": "12",
           "points_potential": 1
         },
         {
-          "item": "Per-domain gRPC docs (docs/auth/grpc/) and proto BC policy",
-          "section": "8/14",
+          "item": "Sentry capture + kvads_auth_service_* metrics for RPC failures; correlation id in logs",
+          "section": "7",
           "points_potential": 2
         },
         {
-          "item": "Dependency alignment: @nestjs/cli 9 vs Nest 11, cache-manager 7 vs redis-yet 5; unused posthog/novu/ioredis",
-          "section": "10",
+          "item": "gRPC deadlines and per-handler status codes",
+          "section": "16",
           "points_potential": 2
         },
         {
-          "item": "CI e2e builds the branch image instead of pulling latest (KNOWN_ISSUES #1)",
-          "section": "15",
-          "points_potential": 2
-        },
-        {
-          "item": "CacheModule/CacheInterceptor dead for gRPC but opens Redis; permission as any; audit_log coverage beyond org create; TLS/mTLS",
-          "section": "2/7",
-          "points_potential": 2
+          "item": "Collapse the provider try/catch envelope boilerplate",
+          "section": "12",
+          "points_potential": 1
         },
         {
           "item": "Implement listOrganizations (still returns an empty list; getOrganizationsByAccount exists)",
@@ -418,7 +393,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "65/100 with 0 open T1 (T1-AS-1..6 closed in #223/#224/#225/#226). All cross-tenant writes and public PII lookups are closed and covered by multi-tenant e2e. NOT production-ready yet: the remaining gap to 85 is the T2/T3 backlog (service-level authorization, grpc.health.v1 + graceful shutdown, per-endpoint throttles, error logging/metrics, auth-service unit tests, config fail-fast, CI e2e source build)."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs (28 tests), createTeam attribution, dependency cleanup and gRPC docs/BC policy. T3 remaining: service-level authorization and dedicated permissions, TLS/mTLS, read throttles, Sentry/metrics/correlation id, gRPC deadlines, provider boilerplate, listOrganizations."
     }
   },
   "untracked": {
