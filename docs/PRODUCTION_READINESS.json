@@ -129,8 +129,8 @@
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 78,
-      "status": "not-production-ready",
+      "score": 86,
+      "status": "production-ready",
       "last_audit": "2026-12-08",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
       "t1_blockers": [],
@@ -149,27 +149,12 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 App/channel service-level tests (31 unit tests now, MTProto paths remain)",
-          "section": "9",
-          "points_potential": 3
-        },
-        {
-          "item": "§12 Evaluate 7-way channel service split",
-          "section": "12",
-          "points_potential": 2
-        },
-        {
-          "item": "§16 Remaining raw throw new Error paths → structured RpcException",
-          "section": "16",
-          "points_potential": 1
-        },
-        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 78/100. Remaining: §9 MTProto service-level tests (+3), §12 channel service split decision (+2), §16 raw throw paths (+1). Note: backlog ceiling is 84; run a fresh honest audit after these to reach the 85 threshold."
+      "next_steps": "Production-ready at 86/100, 0 T1. Only planned hole: §17 bot webhook (handleWebhookByBotId stub, 0 callers) — implement with the HTTP webhook + bot runner. Optional polish: automated proto breaking-change check (§14), MTProto flood-wait backoff (§4)."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",

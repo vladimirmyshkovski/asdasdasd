@@ -44,6 +44,23 @@ domain error code instead.
   `TelegramApp`; a caller-supplied `appId` must be verified against the
   organization before insert (see `docs/telegram/MULTITENANCY_QUERY_REVIEW.md`).
 
+## Proto compatibility policy
+
+`libs/proto` is a shared contract between api-gateway and every backend
+service. Changes follow these rules:
+
+- Field numbers are never reused or renumbered. A removed field keeps its
+  number with `reserved <n>;`.
+- New fields are additive and optional; a reader ignores unknown fields.
+- Enum values are append-only. Existing values keep their numbers.
+- Breaking changes (rename, type change, removal) need two releases: add the
+  new field/RPC and migrate callers in the gateway, then delete the old one.
+  Never rename or drop in the same release.
+- Service and package names are stable; the legacy `legacyauth` package is
+  kept only for backward compatibility and is closed to new callers.
+- After editing a `.proto`, run `pnpm generate` and commit the generated
+  `*.pb.ts` and `*.pb.js` files. A PR without them fails CI.
+
 ## Per-domain docs
 
 - [app.md](app.md)

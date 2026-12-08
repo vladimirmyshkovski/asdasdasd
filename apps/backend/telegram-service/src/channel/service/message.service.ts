@@ -238,7 +238,12 @@ export class MessageTelegramChannelService {
         }),
       };
     }
-    return { error };
+    return {
+      success: {
+        appId: channel.appId,
+        channelId: String(channel.channelId),
+      },
+    };
   }
 
   async readMessages(

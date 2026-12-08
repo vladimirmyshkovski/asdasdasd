@@ -272,6 +272,15 @@ on the telegram-service side is the code-level marker; Apollo's
 - **MCP tag**: when an MCP server exposes the GraphQL schema to agents,
   proxy mutations should be tagged (`x-side-effect: external`). Deferred.
 
+## Decision #2 — Channel service split (CLOSED, 2026-12-08)
+
+Audit §12 flagged the seven `channel/service/*` classes as hard to navigate.
+Decision: **keep the split**, add the map in
+`docs/telegram/CHANNEL_SERVICE_MAP.md` (layers, ownership, call direction,
+where a new RPC goes). Merging would create one ~2,000-line class mixing DB,
+MTProto, files and post orchestration. A later feature-module split is allowed,
+not required; no code move in this pass.
+
 ## How to use this doc
 
 - **Reading for the first time?** Start with the TL;DR per concern, then read the open questions.
@@ -284,6 +293,7 @@ on the telegram-service side is the code-level marker; Apollo's
 ## Related docs
 
 - `docs/services/TELEGRAM.md` — service overview, proto domains, schema
+- `docs/telegram/CHANNEL_SERVICE_MAP.md` — Decision #2: channel service split kept; ownership map and call direction
 - `apps/backend/telegram-service/AGENTS.md` — file-level map
 - `apps/backend/cms-service/AGENTS.md` — CMS side, references the bidirectional interaction
 - `docs/PRODUCTION_READINESS.json` → `untracked.api-gateway-domains.telegram`, `untracked.backend-services.telegram-service` — scoreboard entries (currently 0/100)

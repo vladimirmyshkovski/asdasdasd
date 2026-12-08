@@ -207,7 +207,7 @@ pnpm --filter @kvads/telegram-service lint
 pnpm test:e2e:local:teardown  # 189 passed / 5 skipped / 0 failed
 ```
 
-## Addendum — gRPC docs + multi-tenancy review (#175 / PR pending)
+## Addendum — gRPC docs + multi-tenancy review (#175 / PR #217)
 
 - §8 (+2): per-proto-domain docs in `docs/telegram/grpc/` (app, auth, bot,
   channel, post, legacyauth, telegram) with RPC tables, response-envelope and
@@ -218,5 +218,65 @@ pnpm test:e2e:local:teardown  # 189 passed / 5 skipped / 0 failed
   the JWT organization before `CreateTelegramChannel`; telegram-service
   `SetAdminedPublicChannels` verifies every `appId` against
   `request.organizationId` before the bulk insert.
-- Score: telegram-service **75 → 78**. Backlog ceiling is 84; a fresh honest
-  audit is required to cross 85.
+- Score: telegram-service **75 → 78** (merged as PR #217).
+
+## Addendum — readiness backlog + honest re-audit (#176 / PR pending)
+
+Scope: `docs/PRODUCTION_READINESS.json` → telegram-service `t3_backlog`
+(§9, §12, §16), plus a fresh read of the code after the change. No T1s.
+
+### What changed
+
+- **§16 (+1)** — `rpcError(message, code)` in `src/common/rpc-error.ts`; missing
+  post/channel on proxy handlers now raises `NOT_FOUND`, the username-history
+  RPC raises `UNIMPLEMENTED`, bad send-message payloads raise
+  `INVALID_ARGUMENT`, and history-by-id returns an error envelope instead of an
+  empty raw throw. Raw `throw new Error` is now confined to internal helpers
+  and unexpected failures, where the filter's `INTERNAL` mapping is correct.
+- **§12 (+2)** — `docs/telegram/CHANNEL_SERVICE_MAP.md` (Decision #2): layers,
+  ownership, call direction, where a new RPC goes. Split kept; no code move.
+- **§9 (+3)** — service-level MTProto tests with mocked clients:
+  `channel-mtproto.spec.ts` (join/leave/info/admined/create),
+  `message.service.spec.ts` (forward/read/edit/pin/delete/download/history),
+  `reaction.service.spec.ts` (send/cancel/check, tenant miss, NOT_FOUND pass-
+  through). 34 → **65 unit tests** across 14 suites.
+- **§14 (+1)** — proto compatibility policy documented in
+  `docs/telegram/grpc/README.md` (field numbers, additive fields, append-only
+  enums, two-release breaking changes, generated-file commit rule).
+- **§7 (5 → 6)** — `editMessageInChannelsByAppId` returned an error envelope on
+  success; it now returns `success { appId, channelId }`. The only remaining
+  `{}` is the documented, caller-less `handleWebhookByBotId` stub (tracked in
+  §17, not an error path).
+
+### Re-audit table (telegram-service)
+
+| § | Section | Weight | Score | Evidence |
+|---|---|---:|---:|---|
+| 1 | Type Safety | 6 | 4 | Minimal `as any`; tests use `as never` only for mocks. |
+| 2 | HTTP Infrastructure | 5 | 5 | gRPC + standard health service (#172). |
+| 3 | Authorization | 12 | 9 | Gateway JWT/API key + permissions; `OrganizationIdGuard`; channel/post app ownership checks. −3: some proxy RPCs trust a gateway-resolved `channelId`. |
+| 4 | Rate Limiting | 4 | 2 | No MTProto flood-wait backoff. |
+| 5 | Security Headers | 4 | 4 | N/A for gRPC; webhook signature planned. |
+| 6 | Input Validation | 6 | 4 | Proto shape + gateway ValidationPipe/UUID DTOs; −2: not every inter-service id is format-checked. |
+| 7 | Error Handling | 6 | 6 | Per-proto enums, envelopes on expected failures, structured `rpcError` on handler paths; filter preserves messages. |
+| 8 | API Documentation | 4 | 4 | `docs/telegram/grpc/` index + 7 domain docs. |
+| 9 | Testing | 8 | 8 | 65 unit tests / 14 suites incl. mocked MTProto; gRPC + REST e2e in CI. |
+| 10 | Dependencies | 3 | 3 | No duplicate/deprecated additions. |
+| 11 | Configuration | 4 | 4 | Zod proxy schema fails fast (#160). |
+| 12 | Architectural Patterns | 7 | 7 | Decision #2 + `CHANNEL_SERVICE_MAP.md`; one-way call direction. |
+| 13 | Documentation | 3 | 3 | `AGENTS.md` + gRPC/tenancy/map docs. |
+| 14 | Migration / BC | 4 | 3 | Gel migrations work; proto BC policy documented; −1: no automated breaking-change check. |
+| 15 | CI & Quality Gates | 4 | 4 | Lint/build/e2e green; image built and exercised. |
+| 16 | gRPC handler hygiene | 6 | 6 | Caller-visible failures carry `NOT_FOUND`/`INVALID_ARGUMENT`/`UNIMPLEMENTED`; raw throws are internal → `INTERNAL`. |
+| 17 | Webhook signature | 4 | 0 | `handleWebhookByBotId` remains a documented stub, 0 callers (T1-TS-1, planned). |
+| 18 | Financial precision | 4 | 4 | N/A — no monetary fields. |
+| 19 | Queue idempotency | 3 | 3 | Deterministic Bull job ids (#171). |
+| 20 | Database-per-Service | 1 | 1 | Separate `telegram` Gel database/schema. |
+| 21 | Multi-tenancy safety | 2 | 2 | 6 unfiltered queries reviewed with verdicts; channel create/bulk insert now enforce app ownership. |
+| | **Total** | **100** | **86** | |
+
+- **Status: production-ready** (threshold 85), **0 T1 blockers**.
+- Known planned gap: §17 bot webhook (stub, no callers) — implement with the
+  HTTP webhook + bot runner, re-audit then.
+- Verification: `pnpm --filter @kvads/telegram-service lint`, `build`,
+  `test` (65/65), plus CI e2e on the PR image tag.
