@@ -4,7 +4,9 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '../guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
+import { OrganizationService } from '../organization/organization.service';
 import { ApikeyService } from './apikey.service';
 import { ApiKeyModel } from './models/apikey.model';
 import { CreateApiKeyInput } from './dto/create-api-key.input';
@@ -14,7 +16,10 @@ import { CreateApiKeyInput } from './dto/create-api-key.input';
 export class ApikeyResolver {
   private readonly logger = getLogger('ApikeyResolver');
 
-  constructor(private readonly apikeyService: ApikeyService) {}
+  constructor(
+    private readonly apikeyService: ApikeyService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   @Mutation(() => ApiKeyModel)
   async createApiKey(
@@ -26,6 +31,12 @@ export class ApikeyResolver {
       organizationId: input.organizationId,
     });
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        input.organizationId,
+        'OrgChangeRoles',
+      );
       const result = await this.apikeyService.createKey(
         input.name,
         input.organizationId,
@@ -50,11 +61,17 @@ export class ApikeyResolver {
 
   @Query(() => [ApiKeyModel])
   async listApiKeys(
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
     @Args('organizationId') organizationId: string,
   ): Promise<ApiKeyModel[]> {
     this.logger.log('listApiKeys', { organizationId });
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const keys = await this.apikeyService.listKeys(organizationId);
       return keys.map((k) => ({
         id: k.id,
@@ -74,12 +91,18 @@ export class ApikeyResolver {
 
   @Mutation(() => Boolean)
   async revokeApiKey(
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
     @Args('id') id: string,
     @Args('organizationId') organizationId: string,
   ): Promise<boolean> {
     this.logger.log('revokeApiKey', { id, organizationId });
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const result = await this.apikeyService.revokeKey(id, organizationId);
       return !!result.id;
     } catch (error) {

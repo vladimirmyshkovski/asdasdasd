@@ -17,8 +17,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
+import { OrganizationService } from '../organization/organization.service';
 import { ApikeyService } from './apikey.service';
 import {
   CreateApiKeyRequestDto,
@@ -41,7 +43,10 @@ import {
 @ApiTags('api-keys')
 @ApiBearerAuth('JWT-auth')
 export class ApikeyRestController {
-  constructor(private readonly apikeyService: ApikeyService) {}
+  constructor(
+    private readonly apikeyService: ApikeyService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create an API key for a given organization.
@@ -71,6 +76,12 @@ export class ApikeyRestController {
     @JwtUser() user: JwtUserPayload,
     @Body() body: CreateApiKeyRequestDto,
   ): Promise<CreateApiKeyResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.account,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const result = await this.apikeyService.createKey(
       body.name,
       body.organizationId,
@@ -96,8 +107,15 @@ export class ApikeyRestController {
     type: ListApiKeysResponseDto,
   })
   async listKeys(
+    @JwtUser() user: JwtUserPayload,
     @Query() query: ListApiKeysRequestDto,
   ): Promise<ListApiKeysResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.account,
+      query.organizationId,
+      'OrgChangeRoles',
+    );
     const keys = await this.apikeyService.listKeys(query.organizationId);
     return { success: { keys } };
   }
@@ -127,9 +145,16 @@ export class ApikeyRestController {
     type: RevokeApiKeyResponseDto,
   })
   async revokeKey(
+    @JwtUser() user: JwtUserPayload,
     @Param('id') id: string,
     @Body() body: RevokeApiKeyRequestDto,
   ): Promise<RevokeApiKeyResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.account,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const result = await this.apikeyService.revokeKey(id, body.organizationId);
     return { success: result };
   }

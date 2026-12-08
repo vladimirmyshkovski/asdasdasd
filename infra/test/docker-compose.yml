@@ -89,10 +89,12 @@ services:
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
-      # Mount source for live reload (matches infra/local/ pattern).
-      # This avoids rebuilding the 2.4GB base image on every code change.
+      # Mount source for live reload (matches infra/local/ pattern) —
+      # Dockerfile.dev rebuilds at container start, so the mounted branch
+      # code is what the tests exercise.
       - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
-      - ../../libs:/workspace/libs:ro
+      - ../../apps/backend/auth-service/edgeql:/workspace/apps/backend/auth-service/edgeql:ro
+      - ../../libs:/workspace/libs
       - ../../modules:/workspace/modules:ro
     ports:
       - '127.0.0.1:4001:4001'

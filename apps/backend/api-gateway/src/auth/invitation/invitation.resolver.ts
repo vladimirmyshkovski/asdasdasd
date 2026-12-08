@@ -4,7 +4,9 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '../guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
+import { OrganizationService } from '../organization/organization.service';
 import { InvitationService } from './invitation.service';
 import {
   CreateInvitationInput,
@@ -15,7 +17,10 @@ import {
 export class InvitationResolver {
   private readonly logger = getLogger('InvitationResolver');
 
-  constructor(private readonly invitationService: InvitationService) {}
+  constructor(
+    private readonly invitationService: InvitationService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   @Mutation(() => InvitationModel)
   @UseGuards(GqlAuthGuard)
@@ -26,6 +31,12 @@ export class InvitationResolver {
     this.logger.log('createInvitation', { ...input, account: user.account });
 
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        input.organizationId,
+        'OrgInvite',
+      );
       const { success, error } = await this.invitationService.createInvitation(
         input.organizationId,
         input.email,

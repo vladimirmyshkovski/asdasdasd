@@ -18,8 +18,10 @@ import {
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { OrganizationService } from '../organization/organization.service';
 import { TeamServiceErrorCode } from '@proto/auth/team.pb';
 import {
   CreateTeamRequestDto,
@@ -49,10 +51,15 @@ import { getTeamServiceError } from './team.helper';
 @ApiSecurity('api-key')
 @UseGuards(ApiKeyGuard)
 export class TeamController {
-  constructor(private readonly teamService: TeamService) {}
+  constructor(
+    private readonly teamService: TeamService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create a new team within an organization.
+   *
+   * Asserts `OrgChangeRoles` against the body organization.
    */
   @Post()
   @ApiOperation({
@@ -67,6 +74,12 @@ export class TeamController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Body() body: CreateTeamRequestDto,
   ): Promise<CreateTeamResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.teamService.createTeam(
       body.organizationId,
       body.name,
