@@ -1,7 +1,7 @@
 # Task #176: Telegram-service readiness backlog (§16, §12, §9) + re-audit
 
-**Status**: In progress
-**Branch**: `feature/176-telegram-readiness-backlog`
+**Status**: Done
+**Branch**: `feature/176-telegram-readiness-backlog` (PR #219)
 **Source**: `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §16, §12, §9; `docs/PRODUCTION_READINESS.json` → telegram-service `t3_backlog`
 
 ---
@@ -50,5 +50,16 @@ run a fresh honest audit against the resulting code.
 ## Acceptance
 
 - `pnpm --filter @kvads/telegram-service lint/build/test` green.
-- Readiness: telegram-service **78 → 84** from the backlog, then a fresh honest
-  audit addendum in `docs/audits/telegram-readiness-reaudit-2026-12-06.md`.
+- Readiness: telegram-service **78 → 86**, status **production-ready**, 0 T1
+  (fresh re-audit in `docs/audits/telegram-readiness-reaudit-2026-12-06.md`).
+
+## Done (2026-12-08)
+
+- Merged via PR #219 (squash `411e3d34f`). CI green: lifecycle, lint, build,
+  5 images, E2E REST.
+- §16: `rpcError` helper; `NOT_FOUND` / `INVALID_ARGUMENT` / `UNIMPLEMENTED`
+  on caller-visible paths; `editMessageInChannelsByAppId` success envelope.
+- §12: `docs/telegram/CHANNEL_SERVICE_MAP.md` + Decision #2 (split kept).
+- §9: 3 new MTProto suites; 65 unit tests / 14 suites.
+- §14: proto compatibility policy in `docs/telegram/grpc/README.md`.
+- Readiness: telegram-service **86/100 production-ready**, 0 T1.

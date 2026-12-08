@@ -220,7 +220,7 @@ pnpm test:e2e:local:teardown  # 189 passed / 5 skipped / 0 failed
   `request.organizationId` before the bulk insert.
 - Score: telegram-service **75 → 78** (merged as PR #217).
 
-## Addendum — readiness backlog + honest re-audit (#176 / PR pending)
+## Addendum — readiness backlog + honest re-audit (#176 / PR #219)
 
 Scope: `docs/PRODUCTION_READINESS.json` → telegram-service `t3_backlog`
 (§9, §12, §16), plus a fresh read of the code after the change. No T1s.
