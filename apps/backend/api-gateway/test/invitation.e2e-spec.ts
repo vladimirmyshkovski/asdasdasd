@@ -66,12 +66,26 @@ describe('Invitation (e2e)', () => {
     );
   });
 
-  it('retrieves an invitation by id without auth and returns 200', async () => {
+  it('rejects retrieving an invitation by id without auth (401)', async () => {
     const response = await request(BASE_URL).get(
       `/auth/invitations/${invitationId}`,
     );
+    expect(response.status).toBe(401);
+  });
+
+  it('retrieves an invitation by id for the owning organization', async () => {
+    const response = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', owner.apiKey);
     expect(response.status).toBe(200);
     expect(response.body.success.id).toBe(invitationId);
+  });
+
+  it('hides an invitation from another organization (404)', async () => {
+    const response = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', invitee.apiKey);
+    expect(response.status).toBe(404);
   });
 
   it('rejects accepting without a JWT (401)', async () => {
