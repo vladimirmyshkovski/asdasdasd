@@ -234,7 +234,11 @@ describe('Telegram own methods (e2e)', () => {
       expect(response.status).toBe(400);
       // Message from TelegramAppService.getTelegramAppById (error envelope
       // without a code message): proves the ownership check rejected first.
-      expect(response.body.message).toContain('Telegram app request failed');
+      // Stringify the body: Nest wraps exception responses differently for
+      // HTTP and gRPC-derived errors.
+      expect(JSON.stringify(response.body)).toContain(
+        'Telegram app request failed',
+      );
     });
 
     it('gets a channel by id', async () => {
