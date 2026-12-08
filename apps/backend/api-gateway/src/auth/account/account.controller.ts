@@ -1,8 +1,8 @@
 import {
   BadGatewayException,
-  Body,
   Controller,
   Get,
+  NotImplementedException,
   Patch,
   UseGuards,
 } from '@nestjs/common';
@@ -20,7 +20,6 @@ import { AccountService } from './account.service';
 import {
   GetCurrentAccountRequestDto,
   GetCurrentAccountResponseDto,
-  UpdateAccountRequestDto,
   UpdateAccountResponseDto,
 } from './dto';
 import { getAccountServiceError } from './account.helper';
@@ -65,12 +64,9 @@ export class AccountController {
     description: 'Update current authenticated account',
     type: UpdateAccountResponseDto,
   })
-  async updateAccount(
-    @Body() body: UpdateAccountRequestDto,
-  ): Promise<UpdateAccountResponseDto> {
-    const { success, error } = await this.accountService.updateAccount(body);
-    if (success) return { success };
-    if (error) throw getAccountServiceError(error);
-    throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
+  async updateAccount(): Promise<UpdateAccountResponseDto> {
+    // The Account schema stores neither name nor avatarUrl, so the RPC is
+    // UNIMPLEMENTED; report it instead of returning a fake success.
+    throw new NotImplementedException('Account update is not implemented');
   }
 }

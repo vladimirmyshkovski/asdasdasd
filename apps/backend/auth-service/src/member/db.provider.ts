@@ -4,7 +4,9 @@ import {
   getMemberById,
   listMembersByOrgId,
   addMember,
-  removeMember,
+  updateMemberRole,
+  deleteTeamMemberships,
+  deleteMemberById,
 } from '../../edgeql/queries';
 
 @Injectable()
@@ -27,7 +29,19 @@ export class MemberDatabaseProvider {
     return addMember(this.$gel.client, request);
   }
 
-  async removeMember(request: { accountId: string; orgId: string }) {
-    return removeMember(this.$gel.client, request);
+  async updateMemberRole(request: {
+    memberId: string;
+    orgId: string;
+    roleId: string;
+  }) {
+    return updateMemberRole(this.$gel.client, request);
+  }
+
+  async deleteMember(request: { memberId: string; orgId: string }) {
+    // TeamMember.member restricts Member deletion, so drop memberships first.
+    return this.$gel.client.transaction(async (tx: any) => {
+      await deleteTeamMemberships(tx, request);
+      return deleteMemberById(tx, request);
+    });
   }
 }

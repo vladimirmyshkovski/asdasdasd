@@ -225,9 +225,20 @@ export class InvitationController {
   })
   async revokeInvitation(
     @Param('id') id: string,
-    @ApiKeyUser() _user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
   ): Promise<RevokeInvitationResponseDto> {
-    const response = await this.invitationService.revokeInvitation(id);
+    const { success } = await this.invitationService.getInvitation(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgInvite',
+    );
+    const response = await this.invitationService.revokeInvitation(
+      id,
+      organizationId,
+    );
     if (response.success) return { success: response.success };
     throw getInvitationServiceError(
       response.error ?? {

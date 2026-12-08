@@ -164,11 +164,23 @@ export class MemberController {
   })
   async updateMember(
     @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: UpdateMemberRequestBodyDto,
   ): Promise<UpdateMemberResponseDto> {
-    const response = await this.memberService.updateMember(id, body.roleId);
+    const { success } = await this.memberService.getMember(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
+    const response = await this.memberService.updateMember(
+      id,
+      body.roleId,
+      organizationId,
+    );
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
@@ -198,7 +210,15 @@ export class MemberController {
     user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
-    const response = await this.memberService.deleteMember(id);
+    const { success } = await this.memberService.getMember(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgRemoveMember',
+    );
+    const response = await this.memberService.deleteMember(id, organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);

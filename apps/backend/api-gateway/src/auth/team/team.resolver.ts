@@ -119,11 +119,20 @@ export class TeamResolver {
     this.logger.log('updateTeam', { ...input, account: user.account });
 
     try {
+      const { success: team } = await this.teamService.getTeam(input.id);
+      const organizationId = team?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.teamService.updateTeam(
         input.id,
         input.name ?? '',
         input.slug,
         input.isPublic,
+        organizationId,
       );
 
       if (success) {
@@ -160,7 +169,18 @@ export class TeamResolver {
     this.logger.log('deleteTeam', { id, account: user.account });
 
     try {
-      const { success, error } = await this.teamService.deleteTeam(id);
+      const { success: team } = await this.teamService.getTeam(id);
+      const organizationId = team?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
+      const { success, error } = await this.teamService.deleteTeam(
+        id,
+        organizationId,
+      );
 
       if (success) {
         return true;

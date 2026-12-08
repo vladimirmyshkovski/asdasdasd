@@ -165,10 +165,19 @@ export class CustomRoleController {
     @Param('id') id: string,
     @Body() body: UpdateCustomRoleRequestBodyDto,
   ): Promise<UpdateCustomRoleResponseDto> {
+    const { success } = await this.customRoleService.getCustomRole(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.customRoleService.updateCustomRole(
       id,
       body.name ?? '',
       body.permissions,
+      organizationId,
     );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
@@ -196,7 +205,18 @@ export class CustomRoleController {
     user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteCustomRoleResponseDto> {
-    const response = await this.customRoleService.deleteCustomRole(id);
+    const { success } = await this.customRoleService.getCustomRole(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
+    const response = await this.customRoleService.deleteCustomRole(
+      id,
+      organizationId,
+    );
     if (response.success) return { success: response.success };
     if (response.error) throw getCustomRoleServiceError(response.error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);

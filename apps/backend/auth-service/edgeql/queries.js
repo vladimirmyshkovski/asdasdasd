@@ -200,6 +200,7 @@ select auth::Invitation {
   email,
   accepted,
   expiresAt,
+  organization: { id },
   role: { id, name }
 }
 filter .id = <uuid>$id
@@ -307,6 +308,7 @@ module.exports.getMemberById = getMemberById;
 async function listMembersByOrgId(client, args) {
   return client.query(`\
 select auth::Member {
+  id,
   account: { id, email },
   role: { id, name, permissions },
   joinedAt
@@ -329,7 +331,7 @@ module.exports.removeMember = removeMember;
 
 async function getCustomRoleById(client, args) {
   return client.querySingle(`\
-select auth::CustomRole { id, name, permissions }
+select auth::CustomRole { id, name, permissions, organization: { id } }
 filter .id = <uuid>$id
 limit 1;`, args);
 
@@ -356,13 +358,22 @@ module.exports.checkPermission = checkPermission;
 
 async function updateCustomRole(client, args) {
   return client.querySingle(`\
-update auth::CustomRole
-filter .id = <uuid>$roleId
-set {
-  permissions := array_agg((
-    for elem in array_unpack(str_split(<str>$permissions, ','))
-    union <auth::Permission>elem
-  ))
+select (
+  update auth::CustomRole
+  filter .id = <uuid>$roleId
+    and .organization.id = <uuid>$orgId
+  set {
+    name := <str>$name if <str>$name != '' else .name,
+    permissions := array_agg((
+      for elem in array_unpack(str_split(<str>$permissions, ','))
+      union <auth::Permission>elem
+    )) if <str>$permissions != '' else .permissions
+  }
+) {
+  id,
+  name,
+  permissions,
+  organization: { id }
 }`, args);
 
 }
@@ -580,7 +591,7 @@ module.exports.getTeamsByOrgId = getTeamsByOrgId;
 
 async function getTeamById(client, args) {
   return client.querySingle(`\
-select auth::Team { id, slug, name, isPublic }
+select auth::Team { id, slug, name, isPublic, organization: { id } }
 filter .id = <uuid>$id
 limit 1;`, args);
 
@@ -628,3 +639,131 @@ select org { id };`, args);
 }
 
 module.exports.createOrganization = createOrganization;
+
+async function updateMemberRole(client, args) {
+  return client.querySingle(`\
+select (
+  update auth::Member
+  filter .id = <uuid>$memberId
+    and .organization.id = <uuid>$orgId
+    and exists (
+      select auth::CustomRole
+      filter .id = <uuid>$roleId
+        and .organization.id = <uuid>$orgId
+    )
+  set {
+    role := (select auth::CustomRole
+             filter .id = <uuid>$roleId
+               and .organization.id = <uuid>$orgId)
+  }
+) {
+  id,
+  account: { id },
+  organization: { id },
+  role: { id },
+  joinedAt
+}`, args);
+
+}
+
+module.exports.updateMemberRole = updateMemberRole;
+
+async function deleteTeamMemberships(client, args) {
+  return client.query(`\
+delete auth::TeamMember
+filter .member.id = <uuid>$memberId
+  and .member.organization.id = <uuid>$orgId`, args);
+
+}
+
+module.exports.deleteTeamMemberships = deleteTeamMemberships;
+
+async function deleteMemberById(client, args) {
+  return client.querySingle(`\
+with target := (select auth::Member
+                filter .id = <uuid>$memberId
+                  and .organization.id = <uuid>$orgId
+                limit 1)
+delete auth::Member
+filter .id = target.id`, args);
+
+}
+
+module.exports.deleteMemberById = deleteMemberById;
+
+async function updateTeam(client, args) {
+  return client.querySingle(`\
+select (
+  update auth::Team
+  filter .id = <uuid>$id
+    and .organization.id = <uuid>$organizationId
+  set {
+    name := <str>$name if <str>$name != '' else .name,
+    slug := <str>$slug if <str>$slug != '' else .slug,
+    isPublic := <bool>$isPublic if <bool>$setIsPublic else .isPublic
+  }
+) {
+  id,
+  slug,
+  name,
+  isPublic,
+  organization: { id }
+}`, args);
+
+}
+
+module.exports.updateTeam = updateTeam;
+
+async function deleteTeamMembershipsByTeam(client, args) {
+  return client.query(`\
+delete auth::TeamMember
+filter .team.id = <uuid>$id
+  and .team.organization.id = <uuid>$organizationId`, args);
+
+}
+
+module.exports.deleteTeamMembershipsByTeam = deleteTeamMembershipsByTeam;
+
+async function deleteTeam(client, args) {
+  return client.querySingle(`\
+with target := (select auth::Team
+                filter .id = <uuid>$id
+                  and .organization.id = <uuid>$organizationId
+                limit 1)
+delete auth::Team
+filter .id = target.id`, args);
+
+}
+
+module.exports.deleteTeam = deleteTeam;
+
+async function customRoleInUse(client, args) {
+  return client.queryRequiredSingle(`\
+select (
+  exists (select auth::Member filter .role.id = <uuid>$roleId)
+  or exists (select auth::Invitation filter .role.id = <uuid>$roleId)
+)`, args);
+
+}
+
+module.exports.customRoleInUse = customRoleInUse;
+
+async function deleteCustomRole(client, args) {
+  return client.querySingle(`\
+delete auth::CustomRole
+filter .id = <uuid>$roleId
+  and .organization.id = <uuid>$orgId`, args);
+
+}
+
+module.exports.deleteCustomRole = deleteCustomRole;
+
+async function deleteInvitation(client, args) {
+  return client.querySingle(`\
+delete auth::Invitation
+filter .id = <uuid>$id
+  and .organization.id = <uuid>$orgId`, args);
+
+}
+
+module.exports.deleteInvitation = deleteInvitation;

@@ -3,6 +3,7 @@ select auth::Invitation {
   email,
   accepted,
   expiresAt,
+  organization: { id },
   role: { id, name }
 }
 filter .id = <uuid>$id

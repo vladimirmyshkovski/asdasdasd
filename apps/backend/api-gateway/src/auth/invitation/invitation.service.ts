@@ -147,10 +147,14 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async revokeInvitation(id: string): Promise<RevokeInvitationResponse> {
+  async revokeInvitation(
+    id: string,
+    organizationId: string,
+  ): Promise<RevokeInvitationResponse> {
     try {
       const response = this.invitationService.revokeInvitation({
         id,
+        organizationId,
       });
       const result =
         await parseGRPCResponse<RevokeInvitationResponse>(response);

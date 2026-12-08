@@ -121,7 +121,7 @@ export class InvitationService {
         success: {
           id: invitation.id,
           email: invitation.email,
-          organizationId: '',
+          organizationId: invitation.organization?.id ?? '',
           roleId: invitation.role?.id || '',
           expiresAt: invitation.expiresAt
             ? new Date(invitation.expiresAt).getTime()
@@ -339,18 +339,32 @@ export class InvitationService {
     request: RevokeInvitationRequest,
   ): Promise<RevokeInvitationResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
-            message: 'Invitation ID is required',
+            message: 'Invitation ID and organization ID are required',
+          },
+        };
+      }
+
+      const result = await this.invitationDatabaseProvider.deleteInvitation({
+        id: request.id,
+        orgId: request.organizationId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
+            message: 'Invitation not found',
           },
         };
       }
 
       return {
         success: {
-          id: request.id,
+          id: result.id,
         },
       };
     } catch {

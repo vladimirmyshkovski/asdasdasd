@@ -154,11 +154,20 @@ export class TeamController {
     @Param('id') id: string,
     @Body() body: UpdateTeamRequestBodyDto,
   ): Promise<UpdateTeamResponseDto> {
+    const { success } = await this.teamService.getTeam(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.teamService.updateTeam(
       id,
       body.name ?? '',
       body.slug,
       body.isPublic,
+      organizationId,
     );
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
@@ -182,7 +191,15 @@ export class TeamController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteTeamResponseDto> {
-    const response = await this.teamService.deleteTeam(id);
+    const { success } = await this.teamService.getTeam(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
+    const response = await this.teamService.deleteTeam(id, organizationId);
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
       response.error ?? { code: TeamServiceErrorCode.TEAM_UNRECOGNIZED },

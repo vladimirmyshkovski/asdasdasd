@@ -108,10 +108,21 @@ export class CustomRoleResolver {
     this.logger.log('updateRole', { ...input, account: user.account });
 
     try {
+      const { success: role } = await this.customRoleService.getCustomRole(
+        input.id,
+      );
+      const organizationId = role?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.customRoleService.updateCustomRole(
         input.id,
         input.name ?? '',
         input.permissions,
+        organizationId,
       );
 
       if (success) {
