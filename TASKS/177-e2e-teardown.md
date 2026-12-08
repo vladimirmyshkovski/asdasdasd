@@ -1,7 +1,7 @@
 # Task #177: Tear down the CI e2e stack after every run
 
-**Status**: In Progress
-**Branch**: `feature/177-e2e-teardown`
+**Status**: Done
+**Branch**: `feature/177-e2e-teardown` (PR #220)
 **Source**: disk audit 2026-12-08; `.github/workflows/e2e.yml`, `infra/ci/Makefile`
 
 ---
@@ -33,3 +33,10 @@ the Gel volume behind:
 - Next Dev CI run leaves no `kvads-ci-*` containers and no `infra_ci_*` volumes.
 - A failed run still shows the captured service logs in the job summary.
 - PR image tags can be deleted after merge without `--force`.
+
+## Done (2026-12-08)
+
+- Merged via PR #220 (squash `29b0cc353`).
+- Dev CI skips E2E for CI-only changes, so the step is validated by local
+  `make -C infra/ci down` (6 containers, network and volumes removed) and will
+  run on the next code PR that executes E2E.
