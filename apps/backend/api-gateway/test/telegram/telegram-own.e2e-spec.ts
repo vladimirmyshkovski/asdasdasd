@@ -224,6 +224,23 @@ describe('Telegram own methods (e2e)', () => {
       channel = seedChannel(appId);
     });
 
+    it('rejects channel creation for an app from another organization', async () => {
+      const other = await freshApiKey();
+      const response = await api
+        .post('/telegram/channels')
+        .set('X-API-KEY', other.apiKey)
+        .send({ appId, username: 'cross-tenant', title: 't', about: 'a' });
+
+      expect(response.status).toBe(400);
+      // Message from TelegramAppService.getTelegramAppById (error envelope
+      // without a code message): proves the ownership check rejected first.
+      // Stringify the body: Nest wraps exception responses differently for
+      // HTTP and gRPC-derived errors.
+      expect(JSON.stringify(response.body)).toContain(
+        'Telegram app request failed',
+      );
+    });
+
     it('gets a channel by id', async () => {
       const response = await api
         .get(`/telegram/channels/${channel.id}`)

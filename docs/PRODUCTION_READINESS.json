@@ -129,9 +129,9 @@
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
-      "score": 75,
+      "score": 78,
       "status": "not-production-ready",
-      "last_audit": "2026-12-06",
+      "last_audit": "2026-12-08",
       "audit_doc": "docs/audits/telegram-readiness-reaudit-2026-12-06.md",
       "t1_blockers": [],
       "t1_closed": [
@@ -159,16 +159,6 @@
           "points_potential": 2
         },
         {
-          "item": "§8 Per-proto-domain README files",
-          "section": "8",
-          "points_potential": 2
-        },
-        {
-          "item": "§21 Review 6 EdgeQL queries without organizationId (bulk inserts + getAllTelegramAppIds)",
-          "section": "21",
-          "points_potential": 1
-        },
-        {
           "item": "§16 Remaining raw throw new Error paths → structured RpcException",
           "section": "16",
           "points_potential": 1
@@ -179,7 +169,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "T1-clean at 75/100 (gRPC health #172). Remaining: app/channel service-level MTProto tests, channel service split."
+      "next_steps": "T1-clean at 78/100. Remaining: §9 MTProto service-level tests (+3), §12 channel service split decision (+2), §16 raw throw paths (+1). Note: backlog ceiling is 84; run a fresh honest audit after these to reach the 85 threshold."
     },
     "billing-service": {
       "scope": "apps/backend/billing-service/",

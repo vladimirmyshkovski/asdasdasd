@@ -40,19 +40,22 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
-    @GqlUser() _user: { token: string; account: string },
+    @GqlUser() user: { token: string; account: string },
   ): Promise<CreateTelegramChannelsOutput> {
     const { channels: channelInputs } = input;
     const resultChannels: CreateTelegramChannelByIdOutput[] = [];
 
     for (const channelInput of channelInputs) {
       const { success, error } =
-        await this.telegramChannelService.createTelegramChannel({
-          appId: channelInput.appId,
-          username: channelInput.username,
-          title: '',
-          about: '',
-        });
+        await this.telegramChannelService.createTelegramChannel(
+          {
+            appId: channelInput.appId,
+            username: channelInput.username,
+            title: '',
+            about: '',
+          },
+          user.account,
+        );
       if (success) {
         resultChannels.push({
           id: success.id,

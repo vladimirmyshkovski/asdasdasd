@@ -49,8 +49,12 @@ export class TelegramChannelController {
   })
   async createTelegramChannel(
     @Body() request: CreateTelegramChannelDto,
+    @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
-    return await this.telegramChannelService.createTelegramChannel(request);
+    return await this.telegramChannelService.createTelegramChannel(
+      request,
+      user.organizationId,
+    );
   }
 
   /**
