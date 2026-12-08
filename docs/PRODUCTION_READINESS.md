@@ -3,7 +3,7 @@
 > Snapshot of production-readiness state per service / domain.
 > Append-only log of milestones. Score updates append a row to the "History" column of each domain.
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-08
 **Owner:** #96 production-readiness initiative (started 2026-07-15)
 **Threshold:** ≥85/100 + T1 (BLOCKING) clean + §3 no `[TODO]`. See [Tier System](./CHECKLISTS/SERVICE_READINESS.md#tier-system-added-2026-08-06) for T1/T2/T3 definitions.
 **Machine-readable state:** [`docs/PRODUCTION_READINESS.json`](./PRODUCTION_READINESS.json) — single source of truth for `t1_blockers[]` and `t3_backlog[]` per domain.
@@ -11,7 +11,8 @@
 ## TL;DR
 
 - **Audited:** 4 domains (api-gateway/src/auth at 95/100, api-gateway/src/cms at 88/100, api-gateway/src/telegram at **85/100 honest, ✅ production-ready, 0 T1** — see [re-audit](../audits/telegram-readiness-reaudit-2026-12-06.md), api-gateway/src/billing at **93/100 ✅**) + 2 backend surfaces (`apps/backend/billing-service` at **91/100 honest, ✅ production-ready**; `apps/backend/telegram-service` at **68/100 honest, ❌ NOT production-ready, 0 open T1 (1 PLANNED)**). auth, cms, **billing-gateway, billing-service and telegram-gateway** are ✅ production-ready; telegram-service requires T2 hardening before shipping.
-- **Not yet audited:** 2 api-gateway domains (`media/`, `payment/`) + 2 backend services (`auth-service`, `cms-service`) + 3 frontend apps
+- **auth-service honest audit (2026-12-08): 49/100, 6 T1 (3 critical) — NOT production-ready.** The service does no authorization and the gateway does not scope requests to the caller's org: cross-tenant member injection (Owner takeover), unprotected org update/delete, API keys minted for any org, invitation acceptance that never inserts a Member, seven fake-success mutations, and `@Public` member/invitation PII. Fix order: #179 → #180 → #181 → #182, then re-audit. See [audit](../audits/auth-service-honest-audit-2026-12-08.md).
+- **Not yet audited:** 2 api-gateway domains (`media/`, `payment/`) + 1 backend service (`cms-service`) + 3 frontend apps
 - **billing honest audit (2026-08-06)** — 6 Tier-1 BLOCKERS (no auth on `BillingResolver`, no HMAC on `NowPaymentsWebhookController`, no idempotency on financial ops, `PlanFeature.unitPriceCents: float64`, Telegram secrets hardcoded in `common/configs/config.ts`, no Zod config); 0/100 on §3, 0/10 on §9, 0/5 on §4, 0/5 on §11. Service is **boilerplate-copied from telegram-service** and never properly customized — multiple files still reference Telegram (`app.logger.ts`, `common/configs/config.ts` hardcodes apiId/apiHash/session, `client.options.ts` only registers telegram gRPC clients, `common/dto/index.ts` exports Telegram DTOs, `common/provider/client.provider.ts` is `TelegramClientProvider`). Architectural bugs: `InvoiceService.processNowPaymentsWebhook` does NOT credit `OrganizationResourceWallet` on `invoice_paid` (money never moves); `PlanService.activatePlan` hardcodes `1000 CmsPosts` instead of reading `BillingPlan.features`. Spec drift: BILLING.md says `BillingPeriod: enum<Monthly, Yearly>` + `BillingPlan.product_type: str` — neither in esdl. **New checklist needed:** `docs/CHECKLISTS/SERVICE_READINESS.gRPC.md` (sections 16-21) before next backend-service audit. See [audit](../audits/billing-honest-audit-2026-08-06.md).
 - **auth honest re-audit (2026-07-28)** — claimed 99/100 was "incremental +1pt per PR" without rigorous re-audit, same inflation pattern as cms "100/100" before its honest audit. Real gaps: §12 firstValueFrom + try/catch duplication (-4), §2 try/catch in controllers (-2), §7 no kvads_auth_* metrics (-2), §10 remaining CVEs (-2), §3 permission gate coverage (-2), plus -1 each §1/§4/§8/§11/§13/§15.
 - **cms 82 → 88** via PR #121 (audit-closure batch: §2 +1 healthchecks, §3 +1 narrowing verified, §4 +2 decorators effective, §9 +2 restore e2e tests) + PR #124 (throttler scoped-providers refactor, architectural cleanup, no score change)
@@ -40,7 +41,7 @@
 
 | Service                  | Status      | Notes                                    |
 | ------------------------ | ----------- | ---------------------------------------- |
-| `auth-service`           | not audited | shares types with `api-gateway/auth`     |
+| `auth-service`           | 49/100 honest — ❌ NOT production-ready (6 T1, 3 critical) | 2026-12-08 audit: cross-tenant member injection, unprotected org delete, API-key minting; invitation accept broken; 7 no-op mutations; `@Public` PII. Fixes #179-#182, then re-audit. See [audit](../audits/auth-service-honest-audit-2026-12-08.md). |
 | `cms-service`            | not audited | —                                        |
 | `telegram-service`       | 75/100 honest | ❌ NOT production-ready (0 open T1; 1 PLANNED) | 2026-12-07 | T1-TS-2 closed (#160); T1-TS-1 PLANNED. Bot controller (#160); 32 unit tests incl. app/channel providers + OrganizationIdGuard (#167/#170); EdgeQL count + Bull job ids (#171); grpc.health.v1 + e2e probe (#172). Open work: app/channel service-level MTProto tests, §12 channel split. See [re-audit](../audits/telegram-readiness-reaudit-2026-12-06.md). |
 | `payment-service`        | WIP         | WIP per AGENTS.md (build skipped)        |
@@ -52,6 +53,8 @@
 | `apps/frontend/publications` | not audited | Publications viewer — minimal |
 
 ## Recent milestones (append-only)
+
+- **2026-12-08** — **auth-service honest audit — 49/100, 6 T1 (3 critical), ❌ NOT production-ready** — TASKS/178, audit at [`auth-service-honest-audit-2026-12-08.md`](../audits/auth-service-honest-audit-2026-12-08.md). The service trusts request-supplied `organizationId`/`accountId`/`roleId` and delegates all enforcement to the gateway, which checks the `X-Org-Id` header instead of the payload org: (1) member injection gives Owner in any org, (2) org update/delete/soft-delete has only `ApiKeyGuard` and hard delete cascades every tenant table, (3) API keys can be minted for any org. Plus invitation accept never inserts a Member, seven mutations return fake success, and `@Public` member/invitation lookups leak emails. Fixes: #179 tenant scoping, #180 invitation, #181 no-ops, #182 PII + re-audit.
 
 - **2026-12-07** — **billing-gateway 88 → 93 + billing-service boot fix** — PR #216 (TASKS/174) adds a 26-test in-process resolver e2e: real GraphQL + `GqlAuthGuard` + `PermissionGuard`, mocked gRPC clients, covering 401/403/validation/happy paths for all 7 operations. While preparing it, billing-service was found unable to boot (bare `GelModule` + plain `{ database }` as `GEL_CLIENT`) and api-gateway ignored `BILLING_SERVICE_URL`; both fixed, with an `AppModule` compile smoke test. Remaining T3: full-stack gateway→billing e2e (blocked on a real Gel Auth token), domain error helper.
 

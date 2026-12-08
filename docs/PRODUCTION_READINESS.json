@@ -1,6 +1,6 @@
 {
   "$schema_version": "1.0",
-  "schema_updated_at": "2026-08-27",
+  "schema_updated_at": "2026-12-08",
   "source_of_truth": "docs/CHECKLISTS/SERVICE_READINESS.md",
   "human_readable_mirror": "docs/PRODUCTION_READINESS.md",
   "audit_methodology": "Each domain audit reads the 15 sections from docs/CHECKLISTS/SERVICE_READINESS.md, performs grep + targeted reads across the domain code, scores per section, identifies T1 blockers (per Tier System), writes the audit at docs/audits/<domain>-honest-audit-<YYYY-MM-DD>.md, then updates this JSON.",
@@ -316,6 +316,84 @@
         }
       ],
       "next_steps": "Production-ready at 93/100 with 0 T1. Remaining T3: full-stack gateway→billing e2e (blocked on a real Gel Auth client token; REST signAs JWT is not accepted by getCurrentAccount), domain error helper."
+    },
+    "auth-service": {
+      "scope": "apps/backend/auth-service/",
+      "score": 49,
+      "status": "not-production-ready",
+      "last_audit": "2026-12-08",
+      "audit_doc": "docs/audits/auth-service-honest-audit-2026-12-08.md",
+      "t1_blockers": [
+        {
+          "id": "T1-AS-1",
+          "severity": "CRITICAL",
+          "summary": "Cross-tenant member injection -> Owner takeover",
+          "evidence": "apps/backend/api-gateway/src/auth/member/member.controller.ts:77-89; guards/permission.guard.ts:65-68; apps/backend/auth-service/src/member/member.service.ts:36-41; dbqueries/member/addMember.edgeql"
+        },
+        {
+          "id": "T1-AS-2",
+          "severity": "CRITICAL",
+          "summary": "Organization update/delete/soft-delete has no authorization; hard delete cascades every tenant table",
+          "evidence": "apps/backend/api-gateway/src/auth/organization/organization.controller.ts:169-249; apps/backend/auth-service/src/organization/organization.service.ts:266-325; dbqueries/organization/deleteOrganizationById.edgeql"
+        },
+        {
+          "id": "T1-AS-3",
+          "severity": "CRITICAL",
+          "summary": "API-key create/list/revoke trusts body organizationId -> mint a key for any org",
+          "evidence": "apps/backend/api-gateway/src/auth/apikey/apikey.rest.controller.ts:70-129; apps/backend/auth-service/src/apikey/apikey.service.ts:47-75"
+        },
+        {
+          "id": "T1-AS-4",
+          "severity": "HIGH",
+          "summary": "@Public member/invitation lookups leak emails, roles and permissions",
+          "evidence": "apps/backend/api-gateway/src/auth/member/member.controller.ts:95-107; invitation/invitation.controller.ts:105-115"
+        },
+        {
+          "id": "T1-AS-5",
+          "severity": "HIGH",
+          "summary": "Invitation acceptance requires OrgInvite (invitee 403) and never inserts a Member",
+          "evidence": "apps/backend/api-gateway/src/auth/invitation/invitation.controller.ts:157-170; apps/backend/auth-service/src/invitation/invitation.service.ts:244-310; dbqueries/invitation/acceptInvitation.edgeql"
+        },
+        {
+          "id": "T1-AS-6",
+          "severity": "HIGH",
+          "summary": "Seven mutations return fake success without DB writes (member/team/role delete, invitation revoke, account update)",
+          "evidence": "apps/backend/auth-service/src/member/member.service.ts:154-226; team/team.service.ts:166-218; role/role.service.ts:166-225; invitation/invitation.service.ts:326-350; auth/auth.service.ts:63-77"
+        }
+      ],
+      "t3_backlog": [
+        {
+          "item": "CacheModule/CacheInterceptor is dead config for gRPC (trackBy returns undefined) yet opens Redis",
+          "section": "2",
+          "points_potential": 1
+        },
+        {
+          "item": "Hardcoded 0.0.0.0:4001 and MESSAGE_SERVICE_* config names; no env schema/fail-fast",
+          "section": "11",
+          "points_potential": 2
+        },
+        {
+          "item": "Dependency alignment: @nestjs/cli 9 vs Nest 11, cache-manager 7 vs redis-yet 5; unused posthog/novu/ioredis",
+          "section": "10",
+          "points_potential": 2
+        },
+        {
+          "item": "grpc.health.v1 health check + graceful shutdown",
+          "section": "2",
+          "points_potential": 1
+        },
+        {
+          "item": "Per-domain gRPC docs (docs/auth/grpc/) and proto BC policy",
+          "section": "8/14",
+          "points_potential": 2
+        },
+        {
+          "item": "audit_log coverage beyond OrganizationCreate",
+          "section": "7",
+          "points_potential": 1
+        }
+      ],
+      "next_steps": "49/100 with 6 T1 (3 critical: cross-tenant member injection, unprotected org delete, API-key minting). Fix order: #179 tenant scoping -> #180 invitation accept -> #181 no-op mutations -> #182 public PII, then re-audit. NOT production-ready until all T1 close and score >=85."
     }
   },
   "untracked": {
@@ -344,11 +422,6 @@
       }
     ],
     "backend-services": [
-      {
-        "name": "auth-service",
-        "scope": "apps/backend/auth-service/",
-        "note": "shares types with api-gateway/auth — separate audit pending"
-      },
       {
         "name": "cms-service",
         "scope": "apps/backend/cms-service/"
