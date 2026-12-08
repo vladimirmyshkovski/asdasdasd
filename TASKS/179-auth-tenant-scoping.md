@@ -1,0 +1,38 @@
+# Task #179: auth-service tenant scoping (T1-AS-1..3)
+
+**Status**: Backlog
+**Branch**: `feature/179-auth-tenant-scoping`
+**Source**: `docs/audits/auth-service-honest-audit-2026-12-08.md` → T1-AS-1, T1-AS-2, T1-AS-3
+
+---
+
+## Description
+
+The auth gateway authenticates the caller but never verifies that the organization in
+the request is the caller's organization. Three critical paths follow:
+
+- `POST /auth/members` / `POST /auth/invitations` / `POST /auth/customroles` — guard checks
+  the `X-Org-Id` header while the service writes to `body.organizationId`; `roleId` is not
+  checked against the org → Owner takeover.
+- `PATCH|DELETE|POST /auth/organizations/:id[/soft-delete]` — no `PermissionGuard`; the
+  service mutates by id only; hard delete cascades every tenant table.
+- `POST|GET /api-keys`, `POST /api-keys/:id/revoke` — JWT user supplies `organizationId`,
+  no membership check; the minted key then grants that org.
+
+## Changes
+
+- Gateway: on every org-scoped route compare the path/body `organizationId` with the
+  authenticated key's org (`ApiKeyGuard`) or verify membership/permission for JWT callers.
+  Add `@RequirePermission('OrgChangeRoles')` to org update/delete/soft-delete and API-key
+  routes; team routes reuse `OrgChangeRoles` (shortcut: dedicated `Team*`/`ApiKey*` enum
+  values when the permission enum is next extended).
+- Service: `addMember.edgeql` / `createInvitation` / `createCustomRole` assert that
+  `roleId` belongs to `organizationId`; member create must not accept an arbitrary role.
+- `deleteOrganizationById` keeps the cascade but only after the gateway tenant check.
+- e2e: new `multi-tenant.e2e-spec.ts` — two orgs, cross-org member create / org patch /
+  org delete / key mint all rejected (403/404).
+
+## Acceptance
+
+- Cross-tenant attempts return 403/404; own-org flows unchanged.
+- `pnpm test:e2e:local:teardown` green; readiness T1-AS-1..3 closed in `t1_closed`.
