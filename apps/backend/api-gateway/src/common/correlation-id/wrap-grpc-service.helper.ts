@@ -32,9 +32,15 @@ export function wrapGrpcServiceWithMetadata<T extends object>(service: T): T {
       }
       return (...args: unknown[]) => {
         const metadata = new Metadata();
-        const correlationId = correlationIdStorage.getStore()?.correlationId;
-        if (correlationId) {
-          metadata.add('x-request-id', correlationId);
+        const store = correlationIdStorage.getStore();
+        if (store?.correlationId) {
+          metadata.add('x-request-id', store.correlationId);
+        }
+        // Tenant scope for downstream services. cms-service overwrites the
+        // request's organizationId from this metadata and rejects a missing
+        // value; other services ignore it today.
+        if (store?.organizationId) {
+          metadata.add('x-organization-id', store.organizationId);
         }
         // Cast through `unknown` so we can append the metadata argument
         // to whatever typed signature the underlying method exposes

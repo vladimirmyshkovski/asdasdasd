@@ -36,6 +36,6 @@ select Publication {
   completedOrdersCount,
   canceledOrdersCount
 }
-filter .channelId = <uuid>$channelId
+filter .channelId = <uuid>$channelId and .organizationId = <uuid>$organizationId
 offset <optional int32>$offset
 limit <optional int32>$limit

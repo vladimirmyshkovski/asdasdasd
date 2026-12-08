@@ -74,6 +74,7 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationJoinsOrderById(
@@ -112,6 +113,7 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationViewsOrderById(
@@ -154,6 +156,7 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderById(
@@ -212,6 +215,7 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationJoinsOrderExecutionById(
@@ -251,6 +255,7 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationViewsOrderExecutionById(
@@ -290,6 +295,7 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationActionOrderExecutionModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderExecutionById(
@@ -306,6 +312,7 @@ export class PublicationActionOrderExecutionResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => [PublicationActionOrderExecutionModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationEmojisOrderExecutionsByActor(

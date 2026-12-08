@@ -7,6 +7,7 @@ import {
 import { IsOptional, IsUUID } from "class-validator";
 
 export class DeleteContentByIdRequestDto {
+  organizationId?: string;
   @IsOptional()
   @IsUUID()
   id?: string;

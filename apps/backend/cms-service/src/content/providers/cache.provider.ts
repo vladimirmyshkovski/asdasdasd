@@ -20,8 +20,12 @@ export class ContentCacheProvider implements ContentProvider {
 
   constructor(private readonly database: ContentDatabaseProvider) {}
 
-  private generateCacheKey(args: { id: string }): string {
-    return `${CACHE_KEY_PREFIX}:${args.id}`;
+  private generateCacheKey(args: {
+    id: string;
+    organizationId: string;
+  }): string {
+    // Org is part of the key: content ids are global, visibility is per tenant.
+    return `${CACHE_KEY_PREFIX}:${args.organizationId}:${args.id}`;
   }
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
@@ -32,7 +36,12 @@ export class ContentCacheProvider implements ContentProvider {
     input: UpdateContentByIdArgs,
   ): Promise<UpdateContentByIdReturns> {
     const result = await this.database.updateContentById(input);
-    await this.cacheManager.del(this.generateCacheKey({ id: input.id }));
+    await this.cacheManager.del(
+      this.generateCacheKey({
+        id: input.id,
+        organizationId: input.organizationId,
+      }),
+    );
     return result;
   }
 

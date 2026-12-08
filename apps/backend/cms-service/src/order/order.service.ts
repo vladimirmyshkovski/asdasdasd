@@ -39,6 +39,7 @@ import { PublicationActionOrderDatabaseProvider } from './provider';
 import { OrderPaymentService } from './payment/order.payment.service';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
+import { requireOrganizationId } from '../common/require-organization-id';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -58,6 +59,7 @@ export class PublicationActionOrderService {
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
+    const organizationId = requireOrganizationId(request);
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -66,12 +68,14 @@ export class PublicationActionOrderService {
 
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
+      organizationId,
     });
 
-    const { organizationId } =
-      await this.orderReactionService.getTelegramChannelById({
-        id: channelId || '',
-      });
+    // Scoped lookup rejects a channel owned by another organization.
+    await this.orderReactionService.getTelegramChannelById({
+      id: channelId || '',
+      organizationId,
+    });
 
     const { balance } = await this.orderPaymentService.getBalanceByAccount({
       organizationId,
@@ -109,6 +113,7 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    const organizationId = requireOrganizationId(request);
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -117,12 +122,14 @@ export class PublicationActionOrderService {
 
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
+      organizationId,
     });
 
-    const { organizationId } =
-      await this.orderReactionService.getTelegramChannelById({
-        id: channelId || '',
-      });
+    // Scoped lookup rejects a channel owned by another organization.
+    await this.orderReactionService.getTelegramChannelById({
+      id: channelId || '',
+      organizationId,
+    });
 
     const { balance } = await this.orderPaymentService.getBalanceByAccount({
       organizationId,
@@ -160,9 +167,11 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    const organizationId = requireOrganizationId(request);
     const order =
       await this.orderLifecycleService.getPublicationEmojisOrderById({
         id: request.orderId,
+        organizationId,
       });
     if (order) {
       const { value, currencyId } =
@@ -173,6 +182,7 @@ export class PublicationActionOrderService {
       const { channelId, postId } =
         await this.publicationService.getPublicationById({
           id: order.publicationId,
+          organizationId,
         });
 
       if (!channelId) {
@@ -187,10 +197,11 @@ export class PublicationActionOrderService {
         );
       }
 
-      const { organizationId } =
-        await this.orderReactionService.getTelegramChannelById({
-          id: channelId || '',
-        });
+      // Scoped lookup rejects a channel owned by another organization.
+      await this.orderReactionService.getTelegramChannelById({
+        id: channelId || '',
+        organizationId,
+      });
 
       const app = await this.orderReactionService.getTelegramAppById({
         id: request.telegramAppId,
@@ -212,7 +223,10 @@ export class PublicationActionOrderService {
             postId,
             order.emoji.emoji,
           );
-          this.orderReactionService.addResender(request.telegramAppId);
+          this.orderReactionService.addResender(
+            request.telegramAppId,
+            organizationId,
+          );
           const outcomeOperation =
             await this.orderPaymentService.createPaymentOperation({
               amountId,

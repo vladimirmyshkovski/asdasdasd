@@ -62,9 +62,9 @@ export class OrderReactionService {
     @Inject(TELEGRAM_POST_SERVICE_NAME) private telegramPostClient: ClientGrpc,
   ) {}
 
-  addResender(telegramAppId: string) {
+  addResender(telegramAppId: string, organizationId: string) {
     const interval = setInterval(async () => {
-      await this.checkUserOrderExecutions(telegramAppId);
+      await this.checkUserOrderExecutions(telegramAppId, organizationId);
     }, 5000);
     this.schedulerRegistry.addInterval(telegramAppId, interval);
   }
@@ -111,10 +111,14 @@ export class OrderReactionService {
 
   async getTelegramChannelById(request: {
     id: string;
+    organizationId: string;
   }): Promise<GetTelegramChannelByIdSuccessResponse> {
-    const { id } = request;
+    const { id, organizationId } = request;
     const { success, error } = await parseGRPCResponse(
-      this.telegramChannelGRPCService.getTelegramChannelById({ id }),
+      this.telegramChannelGRPCService.getTelegramChannelById({
+        id,
+        organizationId,
+      }),
     );
 
     if (!error && success) {
@@ -143,15 +147,23 @@ export class OrderReactionService {
     return checkResult.success.isReacted;
   }
 
-  async checkUserOrderExecutions(telegramAppId: string): Promise<void> {
+  async checkUserOrderExecutions(
+    telegramAppId: string,
+    organizationId: string,
+  ): Promise<void> {
     const orderExecutions =
       await this.database.getPublicationEmojisOrderExecutionsByTelegramAppId({
         telegramAppId,
+        organizationId,
       });
     for (const orderExecution of orderExecutions) {
       const orderId = orderExecution.orderId;
       if (orderId != null) {
-        await this.resendReaction({ telegramAppId, orderId });
+        await this.resendReaction({
+          telegramAppId,
+          orderId,
+          organizationId,
+        });
       }
     }
   }
@@ -159,12 +171,15 @@ export class OrderReactionService {
   async resendReaction({
     telegramAppId,
     orderId,
+    organizationId,
   }: {
     telegramAppId: string;
     orderId: string;
+    organizationId: string;
   }): Promise<void> {
     const order = await this.database.getPublicationEmojisOrderById({
       id: orderId,
+      organizationId,
     });
     if (!order) {
       throw new Error('resendReaction::order not exist');
@@ -174,6 +189,7 @@ export class OrderReactionService {
     const emoji = order.emoji.emoji;
     const publication = await this.publicationService.getPublicationById({
       id: order.publicationId,
+      organizationId,
     });
     const postId = publication.postId;
     if (!postId) {

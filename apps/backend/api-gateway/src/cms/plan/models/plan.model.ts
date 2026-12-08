@@ -6,6 +6,7 @@ import { TelegramChannelModel } from '../../../telegram/channel/models';
 
 @ObjectType()
 export class PlanModel implements Plan {
+  organizationId: string;
   @Field(() => ID)
   id: string;
 

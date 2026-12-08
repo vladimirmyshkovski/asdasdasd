@@ -90,6 +90,7 @@ export class PlanResolver {
     throw new GraphQLError(error?.message ?? 'restorePlanById failed');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PlanModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlanById(@Args('id', { type: () => ID }) id: string) {
@@ -99,6 +100,7 @@ export class PlanResolver {
     return { id, ...success };
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => [PlanModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPlansByChannelId(
@@ -132,7 +134,8 @@ export class PlanResolver {
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async channel(@Parent() plan: PlanModel, @Context() context: any) {
     const id = plan.channelId;
-    const organizationId = context.req?.user?.organizationId ?? '';
+    const organizationId =
+      context.req?.organizationId ?? context.req?.user?.organizationId ?? '';
 
     if (id) {
       const { success } =

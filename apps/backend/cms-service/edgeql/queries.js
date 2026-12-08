@@ -7,6 +7,7 @@
 async function createContent(client, args) {
   return client.queryRequiredSingle(`\
 insert Content {
+  organizationId := <uuid>$organizationId,
   raw := <json>$raw,
   versionId := <str>$versionId,
   prev := <optional uuid>$prevContentId,
@@ -17,28 +18,27 @@ insert Content {
 
 module.exports.createContent = createContent;
 
-async function getMessageContentByContentId(client, args) {
-  return client.query(`\
+async function getMessageContent(client, args) {
+  return client.querySingle(`\
 select MessageContent {
-  id,
+  content,
   prev,
   text,
   url
 }
-filter .content.id = <uuid>$contentId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
+filter .id = <uuid>$id and .content.organizationId = <uuid>$organizationId
+limit 1`, args);
 
 }
 
-module.exports.getMessageContentByContentId = getMessageContentByContentId;
+module.exports.getMessageContent = getMessageContent;
 
 async function isContentDeletedById(client, args) {
   return client.querySingle(`\
 select Content {
   isDeleted
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 limit 1`, args);
 
 }
@@ -48,7 +48,7 @@ module.exports.isContentDeletedById = isContentDeletedById;
 async function switchIsDeletedContentById(client, args) {
   return client.querySingle(`\
 update Content
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
     isDeleted := <bool>$isDeleted
 };`, args);
@@ -57,22 +57,10 @@ set{
 
 module.exports.switchIsDeletedContentById = switchIsDeletedContentById;
 
-async function getContentByRawAndVersionId(client, args) {
-  return client.query(`\
-select Content {
-  raw,
-  versionId
-}
-filter .raw = <json>$raw and .versionId = <str>$versionId`, args);
-
-}
-
-module.exports.getContentByRawAndVersionId = getContentByRawAndVersionId;
-
 async function updateContentById(client, args) {
   return client.querySingle(`\
 update Content
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
     raw := <json>$raw,
     prev := <optional uuid>$prevContentId,
@@ -83,148 +71,10 @@ set{
 
 module.exports.updateContentById = updateContentById;
 
-async function updateMessageContentById(client, args) {
-  return client.querySingle(`\
-update MessageContent
-filter .id = <uuid>$id
-set{
-    content := (( select Content filter .id = <uuid>$contentId )),
-    prev := <optional uuid>$prevId,
-    text := <optional str>$text,
-    url := <optional str>$url
-}`, args);
-
-}
-
-module.exports.updateMessageContentById = updateMessageContentById;
-
-async function getContents(client, args) {
-  return client.query(`\
-select Content {
-  raw,
-  versionId,
-  prev,
-  next
-}
-offset <optional int64>$offset
-limit <optional int64>$limit`, args);
-
-}
-
-module.exports.getContents = getContents;
-
-async function createPublicationEmojisOrder(client, args) {
-  return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-  expireDate := <optional str>$expireDate,
-insert PublicationEmojisOrder {
-  publication := (( select Publication filter .id = <uuid>$publicationId )),
-  emoji := ((
-    insert PublicationEmoji {
-      emoji := <str>$emoji,
-    } unless conflict on .emoji
-      else (
-        select PublicationEmoji filter .emoji = <str>$emoji
-      )
-  )),
-  count := <int32>$count,
-  amountId := <uuid>$amountId,
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
-  expireAt := to_datetime(expireDate)
-}`, args);
-
-}
-
-module.exports.createPublicationEmojisOrder = createPublicationEmojisOrder;
-
-async function getContentById(client, args) {
-  return client.querySingle(`\
-select Content {
-  raw,
-  versionId,
-  prev,
-  next
-}
-filter .id = <uuid>$id
-limit 1`, args);
-
-}
-
-module.exports.getContentById = getContentById;
-
-async function getJobById(client, args) {
-  return client.querySingle(`\
-select PublicationJob {
-  jobId,
-  publicationId := .publication.id,
-  # startDate := to_str(.publication.startAt),
-  # endDate := to_str(.publication.endAt)
-}
-filter .id = <uuid>$id
-limit 1`, args);
-
-}
-
-module.exports.getJobById = getJobById;
-
-async function getMessageContent(client, args) {
-  return client.querySingle(`\
-select MessageContent {
-  content,
-  prev,
-  text,
-  url
-}
-filter .id = <uuid>$id
-limit 1`, args);
-
-}
-
-module.exports.getMessageContent = getMessageContent;
-
-async function createJob(client, args) {
-  return client.queryRequiredSingle(`\
-insert PublicationJob {
-  jobId := <str>$jobId,
-  publication := (select Publication filter Publication.id = <uuid>$publicationId),
-  startAt := <datetime>$startAt,
-  endAt := <datetime>$endAt
-}`, args);
-
-}
-
-module.exports.createJob = createJob;
-
-async function createPublicationJoinsOrder(client, args) {
-  return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-  expireDate := <optional str>$expireDate,
-insert PublicationJoinsOrder {
-  publication := (( select Publication filter .id = <uuid>$publicationId )),
-  count := <int32>$count,
-  amountId := <uuid>$amountId,
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
-  expireAt := to_datetime(expireDate)
-}`, args);
-
-}
-
-module.exports.createPublicationJoinsOrder = createPublicationJoinsOrder;
-
 async function createMessageContent(client, args) {
   return client.queryRequiredSingle(`\
 insert MessageContent {
-  content := (( select Content filter .id = <uuid>$contentId )),
+  content := (( select Content filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId )),
   prev := <optional uuid>$prevId,
   text := <optional str>$text,
   url := <optional str>$url
@@ -234,146 +84,53 @@ insert MessageContent {
 
 module.exports.createMessageContent = createMessageContent;
 
-async function createPublicationViewsOrder(client, args) {
-  return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-  expireDate := <optional str>$expireDate,
-insert PublicationViewsOrder {
-  publication := (( select Publication filter .id = <uuid>$publicationId )),
-  count := <int32>$count,
-  amountId := <uuid>$amountId,
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
-  expireAt := to_datetime(expireDate)
-}`, args);
-
-}
-
-module.exports.createPublicationViewsOrder = createPublicationViewsOrder;
-
-async function createPublicationViewsOrderExecution(client, args) {
-  return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-
-insert PublicationActionOrderExecution {
-  order := (( select PublicationViewsOrder filter .id = <uuid>$orderId )),
-  actor := (Platform.Telegram, <uuid>$telegramAppId),
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
-}`, args);
-
-}
-
-module.exports.createPublicationViewsOrderExecution = createPublicationViewsOrderExecution;
-
-async function getPublicationEmojisOrderExecutionByOrderAndApp(client, args) {
+async function updateMessageContentById(client, args) {
   return client.querySingle(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  orderId := .order.id,
-  actor,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
+update MessageContent
+filter .id = <uuid>$id and .content.organizationId = <uuid>$organizationId
+set{
+    content := (( select Content filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId )),
+    prev := <optional uuid>$prevId,
+    text := <optional str>$text,
+    url := <optional str>$url
+}`, args);
+
 }
-filter .actor.actorId = <uuid>$telegramAppId and .orderId = <uuid>$orderId
+
+module.exports.updateMessageContentById = updateMessageContentById;
+
+async function getJobById(client, args) {
+  return client.querySingle(`\
+select PublicationJob {
+  jobId,
+  publicationId := .publication.id,
+  # startDate := to_str(.publication.startAt),
+  # endDate := to_str(.publication.endAt)
+}
+filter .id = <uuid>$id and .publication.organizationId = <uuid>$organizationId
 limit 1`, args);
 
 }
 
-module.exports.getPublicationEmojisOrderExecutionByOrderAndApp = getPublicationEmojisOrderExecutionByOrderAndApp;
+module.exports.getJobById = getJobById;
 
-async function getPublicationEmojisOrderExecutionsByTelegramAppId(client, args) {
-  return client.query(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  orderId := .order.id,
-  actor,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .actor.actorId = <uuid>$telegramAppId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
-
-}
-
-module.exports.getPublicationEmojisOrderExecutionsByTelegramAppId = getPublicationEmojisOrderExecutionsByTelegramAppId;
-
-async function createPublicationEmojisOrderExecution(client, args) {
+async function createJob(client, args) {
   return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-
-insert PublicationActionOrderExecution {
-  order := (( select PublicationEmojisOrder filter .id = <uuid>$orderId )),
-  actor := (Platform.Telegram, <uuid>$telegramAppId),
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
+insert PublicationJob {
+  jobId := <str>$jobId,
+  publication := (select Publication filter Publication.id = <uuid>$publicationId and Publication.organizationId = <uuid>$organizationId),
+  startAt := <datetime>$startAt,
+  endAt := <datetime>$endAt
 }`, args);
 
 }
 
-module.exports.createPublicationEmojisOrderExecution = createPublicationEmojisOrderExecution;
-
-async function getPublicationJoinsOrderById(client, args) {
-  return client.querySingle(`\
-select PublicationJoinsOrder {
-  id,
-  amountId,
-  publication: {
-    id
-  },
-  publicationId := .publication.id,
-  count,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-  expireDate := to_str(.expireAt),
-}
-filter .id = <uuid>$id`, args);
-
-}
-
-module.exports.getPublicationJoinsOrderById = getPublicationJoinsOrderById;
-
-async function createPublicationJoinsOrderExecution(client, args) {
-  return client.queryRequiredSingle(`\
-with
-  startDate := <optional str>$startDate,
-  endDate := <optional str>$endDate,
-
-insert PublicationActionOrderExecution {
-  order := (( select PublicationJoinsOrder filter .id = <uuid>$orderId )),
-  actor := (Platform.Telegram, <uuid>$telegramAppId),
-  startAt := to_datetime(startDate) if len(startDate) > 5
-    else datetime_of_statement(),
-  endAt := to_datetime(endDate) if len(endDate) > 5
-    else datetime_of_statement(),
-}`, args);
-
-}
-
-module.exports.createPublicationJoinsOrderExecution = createPublicationJoinsOrderExecution;
+module.exports.createJob = createJob;
 
 async function createPlan(client, args) {
   return client.queryRequiredSingle(`\
 insert Plan {
+  organizationId := <uuid>$organizationId,
   channelId := <uuid>$channelId,
   name := <str>$name,
   startAt := to_datetime(<optional str>$startDate) ?? datetime_current(),
@@ -384,25 +141,20 @@ insert Plan {
 
 module.exports.createPlan = createPlan;
 
-async function getPublicationViewsOrderById(client, args) {
+async function getContentById(client, args) {
   return client.querySingle(`\
-select PublicationViewsOrder {
-  id,
-  amountId,
-  publication: {
-    id
-  },
-  publicationId := .publication.id,
-  count,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-  expireDate := to_str(.expireAt),
+select Content {
+  raw,
+  versionId,
+  prev,
+  next
 }
-filter .id = <uuid>$id`, args);
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+limit 1`, args);
 
 }
 
-module.exports.getPublicationViewsOrderById = getPublicationViewsOrderById;
+module.exports.getContentById = getContentById;
 
 async function getPlanById(client, args) {
   return client.querySingle(`\
@@ -421,11 +173,27 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
-filter .id = <uuid>$id`, args);
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId`, args);
 
 }
 
 module.exports.getPlanById = getPlanById;
+
+async function getMessageContentByContentId(client, args) {
+  return client.query(`\
+select MessageContent {
+  id,
+  prev,
+  text,
+  url
+}
+filter .content.id = <uuid>$contentId and .content.organizationId = <uuid>$organizationId
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
+
+}
+
+module.exports.getMessageContentByContentId = getMessageContentByContentId;
 
 async function getPlans(client, args) {
   return client.query(`\
@@ -445,6 +213,7 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
+filter .organizationId = <uuid>$organizationId
 offset <optional int64>$offset
 limit <optional int64>$limit`, args);
 
@@ -470,13 +239,29 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
-filter .channelId = <uuid>$channelId
+filter .channelId = <uuid>$channelId and .organizationId = <uuid>$organizationId
 offset <optional int64>$offset
 limit <optional int64>$limit`, args);
 
 }
 
 module.exports.getPlansByChannelId = getPlansByChannelId;
+
+async function getContents(client, args) {
+  return client.query(`\
+select Content {
+  raw,
+  versionId,
+  prev,
+  next
+}
+filter .organizationId = <uuid>$organizationId
+offset <optional int64>$offset
+limit <optional int64>$limit`, args);
+
+}
+
+module.exports.getContents = getContents;
 
 async function getPlansByChannelIds(client, args) {
   return client.query(`\
@@ -496,7 +281,7 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
-filter .channelId in array_unpack(<array<uuid>>$channelIds)
+filter .channelId in array_unpack(<array<uuid>>$channelIds) and .organizationId = <uuid>$organizationId
 offset <optional int64>$offset
 limit <optional int64>$limit`, args);
 
@@ -548,48 +333,16 @@ select Plan {
   offset <optional int32>$offset
   limit <optional int32>$limit
 }
-filter .id = <uuid>$id`, args);
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId`, args);
 
 }
 
 module.exports.getPublicationsByPlanId = getPublicationsByPlanId;
 
-async function isPlanDeletedById(client, args) {
-  return client.querySingle(`\
-select Plan {
-  isDeleted
-}
-filter .id = <uuid>$id
-limit 1`, args);
-
-}
-
-module.exports.isPlanDeletedById = isPlanDeletedById;
-
-async function getPublicationViewsOrdersExecutionByTelegramAppId(client, args) {
-  return client.query(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  actor,
-  orderId := .order.id,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .actor.actorId = <uuid>$telegramAppId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
-
-}
-
-module.exports.getPublicationViewsOrdersExecutionByTelegramAppId = getPublicationViewsOrdersExecutionByTelegramAppId;
-
 async function switchIsDeletedPlanById(client, args) {
   return client.querySingle(`\
 update Plan
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
     isDeleted := <bool>$isDeleted
 };`, args);
@@ -598,6 +351,18 @@ set{
 
 module.exports.switchIsDeletedPlanById = switchIsDeletedPlanById;
 
+async function getContentByRawAndVersionId(client, args) {
+  return client.query(`\
+select Content {
+  raw,
+  versionId
+}
+filter .raw = <json>$raw and .versionId = <str>$versionId and .organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getContentByRawAndVersionId = getContentByRawAndVersionId;
+
 async function updatePlanById(client, args) {
   return client.querySingle(`\
 with
@@ -605,7 +370,7 @@ with
   endDate := <optional str>$endDate,
 
 update Plan
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
   channelId := <uuid>$channelId,
   name := <str>$name,
@@ -619,6 +384,309 @@ set{
 
 module.exports.updatePlanById = updatePlanById;
 
+async function createPublicationEmojisOrder(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+  expireDate := <optional str>$expireDate,
+insert PublicationEmojisOrder {
+  publication := (( select Publication filter .id = <uuid>$publicationId and .organizationId = <uuid>$organizationId )),
+  emoji := ((
+    insert PublicationEmoji {
+      emoji := <str>$emoji,
+    } unless conflict on .emoji
+      else (
+        select PublicationEmoji filter .emoji = <str>$emoji
+      )
+  )),
+  count := <int32>$count,
+  amountId := <uuid>$amountId,
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+  expireAt := to_datetime(expireDate)
+}`, args);
+
+}
+
+module.exports.createPublicationEmojisOrder = createPublicationEmojisOrder;
+
+async function createPublicationEmojisOrderExecution(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+
+insert PublicationActionOrderExecution {
+  order := (( select PublicationEmojisOrder filter .id = <uuid>$orderId and .publication.organizationId = <uuid>$organizationId )),
+  actor := (Platform.Telegram, <uuid>$telegramAppId),
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+}`, args);
+
+}
+
+module.exports.createPublicationEmojisOrderExecution = createPublicationEmojisOrderExecution;
+
+async function isPlanDeletedById(client, args) {
+  return client.querySingle(`\
+select Plan {
+  isDeleted
+}
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+limit 1`, args);
+
+}
+
+module.exports.isPlanDeletedById = isPlanDeletedById;
+
+async function createPublicationViewsOrder(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+  expireDate := <optional str>$expireDate,
+insert PublicationViewsOrder {
+  publication := (( select Publication filter .id = <uuid>$publicationId and .organizationId = <uuid>$organizationId )),
+  count := <int32>$count,
+  amountId := <uuid>$amountId,
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+  expireAt := to_datetime(expireDate)
+}`, args);
+
+}
+
+module.exports.createPublicationViewsOrder = createPublicationViewsOrder;
+
+async function createPublicationJoinsOrderExecution(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+
+insert PublicationActionOrderExecution {
+  order := (( select PublicationJoinsOrder filter .id = <uuid>$orderId and .publication.organizationId = <uuid>$organizationId )),
+  actor := (Platform.Telegram, <uuid>$telegramAppId),
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+}`, args);
+
+}
+
+module.exports.createPublicationJoinsOrderExecution = createPublicationJoinsOrderExecution;
+
+async function createPublicationJoinsOrder(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+  expireDate := <optional str>$expireDate,
+insert PublicationJoinsOrder {
+  publication := (( select Publication filter .id = <uuid>$publicationId and .organizationId = <uuid>$organizationId )),
+  count := <int32>$count,
+  amountId := <uuid>$amountId,
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+  expireAt := to_datetime(expireDate)
+}`, args);
+
+}
+
+module.exports.createPublicationJoinsOrder = createPublicationJoinsOrder;
+
+async function getPublicationEmojisOrderExecutionById(client, args) {
+  return client.querySingle(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  orderId := .order.id,
+  actor,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .id = <uuid>$id and .order.publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationEmojisOrderExecutionById = getPublicationEmojisOrderExecutionById;
+
+async function getPublicationEmojisOrderExecutionByOrderAndApp(client, args) {
+  return client.querySingle(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  orderId := .order.id,
+  actor,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .actor.actorId = <uuid>$telegramAppId and .orderId = <uuid>$orderId and .order.publication.organizationId = <uuid>$organizationId
+limit 1`, args);
+
+}
+
+module.exports.getPublicationEmojisOrderExecutionByOrderAndApp = getPublicationEmojisOrderExecutionByOrderAndApp;
+
+async function createPublicationViewsOrderExecution(client, args) {
+  return client.queryRequiredSingle(`\
+with
+  startDate := <optional str>$startDate,
+  endDate := <optional str>$endDate,
+
+insert PublicationActionOrderExecution {
+  order := (( select PublicationViewsOrder filter .id = <uuid>$orderId and .publication.organizationId = <uuid>$organizationId )),
+  actor := (Platform.Telegram, <uuid>$telegramAppId),
+  startAt := to_datetime(startDate) if len(startDate) > 5
+    else datetime_of_statement(),
+  endAt := to_datetime(endDate) if len(endDate) > 5
+    else datetime_of_statement(),
+}`, args);
+
+}
+
+module.exports.createPublicationViewsOrderExecution = createPublicationViewsOrderExecution;
+
+async function getPublicationEmojisOrderById(client, args) {
+  return client.querySingle(`\
+select PublicationEmojisOrder {
+  id,
+  amountId,
+  publication: {
+    id
+  },
+  publicationId := .publication.id,
+  emoji: {
+    emoji
+  },
+  count,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  expireDate := to_str(.expireAt),
+  executions: {
+    id,
+    actor,
+    status
+  }
+  offset <optional int32>$offset 
+  limit <optional int32>$limit
+}
+filter .id = <uuid>$id and .publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationEmojisOrderById = getPublicationEmojisOrderById;
+
+async function getPublicationJoinsOrderById(client, args) {
+  return client.querySingle(`\
+select PublicationJoinsOrder {
+  id,
+  amountId,
+  publication: {
+    id
+  },
+  publicationId := .publication.id,
+  count,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  expireDate := to_str(.expireAt),
+}
+filter .id = <uuid>$id and .publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationJoinsOrderById = getPublicationJoinsOrderById;
+
+async function getPublicationJoinsOrderExecutionById(client, args) {
+  return client.querySingle(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  actor,
+  orderId := .order.id,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .id = <uuid>$id and .order.publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationJoinsOrderExecutionById = getPublicationJoinsOrderExecutionById;
+
+async function getPublicationViewsOrderById(client, args) {
+  return client.querySingle(`\
+select PublicationViewsOrder {
+  id,
+  amountId,
+  publication: {
+    id
+  },
+  publicationId := .publication.id,
+  count,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  expireDate := to_str(.expireAt),
+}
+filter .id = <uuid>$id and .publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationViewsOrderById = getPublicationViewsOrderById;
+
+async function getPublicationEmojisOrderExecutionsByTelegramAppId(client, args) {
+  return client.query(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  orderId := .order.id,
+  actor,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .actor.actorId = <uuid>$telegramAppId and .order.publication.organizationId = <uuid>$organizationId
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
+
+}
+
+module.exports.getPublicationEmojisOrderExecutionsByTelegramAppId = getPublicationEmojisOrderExecutionsByTelegramAppId;
+
+async function getPublicationViewsOrderExecutionById(client, args) {
+  return client.querySingle(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  actor,
+  orderId := .order.id,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .id = <uuid>$id and .order.publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getPublicationViewsOrderExecutionById = getPublicationViewsOrderExecutionById;
+
 async function createPublication(client, args) {
   return client.queryRequiredSingle(`\
 with
@@ -626,9 +694,10 @@ with
   endDate := <optional str>$endDate,
 
 insert Publication {
+  organizationId := <uuid>$organizationId,
   channelId := <optional uuid>$channelId,
-  content := (select Content filter Content.id = <uuid>$contentId),
-  plan := (select Plan filter Plan.id = <uuid>$planId),
+  content := (select Content filter Content.id = <uuid>$contentId and Content.organizationId = <uuid>$organizationId),
+  plan := (select Plan filter Plan.id = <uuid>$planId and Plan.organizationId = <uuid>$organizationId),
   postId := <optional uuid>$postId,
   startAt := to_datetime(startDate) if len(startDate) > 5
     else datetime_of_statement(),
@@ -641,53 +710,45 @@ insert Publication {
 
 module.exports.createPublication = createPublication;
 
-async function getPublicationsByPlanChannelId(client, args) {
+async function getPublicationViewsOrdersExecutionByTelegramAppId(client, args) {
   return client.query(`\
-select Publication {
+select PublicationActionOrderExecution {
   id,
-  plan: {
+  order: {
     id
   },
-  postId,
-  channelId,
-  content: {
-    id
-  },
+  actor,
+  orderId := .order.id,
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
-  status,
-  orders: {
-    id,
-    status,
-    count,
-    executions: {
-      id,
-      status
-    } offset <optional int32>$executionsOffset
-    limit <optional int32>$executionsLimit,
-    completed,
-    totalExecutionsCount,
-    archivedExecutionsCount,
-    createdExecutionsCount,
-    processedExecutionsCount,
-    completedExecutionsCount,
-    canceledExecutionsCount
-  } offset <optional int32>$ordersOffset
-  limit <optional int32>$ordersLimit,
-  totalOrdersCount,
-  archivedOrdersCount,
-  createdOrdersCount,
-  processedOrdersCount,
-  completedOrdersCount,
-  canceledOrdersCount
 }
-filter .plan.channelId = <uuid>$channelId
+filter .actor.actorId = <uuid>$telegramAppId and .order.publication.organizationId = <uuid>$organizationId
 offset <optional int32>$offset
 limit <optional int32>$limit`, args);
 
 }
 
-module.exports.getPublicationsByPlanChannelId = getPublicationsByPlanChannelId;
+module.exports.getPublicationViewsOrdersExecutionByTelegramAppId = getPublicationViewsOrdersExecutionByTelegramAppId;
+
+async function getPublicationJoinsOrdersExecutionByTelegramAppId(client, args) {
+  return client.query(`\
+select PublicationActionOrderExecution {
+  id,
+  order: {
+    id
+  },
+  actor,
+  orderId := .order.id,
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+}
+filter .actor.actorId = <uuid>$telegramAppId and .order.publication.organizationId = <uuid>$organizationId
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
+
+}
+
+module.exports.getPublicationJoinsOrdersExecutionByTelegramAppId = getPublicationJoinsOrdersExecutionByTelegramAppId;
 
 async function getPublicationsByChannelId(client, args) {
   return client.query(`\
@@ -729,13 +790,61 @@ select Publication {
   completedOrdersCount,
   canceledOrdersCount
 }
-filter .channelId = <uuid>$channelId
+filter .channelId = <uuid>$channelId and .organizationId = <uuid>$organizationId
 offset <optional int32>$offset
 limit <optional int32>$limit`, args);
 
 }
 
 module.exports.getPublicationsByChannelId = getPublicationsByChannelId;
+
+async function getPublicationsByPlanChannelId(client, args) {
+  return client.query(`\
+select Publication {
+  id,
+  plan: {
+    id
+  },
+  postId,
+  channelId,
+  content: {
+    id
+  },
+  startDate := to_str(.startAt),
+  endDate := to_str(.endAt),
+  status,
+  orders: {
+    id,
+    status,
+    count,
+    executions: {
+      id,
+      status
+    } offset <optional int32>$executionsOffset
+    limit <optional int32>$executionsLimit,
+    completed,
+    totalExecutionsCount,
+    archivedExecutionsCount,
+    createdExecutionsCount,
+    processedExecutionsCount,
+    completedExecutionsCount,
+    canceledExecutionsCount
+  } offset <optional int32>$ordersOffset
+  limit <optional int32>$ordersLimit,
+  totalOrdersCount,
+  archivedOrdersCount,
+  createdOrdersCount,
+  processedOrdersCount,
+  completedOrdersCount,
+  canceledOrdersCount
+}
+filter .plan.channelId = <uuid>$channelId and .organizationId = <uuid>$organizationId
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
+
+}
+
+module.exports.getPublicationsByPlanChannelId = getPublicationsByPlanChannelId;
 
 async function getPublicationById(client, args) {
   return client.querySingle(`\
@@ -776,54 +885,22 @@ select Publication {
   completedOrdersCount,
   canceledOrdersCount
 }
-filter .id = <uuid>$id`, args);
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId`, args);
 
 }
 
 module.exports.getPublicationById = getPublicationById;
-
-async function getPublicationJoinsOrdersExecutionByTelegramAppId(client, args) {
-  return client.query(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  actor,
-  orderId := .order.id,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .actor.actorId = <uuid>$telegramAppId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
-
-}
-
-module.exports.getPublicationJoinsOrdersExecutionByTelegramAppId = getPublicationJoinsOrdersExecutionByTelegramAppId;
 
 async function isPublicationDeletedById(client, args) {
   return client.querySingle(`\
 select Publication {
   isDeleted
 }
-filter .id = <uuid>$id`, args);
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId`, args);
 
 }
 
 module.exports.isPublicationDeletedById = isPublicationDeletedById;
-
-async function switchIsDeletedPublicationById(client, args) {
-  return client.querySingle(`\
-update Publication
-filter .id = <uuid>$id
-set{
-    isDeleted := <bool>$isDeleted
-};`, args);
-
-}
-
-module.exports.switchIsDeletedPublicationById = switchIsDeletedPublicationById;
 
 async function updatePublicationById(client, args) {
   return client.querySingle(`\
@@ -832,12 +909,12 @@ with
   endDate := <optional str>$endDate,
 
 update Publication
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set {
   postId := <optional uuid>$postId,
   channelId := <uuid>$channelId,
-  plan := (select Plan filter Plan.id = <uuid>$planId),
-  content := (select Content filter Content.id = <uuid>$contentId),
+  plan := (select Plan filter Plan.id = <uuid>$planId and Plan.organizationId = <uuid>$organizationId),
+  content := (select Content filter Content.id = <uuid>$contentId and Content.organizationId = <uuid>$organizationId),
   startAt := to_datetime(startDate) if len(startDate) > 5
     else datetime_of_statement(),
   endAt := to_datetime(endDate) if len(endDate) > 5
@@ -849,10 +926,22 @@ set {
 
 module.exports.updatePublicationById = updatePublicationById;
 
+async function switchIsDeletedPublicationById(client, args) {
+  return client.querySingle(`\
+update Publication
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set{
+    isDeleted := <bool>$isDeleted
+};`, args);
+
+}
+
+module.exports.switchIsDeletedPublicationById = switchIsDeletedPublicationById;
+
 async function getPublicationsStatByTags(client, args) {
   return client.querySingle(`\
 select Publication { id }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 offset <optional int32>$offset
 limit <optional int32>$limit`, args);
 
@@ -876,94 +965,10 @@ select Publication {
   endDate := to_str(.endAt),
   status
 }
-filter Plan.id = <uuid>$planId
+filter Plan.id = <uuid>$planId and .organizationId = <uuid>$organizationId
 offset <optional int32>$offset
 limit <optional int32>$limit`, args);
 
 }
 
 module.exports.getPublicationsByPlanIdOld = getPublicationsByPlanIdOld;
-
-async function getPublicationEmojisOrderById(client, args) {
-  return client.querySingle(`\
-select PublicationEmojisOrder {
-  id,
-  amountId,
-  publication: {
-    id
-  },
-  publicationId := .publication.id,
-  emoji: {
-    emoji
-  },
-  count,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-  expireDate := to_str(.expireAt),
-  executions: {
-    id,
-    actor,
-    status
-  }
-  offset <optional int32>$offset 
-  limit <optional int32>$limit
-}
-filter .id = <uuid>$id`, args);
-
-}
-
-module.exports.getPublicationEmojisOrderById = getPublicationEmojisOrderById;
-
-async function getPublicationEmojisOrderExecutionById(client, args) {
-  return client.querySingle(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  orderId := .order.id,
-  actor,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .id = <uuid>$id`, args);
-
-}
-
-module.exports.getPublicationEmojisOrderExecutionById = getPublicationEmojisOrderExecutionById;
-
-async function getPublicationJoinsOrderExecutionById(client, args) {
-  return client.querySingle(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  actor,
-  orderId := .order.id,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .id = <uuid>$id`, args);
-
-}
-
-module.exports.getPublicationJoinsOrderExecutionById = getPublicationJoinsOrderExecutionById;
-
-async function getPublicationViewsOrderExecutionById(client, args) {
-  return client.querySingle(`\
-select PublicationActionOrderExecution {
-  id,
-  order: {
-    id
-  },
-  actor,
-  orderId := .order.id,
-  startDate := to_str(.startAt),
-  endDate := to_str(.endAt),
-}
-filter .id = <uuid>$id`, args);
-
-}
-
-module.exports.getPublicationViewsOrderExecutionById = getPublicationViewsOrderExecutionById;

@@ -7,6 +7,7 @@ import {
 } from "../content.pb";
 
 export class CreateContentRequestDto implements CreateContentRequest {
+  organizationId?: string;
   // @IsString is required so the global ValidationPipe (whitelist +
   // forbidNonWhitelisted) accepts `raw` in the request body. Without a
   // class-validator decorator, the field has no metadata and the pipe

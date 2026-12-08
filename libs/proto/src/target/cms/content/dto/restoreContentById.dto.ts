@@ -7,6 +7,7 @@ import {
 import { IsUUID } from "class-validator";
 
 export class RestoreContentByIdRequestDto implements RestoreContentByIdRequest {
+  organizationId?: string;
   id: string;
   readonly isDeleted: boolean = false;
 }

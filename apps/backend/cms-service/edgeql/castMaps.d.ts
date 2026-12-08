@@ -7,28 +7,54 @@ import type * as $ from "./reflection";
 import * as literal from "./literal";
 import type * as _std from "./modules/std";
 import type * as _sys from "./modules/sys";
+import type * as _stdpg from "./modules/std/pg";
+import type * as _stdnethttp from "./modules/std/net/http";
+import type * as _stdnet from "./modules/std/net";
+import type * as _stdfts from "./modules/std/fts";
 import type * as _stdenc from "./modules/std/enc";
+import type * as _stdcal from "./modules/std/cal";
 import type * as _schema from "./modules/schema";
-import type * as _fts from "./modules/fts";
 import type * as _$default from "./modules/default";
 import type * as _cfg from "./modules/cfg";
-import type * as _cal from "./modules/cal";
 export declare interface ScalarAssignableByMap {
   "std::number": _std.$number;
   "sys::VersionStage": _sys.$VersionStage;
   "sys::TransactionIsolation": _sys.$TransactionIsolation;
+  "sys::TransactionDeferrability": _sys.$TransactionDeferrability;
+  "sys::TransactionAccessMode": _sys.$TransactionAccessMode;
+  "sys::QueryType": _sys.$QueryType;
+  "sys::OutputFormat": _sys.$OutputFormat;
   "std::uuid": _std.$uuid;
   "std::str": _std.$str;
+  "std::pg::timestamptz": _stdpg.$timestamptz;
+  "std::pg::timestamp": _stdpg.$timestamp;
+  "std::pg::json": _stdpg.$json;
+  "std::pg::interval": _stdpg.$interval;
+  "std::pg::date": _stdpg.$date;
+  "std::net::http::Method": _stdnethttp.$Method;
+  "std::net::RequestState": _stdnet.$RequestState;
+  "std::net::RequestFailureKind": _stdnet.$RequestFailureKind;
   "std::json": _std.$json;
   "std::int64": _std.$int64;
   "std::int32": _std.$int32;
   "std::int16": _std.$int16;
+  "std::fts::document": _stdfts.$document;
+  "std::fts::Weight": _stdfts.$Weight;
+  "std::fts::PGLanguage": _stdfts.$PGLanguage;
+  "std::fts::LuceneLanguage": _stdfts.$LuceneLanguage;
+  "std::fts::Language": _stdfts.$Language;
+  "std::fts::ElasticLanguage": _stdfts.$ElasticLanguage;
   "std::float64": _std.$float64;
   "std::float32": _std.$float32;
   "std::enc::Base64Alphabet": _stdenc.$Base64Alphabet;
   "std::duration": _std.$duration;
   "std::decimal": _std.$decimalλIAssignableBy;
   "std::datetime": _std.$datetime;
+  "std::cal::relative_duration": _stdcal.$relative_durationλIAssignableBy;
+  "std::cal::local_time": _stdcal.$local_time;
+  "std::cal::local_datetime": _stdcal.$local_datetimeλIAssignableBy;
+  "std::cal::local_date": _stdcal.$local_date;
+  "std::cal::date_duration": _stdcal.$date_duration;
   "std::bytes": _std.$bytes;
   "std::bool": _std.$bool;
   "std::bigint": _std.$bigint;
@@ -40,32 +66,27 @@ export declare interface ScalarAssignableByMap {
   "schema::TriggerScope": _schema.$TriggerScope;
   "schema::TriggerKind": _schema.$TriggerKind;
   "schema::TargetDeleteAction": _schema.$TargetDeleteAction;
+  "schema::SplatStrategy": _schema.$SplatStrategy;
   "schema::SourceDeleteAction": _schema.$SourceDeleteAction;
   "schema::RewriteKind": _schema.$RewriteKind;
   "schema::ParameterKind": _schema.$ParameterKind;
   "schema::OperatorKind": _schema.$OperatorKind;
   "schema::MigrationGeneratedBy": _schema.$MigrationGeneratedBy;
+  "schema::IndexDeferrability": _schema.$IndexDeferrability;
   "schema::Cardinality": _schema.$Cardinality;
   "schema::AccessPolicyAction": _schema.$AccessPolicyAction;
   "schema::AccessKind": _schema.$AccessKind;
-  "fts::document": _fts.$document;
-  "fts::Weight": _fts.$Weight;
-  "fts::PGLanguage": _fts.$PGLanguage;
-  "fts::LuceneLanguage": _fts.$LuceneLanguage;
-  "fts::Language": _fts.$Language;
-  "fts::ElasticLanguage": _fts.$ElasticLanguage;
   "default::PublicationStatus": _$default.$PublicationStatus;
   "default::PublicationActionOrderStatus": _$default.$PublicationActionOrderStatus;
   "default::Platform": _$default.$Platform;
+  "default::AuditAction": _$default.$AuditAction;
   "cfg::memory": _cfg.$memory;
+  "cfg::StoreMigrationSDL": _cfg.$StoreMigrationSDL;
+  "cfg::SMTPSecurity": _cfg.$SMTPSecurity;
+  "cfg::QueryStatsOption": _cfg.$QueryStatsOption;
   "cfg::QueryCacheMode": _cfg.$QueryCacheMode;
   "cfg::ConnectionTransport": _cfg.$ConnectionTransport;
   "cfg::AllowBareDDL": _cfg.$AllowBareDDL;
-  "cal::relative_duration": _cal.$relative_durationλIAssignableBy;
-  "cal::local_time": _cal.$local_time;
-  "cal::local_datetime": _cal.$local_datetimeλIAssignableBy;
-  "cal::local_date": _cal.$local_date;
-  "cal::date_duration": _cal.$date_duration;
 }
 export declare type scalarAssignableBy<T extends $.ScalarType> =
   T extends $.ScalarType<infer N extends keyof ScalarAssignableByMap>
@@ -76,18 +97,41 @@ export declare interface ScalarCastableFromMap {
   "std::number": _std.$number;
   "sys::VersionStage": _sys.$VersionStage;
   "sys::TransactionIsolation": _sys.$TransactionIsolation;
+  "sys::TransactionDeferrability": _sys.$TransactionDeferrability;
+  "sys::TransactionAccessMode": _sys.$TransactionAccessMode;
+  "sys::QueryType": _sys.$QueryType;
+  "sys::OutputFormat": _sys.$OutputFormat;
   "std::uuid": _std.$uuid;
   "std::str": _std.$str;
+  "std::pg::timestamptz": _stdpg.$timestamptz;
+  "std::pg::timestamp": _stdpg.$timestamp;
+  "std::pg::json": _stdpg.$json;
+  "std::pg::interval": _stdpg.$interval;
+  "std::pg::date": _stdpg.$date;
+  "std::net::http::Method": _stdnethttp.$Method;
+  "std::net::RequestState": _stdnet.$RequestState;
+  "std::net::RequestFailureKind": _stdnet.$RequestFailureKind;
   "std::json": _std.$json;
   "std::int64": _std.$int64;
   "std::int32": _std.$int32;
   "std::int16": _std.$int16;
+  "std::fts::document": _stdfts.$document;
+  "std::fts::Weight": _stdfts.$Weight;
+  "std::fts::PGLanguage": _stdfts.$PGLanguage;
+  "std::fts::LuceneLanguage": _stdfts.$LuceneLanguage;
+  "std::fts::Language": _stdfts.$Language;
+  "std::fts::ElasticLanguage": _stdfts.$ElasticLanguage;
   "std::float64": _std.$float64;
   "std::float32": _std.$float32;
   "std::enc::Base64Alphabet": _stdenc.$Base64Alphabet;
   "std::duration": _std.$duration;
   "std::decimal": _std.$decimalλICastableTo;
   "std::datetime": _std.$datetime;
+  "std::cal::relative_duration": _stdcal.$relative_durationλICastableTo;
+  "std::cal::local_time": _stdcal.$local_time;
+  "std::cal::local_datetime": _stdcal.$local_datetimeλICastableTo;
+  "std::cal::local_date": _stdcal.$local_date;
+  "std::cal::date_duration": _stdcal.$date_duration;
   "std::bytes": _std.$bytes;
   "std::bool": _std.$bool;
   "std::bigint": _std.$bigint;
@@ -99,32 +143,27 @@ export declare interface ScalarCastableFromMap {
   "schema::TriggerScope": _schema.$TriggerScope;
   "schema::TriggerKind": _schema.$TriggerKind;
   "schema::TargetDeleteAction": _schema.$TargetDeleteAction;
+  "schema::SplatStrategy": _schema.$SplatStrategy;
   "schema::SourceDeleteAction": _schema.$SourceDeleteAction;
   "schema::RewriteKind": _schema.$RewriteKind;
   "schema::ParameterKind": _schema.$ParameterKind;
   "schema::OperatorKind": _schema.$OperatorKind;
   "schema::MigrationGeneratedBy": _schema.$MigrationGeneratedBy;
+  "schema::IndexDeferrability": _schema.$IndexDeferrability;
   "schema::Cardinality": _schema.$Cardinality;
   "schema::AccessPolicyAction": _schema.$AccessPolicyAction;
   "schema::AccessKind": _schema.$AccessKind;
-  "fts::document": _fts.$document;
-  "fts::Weight": _fts.$Weight;
-  "fts::PGLanguage": _fts.$PGLanguage;
-  "fts::LuceneLanguage": _fts.$LuceneLanguage;
-  "fts::Language": _fts.$Language;
-  "fts::ElasticLanguage": _fts.$ElasticLanguage;
   "default::PublicationStatus": _$default.$PublicationStatus;
   "default::PublicationActionOrderStatus": _$default.$PublicationActionOrderStatus;
   "default::Platform": _$default.$Platform;
+  "default::AuditAction": _$default.$AuditAction;
   "cfg::memory": _cfg.$memory;
+  "cfg::StoreMigrationSDL": _cfg.$StoreMigrationSDL;
+  "cfg::SMTPSecurity": _cfg.$SMTPSecurity;
+  "cfg::QueryStatsOption": _cfg.$QueryStatsOption;
   "cfg::QueryCacheMode": _cfg.$QueryCacheMode;
   "cfg::ConnectionTransport": _cfg.$ConnectionTransport;
   "cfg::AllowBareDDL": _cfg.$AllowBareDDL;
-  "cal::relative_duration": _cal.$relative_durationλICastableTo;
-  "cal::local_time": _cal.$local_time;
-  "cal::local_datetime": _cal.$local_datetimeλICastableTo;
-  "cal::local_date": _cal.$local_date;
-  "cal::date_duration": _cal.$date_duration;
 }
 export declare type scalarCastableFrom<T extends $.ScalarType> =
   T extends $.ScalarType<infer N extends keyof ScalarCastableFromMap>
@@ -143,47 +182,47 @@ declare type getSharedParentScalar<A, B> =
       :
       never
     :
+    AName extends "std::cal::relative_duration" ?
+      BName extends "std::cal::relative_duration" ?
+        B
+      :
+      BName extends "std::cal::date_duration" ?
+        A
+      :
+      never
+    :
+    AName extends "std::cal::local_datetime" ?
+      BName extends "std::cal::local_datetime" ?
+        B
+      :
+      BName extends "std::cal::local_date" ?
+        A
+      :
+      never
+    :
+    AName extends "std::cal::local_date" ?
+      BName extends "std::cal::local_datetime" ?
+        B
+      :
+      BName extends "std::cal::local_date" ?
+        B
+      :
+      never
+    :
+    AName extends "std::cal::date_duration" ?
+      BName extends "std::cal::relative_duration" ?
+        B
+      :
+      BName extends "std::cal::date_duration" ?
+        B
+      :
+      never
+    :
     AName extends "std::bigint" ?
       BName extends "std::decimal" ?
         B
       :
       BName extends "std::bigint" ?
-        B
-      :
-      never
-    :
-    AName extends "cal::relative_duration" ?
-      BName extends "cal::relative_duration" ?
-        B
-      :
-      BName extends "cal::date_duration" ?
-        A
-      :
-      never
-    :
-    AName extends "cal::local_datetime" ?
-      BName extends "cal::local_datetime" ?
-        B
-      :
-      BName extends "cal::local_date" ?
-        A
-      :
-      never
-    :
-    AName extends "cal::local_date" ?
-      BName extends "cal::local_datetime" ?
-        B
-      :
-      BName extends "cal::local_date" ?
-        B
-      :
-      never
-    :
-    AName extends "cal::date_duration" ?
-      BName extends "cal::relative_duration" ?
-        B
-      :
-      BName extends "cal::date_duration" ?
         B
       :
       never
@@ -212,7 +251,7 @@ export declare type scalarLiterals =
   | gel.Range<any> | gel.MultiRange<any>;
 
 declare type getTsType<T extends $.BaseType> = T extends $.ScalarType
-  ? T extends _fts.$document | _std.$decimal | _std.$json | _std.$uuid
+  ? T extends _std.$decimal | _stdfts.$document | _std.$json | _stdpg.$date | _stdpg.$interval | _stdpg.$json | _stdpg.$timestamp | _stdpg.$timestamptz | _std.$uuid
     ? never
     : T["__tstype__"]
   : T extends $.RangeType
@@ -241,11 +280,11 @@ export declare type literalToScalarType<T extends any> =
   T extends Date ? scalarWithConstType<_std.$datetime, T> :
   T extends gel.Duration ? scalarWithConstType<_std.$duration, T> :
   T extends gel.ConfigMemory ? scalarWithConstType<_cfg.$memory, T> :
-  T extends gel.LocalDateTime ? scalarWithConstType<_cal.$local_datetime, T> :
-  T extends gel.LocalDate ? scalarWithConstType<_cal.$local_date, T> :
-  T extends gel.LocalTime ? scalarWithConstType<_cal.$local_time, T> :
-  T extends gel.RelativeDuration ? scalarWithConstType<_cal.$relative_duration, T> :
-  T extends gel.DateDuration ? scalarWithConstType<_cal.$date_duration, T> :
+  T extends gel.LocalDateTime ? scalarWithConstType<_stdcal.$local_datetime, T> :
+  T extends gel.LocalDate ? scalarWithConstType<_stdcal.$local_date, T> :
+  T extends gel.LocalTime ? scalarWithConstType<_stdcal.$local_time, T> :
+  T extends gel.RelativeDuration ? scalarWithConstType<_stdcal.$relative_duration, T> :
+  T extends gel.DateDuration ? scalarWithConstType<_stdcal.$date_duration, T> :
   T extends gel.Range<infer E> ? $.RangeType<literalToScalarType<E>> :
   T extends gel.MultiRange<infer E> ? $.MultiRangeType<literalToScalarType<E>> :
   $.BaseType;

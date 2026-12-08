@@ -32,6 +32,7 @@ import {
   GetPublicationEmojisOrderExecutionsByActorRequest,
   GetPublicationEmojisOrderExecutionsByActorResponse,
 } from '@kvads/proto/target/cms/order/order.pb';
+import { requireOrganizationId } from '../common/require-organization-id';
 
 function actorToTelegramAppId(actor: OrderActor | undefined): string {
   if (!actor?.actorId) {
@@ -60,6 +61,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.createPublicationJoinsOrder({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     return { success };
   }
@@ -71,6 +73,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       await this.publicationOrderService.createPublicationJoinsOrderExecution({
         orderId: request.orderId,
         telegramAppId: actorToTelegramAppId(request.actor),
+        organizationId: request.organizationId ?? '',
         startDate: request.startDate,
         endDate: request.endDate,
       });
@@ -83,6 +86,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.getPublicationJoinsOrderById({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     if (success) {
       return {
@@ -98,6 +102,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.getPublicationJoinsOrderExecutionById({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     if (success) {
       const orderId = success?.orderId?.toString() || '';
@@ -122,6 +127,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.createPublicationViewsOrder({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     return { success };
   }
@@ -133,6 +139,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       await this.publicationOrderService.createPublicationViewsOrderExecution({
         orderId: request.orderId,
         telegramAppId: actorToTelegramAppId(request.actor),
+        organizationId: request.organizationId ?? '',
         startDate: request.startDate,
         endDate: request.endDate,
       });
@@ -145,6 +152,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.getPublicationViewsOrderById({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     if (success) {
       return {
@@ -160,6 +168,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.getPublicationViewsOrderExecutionById({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     if (success) {
       const orderId = success?.orderId?.toString() || '';
@@ -184,6 +193,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.getPublicationEmojisOrderById({
         ...request,
+        organizationId: requireOrganizationId(request),
       });
     if (success) {
       return {
@@ -200,6 +210,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       await this.publicationOrderService.getPublicationEmojisOrderExecutionById(
         {
           ...request,
+          organizationId: requireOrganizationId(request),
         },
       );
     const orderId = success?.orderId?.toString() || '';
@@ -224,6 +235,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       await this.publicationOrderService.getPublicationEmojisOrderExecutionsByTelegramAppId(
         {
           telegramAppId: actorToTelegramAppId(request.actor),
+          organizationId: request.organizationId ?? '',
         },
       );
     if (success) {
@@ -250,6 +262,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
     const success =
       await this.publicationOrderService.createPublicationEmojisOrder({
         ...request,
+        organizationId: requireOrganizationId(request),
         emoji: request.emoji?.emoji as string,
       });
     return { success };
@@ -262,6 +275,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
       await this.publicationOrderService.createPublicationEmojisOrderExecution({
         orderId: request.orderId,
         telegramAppId: actorToTelegramAppId(request.actor),
+        organizationId: request.organizationId ?? '',
         startDate: request.startDate,
         endDate: request.endDate,
       });

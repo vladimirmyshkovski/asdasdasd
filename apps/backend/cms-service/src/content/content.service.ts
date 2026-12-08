@@ -22,6 +22,7 @@ import {
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
+import { requireOrganizationId } from '../common/require-organization-id';
 import { ContentDatabaseProvider } from './providers';
 
 @Injectable()
@@ -38,9 +39,11 @@ export class ContentService {
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
     const { raw } = request;
+    const organizationId = requireOrganizationId(request);
     const success = await this.database.createContent({
       raw,
       versionId: '1',
+      organizationId,
     });
     if (!success) {
       throw new CmsServiceError({
@@ -55,6 +58,7 @@ export class ContentService {
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.database.createMessageContent({
         contentId: success.id,
+        organizationId,
         prevId: messageContent.prevId,
         text: messageContent.files[i].text,
         url: messageContent.files[i].url,
@@ -70,7 +74,11 @@ export class ContentService {
   async getContentById(
     request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
-    const success = await this.database.getContentById(request);
+    const organizationId = requireOrganizationId(request);
+    const success = await this.database.getContentById({
+      id: request.id,
+      organizationId,
+    });
     if (!success) {
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',
@@ -80,6 +88,7 @@ export class ContentService {
     const messages: MessageContentDto[] = [];
     const resp = await this.database.getMessageContentByContentId({
       contentId: request.id,
+      organizationId,
     });
     for (const message of resp) {
       messages.push(message as MessageContentDto);
@@ -127,7 +136,7 @@ export class ContentService {
       return Number(v);
     };
     const contents = await this.database.getContents({
-      ...request,
+      organizationId: requireOrganizationId(request),
       offset: toNumber(request.offset),
       limit: toNumber(request.limit),
     });
@@ -149,8 +158,9 @@ export class ContentService {
     // DTO has `id?: string` so empty-body validation passes; the controller
     // merges the path param into the request before this method runs.
     const id = request.id as string;
+    const organizationId = requireOrganizationId(request);
     // getContentById throws CmsServiceError if not found; throws propagate to controller
-    const prevContent = await this.getContentById({ id });
+    const prevContent = await this.getContentById({ id, organizationId });
     if (!prevContent.success) {
       // Unreachable at runtime: getContentById throws on missing content.
       // Narrowing for TypeScript after the await.
@@ -163,6 +173,7 @@ export class ContentService {
     const nextContent = await this.database.createContent({
       raw: request.raw,
       versionId: newVersionId,
+      organizationId,
       prevContentId: prevContent.success.id,
     });
 
@@ -178,6 +189,7 @@ export class ContentService {
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.database.createMessageContent({
         contentId: nextContent.id,
+        organizationId,
         prevId: messageContent.files[i].prevId,
         text: messageContent.files[i].text,
         url: messageContent.files[i].url,
@@ -185,6 +197,7 @@ export class ContentService {
     }
     await this.database.updateContentById({
       id: prevContent.success.id,
+      organizationId,
       raw: {},
       prevContentId: prevContent.success.prev,
       nextContentId: nextContent.id,
@@ -200,8 +213,10 @@ export class ContentService {
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
     const id = request.id as string;
+    const organizationId = requireOrganizationId(request);
     const result = await this.database.isContentDeletedById({
       id,
+      organizationId,
     });
     if (!result || result.isDeleted) {
       throw new CmsServiceError({
@@ -212,6 +227,7 @@ export class ContentService {
 
     const success = await this.database.switchIsDeletedContentById({
       id,
+      organizationId,
       isDeleted: true,
     });
     if (!success) {
@@ -230,8 +246,10 @@ export class ContentService {
   async restoreContentById(
     request: RestoreContentByIdRequestDto,
   ): Promise<RestoreContentByIdResponseDto> {
+    const organizationId = requireOrganizationId(request);
     const result = await this.database.isContentDeletedById({
       id: request.id,
+      organizationId,
     });
     if (result && !result.isDeleted) {
       throw new CmsServiceError({
@@ -240,7 +258,10 @@ export class ContentService {
       });
     }
 
-    const success = await this.database.switchIsDeletedContentById(request);
+    const success = await this.database.switchIsDeletedContentById({
+      ...request,
+      organizationId,
+    });
     if (!success) {
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',

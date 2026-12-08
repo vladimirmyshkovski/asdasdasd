@@ -21,6 +21,7 @@ import { Injectable } from '@nestjs/common';
 import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { getLogger } from './plan.logger';
+import { requireOrganizationId } from '../common/require-organization-id';
 import { PlanDatabaseProvider } from './providers';
 
 @Injectable()
@@ -32,7 +33,11 @@ export class PlanService {
   ) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    const success = await this.planDatabaseProvider.createPlan(request);
+    const organizationId = requireOrganizationId(request);
+    const success = await this.planDatabaseProvider.createPlan({
+      ...request,
+      organizationId,
+    });
     this.emitter.emit(
       LIFECYCLE_EVENTS.PLAN_CREATED,
       buildLifecycleEvent(success.id, 'created'),
@@ -43,7 +48,8 @@ export class PlanService {
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
     const { id } = request;
     const success = await this.planDatabaseProvider.getPlanById({
-      id: request.id,
+      id,
+      organizationId: requireOrganizationId(request),
     });
 
     if (!success) {
@@ -63,7 +69,10 @@ export class PlanService {
   async getPlansByChannelId(
     input: GetPlansByChannelIdRequest,
   ): Promise<GetPlansByChannelIdResponse> {
-    const plans = await this.planDatabaseProvider.getPlansByChannelId(input);
+    const plans = await this.planDatabaseProvider.getPlansByChannelId({
+      ...input,
+      organizationId: requireOrganizationId(input),
+    });
     return { success: { plans: plans || [] } };
   }
 
@@ -87,7 +96,7 @@ export class PlanService {
       return Number(v);
     };
     const plans = await this.planDatabaseProvider.getPlans({
-      ...input,
+      organizationId: requireOrganizationId(input),
       offset: toNumber(input.offset),
       limit: toNumber(input.limit),
     });
@@ -97,7 +106,10 @@ export class PlanService {
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
-    const success = await this.planDatabaseProvider.updatePlanById(request);
+    const success = await this.planDatabaseProvider.updatePlanById({
+      ...request,
+      organizationId: requireOrganizationId(request),
+    });
 
     if (!success) {
       throw new CmsServiceError({
@@ -115,7 +127,10 @@ export class PlanService {
   async getPlansByChannelIds(
     input: GetPlansByChannelIdsRequest,
   ): Promise<GetPlansByChannelIdsResponse> {
-    const plans = await this.planDatabaseProvider.getPlansByChannelIds(input);
+    const plans = await this.planDatabaseProvider.getPlansByChannelIds({
+      ...input,
+      organizationId: requireOrganizationId(input),
+    });
     return { success: { plans } };
   }
 
@@ -123,8 +138,10 @@ export class PlanService {
     request: DeletePlanByIdRequestDto,
   ): Promise<DeletePlanByIdResponse> {
     const { id } = request;
+    const organizationId = requireOrganizationId(request);
     const plan = await this.planDatabaseProvider.isPlanDeletedById({
       id,
+      organizationId,
     });
     if (!plan || plan.isDeleted) {
       throw new CmsServiceError({
@@ -133,8 +150,10 @@ export class PlanService {
       });
     }
 
-    const success =
-      await this.planDatabaseProvider.switchIsDeletedPlanById(request);
+    const success = await this.planDatabaseProvider.switchIsDeletedPlanById({
+      ...request,
+      organizationId,
+    });
     if (!success) {
       throw new CmsServiceError({
         code: 'PLAN_DOES_NOT_EXIST',
@@ -152,8 +171,10 @@ export class PlanService {
     request: RestorePlanByIdRequestDto,
   ): Promise<RestorePlanByIdResponse> {
     const { id } = request;
+    const organizationId = requireOrganizationId(request);
     const result = await this.planDatabaseProvider.isPlanDeletedById({
       id,
+      organizationId,
     });
     if (result && !result.isDeleted) {
       throw new CmsServiceError({
@@ -162,8 +183,10 @@ export class PlanService {
       });
     }
 
-    const success =
-      await this.planDatabaseProvider.switchIsDeletedPlanById(request);
+    const success = await this.planDatabaseProvider.switchIsDeletedPlanById({
+      ...request,
+      organizationId,
+    });
     if (!success) {
       throw new CmsServiceError({
         code: 'PLAN_DOES_NOT_EXIST',

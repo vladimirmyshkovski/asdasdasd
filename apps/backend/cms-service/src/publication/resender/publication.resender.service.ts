@@ -21,7 +21,10 @@ export class PublicationResenderService {
     private readonly auditLog: AuditLogService,
   ) {}
 
-  async resendPublicationById(id: string): Promise<void> {
+  async resendPublicationById(
+    id: string,
+    organizationId: string,
+  ): Promise<void> {
     const dlqJobs = await this.dlq.getJobs([
       'waiting',
       'active',
@@ -30,7 +33,10 @@ export class PublicationResenderService {
       'completed',
     ]);
     const target = dlqJobs.find(
-      (job) => (job.data as { id?: string })?.id === id,
+      (job) =>
+        (job.data as { id?: string; organizationId?: string })?.id === id &&
+        (job.data as { organizationId?: string })?.organizationId ===
+          organizationId,
     );
     if (!target) {
       throw new Error(
@@ -39,7 +45,10 @@ export class PublicationResenderService {
     }
     const original = target.data as Record<string, unknown>;
     await target.remove();
-    await this.publicationQueue.add('publish', { id: original.id });
+    await this.publicationQueue.add('publish', {
+      id: original.id,
+      organizationId,
+    });
     this.logger.log(
       `resendPublicationById::moved ${id} from DLQ to cms:publication`,
     );
@@ -52,7 +61,10 @@ export class PublicationResenderService {
     });
   }
 
-  async getPublicationStatus(id: string): Promise<PublicationStatusInfo> {
+  async getPublicationStatus(
+    id: string,
+    organizationId: string,
+  ): Promise<PublicationStatusInfo> {
     const dlqJobs = await this.dlq.getJobs([
       'waiting',
       'active',
@@ -61,7 +73,10 @@ export class PublicationResenderService {
       'completed',
     ]);
     const target = dlqJobs.find(
-      (job) => (job.data as { id?: string })?.id === id,
+      (job) =>
+        (job.data as { id?: string; organizationId?: string })?.id === id &&
+        (job.data as { organizationId?: string })?.organizationId ===
+          organizationId,
     );
     if (!target) {
       return {

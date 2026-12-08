@@ -10,6 +10,7 @@ import {
 } from "../publication.pb";
 
 export class GetPublicationsByPlanChannelIdInputDto implements GetPublicationsByPlanChannelIdRequest {
+  organizationId?: string;
   @IsUUID()
   channelId: string;
 
@@ -46,6 +47,8 @@ export class GetPublicationsByPlanChannelIdOutputDto implements NonNullable<GetP
 }
 
 export class GetPublicationsByPlanChannelIdRequestDto implements GetPublicationsByPlanChannelIdRequest {
+  organizationId?: string;
+
   offset: number;
   limit: number;
   channelId: string;

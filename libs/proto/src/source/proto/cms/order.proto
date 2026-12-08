@@ -37,6 +37,10 @@ message CreatePublicationJoinsOrderRequest {
   string startDate = 4;
   string endDate = 5;
   optional string expireDate = 6;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationJoinsOrderSuccessResponse {
@@ -61,6 +65,10 @@ message CreatePublicationJoinsOrderExecutionRequest {
   OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationJoinsOrderExecutionSuccessResponse {
@@ -83,6 +91,10 @@ message CreatePublicationJoinsOrderExecutionResponse {
 
 message GetPublicationJoinsOrderByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationJoinsOrderByIdSuccessResponse {
@@ -111,6 +123,10 @@ message GetPublicationJoinsOrderByIdResponse {
 
 message GetPublicationJoinsOrderExecutionByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
@@ -142,6 +158,10 @@ message CreatePublicationViewsOrderRequest {
   string startDate = 4;
   string endDate = 5;
   optional string expireDate = 6;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationViewsOrderSuccessResponse {
@@ -166,6 +186,10 @@ message CreatePublicationViewsOrderExecutionRequest {
   OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationViewsOrderExecutionSuccessResponse {
@@ -188,6 +212,10 @@ message CreatePublicationViewsOrderExecutionResponse {
 
 message GetPublicationViewsOrderByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationViewsOrderByIdSuccessResponse {
@@ -216,6 +244,10 @@ message GetPublicationViewsOrderByIdResponse {
 
 message GetPublicationViewsOrderExecutionByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationViewsOrderExecutionByIdSuccessResponse {
@@ -252,6 +284,10 @@ message CreatePublicationEmojisOrderRequest {
   string startDate = 5;
   string endDate = 6;
   optional string expireDate = 7;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationEmojisOrderSuccessResponse {
@@ -276,6 +312,10 @@ message CreatePublicationEmojisOrderExecutionRequest {
   OrderActor actor = 2;
   string startDate = 3;
   string endDate = 4;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationEmojisOrderExecutionSuccessResponse {
@@ -298,6 +338,10 @@ message CreatePublicationEmojisOrderExecutionResponse {
 
 message GetPublicationEmojisOrderByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationEmojisOrderByIdSuccessResponse {
@@ -326,6 +370,10 @@ message GetPublicationEmojisOrderByIdResponse {
 
 message GetPublicationEmojisOrderExecutionByIdRequest {
   string id  = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
@@ -352,6 +400,10 @@ message GetPublicationEmojisOrderExecutionByIdResponse {
 
 message GetPublicationEmojisOrderExecutionsByActorRequest {
   OrderActor actor = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationEmojisOrderExecutionsByActorSuccessResponse {

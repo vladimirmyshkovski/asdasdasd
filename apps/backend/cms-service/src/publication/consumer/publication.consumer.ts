@@ -62,7 +62,7 @@ export class PublicationConsumer {
   }
 
   @Process('publish')
-  async publish(job: Job<{ id: string }>) {
+  async publish(job: Job<{ id: string; organizationId: string }>) {
     try {
       const data =
         await this.publicationPublisherService.publishPublicationById(job.data);
@@ -109,7 +109,7 @@ export class PublicationConsumer {
   }
 
   @Process('unpublish')
-  async unpublish(job: Job<{ id: string }>) {
+  async unpublish(job: Job<{ id: string; organizationId: string }>) {
     try {
       const data = await this.publicationService.unpublishPublicationById(
         job.data,

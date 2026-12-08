@@ -7,6 +7,7 @@ import {
 import { IsOptional, IsString, IsUUID } from "class-validator";
 
 export class UpdateContentByIdRequestDto {
+  organizationId?: string;
   @IsOptional()
   @IsUUID()
   id?: string;

@@ -4,6 +4,7 @@ import { CreateContentRequest } from '@proto/cms/content/content.pb';
 
 @ObjectType()
 export class ContentModel implements Content {
+  organizationId: string;
   @Field(() => String)
   id: string;
 

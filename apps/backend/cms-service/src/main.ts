@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { GrpcOptions } from '@nestjs/microservices';
 import { AppModule } from './app.module';
 import { options, transport } from './common';
+import { OrganizationContextInterceptor } from './common/interceptors/organization-context.interceptor';
 import { initSentry } from '@kvads/sentry-module';
 
 if (process.env.SENTRY_DSN) {
@@ -20,6 +21,7 @@ async function bootstrap() {
   });
 
   app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalInterceptors(new OrganizationContextInterceptor());
 
   await app.listen().catch((error) => {
     console.error(error);

@@ -2,6 +2,8 @@ import { UpdatePublicationByIdRequest } from '@kvads/proto/target/cms/publicatio
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 
 export declare class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdRequest {
+  organizationId?: string;
+
   id: string;
   channelId: string;
   contentId: string;
@@ -13,6 +15,7 @@ export declare class UpdatePublicationByIdRequestDto implements UpdatePublicatio
 }
 
 export declare class UpdatePublicationByIdInputDto {
+  organizationId: string;
   id: string;
   channelId: string;
   contentId: string;

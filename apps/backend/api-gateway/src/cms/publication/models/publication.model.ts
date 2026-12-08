@@ -25,6 +25,7 @@ export class ActorGraphQLModel {
 
 @ObjectType()
 export class PublicationModel implements Publication {
+  organizationId: string;
   @Field(() => ID)
   id: string;
 

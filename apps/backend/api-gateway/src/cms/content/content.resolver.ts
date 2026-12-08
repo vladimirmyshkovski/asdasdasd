@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { GqlThrottlerGuard } from '../../auth/guards/gql-throttler.guard';
@@ -19,6 +19,7 @@ export class ContentResolver {
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createContent(
     @Args('createContentData') input: CreateContentInput,
+    @Context() context: { req?: { organizationId?: string } },
   ): Promise<ContentModel> {
     const { success } = await this.contentService.createContent(input);
     if (success) {
@@ -27,6 +28,7 @@ export class ContentResolver {
       if (content.success) {
         return {
           id,
+          organizationId: context.req?.organizationId ?? '',
           versionId: '1',
           raw: content.success.raw,
           createdAt: new Date(),
@@ -38,6 +40,7 @@ export class ContentResolver {
     throw new GraphQLError('');
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => ContentModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getContentById(@Args('id', { type: () => String }) id: string) {
@@ -52,6 +55,7 @@ export class ContentResolver {
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async restoreContent(
     @Args('id', { type: () => ID }) id: string,
+    @Context() context: { req?: { organizationId?: string } },
   ): Promise<ContentModel> {
     const { success, error } = await this.contentService.restoreContentById({
       id,
@@ -62,6 +66,7 @@ export class ContentResolver {
       if (content.success) {
         return {
           id,
+          organizationId: context.req?.organizationId ?? '',
           versionId: '1',
           raw: content.success.raw,
           createdAt: new Date(),

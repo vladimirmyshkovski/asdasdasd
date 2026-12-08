@@ -72,7 +72,7 @@ export class ContentController implements ContentServiceController {
     request: DeleteContentByIdRequestDto,
   ): Promise<DeleteContentByIdResponseDto> {
     try {
-      return await this.contentService.deleteContentById({ id: request.id });
+      return await this.contentService.deleteContentById({ ...request });
     } catch (err) {
       return toContentErrorResponse(err);
     }
@@ -83,7 +83,7 @@ export class ContentController implements ContentServiceController {
   ): Promise<RestoreContentByIdResponseDto> {
     try {
       return await this.contentService.restoreContentById({
-        id: request.id,
+        ...request,
         isDeleted: false,
       });
     } catch (err) {

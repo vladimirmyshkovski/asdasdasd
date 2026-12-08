@@ -8,4 +8,4 @@ select PublicationActionOrderExecution {
   startDate := to_str(.startAt),
   endDate := to_str(.endAt),
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .order.publication.organizationId = <uuid>$organizationId

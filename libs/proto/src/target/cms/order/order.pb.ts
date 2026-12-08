@@ -26,7 +26,14 @@ export interface CreatePublicationJoinsOrderRequest {
   amountId: string;
   startDate: string;
   endDate: string;
-  expireDate?: string | undefined;
+  expireDate?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationJoinsOrderSuccessResponse {
@@ -48,6 +55,11 @@ export interface CreatePublicationJoinsOrderExecutionRequest {
   actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationJoinsOrderExecutionSuccessResponse {
@@ -66,6 +78,11 @@ export interface CreatePublicationJoinsOrderExecutionResponse {
 
 export interface GetPublicationJoinsOrderByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationJoinsOrderByIdSuccessResponse {
@@ -90,6 +107,11 @@ export interface GetPublicationJoinsOrderByIdResponse {
 
 export interface GetPublicationJoinsOrderExecutionByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationJoinsOrderExecutionByIdSuccessResponse {
@@ -116,7 +138,14 @@ export interface CreatePublicationViewsOrderRequest {
   amountId: string;
   startDate: string;
   endDate: string;
-  expireDate?: string | undefined;
+  expireDate?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationViewsOrderSuccessResponse {
@@ -138,6 +167,11 @@ export interface CreatePublicationViewsOrderExecutionRequest {
   actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationViewsOrderExecutionSuccessResponse {
@@ -156,6 +190,11 @@ export interface CreatePublicationViewsOrderExecutionResponse {
 
 export interface GetPublicationViewsOrderByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationViewsOrderByIdSuccessResponse {
@@ -180,6 +219,11 @@ export interface GetPublicationViewsOrderByIdResponse {
 
 export interface GetPublicationViewsOrderExecutionByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationViewsOrderExecutionByIdSuccessResponse {
@@ -211,7 +255,14 @@ export interface CreatePublicationEmojisOrderRequest {
   emoji: PublicationEmoji | undefined;
   startDate: string;
   endDate: string;
-  expireDate?: string | undefined;
+  expireDate?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationEmojisOrderSuccessResponse {
@@ -233,6 +284,11 @@ export interface CreatePublicationEmojisOrderExecutionRequest {
   actor: OrderActor | undefined;
   startDate: string;
   endDate: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationEmojisOrderExecutionSuccessResponse {
@@ -251,6 +307,11 @@ export interface CreatePublicationEmojisOrderExecutionResponse {
 
 export interface GetPublicationEmojisOrderByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationEmojisOrderByIdSuccessResponse {
@@ -275,6 +336,11 @@ export interface GetPublicationEmojisOrderByIdResponse {
 
 export interface GetPublicationEmojisOrderExecutionByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationEmojisOrderExecutionByIdSuccessResponse {
@@ -296,7 +362,14 @@ export interface GetPublicationEmojisOrderExecutionByIdResponse {
 }
 
 export interface GetPublicationEmojisOrderExecutionsByActorRequest {
-  actor: OrderActor | undefined;
+  actor:
+    | OrderActor
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationEmojisOrderExecutionsByActorSuccessResponse {

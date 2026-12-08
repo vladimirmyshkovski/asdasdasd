@@ -12,6 +12,8 @@ import {
 // soft-delete and hard-delete flows). Intentionally not `implements
 // DeletePublicationByIdRequest` because proto's request type only has `id`.
 export class DeletePublicationByIdRequestDto {
+  organizationId?: string;
+
   @ApiProperty({
     description: "Publication ID (UUID4)",
     example: "487cba72-7e5a-11ed-846e-032c05ae1619",

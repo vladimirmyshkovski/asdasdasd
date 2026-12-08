@@ -1,4 +1,6 @@
 export class CreateJobInputDto {
+  organizationId: string;
+
   jobId: string;
   publicationId: string;
   startAt: Date;

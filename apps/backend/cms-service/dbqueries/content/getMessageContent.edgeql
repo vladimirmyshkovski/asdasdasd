@@ -4,5 +4,5 @@ select MessageContent {
   text,
   url
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .content.organizationId = <uuid>$organizationId
 limit 1
