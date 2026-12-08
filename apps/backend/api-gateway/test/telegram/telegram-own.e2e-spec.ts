@@ -224,6 +224,17 @@ describe('Telegram own methods (e2e)', () => {
       channel = seedChannel(appId);
     });
 
+    it('rejects channel creation for an app from another organization', async () => {
+      const other = await freshApiKey();
+      const response = await api
+        .post('/telegram/channels')
+        .set('X-API-KEY', other.apiKey)
+        .send({ appId, username: 'cross-tenant', title: 't', about: 'a' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toContain('Telegram app not found');
+    });
+
     it('gets a channel by id', async () => {
       const response = await api
         .get(`/telegram/channels/${channel.id}`)

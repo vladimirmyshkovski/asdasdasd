@@ -28,10 +28,13 @@ import {
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
+import { TelegramAppService } from '../app';
 
 @Logger()
 @Injectable()
 export class TelegramChannelService implements OnModuleInit {
+  constructor(private readonly telegramAppService: TelegramAppService) {}
+
   @Inject(TELEGRAM_CHANNEL_SERVICE_NAME)
   private telegramChannelClient: ClientGrpc;
   private telegramChannelGRPCService: TelegramChannelServiceController;
@@ -52,7 +55,15 @@ export class TelegramChannelService implements OnModuleInit {
 
   async createTelegramChannel(
     request: CreateTelegramChannelRequest,
+    organizationId: string,
   ): Promise<CreateTelegramChannelResponse> {
+    // Tenant boundary: channel rows inherit their org from the linked app,
+    // so reject an app that belongs to another organization before any MTProto
+    // work happens.
+    await this.telegramAppService.getTelegramAppById({
+      id: request.appId,
+      organizationId,
+    });
     const { success, error } = await parseGRPCResponse(
       this.telegramChannelGRPCService.createTelegramChannel(request),
     );

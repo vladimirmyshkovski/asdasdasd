@@ -118,6 +118,7 @@
     "testEnvironment": "node",
     "moduleNameMapper": {
       "^@apps/backend/telegram-service/edgeql/queries$": "<rootDir>/../test/helpers/edgeql-queries-stub.js",
+      "^@apps/backend/telegram-service/src/(.*)$": "<rootDir>/$1",
       "^@kvads/proto/target/(.*)$": "<rootDir>/../../../../libs/proto/src/target/$1",
       "^@kvads/gel-module$": "<rootDir>/../../../../modules/gel-module/dist/index.js"
     }

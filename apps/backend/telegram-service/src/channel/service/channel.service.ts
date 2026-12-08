@@ -86,6 +86,14 @@ export class ChannelTelegramChannelService {
     request: SetAdminedPublicChannelsRequestDto,
   ): Promise<SetAdminedPublicChannelsResponseDto> {
     try {
+      // Channel rows inherit their tenant from the linked app. Reject foreign
+      // appIds before any live Telegram call or bulk insert.
+      for (const channel of request.channels) {
+        await this.appService.getTelegramAppSuccessById({
+          id: channel.appId,
+          organizationId: request.organizationId,
+        });
+      }
       await this.checkExistingChannels(request.channels);
 
       request.channels.map(
