@@ -206,3 +206,17 @@ pnpm --filter @kvads/api-gateway lint
 pnpm --filter @kvads/telegram-service lint
 pnpm test:e2e:local:teardown  # 189 passed / 5 skipped / 0 failed
 ```
+
+## Addendum — gRPC docs + multi-tenancy review (#175 / PR pending)
+
+- §8 (+2): per-proto-domain docs in `docs/telegram/grpc/` (app, auth, bot,
+  channel, post, legacyauth, telegram) with RPC tables, response-envelope and
+  tenancy rules.
+- §21 (+1): `docs/telegram/MULTITENANCY_QUERY_REVIEW.md` records a verdict for
+  each of the 6 queries without `organizationId`.
+- Fixed while reviewing: gateway now verifies a caller-supplied `appId` against
+  the JWT organization before `CreateTelegramChannel`; telegram-service
+  `SetAdminedPublicChannels` verifies every `appId` against
+  `request.organizationId` before the bulk insert.
+- Score: telegram-service **75 → 78**. Backlog ceiling is 84; a fresh honest
+  audit is required to cross 85.
