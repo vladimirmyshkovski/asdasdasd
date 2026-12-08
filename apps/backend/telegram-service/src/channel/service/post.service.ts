@@ -1,9 +1,11 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { status } from '@grpc/grpc-js';
 import {
   DeletePostByIdRequest,
   DeletePostByIdResponse,
   TelegramChannelServiceErrorCode,
 } from '@kvads/proto/target/telegram/channel.pb';
+import { rpcError } from '../../common/rpc-error';
 
 import {
   CreateTelegramPostRequestDto,
@@ -48,8 +50,7 @@ export class PostTelegramChannelService {
       organizationId,
     });
     if (!success) {
-      if (error) throw new Error(error.message);
-      else throw new Error('UNRECOGNIZED');
+      throw rpcError(error?.message || 'UNRECOGNIZED');
     }
     return success;
   }
@@ -65,8 +66,10 @@ export class PostTelegramChannelService {
     });
 
     if (!success) {
-      if (!error) throw new Error('UNRECOGNIZED');
-      throw new Error(error.message);
+      throw rpcError(
+        error?.message || 'TELEGRAM_POST_DOES_NOT_EXIST',
+        status.NOT_FOUND,
+      );
     }
 
     return success;
@@ -124,8 +127,7 @@ export class PostTelegramChannelService {
       organizationId,
     });
     if (!postId.success) {
-      if (postId.error) throw new Error(postId.error.message);
-      else throw new Error('UNRECOGNIZED');
+      throw rpcError(postId.error?.message || 'UNRECOGNIZED');
     }
     return postId.success.id;
   }

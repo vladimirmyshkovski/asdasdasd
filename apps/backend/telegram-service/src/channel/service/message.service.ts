@@ -32,6 +32,7 @@ import { GetMessageHistoryOfChannelByChannelUsernameRequestDto } from '../dto/me
 import {
   GetMessageHistoryOfChannelByChannelIdRequest,
   MessageOfChannel_MessageType,
+  TelegramChannelServiceErrorCode,
 } from '@kvads/proto/target/telegram/channel.pb';
 import {
   GetMessageHistoryOfChannelRequestDto,
@@ -54,6 +55,9 @@ import {
   MessageContentDto,
 } from '../dto/messageDto/getContentFromTgMessages.dto';
 import { MessageHistoryAdapter } from '../adapters';
+import { status } from '@grpc/grpc-js';
+import { rpcError } from '../../common/rpc-error';
+import { telegramChannelServiceErrorHandler } from '../channel.helper';
 
 @Injectable()
 export class MessageTelegramChannelService {
@@ -279,7 +283,10 @@ export class MessageTelegramChannelService {
       username: channelUsername,
     });
     if (notExist) {
-      throw new Error('TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + channelUsername);
+      throw rpcError(
+        'TELEGRAM_CHANNEL_DOES_NOT_EXIST: ' + channelUsername,
+        status.NOT_FOUND,
+      );
     }
   }
 
@@ -318,7 +325,10 @@ export class MessageTelegramChannelService {
   async getMessageHistoryOfChannelByChannelUsername(
     _input: GetMessageHistoryOfChannelByChannelUsernameRequestDto,
   ): Promise<GetMessageHistoryOfChannelByChannelIdResponseDto> {
-    throw new Error('method is not working currently');
+    throw rpcError(
+      'getMessageHistoryOfChannelByChannelUsername is not implemented',
+      status.UNIMPLEMENTED,
+    );
     // const username = input.channelUsername;
     // const { offset, limit } = input;
     // let client: TelegramClient | undefined;
@@ -357,7 +367,9 @@ export class MessageTelegramChannelService {
     const { client } =
       await this.channelService.getTelegramClientByChannelId(channelId);
     if (!client) {
-      throw new Error();
+      return telegramChannelServiceErrorHandler({
+        code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST,
+      });
     }
 
     const result = await this.getMessageHistoryOfChannel({

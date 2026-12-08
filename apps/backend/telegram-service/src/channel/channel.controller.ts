@@ -77,6 +77,8 @@ import { TelegramChannelHelper } from './channel.helper';
 import { ProxyTelegramChannelService } from './service/proxy.service';
 import { MessageAdapter } from './adapters/messageAdapter';
 import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
+import { status } from '@grpc/grpc-js';
+import { rpcError } from '../common/rpc-error';
 
 @Logger()
 @Controller()
@@ -143,7 +145,7 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     request: SendMessageInChannelByChannelIdRequest,
   ): Promise<SendMessageInChannelByChannelIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
-      MessageAdapter.toSendMessageRequestDto(request),
+      this.toSendMessageDto(request),
     );
   }
 
@@ -266,8 +268,18 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     request: SendMessageInChannelByChannelIdRequest,
   ): Promise<SendMessageInChannelByChannelIdResponse> {
     return await this.service.sendMessageToChannelsByAppId(
-      MessageAdapter.toSendMessageRequestDto(request),
+      this.toSendMessageDto(request),
     );
+  }
+
+  private toSendMessageDto(
+    request: SendMessageInChannelByChannelIdRequest,
+  ): ReturnType<typeof MessageAdapter.toSendMessageRequestDto> {
+    try {
+      return MessageAdapter.toSendMessageRequestDto(request);
+    } catch (e) {
+      throw rpcError(e.message, status.INVALID_ARGUMENT);
+    }
   }
 
   @TelegramProxy()
