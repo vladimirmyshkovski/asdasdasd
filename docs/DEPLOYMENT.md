@@ -68,7 +68,10 @@
 | `cache` | bridge (internal) | Redis для всех сервисов |
 | `db` | bridge (internal) | EdgeDB и MinIO |
 | `storage` | bridge (internal) | S3-совместимое хранилище |
+| `edge` | bridge | Сервисы с опубликованными на хосте портами (minio, console, edgedb) |
 | `monitoring` | bridge | Loki + Promtail + Grafana |
+
+> **Важно:** Docker не публикует host-порты для контейнеров, у которых **все** сети помечены `internal: true` — биндинг молча теряется. Поэтому `minio`, `console` и `edgedb` дополнительно подключены к не-internal сети `edge`. Подробности — `docs/KNOWN_ISSUES.md` §22.
 
 ---
 
@@ -164,9 +167,9 @@ docker compose up -d
 | `telegram` | 4003 | — | Telegram Service |
 | `payment` | 4004 | — | Payment Service |
 | `redis` | 6379 | — | Redis Stack |
-| `edgedb` | 5656 | 5656 | Gel database |
-| `minio` | 9000 | — | S3 storage |
-| `console` | 9090 | 9001 | MinIO console |
+| `edgedb` | 5656 | 127.0.0.1:5656 | Gel database |
+| `minio` | 9000 | 127.0.0.1:9000 | S3 storage |
+| `console` | 9090 | 127.0.0.1:9090 | MinIO console |
 | `meilisearch` | 7700 | — | Search engine |
 | `loki` | 3100 | — | Log aggregation |
 | `promtail` | — | — | Log collector |

@@ -1092,3 +1092,40 @@ node -e "require('@kvads/proto/target/telegram/legacyauth.pb'); console.log('OK'
 **Где встречалось:** 2026-12-05, task #155 (PR #186), два подряд e2e-прогона с одинаковым `MODULE_NOT_FOUND`; первый — stale base (Sep 1), второй — уже после пересборки base, что и выявило exports-баг.
 
 ---
+
+## 22. Docker НЕ публикует host-порты для контейнеров, у которых ВСЕ сети `internal: true`
+
+**Симптом:** `docker compose up minio console` — оба контейнера в статусе `Up`, логи без ошибок, но `localhost:9000` и `localhost:9090` не отвечают (`Connection refused`). При этом обращение напрямую по IP контейнера (`curl http://172.24.0.2:9000`) работает — HTTP 200.
+
+**Причина:** Docker молча отбрасывает публикацию портов, если у контейнера нет ни одной сети **без** флага `internal: true`. В `infra/development/docker-compose.yaml` сети `db`, `storage`, `grpc`, `cache` объявлены как `internal: true`, а `console` был подключён только к `storage` → `docker inspect` показывал `NetworkSettings.Ports = {"9090/tcp": null}` при непустом `HostConfig.PortBindings`. Ошибки в логах нет — порт просто исчезает.
+
+Тот же баг затрагивал `edgedb` (`ports: 5656:5656`, сеть `db` — internal) и `minio` (вообще без `ports:`, только `expose:`).
+
+**Диагностика (1 команда):**
+```bash
+docker inspect <container> --format '{{json .NetworkSettings.Ports}}'
+```
+`{"9090/tcp": null}` = биндинг потерян, сеть internal. `docker port <container>` при этом пуст, хотя в compose `ports:` есть.
+
+**Фикс:** добавить сервису с опубликованным портом ещё одну **не-internal** сеть (`edge`) — изоляция service-to-service трафика при этом сохраняется:
+```yaml
+  console:
+    ports:
+      - '127.0.0.1:9090:9090'
+    networks:
+      - storage      # internal — для связи с minio
+      - edge         # НЕ internal — иначе порт не публикуется
+```
+
+**Проверка:**
+```bash
+cd infra/development
+docker compose up -d minio console
+docker compose ps --format 'table {{.Name}}\t{{.Ports}}'   # ожидается 127.0.0.1:9000->9000/tcp и 127.0.0.1:9090->9090/tcp
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9000/minio/health/live   # 200
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9090/                    # 200
+```
+
+**Где встречалось:** 2026-12-08, `infra/development/docker-compose.yaml` — `minio` + `console` + `edgedb`. В `infra/local`, `infra/ci`, `infra/test` флаг `internal: true` не используется, поэтому баг там не проявлялся.
+
+---

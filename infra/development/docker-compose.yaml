@@ -186,9 +186,10 @@ services:
       - '../../apps/backend/cms-service/dbschema:/dbschema/cms'
       - '../../apps/backend/telegram-service/dbschema:/dbschema/telegram'
     ports:
-      - '5656:5656'
+      - '127.0.0.1:5656:5656'
     networks:
       - db
+      - edge
 
   minio:
     image: quay.io/minio/minio
@@ -202,21 +203,25 @@ services:
     command: server /data
     expose:
       - 9000
+    ports:
+      - '127.0.0.1:9000:9000'
     networks:
       - storage
       - db
+      - edge
 
   console:
     image: ghcr.io/georgmangold/console
     container_name: minio-console
     ports:
-      - '9001:9090'
+      - '127.0.0.1:9090:9090'
     environment:
       - CONSOLE_MINIO_SERVER=http://minio:9000
     depends_on:
       - minio
     networks:
       - storage
+      - edge
 
   meilisearch:
     image: getmeili/meilisearch:v1.6
@@ -297,5 +302,10 @@ networks:
   storage:
     driver: bridge
     internal: true
+  # Не internal: Docker НЕ публикует host-порты для контейнеров,
+  # у которых все сети internal (порт молча теряется).
+  # Нужна сервисам с опубликованными на хосте портами (minio, console, edgedb).
+  edge:
+    driver: bridge
   monitoring:
     driver: bridge
