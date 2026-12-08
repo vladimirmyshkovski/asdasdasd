@@ -24,7 +24,7 @@ export class InvitationDatabaseProvider {
     return getInvitationByToken(this.$gel.client, request);
   }
 
-  async acceptInvitation(request: { token: string }) {
+  async acceptInvitation(request: { token: string; accountId: string }) {
     return acceptInvitation(this.$gel.client, request);
   }
 

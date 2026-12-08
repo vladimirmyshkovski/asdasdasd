@@ -254,6 +254,15 @@ export class InvitationService {
         };
       }
 
+      if (!request.accountId) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Account is required',
+          },
+        };
+      }
+
       const invitation =
         await this.invitationDatabaseProvider.getInvitationByToken({
           token: request.token,
@@ -286,8 +295,11 @@ export class InvitationService {
         };
       }
 
+      // Possession of the emailed token is the proof of address ownership;
+      // the invitation email is not compared to the account's email.
       const result = await this.invitationDatabaseProvider.acceptInvitation({
         token: request.token,
+        accountId: request.accountId,
       });
 
       if (result) {

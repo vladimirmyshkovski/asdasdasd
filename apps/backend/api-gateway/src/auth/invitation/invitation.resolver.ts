@@ -110,8 +110,10 @@ export class InvitationResolver {
     this.logger.log('acceptInvitation', { token, account: user.account });
 
     try {
-      const { success, error } =
-        await this.invitationService.acceptInvitation(token);
+      const { success, error } = await this.invitationService.acceptInvitation(
+        token,
+        user.account,
+      );
 
       if (success) {
         return success.organizationId;
