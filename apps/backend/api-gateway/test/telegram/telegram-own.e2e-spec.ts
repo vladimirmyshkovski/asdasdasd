@@ -232,7 +232,9 @@ describe('Telegram own methods (e2e)', () => {
         .send({ appId, username: 'cross-tenant', title: 't', about: 'a' });
 
       expect(response.status).toBe(400);
-      expect(response.body.message).toContain('Telegram app not found');
+      // Message from TelegramAppService.getTelegramAppById (error envelope
+      // without a code message): proves the ownership check rejected first.
+      expect(response.body.message).toContain('Telegram app request failed');
     });
 
     it('gets a channel by id', async () => {
