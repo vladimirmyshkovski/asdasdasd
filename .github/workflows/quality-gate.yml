@@ -61,7 +61,9 @@ jobs:
         run: |
           pnpm --filter @kvads/billing-service test
           pnpm --filter @kvads/billing-service test:e2e
+      # 16-core self-hosted runner: jest's default 15 ts-jest workers exceed
+      # the free RAM and get SIGTERM'd. Cap the pool; every suite still runs.
       - name: Telegram-service unit tests
-        run: pnpm --filter @kvads/telegram-service test
+        run: pnpm --filter @kvads/telegram-service exec jest --maxWorkers=2 --workerIdleMemoryLimit=512MB
       - name: CMS-service unit tests
-        run: pnpm --filter @kvads/cms-service test
+        run: pnpm --filter @kvads/cms-service exec jest --maxWorkers=2 --workerIdleMemoryLimit=512MB
