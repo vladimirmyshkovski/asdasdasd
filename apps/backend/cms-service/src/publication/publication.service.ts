@@ -33,7 +33,6 @@ import type {
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import type {
   GetPublicationsByChannelIdArgs,
@@ -61,12 +60,12 @@ import {
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 import { AuditLogService } from '../audit-log';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { publicationJobId, scheduleDelayMs } from './scheduling';
 
 @Injectable()
 export class PublicationService {
   private logger = logger;
   constructor(
-    private schedulerRegistry: SchedulerRegistry,
     @InjectQueue('cms:publication') private publicationQueue: Queue,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
@@ -106,22 +105,21 @@ export class PublicationService {
     });
 
     if (startDate) {
-      const callback = async () => {
-        await this.publishPublicationById({ id, organizationId });
-      };
-      const date = new Date(startDate);
-      this.addPublicationTask({ id, callback, date });
-
-      const now = new Date();
-      const delay = date.getTime() - now.getTime();
-      await this.publicationQueue.add(
+      await this.schedulePublicationTask(
         'publish',
-        { id, organizationId },
-        { delay },
+        id,
+        organizationId,
+        startDate,
       );
     }
 
     if (endDate) {
+      await this.schedulePublicationTask(
+        'unpublish',
+        id,
+        organizationId,
+        endDate,
+      );
     }
 
     // E2E: не вызываем publishPublicationById — требует telegram-service
@@ -346,16 +344,20 @@ export class PublicationService {
     throw new Error('UNRECOGNISED');
   }
 
-  private async addPublicationTask(opts: {
-    id: string;
-    date: Date;
-    callback: (...args: any) => void;
-  }) {
-    const { id, date, callback } = opts;
-    const now = new Date();
-    const milliseconds = now.getMilliseconds() - date.getMilliseconds() + 30000;
-    const timeout = setTimeout(callback, milliseconds);
-    this.schedulerRegistry.addTimeout(id, timeout);
+  private async schedulePublicationTask(
+    kind: 'publish' | 'unpublish',
+    id: string,
+    organizationId: string,
+    date: Date | string | number,
+  ): Promise<void> {
+    await this.publicationQueue.add(
+      kind,
+      { id, organizationId },
+      {
+        delay: scheduleDelayMs(date),
+        jobId: publicationJobId(kind, organizationId, id),
+      },
+    );
   }
 
   async getPublicationById(
