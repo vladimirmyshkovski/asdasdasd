@@ -4,7 +4,9 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '../guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
+import { OrganizationService } from '../organization/organization.service';
 import { MemberService } from './member.service';
 import { MemberModel } from './models/member.model';
 
@@ -12,7 +14,10 @@ import { MemberModel } from './models/member.model';
 export class MemberResolver {
   private readonly logger = getLogger('MemberResolver');
 
-  constructor(private readonly memberService: MemberService) {}
+  constructor(
+    private readonly memberService: MemberService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   @Query(() => MemberModel)
   @UseGuards(GqlAuthGuard)
@@ -92,9 +97,18 @@ export class MemberResolver {
     this.logger.log('updateMember', { id, roleId, account: user.account });
 
     try {
+      const { success: member } = await this.memberService.getMember(id);
+      const organizationId = member?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.memberService.updateMember(
         id,
         roleId,
+        organizationId,
       );
 
       if (success) {
@@ -126,7 +140,18 @@ export class MemberResolver {
     this.logger.log('deleteMember', { id, account: user.account });
 
     try {
-      const { success, error } = await this.memberService.deleteMember(id);
+      const { success: member } = await this.memberService.getMember(id);
+      const organizationId = member?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgRemoveMember',
+      );
+      const { success, error } = await this.memberService.deleteMember(
+        id,
+        organizationId,
+      );
 
       if (success) {
         return true;

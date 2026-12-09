@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   CustomRoleServiceErrorCode,
   CreateCustomRoleRequest,
@@ -16,6 +16,7 @@ import { RoleDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class RoleService {
+  private readonly logger = new Logger(RoleService.name);
   constructor(private readonly roleDatabaseProvider: RoleDatabaseProvider) {}
 
   async createCustomRole(
@@ -60,7 +61,11 @@ export class RoleService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'createCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -98,12 +103,16 @@ export class RoleService {
       return {
         success: {
           id: role.id,
-          organizationId: '',
+          organizationId: role.organization?.id ?? '',
           name: role.name,
           permissions: [...role.permissions],
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -143,7 +152,11 @@ export class RoleService {
           total: customRoles.length,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'listCustomRolesByOrgId failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -157,11 +170,11 @@ export class RoleService {
     request: UpdateCustomRoleRequest,
   ): Promise<UpdateCustomRoleResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: CustomRoleServiceErrorCode.ROLE_INVALID_ARGUMENT,
-            message: 'Role ID is required',
+            message: 'Role ID and organization ID are required',
           },
         };
       }
@@ -170,23 +183,15 @@ export class RoleService {
         ? request.permissions.join(',')
         : (request.permissions ?? '');
 
-      const result = await this.roleDatabaseProvider.updateCustomRoleById({
+      const result = await this.roleDatabaseProvider.updateCustomRole({
         roleId: request.id,
+        orgId: request.organizationId,
+        // Empty name/permissions mean "leave unchanged".
+        name: request.name ?? '',
         permissions: permissionsStr,
       });
 
-      if (result && result.id) {
-        return {
-          success: {
-            id: result.id,
-            organizationId: '',
-            name: request.name ?? '',
-            permissions: Array.isArray(request.permissions)
-              ? request.permissions
-              : [],
-          },
-        };
-      } else {
+      if (!result) {
         return {
           error: {
             code: CustomRoleServiceErrorCode.ROLE_ENTITY_NOT_FOUND,
@@ -194,7 +199,20 @@ export class RoleService {
           },
         };
       }
-    } catch {
+
+      return {
+        success: {
+          id: result.id,
+          organizationId: result.organization.id,
+          name: result.name,
+          permissions: [...result.permissions],
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        'updateCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
@@ -208,21 +226,52 @@ export class RoleService {
     request: DeleteCustomRoleRequest,
   ): Promise<DeleteCustomRoleResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: CustomRoleServiceErrorCode.ROLE_INVALID_ARGUMENT,
-            message: 'Role ID is required',
+            message: 'Role ID and organization ID are required',
+          },
+        };
+      }
+
+      // Member.role and Invitation.role restrict deletion of the target.
+      const inUse = await this.roleDatabaseProvider.isCustomRoleInUse(
+        request.id,
+      );
+      if (inUse) {
+        return {
+          error: {
+            code: CustomRoleServiceErrorCode.ROLE_INVALID_ARGUMENT,
+            message: 'Role is assigned to members or invitations',
+          },
+        };
+      }
+
+      const result = await this.roleDatabaseProvider.deleteCustomRole({
+        roleId: request.id,
+        orgId: request.organizationId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: CustomRoleServiceErrorCode.ROLE_ENTITY_NOT_FOUND,
+            message: 'Role not found',
           },
         };
       }
 
       return {
         success: {
-          id: request.id,
+          id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'deleteCustomRole failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: CustomRoleServiceErrorCode.ROLE_INTERNAL,

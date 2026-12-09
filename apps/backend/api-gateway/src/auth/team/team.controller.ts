@@ -17,9 +17,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { OrganizationService } from '../organization/organization.service';
 import { TeamServiceErrorCode } from '@proto/auth/team.pb';
 import {
   CreateTeamRequestDto,
@@ -49,10 +52,15 @@ import { getTeamServiceError } from './team.helper';
 @ApiSecurity('api-key')
 @UseGuards(ApiKeyGuard)
 export class TeamController {
-  constructor(private readonly teamService: TeamService) {}
+  constructor(
+    private readonly teamService: TeamService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create a new team within an organization.
+   *
+   * Asserts `OrgChangeRoles` against the body organization.
    */
   @Post()
   @ApiOperation({
@@ -67,11 +75,18 @@ export class TeamController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Body() body: CreateTeamRequestDto,
   ): Promise<CreateTeamResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.teamService.createTeam(
       body.organizationId,
       body.name,
       body.slug ?? '',
       body.isPublic ?? false,
+      user.accountId,
     );
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
@@ -128,6 +143,7 @@ export class TeamController {
    * Update a team's name, slug and/or isPublic flag.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: "Update a team's name, slug and/or isPublic flag",
     description: 'Patches any subset of the editable team fields.',
@@ -141,11 +157,20 @@ export class TeamController {
     @Param('id') id: string,
     @Body() body: UpdateTeamRequestBodyDto,
   ): Promise<UpdateTeamResponseDto> {
+    const { success } = await this.teamService.getTeam(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.teamService.updateTeam(
       id,
       body.name ?? '',
       body.slug,
       body.isPublic,
+      organizationId,
     );
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
@@ -157,6 +182,7 @@ export class TeamController {
    * Delete a team by id.
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Delete a team by id',
     description: 'Hard-deletes the team entity.',
@@ -169,7 +195,15 @@ export class TeamController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteTeamResponseDto> {
-    const response = await this.teamService.deleteTeam(id);
+    const { success } = await this.teamService.getTeam(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
+    const response = await this.teamService.deleteTeam(id, organizationId);
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
       response.error ?? { code: TeamServiceErrorCode.TEAM_UNRECOGNIZED },

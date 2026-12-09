@@ -4,6 +4,7 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { AUTH_PACKAGE_NAME } from './auth';
 import { initSentry } from '@kvads/sentry-module';
+import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 
 if (process.env.SENTRY_DSN) {
   initSentry({
@@ -14,6 +15,7 @@ if (process.env.SENTRY_DSN) {
 }
 
 const AUTH_PROTO_PATHS = [
+  join(__dirname, '../proto/health.proto'),
   join(
     __dirname,
     '../node_modules/@kvads/proto/src/source/proto/auth/account.proto',
@@ -44,15 +46,31 @@ const AUTH_PROTO_PATHS = [
   ),
 ];
 
+function resolveGrpcUrl(): string {
+  const host =
+    process.env.AUTH_SERVICE_HOST ??
+    process.env.MESSAGE_SERVICE_HOST ??
+    '0.0.0.0';
+  const port = Number(
+    process.env.AUTH_SERVICE_PORT ?? process.env.MESSAGE_SERVICE_PORT ?? 4001,
+  );
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`Invalid auth-service gRPC port: ${port}`);
+  }
+  return `${host}:${port}`;
+}
+
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
-      package: AUTH_PACKAGE_NAME,
+      package: [AUTH_PACKAGE_NAME, 'grpc.health.v1'],
       protoPath: AUTH_PROTO_PATHS,
-      url: '0.0.0.0:4001',
+      url: resolveGrpcUrl(),
     },
   });
+  app.enableShutdownHooks();
+  app.useGlobalFilters(new GlobalRpcExceptionFilter());
   await app.listen();
 }
 bootstrap();

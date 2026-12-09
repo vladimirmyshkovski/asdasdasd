@@ -6,6 +6,7 @@ import {
   acceptInvitation,
   listInvitationsByOrgId,
   getInvitationById,
+  deleteInvitation,
 } from '../../edgeql/queries';
 
 @Injectable()
@@ -24,7 +25,7 @@ export class InvitationDatabaseProvider {
     return getInvitationByToken(this.$gel.client, request);
   }
 
-  async acceptInvitation(request: { token: string }) {
+  async acceptInvitation(request: { token: string; accountId: string }) {
     return acceptInvitation(this.$gel.client, request);
   }
 
@@ -40,9 +41,14 @@ export class InvitationDatabaseProvider {
     email: string;
     accepted: boolean;
     expiresAt: Date;
+    organization: { id: string };
     role: { id: string; name: string } | null;
   } | null> {
     const invitation = await getInvitationById(this.$gel.client, { id });
     return invitation ?? null;
+  }
+
+  async deleteInvitation(request: { id: string; orgId: string }) {
+    return deleteInvitation(this.$gel.client, request);
   }
 }

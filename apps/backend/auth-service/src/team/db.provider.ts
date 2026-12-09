@@ -5,7 +5,11 @@ import {
   getTeamsByOrgId,
   addMemberToTeam,
   findFirstMemberByOrgId,
+  listMembersByOrgId,
   getTeamById,
+  updateTeam,
+  deleteTeamMembershipsByTeam,
+  deleteTeam,
 } from '../../edgeql/queries';
 
 @Injectable()
@@ -34,6 +38,10 @@ export class TeamDatabaseProvider {
     return addMemberToTeam(this.$gel.client, request);
   }
 
+  async listMembersByOrgId(organizationId: string) {
+    return listMembersByOrgId(this.$gel.client, { orgId: organizationId });
+  }
+
   async findFirstMemberByOrgId(orgId: string): Promise<{ id: string } | null> {
     const member = await findFirstMemberByOrgId(this.$gel.client, {
       organizationId: orgId,
@@ -46,8 +54,28 @@ export class TeamDatabaseProvider {
     slug: string;
     name: string;
     isPublic: boolean;
+    organization: { id: string };
   } | null> {
     const team = await getTeamById(this.$gel.client, { id });
     return team ?? null;
+  }
+
+  async updateTeam(request: {
+    id: string;
+    organizationId: string;
+    name: string;
+    slug: string;
+    isPublic: boolean;
+    setIsPublic: boolean;
+  }) {
+    return updateTeam(this.$gel.client, request);
+  }
+
+  async deleteTeam(request: { id: string; organizationId: string }) {
+    // TeamMember.team restricts Team deletion, so drop memberships first.
+    return this.$gel.client.transaction(async (tx: any) => {
+      await deleteTeamMembershipsByTeam(tx, request);
+      return deleteTeam(tx, request);
+    });
   }
 }

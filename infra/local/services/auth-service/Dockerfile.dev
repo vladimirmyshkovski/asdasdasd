@@ -1,10 +1,7 @@
 FROM kvads-local-base:latest
 WORKDIR /workspace
-RUN pnpm --filter @kvads/proto build
-WORKDIR /workspace/apps/backend/auth-service
 
-# edgeql/queries.js + .d.ts are committed to git (force-added despite
-# service .gitignore `edgeql`), so COPY apps/ includes them.
-
-RUN pnpm build
-CMD ["node", "dist/main.js"]
+# Rebuild at runtime: src/, libs/ and edgeql/ are mounted from the host in
+# infra/test/docker-compose.yml, so a dist baked at image-build time would
+# come from the base-image snapshot, not the branch under test. ~5s per start.
+CMD ["sh", "-c", "pnpm --filter @kvads/proto build && pnpm --filter @kvads/auth-service build && node apps/backend/auth-service/dist/main.js"]

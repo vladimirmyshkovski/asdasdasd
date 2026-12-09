@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -16,11 +18,17 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
+import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUser } from '@auth/decorators/jwt.decorator';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { PermissionGuard } from '@auth/guards/permission.guard';
 import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { OrganizationService } from '../organization/organization.service';
 import { InvitationServiceErrorCode } from '@proto/auth/invitation.pb';
 import {
   AcceptInvitationRequestDto,
@@ -38,14 +46,19 @@ import { getInvitationServiceError } from './invitation.helper';
 @Controller('auth/invitations')
 @ApiTags('auth/invitations')
 @ApiSecurity('api-key')
-@UseGuards(ApiKeyGuard)
 export class InvitationController {
-  constructor(private readonly invitationService: InvitationService) {}
+  constructor(
+    private readonly invitationService: InvitationService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create invitation
+   *
+   * Asserts `OrgInvite` against the body organization.
    */
   @Post()
+  @UseGuards(ApiKeyGuard)
   @ApiOperation({
     summary: 'Create an invitation',
     description:
@@ -57,9 +70,15 @@ export class InvitationController {
   })
   async createInvitation(
     @Body() body: CreateInvitationRequestDto,
-    @ApiKeyUser() _user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
   ): Promise<CreateInvitationResponseDto> {
     const { organizationId, email, roleId } = body;
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgInvite',
+    );
     const response = await this.invitationService.createInvitation(
       organizationId,
       email,
@@ -100,22 +119,30 @@ export class InvitationController {
   }
 
   /**
-   * Get invitation by id (public — no auth required)
+   * Get an invitation by id. Requires an API key bound to the invitation
+   * organization; the public flow uses `by-token/:token` instead.
    */
   @Get(':id')
-  @Public()
+  @UseGuards(ApiKeyGuard)
   @ApiOperation({
-    summary: 'Get an invitation by id (public)',
-    description: 'Unauthenticated lookup by id.',
+    summary: 'Get an invitation by id',
+    description:
+      'Requires an API key bound to the invitation organization. The ' +
+      'pre-auth acceptance flow uses `by-token/:token`.',
   })
   @ApiOkResponse({
     description: 'Get invitation by id',
     type: GetInvitationResponseDto,
   })
   async getInvitation(
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<GetInvitationResponseDto> {
     const { success, error } = await this.invitationService.getInvitation(id);
+    // 404, not 403: do not confirm that a foreign invitation id exists.
+    if (success && success.organizationId !== user.organizationId) {
+      throw new NotFoundException('Invitation not found');
+    }
     if (success) return { success };
     throw getInvitationServiceError(
       error ?? { code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED },
@@ -126,6 +153,7 @@ export class InvitationController {
    * List invitations by organization id
    */
   @Get()
+  @UseGuards(ApiKeyGuard)
   @ApiOperation({
     summary: 'List invitations by organization id',
     description:
@@ -150,18 +178,20 @@ export class InvitationController {
   }
 
   /**
-   * Create invitation
+   * Accept an invitation by token.
    *
-   * Requires `OrgInvite` permission — symmetric with revoking invitations.
+   * The invitee is not a member yet, so this route is JWT-authenticated
+   * instead of org-permissioned: the emailed token is the proof. The
+   * accepted invitation inserts a Member with the invited role.
    */
-  @Post()
-  @UseGuards(PermissionGuard)
-  @RequirePermission('OrgInvite')
+  @Post('accept')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({
     summary: 'Accept an invitation by token',
     description:
-      'Token-based acceptance: validates the token, marks the ' +
-      'invitation accepted, and grants the user the assigned role.',
+      'Token-based acceptance: validates the token, inserts the caller ' +
+      'as a member with the invited role, and marks the invitation accepted.',
   })
   @ApiOkResponse({
     description: 'Accept invitation',
@@ -169,10 +199,13 @@ export class InvitationController {
   })
   async acceptInvitation(
     @Body() body: AcceptInvitationRequestDto,
-    @ApiKeyUser() _user: ApiKeyUserPayload,
+    @JwtUser() user: JwtUserPayload,
   ): Promise<AcceptInvitationResponseDto> {
     const { token } = body;
-    const response = await this.invitationService.acceptInvitation(token);
+    const response = await this.invitationService.acceptInvitation(
+      token,
+      user.account,
+    );
     if (response.success) return { success: response.success };
     throw getInvitationServiceError(
       response.error ?? {
@@ -188,7 +221,8 @@ export class InvitationController {
    * invitations — symmetric for revocation).
    */
   @Delete(':id')
-  @UseGuards(PermissionGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseGuards(ApiKeyGuard, PermissionGuard)
   @RequirePermission('OrgInvite')
   @ApiOperation({
     summary: 'Revoke an invitation by id',
@@ -202,9 +236,20 @@ export class InvitationController {
   })
   async revokeInvitation(
     @Param('id') id: string,
-    @ApiKeyUser() _user: ApiKeyUserPayload,
+    @ApiKeyUser() user: ApiKeyUserPayload,
   ): Promise<RevokeInvitationResponseDto> {
-    const response = await this.invitationService.revokeInvitation(id);
+    const { success } = await this.invitationService.getInvitation(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgInvite',
+    );
+    const response = await this.invitationService.revokeInvitation(
+      id,
+      organizationId,
+    );
     if (response.success) return { success: response.success };
     throw getInvitationServiceError(
       response.error ?? {

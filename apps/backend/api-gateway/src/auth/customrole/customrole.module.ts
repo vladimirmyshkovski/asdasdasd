@@ -3,6 +3,7 @@ import { ClientsModule } from '@nestjs/microservices';
 import { JwtService } from '@nestjs/jwt';
 import { AccountService } from '../account/account.service';
 import { ApikeyGrpcService } from '../apikey/apikey.client';
+import { OrganizationModule } from '../organization/organization.module';
 import { PermissionGuard } from '../guards/permission.guard';
 import {
   APIKEY_SERVICE_CLIENT_OPTIONS,
@@ -22,6 +23,7 @@ import { CustomRoleController } from './customrole.controller';
       CUSTOM_ROLE_SERVICE_CLIENT_OPTIONS,
       ORGANIZATION_SERVICE_CLIENT_OPTIONS,
     ]),
+    OrganizationModule,
   ],
   controllers: [CustomRoleController],
   providers: [

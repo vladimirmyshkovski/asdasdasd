@@ -1,0 +1,86 @@
+import { MemberServiceErrorCode } from '@kvads/proto/target/auth/member.pb';
+import { MemberService } from './member.service';
+
+describe('MemberService', () => {
+  function build() {
+    const provider = {
+      addMember: jest.fn(),
+      updateMemberRole: jest.fn(),
+      deleteMember: jest.fn(),
+      getMemberById: jest.fn(),
+      listMembersByOrgId: jest.fn(),
+    };
+    return { service: new MemberService(provider as never), provider };
+  }
+
+  it('rejects create without an organization or account', async () => {
+    const { service, provider } = build();
+
+    const response = await service.createMember({
+      organizationId: '',
+      accountId: '',
+    } as never);
+
+    expect(response.error?.code).toBe(
+      MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
+    );
+    expect(provider.addMember).not.toHaveBeenCalled();
+  });
+
+  it('scopes a role change to the resource organization', async () => {
+    const { service, provider } = build();
+    provider.updateMemberRole.mockResolvedValue({
+      id: 'member-1',
+      organization: { id: 'org-1' },
+      account: { id: 'account-1' },
+      role: { id: 'role-2' },
+      joinedAt: new Date(),
+    });
+
+    const response = await service.updateMember({
+      id: 'member-1',
+      roleId: 'role-2',
+      organizationId: 'org-1',
+    } as never);
+
+    expect(provider.updateMemberRole).toHaveBeenCalledWith({
+      memberId: 'member-1',
+      orgId: 'org-1',
+      roleId: 'role-2',
+    });
+    expect(response.success?.roleId).toBe('role-2');
+  });
+
+  it('returns ENTITY_NOT_FOUND when the member is not in the organization', async () => {
+    const { service, provider } = build();
+    provider.updateMemberRole.mockResolvedValue(null);
+
+    const response = await service.updateMember({
+      id: 'member-1',
+      roleId: 'role-2',
+      organizationId: 'org-1',
+    } as never);
+
+    expect(response.error?.code).toBe(
+      MemberServiceErrorCode.MEMBER_ENTITY_NOT_FOUND,
+    );
+  });
+
+  it('returns ENTITY_NOT_FOUND when delete matches nothing', async () => {
+    const { service, provider } = build();
+    provider.deleteMember.mockResolvedValue(null);
+
+    const response = await service.deleteMember({
+      id: 'member-1',
+      organizationId: 'org-1',
+    } as never);
+
+    expect(provider.deleteMember).toHaveBeenCalledWith({
+      memberId: 'member-1',
+      orgId: 'org-1',
+    });
+    expect(response.error?.code).toBe(
+      MemberServiceErrorCode.MEMBER_ENTITY_NOT_FOUND,
+    );
+  });
+});

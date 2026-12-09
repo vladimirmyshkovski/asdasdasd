@@ -4,6 +4,7 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
 import { OrganizationService } from './organization.service';
 import {
@@ -131,6 +132,12 @@ export class OrganizationResolver {
     this.logger.log('updateOrganization', { ...input, account });
 
     try {
+      await assertPermission(
+        this.organizationService,
+        account,
+        input.id,
+        'OrgChangeRoles',
+      );
       const { success, error } =
         await this.organizationService.updateOrganization({
           id: input.id,
@@ -169,6 +176,12 @@ export class OrganizationResolver {
     this.logger.log('softDeleteOrganization', { organizationId, account });
 
     try {
+      await assertPermission(
+        this.organizationService,
+        account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } =
         await this.organizationService.softDeleteOrganization({
           organizationId,

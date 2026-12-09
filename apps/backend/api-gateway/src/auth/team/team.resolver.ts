@@ -4,7 +4,9 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '../guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
+import { OrganizationService } from '../organization/organization.service';
 import { TeamService } from './team.service';
 import {
   CreateTeamInput,
@@ -16,7 +18,10 @@ import {
 export class TeamResolver {
   private readonly logger = getLogger('TeamResolver');
 
-  constructor(private readonly teamService: TeamService) {}
+  constructor(
+    private readonly teamService: TeamService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   @Mutation(() => TeamModel)
   @UseGuards(GqlAuthGuard)
@@ -27,11 +32,18 @@ export class TeamResolver {
     this.logger.log('createTeam', { ...input, account: user.account });
 
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        input.organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.teamService.createTeam(
         input.organizationId,
         input.name,
         input.slug ?? '',
         input.isPublic ?? false,
+        user.account,
       );
 
       if (success) {
@@ -108,11 +120,20 @@ export class TeamResolver {
     this.logger.log('updateTeam', { ...input, account: user.account });
 
     try {
+      const { success: team } = await this.teamService.getTeam(input.id);
+      const organizationId = team?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.teamService.updateTeam(
         input.id,
         input.name ?? '',
         input.slug,
         input.isPublic,
+        organizationId,
       );
 
       if (success) {
@@ -149,7 +170,18 @@ export class TeamResolver {
     this.logger.log('deleteTeam', { id, account: user.account });
 
     try {
-      const { success, error } = await this.teamService.deleteTeam(id);
+      const { success: team } = await this.teamService.getTeam(id);
+      const organizationId = team?.organizationId ?? '';
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        organizationId,
+        'OrgChangeRoles',
+      );
+      const { success, error } = await this.teamService.deleteTeam(
+        id,
+        organizationId,
+      );
 
       if (success) {
         return true;

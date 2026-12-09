@@ -79,7 +79,6 @@ export class InvitationService {
         };
       }
     } catch (error) {
-      console.error('[InvitationService] createInvitation error:', error);
       this.logger.error(
         'createInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -121,7 +120,7 @@ export class InvitationService {
         success: {
           id: invitation.id,
           email: invitation.email,
-          organizationId: '',
+          organizationId: invitation.organization?.id ?? '',
           roleId: invitation.role?.id || '',
           expiresAt: invitation.expiresAt
             ? new Date(invitation.expiresAt).getTime()
@@ -130,7 +129,6 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      console.error('[InvitationService] getInvitation error:', error);
       this.logger.error(
         'getInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -182,7 +180,11 @@ export class InvitationService {
           accepted: invitation.accepted,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getInvitationByToken failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,
@@ -227,7 +229,6 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      console.error('[InvitationService] listInvitationsByOrgId error:', error);
       this.logger.error(
         'listInvitationsByOrgId error',
         error instanceof Error ? error.stack : String(error),
@@ -250,6 +251,15 @@ export class InvitationService {
           error: {
             code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
             message: 'Token is required',
+          },
+        };
+      }
+
+      if (!request.accountId) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
+            message: 'Account is required',
           },
         };
       }
@@ -286,8 +296,11 @@ export class InvitationService {
         };
       }
 
+      // Possession of the emailed token is the proof of address ownership;
+      // the invitation email is not compared to the account's email.
       const result = await this.invitationDatabaseProvider.acceptInvitation({
         token: request.token,
+        accountId: request.accountId,
       });
 
       if (result) {
@@ -309,7 +322,6 @@ export class InvitationService {
         };
       }
     } catch (error) {
-      console.error('[InvitationService] acceptInvitation error:', error);
       this.logger.error(
         'acceptInvitation error',
         error instanceof Error ? error.stack : String(error),
@@ -327,21 +339,39 @@ export class InvitationService {
     request: RevokeInvitationRequest,
   ): Promise<RevokeInvitationResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT,
-            message: 'Invitation ID is required',
+            message: 'Invitation ID and organization ID are required',
+          },
+        };
+      }
+
+      const result = await this.invitationDatabaseProvider.deleteInvitation({
+        id: request.id,
+        orgId: request.organizationId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND,
+            message: 'Invitation not found',
           },
         };
       }
 
       return {
         success: {
-          id: request.id,
+          id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'revokeInvitation failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: InvitationServiceErrorCode.INVITATION_INTERNAL,

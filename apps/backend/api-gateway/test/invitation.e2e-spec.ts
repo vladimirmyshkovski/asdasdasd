@@ -1,102 +1,140 @@
+import { execFileSync } from 'child_process';
 import request from 'supertest';
-import { apiKeyAuth, freshApiKey, uniqueId } from './helpers';
+import { freshApiKey, signAs, uniqueId } from './helpers';
+import type { FreshApiKey } from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
+const AUTH_GEL_DSN =
+  process.env.AUTH_GEL_DSN ||
+  'gel://edgedb:secret@localhost:5656/auth?tls_security=insecure';
 
-// TODO: Unskip when JWT/GraphQL auth path is restored for invitation acceptance flow
-describe.skip('Invitation (e2e)', () => {
-  let orgId: string;
-  let roleId: string;
+function seedExpiredInvitation(
+  organizationId: string,
+  roleId: string,
+  token: string,
+): void {
+  execFileSync(
+    'gel',
+    [
+      '--no-cli-update-check',
+      '--dsn',
+      AUTH_GEL_DSN,
+      'query',
+      `INSERT auth::Invitation {
+        email := 'expired@example.com',
+        organization := (SELECT auth::Organization FILTER .id = <uuid>'${organizationId}'),
+        role := (SELECT auth::CustomRole FILTER .id = <uuid>'${roleId}'),
+        token := '${token}',
+        expiresAt := datetime_current() - <duration>'1 hour'
+      }`,
+    ],
+    { encoding: 'utf-8' },
+  );
+}
+
+describe('Invitation (e2e)', () => {
+  let owner: FreshApiKey;
+  let invitee: FreshApiKey;
+  let invitationId: string;
+  let token: string;
 
   beforeAll(async () => {
-    const orgResponse = await request(BASE_URL)
-      .post('/auth/organizations')
-      .set('X-API-KEY', apiKeyAuth())
-      .send({ name: uniqueId('org'), description: 'Test organization' });
-    expect(orgResponse.status).toBe(201);
-    orgId = orgResponse.body.success?.id;
-    expect(orgId).toBeDefined();
+    [owner, invitee] = await Promise.all([freshApiKey(), freshApiKey()]);
 
-    const r = await request(BASE_URL)
-      .post('/auth/customroles')
-      .set('X-API-KEY', apiKeyAuth())
-      .send({ organizationId: orgId, name: uniqueId('role'), permissions: [] });
-    expect(r.status).toBe(201);
-    roleId = r.body.success?.id;
-    expect(roleId).toBeDefined();
+    const created = await request(BASE_URL)
+      .post('/auth/invitations')
+      .set('X-API-KEY', owner.apiKey)
+      .send({
+        organizationId: owner.organizationId,
+        email: `${uniqueId('inv')}@example.com`,
+        roleId: owner.roleId,
+      });
+    expect(created.status).toBe(201);
+    invitationId = created.body.success.id;
+    token = created.body.success.token;
+    expect(token).toBeDefined();
+  }, 90_000);
+
+  it('lists invitations by organization and returns 200', async () => {
+    const response = await request(BASE_URL)
+      .get('/auth/invitations')
+      .set('X-API-KEY', owner.apiKey)
+      .query({ organizationId: owner.organizationId });
+    expect(response.status).toBe(200);
+    expect(response.body.success.invitations).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: invitationId })]),
+    );
   });
 
-  describe('POST /auth/invitations', () => {
-    it('creates an invitation and returns 201', async () => {
-      const response = await request(BASE_URL)
-        .post('/auth/invitations')
-        .set('X-API-KEY', apiKeyAuth())
-        .send({
-          organizationId: orgId,
-          email: `${uniqueId('inv')}@example.com`,
-          roleId: roleId,
-        });
-      expect(response.status).toBe(201);
-      expect(response.body).toHaveProperty('success');
-      expect(response.body.success).toHaveProperty('id');
-      expect(response.body.success).toHaveProperty('token');
-    });
+  it('rejects retrieving an invitation by id without auth (401)', async () => {
+    const response = await request(BASE_URL).get(
+      `/auth/invitations/${invitationId}`,
+    );
+    expect(response.status).toBe(401);
   });
 
-  describe('GET /auth/invitations (list)', () => {
-    it('lists invitations by organization and returns 200', async () => {
-      const response = await request(BASE_URL)
-        .get('/auth/invitations')
-        .set('X-API-KEY', apiKeyAuth())
-        .query({ organizationId: orgId });
-      expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('success');
-    });
+  it('retrieves an invitation by id for the owning organization', async () => {
+    const response = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', owner.apiKey);
+    expect(response.status).toBe(200);
+    expect(response.body.success.id).toBe(invitationId);
   });
 
-  describe('GET /auth/invitations/:id', () => {
-    it('retrieves an invitation by id and returns 200', async () => {
-      const createResponse = await request(BASE_URL)
-        .post('/auth/invitations')
-        .set('X-API-KEY', apiKeyAuth())
-        .send({
-          organizationId: orgId,
-          email: `${uniqueId('inv')}@example.com`,
-          roleId: roleId,
-        });
-      expect(createResponse.status).toBe(201);
-      const invitationId = createResponse.body.success?.id;
-      expect(invitationId).toBeDefined();
-
-      const response = await request(BASE_URL)
-        .get(`/auth/invitations/${invitationId}`)
-        .set('X-API-KEY', apiKeyAuth());
-      expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('success');
-    });
+  it('hides an invitation from another organization (404)', async () => {
+    const response = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', invitee.apiKey);
+    expect(response.status).toBe(404);
   });
 
-  describe('POST /auth/invitations/accept', () => {
-    it('accepts an invitation and returns 200', async () => {
-      const createResponse = await request(BASE_URL)
-        .post('/auth/invitations')
-        .set('X-API-KEY', apiKeyAuth())
-        .send({
-          organizationId: orgId,
-          email: `${uniqueId('inv')}@example.com`,
-          roleId: roleId,
-        });
-      expect(createResponse.status).toBe(201);
-      const token = createResponse.body.success?.token;
-      expect(token).toBeDefined();
+  it('rejects accepting without a JWT (401)', async () => {
+    const response = await request(BASE_URL)
+      .post('/auth/invitations/accept')
+      .send({ token });
+    expect(response.status).toBe(401);
+  });
 
-      const acceptResponse = await request(BASE_URL)
-        .post('/auth/invitations/accept')
-        .set('X-API-KEY', apiKeyAuth('user'))
-        .send({ token });
-      expect(acceptResponse.status).toBe(200);
-      expect(acceptResponse.body).toHaveProperty('success');
-    });
+  it('accepts the invitation and joins the caller to the organization', async () => {
+    const response = await request(BASE_URL)
+      .post('/auth/invitations/accept')
+      .set('Authorization', signAs(invitee.accountId))
+      .send({ token });
+
+    expect(response.status).toBe(200);
+    expect(response.body.success.organizationId).toBe(owner.organizationId);
+    expect(response.body.success.roleId).toBe(owner.roleId);
+
+    const members = await request(BASE_URL)
+      .get('/auth/members')
+      .set('X-API-KEY', owner.apiKey)
+      .query({ organizationId: owner.organizationId });
+    expect(members.status).toBe(200);
+    expect(members.body.success.members).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ accountId: invitee.accountId }),
+      ]),
+    );
+  });
+
+  it('rejects a second accept with 409', async () => {
+    const response = await request(BASE_URL)
+      .post('/auth/invitations/accept')
+      .set('Authorization', signAs(invitee.accountId))
+      .send({ token });
+    expect(response.status).toBe(409);
+  });
+
+  it('rejects an expired invitation with 410', async () => {
+    const expiredToken = uniqueId('expired-token');
+    seedExpiredInvitation(owner.organizationId, owner.roleId, expiredToken);
+
+    const response = await request(BASE_URL)
+      .post('/auth/invitations/accept')
+      .set('Authorization', signAs(invitee.accountId))
+      .send({ token: expiredToken });
+
+    expect(response.status).toBe(410);
   });
 });
 

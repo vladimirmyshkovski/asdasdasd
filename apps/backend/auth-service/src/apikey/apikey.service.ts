@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { createHash, timingSafeEqual } from 'crypto';
 import { ApikeyDatabaseProvider } from './db.provider';
@@ -43,6 +43,7 @@ function constantTimeEqual(a: string, b: string): boolean {
 
 @Injectable()
 export class ApikeyService {
+  private readonly logger = new Logger(ApikeyService.name);
   constructor(
     private readonly apikeyDatabaseProvider: ApikeyDatabaseProvider,
   ) {}
@@ -79,7 +80,11 @@ export class ApikeyService {
           createdAt: result.createdAt.getTime(),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'create failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: ApiKeyServiceErrorCode.INTERNAL,
@@ -142,7 +147,11 @@ export class ApikeyService {
           keyId: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'validate failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: ApiKeyServiceErrorCode.INTERNAL,
@@ -182,7 +191,11 @@ export class ApikeyService {
           id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'revoke failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: ApiKeyServiceErrorCode.INTERNAL,
@@ -218,7 +231,11 @@ export class ApikeyService {
           })),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'list failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: ApiKeyServiceErrorCode.INTERNAL,

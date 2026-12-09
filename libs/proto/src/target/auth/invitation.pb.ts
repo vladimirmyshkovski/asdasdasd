@@ -129,6 +129,7 @@ export interface ListInvitationsByOrgIdResponse {
 export interface AcceptInvitationRequest {
   token: string;
   organizationId?: string | undefined;
+  accountId?: string | undefined;
 }
 
 export interface AcceptInvitationSuccessResponse {
