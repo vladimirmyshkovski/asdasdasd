@@ -17,6 +17,7 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { UpdatePublicationByIdRequestDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationDatabaseProvider } from '../provider/db.provider';
+import { requireOrganizationId } from '../../common/require-organization-id';
 
 /**
  * Pure CRUD operations for Publication domain.
@@ -47,7 +48,10 @@ export class PublicationCrudService {
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
     const publication =
-      await this.publicationDatabaseProvider.getPublicationById(request);
+      await this.publicationDatabaseProvider.getPublicationById({
+        ...request,
+        organizationId: requireOrganizationId(request),
+      });
     if (!publication) {
       throw new CmsServiceError({
         code: 'PUBLICATION_DOES_NOT_EXIST',
@@ -63,6 +67,7 @@ export class PublicationCrudService {
     const publications =
       await this.publicationDatabaseProvider.getPublicationsByPlanChannelId({
         ...request,
+        organizationId: requireOrganizationId(request),
         offset: Number(request.offset),
         limit: Number(request.limit),
       });
@@ -102,9 +107,11 @@ export class PublicationCrudService {
     const { id, contentId, channelId, planId, postId, startDate, endDate } =
       request;
     const status = request.status as PublicationStatus;
+    const organizationId = requireOrganizationId(request);
     const response =
       await this.publicationDatabaseProvider.updatePublicationById({
         id,
+        organizationId,
         contentId,
         planId,
         status,

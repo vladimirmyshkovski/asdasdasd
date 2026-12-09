@@ -74,7 +74,7 @@ export class PlanController implements PlanServiceController {
   ): Promise<DeletePlanByIdResponse> {
     try {
       return await this.planService.deletePlanById({
-        id: request.id,
+        ...request,
         isDeleted: true,
       });
     } catch (err) {
@@ -87,7 +87,7 @@ export class PlanController implements PlanServiceController {
   ): Promise<RestorePlanByIdResponse> {
     try {
       return await this.planService.restorePlanById({
-        id: request.id,
+        ...request,
         isDeleted: false,
       });
     } catch (err) {

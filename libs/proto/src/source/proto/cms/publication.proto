@@ -94,6 +94,10 @@ message UpdatePublicationByIdRequest {
   optional string startDate = 6;
   optional string endDate = 7;
   optional string status = 8;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 ////////////////////////////////////////////////
@@ -123,6 +127,10 @@ message CreatePublicationRequest {
   optional string startDate = 5;
   optional string endDate = 6;
   optional string status = 7;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreatePublicationErrorResponse {
@@ -145,6 +153,10 @@ message CreatePublicationResponse {
 ////////////////////////////////////////////////
 message GetPublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationByIdSuccessResponse {
@@ -185,6 +197,10 @@ message GetPublicationsByPlanIdRequest {
   string planId = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationsByPlanIdSuccessResponse {
@@ -208,6 +224,10 @@ message GetPublicationsByPlanIdResponse {
 
 message DeletePublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message DeletePublicationByIdSuccessResponse {
@@ -233,6 +253,10 @@ message GetPublicationsByChannelIdRequest {
   string channelId = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationsByChannelIdSuccessResponse {
@@ -254,6 +278,10 @@ message GetPublicationsByChannelIdResponse {
 ///////////////////////////////////////////
 message RestorePublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message RestorePublicationByIdSuccessResponse {
@@ -276,6 +304,10 @@ message RestorePublicationByIdResponse {
 ///////////////////////////////////////////
 message PublishPublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message PublishPublicationByIdSuccessResponse {
@@ -297,6 +329,10 @@ message PublishPublicationByIdResponse {
 
 message UnpublishPublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message UnpublishPublicationByIdSuccessResponse {
@@ -320,6 +356,10 @@ message GetPublicationsByPlanChannelIdRequest {
   string channelId = 1;
   optional int32 offset = 2;
   optional int32 limit = 3;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationsByPlanChannelIdSuccessResponse {
@@ -344,6 +384,10 @@ message FromTgMessagesToPublicationRequest {
   optional string groupedId = 2;
   repeated string messageIds = 3;
   string planName = 4;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message FromTgMessagesToPublicationSuccessResponse {
@@ -366,6 +410,10 @@ message FromTgMessagesToPublicationResponse {
 message UpdatePublicatedPostByPublicationIdRequest {
   string publicationId = 1;
   string newContentId = 2;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message UpdatePublicatedPostByPublicationIdSuccessResponse {
@@ -387,6 +435,10 @@ message UpdatePublicatedPostByPublicationIdResponse {
 ///////////////////////////////////////////
 message ResendPublicationByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message ResendPublicationByIdSuccessResponse {
@@ -408,6 +460,10 @@ message ResendPublicationByIdResponse {
 ///////////////////////////////////////////
 message GetPublicationStatusRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetPublicationStatusSuccessResponse {

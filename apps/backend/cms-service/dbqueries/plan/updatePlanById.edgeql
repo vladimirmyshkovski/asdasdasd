@@ -3,7 +3,7 @@ with
   endDate := <optional str>$endDate,
 
 update Plan
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 set{
   channelId := <uuid>$channelId,
   name := <str>$name,

@@ -22,7 +22,14 @@ export interface CreatePlanRequest {
   channelId: string;
   name: string;
   startDate?: string | undefined;
-  endDate?: string | undefined;
+  endDate?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePlanSuccessResponse {
@@ -41,7 +48,14 @@ export interface CreatePlanResponse {
 
 export interface GetPlansRequest {
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPlansSuccessResponse {
@@ -61,7 +75,14 @@ export interface GetPlansResponse {
 export interface GetPlansByChannelIdRequest {
   channelId: string;
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPlansByChannelIdSuccessResponse {
@@ -81,7 +102,14 @@ export interface GetPlansByChannelIdResponse {
 export interface GetPlansByChannelIdsRequest {
   channelIds: string[];
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPlansByChannelIdsSuccessResponse {
@@ -100,6 +128,11 @@ export interface GetPlansByChannelIdsResponse {
 
 export interface GetPlanByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPlanByIdSuccessResponse {
@@ -132,7 +165,14 @@ export interface UpdatePlanByIdRequest {
   channelId: string;
   name: string;
   startDate?: string | undefined;
-  endDate?: string | undefined;
+  endDate?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface UpdatePlanByIdSuccessResponse {
@@ -151,6 +191,11 @@ export interface UpdatePlanByIdResponse {
 
 export interface DeletePlanByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface DeletePlanByIdSuccessResponse {
@@ -169,6 +214,11 @@ export interface DeletePlanByIdResponse {
 
 export interface RestorePlanByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface RestorePlanByIdSuccessResponse {

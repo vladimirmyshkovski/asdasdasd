@@ -60,6 +60,7 @@ import {
 } from './dto/updatePublicatedPostByPublicationId.dto';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
 import { AuditLogService } from '../audit-log';
+import { requireOrganizationId } from '../common/require-organization-id';
 
 @Injectable()
 export class PublicationService {
@@ -81,8 +82,11 @@ export class PublicationService {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
     const { startDate, endDate } = request;
-    const { id } =
-      await this.publicationDatabaseProvider.createPublication(request);
+    const organizationId = requireOrganizationId(request);
+    const { id } = await this.publicationDatabaseProvider.createPublication({
+      ...request,
+      organizationId,
+    });
     this.emitter.emit(
       LIFECYCLE_EVENTS.PUBLICATION_CREATED,
       buildLifecycleEvent(id, 'created'),
@@ -103,14 +107,18 @@ export class PublicationService {
 
     if (startDate) {
       const callback = async () => {
-        await this.publishPublicationById({ id });
+        await this.publishPublicationById({ id, organizationId });
       };
       const date = new Date(startDate);
       this.addPublicationTask({ id, callback, date });
 
       const now = new Date();
       const delay = date.getTime() - now.getTime();
-      await this.publicationQueue.add('publish', { id }, { delay });
+      await this.publicationQueue.add(
+        'publish',
+        { id, organizationId },
+        { delay },
+      );
     }
 
     if (endDate) {
@@ -125,11 +133,13 @@ export class PublicationService {
 
   async createPublishTask(input: {
     id: string;
+    organizationId?: string;
   }): Promise<PublishPublicationByIdResponse> {
     const { id } = input;
+    const organizationId = requireOrganizationId(input);
     const job = await this.publicationQueue.add(
       'publish',
-      { id },
+      { id, organizationId },
       {
         delay: 3000,
         lifo: false,
@@ -144,17 +154,22 @@ export class PublicationService {
       await this.publicationJobDatabaseProvider.createJob({
         jobId: job.id.toString(),
         publicationId: id,
+        organizationId,
         startAt,
         endAt,
       });
     return { success: { id: publicationJobId.id } };
   }
 
-  async createUpdateTask(input: { id: string }): Promise<void> {
+  async createUpdateTask(input: {
+    id: string;
+    organizationId?: string;
+  }): Promise<void> {
     const { id } = input;
+    const organizationId = requireOrganizationId(input);
     await this.publicationQueue.add(
       'update',
-      { id },
+      { id, organizationId },
       {
         delay: 3000,
         lifo: false,
@@ -163,11 +178,15 @@ export class PublicationService {
     );
   }
 
-  async createUnpublishTask(input: { id: string }): Promise<void> {
+  async createUnpublishTask(input: {
+    id: string;
+    organizationId?: string;
+  }): Promise<void> {
     const { id } = input;
+    const organizationId = requireOrganizationId(input);
     await this.publicationQueue.add(
       'unpublish',
-      { id },
+      { id, organizationId },
       {
         delay: 3000,
         lifo: false,
@@ -180,7 +199,8 @@ export class PublicationService {
     input: PublishPublicationByIdRequest,
   ): Promise<PublishPublicationByIdResponse> {
     const { id } = input;
-    const publication = await this.getPublicationById({ id });
+    const organizationId = requireOrganizationId(input);
+    const publication = await this.getPublicationById({ id, organizationId });
 
     if (publication.postId) {
       throw new CmsServiceError({
@@ -191,12 +211,16 @@ export class PublicationService {
 
     const { plan, startDate, endDate } = publication;
     const channelId = String(publication.channelId);
-    const content = await this.getContentByPublication(publication);
+    const content = await this.getContentByPublication(
+      publication,
+      organizationId,
+    );
     const files = JSON.parse(content) as FileRequestDto[];
 
     const { postId } = await this.publishPostAndGetOutput({
       channelId,
       files,
+      organizationId,
     });
     const contentId = String(publication.content?.id);
     const planId = plan.id;
@@ -204,6 +228,7 @@ export class PublicationService {
 
     await this.publicationDatabaseProvider.updatePublicationById({
       id,
+      organizationId,
       channelId,
       postId,
       contentId,
@@ -229,7 +254,8 @@ export class PublicationService {
     input: UnpublishPublicationByIdRequest,
   ): Promise<UnpublishPublicationByIdResponse> {
     const { id } = input;
-    const publication = await this.getPublicationById({ id });
+    const organizationId = requireOrganizationId(input);
+    const publication = await this.getPublicationById({ id, organizationId });
     const { postId, content, plan, channelId } = publication;
     if (postId) {
       const deletedPostRes = await this.deletePost({
@@ -237,6 +263,7 @@ export class PublicationService {
       });
       await this.updatePublicationById({
         ...publication,
+        organizationId,
         contentId: content ? (content.id ? content.id : '') : '',
         planId: plan.id,
         channelId: String(channelId),
@@ -275,10 +302,12 @@ export class PublicationService {
   private async publishPostAndGetOutput({
     channelId,
     files,
+    organizationId,
   }: PublishPostInputDto): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
         id: channelId,
+        organizationId,
       });
     if (!channelResp.success) {
       throw new Error(channelResp.error?.message ?? 'UNRECOGNISED');
@@ -287,7 +316,7 @@ export class PublicationService {
       await this.telegramChannelGrcpServiseProvider.publishPost({
         channelId,
         files,
-        organizationId: channelResp.success.organizationId,
+        organizationId,
       });
     if (!success) {
       if (error) throw new Error(error.message);
@@ -298,11 +327,13 @@ export class PublicationService {
 
   async getContentByPublication(
     input: GetPublicationByIdOutputDto,
+    organizationId: string,
   ): Promise<string> {
     if (input.content) {
       const id = input.content.id;
       const { success, error } = await this.contentService.getContentById({
         id,
+        organizationId,
       });
       if (!success) {
         if (error) throw new Error(error?.message);
@@ -331,7 +362,10 @@ export class PublicationService {
     request: GetPublicationByIdInputDto,
   ): Promise<GetPublicationByIdOutputDto> {
     const publication =
-      await this.publicationDatabaseProvider.getPublicationById(request);
+      await this.publicationDatabaseProvider.getPublicationById({
+        ...request,
+        organizationId: requireOrganizationId(request),
+      });
 
     if (!publication) {
       throw new CmsServiceError({
@@ -348,6 +382,7 @@ export class PublicationService {
     const publications =
       await this.publicationDatabaseProvider.getPublicationsByPlanChannelId({
         ...request,
+        organizationId: requireOrganizationId(request),
         offset: Number(request.offset),
         limit: Number(request.limit),
       });
@@ -385,7 +420,11 @@ export class PublicationService {
     request: UpdatePublicatedPostByPublicationIdRequestDto,
   ): Promise<UpdatePublicatedPostByPublicationIdResponseDto> {
     const { publicationId, newContentId } = request;
-    const publication = await this.getPublicationById({ id: publicationId });
+    const organizationId = requireOrganizationId(request);
+    const publication = await this.getPublicationById({
+      id: publicationId,
+      organizationId,
+    });
     if (!publication.content) {
       throw new CmsServiceError({
         code: 'PUBLICATION_NOT_HAS_CONTENT',
@@ -407,9 +446,11 @@ export class PublicationService {
 
     const oldContentResp = await this.contentService.getContentById({
       id: publication.content.id,
+      organizationId,
     });
     const newContentResp = await this.contentService.getContentById({
       id: newContentId,
+      organizationId,
     });
 
     const oldContent =
@@ -426,6 +467,7 @@ export class PublicationService {
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
         id: publication.channelId,
+        organizationId,
       });
     if (!channelResp.success) {
       throw new CmsServiceError({
@@ -439,7 +481,7 @@ export class PublicationService {
         postId: publication.postId,
         oldContent: { files: JSON.parse(oldContent.raw) as FileRequest[] },
         newContent: { files: JSON.parse(newContent.raw) as FileRequest[] },
-        organizationId: channelResp.success.organizationId,
+        organizationId,
       });
     if (!updatedPost.success) {
       const message = updatedPost.error?.message ?? 'Failed to update post';
@@ -457,9 +499,11 @@ export class PublicationService {
     const { id, contentId, channelId, planId, postId, startDate, endDate } =
       request;
     const status = request.status as PublicationStatus;
+    const organizationId = requireOrganizationId(request);
     const response =
       await this.publicationDatabaseProvider.updatePublicationById({
         id,
+        organizationId,
         contentId,
         planId,
         status,
@@ -498,9 +542,11 @@ export class PublicationService {
     request: DeletePublicationByIdRequestDto,
   ): Promise<DeletePublicationByIdResponse> {
     const { id } = request;
+    const organizationId = requireOrganizationId(request);
     const result =
       await this.publicationDatabaseProvider.isPublicationDeletedById({
         id,
+        organizationId,
       });
     if (!result || result.isDeleted) {
       throw new CmsServiceError({
@@ -509,12 +555,13 @@ export class PublicationService {
       });
     }
 
-    await this.unpublishPublicationById(request);
+    await this.unpublishPublicationById({ ...request, organizationId });
 
     const success =
-      await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
-        request,
-      );
+      await this.publicationDatabaseProvider.switchIsDeletedPublicationById({
+        ...request,
+        organizationId,
+      });
     if (!success) {
       throw new CmsServiceError({
         code: 'CONTENT_DOES_NOT_EXIST',
@@ -552,9 +599,11 @@ export class PublicationService {
   async restorePublicationById(
     request: RestorePublicationByIdRequestDto,
   ): Promise<RestorePublicationByIdResponse> {
+    const organizationId = requireOrganizationId(request);
     const result =
       await this.publicationDatabaseProvider.isPublicationDeletedById({
         id: request.id,
+        organizationId,
       });
     if (result && !result.isDeleted) {
       throw new CmsServiceError({
@@ -564,16 +613,20 @@ export class PublicationService {
     }
 
     const success =
-      await this.publicationDatabaseProvider.switchIsDeletedPublicationById(
-        request,
-      );
+      await this.publicationDatabaseProvider.switchIsDeletedPublicationById({
+        ...request,
+        organizationId,
+      });
     if (!success) {
       throw new CmsServiceError({
         code: 'PUBLICATION_DOES_NOT_EXIST',
         message: `Publication ${request.id} not found`,
       });
     }
-    await this.publishPublicationById({ id: request.id });
+    await this.publishPublicationById({
+      id: request.id,
+      organizationId,
+    });
     this.emitter.emit(
       LIFECYCLE_EVENTS.PUBLICATION_UPDATED,
       buildLifecycleEvent(request.id, 'updated'),
@@ -592,6 +645,7 @@ export class PublicationService {
     request: FromTgMessagesToPublicationRequest,
   ): Promise<FromTgMessagesToPublicationResponse> {
     const { channelId, messageIds, groupedId, planName } = request;
+    const organizationId = requireOrganizationId(request);
     const messageContents =
       await this.telegramChannelGrcpServiseProvider.getContentFromTgMessagesById(
         { channelId, messageIds },
@@ -605,6 +659,7 @@ export class PublicationService {
 
     const createContentResp = await this.contentService.createContent({
       raw: JSON.stringify({ files: messageContents.success.messageContents }),
+      organizationId,
     });
     if (!createContentResp.success) {
       throw new CmsServiceError({
@@ -614,6 +669,7 @@ export class PublicationService {
     }
     const getContentResp = await this.contentService.getContentById({
       id: createContentResp.success.id,
+      organizationId,
     });
     const content =
       await this.contentService.handleGetContentErrors(getContentResp);
@@ -621,6 +677,7 @@ export class PublicationService {
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
         id: channelId,
+        organizationId,
       });
     if (!channelResp.success) {
       throw new CmsServiceError({
@@ -649,7 +706,7 @@ export class PublicationService {
       groupedId,
       channel: channelId,
       raw: JSON.stringify(raw),
-      organizationId: channelResp.success.organizationId,
+      organizationId,
     });
 
     if (!postResp.success) {
@@ -667,6 +724,7 @@ export class PublicationService {
     const planResp = await this.planService.createPlan({
       channelId,
       name: planName,
+      organizationId,
       startDate: startAtStr,
       endDate: endAtStr,
     });
@@ -681,6 +739,7 @@ export class PublicationService {
     const publicationResp = await this.createPublication({
       planId: planResp.success.id,
       channelId,
+      organizationId,
       postId: postResp.success.id,
       contentId: content.id,
       startDate: undefined,

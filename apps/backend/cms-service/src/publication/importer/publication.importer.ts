@@ -10,6 +10,7 @@ import { TelegramChannelGrpcServiseProvider } from '../provider/grcp.channel.pro
 import { TelegramPostGrpcServiseProvider } from '../provider/grpc.app.provider';
 import { PublicationDatabaseProvider } from '../provider/db.provider';
 import { toEdgedbDate, buildPlatformChannelUrl } from '../../common/helpers';
+import { requireOrganizationId } from '../../common/require-organization-id';
 
 @Injectable()
 export class PublicationImporter {
@@ -25,6 +26,7 @@ export class PublicationImporter {
     request: FromTgMessagesToPublicationRequest,
   ): Promise<FromTgMessagesToPublicationResponse> {
     const { channelId, messageIds, groupedId, planName } = request;
+    const organizationId = requireOrganizationId(request);
     const messageContents =
       await this.telegramChannelGrcpServiseProvider.getContentFromTgMessagesById(
         { channelId, messageIds },
@@ -48,6 +50,7 @@ export class PublicationImporter {
 
     const createContentResp = await this.contentService.createContent({
       raw: JSON.stringify({ files: messageContents.success.messageContents }),
+      organizationId,
     });
     if (!createContentResp.success) {
       if (createContentResp.error)
@@ -67,6 +70,7 @@ export class PublicationImporter {
     }
     const getContentResp = await this.contentService.getContentById({
       id: createContentResp.success.id,
+      organizationId,
     });
     const content =
       await this.contentService.handleGetContentErrors(getContentResp);
@@ -74,6 +78,7 @@ export class PublicationImporter {
     const channelResp =
       await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
         id: channelId,
+        organizationId,
       });
     if (!channelResp.success) {
       if (channelResp.error)
@@ -112,7 +117,7 @@ export class PublicationImporter {
       groupedId,
       channel: channelId,
       raw: JSON.stringify(raw),
-      organizationId: channelResp.success.organizationId,
+      organizationId,
     });
 
     if (!postResp.success) {
@@ -140,6 +145,7 @@ export class PublicationImporter {
     const planResp = await this.planService.createPlan({
       channelId,
       name: planName,
+      organizationId,
       startDate: startAtStr,
       endDate: endAtStr,
     });
@@ -168,6 +174,7 @@ export class PublicationImporter {
     const { id } = await this.publicationDatabaseProvider.createPublication({
       planId: planResp.success.id,
       channelId,
+      organizationId,
       postId: postResp.success.id,
       contentId: content.id,
       startDate: undefined,

@@ -8,7 +8,7 @@ import type { cardutil } from "./cardinality";
 import type { RangeType, getPrimitiveBaseType, TypeSet, BaseType } from "./typesystem";
 import type { $expr_Literal } from "./literal";
 import type { $number, $decimal, $datetime, $duration, $bool } from "./modules/std";
-import type { $local_date, $local_datetime } from "./modules/cal";
+import type { $local_date, $local_datetime } from "./modules/std/cal";
 import type { literalToScalarType, orScalarLiteral } from "./castMaps";
 import { type $expr_Function } from "./funcops";
 type $anypoint = $number | $local_date | $decimal | $datetime | $local_datetime | $duration;

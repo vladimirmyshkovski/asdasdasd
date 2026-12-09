@@ -84,7 +84,14 @@ export interface UpdatePublicationByIdRequest {
   contentId: string;
   startDate?: string | undefined;
   endDate?: string | undefined;
-  status?: string | undefined;
+  status?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 /** ////////////////////////////////////////////// */
@@ -110,7 +117,14 @@ export interface CreatePublicationRequest {
   postId?: string | undefined;
   startDate?: string | undefined;
   endDate?: string | undefined;
-  status?: string | undefined;
+  status?:
+    | string
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreatePublicationErrorResponse {
@@ -130,6 +144,11 @@ export interface CreatePublicationResponse {
 /** ////////////////////////////////////////////// */
 export interface GetPublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationByIdSuccessResponse {
@@ -164,7 +183,14 @@ export interface GetPublicationByIdResponse {
 export interface GetPublicationsByPlanIdRequest {
   planId: string;
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationsByPlanIdSuccessResponse {
@@ -184,6 +210,11 @@ export interface GetPublicationsByPlanIdResponse {
 
 export interface DeletePublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface DeletePublicationByIdSuccessResponse {
@@ -204,7 +235,14 @@ export interface DeletePublicationByIdResponse {
 export interface GetPublicationsByChannelIdRequest {
   channelId: string;
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationsByChannelIdSuccessResponse {
@@ -224,6 +262,11 @@ export interface GetPublicationsByChannelIdResponse {
 /** ///////////////////////////////////////// */
 export interface RestorePublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface RestorePublicationByIdSuccessResponse {
@@ -243,6 +286,11 @@ export interface RestorePublicationByIdResponse {
 /** ///////////////////////////////////////// */
 export interface PublishPublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface PublishPublicationByIdSuccessResponse {
@@ -261,6 +309,11 @@ export interface PublishPublicationByIdResponse {
 
 export interface UnpublishPublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface UnpublishPublicationByIdSuccessResponse {
@@ -281,7 +334,14 @@ export interface UnpublishPublicationByIdResponse {
 export interface GetPublicationsByPlanChannelIdRequest {
   channelId: string;
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationsByPlanChannelIdSuccessResponse {
@@ -304,6 +364,11 @@ export interface FromTgMessagesToPublicationRequest {
   groupedId?: string | undefined;
   messageIds: string[];
   planName: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface FromTgMessagesToPublicationSuccessResponse {
@@ -324,6 +389,11 @@ export interface FromTgMessagesToPublicationResponse {
 export interface UpdatePublicatedPostByPublicationIdRequest {
   publicationId: string;
   newContentId: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface UpdatePublicatedPostByPublicationIdSuccessResponse {
@@ -343,6 +413,11 @@ export interface UpdatePublicatedPostByPublicationIdResponse {
 /** ///////////////////////////////////////// */
 export interface ResendPublicationByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface ResendPublicationByIdSuccessResponse {
@@ -362,6 +437,11 @@ export interface ResendPublicationByIdResponse {
 /** ///////////////////////////////////////// */
 export interface GetPublicationStatusRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetPublicationStatusSuccessResponse {

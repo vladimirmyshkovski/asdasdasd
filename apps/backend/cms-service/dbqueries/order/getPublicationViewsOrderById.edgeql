@@ -10,4 +10,4 @@ select PublicationViewsOrder {
   endDate := to_str(.endAt),
   expireDate := to_str(.expireAt),
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .publication.organizationId = <uuid>$organizationId

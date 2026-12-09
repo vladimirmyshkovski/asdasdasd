@@ -9,10 +9,42 @@ export namespace std {
   }
   export interface $Object extends BaseObject {}
   export type Endian = "Little" | "Big";
-  export interface FreeObject extends BaseObject {}
+  export interface FreeObject {}
   export type JsonEmpty = "ReturnEmpty" | "ReturnTarget" | "Error" | "UseNull" | "DeleteKey";
   export namespace enc {
     export type Base64Alphabet = "standard" | "urlsafe";
+  }
+  export namespace fts {
+    export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
+    export type Language = "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tur";
+    export type LuceneLanguage = "ara" | "ben" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "est" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "lit" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "srp" | "swe" | "tha" | "tur" | "edb_Brazilian" | "edb_ChineseJapaneseKorean" | "edb_Indian";
+    export type PGLanguage = "xxx_simple" | "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "lit" | "npi" | "nor" | "por" | "ron" | "rus" | "srp" | "spa" | "swe" | "tam" | "tur" | "yid";
+    export type Weight = "A" | "B" | "C" | "D";
+  }
+  export namespace net {
+    export type RequestFailureKind = "NetworkError" | "Timeout";
+    export type RequestState = "Pending" | "InProgress" | "Completed" | "Failed";
+    export namespace http {
+      export type Method = "GET" | "POST" | "PUT" | "DELETE" | "HEAD" | "OPTIONS" | "PATCH";
+      export interface Response extends std.BaseObject {
+        "created_at": Date;
+        "status"?: number | null;
+        "headers"?: {name: string, value: string}[] | null;
+        "body"?: Uint8Array | null;
+        "request"?: ScheduledRequest | null;
+      }
+      export interface ScheduledRequest extends std.BaseObject {
+        "state": std.net.RequestState;
+        "created_at": Date;
+        "updated_at": Date;
+        "failure"?: {kind: std.net.RequestFailureKind, message: string} | null;
+        "url": string;
+        "method": Method;
+        "headers"?: {name: string, value: string}[] | null;
+        "body"?: Uint8Array | null;
+        "response"?: Response | null;
+      }
+    }
   }
 }
 export namespace base {
@@ -28,8 +60,8 @@ export namespace base {
     "creator": string;
   }
   export interface Currency extends std.$Object {
-    "symbol": string;
     "name": string;
+    "symbol": string;
   }
   export interface Enabled extends std.$Object {
     "enabled": boolean;
@@ -54,18 +86,28 @@ export namespace cfg {
   export interface ConfigObject extends std.BaseObject {}
   export interface AbstractConfig extends ConfigObject {
     "session_idle_timeout": gel.Duration;
+    "default_transaction_isolation": sys.TransactionIsolation;
+    "default_transaction_access_mode": sys.TransactionAccessMode;
+    "default_transaction_deferrable": sys.TransactionDeferrability;
     "session_idle_transaction_timeout": gel.Duration;
     "query_execution_timeout": gel.Duration;
     "listen_port": number;
     "listen_addresses": string[];
+    "current_email_provider_name"?: string | null;
     "allow_dml_in_functions"?: boolean | null;
     "allow_bare_ddl"?: AllowBareDDL | null;
+    "store_migration_sdl"?: StoreMigrationSDL | null;
     "apply_access_policies"?: boolean | null;
+    "apply_access_policies_pg"?: boolean | null;
     "allow_user_specified_id"?: boolean | null;
+    "simple_scoping"?: boolean | null;
+    "warn_old_scoping"?: boolean | null;
     "cors_allow_origins": string[];
     "auto_rebuild_query_cache"?: boolean | null;
     "auto_rebuild_query_cache_timeout"?: gel.Duration | null;
     "query_cache_mode"?: QueryCacheMode | null;
+    "query_cache_size"?: number | null;
+    "http_max_connections"?: number | null;
     "shared_buffers"?: gel.ConfigMemory | null;
     "query_work_mem"?: gel.ConfigMemory | null;
     "maintenance_work_mem"?: gel.ConfigMemory | null;
@@ -74,8 +116,10 @@ export namespace cfg {
     "default_statistics_target"?: number | null;
     "force_database_error"?: string | null;
     "_pg_prepared_statement_cache_size": number;
+    "track_query_stats"?: QueryStatsOption | null;
     "extensions": ExtensionConfig[];
     "auth": Auth[];
+    "email_providers": EmailProviderConfig[];
   }
   export type AllowBareDDL = "AlwaysAllow" | "NeverAllow";
   export interface Auth extends ConfigObject {
@@ -91,6 +135,9 @@ export namespace cfg {
   export interface BranchConfig extends DatabaseConfig {}
   export interface Config extends AbstractConfig {}
   export type ConnectionTransport = "TCP" | "TCP_PG" | "HTTP" | "SIMPLE_HTTP" | "HTTP_METRICS" | "HTTP_HEALTH";
+  export interface EmailProviderConfig extends ConfigObject {
+    "name": string;
+  }
   export interface ExtensionConfig extends ConfigObject {
     "cfg": AbstractConfig;
   }
@@ -102,20 +149,116 @@ export namespace cfg {
     "transports": ConnectionTransport[];
   }
   export type QueryCacheMode = "InMemory" | "RegInline" | "PgFunc" | "Default";
+  export type QueryStatsOption = "None" | "All";
   export interface SCRAM extends AuthMethod {
     "transports": ConnectionTransport[];
   }
+  export interface SMTPProviderConfig extends EmailProviderConfig {
+    "validate_certs": boolean;
+    "sender"?: string | null;
+    "host"?: string | null;
+    "port"?: number | null;
+    "username"?: string | null;
+    "password"?: string | null;
+    "security": SMTPSecurity;
+    "timeout_per_email": gel.Duration;
+    "timeout_per_attempt": gel.Duration;
+  }
+  export type SMTPSecurity = "PlainText" | "TLS" | "STARTTLS" | "STARTTLSOrPlainText";
+  export type StoreMigrationSDL = "AlwaysStore" | "NeverStore";
   export interface Trust extends AuthMethod {}
   export interface mTLS extends AuthMethod {
     "transports": ConnectionTransport[];
   }
 }
+export namespace sys {
+  export interface SystemObject extends schema.$Object {}
+  export interface ExternalObject extends SystemObject {}
+  export interface Branch extends ExternalObject, schema.AnnotationSubject {
+    "name": string;
+    "last_migration"?: string | null;
+  }
+  export interface Database extends Branch {}
+  export interface ExtensionPackage extends SystemObject, schema.AnnotationSubject {
+    "script": string;
+    "version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+  }
+  export interface ExtensionPackageMigration extends SystemObject, schema.AnnotationSubject {
+    "script": string;
+    "from_version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+    "to_version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
+  }
+  export type OutputFormat = "BINARY" | "JSON" | "JSON_ELEMENTS" | "NONE";
+  export interface QueryStats extends ExternalObject {
+    "mean_exec_time"?: gel.Duration | null;
+    "query"?: string | null;
+    "query_type"?: QueryType | null;
+    "tag"?: string | null;
+    "compilation_config"?: unknown | null;
+    "protocol_version"?: {major: number, minor: number} | null;
+    "default_namespace"?: string | null;
+    "namespace_aliases"?: unknown | null;
+    "output_format"?: OutputFormat | null;
+    "expect_one"?: boolean | null;
+    "implicit_limit"?: number | null;
+    "inline_typeids"?: boolean | null;
+    "inline_typenames"?: boolean | null;
+    "inline_objectids"?: boolean | null;
+    "plans"?: number | null;
+    "total_plan_time"?: gel.Duration | null;
+    "min_plan_time"?: gel.Duration | null;
+    "max_plan_time"?: gel.Duration | null;
+    "mean_plan_time"?: gel.Duration | null;
+    "stddev_plan_time"?: gel.Duration | null;
+    "calls"?: number | null;
+    "total_exec_time"?: gel.Duration | null;
+    "min_exec_time"?: gel.Duration | null;
+    "max_exec_time"?: gel.Duration | null;
+    "stddev_exec_time"?: gel.Duration | null;
+    "rows"?: number | null;
+    "stats_since"?: Date | null;
+    "minmax_stats_since"?: Date | null;
+    "branch"?: Branch | null;
+  }
+  export type QueryType = "EdgeQL" | "SQL";
+  export interface Role extends SystemObject, schema.InheritingObject, schema.AnnotationSubject {
+    "name": string;
+    "superuser": boolean;
+    "is_superuser": boolean;
+    "password"?: string | null;
+    "permissions": string[];
+    "branches": string[];
+    "apply_access_policies_pg_default"?: boolean | null;
+    "all_permissions": string[];
+    "member_of": Role[];
+  }
+  export type TransactionAccessMode = "ReadOnly" | "ReadWrite";
+  export type TransactionDeferrability = "Deferrable" | "NotDeferrable";
+  export type TransactionIsolation = "RepeatableRead" | "Serializable";
+  export type VersionStage = "dev" | "alpha" | "beta" | "rc" | "final";
+}
 export namespace $default {
+  export type AuditAction = "PublicationCreate" | "PublicationUpdate" | "PublicationDelete" | "PublicationRestore" | "PublicationPublish" | "PublicationUnpublish" | "PublicationResend" | "FromTgMessagesToPublication" | "PlanCreate" | "PlanUpdate" | "PlanDelete" | "ContentCreate" | "ContentUpdate" | "ContentDelete";
+  export interface AuditLogEntry extends std.$Object {
+    "action": AuditAction;
+    "createdAt": Date;
+    "actorId"?: string | null;
+    "actorPlatform"?: string | null;
+    "metadata"?: unknown | null;
+    "resourceId": string;
+    "resourceType": string;
+    "publication"?: Publication | null;
+  }
+  export interface Channel extends std.$Object {
+    "channelId": string;
+    "platform": Platform;
+  }
   export interface Content extends base.Timestamp, base.SoftDeleteble {
-    "versionId": string;
     "raw": unknown;
     "next"?: string | null;
     "prev"?: string | null;
+    "versionId": string;
+    "organizationId": string;
   }
   export interface Language extends std.$Object {
     "name": string;
@@ -134,6 +277,7 @@ export namespace $default {
     "createdPublicationsCount": number;
     "publishedPublicationsCount": number;
     "totalPublicationsCount": number;
+    "organizationId": string;
     "plannedPublicationsCount": number;
     "publications": Publication[];
     "archivedPublications": Publication[];
@@ -141,7 +285,7 @@ export namespace $default {
     "publishedPublications": Publication[];
     "plannedPublications": Publication[];
   }
-  export type Platform = "Telegram";
+  export type Platform = "Telegram" | "YouTube";
   export interface Publication extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationStatus;
     "postId"?: string | null;
@@ -152,6 +296,7 @@ export namespace $default {
     "createdOrdersCount": number;
     "processedOrdersCount": number;
     "totalOrdersCount": number;
+    "organizationId": string;
     "content"?: Content | null;
     "plan": Plan;
     "orders": PublicationActionOrder[];
@@ -166,36 +311,28 @@ export namespace $default {
     "amountId": string;
     "count": number;
     "status": PublicationActionOrderStatus;
-    "processedExecutionsCount": number;
     "completed": boolean;
-    "archivedExecutionsCount": number;
-    "canceledExecutionsCount": number;
-    "completedExecutionsCount": number;
     "totalExecutionsCount": number;
+    "archivedExecutionsCount": number;
+    "completedExecutionsCount": number;
+    "processedExecutionsCount": number;
     "createdExecutionsCount": number;
+    "canceledExecutionsCount": number;
     "expireAt"?: Date | null;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];
-    "processedExecutions": PublicationActionOrderExecution[];
-    "completedExecutions": PublicationActionOrderExecution[];
     "archivedExecutions": PublicationActionOrderExecution[];
+    "completedExecutions": PublicationActionOrderExecution[];
+    "processedExecutions": PublicationActionOrderExecution[];
     "createdExecutions": PublicationActionOrderExecution[];
     "canceledExecutions": PublicationActionOrderExecution[];
   }
   export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationActionOrderStatus;
-    "telegramAppId": string;
+    "actor"?: {platform: Platform, actorId: string} | null;
     "order": PublicationActionOrder;
   }
   export type PublicationActionOrderStatus = "Archived" | "Created" | "Processed" | "Completed" | "Canceled";
-  export interface PublicationChannel extends std.$Object {
-    "channel": string;
-    "settings": PublicationChannelSetting[];
-    "tags": Tag[];
-  }
-  export interface PublicationChannelSetting extends base.Event {
-    "verifiable": boolean;
-  }
   export interface PublicationEmoji extends base.Timestamp, base.SoftDeleteble {
     "emoji": string;
   }
@@ -210,11 +347,14 @@ export namespace $default {
   export type PublicationStatus = "Archived" | "Created" | "Planned" | "Published";
   export interface PublicationViewsOrder extends PublicationActionOrder {}
   export interface Tag extends std.$Object {
-    "name": string;
     "slug": string;
+    "name": string;
     "language": Language;
   }
 }
+export type AuditAction = $default.AuditAction;
+export type AuditLogEntry = $default.AuditLogEntry;
+export type Channel = $default.Channel;
 export type Content = $default.Content;
 export type Language = $default.Language;
 export type MessageContent = $default.MessageContent;
@@ -224,8 +364,6 @@ export type Publication = $default.Publication;
 export type PublicationActionOrder = $default.PublicationActionOrder;
 export type PublicationActionOrderExecution = $default.PublicationActionOrderExecution;
 export type PublicationActionOrderStatus = $default.PublicationActionOrderStatus;
-export type PublicationChannel = $default.PublicationChannel;
-export type PublicationChannelSetting = $default.PublicationChannelSetting;
 export type PublicationEmoji = $default.PublicationEmoji;
 export type PublicationEmojisOrder = $default.PublicationEmojisOrder;
 export type PublicationJob = $default.PublicationJob;
@@ -233,13 +371,6 @@ export type PublicationJoinsOrder = $default.PublicationJoinsOrder;
 export type PublicationStatus = $default.PublicationStatus;
 export type PublicationViewsOrder = $default.PublicationViewsOrder;
 export type Tag = $default.Tag;
-export namespace fts {
-  export type ElasticLanguage = "ara" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tha" | "tur" | "zho" | "edb_Brazilian" | "edb_ChineseJapaneseKorean";
-  export type Language = "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "nor" | "por" | "ron" | "rus" | "spa" | "swe" | "tur";
-  export type LuceneLanguage = "ara" | "ben" | "bul" | "cat" | "ces" | "ckb" | "dan" | "deu" | "ell" | "eng" | "est" | "eus" | "fas" | "fin" | "fra" | "gle" | "glg" | "hin" | "hun" | "hye" | "ind" | "ita" | "lav" | "lit" | "nld" | "nor" | "por" | "ron" | "rus" | "spa" | "srp" | "swe" | "tha" | "tur" | "edb_Brazilian" | "edb_ChineseJapaneseKorean" | "edb_Indian";
-  export type PGLanguage = "xxx_simple" | "ara" | "hye" | "eus" | "cat" | "dan" | "nld" | "eng" | "fin" | "fra" | "deu" | "ell" | "hin" | "hun" | "ind" | "gle" | "ita" | "lit" | "npi" | "nor" | "por" | "ron" | "rus" | "srp" | "spa" | "swe" | "tam" | "tur" | "yid";
-  export type Weight = "A" | "B" | "C" | "D";
-}
 export namespace schema {
   export type AccessKind = "Select" | "UpdateRead" | "UpdateWrite" | "Delete" | "Insert";
   export interface $Object extends std.BaseObject {
@@ -329,6 +460,8 @@ export namespace schema {
     "body"?: string | null;
     "language": string;
     "used_globals": Global[];
+    "used_permissions": Permission[];
+    "required_permissions": Permission[];
   }
   export interface FutureBehavior extends $Object {}
   export interface Global extends AnnotationSubject {
@@ -341,9 +474,14 @@ export namespace schema {
   export interface Index extends InheritingObject, AnnotationSubject {
     "expr"?: string | null;
     "except_expr"?: string | null;
+    "deferrability"?: IndexDeferrability | null;
+    "deferred"?: boolean | null;
+    "active"?: boolean | null;
+    "build_concurrently"?: boolean | null;
     "kwargs"?: {name: string, expr: string}[] | null;
     "params": Parameter[];
   }
+  export type IndexDeferrability = "Prohibited" | "Permitted" | "Required";
   export interface Pointer extends ConsistencySubject, AnnotationSubject {
     "cardinality"?: Cardinality | null;
     "required"?: boolean | null;
@@ -351,6 +489,9 @@ export namespace schema {
     "default"?: string | null;
     "expr"?: string | null;
     "secret"?: boolean | null;
+    "splat_strategy"?: SplatStrategy | null;
+    "linkful"?: boolean | null;
+    "protected"?: boolean | null;
     "source"?: Source | null;
     "target"?: Type | null;
     "rewrites": Rewrite[];
@@ -367,6 +508,7 @@ export namespace schema {
   }
   export interface Migration extends AnnotationSubject, $Object {
     "script": string;
+    "sdl"?: string | null;
     "message"?: string | null;
     "generated_by"?: MigrationGeneratedBy | null;
     "parents": Migration[];
@@ -401,6 +543,7 @@ export namespace schema {
     "type": Type;
   }
   export type ParameterKind = "VariadicParam" | "NamedOnlyParam" | "PositionalParam";
+  export interface Permission extends AnnotationSubject {}
   export interface Property extends Pointer {}
   export interface PseudoType extends InheritingObject, Type {}
   export interface Range extends CollectionType {
@@ -419,13 +562,14 @@ export namespace schema {
     "arg_values"?: string[] | null;
   }
   export type SourceDeleteAction = "DeleteTarget" | "Allow" | "DeleteTargetIfOrphan";
+  export type SplatStrategy = "Default" | "Explicit" | "Implicit";
   export type TargetDeleteAction = "Restrict" | "DeleteSource" | "Allow" | "DeferredRestrict";
   export interface Trigger extends InheritingObject, AnnotationSubject {
+    "condition"?: string | null;
+    "expr"?: string | null;
     "timing": TriggerTiming;
     "kinds": TriggerKind[];
     "scope": TriggerScope;
-    "expr"?: string | null;
-    "condition"?: string | null;
     "subject": ObjectType;
   }
   export type TriggerKind = "Update" | "Delete" | "Insert";
@@ -441,27 +585,7 @@ export namespace schema {
   }
   export interface TupleExprAlias extends Tuple {}
   export type TypeModifier = "SetOfType" | "OptionalType" | "SingletonType";
-  export type Volatility = "Immutable" | "Stable" | "Volatile";
-}
-export namespace sys {
-  export interface SystemObject extends schema.$Object {}
-  export interface ExternalObject extends SystemObject {}
-  export interface Database extends ExternalObject, schema.AnnotationSubject {
-    "name": string;
-  }
-  export interface ExtensionPackage extends SystemObject, schema.AnnotationSubject {
-    "script": string;
-    "version": {major: number, minor: number, stage: VersionStage, stage_no: number, local: string[]};
-  }
-  export interface Role extends SystemObject, schema.InheritingObject, schema.AnnotationSubject {
-    "name": string;
-    "superuser": boolean;
-    "is_superuser": boolean;
-    "password"?: string | null;
-    "member_of": Role[];
-  }
-  export type TransactionIsolation = "RepeatableRead" | "Serializable";
-  export type VersionStage = "dev" | "alpha" | "beta" | "rc" | "final";
+  export type Volatility = "Immutable" | "Stable" | "Volatile" | "Modifying";
 }
 export interface types {
   "std": {
@@ -472,6 +596,22 @@ export interface types {
     "JsonEmpty": std.JsonEmpty;
     "enc": {
       "Base64Alphabet": std.enc.Base64Alphabet;
+    };
+    "fts": {
+      "ElasticLanguage": std.fts.ElasticLanguage;
+      "Language": std.fts.Language;
+      "LuceneLanguage": std.fts.LuceneLanguage;
+      "PGLanguage": std.fts.PGLanguage;
+      "Weight": std.fts.Weight;
+    };
+    "net": {
+      "RequestFailureKind": std.net.RequestFailureKind;
+      "RequestState": std.net.RequestState;
+      "http": {
+        "Method": std.net.http.Method;
+        "Response": std.net.http.Response;
+        "ScheduledRequest": std.net.http.ScheduledRequest;
+      };
     };
   };
   "base": {
@@ -496,16 +636,40 @@ export interface types {
     "BranchConfig": cfg.BranchConfig;
     "Config": cfg.Config;
     "ConnectionTransport": cfg.ConnectionTransport;
+    "EmailProviderConfig": cfg.EmailProviderConfig;
     "ExtensionConfig": cfg.ExtensionConfig;
     "InstanceConfig": cfg.InstanceConfig;
     "JWT": cfg.JWT;
     "Password": cfg.Password;
     "QueryCacheMode": cfg.QueryCacheMode;
+    "QueryStatsOption": cfg.QueryStatsOption;
     "SCRAM": cfg.SCRAM;
+    "SMTPProviderConfig": cfg.SMTPProviderConfig;
+    "SMTPSecurity": cfg.SMTPSecurity;
+    "StoreMigrationSDL": cfg.StoreMigrationSDL;
     "Trust": cfg.Trust;
     "mTLS": cfg.mTLS;
   };
+  "sys": {
+    "SystemObject": sys.SystemObject;
+    "ExternalObject": sys.ExternalObject;
+    "Branch": sys.Branch;
+    "Database": sys.Database;
+    "ExtensionPackage": sys.ExtensionPackage;
+    "ExtensionPackageMigration": sys.ExtensionPackageMigration;
+    "OutputFormat": sys.OutputFormat;
+    "QueryStats": sys.QueryStats;
+    "QueryType": sys.QueryType;
+    "Role": sys.Role;
+    "TransactionAccessMode": sys.TransactionAccessMode;
+    "TransactionDeferrability": sys.TransactionDeferrability;
+    "TransactionIsolation": sys.TransactionIsolation;
+    "VersionStage": sys.VersionStage;
+  };
   "default": {
+    "AuditAction": $default.AuditAction;
+    "AuditLogEntry": $default.AuditLogEntry;
+    "Channel": $default.Channel;
     "Content": $default.Content;
     "Language": $default.Language;
     "MessageContent": $default.MessageContent;
@@ -515,8 +679,6 @@ export interface types {
     "PublicationActionOrder": $default.PublicationActionOrder;
     "PublicationActionOrderExecution": $default.PublicationActionOrderExecution;
     "PublicationActionOrderStatus": $default.PublicationActionOrderStatus;
-    "PublicationChannel": $default.PublicationChannel;
-    "PublicationChannelSetting": $default.PublicationChannelSetting;
     "PublicationEmoji": $default.PublicationEmoji;
     "PublicationEmojisOrder": $default.PublicationEmojisOrder;
     "PublicationJob": $default.PublicationJob;
@@ -524,13 +686,6 @@ export interface types {
     "PublicationStatus": $default.PublicationStatus;
     "PublicationViewsOrder": $default.PublicationViewsOrder;
     "Tag": $default.Tag;
-  };
-  "fts": {
-    "ElasticLanguage": fts.ElasticLanguage;
-    "Language": fts.Language;
-    "LuceneLanguage": fts.LuceneLanguage;
-    "PGLanguage": fts.PGLanguage;
-    "Weight": fts.Weight;
   };
   "schema": {
     "AccessKind": schema.AccessKind;
@@ -559,6 +714,7 @@ export interface types {
     "FutureBehavior": schema.FutureBehavior;
     "Global": schema.Global;
     "Index": schema.Index;
+    "IndexDeferrability": schema.IndexDeferrability;
     "Pointer": schema.Pointer;
     "Source": schema.Source;
     "Link": schema.Link;
@@ -572,6 +728,7 @@ export interface types {
     "OperatorKind": schema.OperatorKind;
     "Parameter": schema.Parameter;
     "ParameterKind": schema.ParameterKind;
+    "Permission": schema.Permission;
     "Property": schema.Property;
     "PseudoType": schema.PseudoType;
     "Range": schema.Range;
@@ -580,6 +737,7 @@ export interface types {
     "RewriteKind": schema.RewriteKind;
     "ScalarType": schema.ScalarType;
     "SourceDeleteAction": schema.SourceDeleteAction;
+    "SplatStrategy": schema.SplatStrategy;
     "TargetDeleteAction": schema.TargetDeleteAction;
     "Trigger": schema.Trigger;
     "TriggerKind": schema.TriggerKind;
@@ -590,15 +748,6 @@ export interface types {
     "TupleExprAlias": schema.TupleExprAlias;
     "TypeModifier": schema.TypeModifier;
     "Volatility": schema.Volatility;
-  };
-  "sys": {
-    "SystemObject": sys.SystemObject;
-    "ExternalObject": sys.ExternalObject;
-    "Database": sys.Database;
-    "ExtensionPackage": sys.ExtensionPackage;
-    "Role": sys.Role;
-    "TransactionIsolation": sys.TransactionIsolation;
-    "VersionStage": sys.VersionStage;
   };
 }
 

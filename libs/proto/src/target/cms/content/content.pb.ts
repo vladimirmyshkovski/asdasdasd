@@ -20,6 +20,11 @@ export enum ContentServiceErrorCode {
 
 export interface CreateContentRequest {
   raw: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface CreateContentSuccessResponse {
@@ -39,6 +44,11 @@ export interface CreateContentResponse {
 export interface UpdateContentByIdRequest {
   id: string;
   raw: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface UpdateContentByIdSuccessResponse {
@@ -64,6 +74,11 @@ export interface MessageContent {
 
 export interface GetContentByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetContentByIdSuccessResponse {
@@ -85,7 +100,14 @@ export interface GetContentByIdResponse {
 
 export interface GetContentsRequest {
   offset?: number | undefined;
-  limit?: number | undefined;
+  limit?:
+    | number
+    | undefined;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface GetContentsSuccessResponse {
@@ -104,6 +126,11 @@ export interface GetContentsResponse {
 
 export interface DeleteContentByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface DeleteContentByIdSuccessResponse {
@@ -122,6 +149,11 @@ export interface DeleteContentByIdResponse {
 
 export interface RestoreContentByIdRequest {
   id: string;
+  /**
+   * Tenant scope injected from the authenticated caller; cms-service
+   * overwrites it from gRPC metadata and rejects a missing value.
+   */
+  organizationId?: string | undefined;
 }
 
 export interface RestoreContentByIdSuccessResponse {

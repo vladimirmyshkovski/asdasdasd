@@ -21,6 +21,10 @@ enum ContentServiceErrorCode {
 
 message CreateContentRequest {
   string raw = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message CreateContentSuccessResponse {
@@ -43,6 +47,10 @@ message CreateContentResponse {
 message UpdateContentByIdRequest {
   string id = 1;
   string raw = 2;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message UpdateContentByIdSuccessResponse {
@@ -70,6 +78,10 @@ message MessageContent{
 
 message GetContentByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetContentByIdSuccessResponse {
@@ -96,6 +108,10 @@ message GetContentByIdResponse {
 message GetContentsRequest {
   optional int64 offset = 1;
   optional int64 limit = 2;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message GetContentsSuccessResponse {
@@ -117,6 +133,10 @@ message GetContentsResponse {
 
 message DeleteContentByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message DeleteContentByIdSuccessResponse {
@@ -138,6 +158,10 @@ message DeleteContentByIdResponse {
 
 message RestoreContentByIdRequest {
   string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
 }
 
 message RestoreContentByIdSuccessResponse {

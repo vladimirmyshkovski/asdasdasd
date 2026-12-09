@@ -14,6 +14,6 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
-filter .channelId in array_unpack(<array<uuid>>$channelIds)
+filter .channelId in array_unpack(<array<uuid>>$channelIds) and .organizationId = <uuid>$organizationId
 offset <optional int64>$offset
 limit <optional int64>$limit

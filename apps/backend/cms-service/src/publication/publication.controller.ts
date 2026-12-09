@@ -39,6 +39,7 @@ import { PublicationResenderService } from './resender';
 import { PublicationServiceControllerMethods } from '@kvads/proto/target/cms/publication/publication.pb';
 import { toPublicationErrorResponse } from './publication.handler';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
+import { requireOrganizationId } from '../common/require-organization-id';
 
 /**
  * PublicationController — gRPC entry point for the publication domain.
@@ -107,8 +108,12 @@ export class PublicationController implements PublicationServiceController {
     request: GetPublicationsByChannelIdRequest,
   ): Promise<GetPublicationsByChannelIdResponse> {
     try {
-      const response =
-        await this.publicationService.getPublicationsByChannelId(request);
+      const response = await this.publicationService.getPublicationsByChannelId(
+        {
+          ...request,
+          organizationId: requireOrganizationId(request),
+        },
+      );
       const publications = response.map((publication: any) => ({
         ...publication,
         channelId: publication.postId ? publication.postId : undefined,
@@ -129,6 +134,7 @@ export class PublicationController implements PublicationServiceController {
       const response = await this.publicationService.getPublicationsByPlanId({
         id: request.planId,
         ...request,
+        organizationId: requireOrganizationId(request),
       });
       if (!response?.publications) {
         throw new CmsServiceError({
@@ -169,7 +175,7 @@ export class PublicationController implements PublicationServiceController {
   ): Promise<DeletePublicationByIdResponse> {
     try {
       return await this.publicationService.deletePublicationById({
-        id: request.id,
+        ...request,
         isDeleted: true,
       });
     } catch (err) {
@@ -182,7 +188,7 @@ export class PublicationController implements PublicationServiceController {
   ): Promise<RestorePublicationByIdResponse> {
     try {
       return await this.publicationService.restorePublicationById({
-        id: request.id,
+        ...request,
         isDeleted: false,
       });
     } catch (err) {
@@ -240,7 +246,10 @@ export class PublicationController implements PublicationServiceController {
     request: ResendPublicationByIdRequest,
   ): Promise<ResendPublicationByIdResponse> {
     try {
-      await this.publicationResenderService.resendPublicationById(request.id);
+      await this.publicationResenderService.resendPublicationById(
+        request.id,
+        request.organizationId ?? '',
+      );
       return { success: { id: request.id } };
     } catch (err) {
       return toPublicationErrorResponse(err);
@@ -252,6 +261,7 @@ export class PublicationController implements PublicationServiceController {
   ): Promise<GetPublicationStatusResponse> {
     const status = await this.publicationResenderService.getPublicationStatus(
       request.id,
+      request.organizationId ?? '',
     );
     return {
       success: {

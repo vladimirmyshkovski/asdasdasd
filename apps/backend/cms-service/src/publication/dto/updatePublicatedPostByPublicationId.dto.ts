@@ -7,6 +7,8 @@ import {
 } from '@kvads/proto/target/cms/publication/publication.pb';
 
 export class UpdatePublicatedPostByPublicationIdRequestDto implements UpdatePublicatedPostByPublicationIdRequest {
+  organizationId?: string;
+
   publicationId: string;
   newContentId: string;
 }

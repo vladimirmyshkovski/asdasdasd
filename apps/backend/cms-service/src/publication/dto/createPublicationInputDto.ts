@@ -1,4 +1,6 @@
 export declare class CreatePublicationRequestDto {
+  organizationId?: string;
+
   planId: string;
   contentId: string;
   channelId: string | undefined;
@@ -8,6 +10,7 @@ export declare class CreatePublicationRequestDto {
   status: 'Archived' | 'Created' | 'Planed' | 'Published';
 }
 export declare class CreatePublicationInputDto {
+  organizationId: string;
   planId: string;
   contentId: string;
   channelId: string | undefined;

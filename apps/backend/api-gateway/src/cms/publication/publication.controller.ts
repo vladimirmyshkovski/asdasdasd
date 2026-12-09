@@ -50,6 +50,7 @@ export class PublicationController {
   /**
    * Get publication by id
    */
+  @RequirePermission('CmsPostRead')
   @Get(':id')
   @ApiOperation({
     summary: 'Get publication by id',
@@ -190,6 +191,7 @@ export class PublicationController {
   /**
    * Get publications by plan id
    */
+  @RequirePermission('CmsPostRead')
   @Get('byPlan/:planId')
   @ApiOperation({
     summary: 'Get publications by plan id',
@@ -211,6 +213,7 @@ export class PublicationController {
   /**
    * Get publications by channel id
    */
+  @RequirePermission('CmsPostRead')
   @Get('byChannel/:channelId')
   @ApiOperation({
     summary: 'Get publications by channel id',

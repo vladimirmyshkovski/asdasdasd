@@ -40,4 +40,4 @@ select Plan {
   offset <optional int32>$offset
   limit <optional int32>$limit
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId

@@ -46,6 +46,7 @@ export class PlanController {
   /**
    * Get plan by id
    */
+  @RequirePermission('CmsPostRead')
   @Get(':id')
   @ApiOperation({
     summary: 'Get plan by id',
@@ -64,6 +65,7 @@ export class PlanController {
   /**
    * List all plans (paginated)
    */
+  @RequirePermission('CmsPostRead')
   @Get()
   @ApiOperation({
     summary: 'List plans',
@@ -162,6 +164,7 @@ export class PlanController {
   /**
    * Get plans by channel (UUID)
    */
+  @RequirePermission('CmsPostRead')
   @Post(':channelId')
   @ApiOperation({
     summary: 'Get plans by channel',

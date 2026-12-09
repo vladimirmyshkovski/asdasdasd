@@ -14,6 +14,6 @@ select Plan {
   plannedPublicationsCount,
   publishedPublicationsCount,
 }
-filter .channelId = <uuid>$channelId
+filter .channelId = <uuid>$channelId and .organizationId = <uuid>$organizationId
 offset <optional int64>$offset
 limit <optional int64>$limit

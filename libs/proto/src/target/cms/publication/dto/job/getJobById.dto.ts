@@ -1,4 +1,6 @@
 export class GetJobByIdInputDto {
+  organizationId: string;
+
   id: string;
 }
 

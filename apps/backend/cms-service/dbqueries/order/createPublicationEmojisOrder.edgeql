@@ -3,7 +3,7 @@ with
   endDate := <optional str>$endDate,
   expireDate := <optional str>$expireDate,
 insert PublicationEmojisOrder {
-  publication := (( select Publication filter .id = <uuid>$publicationId )),
+  publication := (( select Publication filter .id = <uuid>$publicationId and .organizationId = <uuid>$organizationId )),
   emoji := ((
     insert PublicationEmoji {
       emoji := <str>$emoji,

@@ -44,6 +44,7 @@ export class ContentController {
   /**
    * Get content by id
    */
+  @RequirePermission('CmsPostRead')
   @Get(':id')
   @ApiOperation({
     summary: 'Get content by id',
@@ -62,6 +63,7 @@ export class ContentController {
   /**
    * List all content (paginated)
    */
+  @RequirePermission('CmsPostRead')
   @Get()
   @ApiOperation({
     summary: 'List content',

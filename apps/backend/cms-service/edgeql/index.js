@@ -38,22 +38,16 @@ const $syntax = __importStar(require("./syntax"));
 const $op = __importStar(require("./operators"));
 const _std = __importDefault(
                 require("./modules/std")).default;
-const _cal = __importDefault(
-                require("./modules/cal")).default;
 const _cfg = __importDefault(
                 require("./modules/cfg")).default;
 const _default = __importDefault(
                 require("./modules/default")).default;
-const _fts = __importDefault(
-                require("./modules/fts")).default;
 const _schema = __importDefault(
                 require("./modules/schema")).default;
 const _sys = __importDefault(
                 require("./modules/sys")).default;
 const _base = __importDefault(
                 require("./modules/base")).default;
-const _math = __importDefault(
-                require("./modules/math")).default;
 
 const ExportDefault
  = {
@@ -62,14 +56,11 @@ const ExportDefault
   ...$.util.omitDollarPrefixed($syntax),
   ...$op,
   "std": _std,
-  "cal": _cal,
   "cfg": _cfg,
   "default": _default,
-  "fts": _fts,
   "schema": _schema,
   "sys": _sys,
   "base": _base,
-  "math": _math,
 };
 const Cardinality = $.Cardinality;
 

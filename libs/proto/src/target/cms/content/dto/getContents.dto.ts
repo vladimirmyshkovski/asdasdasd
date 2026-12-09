@@ -10,6 +10,7 @@ import { Type } from "class-transformer";
 import { IsNumber, IsOptional } from "class-validator";
 
 export class GetContentsRequestDto implements GetContentsRequest {
+  organizationId?: string;
   @IsOptional()
   @Type(() => Number)
   @IsNumber()

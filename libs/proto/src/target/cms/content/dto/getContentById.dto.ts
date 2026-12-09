@@ -21,6 +21,7 @@ import { IsOptional, IsString, IsUUID } from "class-validator";
 // getContentById.dto.ts), so this DTO is only validated for the cms
 // edge where the body does carry the id.
 export class GetContentByIdRequestDto implements GetContentByIdRequest {
+  organizationId?: string;
   @IsUUID()
   id: string;
 }

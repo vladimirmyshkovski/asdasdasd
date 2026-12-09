@@ -3,7 +3,7 @@ import type { Content } from "../../cms.interfaces";
 import { CreateContentRequest } from "../content.pb";
 
 @ObjectType()
-export class ContentModel implements Content {
+export class ContentModel {
   @Field(() => String)
   id: string;
 
@@ -24,7 +24,7 @@ export class ContentModel implements Content {
 }
 
 @InputType()
-export class CreateContentInput implements CreateContentRequest {
+export class CreateContentInput {
   @Field(() => String)
   raw: string;
 

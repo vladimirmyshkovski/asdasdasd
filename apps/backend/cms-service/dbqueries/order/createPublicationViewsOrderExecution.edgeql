@@ -4,7 +4,7 @@ with
   endDate := <optional str>$endDate,
 
 insert PublicationActionOrderExecution {
-  order := (( select PublicationViewsOrder filter .id = <uuid>$orderId )),
+  order := (( select PublicationViewsOrder filter .id = <uuid>$orderId and .publication.organizationId = <uuid>$organizationId )),
   actor := (Platform.Telegram, <uuid>$telegramAppId),
   startAt := to_datetime(startDate) if len(startDate) > 5
     else datetime_of_statement(),

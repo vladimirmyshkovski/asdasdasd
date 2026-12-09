@@ -4,6 +4,8 @@ export declare class FileRequestDto {
   id: string;
 }
 export declare class PublishPostInputDto {
+  organizationId: string;
+
   channelId: string;
   files: FileRequestDto[];
 }

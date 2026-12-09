@@ -125,6 +125,7 @@ export class PublicationResolver {
     }
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => PublicationModel)
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationById(@Args('id', { type: () => ID }) id: string) {
@@ -134,6 +135,7 @@ export class PublicationResolver {
     return success;
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => [PublicationModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByPlanId(
@@ -151,6 +153,7 @@ export class PublicationResolver {
     return success?.publications || [];
   }
 
+  @RequirePermission('CmsPostRead')
   @Query(() => [PublicationModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async getPublicationsByChannelId(
@@ -206,7 +209,8 @@ export class PublicationResolver {
     @Context() context: any,
   ) {
     const id = publication.channelId;
-    const organizationId = context.req?.user?.organizationId ?? '';
+    const organizationId =
+      context.req?.organizationId ?? context.req?.user?.organizationId ?? '';
 
     if (id) {
       const { success } =

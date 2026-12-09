@@ -27,6 +27,7 @@ import {
   createJob,
   getJobById,
   GetPublicationsByChannelIdArgs,
+  GetPublicationsByPlanChannelIdArgs,
   GetPublicationsByChannelIdReturns,
   CreatePublicationJoinsOrderArgs,
   CreatePublicationJoinsOrderReturns,
@@ -42,7 +43,6 @@ import {
 } from '../../../edgeql/queries';
 import {
   CreatePublicationOutputDto,
-  GetPublicationsByPlanChannelIdInputDto,
   CreateJobInputDto,
   CreateJobOutputDto,
   GetJobByIdInputDto,
@@ -59,8 +59,16 @@ export class PublicationDatabaseProvider {
   async createPublication(
     request: CreatePublicationInputDto,
   ): Promise<CreatePublicationOutputDto> {
-    const { contentId, planId, channelId, startDate, endDate, postId, status } =
-      request;
+    const {
+      contentId,
+      planId,
+      channelId,
+      organizationId,
+      startDate,
+      endDate,
+      postId,
+      status,
+    } = request;
 
     const now = new Date();
     const effectiveStartDate = startDate ? startDate : now.toISOString();
@@ -71,6 +79,7 @@ export class PublicationDatabaseProvider {
     const { id } = await createPublication(this.$gel.client, {
       contentId,
       channelId,
+      organizationId,
       planId,
       postId,
       startDate: effectiveStartDate,
@@ -93,7 +102,7 @@ export class PublicationDatabaseProvider {
   }
 
   async getPublicationsByPlanChannelId(
-    request: GetPublicationsByPlanChannelIdInputDto,
+    request: GetPublicationsByPlanChannelIdArgs,
     auth?: { token: string },
   ): Promise<GetPublicationsByPlanChannelIdReturns> {
     return await getPublicationsByPlanChannelId(

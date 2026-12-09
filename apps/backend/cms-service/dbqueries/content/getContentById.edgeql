@@ -4,5 +4,5 @@ select Content {
   prev,
   next
 }
-filter .id = <uuid>$id
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
 limit 1

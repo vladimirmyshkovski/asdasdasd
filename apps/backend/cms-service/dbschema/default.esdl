@@ -94,6 +94,7 @@ module default {
   type Content extending base::Timestamp, base::SoftDeleteble{
     annotation title := 'Content';
     annotation description := 'Canonical content entity. The raw JSON field holds the validated source data. MessageContent entries are read-only derived projections of Content.raw.';
+    required organizationId: uuid;
     required versionId: str {
       default := '1';
       annotation title := 'Version Id';
@@ -116,6 +117,7 @@ module default {
 
     index on (.versionId);
     index on (.raw);
+    index on (.organizationId);
   }
 
   type MessageContent extending base::Timestamp, base::SoftDeleteble{
@@ -156,6 +158,7 @@ module default {
   }
 
   type Publication extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required organizationId: uuid;
     channelId: uuid;
     postId: uuid;
     content: Content;
@@ -185,9 +188,11 @@ module default {
 
     index on (.content);
     index on (.plan);
+    index on (.organizationId);
   }
 
   type Plan extending base::Timestamp, base::Event, base::SoftDeleteble {
+    required organizationId: uuid;
     required channelId: uuid;
     required name: str;
     multi publications := .<plan[is Publication];
@@ -205,6 +210,7 @@ module default {
 
     index on (.channelId);
     index on (.name);
+    index on (.organizationId);
   }
 
   # AuditLog (Task #41.1)

@@ -47,6 +47,7 @@ export class PublicationActionOrderController {
   /**
    * Get publication joins order by id
    */
+  @RequirePermission('CmsPostRead')
   @Get('joins/:id')
   @ApiOkResponse({
     description: 'Get publication joins order by id',
@@ -76,6 +77,7 @@ export class PublicationActionOrderController {
   /**
    * Get publication views order by id
    */
+  @RequirePermission('CmsPostRead')
   @Get('views/:id')
   @ApiOkResponse({
     description: 'Get publication views order by id',
@@ -105,6 +107,7 @@ export class PublicationActionOrderController {
   /**
    * Get publication emojis order by id
    */
+  @RequirePermission('CmsPostRead')
   @Get('emojis/:id')
   @ApiOkResponse({
     description: 'Get publication emojis order by id',

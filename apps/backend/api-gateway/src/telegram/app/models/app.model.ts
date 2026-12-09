@@ -2,7 +2,6 @@ import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import { TelegramChannelModel } from '../../channel/models';
 import { TelegramApp } from '@proto/telegram/telegram.interfaces';
 import {
-  Content,
   FileRequest,
   UpdatePostByIdRequest,
   UpdatePostByIdSuccessResponse,
@@ -162,7 +161,7 @@ export class FileRequestInput implements FileRequest {
 }
 
 @InputType()
-export class ContentInput implements Content {
+export class ContentInput {
   @Field(() => String)
   message: string;
 
