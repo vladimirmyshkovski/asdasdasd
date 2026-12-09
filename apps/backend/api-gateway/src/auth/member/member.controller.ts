@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -17,7 +18,6 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
@@ -46,9 +46,8 @@ import {
  * NestJS HTTP exceptions.
  *
  * All routes are API-key-guarded via the class-level
- * `@UseGuards(ApiKeyGuard)`. `getMember` is additionally `@Public()`
- * -- member lookups by id are referenced from non-authenticated
- * contexts (e.g. invitation acceptance flows, public profile rendering).
+ * `@UseGuards(ApiKeyGuard)`; `getMember` additionally requires the key's
+ * organization to match the member's organization.
  */
 @Controller('auth/members')
 @ApiTags('auth/members')
@@ -99,22 +98,31 @@ export class MemberController {
   }
 
   /**
-   * Get a member by id. Public -- no authentication required.
+   * Get a member by id.
+   *
+   * Requires an API key and same-org access — the response carries the
+   * account email, role and permission list.
    */
   @Get(':id')
-  @Public()
   @ApiOperation({
-    summary: 'Get a member by id (public)',
+    summary: 'Get a member by id',
     description:
-      'Unauthenticated lookup — used by invitation-acceptance ' +
-      'flows and public profile rendering.',
+      'Requires an API key bound to the member organization; a member of ' +
+      'another organization is reported as not found.',
   })
   @ApiOkResponse({
     description: 'Member retrieved by id',
     type: GetMemberResponseDto,
   })
-  async getMember(@Param('id') id: string): Promise<GetMemberResponseDto> {
+  async getMember(
+    @ApiKeyUser() user: ApiKeyUserPayload,
+    @Param('id') id: string,
+  ): Promise<GetMemberResponseDto> {
     const { success, error } = await this.memberService.getMember(id);
+    // 404, not 403: do not confirm that a foreign member id exists.
+    if (success && success.organizationId !== user.organizationId) {
+      throw new NotFoundException('Member not found');
+    }
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);

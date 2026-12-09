@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -117,22 +118,30 @@ export class InvitationController {
   }
 
   /**
-   * Get invitation by id (public — no auth required)
+   * Get an invitation by id. Requires an API key bound to the invitation
+   * organization; the public flow uses `by-token/:token` instead.
    */
   @Get(':id')
-  @Public()
+  @UseGuards(ApiKeyGuard)
   @ApiOperation({
-    summary: 'Get an invitation by id (public)',
-    description: 'Unauthenticated lookup by id.',
+    summary: 'Get an invitation by id',
+    description:
+      'Requires an API key bound to the invitation organization. The ' +
+      'pre-auth acceptance flow uses `by-token/:token`.',
   })
   @ApiOkResponse({
     description: 'Get invitation by id',
     type: GetInvitationResponseDto,
   })
   async getInvitation(
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<GetInvitationResponseDto> {
     const { success, error } = await this.invitationService.getInvitation(id);
+    // 404, not 403: do not confirm that a foreign invitation id exists.
+    if (success && success.organizationId !== user.organizationId) {
+      throw new NotFoundException('Invitation not found');
+    }
     if (success) return { success };
     throw getInvitationServiceError(
       error ?? { code: InvitationServiceErrorCode.INVITATION_UNRECOGNIZED },

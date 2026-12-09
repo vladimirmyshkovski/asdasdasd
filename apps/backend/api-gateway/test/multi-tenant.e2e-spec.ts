@@ -136,6 +136,33 @@ describe('Auth cross-tenant isolation (e2e)', () => {
     expect(after.body.success.members).toHaveLength(1);
   });
 
+  it('rejects reading a member without auth (401)', async () => {
+    const members = await request(BASE_URL)
+      .get(`/auth/members?organizationId=${orgB.organizationId}`)
+      .set('X-API-KEY', orgB.apiKey);
+    const memberId = members.body.success.members[0].id;
+
+    const response = await request(BASE_URL).get(`/auth/members/${memberId}`);
+    expect(response.status).toBe(401);
+  });
+
+  it('hides a member from another organization (404)', async () => {
+    const members = await request(BASE_URL)
+      .get(`/auth/members?organizationId=${orgB.organizationId}`)
+      .set('X-API-KEY', orgB.apiKey);
+    const memberId = members.body.success.members[0].id;
+
+    const own = await request(BASE_URL)
+      .get(`/auth/members/${memberId}`)
+      .set('X-API-KEY', orgB.apiKey);
+    expect(own.status).toBe(200);
+
+    const foreign = await request(BASE_URL)
+      .get(`/auth/members/${memberId}`)
+      .set('X-API-KEY', orgA.apiKey);
+    expect(foreign.status).toBe(404);
+  });
+
   it('rejects updating and deleting another organization team', async () => {
     const created = await request(BASE_URL)
       .post('/auth/teams')
@@ -196,9 +223,9 @@ describe('Auth cross-tenant isolation (e2e)', () => {
       .set('X-API-KEY', orgA.apiKey);
     expect(response.status).toBe(403);
 
-    const still = await request(BASE_URL).get(
-      `/auth/invitations/${invitationId}`,
-    );
+    const still = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', orgB.apiKey);
     expect(still.status).toBe(200);
   });
 
@@ -338,9 +365,9 @@ describe('Auth cross-tenant isolation (e2e)', () => {
       .set('X-API-KEY', org.apiKey);
     expect(response.status).toBe(200);
 
-    const gone = await request(BASE_URL).get(
-      `/auth/invitations/${invitationId}`,
-    );
+    const gone = await request(BASE_URL)
+      .get(`/auth/invitations/${invitationId}`)
+      .set('X-API-KEY', org.apiKey);
     expect(gone.status).toBe(404);
   });
 
