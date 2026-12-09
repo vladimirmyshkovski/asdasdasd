@@ -1092,3 +1092,22 @@ node -e "require('@kvads/proto/target/telegram/legacyauth.pb'); console.log('OK'
 **Где встречалось:** 2026-12-05, task #155 (PR #186), два подряд e2e-прогона с одинаковым `MODULE_NOT_FOUND`; первый — stale base (Sep 1), второй — уже после пересборки base, что и выявило exports-баг.
 
 ---
+
+## 22. Quality Gate unit tests SIGTERM on the shared 16-core runner
+
+**Симптом:** `Quality Gate / Build` падает на `Telegram-service unit tests` (иногда и на других jest-пакетах):
+```
+A jest worker process (pid=...) was terminated by another process: signal=SIGTERM
+Test Suites: 4 failed, 10 passed (все упавшие — "Test suite failed to run")
+```
+Сами тесты не падают: `Tests: 49 passed, 49 total` при 4 «упавших» сюитах.
+
+**Причина:** self-hosted runner имеет 16 CPU, поэтому jest по умолчанию поднимает 15 ts-jest воркеров. При занятой памяти (desktop-сессия, другие runner'ы) воркеры убиваются OOM. Это не флейк тестов.
+
+**Workaround:** ограничить пул в `.github/workflows/quality-gate.yml`:
+```yaml
+run: pnpm --filter @kvads/<pkg> exec jest --maxWorkers=2 --workerIdleMemoryLimit=512MB
+```
+Тесты выполняются полностью, просто меньшим числом воркеров.
+
+**Где встречалось:** 2026-12-09, PR #232 (task #188), два подряд прогона с SIGTERM на 4 и 2 сюитах.

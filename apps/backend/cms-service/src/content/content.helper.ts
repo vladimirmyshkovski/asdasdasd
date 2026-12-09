@@ -25,6 +25,58 @@ const CMS_TO_CONTENT_PROTO: Record<CmsErrorCode, ContentServiceErrorCode> = {
   UNRECOGNIZED: ContentServiceErrorCode.UNRECOGNIZED,
 };
 
+export interface ContentRawFile {
+  text?: string;
+  url?: string;
+  prevId?: string | null;
+}
+
+export interface ContentRaw {
+  prevId?: string | null;
+  files: ContentRawFile[];
+}
+
+/**
+ * Parse the `Content.raw` payload exactly once at the service boundary.
+ * The DB stores a JSON value (the client encodes JS values, not strings), so
+ * callers pass the parsed object to the provider and `getContents` stringifies
+ * it back for gRPC.
+ */
+export function parseContentRaw(raw: string): ContentRaw {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new CmsServiceError({
+      code: 'INVALID_RAW',
+      message: 'Content raw is not valid JSON',
+    });
+  }
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !Array.isArray((parsed as ContentRaw).files)
+  ) {
+    throw new CmsServiceError({
+      code: 'INVALID_RAW',
+      message: 'Content raw must contain a files array',
+    });
+  }
+  return parsed as ContentRaw;
+}
+
+/** Increment a numeric version id and reject corrupt stored values. */
+export function nextVersionId(current: string): string {
+  const version = Number(current);
+  if (!/^\d+$/.test(current) || !Number.isSafeInteger(version)) {
+    throw new CmsServiceError({
+      code: 'INVALID_ID',
+      message: `Invalid content versionId: ${current}`,
+    });
+  }
+  return String(version + 1);
+}
+
 export function toContentErrorResponse(err: unknown): {
   error: { message: string; code: ContentServiceErrorCode };
 } {

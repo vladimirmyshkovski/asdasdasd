@@ -192,6 +192,48 @@ describe('CMS Publication (e2e)', () => {
     });
   });
 
+  describe('GET /cms/publications/byChannel cross-check', () => {
+    it('filters by the publication channel, not the plan channel', async () => {
+      const planChannelId = uniqueUuid();
+      const publicationChannelId = uniqueUuid();
+
+      const planResponse = await request(BASE_URL)
+        .post('/plans/create')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({ channelId: planChannelId, name: uniqueId('plan-other') });
+      expect(planResponse.status).toBe(201);
+
+      const createResponse = await request(BASE_URL)
+        .post('/cms/publications/create')
+        .set('X-API-KEY', apiKeyAuth())
+        .send({
+          planId: planResponse.body.success.id,
+          contentId,
+          channelId: publicationChannelId,
+        });
+      expect(createResponse.status).toBe(201);
+      const createdId = createResponse.body.success.id;
+
+      const byPublicationChannel = await request(BASE_URL)
+        .get(`/cms/publications/byChannel/${publicationChannelId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      const match = (byPublicationChannel.body.success.publications ?? []).find(
+        (publication: { id: string }) => publication.id === createdId,
+      );
+      expect(match).toBeDefined();
+      expect(match.channelId).toBe(publicationChannelId);
+
+      const byPlanChannel = await request(BASE_URL)
+        .get(`/cms/publications/byChannel/${planChannelId}`)
+        .set('X-API-KEY', apiKeyAuth());
+      expect(
+        (byPlanChannel.body.success.publications ?? []).some(
+          (publication: { id: string }) => publication.id === createdId,
+        ),
+      ).toBe(false);
+    });
+  });
+
   describe('DELETE /cms/publications/:id', () => {
     it('soft-deletes a publication and returns 200', async () => {
       expect(publicationId).toBeDefined();

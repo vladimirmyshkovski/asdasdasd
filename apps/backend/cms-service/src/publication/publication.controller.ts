@@ -114,11 +114,12 @@ export class PublicationController implements PublicationServiceController {
           organizationId: requireOrganizationId(request),
         },
       );
-      const publications = response.map((publication: any) => ({
+
+      const publications = response.map((publication) => ({
         ...publication,
-        channelId: publication.postId ? publication.postId : undefined,
-        postId: publication.postId ? publication.postId : undefined,
-        content: publication.content ? publication.content : undefined,
+        postId: publication.postId ?? undefined,
+        channelId: publication.channelId ?? undefined,
+        content: publication.content ?? undefined,
       }));
 
       return { success: { publications } };

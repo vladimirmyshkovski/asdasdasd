@@ -13,6 +13,7 @@ import {
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
+  getPublicationsByChannelId as getPublicationsByChannelIdQuery,
   getPublicationsByPlanChannelId,
   getPublicationsByPlanId,
   isPublicationDeletedById,
@@ -117,7 +118,7 @@ export class PublicationDatabaseProvider {
     request: GetPublicationsByChannelIdArgs,
     auth?: { token: string },
   ): Promise<GetPublicationsByChannelIdReturns> {
-    return await getPublicationsByPlanChannelId(
+    return await getPublicationsByChannelIdQuery(
       this.$gel.client.withGlobals({
         'ext::auth::client_token': auth?.token,
       }),
