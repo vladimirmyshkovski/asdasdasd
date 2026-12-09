@@ -1,6 +1,6 @@
 # Task #189: cms-service deps, docs, observability (T2-6, T2-8)
 
-**Status**: Planned (2026-12-09)
+**Status**: In progress (2026-12-09) — PR #233
 **Branch**: `feature/189-cms-deps-audit`
 **Source**: T2-6 and T2-8 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)
