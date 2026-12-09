@@ -1,5 +1,8 @@
 import { PublicationServiceErrorCode } from '@kvads/proto/target/cms/publication/publication.pb';
+import { Logger } from '@nestjs/common';
 import { CmsServiceError, type CmsErrorCode } from '@kvads/common-module';
+
+const logger = new Logger('CmsErrorResponse');
 
 /**
  * Map a CMS error code to the corresponding `PublicationServiceErrorCode`
@@ -70,11 +73,15 @@ export function toPublicationErrorResponse(err: unknown): {
       },
     };
   }
-  const message = err instanceof Error ? err.message : String(err);
+  if (err instanceof Error) {
+    logger.error(err.message, err.stack);
+  } else {
+    logger.error(`Unhandled non-Error exception: ${String(err)}`);
+  }
   return {
     error: {
       code: PublicationServiceErrorCode.UNRECOGNIZED,
-      message,
+      message: 'Internal error',
     },
   };
 }

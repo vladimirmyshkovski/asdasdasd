@@ -1,5 +1,8 @@
 import { ContentServiceErrorCode } from '@kvads/proto/target/cms/content/content.pb';
+import { Logger } from '@nestjs/common';
 import { CmsServiceError, type CmsErrorCode } from '@kvads/common-module';
+
+const logger = new Logger('CmsErrorResponse');
 
 const CMS_TO_CONTENT_PROTO: Record<CmsErrorCode, ContentServiceErrorCode> = {
   PUBLICATION_DOES_NOT_EXIST: ContentServiceErrorCode.DOES_NOT_EXIST,
@@ -33,11 +36,15 @@ export function toContentErrorResponse(err: unknown): {
       },
     };
   }
-  const message = err instanceof Error ? err.message : String(err);
+  if (err instanceof Error) {
+    logger.error(err.message, err.stack);
+  } else {
+    logger.error(`Unhandled non-Error exception: ${String(err)}`);
+  }
   return {
     error: {
       code: ContentServiceErrorCode.UNRECOGNIZED,
-      message,
+      message: 'Internal error',
     },
   };
 }

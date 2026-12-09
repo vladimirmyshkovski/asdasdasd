@@ -36,19 +36,11 @@ export class PlanDatabaseProvider {
   async getPlansByChannelId(
     args: GetPlansByChannelIdArgs,
   ): Promise<GetPlansByChannelIdReturns> {
-    try {
-      return getPlansByChannelId(this.$gel.client, args);
-    } catch {
-      return [];
-    }
+    return getPlansByChannelId(this.$gel.client, args);
   }
 
   async getPlans(args: GetPlansArgs): Promise<GetPlansReturns> {
-    try {
-      return getPlans(this.$gel.client, args);
-    } catch {
-      return [];
-    }
+    return getPlans(this.$gel.client, args);
   }
 
   async getPlansByChannelIds(
