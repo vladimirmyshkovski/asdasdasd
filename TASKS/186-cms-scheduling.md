@@ -42,10 +42,10 @@ Scheduled publishing cannot be trusted:
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/cms-service test` — scheduling helper unit test
-- [ ] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
-- [ ] `pnpm lint` — 0 errors
-- [ ] `pnpm test:e2e:local` — full suite green
+- [x] `pnpm --filter @kvads/cms-service test` — 4/4 scheduling tests
+- [x] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
+- [x] `pnpm lint` — 0 errors
+- [x] `pnpm test:e2e:local:teardown` — full suite green (base image rebuilt)
 
 ## Not in this task
 
