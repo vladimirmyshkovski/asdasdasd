@@ -100,13 +100,15 @@ export class CustomRoleService implements OnModuleInit {
   async updateCustomRole(
     id: string,
     name: string,
-    permissions?: string[],
+    permissions: string[] | undefined,
+    organizationId: string,
   ): Promise<UpdateCustomRoleResponse> {
     const result = await parseGRPCResponse(
       this.customRoleService.updateCustomRole({
         id,
         name,
         permissions: permissions ?? [],
+        organizationId,
       }),
     );
     if (result.success) return result;
@@ -114,10 +116,14 @@ export class CustomRoleService implements OnModuleInit {
     throw new BadGatewayException('Unrecognized error!');
   }
 
-  async deleteCustomRole(id: string): Promise<DeleteCustomRoleResponse> {
+  async deleteCustomRole(
+    id: string,
+    organizationId: string,
+  ): Promise<DeleteCustomRoleResponse> {
     const result = await parseGRPCResponse(
       this.customRoleService.deleteCustomRole({
         id,
+        organizationId,
       }),
     );
     if (result.success) return result;

@@ -128,7 +128,7 @@ export class MemberService {
       });
 
       const members = result.map((m) => ({
-        id: m.account.id,
+        id: m.id,
         organizationId: request.organizationId,
         accountId: m.account.id,
         roleId: m.role?.id || '',
@@ -155,23 +155,37 @@ export class MemberService {
     request: UpdateMemberRequest,
   ): Promise<UpdateMemberResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.roleId || !request.organizationId) {
         return {
           error: {
             code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
-            message: 'Member ID is required',
+            message: 'Member ID, role ID and organization ID are required',
           },
         };
       }
 
-      // Placeholder - would call db.provider.updateMember
+      const result = await this.memberDatabaseProvider.updateMemberRole({
+        memberId: request.id,
+        orgId: request.organizationId,
+        roleId: request.roleId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: MemberServiceErrorCode.MEMBER_ENTITY_NOT_FOUND,
+            message: 'Member or role not found in this organization',
+          },
+        };
+      }
+
       return {
         success: {
-          id: request.id,
-          organizationId: '',
-          accountId: '',
-          roleId: request.roleId,
-          joinedAt: Date.now(),
+          id: result.id,
+          organizationId: result.organization.id,
+          accountId: result.account.id,
+          roleId: result.role.id,
+          joinedAt: result.joinedAt?.getTime() || Date.now(),
         },
       };
     } catch {
@@ -188,18 +202,32 @@ export class MemberService {
     request: DeleteMemberRequest,
   ): Promise<DeleteMemberResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: MemberServiceErrorCode.MEMBER_INVALID_ARGUMENT,
-            message: 'Member ID is required',
+            message: 'Member ID and organization ID are required',
+          },
+        };
+      }
+
+      const result = await this.memberDatabaseProvider.deleteMember({
+        memberId: request.id,
+        orgId: request.organizationId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: MemberServiceErrorCode.MEMBER_ENTITY_NOT_FOUND,
+            message: 'Member not found',
           },
         };
       }
 
       return {
         success: {
-          id: request.id,
+          id: result.id,
         },
       };
     } catch {

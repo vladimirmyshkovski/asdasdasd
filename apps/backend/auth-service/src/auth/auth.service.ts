@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { status } from '@grpc/grpc-js';
 import { AuthDatabaseProvider } from '../providers';
 import {
   AuthServiceErrorCode,
@@ -61,15 +63,14 @@ export class AuthService {
   }
 
   async updateAccount(
-    request: UpdateAccountRequest,
+    _request: UpdateAccountRequest,
   ): Promise<UpdateAccountResponse> {
-    return {
-      success: {
-        account: '',
-        name: request.name,
-        email: '',
-        avatarUrl: request.avatarUrl,
-      },
-    };
+    // The contract carries name/avatarUrl, but the Account schema stores
+    // neither, so there is nothing to write. Report UNIMPLEMENTED instead of
+    // returning success for a mutation that never happened.
+    throw new RpcException({
+      code: status.UNIMPLEMENTED,
+      message: 'UpdateAccount is not implemented',
+    });
   }
 }

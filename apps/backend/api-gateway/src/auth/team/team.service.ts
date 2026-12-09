@@ -99,14 +99,16 @@ export class TeamService implements OnModuleInit {
   async updateTeam(
     id: string,
     name: string,
-    slug?: string,
-    isPublic?: boolean,
+    slug: string | undefined,
+    isPublic: boolean | undefined,
+    organizationId: string,
   ): Promise<UpdateTeamResponse> {
     const response = this.teamService.updateTeam({
       id,
       name,
       slug,
       isPublic,
+      organizationId,
     });
     const result = await parseGRPCResponse<UpdateTeamResponse>(response);
     if (result.success) {
@@ -116,8 +118,11 @@ export class TeamService implements OnModuleInit {
     throw new BadGatewayException('Unrecognized error!');
   }
 
-  async deleteTeam(id: string): Promise<DeleteTeamResponse> {
-    const response = this.teamService.deleteTeam({ id });
+  async deleteTeam(
+    id: string,
+    organizationId: string,
+  ): Promise<DeleteTeamResponse> {
+    const response = this.teamService.deleteTeam({ id, organizationId });
     const result = await parseGRPCResponse<DeleteTeamResponse>(response);
     if (result.success) {
       return result;

@@ -98,10 +98,12 @@ export class MemberService implements OnModuleInit {
   async updateMember(
     id: string,
     roleId: string,
+    organizationId: string,
   ): Promise<UpdateMemberResponse> {
     const response = this.memberService.updateMember({
       id,
       roleId,
+      organizationId,
     });
     const result = await parseGRPCResponse<UpdateMemberResponse>(response);
     if (result.success) {
@@ -111,8 +113,11 @@ export class MemberService implements OnModuleInit {
     throw new BadGatewayException('Unrecognized error!');
   }
 
-  async deleteMember(id: string): Promise<DeleteMemberResponse> {
-    const response = this.memberService.deleteMember({ id });
+  async deleteMember(
+    id: string,
+    organizationId: string,
+  ): Promise<DeleteMemberResponse> {
+    const response = this.memberService.deleteMember({ id, organizationId });
     const result = await parseGRPCResponse<DeleteMemberResponse>(response);
     if (result.success) {
       return result;
