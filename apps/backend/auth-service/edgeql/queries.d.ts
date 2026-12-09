@@ -114,10 +114,12 @@ export function validateApiKey(client: Executor, args: ValidateApiKeyArgs): Prom
 
 export type AcceptInvitationArgs = {
   readonly "token": string;
+  readonly "accountId": string;
 };
 
 export type AcceptInvitationReturns = {
-  "id": string;
+  "invitationId": string;
+  "memberId": string;
 } | null;
 
 export function acceptInvitation(client: Executor, args: AcceptInvitationArgs): Promise<AcceptInvitationReturns>;

@@ -13,32 +13,9 @@ import {
   ListInvitationsByOrgIdResponse,
   RevokeInvitationResponse,
 } from '@proto/auth/invitation.pb';
+import { getInvitationServiceError } from './invitation.helper';
 
 const _logger = getLogger('InvitationService');
-
-function getInvitationServiceError(error: {
-  code: InvitationServiceErrorCode;
-  message?: string;
-}): Error {
-  const messages: Record<number, string> = {
-    [InvitationServiceErrorCode.INVITATION_INVALID_ARGUMENT]:
-      'Invalid argument',
-    [InvitationServiceErrorCode.INVITATION_ENTITY_NOT_FOUND]:
-      'Invitation not found',
-    [InvitationServiceErrorCode.INVITATION_FORBIDDEN]: 'Permission denied',
-    [InvitationServiceErrorCode.INVITATION_ALREADY_EXISTS]:
-      'Invitation already exists',
-    [InvitationServiceErrorCode.INVITATION_EXPIRED_STATUS]:
-      'Invitation expired',
-    [InvitationServiceErrorCode.INVITATION_ALREADY_ACCEPTED]:
-      'Invitation already accepted',
-    [InvitationServiceErrorCode.INVITATION_INTERNAL]: 'Internal error',
-    [InvitationServiceErrorCode.INVITATION_UNRECOGNIZED]: 'Unrecognized error',
-  };
-
-  const message = error.message || messages[error.code] || 'Unknown error';
-  return new Error(message);
-}
 
 @Injectable()
 export class InvitationService implements OnModuleInit {
@@ -145,10 +122,14 @@ export class InvitationService implements OnModuleInit {
     }
   }
 
-  async acceptInvitation(token: string): Promise<AcceptInvitationResponse> {
+  async acceptInvitation(
+    token: string,
+    accountId: string,
+  ): Promise<AcceptInvitationResponse> {
     try {
       const response = this.invitationService.acceptInvitation({
         token,
+        accountId,
       });
       const result =
         await parseGRPCResponse<AcceptInvitationResponse>(response);
