@@ -4,7 +4,9 @@ import { GraphQLError } from 'graphql';
 
 import { getLogger } from '@kvads/common-module';
 import { GqlAuthGuard } from '../guards';
+import { assertPermission } from '../guards/assert-permission.helper';
 import { GqlUser } from '../decorators';
+import { OrganizationService } from '../organization/organization.service';
 import { CustomRoleService } from './customrole.service';
 import {
   CreateRoleInput,
@@ -16,7 +18,10 @@ import {
 export class CustomRoleResolver {
   private readonly logger = getLogger('CustomRoleResolver');
 
-  constructor(private readonly customRoleService: CustomRoleService) {}
+  constructor(
+    private readonly customRoleService: CustomRoleService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   @Mutation(() => CustomRoleModel)
   @UseGuards(GqlAuthGuard)
@@ -27,6 +32,12 @@ export class CustomRoleResolver {
     this.logger.log('createRole', { ...input, account: user.account });
 
     try {
+      await assertPermission(
+        this.organizationService,
+        user.account,
+        input.organizationId,
+        'OrgChangeRoles',
+      );
       const { success, error } = await this.customRoleService.createCustomRole(
         input.organizationId,
         input.name,

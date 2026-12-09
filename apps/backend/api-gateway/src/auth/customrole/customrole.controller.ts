@@ -19,6 +19,8 @@ import {
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
+import { OrganizationService } from '../organization/organization.service';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { PermissionGuard } from '@auth/guards/permission.guard';
@@ -52,16 +54,17 @@ import { getCustomRoleServiceError } from './customrole.helper';
 @ApiSecurity('api-key')
 @UseGuards(ApiKeyGuard)
 export class CustomRoleController {
-  constructor(private readonly customRoleService: CustomRoleService) {}
+  constructor(
+    private readonly customRoleService: CustomRoleService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create a new custom role.
    *
-   * Requires `OrgChangeRoles` permission — only admins can mint new roles.
+   * Asserts `OrgChangeRoles` against the body organization.
    */
   @Post()
-  @UseGuards(PermissionGuard)
-  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: 'Create a custom role',
     description:
@@ -76,6 +79,12 @@ export class CustomRoleController {
     user: ApiKeyUserPayload,
     @Body() body: CreateCustomRoleRequestDto,
   ): Promise<CreateCustomRoleResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.customRoleService.createCustomRole(
       body.organizationId,
       body.name,

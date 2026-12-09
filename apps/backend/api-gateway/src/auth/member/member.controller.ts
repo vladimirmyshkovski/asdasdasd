@@ -23,6 +23,8 @@ import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { PermissionGuard } from '@auth/guards/permission.guard';
 import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
+import { OrganizationService } from '../organization/organization.service';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
@@ -53,17 +55,18 @@ import {
 @ApiSecurity('api-key')
 @UseGuards(ApiKeyGuard)
 export class MemberController {
-  constructor(private readonly memberService: MemberService) {}
+  constructor(
+    private readonly memberService: MemberService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create a new member (add an account to an organization with a role).
    *
-   * Requires `OrgChangeRoles` permission — assigning a role to a new
-   * member is a role-change operation.
+   * Asserts `OrgChangeRoles` against the organization in the body — the
+   * API-key's bound org is only a fallback, never the target.
    */
   @Post()
-  @UseGuards(PermissionGuard)
-  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: 'Create a new member',
     description:
@@ -79,6 +82,12 @@ export class MemberController {
     user: ApiKeyUserPayload,
     @Body() body: CreateMemberRequestDto,
   ): Promise<CreateMemberResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.memberService.createMember(
       body.organizationId,
       body.accountId,
