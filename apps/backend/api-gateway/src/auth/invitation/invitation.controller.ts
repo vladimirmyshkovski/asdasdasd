@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
@@ -220,6 +221,7 @@ export class InvitationController {
    * invitations — symmetric for revocation).
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(ApiKeyGuard, PermissionGuard)
   @RequirePermission('OrgInvite')
   @ApiOperation({

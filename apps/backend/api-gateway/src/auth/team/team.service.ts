@@ -57,12 +57,14 @@ export class TeamService implements OnModuleInit {
     name: string,
     slug: string,
     isPublic = false,
+    accountId = '',
   ): Promise<CreateTeamResponse> {
     const response = this.teamService.createTeam({
       name,
       slug,
       organizationId,
       isPublic,
+      accountId,
     });
     const result = await parseGRPCResponse<CreateTeamResponse>(response);
     if (result.success) {

@@ -1,9 +1,26 @@
 import type { Config } from './config.interface';
 
+function readPort(value: string | undefined, fallback: number): number {
+  if (value === undefined || value === '') {
+    return fallback;
+  }
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`Invalid auth-service gRPC port: ${value}`);
+  }
+  return port;
+}
+
 const config: Config = {
   nest: {
-    host: `${process.env.MESSAGE_SERVICE_HOST}`,
-    port: parseInt(`${process.env.MESSAGE_SERVICE_PORT}`),
+    host:
+      process.env.AUTH_SERVICE_HOST ??
+      process.env.MESSAGE_SERVICE_HOST ??
+      '0.0.0.0',
+    port: readPort(
+      process.env.AUTH_SERVICE_PORT ?? process.env.MESSAGE_SERVICE_PORT,
+      4001,
+    ),
   },
   cors: {
     enabled: false,
@@ -16,18 +33,3 @@ const config: Config = {
 };
 
 export default (): Config => config;
-
-/*
- *
- *
-    smsService: {
-      accountSid: `${process.env.TWILIO_ACCOUNT_SID}`,
-      authToken: `${process.env.TWILIO_AUTH_TOKEN}`,
-      senderNumber: `${process.env.TWILIO_PHONE_NUMBER}`,
-    },
-    emailService: {
-      senderEmail: `${process.env.SENDGRID_SENDER_EMAIL}`,
-    },
-  },
- *
- * */

@@ -18,6 +18,7 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
@@ -159,6 +160,7 @@ export class MemberController {
    * role is a role-change operation.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
   @ApiOperation({
@@ -200,6 +202,7 @@ export class MemberController {
    * Requires `OrgRemoveMember` permission (org admin / owner equivalent).
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgRemoveMember')
   @ApiOperation({

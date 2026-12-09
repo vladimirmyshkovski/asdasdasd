@@ -55,6 +55,8 @@ COPY --from=builder /prod/node_modules ./node_modules
 COPY --from=builder /prod/dist ./dist
 COPY --from=builder /prod/package.json ./package.json
 COPY --from=builder /prod/edgeql ./edgeql
+# grpc.health.v1 proto (standard health checking)
+COPY --from=builder /usr/src/app/apps/backend/auth-service/proto ./proto
 COPY --from=builder /prod/node_modules/@kvads/proto /libs/proto
 RUN ln -s /usr/src/app/node_modules /libs/node_modules
 RUN for pkg_dir in /usr/src/app/node_modules/.pnpm/@kvads+*; do \

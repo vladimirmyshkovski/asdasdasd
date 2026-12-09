@@ -94,6 +94,7 @@ services:
       # code is what the tests exercise.
       - ../../apps/backend/auth-service/src:/workspace/apps/backend/auth-service/src:ro
       - ../../apps/backend/auth-service/edgeql:/workspace/apps/backend/auth-service/edgeql:ro
+      - ../../apps/backend/auth-service/proto:/workspace/apps/backend/auth-service/proto:ro
       - ../../libs:/workspace/libs
       - ../../modules:/workspace/modules:ro
     ports:

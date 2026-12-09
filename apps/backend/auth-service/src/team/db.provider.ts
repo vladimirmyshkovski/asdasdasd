@@ -5,6 +5,7 @@ import {
   getTeamsByOrgId,
   addMemberToTeam,
   findFirstMemberByOrgId,
+  listMembersByOrgId,
   getTeamById,
   updateTeam,
   deleteTeamMembershipsByTeam,
@@ -35,6 +36,10 @@ export class TeamDatabaseProvider {
     teamRole: 'Maintainer' | 'Contributor' | 'Viewer';
   }) {
     return addMemberToTeam(this.$gel.client, request);
+  }
+
+  async listMembersByOrgId(organizationId: string) {
+    return listMembersByOrgId(this.$gel.client, { orgId: organizationId });
   }
 
   async findFirstMemberByOrgId(orgId: string): Promise<{ id: string } | null> {

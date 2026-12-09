@@ -17,6 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
@@ -85,6 +86,7 @@ export class TeamController {
       body.name,
       body.slug ?? '',
       body.isPublic ?? false,
+      user.accountId,
     );
     if (response.success) return { success: response.success };
     throw getTeamServiceError(
@@ -141,6 +143,7 @@ export class TeamController {
    * Update a team's name, slug and/or isPublic flag.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: "Update a team's name, slug and/or isPublic flag",
     description: 'Patches any subset of the editable team fields.',
@@ -179,6 +182,7 @@ export class TeamController {
    * Delete a team by id.
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Delete a team by id',
     description: 'Hard-deletes the team entity.',
