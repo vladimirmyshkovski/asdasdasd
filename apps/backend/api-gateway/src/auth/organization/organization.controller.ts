@@ -16,7 +16,9 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { OrganizationServiceErrorCode } from '@proto/auth/organization.pb';
@@ -167,6 +169,7 @@ export class OrganizationController {
    * Update an organization's name and/or description.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: "Update an organization's name and/or description",
     description: 'Patches any subset of editable fields.',
@@ -176,9 +179,16 @@ export class OrganizationController {
     type: UpdateOrganizationResponseDto,
   })
   async updateOrganization(
+    @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: UpdateOrganizationRequestBodyDto,
   ): Promise<UpdateOrganizationResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      id,
+      'OrgChangeRoles',
+    );
     const { success, error } =
       await this.organizationService.updateOrganization({
         id,
@@ -195,6 +205,7 @@ export class OrganizationController {
    * Delete an organization by id.
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Delete an organization by id',
     description: 'Hard-deletes the organization entity.',
@@ -207,6 +218,12 @@ export class OrganizationController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteOrganizationResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      id,
+      'OrgChangeRoles',
+    );
     const { success, error } =
       await this.organizationService.deleteOrganization({ id });
     if (success) return { success };
@@ -220,6 +237,7 @@ export class OrganizationController {
    * Safer than hard delete — Organization.isDeleted flag, recoverable.
    */
   @Post(':id/soft-delete')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Soft-delete an organization',
     description:
@@ -234,6 +252,12 @@ export class OrganizationController {
     @ApiKeyUser() user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<SoftDeleteOrganizationResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      id,
+      'OrgChangeRoles',
+    );
     const { success, error } =
       await this.organizationService.softDeleteOrganization({
         organizationId: id,

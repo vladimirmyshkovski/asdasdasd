@@ -138,6 +138,7 @@ message ListInvitationsByOrgIdResponse {
 message AcceptInvitationRequest {
   string token = 1;
   optional string organizationId = 3;
+  optional string accountId = 4;
 }
 
 message AcceptInvitationSuccessResponse {

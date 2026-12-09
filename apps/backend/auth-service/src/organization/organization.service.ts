@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { OrganizationDatabaseProvider } from './db.provider';
 import { checkPermission } from '../../edgeql/queries';
 import {
@@ -26,6 +26,7 @@ import { AuditLogService } from '../audit-log';
 
 @Injectable()
 export class OrganizationService {
+  private readonly logger = new Logger(OrganizationService.name);
   constructor(
     private readonly organizationDatabaseProvider: OrganizationDatabaseProvider,
     private readonly $gel: GelService,
@@ -104,7 +105,11 @@ export class OrganizationService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'createOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -149,7 +154,11 @@ export class OrganizationService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -170,7 +179,11 @@ export class OrganizationService {
           total: 0,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'listOrganizations failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -215,7 +228,11 @@ export class OrganizationService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'updateOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -253,7 +270,11 @@ export class OrganizationService {
           hasPermission,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'checkPermission failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -285,7 +306,11 @@ export class OrganizationService {
           id: request.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'deleteOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -318,7 +343,11 @@ export class OrganizationService {
           deletedAt: Date.now(),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'softDeleteOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,
@@ -391,7 +420,11 @@ export class OrganizationService {
           organizationDeleted: false,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'leaveOrganization failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: OrganizationServiceErrorCode.UNRECOGNIZED,

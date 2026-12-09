@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   TeamServiceErrorCode,
   CreateTeamRequest,
@@ -16,6 +16,7 @@ import { TeamDatabaseProvider } from './db.provider';
 
 @Injectable()
 export class TeamService {
+  private readonly logger = new Logger(TeamService.name);
   constructor(private readonly teamDatabaseProvider: TeamDatabaseProvider) {}
 
   async createTeam(request: CreateTeamRequest): Promise<CreateTeamResponse> {
@@ -29,15 +30,24 @@ export class TeamService {
         };
       }
 
-      // Find a valid member for this organization to use as creator
-      const member = await this.teamDatabaseProvider.findFirstMemberByOrgId(
-        request.organizationId,
-      );
+      // Attribute the team to the caller when the gateway forwards the
+      // account; legacy callers without it fall back to the first member.
+      const member = request.accountId
+        ? (
+            await this.teamDatabaseProvider.listMembersByOrgId(
+              request.organizationId,
+            )
+          ).find((item) => item.account?.id === request.accountId)
+        : await this.teamDatabaseProvider.findFirstMemberByOrgId(
+            request.organizationId,
+          );
       if (!member) {
         return {
           error: {
             code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
-            message: 'No member found for this organization',
+            message: request.accountId
+              ? 'Caller is not a member of this organization'
+              : 'No member found for this organization',
           },
         };
       }
@@ -70,7 +80,11 @@ export class TeamService {
           },
         };
       }
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'createTeam failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: TeamServiceErrorCode.TEAM_INTERNAL,
@@ -106,12 +120,16 @@ export class TeamService {
           id: team.id,
           slug: team.slug,
           name: team.name,
-          organizationId: '',
+          organizationId: team.organization?.id ?? '',
           isPublic: team.isPublic,
           createdAt: Date.now(),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'getTeam failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: TeamServiceErrorCode.TEAM_INTERNAL,
@@ -153,7 +171,11 @@ export class TeamService {
           total: teams.length,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'listTeamsByOrgId failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: TeamServiceErrorCode.TEAM_INTERNAL,
@@ -165,28 +187,48 @@ export class TeamService {
 
   async updateTeam(request: UpdateTeamRequest): Promise<UpdateTeamResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
-            message: 'Team ID is required',
+            message: 'Team ID and organization ID are required',
           },
         };
       }
 
-      // For now, just return success with updated data
-      // Actual update would call db.provider.updateTeam
+      const result = await this.teamDatabaseProvider.updateTeam({
+        id: request.id,
+        organizationId: request.organizationId,
+        name: request.name ?? '',
+        slug: request.slug ?? '',
+        isPublic: request.isPublic ?? false,
+        setIsPublic: request.isPublic !== undefined,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND,
+            message: 'Team not found',
+          },
+        };
+      }
+
       return {
         success: {
-          id: request.id,
-          slug: request.slug || request.id,
-          name: request.name,
-          organizationId: '',
-          isPublic: request.isPublic ?? false,
+          id: result.id,
+          slug: result.slug,
+          name: result.name,
+          organizationId: result.organization.id,
+          isPublic: result.isPublic,
           createdAt: Date.now(),
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'updateTeam failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: TeamServiceErrorCode.TEAM_INTERNAL,
@@ -198,21 +240,39 @@ export class TeamService {
 
   async deleteTeam(request: DeleteTeamRequest): Promise<DeleteTeamResponse> {
     try {
-      if (!request.id) {
+      if (!request.id || !request.organizationId) {
         return {
           error: {
             code: TeamServiceErrorCode.TEAM_INVALID_ARGUMENT,
-            message: 'Team ID is required',
+            message: 'Team ID and organization ID are required',
+          },
+        };
+      }
+
+      const result = await this.teamDatabaseProvider.deleteTeam({
+        id: request.id,
+        organizationId: request.organizationId,
+      });
+
+      if (!result) {
+        return {
+          error: {
+            code: TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND,
+            message: 'Team not found',
           },
         };
       }
 
       return {
         success: {
-          id: request.id,
+          id: result.id,
         },
       };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        'deleteTeam failed',
+        error instanceof Error ? error.stack : String(error),
+      );
       return {
         error: {
           code: TeamServiceErrorCode.TEAM_INTERNAL,

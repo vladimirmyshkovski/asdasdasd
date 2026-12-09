@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -17,12 +18,14 @@ import {
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '@auth/decorators';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '@auth/guards/apikey.guard';
 import { ApiKeyUser } from '@auth/decorators/apikey.decorator';
 import { ApiKeyUserPayload } from '@auth/types/api-key-user.payload';
 import { PermissionGuard } from '@auth/guards/permission.guard';
 import { RequirePermission } from '@auth/decorators/require-permission.decorator';
+import { assertPermission } from '@auth/guards/assert-permission.helper';
+import { OrganizationService } from '../organization/organization.service';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 import { MemberService } from './member.service';
 import { getMemberServiceError } from './member.helper';
@@ -44,26 +47,26 @@ import {
  * NestJS HTTP exceptions.
  *
  * All routes are API-key-guarded via the class-level
- * `@UseGuards(ApiKeyGuard)`. `getMember` is additionally `@Public()`
- * -- member lookups by id are referenced from non-authenticated
- * contexts (e.g. invitation acceptance flows, public profile rendering).
+ * `@UseGuards(ApiKeyGuard)`; `getMember` additionally requires the key's
+ * organization to match the member's organization.
  */
 @Controller('auth/members')
 @ApiTags('auth/members')
 @ApiSecurity('api-key')
 @UseGuards(ApiKeyGuard)
 export class MemberController {
-  constructor(private readonly memberService: MemberService) {}
+  constructor(
+    private readonly memberService: MemberService,
+    private readonly organizationService: OrganizationService,
+  ) {}
 
   /**
    * Create a new member (add an account to an organization with a role).
    *
-   * Requires `OrgChangeRoles` permission — assigning a role to a new
-   * member is a role-change operation.
+   * Asserts `OrgChangeRoles` against the organization in the body — the
+   * API-key's bound org is only a fallback, never the target.
    */
   @Post()
-  @UseGuards(PermissionGuard)
-  @RequirePermission('OrgChangeRoles')
   @ApiOperation({
     summary: 'Create a new member',
     description:
@@ -79,6 +82,12 @@ export class MemberController {
     user: ApiKeyUserPayload,
     @Body() body: CreateMemberRequestDto,
   ): Promise<CreateMemberResponseDto> {
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      body.organizationId,
+      'OrgChangeRoles',
+    );
     const response = await this.memberService.createMember(
       body.organizationId,
       body.accountId,
@@ -90,22 +99,31 @@ export class MemberController {
   }
 
   /**
-   * Get a member by id. Public -- no authentication required.
+   * Get a member by id.
+   *
+   * Requires an API key and same-org access — the response carries the
+   * account email, role and permission list.
    */
   @Get(':id')
-  @Public()
   @ApiOperation({
-    summary: 'Get a member by id (public)',
+    summary: 'Get a member by id',
     description:
-      'Unauthenticated lookup — used by invitation-acceptance ' +
-      'flows and public profile rendering.',
+      'Requires an API key bound to the member organization; a member of ' +
+      'another organization is reported as not found.',
   })
   @ApiOkResponse({
     description: 'Member retrieved by id',
     type: GetMemberResponseDto,
   })
-  async getMember(@Param('id') id: string): Promise<GetMemberResponseDto> {
+  async getMember(
+    @ApiKeyUser() user: ApiKeyUserPayload,
+    @Param('id') id: string,
+  ): Promise<GetMemberResponseDto> {
     const { success, error } = await this.memberService.getMember(id);
+    // 404, not 403: do not confirm that a foreign member id exists.
+    if (success && success.organizationId !== user.organizationId) {
+      throw new NotFoundException('Member not found');
+    }
     if (success) return { success };
     if (error) throw getMemberServiceError(error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
@@ -142,6 +160,7 @@ export class MemberController {
    * role is a role-change operation.
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgChangeRoles')
   @ApiOperation({
@@ -155,11 +174,23 @@ export class MemberController {
   })
   async updateMember(
     @ApiKeyUser()
-    _user: ApiKeyUserPayload,
+    user: ApiKeyUserPayload,
     @Param('id') id: string,
     @Body() body: UpdateMemberRequestBodyDto,
   ): Promise<UpdateMemberResponseDto> {
-    const response = await this.memberService.updateMember(id, body.roleId);
+    const { success } = await this.memberService.getMember(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgChangeRoles',
+    );
+    const response = await this.memberService.updateMember(
+      id,
+      body.roleId,
+      organizationId,
+    );
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);
@@ -171,6 +202,7 @@ export class MemberController {
    * Requires `OrgRemoveMember` permission (org admin / owner equivalent).
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(PermissionGuard)
   @RequirePermission('OrgRemoveMember')
   @ApiOperation({
@@ -189,7 +221,15 @@ export class MemberController {
     user: ApiKeyUserPayload,
     @Param('id') id: string,
   ): Promise<DeleteMemberResponseDto> {
-    const response = await this.memberService.deleteMember(id);
+    const { success } = await this.memberService.getMember(id);
+    const organizationId = success?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.accountId,
+      organizationId,
+      'OrgRemoveMember',
+    );
+    const response = await this.memberService.deleteMember(id, organizationId);
     if (response.success) return { success: response.success };
     if (response.error) throw getMemberServiceError(response.error);
     throw new BadGatewayException(UNRECOGNIZED_ERROR_MESSAGE);

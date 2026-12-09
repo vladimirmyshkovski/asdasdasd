@@ -84,6 +84,7 @@ interface FreshApiKey {
   apiKey: string;
   accountId: string;
   organizationId: string;
+  roleId: string;
 }
 
 interface FreshApiKeyOptions {
@@ -170,7 +171,8 @@ WITH
   })
 SELECT {
   accountId := acc.id,
-  organizationId := org.id
+  organizationId := org.id,
+  roleId := carrier_role.id
 }
 `;
 
@@ -200,6 +202,7 @@ SELECT {
   const parsed = JSON.parse(output.trim()) as Array<{
     accountId: string;
     organizationId: string;
+    roleId: string;
   }>;
   const row = parsed[0];
   const organizationId = row.organizationId;
@@ -238,6 +241,7 @@ SET {
     apiKey: apiKeyValue,
     accountId: row.accountId,
     organizationId,
+    roleId: row.roleId,
   };
 }
 

@@ -33,6 +33,11 @@ export interface CreateTeamRequest {
   slug: string;
   organizationId: string;
   isPublic: boolean;
+  /**
+   * Account that creates the team; the service attributes creation to this
+   * member. Empty keeps the legacy first-member fallback.
+   */
+  accountId: string;
 }
 
 export interface CreateTeamSuccessResponse {
