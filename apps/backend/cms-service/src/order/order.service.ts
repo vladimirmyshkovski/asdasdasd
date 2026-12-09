@@ -40,6 +40,7 @@ import { OrderPaymentService } from './payment/order.payment.service';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { calculateOrderAmount } from './order.amount';
 
 @Injectable()
 export class PublicationActionOrderService {
@@ -64,7 +65,7 @@ export class PublicationActionOrderService {
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
       });
-    const amount = Number(value) * request.count;
+    const amount = calculateOrderAmount(value, request.count);
 
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
@@ -81,33 +82,30 @@ export class PublicationActionOrderService {
       organizationId,
     });
 
-    if (balance >= amount) {
-      if (currencyId) {
-        const { id: amountId } =
-          await this.orderPaymentService.createPaymentAmount(
-            amount,
-            currencyId,
-          );
-        const operation = await this.orderPaymentService.createPaymentOperation(
-          {
-            amountId,
-            from: organizationId,
-            to: organizationId,
-          },
-        );
-        if (operation.id) {
-          const created =
-            await this.database.createPublicationJoinsOrder(request);
-          this.emitter.emit(
-            LIFECYCLE_EVENTS.ORDER_CREATED,
-            buildLifecycleEvent(created.id, 'created'),
-          );
-          return created;
-        }
-      }
+    if (balance < amount) {
       throw new Error('Not enough balance');
     }
-    throw new Error('Not enough balance');
+    if (!currencyId) {
+      throw new Error('Payment amount has no currency');
+    }
+    const { id: amountId } = await this.orderPaymentService.createPaymentAmount(
+      amount,
+      currencyId,
+    );
+    const operation = await this.orderPaymentService.createPaymentOperation({
+      amountId,
+      from: organizationId,
+      to: organizationId,
+    });
+    if (!operation.id) {
+      throw new Error('Payment operation was not created');
+    }
+    const created = await this.database.createPublicationJoinsOrder(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.ORDER_CREATED,
+      buildLifecycleEvent(created.id, 'created'),
+    );
+    return created;
   }
 
   async createPublicationEmojisOrder(
@@ -118,7 +116,7 @@ export class PublicationActionOrderService {
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
       });
-    const amount = Number(value) * request.count;
+    const amount = calculateOrderAmount(value, request.count);
 
     const { channelId } = await this.publicationService.getPublicationById({
       id: request.publicationId,
@@ -135,33 +133,30 @@ export class PublicationActionOrderService {
       organizationId,
     });
 
-    if (balance >= amount) {
-      if (currencyId) {
-        const { id: amountId } =
-          await this.orderPaymentService.createPaymentAmount(
-            amount,
-            currencyId,
-          );
-        const operation = await this.orderPaymentService.createPaymentOperation(
-          {
-            amountId,
-            from: organizationId,
-            to: organizationId,
-          },
-        );
-        if (operation.id) {
-          const created =
-            await this.database.createPublicationEmojisOrder(request);
-          this.emitter.emit(
-            LIFECYCLE_EVENTS.ORDER_CREATED,
-            buildLifecycleEvent(created.id, 'created'),
-          );
-          return created;
-        }
-      }
+    if (balance < amount) {
       throw new Error('Not enough balance');
     }
-    throw new Error('Not enough balance');
+    if (!currencyId) {
+      throw new Error('Payment amount has no currency');
+    }
+    const { id: amountId } = await this.orderPaymentService.createPaymentAmount(
+      amount,
+      currencyId,
+    );
+    const operation = await this.orderPaymentService.createPaymentOperation({
+      amountId,
+      from: organizationId,
+      to: organizationId,
+    });
+    if (!operation.id) {
+      throw new Error('Payment operation was not created');
+    }
+    const created = await this.database.createPublicationEmojisOrder(request);
+    this.emitter.emit(
+      LIFECYCLE_EVENTS.ORDER_CREATED,
+      buildLifecycleEvent(created.id, 'created'),
+    );
+    return created;
   }
 
   async createPublicationEmojisOrderExecution(
@@ -212,41 +207,38 @@ export class PublicationActionOrderService {
         organizationId,
       });
 
-      if (balance >= value) {
-        if (currencyId) {
-          const { id: amountId } =
-            await this.orderPaymentService.createPaymentAmount(
-              value,
-              currencyId,
-            );
-          await this.orderReactionService.sendReaction(
-            postId,
-            order.emoji.emoji,
-          );
-          this.orderReactionService.addResender(
-            request.telegramAppId,
-            organizationId,
-          );
-          const outcomeOperation =
-            await this.orderPaymentService.createPaymentOperation({
-              amountId,
-              from: organizationId,
-              to: organizationId,
-            });
-          const incomeOperation =
-            await this.orderPaymentService.createPaymentOperation({
-              amountId,
-              from: app.organizationId,
-              to: app.organizationId,
-            });
-          if (outcomeOperation.id && incomeOperation.id) {
-            return this.database.createPublicationEmojisOrderExecution(request);
-          }
-        }
+      const amount = calculateOrderAmount(value, 1);
+      if (balance < amount) {
         throw new Error('Not enough balance');
       }
+      if (!currencyId) {
+        throw new Error('Payment amount has no currency');
+      }
+      const { id: amountId } =
+        await this.orderPaymentService.createPaymentAmount(amount, currencyId);
+      const outcomeOperation =
+        await this.orderPaymentService.createPaymentOperation({
+          amountId,
+          from: organizationId,
+          to: organizationId,
+        });
+      const incomeOperation =
+        await this.orderPaymentService.createPaymentOperation({
+          amountId,
+          from: app.organizationId,
+          to: app.organizationId,
+        });
+      if (!outcomeOperation.id || !incomeOperation.id) {
+        throw new Error('Payment operation was not created');
+      }
+      await this.orderReactionService.sendReaction(postId, order.emoji.emoji);
+      this.orderReactionService.addResender(
+        request.telegramAppId,
+        organizationId,
+      );
+      return this.database.createPublicationEmojisOrderExecution(request);
     }
-    throw new Error('Not enough balance');
+    throw new Error('Order not found');
     // if (
     //   await this.hasUserExecutedOrder({
     //     telegramAppId: request.telegramAppId,

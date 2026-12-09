@@ -24,6 +24,7 @@ import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
 import { requireOrganizationId } from '../common/require-organization-id';
 import { ContentDatabaseProvider } from './providers';
+import { nextVersionId, parseContentRaw } from './content.helper';
 
 @Injectable()
 export class ContentService {
@@ -40,8 +41,9 @@ export class ContentService {
   ): Promise<CreateContentResponseDto> {
     const { raw } = request;
     const organizationId = requireOrganizationId(request);
+    const messageContent = parseContentRaw(raw);
     const success = await this.database.createContent({
-      raw,
+      raw: messageContent,
       versionId: '1',
       organizationId,
     });
@@ -51,10 +53,6 @@ export class ContentService {
         message: 'Content create returned empty result',
       });
     }
-    const messageContent = JSON.parse(raw) as {
-      prevId: null;
-      files: { text: string; url: string }[];
-    };
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.database.createMessageContent({
         contentId: success.id,
@@ -85,6 +83,9 @@ export class ContentService {
         message: `Content ${request.id} not found`,
       });
     }
+    // getContentById exposes the derived MessageContent rows (the shape
+    // publication.service and the frontend already consume); the canonical
+    // JSON lives in `Content.raw` and is returned by `getContents`.
     const messages: MessageContentDto[] = [];
     const resp = await this.database.getMessageContentByContentId({
       contentId: request.id,
@@ -93,11 +94,10 @@ export class ContentService {
     for (const message of resp) {
       messages.push(message as MessageContentDto);
     }
-    const raw = JSON.stringify(messages);
     return {
       success: {
         id: request.id,
-        raw,
+        raw: JSON.stringify(messages),
         versionId: success.versionId,
         prev: success.prev != null ? success.prev : undefined,
         next: success.next != null ? success.next : undefined,
@@ -143,7 +143,7 @@ export class ContentService {
     return {
       success: {
         contents: (contents || []).map((c) => ({
-          raw: (c.raw as string) ?? '',
+          raw: JSON.stringify(c.raw ?? {}),
           versionId: c.versionId,
           prev: c.prev != null ? c.prev : undefined,
           next: c.next != null ? c.next : undefined,
@@ -169,9 +169,10 @@ export class ContentService {
         message: `Content ${id} not found`,
       });
     }
-    const newVersionId = (Number(prevContent.success.versionId) + 1).toString();
+    const messageContent = parseContentRaw(request.raw);
+    const newVersionId = nextVersionId(prevContent.success.versionId);
     const nextContent = await this.database.createContent({
-      raw: request.raw,
+      raw: messageContent,
       versionId: newVersionId,
       organizationId,
       prevContentId: prevContent.success.id,
@@ -183,9 +184,6 @@ export class ContentService {
         message: 'Content create returned empty result',
       });
     }
-    const messageContent = JSON.parse(request.raw) as {
-      files: { text: string; url: string; prevId: string }[];
-    };
     for (let i = 0; i < messageContent.files.length; i++) {
       await this.database.createMessageContent({
         contentId: nextContent.id,

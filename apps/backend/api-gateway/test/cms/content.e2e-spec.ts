@@ -5,20 +5,20 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
 describe('CMS Content (e2e)', () => {
   let contentId: string;
+  let createdRaw: string;
 
   describe('POST /cms/content', () => {
     it('creates content and returns 201', async () => {
+      createdRaw = JSON.stringify({
+        prevId: null,
+        files: [
+          { text: uniqueId('content-text'), url: 'https://example.com/file' },
+        ],
+      });
       const response = await request(BASE_URL)
         .post('/cms/content')
         .set('X-API-KEY', apiKeyAuth())
-        .send({
-          raw: JSON.stringify({
-            prevId: null,
-            files: [
-              { text: uniqueId('content-text'), url: 'https://example.com/file' },
-            ],
-          }),
-        });
+        .send({ raw: createdRaw });
 
       expect(response.status).toBe(201);
       expect(response.body).toHaveProperty('success');
@@ -105,6 +105,23 @@ describe('CMS Content (e2e)', () => {
         .set('X-API-KEY', apiKeyAuth());
       expect(response.status).toBe(200);
       expect(Array.isArray(response.body.success.contents)).toBe(true);
+    });
+
+    it('returns the stored raw payload', async () => {
+      const response = await request(BASE_URL)
+        .get('/cms/content?limit=100')
+        .set('X-API-KEY', apiKeyAuth());
+      expect(response.status).toBe(200);
+      const raws = response.body.success.contents.map(
+        (content: { raw: string }) => {
+          try {
+            return JSON.parse(content.raw);
+          } catch {
+            return null;
+          }
+        },
+      );
+      expect(raws).toContainEqual(JSON.parse(createdRaw));
     });
 
     it('returns 401 without X-API-KEY', async () => {

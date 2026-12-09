@@ -42,7 +42,7 @@ export class ContentDatabaseProvider implements ContentProvider {
   }
 
   async createContent(input: CreateContentArgs): Promise<CreateContentReturns> {
-    return await createContent(gelClient, { ...input, raw: {} });
+    return await createContent(gelClient, input);
   }
 
   async updateMessageContentById(

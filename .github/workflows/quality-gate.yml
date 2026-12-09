@@ -63,3 +63,5 @@ jobs:
           pnpm --filter @kvads/billing-service test:e2e
       - name: Telegram-service unit tests
         run: pnpm --filter @kvads/telegram-service test
+      - name: CMS-service unit tests
+        run: pnpm --filter @kvads/cms-service test
