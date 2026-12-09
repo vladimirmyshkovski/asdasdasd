@@ -182,7 +182,6 @@ export class PublicationImporter {
       status: 'Published',
     });
 
-    console.log(id);
     return { success: { publicationId: id } };
   }
 }

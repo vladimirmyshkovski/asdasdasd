@@ -9,9 +9,7 @@ import { ContentModule } from './content/';
 import { PublicationActionOrderModule } from './order';
 import { LifecycleModule } from './lifecycle';
 import { AuditLogModule } from './audit-log';
-import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
-import { NovuModule } from '@kvads/novu-module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -36,14 +34,7 @@ import { HealthController } from './health/health.controller';
       },
       inject: [ConfigService],
     }),
-    PostHogModule.forRoot({
-      apiKey: process.env.POSTHOG_API_KEY ?? '',
-      host: process.env.POSTHOG_HOST ?? 'https://us.i.posthog.com',
-    }),
     SentryModule.forRoot({}),
-    NovuModule.forRoot({
-      apiKey: process.env.NOVU_API_KEY ?? '',
-    }),
     PublicationModule,
     PlanModule,
     PublicationActionOrderModule,

@@ -1,7 +1,21 @@
 # Dependencies
 
-> Last updated: 2026-12-05
-> Branch: `feature/155-telegram-audit-closure`
+> Last updated: 2026-12-09
+
+---
+
+## Changes (2026-12-09)
+
+### cms-service dependency cleanup
+- **Removed:** `@kvads/novu-module`, `@kvads/posthog-module`, `@kvads/tgstat-module`,
+  `@kvads/logger-module`, `@nestjs/cache-manager`, `cache-manager` — none were
+  used at runtime; the registered `ContentCacheProvider` was never injected.
+- **Updated:** `@nestjs/cli` `^9.5.0` → `^11.0.24`, `@nestjs/schematics`
+  `^9.2.0` → `^11.1.0` (Nest is 11); `jest` `^27.5.1` → `^29.7.0`,
+  `@types/jest` `27.4.1` → `^29.5.14` (matches the already-installed `ts-jest@29`).
+- **Why:** the audit flagged dead wiring and version skew; aligning removes the
+  duplicate jest typings and the Nest 9 CLI/schematics mismatch.
+- **Verified:** `pnpm --filter @kvads/cms-service test`, `build`, `tsc --noEmit`.
 
 ---
 

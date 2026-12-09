@@ -225,13 +225,8 @@ export class OrderReactionService {
         }),
       );
     } else {
-      console.log(
-        'resendReaction::user: ' +
-          telegramAppId +
-          ' has reacted on telegram post: ' +
-          postId +
-          ' ordered in ' +
-          orderId,
+      logger.debug(
+        `resendReaction: telegram app ${telegramAppId} already reacted to ${postId} (order ${orderId})`,
       );
     }
   }

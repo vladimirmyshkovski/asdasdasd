@@ -3,7 +3,6 @@ import { CMS_PACKAGE_NAME } from '@kvads/proto/target/cms/content/content.pb';
 export * from './client.options';
 
 export const options = {
-  url: '0.0.0.0:4002' as const,
   package: CMS_PACKAGE_NAME as string,
   protoPath: [
     join(

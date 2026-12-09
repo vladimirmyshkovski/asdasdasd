@@ -23,6 +23,7 @@ import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { AuditLogService } from '../audit-log';
 import { ContentDatabaseProvider } from './providers';
 import { nextVersionId, parseContentRaw } from './content.helper';
 
@@ -34,6 +35,7 @@ export class ContentService {
   constructor(
     private readonly database: ContentDatabaseProvider,
     private readonly emitter: EventEmitter2,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createContent(
@@ -66,6 +68,12 @@ export class ContentService {
       LIFECYCLE_EVENTS.CONTENT_CREATED,
       buildLifecycleEvent(success.id, 'created'),
     );
+    await this.auditLog.recordAction({
+      action: 'ContentCreate',
+      resourceType: 'Content',
+      resourceId: success.id,
+      metadata: { organizationId },
+    });
     return { success };
   }
 
@@ -204,6 +212,15 @@ export class ContentService {
       LIFECYCLE_EVENTS.CONTENT_UPDATED,
       buildLifecycleEvent(id, 'updated'),
     );
+    await this.auditLog.recordAction({
+      action: 'ContentUpdate',
+      resourceType: 'Content',
+      resourceId: nextContent.id,
+      metadata: {
+        organizationId,
+        previousVersionId: prevContent.success.versionId,
+      },
+    });
     return { success: nextContent };
   }
 
@@ -238,6 +255,12 @@ export class ContentService {
       LIFECYCLE_EVENTS.CONTENT_DELETED,
       buildLifecycleEvent(id, 'deleted'),
     );
+    await this.auditLog.recordAction({
+      action: 'ContentDelete',
+      resourceType: 'Content',
+      resourceId: id,
+      metadata: { organizationId },
+    });
     return { success };
   }
 
@@ -266,6 +289,12 @@ export class ContentService {
         message: `Content ${request.id} not found`,
       });
     }
+    await this.auditLog.recordAction({
+      action: 'ContentUpdate',
+      resourceType: 'Content',
+      resourceId: request.id,
+      metadata: { organizationId, restored: true },
+    });
     return { success };
   }
 }
