@@ -44,11 +44,12 @@ Failures are hidden from callers and operators:
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/cms-service test` — config + filter unit tests
-- [ ] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
-- [ ] `pnpm lint` — 0 errors
-- [ ] `pnpm test:e2e:local:teardown` — full suite green
-- [ ] cms container answers `grpc.health.v1.Health/Check` with SERVING
+- [x] `pnpm --filter @kvads/cms-service test` — 6 unit tests (config + filter)
+- [x] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
+- [x] `pnpm lint` — 0 errors
+- [x] `pnpm test:e2e:local:teardown` — 22/22 suites, 259 passed, 1 skipped
+- [x] `apps/backend/api-gateway/test/cms/cms-health.e2e-spec.ts` — SERVING
+  (health handler bypasses the tenant interceptor)
 
 ## Not in this task
 
