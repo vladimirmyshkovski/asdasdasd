@@ -22,6 +22,7 @@ import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { getLogger } from './plan.logger';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { AuditLogService } from '../audit-log';
 import { PlanDatabaseProvider } from './providers';
 
 @Injectable()
@@ -30,6 +31,7 @@ export class PlanService {
   constructor(
     private readonly planDatabaseProvider: PlanDatabaseProvider,
     private readonly emitter: EventEmitter2,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
@@ -42,6 +44,12 @@ export class PlanService {
       LIFECYCLE_EVENTS.PLAN_CREATED,
       buildLifecycleEvent(success.id, 'created'),
     );
+    await this.auditLog.recordAction({
+      action: 'PlanCreate',
+      resourceType: 'Plan',
+      resourceId: success.id,
+      metadata: { organizationId },
+    });
     return { success };
   }
 
@@ -121,6 +129,12 @@ export class PlanService {
       LIFECYCLE_EVENTS.PLAN_UPDATED,
       buildLifecycleEvent(request.id, 'updated'),
     );
+    await this.auditLog.recordAction({
+      action: 'PlanUpdate',
+      resourceType: 'Plan',
+      resourceId: request.id,
+      metadata: { organizationId: request.organizationId },
+    });
     return { success };
   }
 
@@ -164,6 +178,12 @@ export class PlanService {
       LIFECYCLE_EVENTS.PLAN_DELETED,
       buildLifecycleEvent(id, 'deleted'),
     );
+    await this.auditLog.recordAction({
+      action: 'PlanDelete',
+      resourceType: 'Plan',
+      resourceId: id,
+      metadata: { organizationId },
+    });
     return { success };
   }
 
@@ -193,6 +213,12 @@ export class PlanService {
         message: `Plan ${id} not found`,
       });
     }
+    await this.auditLog.recordAction({
+      action: 'PlanUpdate',
+      resourceType: 'Plan',
+      resourceId: id,
+      metadata: { organizationId, restored: true },
+    });
     return { success };
   }
 }

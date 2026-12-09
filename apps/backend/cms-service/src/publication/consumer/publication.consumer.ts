@@ -8,6 +8,7 @@ import {
   OnQueueCompleted,
   OnQueueFailed,
 } from '@nestjs/bull';
+import { Logger } from '@nestjs/common';
 import type { Job, Queue } from 'bull';
 import { UpdatePublicationByIdRequestDto } from '@kvads/proto/target/cms/publication/dto/updatePublicationById.dto';
 import { PublicationService } from '../publication.service';
@@ -23,6 +24,8 @@ function backoffWithJitter(baseMs: number): number {
 
 @Processor('cms:publication')
 export class PublicationConsumer {
+  private readonly logger = new Logger(PublicationConsumer.name);
+
   constructor(
     private publicationService: PublicationService,
     private publicationPublisherService: PublicationPublisherService,
@@ -32,33 +35,30 @@ export class PublicationConsumer {
 
   @OnQueueCompleted()
   onCompleted(job: Job) {
-    console.log(`Completed job ${job.id} of type ${job.name} with data `);
+    this.logger.log(`Completed job ${job.id} of type ${job.name}`);
   }
 
   @OnQueueActive()
   onActive(job: Job) {
-    console.log(
-      `Processing job ${job.id} of type ${job.name} with data ${job.data}...`,
-    );
+    this.logger.debug(`Processing job ${job.id} of type ${job.name}`);
   }
 
   @OnQueueWaiting()
   onWaiting(job: Job) {
-    console.log(
-      `Waiting job ${job.id} of type ${job.name} with data ${job.data}...`,
-    );
+    this.logger.debug(`Waiting job ${job.id} of type ${job.name}`);
   }
 
   @OnQueueFailed()
   async onFailed(job: Job, error: Error) {
-    console.error(
-      `Error job ${job.id} of type ${job.name} with error ${error}...`,
+    this.logger.error(
+      `Job ${job.id} of type ${job.name} failed: ${error.message}`,
+      error.stack,
     );
   }
 
   @OnQueueError()
   onError(error: Error) {
-    console.error(`Error in job ${error}...`);
+    this.logger.error(`Queue error: ${error.message}`, error.stack);
   }
 
   @Process('publish')

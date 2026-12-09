@@ -749,7 +749,7 @@ export class PublicationService {
       status: 'Published',
     });
 
-    console.log(publicationResp.id);
+    this.logger.log(`Imported publication ${publicationResp.id}`);
     return { success: { publicationId: publicationResp.id } };
   }
 }

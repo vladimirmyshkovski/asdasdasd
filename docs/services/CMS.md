@@ -1,99 +1,102 @@
 # CMS Service
 
-## Description
+gRPC-микросервис `:4002` для версионированного контента, планов публикаций,
+самих публикаций в Telegram и платных действий (joins/views/emojis) с оплатой
+через `payment-service`.
 
-NestJS gRPC микросервис для управления контентом и публикациями в Telegram-платформе. Управляет версионированным контентом, планами публикаций (группировка по каналам), самими публикациями в Telegram, а также платными действиями (joins, views, emojis) с интеграцией с `payment-service`/`billing-service`.
+## Стек
 
-## Technology Stack
+- **NestJS 11** (`@nestjs/microservices`, gRPC)
+- **Gel** — отдельная БД `/cms` (`GEL_DSN`)
+- **Bull/Redis** — очередь публикаций, DLQ, отложенные publish/unpublish
+- **Sentry** — ошибки, если задан `SENTRY_DSN`
+- Планировщик — **только Bull delayed jobs**; `@nestjs/schedule` остаётся для
+  периодического восстановления order-resender'ов на boot
 
-- **Framework:** NestJS
-- **Database:** Gel (`gel-cms` инстанс, в перспективе будет присоединён к общей БД auth через `ext::auth::Identity` ссылку)
-- **Transport:** gRPC (localhost:4002)
-- **Queue:** Bull (Redis) — для async публикаций и scheduled tasks
-- **Scheduler:** NestJS `ScheduleModule` — для отложенных публикаций
-- **Proto:** `@kvads/proto` (cms package)
-- **Cache:** Redis (для часто запрашиваемых данных)
+## Модули
 
-## Modules
+| Модуль | Назначение |
+|---|---|
+| `content/` | Версионированный контент: `createContent`, `getContentById`, `getContents`, `updateContentById`, `deleteContentById`, `restoreContentById` |
+| `plan/` | Планы по каналам: CRUD + `getPlansByChannelId(s)` |
+| `publication/` | CRUD, publish/unpublish, resend, импорт из TG-сообщений, Bull consumer |
+| `order/` | Заказы joins/views/emojis, executions, reaction/resend worker'ы |
+| `lifecycle/` | Доменные события (`ORDER_CREATED`, `CONTENT_UPDATED`, …) |
+| `audit-log/` | `AuditLogEntry` для publication/plan/content мутаций |
 
-### Content Module (`src/content/`)
-Управление версионированным контентом (JSON с `MessageContent` записями). Поддерживает `getContentById`, `createContent`, `updateContentById`, `deleteContentById`, `restoreContentById`.
+## Multi-tenancy
 
-### Plan Module (`src/plan/`)
-Группировка публикаций по каналам с временными рамками. `getPlansByChannelId`, `createPlan`, `getPlanById`, `updatePlanById`, `deletePlanById`, `restorePlanById`.
+Каждый gRPC-запрос обязан нести metadata `x-organization-id`. Гейтвей
+проставляет её из аутентифицированного аккаунта; `OrganizationContextInterceptor`
+перезаписывает `organizationId` в payload и отклоняет вызов без metadata
+(`PERMISSION_DENIED`). Все EdgeQL-запросы фильтруют по `organizationId`;
+health-проба — единственное исключение.
 
-### Publication Module (`src/publication/`)
-Публикация контента в Telegram каналы, scheduled posting. Включает Builder pattern. `createPublication`, `getPublicationById`, `publishPublicationById`, `unpublishPublicationById`, `updatePublicatedPostByPublicationId`.
+## Ошибки и health
 
-### Order Module (`src/order/`)
-Управление платными действиями (`joins`, `views`, `emojis`) с интеграцией `payment-service` для проверки баланса.
+- Доменные ошибки — `CmsServiceError` с кодом; контроллеры возвращают
+  `oneof { success | error }` (кроме order-хендлеров, которые кидают gRPC
+  status).
+- `GlobalRpcExceptionFilter` логирует неожиданные ошибки и возвращает
+  `INTERNAL` + `Internal error`; тексты EdgeQL/БД клиенту не уходят.
+- `grpc.health.v1.Health/Check` → `SERVING` (для k8s/readiness-проб).
+- `bootstrap()` падает с `process.exit(1)`, если сервис не смог занять порт;
+  `enableShutdownHooks()` даёт корректно завершиться по SIGTERM.
 
-## Database Schema (Gel)
+## Конфигурация
 
-### Base Types
-- `Currency`, `Amount`, `Verified`, `Enabled`, `SoftDeleteble`, `Timestamp`, `Event`, `Creator`, `Owner`
+| Переменная | По умолчанию | Значение |
+|---|---|---|
+| `CMS_SERVICE_HOST` / `CMS_SERVICE_PORT` | `0.0.0.0` / `4002` | адрес gRPC-сервера (legacy fallback: `MESSAGE_SERVICE_*`) |
+| `GEL_DSN` | — | `gel://user:pass@host:port/cms` |
+| `QUEUE_HOST` / `QUEUE_PORT` | `REDIS_HOST` / `REDIS_PORT` | Redis для Bull |
+| `SENTRY_DSN` | — | включает Sentry |
 
-### Domain Models
-- `Content`, `MessageContent` — версионированный контент
-- `Plan` — план публикаций для канала
-- `Publication` — отложенная или завершённая публикация
-- `PublicationActionOrder` — заказ на платное действие (join/view/emoji)
-- `PublicationActionOrderExecution` — факт выполнения заказа
-- `PublicationEmoji`, `PublicationJoinsOrder`, `PublicationViewsOrder` — подтипы заказов
-- `PublicationJob` — фоновый job на публикацию
-- `Tag`, `Language` — справочники
+Невалидный порт роняет сервис на старте, а не превращается в `NaN`.
 
-## API Endpoints (gRPC)
+## API (gRPC)
 
-### ContentService
-- `createContent`, `getContentById`, `updateContentById`, `deleteContentById`, `restoreContentById`
+Proto — `libs/proto/src/source/proto/cms/{content,plan,publication,order}.proto`.
 
-### PlanService
-- `getPlansByChannelId`, `createPlan`, `getPlanById`, `updatePlanById`, `deletePlanById`, `restorePlanById`
+Пример вызова (Node, `@grpc/grpc-js` + `@grpc/proto-loader`):
 
-### PublicationService
-- `createPublication`, `getPublicationById`, `publishPublicationById`, `unpublishPublicationById`, `updatePublicatedPostByPublicationId`
+```ts
+const metadata = new grpc.Metadata();
+metadata.set('x-organization-id', organizationId);
+client.getContentById({ id }, metadata, (err, response) => { ... });
+```
 
-### PublicationActionOrderService
-- `createPublicationJoinsOrder`, `createPublicationViewsOrder`, `createPublicationEmojisOrder`
-- + соответствующие execution endpoints
+## Сборка и запуск
 
-## External Integrations (gRPC)
+```bash
+pnpm --filter @kvads/proto build          # один раз / после proto
+pnpm --filter @kvads/cms-service build
+node dist/main.js
+```
 
-| Сервис | Порт | Использование |
-|--------|------|----------------|
-| Telegram | 4003 | Публикация в каналы (`publishPublicationById` → telegram.createMessageInChannel) |
-| Payment | 4004 | Проверка баланса перед платным действием (Order) — **DEPRECATED, будет заменён на billing** |
-| Billing | 4005 (planned) | То же, что payment, но через унифицированный API |
+- Output: `dist/main.js` (flat, без path aliases `@kvads/*` в runtime).
+- `Dockerfile` кладёт `proto/health.proto` в образ.
+- Тесты: `pnpm --filter @kvads/cms-service test`
+- Локальный e2e: `pnpm test:e2e:local:teardown`
 
-> **См. также:** `docs/services/PAYMENT.md`, `docs/services/BILLING.md` для понимания, как billing заменит payment.
+## Proto BC policy
 
-## Build & Run
+- Только аддитивные изменения: новые поля — с новыми номерами; удалённые
+  номера и имена резервируются (`reserved`).
+- Enum не перенумеровывается; новые значения — в конец.
+- `organizationId` остаётся `optional` полем 100 и перезаписывается из metadata.
+- Удаление поля/метода — мажорный релиз proto + миграция потребителей.
 
-- **Build:** `pnpm --filter @kvads/cms-service build` (или `nest build --config tsconfig.build.json`)
-- **Output:** `dist/main.js` (flat)
-- **Start:** `node dist/main`
-- **gRPC Port:** 4002
+## Известные ограничения
 
-## Architecture Patterns
+- Платёжная операция создаётся с `from == to` (organizationId) — продуктовая
+  семантика F21 не решена (`TASKS/84` F21/#91). Суммы — целые minor units.
+- Нет TLS/mTLS на `:4002`; периметр закрывается сетью/ingress'ом.
+- `publication.service.ts` всё ещё содержит два пути публикации; объединение —
+  отдельный рефакторинг.
 
-1. **Builder Pattern** (`publication.builder/`) — для конструирования сложных публикаций
-2. **Provider Pattern** — абстракция над БД
-3. **Queue-based async** (Bull/Redis) — отложенные публикации
-4. **Scheduler** (NestJS Schedule) — periodic checks
-5. **Soft Delete** (`isDeleted`/`deletedAt`) — не удаляем физически
+## Ссылки
 
-## Edge Cases & Gotchas
-
-- **Flat dist requirement:** `tsconfig.build.json` не должен содержать `rootDir: "../../../"` или path aliases в `@kvads/*` (только `@edgeql`/`@proto`). Workspace пакеты резолвятся через `node_modules`. См. `docs/services/SERVICES.md` → "Build Output Convention".
-- **Deep imports:** никаких `@kvads/gel-module/dist` — только `@kvads/gel-module`.
-- **Proto paths:** все proto-импорты идут через `@kvads/proto/dist/target/...` (для совместимости с плоской dist).
-
-## Roadmap
-
-| Когда | Что |
-|-------|-----|
-| Сейчас | Content/Plan/Publication/Order + gRPC к telegram/payment |
-| Скоро | Заменить `payment` на `billing` в Order flow (CheckAndConsumeResource) |
-| Позже | Multi-tenancy (organization context) — `org_id` во всех сущностях |
-| Ещё позже | AI-генерация контента, шаблоны публикаций |
+- `docs/audits/cms-service-honest-audit-2026-12-09.md`
+- `docs/services/SERVICES.md` — build/run conventions
+- `apps/backend/cms-service/AGENTS.md`
