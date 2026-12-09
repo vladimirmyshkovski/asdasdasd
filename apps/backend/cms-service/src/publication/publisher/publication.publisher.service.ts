@@ -17,7 +17,6 @@ import type {
 } from '@kvads/proto/target/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
-import { SchedulerRegistry } from '@nestjs/schedule';
 import { Queue } from 'bull';
 import { ContentService } from '../../content';
 import { PublicationCrudService } from '../crud/publication.crud.service';
@@ -32,7 +31,7 @@ import { requireOrganizationId } from '../../common/require-organization-id';
 /**
  * PublicationPublisherService — publishing lifecycle for publications.
  *
- * Owns: Bull queue task creation, scheduled setTimeout tasks, telegram/gRPC
+ * Owns: Bull queue task creation, telegram/gRPC
  * publish/unpublish/updatePost calls, post-deletion. Reads publication data
  * via PublicationCrudService (which throws `CmsServiceError` on missing
  * records), writes back via PublicationDatabaseProvider.
@@ -41,8 +40,6 @@ import { requireOrganizationId } from '../../common/require-organization-id';
  * — publication.controller, publication.consumer):
  * - createPublishTask / createUpdateTask / createUnpublishTask
  * - publishPublicationById / unpublishPublicationById
- * - addPublicationTask (used by PublicationService.createPublication for
- *   scheduled publish tasks; kept public so the orchestrator can delegate)
  *
  * Private helpers: publishPostAndGetOutput, deletePost, getContentByPublication.
  *
@@ -63,7 +60,6 @@ export class PublicationPublisherService {
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramChannelGrpcServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
-    private readonly schedulerRegistry: SchedulerRegistry,
   ) {}
 
   async createPublishTask(input: {
@@ -213,18 +209,6 @@ export class PublicationPublisherService {
     return {
       success: { deletedMessagesAmount: 0 },
     };
-  }
-
-  async addPublicationTask(opts: {
-    id: string;
-    date: Date;
-    callback: (...args: any) => void;
-  }): Promise<void> {
-    const { id, date, callback } = opts;
-    const now = new Date();
-    const milliseconds = now.getMilliseconds() - date.getMilliseconds() + 30000;
-    const timeout = setTimeout(callback, milliseconds);
-    this.schedulerRegistry.addTimeout(id, timeout);
   }
 
   private async publishPostAndGetOutput({

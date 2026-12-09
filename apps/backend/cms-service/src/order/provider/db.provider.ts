@@ -16,6 +16,7 @@ import {
   getPublicationEmojisOrderById,
   getPublicationEmojisOrderExecutionById,
   getPublicationEmojisOrderExecutionsByTelegramAppId,
+  getActivePublicationEmojisOrderExecutionActors,
   CreatePublicationJoinsOrderArgs,
   CreatePublicationJoinsOrderReturns,
   CreatePublicationJoinsOrderExecutionArgs,
@@ -38,6 +39,7 @@ import {
   GetPublicationEmojisOrderExecutionByIdArgs,
   GetPublicationEmojisOrderExecutionByIdReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns,
+  GetActivePublicationEmojisOrderExecutionActorsReturns,
   GetPublicationEmojisOrderByIdArgs,
   GetPublicationEmojisOrderByIdReturns,
   GetPublicationJoinsOrderByIdArgs,
@@ -230,6 +232,14 @@ export class PublicationActionOrderDatabaseProvider {
         'base::enableSoftDeliting': false,
       }),
       request,
+    );
+  }
+
+  async getActivePublicationEmojisOrderExecutionActors(): Promise<GetActivePublicationEmojisOrderExecutionActorsReturns> {
+    return await getActivePublicationEmojisOrderExecutionActors(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
     );
   }
 

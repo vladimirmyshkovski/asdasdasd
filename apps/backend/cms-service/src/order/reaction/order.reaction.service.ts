@@ -23,6 +23,10 @@ import { parseGRPCResponse } from '@kvads/common-module';
 import { PublicationService } from '../../publication';
 import { PublicationActionOrderDatabaseProvider } from '../provider';
 import { fromEdgedbDatetoUTC } from '../../common/helpers';
+import { logger } from '../order.logger';
+
+const resenderName = (organizationId: string, telegramAppId: string) =>
+  `order-resender:${organizationId}:${telegramAppId}`;
 
 /**
  * OrderReactionService — telegram reaction infrastructure for emoji orders.
@@ -52,6 +56,16 @@ export class OrderReactionService {
       );
   }
 
+  async onApplicationBootstrap() {
+    try {
+      await this.initResendersOnExistingTelegramApps();
+    } catch (error) {
+      logger.error(
+        `initResenders:: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
   constructor(
     private readonly database: PublicationActionOrderDatabaseProvider,
     private readonly publicationService: PublicationService,
@@ -63,24 +77,25 @@ export class OrderReactionService {
   ) {}
 
   addResender(telegramAppId: string, organizationId: string) {
+    const name = resenderName(organizationId, telegramAppId);
+    if (this.schedulerRegistry.doesExist('interval', name)) return;
     const interval = setInterval(async () => {
-      await this.checkUserOrderExecutions(telegramAppId, organizationId);
+      try {
+        await this.checkUserOrderExecutions(telegramAppId, organizationId);
+      } catch (error) {
+        logger.error(
+          `${name} failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     }, 5000);
-    this.schedulerRegistry.addInterval(telegramAppId, interval);
+    this.schedulerRegistry.addInterval(name, interval);
   }
 
-  private async initResendersOnExistingtelegramAppIds() {
-    const users = await parseGRPCResponse(
-      this.telegramAppGRPCService.getAllTelegramAppIds({}),
-    );
-    if (users.success) {
-      for (const _appId of users.success.appIds) {
-        try {
-          //this.addResender(appId);
-        } catch (e) {
-          console.log('onModuleInit.addResender::', e.message);
-        }
-      }
+  private async initResendersOnExistingTelegramApps() {
+    const executions =
+      await this.database.getActivePublicationEmojisOrderExecutionActors();
+    for (const [telegramAppId, organizationId] of executions) {
+      this.addResender(telegramAppId, organizationId);
     }
   }
 
@@ -164,6 +179,12 @@ export class OrderReactionService {
           orderId,
           organizationId,
         });
+      }
+    }
+    if (orderExecutions.length === 0) {
+      const name = resenderName(organizationId, telegramAppId);
+      if (this.schedulerRegistry.doesExist('interval', name)) {
+        this.schedulerRegistry.deleteInterval(name);
       }
     }
   }
