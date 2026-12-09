@@ -84,6 +84,7 @@ kanban-plugin: board
 - [ ] **181.** [[./181-auth-noop-mutations.md|auth-service no-op mutations (T1-AS-6)]] — Backlog: seven mutations return fake success without DB writes.
 - [ ] **182.** [[./182-auth-public-pii.md|auth-service public PII endpoints (T1-AS-4) + re-audit]] — PR #226: `@Public` снят с member/invitation by-id, 401/404 e2e; re-audit 65/100, 0 T1.
 - [ ] **183.** [[./183-auth-service-hardening.md|auth-service hardening to production-ready (65 → 85)]] — health/graceful, throttles, logging, config fail-fast, unit tests, docs, dead wiring.
+- [ ] **187.** [[./187-cms-error-ops.md|cms-service error contract and operations (T1-CMS-4)]] — fail-fast boot, grpc.health, global RPC filter, no internal message leaks, no swallowed DB errors, CMS_SERVICE_* config.
 - [ ] **185.** [[./185-cms-tenant-scoping.md|cms-service tenant scoping (T1-CMS-1..2)]] — PR: `required organizationId` on Content/Plan/Publication, gateway→cms org metadata, org-filtered EdgeQL, org-scoped cache; local e2e 21/21.
 - [ ] **186.** [[./186-cms-scheduling.md|cms-service scheduling (T1-CMS-3)]] — Bull-only delayed publish/unpublish, full-date delay, deterministic job ids, restart-safe; order resenders restored on boot.
 - [ ] **173.** [[./173-billing-migrations.md|Billing-service migration chain repair]] — в работе. Удалены bogus `00002–00004` с фейковыми хешами, `00005` перенумерована в `00002`; clean-DB `gel migrate` проверен. Prerequisite для billing resolver e2e.

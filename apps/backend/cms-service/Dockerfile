@@ -71,6 +71,8 @@ RUN for pkg_dir in /usr/src/app/node_modules/.pnpm/@kvads+*; do \
     fi; \
 done
 COPY --from=builder /prod/edgeql ./edgeql
+# grpc.health.v1 proto (standard health checking)
+COPY --from=builder /usr/src/app/apps/backend/cms-service/proto ./proto
 
 EXPOSE 4002
 CMD ["node", "dist/main.js"]

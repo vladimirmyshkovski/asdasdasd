@@ -1,9 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import { GrpcOptions } from '@nestjs/microservices';
+import { GrpcOptions, Transport } from '@nestjs/microservices';
+import { join } from 'path';
 import { AppModule } from './app.module';
-import { options, transport } from './common';
+import { CMS_PACKAGE_NAME } from '@kvads/proto/target/cms/content/content.pb';
+import { options } from './common';
 import { OrganizationContextInterceptor } from './common/interceptors/organization-context.interceptor';
+import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
+import { resolveGrpcUrl } from './common/grpc-url';
 import { initSentry } from '@kvads/sentry-module';
 
 if (process.env.SENTRY_DSN) {
@@ -16,15 +20,26 @@ if (process.env.SENTRY_DSN) {
 
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
-    transport,
-    options,
+    transport: Transport.GRPC as Transport.GRPC,
+    options: {
+      package: [CMS_PACKAGE_NAME, 'grpc.health.v1'],
+      protoPath: [
+        join(__dirname, '../proto/health.proto'),
+        ...options.protoPath,
+      ],
+      url: resolveGrpcUrl(),
+    },
   });
 
+  app.enableShutdownHooks();
   app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalFilters(new GlobalRpcExceptionFilter());
   app.useGlobalInterceptors(new OrganizationContextInterceptor());
 
-  await app.listen().catch((error) => {
-    console.error(error);
-  });
+  await app.listen();
 }
-bootstrap();
+
+bootstrap().catch((error) => {
+  console.error('cms-service failed to start:', error);
+  process.exit(1);
+});

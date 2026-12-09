@@ -1,5 +1,8 @@
 import { PlanServiceErrorCode } from '@kvads/proto/target/cms/plan.pb';
+import { Logger } from '@nestjs/common';
 import { CmsServiceError, type CmsErrorCode } from '@kvads/common-module';
+
+const logger = new Logger('CmsErrorResponse');
 
 const CMS_TO_PLAN_PROTO: Record<CmsErrorCode, PlanServiceErrorCode> = {
   PUBLICATION_DOES_NOT_EXIST: PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
@@ -33,11 +36,15 @@ export function toPlanErrorResponse(err: unknown): {
       },
     };
   }
-  const message = err instanceof Error ? err.message : String(err);
+  if (err instanceof Error) {
+    logger.error(err.message, err.stack);
+  } else {
+    logger.error(`Unhandled non-Error exception: ${String(err)}`);
+  }
   return {
     error: {
       code: PlanServiceErrorCode.UNRECOGNIZED,
-      message,
+      message: 'Internal error',
     },
   };
 }

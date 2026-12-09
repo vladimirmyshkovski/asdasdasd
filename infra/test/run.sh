@@ -86,6 +86,7 @@ docker exec -w /workspace/apps/backend/api-gateway kvads-e2e-api sh -c \
      AUTH_GEL_DSN="gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure" \
      TELEGRAM_GEL_DSN="gel://edgedb:secret@edgedb:5656/telegram?tls_security=insecure" \
      TELEGRAM_GRPC_URL="telegram:4003" \
+     CMS_GRPC_URL="cms:4002" \
      pnpm test:e2e' || TEST_EXIT=$?
 
 # ----------------------------------------------------------------------------

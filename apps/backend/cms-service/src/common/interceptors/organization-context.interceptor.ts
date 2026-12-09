@@ -23,6 +23,10 @@ export class OrganizationContextInterceptor implements NestInterceptor {
     if (context.getType() !== 'rpc') {
       return next.handle();
     }
+    // Probes call grpc.health.v1 without tenant metadata.
+    if (context.getClass().name === 'HealthController') {
+      return next.handle();
+    }
     const metadata = context.switchToRpc().getContext<Metadata>();
     const data = context.switchToRpc().getData<{ organizationId?: string }>();
     const values = metadata?.get?.(ORGANIZATION_ID_METADATA_KEY) ?? [];

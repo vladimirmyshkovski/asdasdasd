@@ -12,6 +12,7 @@ import { AuditLogModule } from './audit-log';
 import { PostHogModule } from '@kvads/posthog-module';
 import { SentryModule } from '@kvads/sentry-module';
 import { NovuModule } from '@kvads/novu-module';
+import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
@@ -50,5 +51,6 @@ import { NovuModule } from '@kvads/novu-module';
     LifecycleModule,
     AuditLogModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}
