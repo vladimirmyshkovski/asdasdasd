@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 import { CMS_PACKAGE_NAME } from '@kvads/proto/target/cms/content/content.pb';
 import { options } from './common';
 import { OrganizationContextInterceptor } from './common/interceptors/organization-context.interceptor';
+import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.interceptor';
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 import { resolveGrpcUrl } from './common/grpc-url';
 import { initSentry } from '@kvads/sentry-module';
@@ -34,7 +35,10 @@ async function bootstrap() {
   app.enableShutdownHooks();
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalFilters(new GlobalRpcExceptionFilter());
-  app.useGlobalInterceptors(new OrganizationContextInterceptor());
+  app.useGlobalInterceptors(
+    new CorrelationIdInterceptor(),
+    new OrganizationContextInterceptor(),
+  );
 
   await app.listen();
 }

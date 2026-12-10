@@ -7,6 +7,8 @@ import {
 import { status } from '@grpc/grpc-js';
 import { Observable, throwError } from 'rxjs';
 import { RpcException } from '@nestjs/microservices';
+import { captureException } from '@kvads/sentry-module';
+import { getCorrelationId } from '../correlation';
 
 /**
  * Translate unhandled errors into gRPC INTERNAL and keep internals out of the
@@ -36,10 +38,20 @@ export class GlobalRpcExceptionFilter implements RpcExceptionFilter {
         };
       });
     }
+    const correlationId = getCorrelationId();
+    const prefix = correlationId ? `[${correlationId}] ` : '';
     if (exception instanceof Error) {
-      this.logger.error(exception.message, exception.stack);
+      this.logger.error(`${prefix}${exception.message}`, exception.stack);
     } else {
-      this.logger.error(`Unhandled non-Error exception: ${String(exception)}`);
+      this.logger.error(
+        `${prefix}Unhandled non-Error exception: ${String(exception)}`,
+      );
+    }
+    if (process.env.SENTRY_DSN) {
+      captureException(
+        exception,
+        correlationId ? { correlationId } : undefined,
+      );
     }
     return throwError(() => ({
       code: status.INTERNAL,

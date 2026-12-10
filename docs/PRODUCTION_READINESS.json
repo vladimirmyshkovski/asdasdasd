@@ -394,6 +394,83 @@
         }
       ],
       "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs (28 tests), createTeam attribution, dependency cleanup and gRPC docs/BC policy. T3 remaining: service-level authorization and dedicated permissions, TLS/mTLS, read throttles, Sentry/metrics/correlation id, gRPC deadlines, provider boilerplate, listOrganizations."
+    },
+    "cms-service": {
+      "scope": "apps/backend/cms-service/",
+      "score": 86,
+      "status": "production-ready",
+      "last_audit": "2026-12-10",
+      "audit_doc": "docs/audits/cms-service-reaudit-2026-12-10.md",
+      "t1_blockers": [],
+      "t1_closed": [
+        {
+          "id": "T1-CMS-1",
+          "closed_in": "PR #228",
+          "evidence": "organizationId on Content/Plan/Publication (indexed); 48/48 dbqueries filter by it; every gateway cms read handler carries @RequirePermission(CmsPostRead); tenant e2e proves two orgs cannot see each other."
+        },
+        {
+          "id": "T1-CMS-2",
+          "closed_in": "PR #228",
+          "evidence": "OrganizationContextInterceptor rejects RPCs without x-organization-id and overwrites the payload; channel lookups pass organizationId; foreign plan/content/channel ids covered by tenant e2e."
+        },
+        {
+          "id": "T1-CMS-3",
+          "closed_in": "PR #230",
+          "evidence": "Bull-only publish/unpublish with scheduleDelayMs and deterministic job ids publish|unpublish:{org}:{id}; endDate schedules unpublish; no setTimeout/@Cron left; resender intervals restored on bootstrap."
+        },
+        {
+          "id": "T1-CMS-4",
+          "closed_in": "PR #231",
+          "evidence": "bootstrap exits 1 on listen failure; grpc.health.v1 returns SERVING; GlobalRpcExceptionFilter logs raw and returns INTERNAL + Internal error; no catch-to-empty-list; CMS_SERVICE_* port validated."
+        }
+      ],
+      "t3_backlog": [
+        {
+          "item": "TLS/mTLS on the gRPC port",
+          "section": "5",
+          "points_potential": 2
+        },
+        {
+          "item": "Per-endpoint throttles for publish/delete/order",
+          "section": "4",
+          "points_potential": 2
+        },
+        {
+          "item": "UUID/enum/date validation for plan/publication/order payloads",
+          "section": "6",
+          "points_potential": 2
+        },
+        {
+          "item": "Metrics and a correlation id in the proto error shape",
+          "section": "7",
+          "points_potential": 1
+        },
+        {
+          "item": "Split publication.service.ts and merge the two publish implementations",
+          "section": "12",
+          "points_potential": 1
+        },
+        {
+          "item": "Deprecation/removal plan for legacy PublicationJob semantics",
+          "section": "14",
+          "points_potential": 1
+        },
+        {
+          "item": "Financial idempotency keys for order creation",
+          "section": "19",
+          "points_potential": 1
+        },
+        {
+          "item": "Resolve F21 payment from == to (product decision)",
+          "section": "18",
+          "points_potential": 1
+        },
+        {
+          "item": "Remove the remaining boundary casts in publication DTO mapping",
+          "section": "1",
+          "points_potential": 1
+        }
+      ]
     }
   },
   "untracked": {

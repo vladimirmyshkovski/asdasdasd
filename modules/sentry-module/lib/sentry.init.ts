@@ -9,3 +9,21 @@ export function initSentry(options: SentryModuleOptions): void {
     release: process.env.npm_package_version ?? "0.0.0",
   });
 }
+
+/**
+ * Capture an unexpected exception with optional searchable tags. Safe to call
+ * when Sentry was not initialized (the SDK is a no-op without a DSN).
+ */
+export function captureException(
+  error: unknown,
+  tags?: Record<string, string>,
+): void {
+  Sentry.withScope((scope) => {
+    if (tags) {
+      for (const [key, value] of Object.entries(tags)) {
+        scope.setTag(key, value);
+      }
+    }
+    Sentry.captureException(error);
+  });
+}

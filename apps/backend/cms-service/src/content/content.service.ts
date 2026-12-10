@@ -117,9 +117,16 @@ export class ContentService {
     contentResponse: GetContentByIdResponseDto,
   ): GetContentByIdSuccessResponseDto {
     if (!contentResponse.success) {
-      if (contentResponse.error)
-        throw new Error('handleGetContentErrors::CONTENT_DOES_NOT_EXIST');
-      else throw new Error('handleGetContentErrors::UNRECOGNIZED');
+      if (contentResponse.error) {
+        throw new CmsServiceError({
+          code: 'CONTENT_DOES_NOT_EXIST',
+          message: contentResponse.error.message ?? 'Content not found',
+        });
+      }
+      throw new CmsServiceError({
+        code: 'UNRECOGNIZED',
+        message: 'Content lookup failed',
+      });
     }
     return contentResponse.success;
   }
