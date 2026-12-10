@@ -55,6 +55,23 @@ describe('Telegram negative paths (e2e)', () => {
     expect(response.status).toBe(403);
   });
 
+  it('returns 403 for app create without TelegramAppCreate', async () => {
+    const response = await api
+      .post('/telegram/apps')
+      .set('Authorization', noPermsAuthorization)
+      .send({});
+
+    expect(response.status).toBe(403);
+  });
+
+  it('returns 403 for app delete without TelegramAppDelete', async () => {
+    const response = await api
+      .delete(`/telegram/apps/${uniqueUuid()}`)
+      .set('Authorization', noPermsAuthorization);
+
+    expect(response.status).toBe(403);
+  });
+
   describe('TelegramAppService validation', () => {
     const validBody = {
       organizationId: '00000000-0000-0000-0000-000000000000',
@@ -131,6 +148,32 @@ describe('Telegram negative paths (e2e)', () => {
       expect(response.status).toBe(403);
     });
 
+    it('returns 403 for channel create without TelegramChannelCreate', async () => {
+      const response = await api
+        .post('/telegram/channels')
+        .set('X-API-KEY', noPermsApiKey)
+        .send({});
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for channel update without TelegramChannelUpdate', async () => {
+      const response = await api
+        .patch(`/telegram/channels/${uniqueUuid()}`)
+        .set('X-API-KEY', noPermsApiKey)
+        .send({});
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for channel delete without TelegramChannelDelete', async () => {
+      const response = await api
+        .delete(`/telegram/channels/${uniqueUuid()}`)
+        .set('X-API-KEY', noPermsApiKey);
+
+      expect(response.status).toBe(403);
+    });
+
     it('rejects channel create without appId with 400', async () => {
       const response = await api
         .post('/telegram/channels')
@@ -172,6 +215,40 @@ describe('Telegram negative paths (e2e)', () => {
         .send({});
 
       expect(response.status).toBe(400);
+    });
+
+    it('returns 403 for proxy sendCode without TelegramAppUpdate', async () => {
+      const response = await api
+        .post(`/telegram/proxy/apps/sendCode/${uniqueUuid()}`)
+        .set('Authorization', noPermsAuthorization);
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for proxy verify without TelegramAppUpdate', async () => {
+      const response = await api
+        .post(`/telegram/proxy/apps/verify/${uniqueUuid()}`)
+        .set('Authorization', noPermsAuthorization)
+        .send({});
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for legacy sendCode without TelegramAppUpdate', async () => {
+      const response = await api
+        .post(`/telegram/auth/legacy/sendCode/${uniqueUuid()}`)
+        .set('Authorization', noPermsAuthorization);
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for legacy verify without TelegramAppUpdate', async () => {
+      const response = await api
+        .post(`/telegram/auth/legacy/verify/${uniqueUuid()}`)
+        .set('Authorization', noPermsAuthorization)
+        .send({});
+
+      expect(response.status).toBe(403);
     });
   });
 });
