@@ -90,9 +90,9 @@
       ],
       "t3_backlog": [
         {
-          "item": "§9 Permission-model negative tests (403) + happy paths for auth/legacy/proxy",
+          "item": "§9 Happy paths for auth/legacy/proxy (403 negatives covered by task #202; happy paths need a live MTProto session)",
           "section": "9",
-          "points_potential": 3
+          "points_potential": 1
         },
         {
           "item": "§4 Per-endpoint throttles on remaining proxy methods (send/join/leave/forward)",
@@ -125,7 +125,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths + permission negatives, §4 remaining proxy throttles, §1 typed user payloads, §8/§13 polish."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §1 typed user payloads, §8/§13 polish."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",
