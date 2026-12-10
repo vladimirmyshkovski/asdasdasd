@@ -31,20 +31,16 @@ try {
   return Astro.redirect(`/telegram/apps`);
 }
 
-console.log('app', app);
 
 if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
   try {
       const data = await Astro.request.formData();
-      console.log('data', data)
       const appId = app.id;
       const username = data.get("username") as string;
-      console.log('username', username);
       let channelData = channels.find((channel) => channel.username === username)
       let channel = Object.assign({}, channelData);
       delete channel.__typename
       // delete channel.date
-      console.log('channel', channel)
       if (channel) {
         const response = await createTelegramChannels(
           {
@@ -63,7 +59,6 @@ if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
           },
           { token }
         )
-        console.log('response', response);
 
       }
     } catch (error) {

@@ -10,7 +10,6 @@ const id = Astro.params.id as string;
 let invoice: Awaited<ReturnType<typeof getPaymentEvmInvoiceById>>;
 try {
   const invoice = await getPaymentEvmInvoiceById({ id }, { token , fetchPolicy});
-  console.log('invoice', invoice);
   if (!invoice.id) {
   // return Astro.redirect('/404')
   }

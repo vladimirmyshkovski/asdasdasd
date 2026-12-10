@@ -20,7 +20,6 @@ interface Props {
 const { id, publication, startDate, endDate } = Astro.props;
 const publications = Astro.props.publications || [];
 const errors = Astro.props.errors;
-console.log('publications in PlanForm', publications);
 ---
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">

@@ -518,6 +518,63 @@
           "points_potential": 1
         }
       ]
+    },
+    "app": {
+      "scope": "apps/frontend/app/",
+      "score": 88,
+      "status": "production-ready",
+      "last_audit": "2026-12-10",
+      "audit_doc": "docs/audits/frontend-app-reaudit-2026-12-10.md",
+      "t1_blockers": [],
+      "t1_closed": [
+        {
+          "id": "T1-APP-1",
+          "closed_in": "PR #235",
+          "evidence": "Both publication set:html sinks render sanitizePublicationHtml() (allowlist tags/attrs/schemes); sanitize.test.ts covers script/event-handler/javascript: stripping."
+        },
+        {
+          "id": "T1-APP-2",
+          "closed_in": "PR #235",
+          "evidence": "Session token and PKCE verifier logging removed; no console.log remains in src/."
+        }
+      ],
+      "t3_backlog": [
+        {
+          "item": "Fix ~75 astro-check type errors and gate type-check in CI",
+          "section": "12",
+          "points_potential": 2
+        },
+        {
+          "item": "Nonce-based CSP without unsafe-inline script-src",
+          "section": "8",
+          "points_potential": 1
+        },
+        {
+          "item": "Lighthouse CI on an authenticated session and field Core Web Vitals",
+          "section": "7",
+          "points_potential": 2
+        },
+        {
+          "item": "Sentry-style error tracking with source maps",
+          "section": "10",
+          "points_potential": 2
+        },
+        {
+          "item": "Automated a11y test plus screen-reader/contrast pass",
+          "section": "6",
+          "points_potential": 2
+        },
+        {
+          "item": "Visual regression / e2e smoke in CI",
+          "section": "12",
+          "points_potential": 2
+        },
+        {
+          "item": "pnpm audit in a memory-bounded job",
+          "section": "12",
+          "points_potential": 1
+        }
+      ]
     }
   },
   "untracked": {

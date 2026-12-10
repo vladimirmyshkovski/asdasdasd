@@ -23,7 +23,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const response = await deletePlanById({ id }, { token });
-    console.log('response after deletePlanById', response);
     if (response && response.id) {
       return Astro.redirect(`/cms/plans`)
     }

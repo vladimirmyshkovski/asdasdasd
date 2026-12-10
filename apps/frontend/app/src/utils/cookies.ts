@@ -6,9 +6,15 @@ export const SERVER_PORT = 3000;
  * Value should be:
  * `${protocol}://${host}:${port}/branch/${branch}/ext/auth/
  */
-export const GEL_AUTH_BASE_URL =
-  process.env.GEL_AUTH_BASE_URL ||
-  "http://localhost:10721/db/auth/branch/auth/ext/auth/";
+export const AUTH_BASE_URL =
+  process.env.GEL_AUTH_BASE_URL ?? import.meta.env.GEL_AUTH_BASE_URL;
+
+export function requireAuthBaseUrl(): string {
+  if (!AUTH_BASE_URL) {
+    throw new Error('GEL_AUTH_BASE_URL is not set');
+  }
+  return AUTH_BASE_URL;
+}
 /**
  * Generate a random Base64 url-encoded string, and derive a "challenge"
  * string from that string to use as proof that the request for a token

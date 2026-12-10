@@ -1,48 +1,70 @@
 ---
-import Drawer from '../components/base/Drawer.astro'
-import Navbar from '../components/base/Navbar.astro'
+import Drawer from '../components/base/Drawer.astro';
+import Navbar from '../components/base/Navbar.astro';
 import { ViewTransitions } from 'astro:transitions';
 
 export interface Props {
-	title: string;
+  title: string;
 }
 
 const { title } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en" data-theme="cupcake">
-	<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/pwa-192x192.png">
-    <link rel="mask-icon" href="/favicon.svg" color="#FFFFFF">
-    <meta name="msapplication-TileColor" content="#FFFFFF">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="description" content={title}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="mask-icon" href="/favicon.svg" color="#FFFFFF" />
+    <meta name="msapplication-TileColor" content="#FFFFFF" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content={title} />
     <title>{title}</title>
-    <!--
-      {!isAuth ? ( <meta http-equiv="refresh" content={ `0; url=${ redirect }` } /> ) : null}
-      redirects
-    -->
-    <!-- { pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} /> } -->
-    <style>
-      main, footer {
-        text-align: center;
+    <ViewTransitions />
+    <style is:global>
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
       }
     </style>
-    <script src="/src/pwa.ts"></script>
-    <ViewTransitions />
+    <script>
+      // Analytics and RUM stay out of the critical path.
+      const start = () => {
+        void import('../utils/posthog').then(({ initPostHog }) => initPostHog());
+        void import('../utils/observability').then(({ initObservability }) => initObservability());
+      };
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(start, { timeout: 2500 });
+      } else {
+        setTimeout(start, 2500);
+      }
+    </script>
   </head>
   <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2"
+    >
+      Skip to content
+    </a>
     <div class="drawer">
       <input id="dashboard-drawer" type="checkbox" class="drawer-toggle" />
       <div class="drawer-content bg-gray-50">
         <Navbar />
-        <slot />
+        <main id="main">
+          <h1 class="sr-only">{title}</h1>
+          <slot />
+        </main>
       </div>
       <Drawer />
     </div>
-    <!-- LogoutModal client:only="svelte" /  -->
   </body>
 </html>

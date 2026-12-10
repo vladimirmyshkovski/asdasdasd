@@ -17,9 +17,7 @@ const offset = Astro.props.offset || 0;
 const limit = Astro.props.limit || 10;
 const page = offset > 0 ? offset / limit : 1;
 const previous = page > 1 ? page - 1 : 0;
-console.log('page', page);
 const next = publications.length === limit ? page + 1 : page;
-console.log('next', next);
 ---
 <script>
 var generalCheckbox = document.getElementById('general-checkbox');

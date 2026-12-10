@@ -56,7 +56,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const startDate = data.get("startDate") || '2019-01-01T00:00:00.000Z' as string;
     const endDate = data.get("endDate") || '2035-01-01T00:00:00.000Z' as string;
     const telegramApps = await getTelegramAppsByAccount({
@@ -71,12 +70,10 @@ if (Astro.request.method === "POST") {
         startDate,
         endDate
       }; 
-      console.log('createPublicationEmojisOrderExecutionData', createPublicationEmojisOrderExecutionData);
       const response = await createPublicationEmojisOrderExecution({
         createPublicationEmojisOrderExecutionData
       },
       { token })
-      console.log('response', response);
       if (response && response.id) {
         return Astro.redirect(`/cms/plans/${planDd}/publications/${publicationId}/orders/${orderId}/executions/${response.id}`)
       }

@@ -43,7 +43,6 @@ try {
      }
      )
   const telegramAppId = telegramApps && telegramApps.length  > 0 ? telegramApps[0].id  : '';
-  console.log('telegramAppId', telegramAppId);
   executions = await getPublicationEmojisOrderExecutionsByTelegramAppId(
     { telegramAppId },
     { token, fetchPolicy }

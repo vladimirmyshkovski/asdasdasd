@@ -9,7 +9,11 @@ var adapter = node({
     mode: "standalone",
 });
 // https://astro.build/config
+// experimental: none. View transitions are stable in Astro 3; actions/i18n are
+// not used by this single-locale admin app.
 export default defineConfig({
+    // Used for canonical URLs and absolute redirects; override per deployment.
+    site: process.env.PUBLIC_SITE_URL ?? "http://localhost:3000",
     output: "server",
     adapter: adapter,
     integrations: [tailwind()],
@@ -17,6 +21,11 @@ export default defineConfig({
     vite: {
         server: {
             allowedHosts: ['app', 'website.local', 'app.website.local', '.website.local'],
+        },
+        optimizeDeps: {
+            // Linked workspace package: prebundling its generated types slows
+            // dev reloads and serves stale modules.
+            exclude: ["@kvads/gql"],
         },
         resolve: {
             alias: {

@@ -14,12 +14,9 @@ const fetchPolicy = 'network-only';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-console.log('url', Astro.request.url);
 
 const id = Astro.url.searchParams.get('planId') || '';
 
-console.log('id', id);
-console.log('url', Astro.request.url);
 type Publications = Awaited<ReturnType<typeof getPublicationsByPlanId>>;
 type Plan = Awaited<ReturnType<typeof getPlanById>>;
 type Plans = Awaited<ReturnType<typeof getPlansByChannelId>>;

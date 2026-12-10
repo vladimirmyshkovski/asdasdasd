@@ -1,9 +1,10 @@
 ---
 import { getCookie } from '../../../utils';
+import { requireAuthBaseUrl } from '../../../utils/cookies';
 import { BASE_API_URL } from '../../../common/constants';
 
 const code = Astro.url.searchParams.get('code') || '';
-const EDGEDB_AUTH_BASE_URL = import.meta.env.EDGEDB_AUTH_BASE_URL;
+const EDGEDB_AUTH_BASE_URL = requireAuthBaseUrl();
 const cookie = Astro.request.headers.get('cookie');
 
 if (!code) {
@@ -39,6 +40,7 @@ Astro.cookies.set('edgedb-auth-token', `${auth_token}`, {
   httpOnly: true,
   secure: true,
   sameSite: 'strict',
+  maxAge: 60 * 60 * 8,
 });
 
 try {

@@ -14,7 +14,6 @@ type Currencies = Awaited<ReturnType<typeof getPaymentCurrencies>>;
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-console.log('url', Astro.request.url);
 let  currencies: Currencies;
 try {
 currencies = await getPaymentCurrencies(
@@ -30,19 +29,16 @@ currencies = await getPaymentCurrencies(
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const value = parseInt(String(data.get("value"))) || 0 as number;
     const currencyId = data.get("currencyId") as string;
       const createPaymentEvmInvoiceData = {
         value,
         currencyId
       }
-      console.log('createPaymentEvmInvoice', createPaymentEvmInvoiceData);
       const response = await createPaymentEvmInvoice({
         createPaymentEvmInvoiceData
       },
       { token })
-      console.log('response', response);
       if (response && response.id) {
         return Astro.redirect(`/payments/invoices/${response.id}`)
       }

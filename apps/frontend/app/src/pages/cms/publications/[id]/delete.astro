@@ -24,7 +24,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const response = await deletePublicationById({ id }, { token });
-    console.log('response after deletePublicationById', response);
     if (response && response.id) {
       return Astro.redirect(`/cms/plans/publications`)
     }

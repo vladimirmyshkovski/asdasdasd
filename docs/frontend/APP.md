@@ -34,21 +34,18 @@ roles). Приложение работает в SSR-режиме (Node adapter,
 
 ## Конфигурация (Astro)
 
-`apps/frontend/app/astro.config.mts`:
+`apps/frontend/app/astro.config.mjs`:
 
-```ts
-import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
-import node from "@astrojs/node";
-
-const adapter = node({ mode: "standalone" });
-
+```js
 export default defineConfig({
+  // canonical URLs / absolute redirects; override per deployment
+  site: process.env.PUBLIC_SITE_URL ?? "http://localhost:3000",
   output: "server",
-  adapter,
+  adapter: node({ mode: "standalone" }),
   integrations: [tailwind()],
   server: { port: 3000 },
   vite: {
+    optimizeDeps: { exclude: ["@kvads/gql"] },
     server: {
       allowedHosts: ['app', 'website.local', 'app.website.local', '.website.local'],
     },
@@ -67,37 +64,35 @@ export default defineConfig({
 ```
 
 Алиасы `@layouts`, `@components`, `@utils`, `@store`, `@common`, `@content`
-используются в импортах по всему проекту (см. `cms/plans/index.astro`,
-`public-channels/index.astro` и т.д.).
+используются в импортах по всему проекту. `experimental`-флаги не включены:
+view transitions стабильны в Astro 3, actions/i18n приложению не нужны.
 
 ## Структура каталогов
 
 ```
 apps/frontend/app/
-├── astro.config.mts            # Astro + Vite aliases
+├── astro.config.mjs            # Astro + Vite aliases
 ├── tailwind.config.cjs         # DaisyUI + typography plugins
 ├── tsconfig.json
-├── package.json                # scripts: dev, build, preview
+├── package.json                # scripts: dev, build, lint, test, check:bundle
 ├── directives/                 # astro-click-directive (custom directive)
-├── public/                     # static assets (favicon.svg)
+├── public/                     # favicon.svg, apple-touch-icon.png
 └── src/
-    ├── env.d.ts                # GEL_AUTH_BASE_URL + PWA virtual module
-    ├── pwa.ts                  # PWA bootstrap (пустой export default)
-    ├── error.astro             # top-level error fallback (Astro convention)
+    ├── env.d.ts                # типы import.meta.env
     ├── middleware.ts           # PKCE auth guard для непубличных роутов
     ├── common/constants/       # BASE_API_URL (api-gateway :4000)
     ├── components/             # Astro-компоненты
-    │   ├── base/               # Navbar, Drawer, Sidebar, Footer, Toast, ThemeSwitcher
+    │   ├── base/               # Navbar, Drawer, Sidebar, Footer, ThemeSwitcher
     │   ├── cms/                # plans, publications, orders
     │   ├── telegram/           # apps, bots, channels
     │   ├── companies/, creatives/, media/, payment/
     │   ├── ads/                # ad.types.ts (TS-only)
     │   ├── pages/              # (см. tree)
     │   └── Card.astro
-    ├── layouts/                # Dashboard, BaseLayout, Default, Layout, Layout2
+    ├── layouts/                # Dashboard, Layout
     ├── pages/                  # File-based routes (см. ниже)
     ├── store/                  # nanostores: auth.ts, banner.ts
-    └── utils/                  # cookies.ts, posthog.ts
+    └── utils/                  # cookies, posthog, observability, sanitize
 ```
 
 ## Маршруты (Pages)
@@ -200,55 +195,48 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 
 ## Layouts
 
-`src/layouts/` — Astro layout-компоненты:
+`src/layouts/` — два layout-компонента:
 
 | Layout | Используется | Особенности |
 |--------|--------------|-------------|
-| `Dashboard.astro` | Все защищённые страницы (CMS, Telegram, Payments, Auth/profile) | DaisyUI `drawer` + Navbar + Drawer, тема `cupcake`, ViewTransitions, PWA script |
-| `Layout.astro` | Главная `/`, `404.astro` | Тема `corporate`, PostHog init, Footer, htmx + hyperscript CDN |
-| `BaseLayout.astro` | (резерв) | DaisyUI `corporate`, dark-mode bootstrap, htmx + flowbite CDN |
-| `Default.astro` | (резерв) | Минималистичный, htmx + hyperscript |
-| `Layout2.astro` | (резерв) | Похож на `Layout.astro`, но без Footer |
+| `Dashboard.astro` | Все защищённые страницы (CMS, Telegram, Payments, Auth/profile) | DaisyUI `drawer` + Navbar + Drawer, тема `cupcake`, ViewTransitions, skip-link, `<main>`, sr-only `<h1>`, reduced-motion |
+| `Layout.astro` | Главная `/`, `404`, `500`, onboarding | Тема `corporate`, Footer, htmx + hyperscript CDN (`defer`), skip-link, `<main>`, sr-only `<h1>`, reduced-motion |
 
-Все layouts подключают `astro:transitions` (`<ViewTransitions />`) и
-`<script src="/src/pwa.ts">` для PWA-bootstrap.
+Оба layout'а подключают `astro:transitions` (`<ViewTransitions />`) и
+`noindex, nofollow` (приложение приватное). Analytics/RUM грузятся после
+`requestIdleCallback` через dynamic `import()`.
 
 ## Middleware — PKCE Auth Guard
 
-`src/middleware.ts` перехватывает **все** запросы, кроме
-`auth/signin` и `auth/signup` (старые URL) и `auth/callback`:
+`src/middleware.ts` перехватывает все запросы, кроме:
+
+- `/auth/signin`, `/auth/signup`, `/auth/callback` (сам auth-flow),
+- `/robots.txt`, `/favicon.svg`, `/apple-touch-icon.png`, `/_astro/*`
+  (статика нужна для рендера sign-in без сессии).
 
 ```ts
-const AUTH_ROUTES = ['auth/signin', 'auth/signup'];
-const CALLBACK_ROUTES = ['/auth/callback'];
-const GEL_AUTH_BASE_URL = process.env.GEL_AUTH_BASE_URL;
-
-export const onRequest = async (context, next) => {
-  if (
-    !AUTH_ROUTES.find((r) => context.request.url.includes(r)) &&
-    !CALLBACK_ROUTES.find((r) => context.request.url.includes(r))
-  ) {
-    const isAuth = context.cookies.get('gel-auth-token', '');
-    if (!isAuth) {
-      const { verifier, challenge } = generatePKCE();
-      const redirectUrl = new URL('ui/signin', GEL_AUTH_BASE_URL);
-      redirectUrl.searchParams.set('challenge', challenge);
-      context.cookies.set('gel-pkce-verifier', verifier, {
-        path: '/', httpOnly: true, secure: true, sameSite: 'strict',
-      });
-      return new Response(null, { status: 302, headers: { Location: redirectUrl.href } });
-    }
-  }
-  return next();
-};
+const AUTH_PATHS = ["/auth/signin", "/auth/signup", "/auth/callback"];
+const PUBLIC_PATHS = ["/robots.txt", "/favicon.svg", "/apple-touch-icon.png"];
+const PUBLIC_PREFIXES = ["/_astro/"];
+const LAST_SEEN_COOKIE = "kvads-last-seen";
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+const SESSION_MAX_AGE_S = 8 * 60 * 60;
 ```
 
-Генерируется `verifier` (32 байта base64url) и `challenge` (SHA-256 от
-verifier), `verifier` сохраняется в httpOnly cookie `gel-pkce-verifier`,
-challenge уходит как query-параметр на EdgeDB Auth UI. Внутри страниц
-`/auth/signin` и `/auth/signup` есть своя собственная (более старая) PKCE
-логика с cookie `edgedb-pkce-verifier` — это legacy-вариант, дублирующий
-middleware (см. раздел Auth Flow).
+Логика:
+
+1. Нет `edgedb-auth-token` **или** `kvads-last-seen` старше 30 минут →
+   cookie сессии и last-seen удаляются, генерируется PKCE `verifier` +
+   `challenge`, `verifier` кладётся в httpOnly cookie
+   `edgedb-pkce-verifier` (10 минут), редирект на
+   `${GEL_AUTH_BASE_URL}/ui/signin?challenge=...`.
+2. Иначе `kvads-last-seen` обновляется (idle timeout), запрос идёт дальше.
+3. Все ответы получают security-заголовки: CSP, HSTS, nosniff,
+   `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy, COOP,
+   `X-Robots-Tag: noindex`.
+
+Абсолютный таймаут сессии — 8 часов (`maxAge` auth-cookie и last-seen),
+idle — 30 минут. CSRF закрыт `SameSite=Strict`.
 
 ## Auth Flow (PKCE против EdgeDB/Gel Auth UI)
 
@@ -256,15 +244,14 @@ middleware (см. раздел Auth Flow).
 напрямую с EdgeDB/Gel Auth UI (см. `docs/frontend/FRONTEND.md` § Auth Flow).
 
 1. Astro SSR middleware генерирует PKCE `verifier`+`challenge` (если нет
-   cookie `gel-auth-token`) и редиректит на `${GEL_AUTH_BASE_URL}/ui/signin?challenge=...`.
+   cookie `edgedb-auth-token`) и редиректит на `${GEL_AUTH_BASE_URL}/ui/signin?challenge=...`.
 2. EdgeDB UI принимает credentials (email/password или OAuth).
 3. EdgeDB UI редиректит обратно на `/auth/callback?code=...`.
 4. `pages/auth/callback/index.astro`:
    - достаёт `code` из query,
-   - достаёт `verifier` из cookie `edgedb-pkce-verifier` (legacy cookie
-     name; middleware использует `gel-pkce-verifier`),
+   - достаёт `verifier` из cookie `edgedb-pkce-verifier`,
    - обменивает `code`+`verifier` на `auth_token` через
-     `${EDGEDB_AUTH_BASE_URL}/token?...`,
+     `${GEL_AUTH_BASE_URL}/token?...`,
    - сохраняет `auth_token` в httpOnly cookie `edgedb-auth-token` с флагами
      `HttpOnly; Path=/; Secure; SameSite=Strict`.
 5. Редирект на `/`.
@@ -279,13 +266,12 @@ middleware (см. раздел Auth Flow).
 
 | Cookie | Source | Purpose | Flags |
 |--------|--------|---------|-------|
-| `gel-auth-token` | Middleware check | Auth guard | httpOnly, secure, sameSite=strict |
-| `gel-pkce-verifier` | Middleware | PKCE verifier для EdgeDB | httpOnly, secure, sameSite=strict |
-| `edgedb-auth-token` | `/auth/callback` | Главный JWT после login | httpOnly, secure, sameSite=strict |
-| `edgedb-pkce-verifier` | `/auth/signin`, `/auth/signup` | Legacy PKCE verifier | httpOnly, secure, sameSite=strict |
+| `edgedb-auth-token` | `/auth/callback` | Главный токен после login | httpOnly, secure, sameSite=strict, maxAge 8h |
+| `edgedb-pkce-verifier` | middleware, `/auth/signin`, `/auth/signup` | PKCE verifier для EdgeDB | httpOnly, secure, sameSite=strict, maxAge 10m |
+| `kvads-last-seen` | middleware | Idle timeout (30 минут) | httpOnly, secure, sameSite=strict, maxAge 8h |
 
-> Расхождение имён (`gel-` vs `edgedb-`) — техдолг, нужно унифицировать
-> на `gel-` (см. `TASKS/56-logger-htmx-opisanie.md`).
+Имена унифицированы на `edgedb-*` (старые `gel-*` удалены в #191/#193).
+`/auth/logout` удаляет все три cookie на сервере.
 
 ## State Management (nanostores)
 
@@ -462,15 +448,20 @@ public-channels без полного перезагруза страницы.
 
 ## Utils
 
-- **`utils/cookies.ts`** — `getCookie`, `setCookie` (document.cookie helper),
-  `checkAuthCookie`, `generatePKCE`, `SERVER_PORT`, `GEL_AUTH_BASE_URL`,
-  `tableEventListener` (general-checkbox + secondary-checkbox logic).
-- **`utils/posthog.ts`** — `initPostHog()`: lazy-import `posthog-js` и
-  инициализация с `api_host=PUBLIC_POSTHOG_HOST` (default
-  `https://us.i.posthog.com`), `autocapture: true`, `capture_pageview: true`.
-- **`common/constants/index.ts`** — `BASE_API_URL = "http://localhost:4000"`
-  (api-gateway) — **на практике не используется напрямую** (GQL идёт через
-  `client.query` к api-gateway из `@kvads/gql`).
+- **`utils/cookies.ts`** — `getCookie`, `setCookie`, `generatePKCE`,
+  `AUTH_BASE_URL`, `requireAuthBaseUrl()`, `tableEventListener`.
+- **`utils/sanitize.ts`** — `sanitizePublicationHtml()`: allowlist
+  `sanitize-html` для HTML из Telegram-постов (p/br/b/strong/i/em/u/s/a/
+  code/pre/blockquote/ul/ol/li; только `href`/`rel`; http/https/mailto).
+- **`utils/posthog.ts`** — `initPostHog()` + `captureEvent()`; ничего не
+  делает без `PUBLIC_POSTHOG_API_KEY`; `autocapture: false` (в дашборде
+  есть пользовательский текст).
+- **`utils/observability.ts`** — web-vitals (LCP/INP/CLS/FCP/TTFB) и
+  `error`/`unhandledrejection` → PostHog `client_error` (message + path,
+  без PII, дедуп).
+- **`common/constants/index.ts`** — `BASE_API_URL` из `GRAPHQL_API_URL`
+  (default `http://localhost:4000/graphql`), нужен для server-side fetch
+  в auth callback и onboarding.
 
 ## Запуск
 
@@ -491,20 +482,18 @@ pnpm --filter @kvads/app preview
 - Переменные окружения:
   - `GEL_AUTH_BASE_URL` — `${protocol}://${host}:${port}/db/auth/branch/auth/ext/auth/`
     (можно получить через `gel instance credentials`).
-  - `PUBLIC_POSTHOG_API_KEY`, `PUBLIC_POSTHOG_HOST` — для аналитики.
-  - `COOKIE_PREFIX` — default `gel-auth-token`.
+  - `PUBLIC_POSTHOG_API_KEY`, `PUBLIC_POSTHOG_HOST` — для аналитики
+    (без ключа PostHog полностью вырезается из бандла).
+  - `GRAPHQL_API_URL` — default `http://localhost:4000/graphql`.
+  - `PUBLIC_SITE_URL` — canonical/absolute redirects (build-time).
 - Запущенный **api-gateway** на `:4000` (Apollo GraphQL endpoint), и
   EdgeDB/Gel instance с включённым `auth` extension.
 
 ## PWA
 
-Bootstrap в `src/pwa.ts` (сейчас пустой `export default {}`); manifest
-подключается через `<Fragment set:html={pwaInfo.webManifest.linkTag} />` в
-`Dashboard.astro` / `BaseLayout.astro` (закомментировано — активируется,
-когда PWA-плагин сгенерирует `pwaInfo`).
-
-Регистрация SW — через `virtual:pwa-register` (тип `RegisterSWOptions`
-объявлен в `src/env.d.ts`).
+PWA удалён в #193: `src/pwa.ts`, `@vite-pwa/astro`, `vite-plugin-pwa` и
+manifest-ссылки убраны как мёртвый scaffolding. `public/apple-touch-icon.png`
+(180×180) остаётся для iOS.
 
 ## PostHog / Analytics
 
@@ -516,16 +505,13 @@ Bootstrap в `src/pwa.ts` (сейчас пустой `export default {}`); manif
 
 | # | Проблема | Где | Решение |
 |---|----------|-----|---------|
-| 1 | Двойная PKCE-логика (middleware + `/auth/signin`) с разными cookie names (`gel-` vs `edgedb-`) | `middleware.ts`, `auth/signin/index.astro`, `auth/callback/index.astro` | Унифицировать на `gel-` и оставить только в middleware |
+| 1 | `astro-check` показывает ~75 ошибок типов (GraphQL-модели, `fetchPolicy`, strict) | `src/pages/**` | Починить и включить `astro check` в CI (T3) |
 | 2 | HTMX-интеграция только в одном месте (PublicChannelsTable) | `telegram/apps/[id]/public-channels/partial.astro` | Расширить (см. `TASKS/56-logger-htmx-opisanie.md`) |
-| 3 | `components/base/` раздут (`navbar/`, `sidebar/` — частично дублируют друг друга) | `src/components/base/` | Декомпозиция/унификация |
-| 4 | React/Svelte упомянуты в исходном `APP.md`, но в коде их нет | `docs/frontend/APP.md` (этот файл) | Обновлено (см. эту редакцию) |
-| 5 | `telegram/bots/index.astro` использует `AppTable` (заглушка) | `pages/telegram/bots/index.astro` | Создать `BotTable.astro` |
-| 6 | `payments/plans/index.ts` и `payments/operations/index.ts` — пустые | `pages/payments/{plans,operations}/` | Реализовать API endpoints |
-| 7 | `companies/ComnapyDashboard.astro` — опечатка в имени файла | `src/components/companies/` | Переименовать |
-| 8 | `error.astro` и `401.astro` пустые / минимальные | `src/error.astro`, `pages/401.astro` | Реализовать error boundaries |
-| 9 | Yup-валидация упомянута в исходном APP.md, но в `package.json` её нет | — | Уточнено (Yup убран) |
-| 10 | `BASE_API_URL` в `common/constants/index.ts` объявлен, но не используется | `src/common/constants/index.ts` | Удалить или задействовать |
+| 3 | `components/base/` частично дублирует navbar/sidebar | `src/components/base/` | Декомпозиция/унификация (T3) |
+| 4 | CSP содержит `'unsafe-inline'` для scripts/styles (Quill/HTMX + inline bootstrap) | `middleware.ts` | Nonce-CSP после бандлинга редакторов (T3) |
+| 5 | Нет Lighthouse CI / e2e для приватного приложения | CI | T3: Lighthouse с авторизованной сессией, Playwright smoke |
+| 6 | `pnpm audit` падает с OOM на монорепо | CI | T3: audit только для production-deps в отдельном job |
+| 7 | `telegram/bots/index.astro` использует заглушку `AppTable` | `pages/telegram/bots/index.astro` | Реализовать источник данных |
 
 ## Тестовое покрытие
 
@@ -546,6 +532,6 @@ Bootstrap в `src/pwa.ts` (сейчас пустой `export default {}`); manif
 
 ## Last Updated
 
-2026-06-20 — расширено с 46 → ~430 строк в рамках `docs-cleanup-expansion` plan
-(T4 sibling, runs independently of T5-T9, T13). Источник: фактический код
-`apps/frontend/app/` на момент расширения.
+2026-12-10 — приведено в соответствие с кодом после #193 (T2 hardening):
+единый `astro.config.mjs`, security headers + idle timeout, sanitizer,
+observability, ESLint/tests/bundle budget, удалённые мёртвые layouts/PWA.

@@ -23,7 +23,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const response = await deleteTelegramAppById({ id, code: ''  }, { token });
-    console.log('response after deleteTelegramAppById', response);
     if (response && response.id) {
       return Astro.redirect(`/telegram/apps/${response.id}`)
     }
