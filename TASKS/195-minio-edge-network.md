@@ -1,6 +1,6 @@
 # Task #195: publish dev-stack host ports for minio/console/edgedb
 
-**Status**: In Progress
+**Status**: Done — merged in PR #239
 **Branch**: `feature/195-minio-edge-network`
 **Source**: PR #218 (`fix/minio-console-running`, @drdrake6) — ported onto develop
 
@@ -51,3 +51,11 @@ connections. There is no error in the logs.
   the current numbering.
 - `internal: true` is not used in `infra/local`, `infra/ci` or `infra/test`,
   so only the dev stack was affected.
+
+## Result
+
+Merged in PR #239 (`0a73759aa fix(infra): #195 publish dev-stack host ports for minio/console`).
+Structural check and the positive/negative Docker probe are green; the
+full-stack `curl` against real minio/console images remains deferred on this
+machine (registry pull returns `unauthorized`), so CI/dev machines with
+registry access are the first place to run the §23 verification snippet.
