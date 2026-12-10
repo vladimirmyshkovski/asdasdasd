@@ -30,7 +30,6 @@ if (Astro.request.method === "POST") {
       text
     })
     const response = await publishPublicationById({ id }, { token });
-    console.log('response after publishPublicationById', response);
     if (response && response.id) {
       return Astro.redirect(`/cms/plans/${planId}/publications/${id}`)
     }

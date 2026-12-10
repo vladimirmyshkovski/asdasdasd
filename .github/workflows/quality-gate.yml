@@ -75,3 +75,11 @@ jobs:
         run: |
           pnpm --filter @kvads/site build
           pnpm --filter @kvads/site check:bundle
+      - name: App tests
+        run: pnpm --filter @kvads/app test
+      - name: App bundle budget
+        run: |
+          # App imports @kvads/gql source, whose generated types are gitignored.
+          pnpm --filter @kvads/gql generate
+          pnpm --filter @kvads/app build
+          pnpm --filter @kvads/app check:bundle

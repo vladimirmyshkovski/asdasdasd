@@ -47,9 +47,7 @@ if (Astro.request.method === "POST") {
       errors.apiHash+= "Please enter a API Hash. ";
       }
     */
-    console.log('errors', errors);
     const hasErrors = Object.values(errors).some(msg => msg)
-    console.log('hasErrors', hasErrors);
     if (!hasErrors) {
       const response = await createTelegramChannels({
         createTelegramChannelsData: {
@@ -62,7 +60,6 @@ if (Astro.request.method === "POST") {
         }
       },
       { token })
-      console.log('response', response);
     }
   } catch (error) {
     if (error instanceof Error) {

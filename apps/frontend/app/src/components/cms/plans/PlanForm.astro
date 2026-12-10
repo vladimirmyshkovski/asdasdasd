@@ -21,7 +21,6 @@ interface Props {
 const { id, name, channel, startDate, endDate } = Astro.props;
 const channels  = Astro.props.channels || [];
 const errors = Astro.props.errors;
-console.log('channels in PlanForm', channels);
 ---
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">

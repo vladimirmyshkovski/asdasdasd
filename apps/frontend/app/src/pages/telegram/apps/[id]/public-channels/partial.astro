@@ -28,10 +28,7 @@ try {
   }
   publicChannels = await getTelegramAppAdminedPublicChannelsById({ id }, { token }) || []
   channels = await getTelegramChannelsByAccount({ token }) || [];
-  console.log('channels', channels);
   publicChannels = publicChannels.filter((channel) => channels?.filter((c) => c.username === channel.username))
-  console.log('publicChannels', publicChannels[0]);
-  console.log('channels', channels);
 } catch (error) {
   console.error('error', error);
   return Astro.redirect(`/telegram/apps`);
@@ -39,10 +36,7 @@ try {
 if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
   const data = await Astro.request.formData();
   const key = `active:${publicChannels[0].username}`
-  console.log('key', key)
-  console.log('data', data)
   const b = data.get(key)
-  console.log('b', b)
   try {
     const appId = app.id;
     const response = await createTelegramChannels(
@@ -62,7 +56,6 @@ if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
       },
       { token }
     )
-    console.log('response', response);
 
 
     if (channels) {

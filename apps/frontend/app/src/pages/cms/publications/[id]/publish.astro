@@ -26,14 +26,12 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const text = data.get("text") as string;
     const versionId = '1';
     const raw = JSON.stringify({
       text
     })
     const response = await publishPublicationById({ id }, { token });
-    console.log('response after publishPublicationById', response);
     if (response && response.id) {
       return Astro.redirect(`/cms/publications/${id}`)
     }

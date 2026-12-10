@@ -1,4 +1,5 @@
 ---
+import Layout from '../../layouts/Layout.astro';
 import { BASE_API_URL } from '../../common/constants';
 
 export interface Props {
@@ -62,10 +63,10 @@ if (Astro.request.method === 'POST') {
 ---
 
 <Layout title="Create your workspace">
-  <main class="flex min-h-screen items-center justify-center bg-base-200 p-4">
+  <div class="flex min-h-screen items-center justify-center bg-base-200 p-4">
     <div class="card w-full max-w-md bg-base-100 shadow-xl">
       <div class="card-body">
-        <h1 class="card-title text-2xl">Welcome aboard</h1>
+        <h2 class="card-title text-2xl">Welcome aboard</h2>
         <p class="text-sm opacity-70">
           Pick a name for your workspace. You can rename it later.
         </p>
@@ -97,5 +98,5 @@ if (Astro.request.method === 'POST') {
         </form>
       </div>
     </div>
-  </main>
+  </div>
 </Layout>

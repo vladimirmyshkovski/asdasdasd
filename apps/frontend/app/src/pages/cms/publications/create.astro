@@ -29,7 +29,6 @@ try {
 if (Astro.request.method === "POST") {
 try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const message = data.get("text") as string;
     const startDate = data.get("startDate") as string;
     const endDate = data.get("endDate") as string;
@@ -49,7 +48,6 @@ try {
     {
       token
     });
-    console.log('response after createContent', response);
     const planId = id
     const contentId = response?.id as string;
     // const contentId = data.get("contentId") as string;
@@ -72,12 +70,10 @@ try {
         startDate,
         endDate,
       }
-      console.log('createPublicationData', createPublicationData);
       const response = await createPublication({
         createPublicationData
       },
       { token })
-      console.log('response', response);
       if (response && response.id) {
       return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
       }

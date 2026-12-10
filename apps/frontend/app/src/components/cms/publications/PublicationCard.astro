@@ -8,12 +8,15 @@ interface Props extends Publication { }
 const { id, status, channel } = Astro.props;
 const a = Astro.props;
 const c = Astro.props.content;
-let content =  { text: '', message: '', files: [{ text: '' }] };
-if (c) {
-  content = JSON.parse(c.raw)[0]
+let content = { text: '', message: '', files: [{ text: '' }] };
+if (c?.raw) {
+  try {
+    content = JSON.parse(c.raw)[0] ?? content;
+  } catch {
+    // Malformed CMS payload: fall back to an empty card.
+  }
 }
 
-console.log('content', content);
 
 const fetchPolicy = 'cache-first'
 ---

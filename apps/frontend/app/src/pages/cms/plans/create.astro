@@ -28,7 +28,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const name = data.get("name") as string;
     const channelId = data.get("channelId") as string;
     const startDate = data.get("startDate") as string;
@@ -43,7 +42,6 @@ if (Astro.request.method === "POST") {
       }
     */
     const hasErrors = Object.values(errors).some(msg => msg)
-    console.log('hasErrors', hasErrors);
     if (!hasErrors) {
       const response = await createPlan({
         createPlanData: {
@@ -54,7 +52,6 @@ if (Astro.request.method === "POST") {
         }
       },
       { token })
-      console.log('response in createPlan', response);
       if (response && response.id) {
         return Astro.redirect(`/cms/plans/${response.id}`)
       }

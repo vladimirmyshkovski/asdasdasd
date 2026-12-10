@@ -2,5 +2,6 @@
 // The session cookie is HttpOnly, so only the server can clear it.
 Astro.cookies.delete('edgedb-auth-token', { path: '/' });
 Astro.cookies.delete('edgedb-pkce-verifier', { path: '/' });
+Astro.cookies.delete('kvads-last-seen', { path: '/' });
 return Astro.redirect('/auth/signin', 302);
 ---

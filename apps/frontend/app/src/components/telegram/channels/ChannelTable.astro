@@ -17,7 +17,6 @@ const channels = Astro.props.channels;
 
   if (generalCheckbox) {
     generalCheckbox.addEventListener("click", (event) => {
-      console.log('checkbox')
       if (controls) {
         if ((event.target as HTMLInputElement).checked) {
           controls.style.display = "block";

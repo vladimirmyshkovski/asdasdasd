@@ -77,7 +77,6 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    console.log('data', data)
     const emoji = data.get("emoji") as string;
     const publicationId = data.get("publicationId") as string;
     const count = parseInt(data.get("count") as string) as number;
@@ -104,12 +103,10 @@ if (Astro.request.method === "POST") {
         startDate,
         endDate,
       }
-      console.log('createPublicationEmojisOrderData', createPublicationEmojisOrderData);
       const response = await createPublicationEmojisOrder({
         createPublicationEmojisOrderData
       },
       { token })
-      console.log('response', response);
       if (response && response.id) {
         return Astro.redirect(`/cms/plans/${planDd}/publications/${id}`)
       }

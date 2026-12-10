@@ -24,7 +24,7 @@ let offset = page * limit;
 let path = `/cms/plans/${id}/`
 
 try {
-  const plan = await getPlanById({ id }, { token , fetchPolicy});
+  plan = await getPlanById({ id }, { token , fetchPolicy});
 
   publications  = await getPublicationsByPlanId(
     { planId: id, offset, limit },
@@ -66,7 +66,6 @@ try {
         </div>
       </div>
     </div>
-  </div>
   <div class="flex flex-column justify-center align-center p-5">
     <div class="card w-full shadow-xl">
       <PublicationTable {publications} {offset} {limit} {path} />

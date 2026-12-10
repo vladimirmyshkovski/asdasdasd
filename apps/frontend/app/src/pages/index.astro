@@ -6,7 +6,7 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 ---
-<Layout title="Welcome to Astro.">
+<Layout title="Dashboard">
   <div class="flex flex-column justify-center align-center p-20">
     <div class="stats shadow">
       <div class="stat">
@@ -52,7 +52,14 @@ if (!token) {
         <div class="stat-figure text-secondary">
           <div class="avatar online">
             <div class="w-16 rounded-full">
-              <img src="https://placeimg.com/128/128/people" />
+              <svg
+                aria-hidden="true"
+                class="h-16 w-16 rounded-full bg-primary text-primary-content"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+              </svg>
             </div>
           </div>
         </div>

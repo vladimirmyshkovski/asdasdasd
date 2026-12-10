@@ -26,8 +26,6 @@ try {
       for (const history of channel.history) {
         if (history.reactions) {
           for (const reaction of history.reactions) {
-            console.log('reaction', reaction);
-            console.log('reactionEmoji', reaction.reactionEmoji);
           }
         }
       }
@@ -45,7 +43,11 @@ try {
         <div class="chat-image avatar">
           <div class="w-10 rounded-full">
             <img
-              alt="Tailwind CSS chat bubble component"
+              alt="Avatar"
+              loading="lazy"
+              decoding="async"
+              width="40"
+              height="40"
               src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" />
           </div>
         </div>

@@ -1,5 +1,6 @@
 ---
 import { randomBytes, createHash } from 'node:crypto';
+import { requireAuthBaseUrl } from '../../../utils/cookies';
 
 const generatePKCE = () => {
   const verifier = randomBytes(32).toString('base64url');
@@ -7,9 +8,7 @@ const generatePKCE = () => {
   return { verifier, challenge };
 };
 
-const BASE_URL = 'http://localhost:4000';
-const EDGEDB_AUTH_BASE_URL =
-import.meta.env.EDGEDB_AUTH_BASE_URL;
+const EDGEDB_AUTH_BASE_URL = requireAuthBaseUrl();
 
 const { verifier, challenge } = generatePKCE();
 const redirectUrl = new URL('ui/signup', EDGEDB_AUTH_BASE_URL);

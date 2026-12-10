@@ -43,7 +43,6 @@ const redirectUrl = `/telegram/apps/${id}/verify`;
 if (Astro.request.method === "POST" && Astro.params.id && app.id) {
   try {
     const response = await deactivateById({ id }, { token })
-    console.log(`response in telegram/apps/${id}/deactivate`, response)
     return Astro.redirect(redirectUrl)
   } catch (error) {
     return Astro.redirect(redirectUrl)

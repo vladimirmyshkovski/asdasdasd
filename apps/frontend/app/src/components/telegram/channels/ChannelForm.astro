@@ -14,7 +14,6 @@ interface Props {
 const { id, username } = Astro.props;
 const errors = Astro.props.errors;
 const apps = Astro.props.apps;
-console.log('apps in form', apps);
 ---
 <form method="POST">
   { apps.length > 0 ?
