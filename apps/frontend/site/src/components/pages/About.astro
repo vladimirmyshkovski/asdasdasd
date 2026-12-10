@@ -1,0 +1,13 @@
+---
+import { useTranslations } from "../../i18n";
+
+const t = useTranslations(Astro.currentLocale);
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? "https://app.website.com";
+---
+
+<section class="mx-auto max-w-3xl px-6 py-20">
+  <h1 class="mb-6 text-4xl font-bold">{t("about.title")}</h1>
+  <p class="mb-4 text-xl">{t("about.lead")}</p>
+  <p class="mb-8 text-base-content/80">{t("about.text")}</p>
+  <a href={appUrl} class="btn btn-primary" rel="noopener">{t("about.cta")}</a>
+</section>

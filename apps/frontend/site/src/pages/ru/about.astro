@@ -1,12 +1,13 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/pages/Navbar.astro";
-import Hero from "../../components/pages/index/Hero.astro";
-import Cards from "../../components/pages/Cards.astro";
+import About from "../../components/pages/About.astro";
+import { useTranslations } from "../../i18n";
+
+const t = useTranslations(Astro.currentLocale);
 ---
 
-<Layout title={"About page"}>
+<Layout title={t("meta.about.title")} description={t("meta.about.description")}>
   <Navbar />
-  <Hero />
-  <Cards />
+  <About />
 </Layout>

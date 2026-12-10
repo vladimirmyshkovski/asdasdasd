@@ -1,4 +1,10 @@
-<div id="notifications" class="toast toast-end toast-middle" style="z-index: 2">
+<div
+  id="notifications"
+  class="toast toast-end toast-middle"
+  style="z-index: 2"
+  role="status"
+  aria-live="polite"
+>
 </div>
 <script>
   interface IEvent extends Event {
@@ -21,7 +27,7 @@
     notification.style.transition = "opacity .25s";
     notification.classList.add("alert", `alert-${type}`);
     const span = window.document.createElement("span");
-    span.textContent = message ?? '';
+    span.textContent = message ?? "";
     notification.appendChild(span);
     notification.addEventListener("animationend", () => {
       setTimeout(() => notification.remove(), delay);

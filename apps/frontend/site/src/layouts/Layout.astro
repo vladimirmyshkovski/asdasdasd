@@ -1,30 +1,102 @@
 ---
-export interface Props {
-  title: string;
-}
-
-const { title } = Astro.props;
-import Alert from "../components/base/Alert.astro";
 import Footer from "../components/base/Footer.astro";
 import { ViewTransitions } from "astro:transitions";
+import { useTranslations } from "../i18n";
+
+export interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+
+const locale = Astro.currentLocale ?? "en";
+const t = useTranslations(locale);
+
+const site = Astro.site ?? new URL("https://website.com");
+const pathWithoutLocale =
+  Astro.url.pathname.replace(/^\/ru(?=\/|$)/, "") || "/";
+const enUrl = new URL(pathWithoutLocale, site);
+const ruUrl = new URL(`/ru${pathWithoutLocale}`, site);
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = new URL("/og.png", site);
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "KVADS",
+  url: new URL("/", site).href,
+  logo: new URL("/favicon.svg", site).href,
+}).replace(/</g, "\\u003c");
 ---
 
-<html lang="en" data-theme="corporate">
+<!doctype html>
+<html lang={locale} data-theme="corporate">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1e3a8a" />
     <meta name="generator" content={Astro.generator} />
+
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ru" href={ruUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KVADS" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={locale === "ru" ? "ru_RU" : "en_US"} />
+    <meta
+      property="og:locale:alternate"
+      content={locale === "ru" ? "en_US" : "ru_RU"}
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+
     <ViewTransitions />
     <script>
-      import { initPostHog } from "../utils/posthog";
-      initPostHog();
+      // Analytics and RUM stay out of the critical path; load after the page is idle.
+      const start = () => {
+        void import("../utils/posthog").then(({ initPostHog }) =>
+          initPostHog(),
+        );
+        void import("../utils/observability").then(({ initObservability }) =>
+          initObservability(),
+        );
+      };
+
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(start, { timeout: 2500 });
+      } else {
+        setTimeout(start, 2500);
+      }
     </script>
   </head>
   <body>
-    <Alert />
-    <slot />
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-base-100 focus:px-4 focus:py-2"
+    >
+      {t("nav.skip")}
+    </a>
+    <main id="main">
+      <slot />
+    </main>
     <Footer />
   </body>
 </html>

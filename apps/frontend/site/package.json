@@ -6,36 +6,37 @@
   "scripts": {
     "start": "astro",
     "start:dev": "astro dev",
-    "lint": "prettier \"**/*.{js,jsx,ts,tsx,md,mdx,astro}\"",
-    "lint:fix": "prettier --write  \"**/*.{js,jsx,ts,tsx,md,mdx,astro}\"",
+    "lint": "eslint --ext .astro,.ts,.js src && prettier --check \"src/**/*.{astro,ts,js,json,md}\"",
+    "lint:fix": "eslint --ext .astro,.ts,.js src --fix && prettier --write \"src/**/*.{astro,ts,js,json,md}\"",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "i18n:install": "astro-i18n install",
-    "i18n:sync": "astro-i18n sync"
+    "check": "astro check",
+    "test": "node --experimental-strip-types --test src/i18n/i18n.test.ts",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
     "@astrojs/netlify": "^3.1.1",
     "@astrojs/node": "^7.0.0",
     "@astrojs/tailwind": "^5.0.3",
-    "@astrojs/ts-plugin": "^1.10.9",
-    "@astrojs/vercel": "^6.0.1",
     "astro": "^4.0.3",
     "daisyui": "^2.52.0",
-    "tailwindcss": "^3.3.6",
-    "typescript": "^5.3.3",
     "posthog-js": "^1.383.0",
-    "zod": "^3.22.4"
+    "tailwindcss": "^3.3.6",
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/ts-plugin": "^1.10.9",
+    "@typescript-eslint/eslint-plugin": "^6.13.2",
     "@typescript-eslint/parser": "^6.13.2",
     "eslint": "^8.55.0",
     "eslint-plugin-astro": "^1.7.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "prettier": "^3.8.3",
     "prettier-config-standard": "^7.0.0",
-    "prettier-plugin-astro": "^0.14.1"
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.3.3"
   },
   "engines": {
     "node": "22.9.0",

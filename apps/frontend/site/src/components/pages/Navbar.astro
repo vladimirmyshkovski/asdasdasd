@@ -1,18 +1,41 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations } from "../../i18n";
 
-// defaultLocale is "es"
-const locale = Astro.currentLocale || "en";
-const indexURL = getRelativeLocaleUrl(locale, "/");
+const locale = Astro.currentLocale ?? "en";
+const t = useTranslations(locale);
+const indexUrl = getRelativeLocaleUrl(locale, "/");
+const aboutUrl = getRelativeLocaleUrl(locale, "/about");
+
+const otherLocale = locale === "ru" ? "en" : "ru";
+const pathWithoutLocale =
+  Astro.url.pathname.replace(/^\/ru(?=\/|$)/, "") || "/";
+const switchUrl = getRelativeLocaleUrl(otherLocale, pathWithoutLocale);
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? "https://app.website.com";
 ---
 
-<div
-  class="navbar sticky top-0 z-30 flex h-16 w-full bg-opacity-10 backdrop-blur transition-all duration-100 bg-base-100 text-base-content shadow-sm"
->
-  <div class="flex-1">
-    <a href={indexURL} class="btn btn-ghost normal-case text-xl">KVADS</a>
-  </div>
-  <div class="flex-none">
-    <a href="/auth/login" class="btn btn-outline btn-success"> Login</a>
-  </div>
-</div>
+<header>
+  <nav
+    class="navbar sticky top-0 z-30 flex h-16 w-full bg-base-100 text-base-content shadow-sm"
+    aria-label="Main"
+  >
+    <div class="flex-1">
+      <a href={indexUrl} class="btn btn-ghost normal-case text-xl"
+        >{t("nav.home")}</a
+      >
+    </div>
+    <ul class="flex-none menu menu-horizontal items-center gap-2">
+      <li><a href={aboutUrl}>{t("nav.about")}</a></li>
+      <li>
+        <a href={switchUrl} hreflang={otherLocale} lang={otherLocale}
+          >{otherLocale.toUpperCase()}</a
+        >
+      </li>
+      <li>
+        <a href={appUrl} class="btn btn-outline btn-success" rel="noopener"
+          >{t("nav.login")}</a
+        >
+      </li>
+    </ul>
+  </nav>
+</header>

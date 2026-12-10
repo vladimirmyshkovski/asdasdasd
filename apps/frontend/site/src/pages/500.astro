@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations } from "../i18n";
+
+const locale = Astro.url.pathname.startsWith("/ru") ? "ru" : "en";
+const t = useTranslations(locale);
+const homeUrl = getRelativeLocaleUrl(locale, "/");
+---
+
+<Layout
+  title={t("meta.serverError.title")}
+  description={t("meta.serverError.description")}
+  noindex
+>
+  <section class="mx-auto max-w-2xl px-6 py-24 text-center">
+    <h1 class="mb-4 text-4xl font-bold">{t("serverError.title")}</h1>
+    <p class="mb-8">{t("serverError.text")}</p>
+    <a href={homeUrl} class="btn btn-primary">{t("serverError.cta")}</a>
+  </section>
+</Layout>
