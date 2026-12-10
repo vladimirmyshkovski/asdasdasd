@@ -140,16 +140,12 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         nowpaymentsPaymentUrl: 'https://nowpayments.io/pay/np-1',
         nowpaymentsStatus: 'invoice_paid',
       } as never);
-      app.walletDb.getWalletByOrganizationId.mockResolvedValue({
-        id: uuid(),
-        organizationId: orgId,
-        balancesJson: JSON.stringify({ [ResourceType.USD]: 100 }),
-        planId: null,
-        planExpiresAt: new Date(),
-        isActive: true,
-      } as never);
       app.invoiceDb.markInvoicePaid.mockResolvedValue({ id: invoiceId });
-      app.walletDb.updateWalletBalances.mockResolvedValue(undefined);
+      app.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: true,
+        walletId: uuid(),
+        balance: 5100,
+      });
       app.ledgerDb.createLedgerEntry.mockResolvedValue(undefined);
 
       const result = await invoiceService.processNowPaymentsWebhook({
@@ -160,11 +156,11 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
 
       expect(result.received).toBe(true);
       expect(app.invoiceDb.markInvoicePaid).toHaveBeenCalledWith(invoiceId);
-      expect(app.walletDb.updateWalletBalances).toHaveBeenCalledTimes(1);
-      const callArgs = app.walletDb.updateWalletBalances.mock.calls[0];
-      expect(callArgs[0]).toBeDefined();
-      const newBalances = JSON.parse(callArgs[1] as string);
-      expect(newBalances[ResourceType.USD]).toBe(5100);
+      expect(app.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.USD,
+        amountCents,
+      );
 
       expect(app.ledgerDb.createLedgerEntry).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -178,10 +174,9 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
       );
     });
 
-    it('creates wallet when invoice_paid but wallet does not exist yet', async () => {
+    it('credits the wallet when it does not exist yet (created in the transaction)', async () => {
       const invoiceId = uuid();
       const orgId = uuid();
-      const newWalletId = uuid();
 
       app.invoiceDb.getInvoiceById.mockResolvedValue({
         id: invoiceId,
@@ -191,19 +186,12 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         status: 'Paid',
         planId: null,
       } as never);
-      app.walletDb.getWalletByOrganizationId
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce({
-          id: newWalletId,
-          organizationId: orgId,
-          balancesJson: '{}',
-          planId: null,
-          planExpiresAt: new Date(),
-          isActive: true,
-        } as never);
       app.invoiceDb.markInvoicePaid.mockResolvedValue({ id: invoiceId });
-      app.walletDb.createWallet.mockResolvedValue(undefined);
-      app.walletDb.updateWalletBalances.mockResolvedValue(undefined);
+      app.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: true,
+        walletId: uuid(),
+        balance: 1000,
+      });
       app.ledgerDb.createLedgerEntry.mockResolvedValue(undefined);
 
       await invoiceService.processNowPaymentsWebhook({
@@ -212,9 +200,14 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         paymentId: 'np-1',
       });
 
-      expect(app.walletDb.createWallet).toHaveBeenCalledWith(orgId);
-      const callArgs = app.walletDb.updateWalletBalances.mock.calls[0];
-      expect(JSON.parse(callArgs[1] as string)[ResourceType.USD]).toBe(1000);
+      expect(app.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.USD,
+        1000,
+      );
+      expect(app.ledgerDb.createLedgerEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ currentBalanceCents: 1000 }),
+      );
     });
 
     it('credits the wallet only once when invoice_paid is replayed', async () => {
@@ -229,7 +222,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
 
       expect(result).toEqual({ received: true, status: 'duplicate' });
       expect(app.invoiceDb.markInvoicePaid).toHaveBeenCalledWith(invoiceId);
-      expect(app.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.walletDb.applyBalanceDelta).not.toHaveBeenCalled();
       expect(app.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
 
@@ -247,7 +240,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         invoiceId,
         'Pending',
       );
-      expect(app.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.walletDb.applyBalanceDelta).not.toHaveBeenCalled();
       expect(app.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
 
@@ -265,7 +258,7 @@ describe('InvoiceService (e2e, mocked Gel + NowPayments)', () => {
         invoiceId,
         'Cancelled',
       );
-      expect(app.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.walletDb.applyBalanceDelta).not.toHaveBeenCalled();
     });
 
     it('handles missing invoiceId gracefully (return ignored)', async () => {

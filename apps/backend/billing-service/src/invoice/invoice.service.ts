@@ -193,9 +193,10 @@ export class InvoiceService {
 
   /**
    * Credit the org's wallet and insert a Completed Credit ledger entry.
-   * NOTE: no row-level lock on invoice — concurrent webhooks for the
-   * same invoiceId may double-credit. SELECT FOR UPDATE is a known
-   * follow-up; see TASKS/143.
+   * The balance delta is applied inside a transaction, so concurrent
+   * webhooks for different invoices cannot overwrite each other; the
+   * same invoice cannot be credited twice because `markInvoicePaid` is
+   * an atomic status transition.
    */
   private async creditWalletOnPayment(invoiceId: string): Promise<void> {
     const invoice = await this.db.getInvoiceById(invoiceId);
@@ -204,35 +205,17 @@ export class InvoiceService {
       return;
     }
 
-    let wallet = await this.walletDb.getWalletByOrganizationId(
+    const credit = await this.walletDb.applyBalanceDelta(
       invoice.organizationId,
+      ResourceType.USD,
+      invoice.amountCents,
     );
-    if (!wallet) {
-      await this.walletDb.createWallet(invoice.organizationId);
-      wallet = await this.walletDb.getWalletByOrganizationId(
-        invoice.organizationId,
-      );
-    }
-    if (!wallet) {
+    if (!credit.ok) {
       this.logger.error(
-        `creditWalletOnPayment: failed to create wallet for org ${invoice.organizationId}`,
+        `creditWalletOnPayment: cannot credit org ${invoice.organizationId} (${credit.reason})`,
       );
       return;
     }
-
-    const balances: Record<string, number> = JSON.parse(
-      wallet.balancesJson || '{}',
-    );
-    const currentUsd = balances[ResourceType.USD] ?? 0;
-    const newBalances = {
-      ...balances,
-      [ResourceType.USD]: currentUsd + invoice.amountCents,
-    };
-
-    await this.walletDb.updateWalletBalances(
-      wallet.id,
-      JSON.stringify(newBalances),
-    );
 
     await this.ledgerDb.createLedgerEntry({
       organizationId: invoice.organizationId,
@@ -241,7 +224,7 @@ export class InvoiceService {
       amountCents: invoice.amountCents,
       resourceType: ResourceType.USD,
       status: TransactionStatus.Completed,
-      currentBalanceCents: newBalances[ResourceType.USD],
+      currentBalanceCents: credit.balance,
       description: `Invoice ${invoiceId} paid via NowPayments`,
     });
 
