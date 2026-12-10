@@ -50,6 +50,7 @@ export * from './sendCodeById.dto';
 export * from './verifyCodeById.dto';
 export * from './updateTelegramAppPhoneCodeHashById.dto';
 export * from './updateTelegramAppActiveById.dto';
+export * from './setTelegramAppConnectionState.dto';
 export * from './errorTypes';
 export * from './deleteTelegramAppById.dto';
 // export * from './signInByAppId.dto';
