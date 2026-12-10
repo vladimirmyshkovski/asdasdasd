@@ -277,8 +277,8 @@ export namespace $default {
     "createdPublicationsCount": number;
     "publishedPublicationsCount": number;
     "totalPublicationsCount": number;
-    "organizationId": string;
     "plannedPublicationsCount": number;
+    "organizationId": string;
     "publications": Publication[];
     "archivedPublications": Publication[];
     "createdPublications": Publication[];
@@ -297,6 +297,7 @@ export namespace $default {
     "processedOrdersCount": number;
     "totalOrdersCount": number;
     "organizationId": string;
+    "autoImported"?: boolean | null;
     "content"?: Content | null;
     "plan": Plan;
     "orders": PublicationActionOrder[];
@@ -313,19 +314,19 @@ export namespace $default {
     "status": PublicationActionOrderStatus;
     "completed": boolean;
     "totalExecutionsCount": number;
-    "archivedExecutionsCount": number;
-    "completedExecutionsCount": number;
     "processedExecutionsCount": number;
     "createdExecutionsCount": number;
+    "completedExecutionsCount": number;
     "canceledExecutionsCount": number;
+    "archivedExecutionsCount": number;
     "expireAt"?: Date | null;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];
+    "createdExecutions": PublicationActionOrderExecution[];
+    "canceledExecutions": PublicationActionOrderExecution[];
     "archivedExecutions": PublicationActionOrderExecution[];
     "completedExecutions": PublicationActionOrderExecution[];
     "processedExecutions": PublicationActionOrderExecution[];
-    "createdExecutions": PublicationActionOrderExecution[];
-    "canceledExecutions": PublicationActionOrderExecution[];
   }
   export interface PublicationActionOrderExecution extends base.Timestamp, base.Event, base.SoftDeleteble {
     "status": PublicationActionOrderStatus;
@@ -347,8 +348,8 @@ export namespace $default {
   export type PublicationStatus = "Archived" | "Created" | "Planned" | "Published";
   export interface PublicationViewsOrder extends PublicationActionOrder {}
   export interface Tag extends std.$Object {
-    "slug": string;
     "name": string;
+    "slug": string;
     "language": Language;
   }
 }

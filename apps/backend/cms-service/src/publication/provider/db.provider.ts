@@ -3,6 +3,7 @@ import { GelService } from '@kvads/gel-module';
 import {
   GetPublicationByIdArgs,
   GetPublicationByIdReturns,
+  GetPublicationByPostIdReturns,
   GetPublicationsByPlanIdArgs,
   GetPublicationsByPlanIdReturns,
   GetPublicationsByPlanChannelIdReturns,
@@ -13,6 +14,7 @@ import {
   UpdatePublicationByIdReturns,
   createPublication,
   getPublicationById,
+  getPublicationByPostId,
   getPublicationsByChannelId as getPublicationsByChannelIdQuery,
   getPublicationsByPlanChannelId,
   getPublicationsByPlanId,
@@ -69,6 +71,7 @@ export class PublicationDatabaseProvider {
       endDate,
       postId,
       status,
+      autoImported,
     } = request;
 
     const now = new Date();
@@ -86,8 +89,20 @@ export class PublicationDatabaseProvider {
       startDate: effectiveStartDate,
       endDate: effectiveEndDate,
       status: status == undefined ? 'Created' : (status as PublicationStatus),
+      autoImported: autoImported === true,
     });
     return { id };
+  }
+
+  /**
+   * Publication that was created for the given telegram post. Used by the
+   * auto-import to detect that the messages were imported before.
+   */
+  async getPublicationByPostId(request: {
+    postId: string;
+    organizationId: string;
+  }): Promise<GetPublicationByPostIdReturns | null> {
+    return await getPublicationByPostId(this.$gel.client, request);
   }
 
   async getPublicationById(

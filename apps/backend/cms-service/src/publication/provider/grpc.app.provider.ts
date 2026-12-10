@@ -7,6 +7,8 @@ import {
 import {
   CreateTelegramPostRequest,
   CreateTelegramPostResponse,
+  GetTelegramPostIdsByTgIdsRequest,
+  GetTelegramPostIdsByTgIdsResponse,
   TELEGRAM_POST_SERVICE_NAME,
   TelegramPostServiceController,
 } from '@kvads/proto/target/telegram/post.pb';
@@ -46,6 +48,18 @@ export class TelegramPostGrpcServiseProvider implements OnModuleInit {
   ): Promise<CreateTelegramPostResponse> {
     return parseGRPCResponse(
       await this.telegramPostGRPCService.createTelegramPost(request),
+    );
+  }
+
+  /**
+   * Posts of a channel that contain the given telegram message ids. Used by
+   * the auto-import to detect that the messages were imported before.
+   */
+  public async getTelegramPostIdsByTgIds(
+    request: GetTelegramPostIdsByTgIdsRequest,
+  ): Promise<GetTelegramPostIdsByTgIdsResponse> {
+    return parseGRPCResponse(
+      await this.telegramPostGRPCService.getTelegramPostIdsByTgIds(request),
     );
   }
 }
