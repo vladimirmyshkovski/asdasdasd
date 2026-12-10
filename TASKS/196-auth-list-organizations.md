@@ -1,6 +1,6 @@
 # Task #196: auth-service listOrganizations returns the account's organizations
 
-**Status**: In Progress
+**Status**: Done — merged in PR #240
 **Branch**: `feature/196-auth-list-organizations`
 **Source**: T3 `§12 Implement listOrganizations` in
 [`docs/PRODUCTION_READINESS.json`](../docs/PRODUCTION_READINESS.json)
@@ -43,3 +43,10 @@ The existing e2e only asserted HTTP 200, so the empty list was invisible.
   `organizationId` (field 2); the service comment claiming otherwise was stale.
 - `description` is not a field of `auth::Organization`, so the response keeps
   it empty — same as `getOrganization`.
+
+## Result
+
+Merged in PR #240. `GET /auth/organizations` now returns the organizations of
+the API key's account (sorted, `total` set), the T3 item is gone from
+`PRODUCTION_READINESS.json`/`.md`, and the score is unchanged at 86/100
+(T3 is unscored).
