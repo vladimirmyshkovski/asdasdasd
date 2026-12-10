@@ -23,14 +23,14 @@ export const onRequest = async (context, next) => {
     !AUTH_ROUTES.find((route) => context.request.url.includes(route)) &&
     !CALLBACK_ROUTES.find((route) => context.request.url.includes(route))
   ) {
-    const isAuth = context.cookies.get(`gel-auth-token`, '');
+    const isAuth = context.cookies.get(`edgedb-auth-token`, '');
 
     if (!isAuth) {
       const { verifier, challenge } = generatePKCE();
       const redirectUrl = new URL(`ui/signin`, GEL_AUTH_BASE_URL);
       redirectUrl.searchParams.set('challenge', challenge);
 
-      context.cookies.set(`gel-pkce-verifier`, verifier, {
+      context.cookies.set(`edgedb-pkce-verifier`, verifier, {
         path: '/',
         httpOnly: true,
         secure: true,
