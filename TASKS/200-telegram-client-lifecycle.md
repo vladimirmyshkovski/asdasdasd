@@ -1,6 +1,6 @@
 # Task #200: fix telegram-service MTProto client lifecycle
 
-**Status**: In Progress
+**Status**: Done — merged in PR #245
 **Branch**: `feature/200-telegram-client-lifecycle`
 **Source**: port of [`#243`](https://github.com/vladimirmyshkovski/asdasdasd/pull/243)
 by @drdrake6 (original task #198, number taken by #242)
@@ -74,3 +74,10 @@ task #199 needs: a destroyed client never receives updates again.
   so without `CommonModule` in its imports the service failed at startup with
   `can't resolve dependencies ... TelegramClientProvider`. Caught by the local
   e2e stack, not by the unit suite.
+
+## Result
+
+Merged in PR #245. The port also fixed the missing `CommonModule` import in
+`TelegramAuthModule`; the local e2e stack caught the startup failure
+(`can't resolve dependencies … TelegramClientProvider`), and the full suite
+went 22/22 suites, 265 passed, 1 skipped.
