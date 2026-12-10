@@ -235,10 +235,20 @@ export class PostTelegramChannelService {
 
     const { client } = channel;
     try {
+      const diff = ContentComparor.calcDiff(oldContent, newContent);
+      // Telegram does not allow extending an album that was already
+      // published, so the update is rejected before anything is changed.
+      if (diff.addedFiles.length > 0) {
+        return {
+          error: {
+            code: TelegramChannelServiceErrorCode.CAN_NOT_ADD_FILE_WHILE_EDITING,
+            message: 'CAN_NOT_ADD_MESSAGES_TO_PUBLISHED_POST',
+          },
+        };
+      }
       const newFiles = await this.baseService.helper.groupMessages(
         newContent.files,
       );
-      const diff = ContentComparor.calcDiff(oldContent, newContent);
       await this.baseService.clientProvider.connect(client.apiId);
 
       const deleteMessagesIds = await this.deleteMessagesFromPost(post, diff);

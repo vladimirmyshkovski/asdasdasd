@@ -22,6 +22,7 @@ const CMS_TO_CONTENT_PROTO: Record<CmsErrorCode, ContentServiceErrorCode> = {
   INVALID_START_DATE: ContentServiceErrorCode.INVALID_ID,
   INVALID_END_DATE: ContentServiceErrorCode.INVALID_ID,
   IS_NOT_DELETED: ContentServiceErrorCode.IS_NOT_DELETED,
+  CONTENT_CONFLICT: ContentServiceErrorCode.CONFLICT,
   UNRECOGNIZED: ContentServiceErrorCode.UNRECOGNIZED,
 };
 

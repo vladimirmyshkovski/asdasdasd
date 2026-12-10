@@ -22,6 +22,7 @@ const CMS_TO_PLAN_PROTO: Record<CmsErrorCode, PlanServiceErrorCode> = {
   INVALID_START_DATE: PlanServiceErrorCode.INVALID_ID,
   INVALID_END_DATE: PlanServiceErrorCode.INVALID_ID,
   IS_NOT_DELETED: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,
+  CONTENT_CONFLICT: PlanServiceErrorCode.UNRECOGNIZED,
   UNRECOGNIZED: PlanServiceErrorCode.UNRECOGNIZED,
 };
 

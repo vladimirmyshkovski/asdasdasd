@@ -43,6 +43,7 @@ function mapCmsCodeToPublicationProto(
     case 'PLAN_IS_NOT_DELETED':
     case 'INVALID_RAW':
     case 'DOES_NOT_EXIST':
+    case 'CONTENT_CONFLICT':
     case 'UNRECOGNIZED':
       return PublicationServiceErrorCode.UNRECOGNIZED;
   }

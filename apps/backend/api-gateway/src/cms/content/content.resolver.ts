@@ -34,6 +34,7 @@ export class ContentResolver {
           createdAt: new Date(),
           updatedAt: new Date(),
           isDeleted: false,
+          messages: [],
         };
       }
     }
@@ -72,6 +73,7 @@ export class ContentResolver {
           createdAt: new Date(),
           updatedAt: new Date(),
           isDeleted: false,
+          messages: [],
         };
       }
     }

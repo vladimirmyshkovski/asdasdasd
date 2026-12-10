@@ -47,35 +47,20 @@ export type GetContentsReturns = Array<{
 
 export function getContents(client: Executor, args: GetContentsArgs): Promise<GetContentsReturns>;
 
-export type GetMessageContentArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type GetMessageContentReturns = {
-  "prev": string | null;
-  "text": string | null;
-  "url": string | null;
-  "content": {
-    "id": string;
-  };
-} | null;
-
-export function getMessageContent(client: Executor, args: GetMessageContentArgs): Promise<GetMessageContentReturns>;
-
 export type GetMessageContentByContentIdArgs = {
   readonly "contentId": string;
   readonly "organizationId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
 };
 
-export type GetMessageContentByContentIdReturns = Array<{
-  "id": string;
-  "prev": string | null;
-  "text": string | null;
-  "url": string | null;
-}>;
+export type GetMessageContentByContentIdReturns = {
+  "messages": Array<{
+    "id": string;
+    "position": number | null;
+    "prev": string | null;
+    "text": string | null;
+    "url": string | null;
+  }>;
+} | null;
 
 export function getMessageContentByContentId(client: Executor, args: GetMessageContentByContentIdArgs): Promise<GetMessageContentByContentIdReturns>;
 
@@ -144,6 +129,7 @@ export function updateContentById(client: Executor, args: UpdateContentByIdArgs)
 export type CreateMessageContentArgs = {
   readonly "contentId": string;
   readonly "organizationId": string;
+  readonly "position": number;
   readonly "prevId"?: string | null;
   readonly "text"?: string | null;
   readonly "url"?: string | null;
@@ -151,24 +137,22 @@ export type CreateMessageContentArgs = {
 
 export type CreateMessageContentReturns = {
   "id": string;
-};
+} | null;
 
 export function createMessageContent(client: Executor, args: CreateMessageContentArgs): Promise<CreateMessageContentReturns>;
 
-export type UpdateMessageContentByIdArgs = {
+export type LinkMessageContentArgs = {
   readonly "contentId": string;
-  readonly "id": string;
+  readonly "messageId": string;
   readonly "organizationId": string;
-  readonly "prevId"?: string | null;
-  readonly "text"?: string | null;
-  readonly "url"?: string | null;
+  readonly "position": number;
 };
 
-export type UpdateMessageContentByIdReturns = {
+export type LinkMessageContentReturns = {
   "id": string;
 } | null;
 
-export function updateMessageContentById(client: Executor, args: UpdateMessageContentByIdArgs): Promise<UpdateMessageContentByIdReturns>;
+export function linkMessageContent(client: Executor, args: LinkMessageContentArgs): Promise<LinkMessageContentReturns>;
 
 export type CreatePlanArgs = {
   readonly "channelId": string;

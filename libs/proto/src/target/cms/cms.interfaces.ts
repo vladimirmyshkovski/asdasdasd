@@ -259,6 +259,7 @@ export namespace $default {
     "prev"?: string | null;
     "versionId": string;
     "organizationId": string;
+    "messages": MessageContent[];
   }
   export interface Language extends std.$Object {
     "name": string;
@@ -268,7 +269,6 @@ export namespace $default {
     "prev"?: string | null;
     "text"?: string | null;
     "url"?: string | null;
-    "content": Content;
   }
   export interface Plan extends base.Timestamp, base.Event, base.SoftDeleteble {
     "name": string;

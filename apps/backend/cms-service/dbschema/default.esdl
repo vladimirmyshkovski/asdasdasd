@@ -93,7 +93,7 @@ module default {
 
   type Content extending base::Timestamp, base::SoftDeleteble{
     annotation title := 'Content';
-    annotation description := 'Canonical content entity. The raw JSON field holds the validated source data. MessageContent entries are read-only derived projections of Content.raw.';
+    annotation description := 'Versioned content entity. Every version owns an ordered album of MessageContent entries linked through the messages link.';
     required organizationId: uuid;
     required versionId: str {
       default := '1';
@@ -115,6 +115,14 @@ module default {
       annotation description := "Link on next version of this content if such one exist";
     }
 
+    multi messages: MessageContent {
+      position: int64 {
+        annotation title := 'Position';
+        annotation description := "Order of the message inside the album of this content version";
+      };
+      on target delete allow;
+    };
+
     index on (.versionId);
     index on (.raw);
     index on (.organizationId);
@@ -122,11 +130,7 @@ module default {
 
   type MessageContent extending base::Timestamp, base::SoftDeleteble{
     annotation title := 'Message Content';
-    annotation description := 'Read-only derived projection of Content.raw. Entries are created from the canonical Content.raw field and should not be written to directly.';
-    required content: Content{
-      annotation title := 'Content';
-      annotation description := "Content of post which consist this message";
-    }
+    annotation description := 'Immutable generation of a single message. Rows are shared between content versions, so an unchanged message keeps the same id in every version that contains it.';
     text: str{
       annotation title := 'Text (String)';
       annotation description := "Message text or file caption";
