@@ -7,7 +7,6 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tbilisi"
-    target-branch: "11_12_25_ivan"
     open-pull-requests-limit: 10
     groups:
       production-dependencies:
@@ -18,7 +17,7 @@ updates:
       - "dependencies"
       - "dependabot"
     commit-message:
-      prefix: "deps"
+      prefix: "chore(deps)"
 
   - package-ecosystem: "npm"
     directory: "/"
@@ -28,6 +27,12 @@ updates:
     allow:
       - dependency-name: "husky"
       - dependency-name: "@types/*"
+    groups:
+      dev-types:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "dev-only"
+    commit-message:
+      prefix: "chore(deps)"
