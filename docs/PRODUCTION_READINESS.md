@@ -55,6 +55,8 @@
 
 ## Recent milestones (append-only)
 
+- **2026-12-11** — **telegram-gateway §1 typed user payloads closed** — TASKS/205. All 34 inline `{ token: string; account: string }` annotations across the 7 telegram REST/GQL files replaced with the existing `JwtUserPayload` interface (`@auth/types/jwt-user.payload`). Type-only change: lint/build green, no runtime behaviour. Remaining T3: §9 happy paths, §4 proxy throttles, §13 per-subdomain docs.
+
 - **2026-12-11** — **telegram-gateway §8 Swagger coverage closed** — TASKS/204. `@ApiOperation` added to the last undocumented controller (`telegram/channels`, 7 endpoints), with summaries and the required `TelegramChannel*` permission in each description. Metadata only, no runtime change; lint/build green. Remaining T3: §9 happy paths, §4 proxy throttles, §1 typed user payloads, §13 per-subdomain docs.
 
 - **2026-12-10** — **auth permissions split: OrgUpdate / OrgDelete / ApiKeyManage** — TASKS/203. Organization update, organization delete/soft-delete and API-key management no longer share `OrgChangeRoles`. Enum extended (27 → 30) in migrations `00022`/`00023`, `create_admin_role` updated, and existing `Owner`/`Admin` roles backfilled. Gateway REST + GQL use the dedicated permissions; e2e pins the split (`OrgUpdate` can PATCH but not DELETE, `ApiKeyManage` can mint keys but not edit the org, no-permission callers get 403). Signed internal gRPC context remains the only §3 item.

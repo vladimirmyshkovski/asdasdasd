@@ -105,11 +105,6 @@
           "points_potential": 2
         },
         {
-          "item": "§1 Inline anon user types → JwtUserPayload",
-          "section": "1",
-          "points_potential": 1
-        },
-        {
           "item": "§13 Per-subdomain documentation",
           "section": "13",
           "points_potential": 1
@@ -120,7 +115,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §1 typed user payloads, §13 docs (§8 Swagger closed in task #204)."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §13 docs (§1 typed user payloads closed in task #205) (§8 Swagger closed in task #204)."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",

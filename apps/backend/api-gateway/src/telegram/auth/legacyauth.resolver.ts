@@ -2,6 +2,7 @@ import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { GqlAuthGuard, GqlUser } from '@auth';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import {
   Logger as CommonLogger,
   ConsoleLogger,
@@ -26,7 +27,7 @@ export class TelegramLegacyAuthResolver {
   @UseGuards(GqlAuthGuard)
   async sendCodeByAppId(
     @Args('id') id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return await this.telegramLegacyAuthService.sendCodeByAppId({
@@ -40,7 +41,7 @@ export class TelegramLegacyAuthResolver {
   async verifyCodeByAppId(
     @Args('id') id: string,
     @Args('code') code: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return await this.telegramLegacyAuthService.verifyCodeByAppId({
