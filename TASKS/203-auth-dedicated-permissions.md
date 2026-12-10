@@ -1,6 +1,6 @@
 # Task #203: dedicated OrgUpdate / OrgDelete / ApiKeyManage permissions
 
-**Status**: In Progress
+**Status**: Done — merged in PR #247
 **Branch**: `feature/203-auth-dedicated-permissions`
 **Depends on**: nothing
 
@@ -60,3 +60,11 @@ for caller identity; this task only removes the permission over-grant.
 - `checkPermission` is generic (`permission: string`), so no proto change.
 - `Manager` deliberately does not get the new permissions (it never had
   `OrgChangeRoles`); only Owner (sentinel) and Admin gain them.
+
+## Result
+
+Merged in PR #247 (`d827aa303`). Fresh-DB local e2e: 23/23 suites, 283 passed,
+1 skipped; both migrations applied from scratch, seeds and backfill in place.
+Quality Gate / Build green. The remaining auth-service §3 item is the signed
+internal gRPC context, which is a separate design decision (secret
+distribution), not a permission rename.
