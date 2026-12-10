@@ -1,6 +1,6 @@
 # Task #194: Content versioning — shared MessageContent rows (port of #222)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/194-content-version-sharing`
 **Source**: PR #222 (`fix/version-content-system`, @drdrake6) — ported onto develop, not cherry-picked
 
@@ -54,3 +54,10 @@ edited message could not be told apart from a replaced one.
   the generated interfaces were regenerated on Gel 7.1 against develop's
   schema, migration `00014` was created `ONTO m1mkdg7`.
 - `cache.provider.ts` from the PR is dropped — develop removed that file.
+
+## Result
+
+Merged in PR #238 (`a4554025c feat(cms): #194 share MessageContent rows between content versions`).
+All acceptance items above are green; `pnpm test:e2e:local:teardown` ran
+22 suites / 265 passed / 1 skipped. Original author @drdrake6 credited in the
+commit trailer.
