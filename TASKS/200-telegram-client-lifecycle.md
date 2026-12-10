@@ -68,5 +68,9 @@ task #199 needs: a destroyed client never receives updates again.
   `destroy()`, which is why the destroyed instance must leave the pool.
 - The idle timeout stays off by default: the client lives until it is turned
   off explicitly, as decided for the listening mode.
-- Ported byte-for-byte from #243 (base `1c757692c`) onto current `develop`;
-  only the task number changed. Original commit: `cfb7a4755`.
+- Ported from #243 (base `1c757692c`) onto current `develop`; the original
+  commit is `cfb7a4755`. The port also fixes a wiring gap the original PR
+  missed: `TelegramAuthModule` declares `TelegramAppDatabaseProvider` itself,
+  so without `CommonModule` in its imports the service failed at startup with
+  `can't resolve dependencies ... TelegramClientProvider`. Caught by the local
+  e2e stack, not by the unit suite.

@@ -7,6 +7,7 @@ import { TelegramAuthenticationClientProvider } from './provider';
 import { gelClient } from './clients';
 import { TelegramAppClientParser, TelegramAppDatabaseProvider } from '../app';
 import { GelModule } from '@kvads/gel-module';
+import { CommonModule } from '../common/common.module';
 import { TelegramLegacyAuthService } from './legacyauth.service';
 import { TelegramLegacyAuthController } from './legacyauth.controller';
 import { ClientsModule } from '@nestjs/microservices';
@@ -18,6 +19,7 @@ import {
 @Module({
   imports: [
     GelModule.register(gelClient),
+    CommonModule,
 
     ClientsModule.register([
       TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS,
