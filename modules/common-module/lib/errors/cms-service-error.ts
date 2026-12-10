@@ -36,6 +36,7 @@ export type CmsErrorCode =
   | "INVALID_START_DATE"
   | "INVALID_END_DATE"
   | "IS_NOT_DELETED"
+  | "CONTENT_CONFLICT"
   | "UNRECOGNIZED";
 
 export interface CmsServiceErrorInit {

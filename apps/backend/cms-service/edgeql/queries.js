@@ -48,32 +48,19 @@ limit <optional int64>$limit`, args);
 
 module.exports.getContents = getContents;
 
-async function getMessageContent(client, args) {
-  return client.querySingle(`\
-select MessageContent {
-  content,
-  prev,
-  text,
-  url
-}
-filter .id = <uuid>$id and .content.organizationId = <uuid>$organizationId
-limit 1`, args);
-
-}
-
-module.exports.getMessageContent = getMessageContent;
-
 async function getMessageContentByContentId(client, args) {
-  return client.query(`\
-select MessageContent {
-  id,
-  prev,
-  text,
-  url
+  return client.querySingle(`\
+select Content {
+  messages: {
+    id,
+    prev,
+    text,
+    url,
+    position := @position
+  }
 }
-filter .content.id = <uuid>$contentId and .content.organizationId = <uuid>$organizationId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
+filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId
+limit 1`, args);
 
 }
 
@@ -145,32 +132,38 @@ set{
 module.exports.updateContentById = updateContentById;
 
 async function createMessageContent(client, args) {
-  return client.queryRequiredSingle(`\
-insert MessageContent {
-  content := (( select Content filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId )),
-  prev := <optional uuid>$prevId,
-  text := <optional str>$text,
-  url := <optional str>$url
+  return client.querySingle(`\
+update Content
+filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId
+set {
+  messages += (
+    insert MessageContent {
+      prev := <optional uuid>$prevId,
+      text := <optional str>$text,
+      url := <optional str>$url,
+      @position := <int64>$position
+    }
+  )
 }`, args);
 
 }
 
 module.exports.createMessageContent = createMessageContent;
 
-async function updateMessageContentById(client, args) {
+async function linkMessageContent(client, args) {
   return client.querySingle(`\
-update MessageContent
-filter .id = <uuid>$id and .content.organizationId = <uuid>$organizationId
-set{
-    content := (( select Content filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId )),
-    prev := <optional uuid>$prevId,
-    text := <optional str>$text,
-    url := <optional str>$url
+update Content
+filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId
+set {
+  messages += (
+    select detached MessageContent { @position := <int64>$position }
+    filter .id = <uuid>$messageId
+  )
 }`, args);
 
 }
 
-module.exports.updateMessageContentById = updateMessageContentById;
+module.exports.linkMessageContent = linkMessageContent;
 
 async function createPlan(client, args) {
   return client.queryRequiredSingle(`\

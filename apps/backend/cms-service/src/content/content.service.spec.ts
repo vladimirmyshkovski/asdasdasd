@@ -6,6 +6,7 @@ import { ContentDatabaseProvider } from './providers';
 
 const ORG = 'org-1';
 const ID = '22222222-2222-2222-2222-222222222222';
+const MESSAGE_ID = '33333333-3333-3333-3333-333333333333';
 const RAW = '{"prevId":null,"files":[{"text":"hi","url":"u"}]}';
 
 describe('ContentService audit log', () => {
@@ -15,12 +16,18 @@ describe('ContentService audit log', () => {
 
   beforeEach(() => {
     db = {
+      transaction: jest.fn(async (callback: (executor: unknown) => unknown) =>
+        callback({}),
+      ),
       createContent: jest.fn().mockResolvedValue({ id: ID, versionId: '1' }),
       createMessageContent: jest.fn().mockResolvedValue({ id: ID }),
+      linkMessageContent: jest.fn().mockResolvedValue({ id: ID }),
       getContentById: jest
         .fn()
         .mockResolvedValue({ id: ID, versionId: '1', prev: null }),
-      getMessageContentByContentId: jest.fn().mockResolvedValue([]),
+      getMessageContentByContentId: jest.fn().mockResolvedValue({
+        messages: [],
+      }),
       updateContentById: jest.fn().mockResolvedValue({ id: ID }),
       isContentDeletedById: jest.fn().mockResolvedValue({ isDeleted: false }),
       switchIsDeletedContentById: jest.fn().mockResolvedValue({ id: ID }),
@@ -80,6 +87,84 @@ describe('ContentService audit log', () => {
         resourceId: ID,
         metadata: { organizationId: ORG, restored: true },
       }),
+    );
+  });
+
+  it('shares an unchanged message with the new version', async () => {
+    db.getMessageContentByContentId.mockResolvedValue({
+      messages: [
+        { id: MESSAGE_ID, prev: null, text: 'hi', url: 'u', position: 0 },
+      ],
+    });
+
+    await service.updateContentById({
+      id: ID,
+      raw: JSON.stringify({
+        files: [{ text: 'hi', url: 'u', prevId: MESSAGE_ID }],
+      }),
+      organizationId: ORG,
+    } as never);
+
+    expect(db.linkMessageContent).toHaveBeenCalledWith(
+      expect.objectContaining({ messageId: MESSAGE_ID, position: 0 }),
+      expect.anything(),
+    );
+    expect(db.createMessageContent).not.toHaveBeenCalled();
+  });
+
+  it('creates the next generation of a changed message', async () => {
+    db.getMessageContentByContentId.mockResolvedValue({
+      messages: [
+        { id: MESSAGE_ID, prev: null, text: 'hi', url: 'u', position: 0 },
+      ],
+    });
+
+    await service.updateContentById({
+      id: ID,
+      raw: JSON.stringify({
+        files: [{ text: 'bye', url: 'u', prevId: MESSAGE_ID }],
+      }),
+      organizationId: ORG,
+    } as never);
+
+    expect(db.createMessageContent).toHaveBeenCalledWith(
+      expect.objectContaining({ prevId: MESSAGE_ID, position: 0 }),
+      expect.anything(),
+    );
+    expect(db.linkMessageContent).not.toHaveBeenCalled();
+  });
+
+  it('rejects a prevId that belongs to another version', async () => {
+    await expect(
+      service.updateContentById({
+        id: ID,
+        raw: JSON.stringify({
+          files: [{ text: 'hi', url: 'u', prevId: MESSAGE_ID }],
+        }),
+        organizationId: ORG,
+      } as never),
+    ).rejects.toMatchObject({ code: 'CONTENT_CONFLICT' });
+    expect(db.transaction).not.toHaveBeenCalled();
+  });
+
+  it('appends the new version after the head of the chain', async () => {
+    db.getContentById.mockImplementation((input: { id: string }) =>
+      Promise.resolve(
+        input.id === 'next'
+          ? { id: 'next', versionId: '2', prev: ID, next: null }
+          : { id: ID, versionId: '1', prev: null, next: 'next' },
+      ),
+    );
+
+    await service.updateContentById({
+      id: ID,
+      raw: JSON.stringify({ files: [] }),
+      organizationId: ORG,
+    } as never);
+
+    expect(db.createContent).toHaveBeenCalledWith(
+      expect.objectContaining({ versionId: '3', prevContentId: 'next' }),
+      expect.anything(),
     );
   });
 

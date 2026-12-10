@@ -19,6 +19,7 @@ import {
   GetContentByIdResponseDto,
   GetContentByIdSuccessResponseDto,
 } from './dto/getContentById.dto';
+import type { GetMessageContentByContentIdReturns } from '../../edgeql/queries';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { MessageContentDto } from './dto';
 import { getLogger } from '@kvads/common-module';
@@ -26,6 +27,24 @@ import { requireOrganizationId } from '../common/require-organization-id';
 import { AuditLogService } from '../audit-log';
 import { ContentDatabaseProvider } from './providers';
 import { nextVersionId, parseContentRaw } from './content.helper';
+import type { ContentRawFile } from './content.helper';
+
+type ContentVersionMessage =
+  NonNullable<GetMessageContentByContentIdReturns>['messages'][number];
+
+interface ContentVersionRef {
+  id: string;
+  raw: unknown;
+  versionId: string;
+  prev: string | null;
+  next: string | null;
+}
+
+interface ContentFilePayload {
+  text: string | null;
+  url: string | null;
+  prevId: string | null;
+}
 
 @Injectable()
 export class ContentService {
@@ -41,29 +60,39 @@ export class ContentService {
   async createContent(
     request: CreateContentRequestDto,
   ): Promise<CreateContentResponseDto> {
-    const { raw } = request;
     const organizationId = requireOrganizationId(request);
-    const messageContent = parseContentRaw(raw);
-    const success = await this.database.createContent({
-      raw: messageContent,
-      versionId: '1',
-      organizationId,
+    const messageContent = parseContentRaw(request.raw);
+    const files = this.parseFiles(messageContent.files);
+    const success = await this.database.transaction(async (executor) => {
+      const content = await this.database.createContent(
+        {
+          raw: messageContent,
+          versionId: '1',
+          organizationId,
+        },
+        executor,
+      );
+      for (let position = 0; position < files.length; position++) {
+        const created = await this.database.createMessageContent(
+          {
+            contentId: content.id,
+            organizationId,
+            position,
+            prevId: null,
+            text: files[position].text,
+            url: files[position].url,
+          },
+          executor,
+        );
+        if (!created) {
+          throw new CmsServiceError({
+            code: 'CONTENT_DOES_NOT_EXIST',
+            message: `Message content was not attached to content ${content.id}`,
+          });
+        }
+      }
+      return content;
     });
-    if (!success) {
-      throw new CmsServiceError({
-        code: 'CONTENT_DOES_NOT_EXIST',
-        message: 'Content create returned empty result',
-      });
-    }
-    for (let i = 0; i < messageContent.files.length; i++) {
-      await this.database.createMessageContent({
-        contentId: success.id,
-        organizationId,
-        prevId: messageContent.prevId,
-        text: messageContent.files[i].text,
-        url: messageContent.files[i].url,
-      });
-    }
     this.emitter.emit(
       LIFECYCLE_EVENTS.CONTENT_CREATED,
       buildLifecycleEvent(success.id, 'created'),
@@ -80,35 +109,17 @@ export class ContentService {
   async getContentById(
     request: GetContentByIdRequestDto,
   ): Promise<GetContentByIdResponseDto> {
-    const organizationId = requireOrganizationId(request);
-    const success = await this.database.getContentById({
-      id: request.id,
-      organizationId,
-    });
-    if (!success) {
-      throw new CmsServiceError({
-        code: 'CONTENT_DOES_NOT_EXIST',
-        message: `Content ${request.id} not found`,
-      });
-    }
-    // getContentById exposes the derived MessageContent rows (the shape
-    // publication.service and the frontend already consume); the canonical
-    // JSON lives in `Content.raw` and is returned by `getContents`.
-    const messages: MessageContentDto[] = [];
-    const resp = await this.database.getMessageContentByContentId({
-      contentId: request.id,
-      organizationId,
-    });
-    for (const message of resp) {
-      messages.push(message as MessageContentDto);
-    }
+    const { content, messages } = await this.loadVersion(
+      request.id,
+      requireOrganizationId(request),
+    );
     return {
       success: {
-        id: request.id,
-        raw: JSON.stringify(messages),
-        versionId: success.versionId,
-        prev: success.prev != null ? success.prev : undefined,
-        next: success.next != null ? success.next : undefined,
+        id: content.id,
+        raw: JSON.stringify(this.toMessageContentDtos(messages)),
+        versionId: content.versionId,
+        prev: content.prev != null ? content.prev : undefined,
+        next: content.next != null ? content.next : undefined,
       },
     };
   }
@@ -174,46 +185,83 @@ export class ContentService {
     // merges the path param into the request before this method runs.
     const id = request.id as string;
     const organizationId = requireOrganizationId(request);
-    // getContentById throws CmsServiceError if not found; throws propagate to controller
-    const prevContent = await this.getContentById({ id, organizationId });
-    if (!prevContent.success) {
-      // Unreachable at runtime: getContentById throws on missing content.
-      // Narrowing for TypeScript after the await.
-      throw new CmsServiceError({
-        code: 'CONTENT_DOES_NOT_EXIST',
-        message: `Content ${id} not found`,
-      });
-    }
+    // loadVersion throws CmsServiceError if not found; throws propagate to controller
+    const { content: target, messages: targetMessages } =
+      await this.loadVersion(id, organizationId);
     const messageContent = parseContentRaw(request.raw);
-    const newVersionId = nextVersionId(prevContent.success.versionId);
-    const nextContent = await this.database.createContent({
-      raw: messageContent,
-      versionId: newVersionId,
-      organizationId,
-      prevContentId: prevContent.success.id,
-    });
+    const files = this.parseFiles(messageContent.files);
+    const bases = this.resolveBases(files, targetMessages);
+    // The new version is always appended after the head of the chain, so the
+    // chain stays linear even when an older version is updated (rollback).
+    const head = await this.loadHead(target, organizationId);
 
-    if (!nextContent) {
-      throw new CmsServiceError({
-        code: 'CONTENT_DOES_NOT_EXIST',
-        message: 'Content create returned empty result',
-      });
-    }
-    for (let i = 0; i < messageContent.files.length; i++) {
-      await this.database.createMessageContent({
-        contentId: nextContent.id,
-        organizationId,
-        prevId: messageContent.files[i].prevId,
-        text: messageContent.files[i].text,
-        url: messageContent.files[i].url,
-      });
-    }
-    await this.database.updateContentById({
-      id: prevContent.success.id,
-      organizationId,
-      raw: {},
-      prevContentId: prevContent.success.prev,
-      nextContentId: nextContent.id,
+    const newVersionId = nextVersionId(head.versionId);
+    const nextContent = await this.database.transaction(async (executor) => {
+      const content = await this.database.createContent(
+        {
+          raw: messageContent,
+          versionId: newVersionId,
+          organizationId,
+          prevContentId: head.id,
+        },
+        executor,
+      );
+      for (let position = 0; position < files.length; position++) {
+        const file = files[position];
+        const base = bases[position];
+        if (base && this.isUnchanged(base, file)) {
+          // The message did not change: reuse the very same MessageContent row,
+          // it is shared by both versions of the content.
+          const linked = await this.database.linkMessageContent(
+            {
+              contentId: content.id,
+              messageId: base.id,
+              position,
+              organizationId,
+            },
+            executor,
+          );
+          if (!linked) {
+            throw new CmsServiceError({
+              code: 'CONTENT_DOES_NOT_EXIST',
+              message: `Message ${base.id} was not attached to content ${content.id}`,
+            });
+          }
+          continue;
+        }
+        // The message changed: create the next generation of it and point it
+        // at the row it replaces.
+        const created = await this.database.createMessageContent(
+          {
+            contentId: content.id,
+            organizationId,
+            position,
+            prevId: base?.id ?? null,
+            text: file.text,
+            url: file.url,
+          },
+          executor,
+        );
+        if (!created) {
+          throw new CmsServiceError({
+            code: 'CONTENT_DOES_NOT_EXIST',
+            message: `Message content was not attached to content ${content.id}`,
+          });
+        }
+      }
+      await this.database.updateContentById(
+        {
+          id: head.id,
+          organizationId,
+          // Keep the stored projection of the head version: the update only
+          // rewires the chain, the payload of the head version did not change.
+          raw: head.raw,
+          prevContentId: head.prev,
+          nextContentId: content.id,
+        },
+        executor,
+      );
+      return content;
     });
     this.emitter.emit(
       LIFECYCLE_EVENTS.CONTENT_UPDATED,
@@ -225,7 +273,7 @@ export class ContentService {
       resourceId: nextContent.id,
       metadata: {
         organizationId,
-        previousVersionId: prevContent.success.versionId,
+        previousVersionId: head.versionId,
       },
     });
     return { success: nextContent };
@@ -303,5 +351,163 @@ export class ContentService {
       metadata: { organizationId, restored: true },
     });
     return { success };
+  }
+
+  /**
+   * Loads a content version together with its album.
+   *
+   * The album is ordered by the `position` link property. The order is stored
+   * on the link and not on the message row, because a single row can belong
+   * to several versions of the same content.
+   */
+  private async loadVersion(
+    contentId: string,
+    organizationId: string,
+  ): Promise<{
+    content: ContentVersionRef;
+    messages: ContentVersionMessage[];
+  }> {
+    const content = await this.database.getContentById({
+      id: contentId,
+      organizationId,
+    });
+    if (!content) {
+      throw new CmsServiceError({
+        code: 'CONTENT_DOES_NOT_EXIST',
+        message: `Content ${contentId} not found`,
+      });
+    }
+    const response = await this.database.getMessageContentByContentId({
+      contentId,
+      organizationId,
+    });
+    const messages = [...(response?.messages ?? [])].sort(
+      (left, right) => (left.position ?? 0) - (right.position ?? 0),
+    );
+    return {
+      content: {
+        id: contentId,
+        raw: content.raw,
+        versionId: content.versionId,
+        prev: content.prev,
+        next: content.next,
+      },
+      messages,
+    };
+  }
+
+  /**
+   * Finds the head of the chain the given version belongs to.
+   *
+   * The chain of the versions is linear (`Content.next` points to the next
+   * version), so the head is reached by following the `next` links. The new
+   * version is always appended after the head, so updating an older version
+   * (a rollback) does not break the chain.
+   */
+  private async loadHead(
+    content: ContentVersionRef,
+    organizationId: string,
+  ): Promise<ContentVersionRef> {
+    let head = content;
+    const visited = new Set<string>([content.id]);
+    while (head.next) {
+      const nextId = head.next;
+      if (visited.has(nextId)) break;
+      visited.add(nextId);
+      const next = await this.database.getContentById({
+        id: nextId,
+        organizationId,
+      });
+      if (!next) break;
+      head = {
+        id: nextId,
+        raw: next.raw,
+        versionId: next.versionId,
+        prev: next.prev,
+        next: next.next,
+      };
+    }
+    return head;
+  }
+
+  /**
+   * Converts the stored rows into the message shape exposed by the API.
+   */
+  private toMessageContentDtos(
+    messages: ContentVersionMessage[],
+  ): MessageContentDto[] {
+    return messages.map((message) => ({
+      id: message.id,
+      prev: message.prev ?? '',
+      text: message.text ?? '',
+      url: message.url ?? '',
+    }));
+  }
+
+  /**
+   * Normalizes the message entries of the `raw` payload.
+   */
+  private parseFiles(files: ContentRawFile[]): ContentFilePayload[] {
+    return files.map((file) => {
+      if (typeof file !== 'object' || file === null) {
+        throw new CmsServiceError({
+          code: 'INVALID_RAW',
+          message: 'Every entry of "files" must be an object',
+        });
+      }
+      return {
+        text: typeof file.text === 'string' ? file.text : null,
+        url: typeof file.url === 'string' ? file.url : null,
+        prevId: typeof file.prevId === 'string' ? file.prevId : null,
+      };
+    });
+  }
+
+  /**
+   * Maps every file of the payload to the message of the current version it
+   * replaces. A `prevId` that does not belong to the current version means
+   * the payload was built against another version — such an update is
+   * rejected instead of silently creating a new message.
+   */
+  private resolveBases(
+    files: ContentFilePayload[],
+    currentMessages: ContentVersionMessage[],
+  ): (ContentVersionMessage | undefined)[] {
+    const byId = new Map(
+      currentMessages.map((message) => [message.id, message]),
+    );
+    const used = new Set<string>();
+    return files.map((file) => {
+      if (!file.prevId) return undefined;
+      const base = byId.get(file.prevId);
+      if (!base) {
+        throw new CmsServiceError({
+          code: 'CONTENT_CONFLICT',
+          message: `Message ${file.prevId} does not belong to the content version being updated`,
+        });
+      }
+      if (used.has(base.id)) {
+        throw new CmsServiceError({
+          code: 'CONTENT_CONFLICT',
+          message: `Message ${file.prevId} is referenced more than once`,
+        });
+      }
+      used.add(base.id);
+      return base;
+    });
+  }
+
+  /**
+   * A message is unchanged when both its caption and its file stayed the
+   * same — in that case the existing row is shared with the new version.
+   */
+  private isUnchanged(
+    base: ContentVersionMessage,
+    file: ContentFilePayload,
+  ): boolean {
+    return (
+      (base.text ?? '') === (file.text ?? '') &&
+      (base.url ?? '') === (file.url ?? '')
+    );
   }
 }

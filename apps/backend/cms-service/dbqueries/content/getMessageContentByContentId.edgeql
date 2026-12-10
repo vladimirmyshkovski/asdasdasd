@@ -1,9 +1,11 @@
-select MessageContent {
-  id,
-  prev,
-  text,
-  url
+select Content {
+  messages: {
+    id,
+    prev,
+    text,
+    url,
+    position := @position
+  }
 }
-filter .content.id = <uuid>$contentId and .content.organizationId = <uuid>$organizationId
-offset <optional int32>$offset
-limit <optional int32>$limit
+filter .id = <uuid>$contentId and .organizationId = <uuid>$organizationId
+limit 1
