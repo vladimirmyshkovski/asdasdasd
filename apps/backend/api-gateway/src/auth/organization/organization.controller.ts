@@ -6,7 +6,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -154,10 +153,10 @@ export class OrganizationController {
     type: ListOrganizationsResponseDto,
   })
   async listOrganizations(
-    @Query('accountId') accountId: string,
+    @ApiKeyUser() user: ApiKeyUserPayload,
   ): Promise<ListOrganizationsResponseDto> {
     const { success, error } = await this.organizationService.listOrganizations(
-      { accountId },
+      { accountId: user.accountId },
     );
     if (success) return { success };
     throw getOrganizationServiceError(

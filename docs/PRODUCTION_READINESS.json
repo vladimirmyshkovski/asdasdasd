@@ -386,14 +386,9 @@
           "item": "Collapse the provider try/catch envelope boilerplate",
           "section": "12",
           "points_potential": 1
-        },
-        {
-          "item": "Implement listOrganizations (still returns an empty list; getOrganizationsByAccount exists)",
-          "section": "12",
-          "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs (28 tests), createTeam attribution, dependency cleanup and gRPC docs/BC policy. T3 remaining: service-level authorization and dedicated permissions, TLS/mTLS, read throttles, Sentry/metrics/correlation id, gRPC deadlines, provider boilerplate, listOrganizations."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs (28 tests), createTeam attribution, dependency cleanup and gRPC docs/BC policy. T3 remaining: service-level authorization and dedicated permissions, TLS/mTLS, read throttles, Sentry/metrics/correlation id, gRPC deadlines, provider boilerplate."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",

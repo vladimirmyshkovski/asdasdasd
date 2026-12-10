@@ -64,11 +64,26 @@ describe('Organization (e2e)', () => {
   describe('GET /auth/organizations', () => {
     it('lists organizations and returns 200', async () => {
       const { apiKey } = await freshApiKey();
+      const name = uniqueId('org-list');
+      const created = await request(BASE_URL)
+        .post('/auth/organizations')
+        .set('X-API-KEY', apiKey)
+        .send({ name });
+
+      expect(created.status).toBe(201);
+      const orgId = created.body.success?.id;
+      expect(orgId).toBeDefined();
+
       const response = await request(BASE_URL)
         .get('/auth/organizations')
         .set('X-API-KEY', apiKey);
 
       expect(response.status).toBe(200);
+      expect(response.body.success?.total).toBeGreaterThanOrEqual(1);
+      const ids = (response.body.success?.organizations ?? []).map(
+        (org: { id: string }) => org.id,
+      );
+      expect(ids).toContain(orgId);
     });
   });
 
