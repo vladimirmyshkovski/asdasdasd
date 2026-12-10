@@ -471,6 +471,53 @@
           "points_potential": 1
         }
       ]
+    },
+    "site": {
+      "scope": "apps/frontend/site/",
+      "score": 88,
+      "status": "production-ready",
+      "last_audit": "2026-12-10",
+      "audit_doc": "docs/audits/frontend-site-reaudit-2026-12-10.md",
+      "t1_blockers": [],
+      "t1_closed": [
+        {
+          "id": "T1-SITE-1",
+          "closed_in": "PR #235",
+          "evidence": "Toast renders event data with textContent (no innerHTML) and the container is aria-live; no HTML sink remains in src/."
+        }
+      ],
+      "t3_backlog": [
+        {
+          "item": "Nonce-based CSP without unsafe-inline script-src",
+          "section": "8",
+          "points_potential": 1
+        },
+        {
+          "item": "Lighthouse CI and field Core Web Vitals",
+          "section": "7",
+          "points_potential": 2
+        },
+        {
+          "item": "prefers-reduced-motion and automated a11y test",
+          "section": "6",
+          "points_potential": 2
+        },
+        {
+          "item": "Sentry-style error tracking with releases",
+          "section": "10",
+          "points_potential": 2
+        },
+        {
+          "item": "Visual regression / e2e smoke in CI",
+          "section": "12",
+          "points_potential": 2
+        },
+        {
+          "item": "Prerender plus proxy-level headers for CDN caching",
+          "section": "2",
+          "points_potential": 1
+        }
+      ]
     }
   },
   "untracked": {
