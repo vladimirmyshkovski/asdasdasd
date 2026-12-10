@@ -39,6 +39,7 @@ import {
 } from '../dto';
 import { logger } from '../app.logger';
 import { GelService } from '@kvads/gel-module';
+import { TelegramClientProvider } from '../../common/provider/client.provider';
 
 @Injectable()
 export class TelegramAppDatabaseProvider {
@@ -46,6 +47,7 @@ export class TelegramAppDatabaseProvider {
 
   constructor(
     private readonly $gel: GelService, // @InjectModel(TelegramApp.name) private telegramAppModel: Model<TelegramApp>,
+    private readonly clientProvider: TelegramClientProvider,
   ) {}
 
   async getTelegramAppById(
@@ -92,11 +94,17 @@ export class TelegramAppDatabaseProvider {
       active,
     } = input;
     if (sessionString) {
-      return await this.updateTelegramAppSessionById({
+      const updated = await this.updateTelegramAppSessionById({
         id,
         organizationId,
         sessionString,
       });
+      // Сессия сменилась — клиент из пула работает со старой сессией и должен
+      // быть пересоздан (иначе следующий connect() поднимет клиент, который
+      // уже никогда не получит updates — grammy не перезапускает update-луп у
+      // уничтоженного клиента).
+      await this.clientProvider.invalidateByAppId(id);
+      return updated;
     } else if (password) {
       return await this.updateTelegramAppPasswordById({
         id,
