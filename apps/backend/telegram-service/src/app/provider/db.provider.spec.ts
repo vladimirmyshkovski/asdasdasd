@@ -15,12 +15,19 @@ jest.mock('@apps/backend/telegram-service/edgeql/queries', () => ({
 import * as queries from '@apps/backend/telegram-service/edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 import { TelegramAppDatabaseProvider } from './db.provider';
+import { TelegramClientProvider } from '../../common/provider/client.provider';
 
 describe('TelegramAppDatabaseProvider', () => {
   const client = {};
-  const provider = new TelegramAppDatabaseProvider({
-    client,
-  } as unknown as GelService);
+  const clientProvider = {
+    invalidateByAppId: jest.fn(),
+  } as unknown as TelegramClientProvider;
+  const provider = new TelegramAppDatabaseProvider(
+    {
+      client,
+    } as unknown as GelService,
+    clientProvider,
+  );
 
   beforeEach(() => jest.clearAllMocks());
 
@@ -73,6 +80,20 @@ describe('TelegramAppDatabaseProvider', () => {
       sessionString: 'session',
     });
     expect(queries.updateTelegramAppPasswordById).not.toHaveBeenCalled();
+  });
+
+  it('invalidates the pooled client after the session changed', async () => {
+    (queries.updateTelegramAppSessionById as jest.Mock).mockResolvedValueOnce({
+      id: 'app-1',
+    });
+
+    await provider.updateTelegramAppById({
+      id: 'app-1',
+      organizationId: '11111111-1111-4111-8111-111111111111',
+      sessionString: 'session',
+    } as never);
+
+    expect(clientProvider.invalidateByAppId).toHaveBeenCalledWith('app-1');
   });
 
   it('updates active=false', async () => {

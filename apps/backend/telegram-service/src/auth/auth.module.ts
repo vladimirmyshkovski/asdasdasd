@@ -14,6 +14,7 @@ import {
   TELEGRAM_LEGACY_AUTH_SERVICE_CLIENT_OPTIONS,
   TELEGRAM_AUTH_SERVICE_CLIENT_OPTIONS,
 } from '../common/options';
+import { CommonModule } from '../common/common.module';
 
 @Module({
   imports: [
@@ -27,6 +28,10 @@ import {
     BullModule.registerQueue({
       name: 'telegram:auth',
     }),
+
+    // TelegramAppDatabaseProvider (объявлен в этом модуле) инжектит
+    // TelegramClientProvider — без CommonModule Nest не соберёт граф.
+    CommonModule,
   ],
   providers: [
     TelegramAuthService,

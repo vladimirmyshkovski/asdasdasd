@@ -11,7 +11,7 @@ import { TelegramAppService } from './app.service';
 import { TelegramAppController } from './app.controller';
 import { GelModule } from '@kvads/gel-module';
 import { gelClient } from './client';
-import { TelegramClientProvider } from '../common/provider/client.provider';
+import { CommonModule } from '../common/common.module';
 import { AuditLogModule } from '../audit-log';
 
 @Module({
@@ -21,6 +21,7 @@ import { AuditLogModule } from '../audit-log';
     }),
     GelModule.register(gelClient),
     AuditLogModule,
+    CommonModule,
   ],
   providers: [
     ConfigService,
@@ -29,12 +30,10 @@ import { AuditLogModule } from '../audit-log';
     TelegramAppClientProvider,
     TelegramAppClientParser,
     TelegramLegacyAppAuthenticationProvider,
-    TelegramClientProvider,
   ],
   exports: [
     TelegramAppService,
     TelegramAppDatabaseProvider,
-    TelegramClientProvider,
     TelegramAppClientParser,
     TelegramLegacyAppAuthenticationProvider,
   ],

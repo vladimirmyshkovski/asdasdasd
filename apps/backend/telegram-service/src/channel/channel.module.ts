@@ -3,7 +3,7 @@ import { GelModule } from '@kvads/gel-module';
 import { MinioClientModule } from '@kvads/minio-client-module';
 
 import { TelegramAppModule } from '../app';
-import { TelegramClientProvider } from '../common/provider/client.provider';
+import { CommonModule } from '../common/common.module';
 import { TelegramPostModule } from '../post';
 
 import { TelegramChannelController } from './channel.controller';
@@ -29,6 +29,7 @@ import {
   imports: [
     MinioClientModule,
     GelModule.register(gelClient),
+    CommonModule,
     forwardRef(() => TelegramAppModule),
     forwardRef(() => TelegramPostModule),
   ],
@@ -43,7 +44,6 @@ import {
     TelegramChannelHelper,
     TelegramChannelService,
     TelegramChannelDatabaseProvider,
-    TelegramClientProvider,
     TelegramChannelClientProvider,
     TelegramChannelClientParser,
     ProxyTelegramChannelService,
