@@ -7,6 +7,7 @@ describe('OrganizationService', () => {
       deleteOrganizationById: jest.fn(),
       softDeleteOrganization: jest.fn(),
       countOrganizationsByAccount: jest.fn(),
+      getOrganizationsByAccount: jest.fn(),
     };
     const service = new OrganizationService(
       provider as never,
@@ -41,6 +42,94 @@ describe('OrganizationService', () => {
     expect(response.error?.code).toBe(
       OrganizationServiceErrorCode.INVALID_ARGUMENT,
     );
+  });
+
+  it('lists every organization of the account, sorted by name', async () => {
+    const { service, provider } = build();
+    provider.getOrganizationsByAccount.mockResolvedValue([
+      {
+        id: 'org-b',
+        name: 'Beta',
+        createdAt: new Date('2026-01-02T00:00:00Z'),
+      },
+      {
+        id: 'org-a',
+        name: 'Alpha',
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+      },
+    ]);
+
+    const response = await service.listOrganizations({
+      accountId: 'account-1',
+    } as never);
+
+    expect(provider.getOrganizationsByAccount).toHaveBeenCalledWith({
+      accountId: 'account-1',
+    });
+    expect(response.success?.organizations.map((org) => org.id)).toEqual([
+      'org-a',
+      'org-b',
+    ]);
+    expect(response.success?.total).toBe(2);
+    expect(response.success?.organizations[0]).toEqual({
+      id: 'org-a',
+      name: 'Alpha',
+      description: '',
+      createdAt: new Date('2026-01-01T00:00:00Z').getTime(),
+    });
+  });
+
+  it('filters the list by organizationId when provided', async () => {
+    const { service, provider } = build();
+    provider.getOrganizationsByAccount.mockResolvedValue([
+      {
+        id: 'org-a',
+        name: 'Alpha',
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+      },
+      {
+        id: 'org-b',
+        name: 'Beta',
+        createdAt: new Date('2026-01-02T00:00:00Z'),
+      },
+    ]);
+
+    const response = await service.listOrganizations({
+      accountId: 'account-1',
+      organizationId: 'org-b',
+    } as never);
+
+    expect(response.success?.organizations.map((org) => org.id)).toEqual([
+      'org-b',
+    ]);
+    expect(response.success?.total).toBe(1);
+  });
+
+  it('rejects list without an account id', async () => {
+    const { service, provider } = build();
+
+    const response = await service.listOrganizations({
+      accountId: '',
+    } as never);
+
+    expect(response.error?.code).toBe(
+      OrganizationServiceErrorCode.INVALID_ARGUMENT,
+    );
+    expect(provider.getOrganizationsByAccount).not.toHaveBeenCalled();
+  });
+
+  it('maps a list failure to UNRECOGNIZED', async () => {
+    const { service, provider } = build();
+    provider.getOrganizationsByAccount.mockRejectedValue(new Error('db down'));
+
+    const response = await service.listOrganizations({
+      accountId: 'account-1',
+    } as never);
+
+    expect(response.error?.code).toBe(
+      OrganizationServiceErrorCode.UNRECOGNIZED,
+    );
+    expect(response.success).toBeUndefined();
   });
 
   it('rejects delete without an organization id', async () => {

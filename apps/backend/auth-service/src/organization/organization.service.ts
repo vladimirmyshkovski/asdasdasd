@@ -169,14 +169,37 @@ export class OrganizationService {
   }
 
   async listOrganizations(
-    _request: ListOrganizationsRequest,
+    request: ListOrganizationsRequest,
   ): Promise<ListOrganizationsResponse> {
     try {
-      // listOrganizations doesn't have accountId in proto - would need context
+      if (!request.accountId) {
+        return {
+          error: {
+            code: OrganizationServiceErrorCode.INVALID_ARGUMENT,
+            message: 'Account ID is required',
+          },
+        };
+      }
+
+      const organizations =
+        await this.organizationDatabaseProvider.getOrganizationsByAccount({
+          accountId: request.accountId,
+        });
+      const visible = request.organizationId
+        ? organizations.filter((org) => org.id === request.organizationId)
+        : organizations;
+      const sorted = [...visible].sort((left, right) =>
+        left.name.localeCompare(right.name),
+      );
       return {
         success: {
-          organizations: [],
-          total: 0,
+          organizations: sorted.map((org) => ({
+            id: org.id,
+            name: org.name,
+            description: '', // Not stored in the auth schema
+            createdAt: org.createdAt.getTime(),
+          })),
+          total: sorted.length,
         },
       };
     } catch (error) {
