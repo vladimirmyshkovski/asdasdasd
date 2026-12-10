@@ -11,6 +11,7 @@ import {
 import {
   ApiCreatedResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
@@ -44,6 +45,12 @@ export class TelegramChannelController {
    */
   @Post()
   @RequirePermission('TelegramChannelCreate')
+  @ApiOperation({
+    summary: 'Create a Telegram channel',
+    description:
+      'Registers a Telegram channel for the API-key organization. ' +
+      'Requires `TelegramChannelCreate`.',
+  })
   @ApiCreatedResponse({
     description: 'Create telegram channel',
   })
@@ -62,6 +69,12 @@ export class TelegramChannelController {
    */
   @Patch(':id')
   @RequirePermission('TelegramChannelUpdate')
+  @ApiOperation({
+    summary: 'Update a Telegram channel by id',
+    description:
+      'Patches channel metadata. Requires `TelegramChannelUpdate` in the ' +
+      'channel organization.',
+  })
   @ApiOkResponse({
     description: 'Update telegram channel by id',
   })
@@ -81,6 +94,12 @@ export class TelegramChannelController {
    */
   @Delete(':id')
   @RequirePermission('TelegramChannelDelete')
+  @ApiOperation({
+    summary: 'Delete a Telegram channel by id',
+    description:
+      'Removes the channel record. Requires `TelegramChannelDelete` in the ' +
+      'channel organization.',
+  })
   @ApiOkResponse({
     description: 'Delete telegram channel by id',
   })
@@ -98,6 +117,12 @@ export class TelegramChannelController {
    */
   @Get()
   @RequirePermission('TelegramChannelRead')
+  @ApiOperation({
+    summary: 'List Telegram channels of the API-key organization',
+    description:
+      'Returns every channel registered for the organization bound to the ' +
+      'API key. Requires `TelegramChannelRead`.',
+  })
   @ApiOkResponse({
     description: 'Get telegram channels by account',
   })
@@ -122,6 +147,12 @@ export class TelegramChannelController {
    */
   @Get('count')
   @RequirePermission('TelegramChannelRead')
+  @ApiOperation({
+    summary: 'Count Telegram channels of the API-key organization',
+    description:
+      'Returns the number of channels for the organization bound to the API ' +
+      'key. Requires `TelegramChannelRead`.',
+  })
   @ApiOkResponse({
     description: 'Get telegram channels count by account',
   })
@@ -147,6 +178,12 @@ export class TelegramChannelController {
    */
   @Get(':id')
   @RequirePermission('TelegramChannelRead')
+  @ApiOperation({
+    summary: 'Get a Telegram channel by id',
+    description:
+      'Returns one channel of the API-key organization. Requires ' +
+      '`TelegramChannelRead`.',
+  })
   @ApiOkResponse({
     description: 'Get telegram channel by id',
   })
@@ -164,6 +201,12 @@ export class TelegramChannelController {
    */
   @Get(':id/history')
   @RequirePermission('TelegramChannelRead')
+  @ApiOperation({
+    summary: 'Get message history of a Telegram channel',
+    description:
+      'Returns the stored message history for the channel. Requires ' +
+      '`TelegramChannelRead`.',
+  })
   @ApiOkResponse({
     description: 'Get message history of telegram channel',
   })
