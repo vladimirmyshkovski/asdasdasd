@@ -1,4 +1,4 @@
-import { ResourceType } from '../src/common/enums';
+import { ResourceType, TransactionType } from '../src/common/enums';
 import { WalletService } from '../src/wallet/wallet.service';
 import { bootstrapBillingTestApp, uuid, type BillingTestApp } from './helpers/test-app';
 
@@ -54,11 +54,15 @@ describe('WalletService (e2e, mocked Gel)', () => {
   });
 
   describe('checkAndConsumeResource', () => {
-    it('denies when wallet does not exist', async () => {
-      app.mocks.walletDb.getWalletByOrganizationId.mockResolvedValue(null);
+    it('denies when the wallet cannot be created', async () => {
+      const orgId = uuid();
+      app.mocks.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: false,
+        reason: 'wallet_unavailable',
+      });
 
       const result = await walletService.checkAndConsumeResource(
-        uuid(),
+        orgId,
         ResourceType.CmsPosts,
         10,
       );
@@ -66,20 +70,21 @@ describe('WalletService (e2e, mocked Gel)', () => {
       expect(result.allowed).toBe(false);
       expect(result.chargingMode).toBe('DENIED');
       expect(result.reason).toMatch(/Failed to create wallet/i);
-      expect(app.mocks.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.mocks.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.CmsPosts,
+        -10,
+      );
+      expect(app.mocks.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
 
     it('allows when balance is sufficient (PACKAGE mode)', async () => {
       const orgId = uuid();
-      app.mocks.walletDb.getWalletByOrganizationId.mockResolvedValue({
-        id: uuid(),
-        organizationId: orgId,
-        balancesJson: JSON.stringify({ [ResourceType.CmsPosts]: 100 }),
-        planId: null,
-        planExpiresAt: new Date(0),
-        isActive: true,
-      } as never);
-      app.mocks.walletDb.updateWalletBalances.mockResolvedValue(undefined);
+      app.mocks.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: true,
+        walletId: uuid(),
+        balance: 70,
+      });
 
       const result = await walletService.checkAndConsumeResource(
         orgId,
@@ -89,22 +94,26 @@ describe('WalletService (e2e, mocked Gel)', () => {
 
       expect(result.allowed).toBe(true);
       expect(result.chargingMode).toBe('PAY_AS_YOU_GO');
-      expect(app.mocks.walletDb.updateWalletBalances).toHaveBeenCalledTimes(1);
-      const [walletId, newBalances] = app.mocks.walletDb.updateWalletBalances.mock.calls[0];
-      expect(JSON.parse(newBalances)[ResourceType.CmsPosts]).toBe(70);
-      expect(walletId).toBeDefined();
+      expect(app.mocks.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.CmsPosts,
+        -30,
+      );
+      expect(app.mocks.ledgerDb.createLedgerEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          transactionType: TransactionType.Debit,
+          amountCents: 30,
+          currentBalanceCents: 70,
+        }),
+      );
     });
 
     it('denies when balance is insufficient (PAY_AS_YOU_GO would also deny when no plan)', async () => {
       const orgId = uuid();
-      app.mocks.walletDb.getWalletByOrganizationId.mockResolvedValue({
-        id: uuid(),
-        organizationId: orgId,
-        balancesJson: JSON.stringify({ [ResourceType.CmsPosts]: 5 }),
-        planId: null,
-        planExpiresAt: new Date(0),
-        isActive: true,
-      } as never);
+      app.mocks.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: false,
+        reason: 'insufficient',
+      });
 
       const result = await walletService.checkAndConsumeResource(
         orgId,
@@ -113,7 +122,14 @@ describe('WalletService (e2e, mocked Gel)', () => {
       );
 
       expect(result.allowed).toBe(false);
-      expect(app.mocks.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(result.chargingMode).toBe('DENIED');
+      expect(result.reason).toMatch(/Insufficient balance/i);
+      expect(app.mocks.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.CmsPosts,
+        -10,
+      );
+      expect(app.mocks.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
 
     it('uses idempotency cache when key is provided', async () => {
@@ -135,7 +151,7 @@ describe('WalletService (e2e, mocked Gel)', () => {
       );
 
       expect(result.allowed).toBe(true);
-      expect(app.mocks.walletDb.getWalletByOrganizationId).not.toHaveBeenCalled();
+      expect(app.mocks.walletDb.applyBalanceDelta).not.toHaveBeenCalled();
       expect(app.mocks.idempotencyDb.storeKey).not.toHaveBeenCalled();
     });
   });
@@ -153,15 +169,11 @@ describe('WalletService (e2e, mocked Gel)', () => {
         executorId: '00000000-0000-0000-0000-000000000000',
         platformFeeCents: 100,
       } as never);
-      app.mocks.walletDb.getWalletByOrganizationId.mockResolvedValue({
-        id: uuid(),
-        organizationId: orgId,
-        balancesJson: JSON.stringify({ [ResourceType.USD]: 5000 }),
-        planId: null,
-        planExpiresAt: new Date(0),
-        isActive: true,
-      } as never);
-      app.mocks.walletDb.updateWalletBalances.mockResolvedValue(undefined);
+      app.mocks.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: true,
+        walletId: uuid(),
+        balance: 4000,
+      });
 
       const result = await walletService.lockEscrowFunds(
         orgId,
@@ -172,8 +184,18 @@ describe('WalletService (e2e, mocked Gel)', () => {
 
       expect(result.locked).toBe(true);
       expect(result.escrowTransactionId).toBe(taskId);
-      const [, newBalances] = app.mocks.walletDb.updateWalletBalances.mock.calls[0];
-      expect(JSON.parse(newBalances)[ResourceType.USD]).toBe(4000);
+      expect(app.mocks.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.USD,
+        -1000,
+      );
+      expect(app.mocks.ledgerDb.createLedgerEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          transactionType: TransactionType.EscrowLock,
+          amountCents: 1000,
+          currentBalanceCents: 4000,
+        }),
+      );
     });
 
     it('rejects when insufficient funds (current service locks anyway — known limitation)', async () => {
@@ -188,14 +210,10 @@ describe('WalletService (e2e, mocked Gel)', () => {
         executorId: '00000000-0000-0000-0000-000000000000',
         platformFeeCents: 100,
       } as never);
-      app.mocks.walletDb.getWalletByOrganizationId.mockResolvedValue({
-        id: uuid(),
-        organizationId: orgId,
-        balancesJson: JSON.stringify({ [ResourceType.USD]: 100 }),
-        planId: null,
-        planExpiresAt: new Date(0),
-        isActive: true,
-      } as never);
+      app.mocks.walletDb.applyBalanceDelta.mockResolvedValue({
+        ok: false,
+        reason: 'insufficient',
+      });
 
       const result = await walletService.lockEscrowFunds(
         orgId,
@@ -208,7 +226,12 @@ describe('WalletService (e2e, mocked Gel)', () => {
       // the wallet has insufficient funds. This is a known service-level
       // limitation documented in TASKS/143 §12 backlog — separate concern.
       expect(result.locked).toBe(true);
-      expect(app.mocks.walletDb.updateWalletBalances).not.toHaveBeenCalled();
+      expect(app.mocks.walletDb.applyBalanceDelta).toHaveBeenCalledWith(
+        orgId,
+        ResourceType.USD,
+        -1000,
+      );
+      expect(app.mocks.ledgerDb.createLedgerEntry).not.toHaveBeenCalled();
     });
   });
 });

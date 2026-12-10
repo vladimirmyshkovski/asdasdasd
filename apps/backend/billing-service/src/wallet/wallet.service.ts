@@ -71,31 +71,11 @@ export class WalletService {
       return result;
     }
 
-    let wallet = await this.db.getWalletByOrganizationId(organizationId);
-    if (!wallet) {
-      await this.db.createWallet(organizationId);
-      wallet = await this.db.getWalletByOrganizationId(organizationId);
-    }
-    if (!wallet) {
-      const result = {
-        allowed: false,
-        chargingMode: ChargingMode.Denied,
-        reason: 'Failed to create wallet',
-      };
-      if (idempotencyKey) {
-        await this.idempotency.storeResponse(
-          organizationId,
-          idempotencyKey,
-          result,
-        );
-      }
-      return result;
-    }
-
-    const balances: Record<string, number> = JSON.parse(
-      wallet.balancesJson || '{}',
+    const charge = await this.db.applyBalanceDelta(
+      organizationId,
+      resourceType,
+      -amount,
     );
-    const available = balances[resourceType] ?? 0;
 
     let result: {
       allowed: boolean;
@@ -103,10 +83,7 @@ export class WalletService {
       reason: string;
     };
 
-    if (available >= amount) {
-      balances[resourceType] = available - amount;
-      await this.db.updateWalletBalances(wallet.id, JSON.stringify(balances));
-
+    if (charge.ok) {
       await this.ledgerDb.createLedgerEntry({
         organizationId,
         taskId: '00000000-0000-0000-0000-000000000000',
@@ -114,7 +91,7 @@ export class WalletService {
         amountCents: amount,
         resourceType,
         status: TransactionStatus.Completed,
-        currentBalanceCents: balances[resourceType],
+        currentBalanceCents: charge.balance,
       });
 
       result = {
@@ -126,7 +103,10 @@ export class WalletService {
       result = {
         allowed: false,
         chargingMode: ChargingMode.Denied,
-        reason: 'Insufficient balance',
+        reason:
+          charge.reason === 'wallet_unavailable'
+            ? 'Failed to create wallet'
+            : 'Insufficient balance',
       };
     }
 
@@ -170,27 +150,21 @@ export class WalletService {
       platformFeeCents: Math.floor(totalAmountCents * 0.1),
     });
 
-    const wallet = await this.db.getWalletByOrganizationId(organizationId);
-    if (wallet) {
-      const balances: Record<string, number> = JSON.parse(
-        wallet.balancesJson || '{}',
-      );
-      const available = balances[resourceType] ?? 0;
-
-      if (available >= totalAmountCents) {
-        balances[resourceType] = available - totalAmountCents;
-        await this.db.updateWalletBalances(wallet.id, JSON.stringify(balances));
-
-        await this.ledgerDb.createLedgerEntry({
-          organizationId,
-          taskId: task.id,
-          transactionType: TransactionType.EscrowLock,
-          amountCents: totalAmountCents,
-          resourceType,
-          status: TransactionStatus.Completed,
-          currentBalanceCents: balances[resourceType],
-        });
-      }
+    const charge = await this.db.applyBalanceDelta(
+      organizationId,
+      resourceType,
+      -totalAmountCents,
+    );
+    if (charge.ok) {
+      await this.ledgerDb.createLedgerEntry({
+        organizationId,
+        taskId: task.id,
+        transactionType: TransactionType.EscrowLock,
+        amountCents: totalAmountCents,
+        resourceType,
+        status: TransactionStatus.Completed,
+        currentBalanceCents: charge.balance,
+      });
     }
 
     const result = { locked: true, escrowTransactionId: task.id };

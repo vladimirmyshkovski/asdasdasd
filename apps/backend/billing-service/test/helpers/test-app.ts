@@ -15,6 +15,7 @@ type WalletMock = {
   getWalletByOrganizationId: jest.Mock;
   createWallet: jest.Mock;
   updateWalletBalances: jest.Mock;
+  applyBalanceDelta: jest.Mock;
   updateWalletPlan: jest.Mock;
   createTask: jest.Mock;
   getPendingTasks: jest.Mock;
@@ -50,6 +51,7 @@ export const mockWalletDb = (): WalletMock => ({
   getWalletByOrganizationId: jest.fn(),
   createWallet: jest.fn(),
   updateWalletBalances: jest.fn(),
+  applyBalanceDelta: jest.fn(),
   updateWalletPlan: jest.fn(),
   createTask: jest.fn(),
   getPendingTasks: jest.fn(),
