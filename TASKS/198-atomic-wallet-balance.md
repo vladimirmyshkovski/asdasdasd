@@ -1,6 +1,6 @@
 # Task #198: billing-service — atomic wallet balance updates
 
-**Status**: In Progress
+**Status**: Done — merged in PR #242
 **Branch**: `feature/198-atomic-wallet-balance`
 **Source**: T3 `§12 row-level lock on invoice during credit` in
 [`docs/PRODUCTION_READINESS.json`](../docs/PRODUCTION_READINESS.json)
@@ -51,3 +51,11 @@ balance instead of losing a credit.
   Fixing that is a schema change + migration, out of scope while billing is WIP.
 - `lockEscrowFunds` still returns `locked: true` on insufficient funds — the
   pre-existing service-level limitation, unchanged here.
+
+## Result
+
+Merged in PR #242. All wallet balance writes (invoice credit, resource
+debit, escrow lock) go through `WalletDatabaseProvider.applyBalanceDelta`,
+which applies the delta inside a Gel transaction; the client retries on a
+serialization conflict. The T3 row-level-lock entry is removed from
+`PRODUCTION_READINESS.json`/`.md` (score unchanged at 91/100, T3 unscored).
