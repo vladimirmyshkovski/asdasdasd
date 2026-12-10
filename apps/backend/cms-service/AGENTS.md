@@ -16,7 +16,7 @@ order-resender intervals on boot. ~100 src files. Production. Depends on
 src/
   main.ts, app.module.ts      # Bootstrap + root module (4 domains + Bull)
   common/                     # gRPC options, clients, filters, interceptors
-  publication/                # CRUD + publish/unpublish + builder + consumer
+  publication/                # CRUD + publish/unpublish + Bull consumer
   plan/                       # CRUD + consumer
   content/                    # CRUD + versioning + raw validation
   order/                      # PublicationActionOrder (joins/views/emojis)

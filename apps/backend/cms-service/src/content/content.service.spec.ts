@@ -1,3 +1,4 @@
+import { CmsServiceError } from '@kvads/common-module';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditLogService } from '../audit-log';
 import { ContentService } from './content.service';
@@ -79,6 +80,34 @@ describe('ContentService audit log', () => {
         resourceId: ID,
         metadata: { organizationId: ORG, restored: true },
       }),
+    );
+  });
+
+  function expectCode(fn: () => void, code: string): void {
+    try {
+      fn();
+    } catch (error) {
+      expect(error).toBeInstanceOf(CmsServiceError);
+      expect((error as CmsServiceError).code).toBe(code);
+      return;
+    }
+    throw new Error('expected the call to throw');
+  }
+
+  it('maps a domain error to CONTENT_DOES_NOT_EXIST', () => {
+    expectCode(
+      () =>
+        service.handleGetContentErrors({
+          error: { message: 'nope' },
+        } as never),
+      'CONTENT_DOES_NOT_EXIST',
+    );
+  });
+
+  it('maps an empty error to UNRECOGNIZED', () => {
+    expectCode(
+      () => service.handleGetContentErrors({} as never),
+      'UNRECOGNIZED',
     );
   });
 });
