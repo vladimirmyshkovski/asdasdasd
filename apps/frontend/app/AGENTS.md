@@ -4,7 +4,7 @@
 
 - Astro 3 SSR app, Telegram Web Client. 226 files, 97 subdirs (largest frontend)
 - Port: **3000** (dev), **4321** (Docker entry `dist/server/entry.mjs`)
-- Auth: Gel (EdgeDB) — PKCE flow in `src/middleware.ts`, cookie `gel-auth-token`
+- Auth: Gel (EdgeDB) — PKCE flow in `src/middleware.ts`, cookie `edgedb-auth-token` (HttpOnly)
 - Output: `server` via `@astrojs/node` standalone. Status: Production
 
 ## STRUCTURE

@@ -1,4 +1,3 @@
-import { setToken, setAuth } from "../store/auth";
 import { randomBytes, createHash } from "node:crypto";
 
 export const SERVER_PORT = 3000;
@@ -46,16 +45,6 @@ export function getCookie(cookie: string | null, name: string): string | null {
     }
   }
   return null;
-}
-
-// 'Set-Cookie': `gel-auth-token=${auth_token};  HttpOnly; Path=/; Secure; SameSite=Strict`,
-export function checkAuthCookie(cookie: string | null): boolean {
-  const token = getCookie(
-    cookie,
-    process.env.COOKIE_PREFIX || "gel-auth-token"
-  );
-  console.log(setToken(String(token)));
-  return Boolean(token);
 }
 
 export const tableEventListener = () => {

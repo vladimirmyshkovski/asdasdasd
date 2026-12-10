@@ -21,7 +21,7 @@
     notification.style.transition = "opacity .25s";
     notification.classList.add("alert", `alert-${type}`);
     const span = window.document.createElement("span");
-    span.innerHTML = message as string;
+    span.textContent = message ?? '';
     notification.appendChild(span);
     notification.addEventListener("animationend", () => {
       setTimeout(() => notification.remove(), delay);
