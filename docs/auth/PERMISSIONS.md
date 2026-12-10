@@ -2,13 +2,13 @@
 
 Single source of truth for permission names, naming convention, and role mapping. Owned by Task #110 (`TASKS/110-permission-naming-convention.md`).
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-10
 
 ---
 
 ## TL;DR
 
-- **27 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
+- **30 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
 - Each name follows `Domain{Verb}{Noun}` PascalCase (no separators). Examples: `OrgInvite`, `BillingView`, `CmsPostCreate`, `TaskModerate`.
 - Roles (`apps/backend/auth-service/src/auth/customrole/*`) hold `array<Permission>` — there is no global role, every role is per-organization.
 - `Permission.Owner` is a sentinel that matches any permission (no need to enumerate Owner perms).
@@ -20,7 +20,8 @@ Single source of truth for permission names, naming convention, and role mapping
 
 | Domain  | Verbs currently used                      | Nouns currently used                                    |
 | ------- | ----------------------------------------- | ------------------------------------------------------- |
-| `Org`   | Invite, RemoveMember, ChangeRoles, View   | Member, Role                                            |
+| `Org`   | Invite, RemoveMember, ChangeRoles, Update, Delete, View | Organization, Member, Role                   |
+| `ApiKey`| Manage                                    | —                                                       |
 | `Billing` | View, Deposit, Withdraw                  | —                                                       |
 | `Cms`   | AppConnect, AppDisconnect, PostCreate, PostDelete, PostRead, PostRestore, PostResend, PostPublish, PostUpdate | Post (umbrella for plan/content/publication/order) |
 | `Task`  | Create, Cancel, Moderate                  | —                                                       |
@@ -32,12 +33,12 @@ Single source of truth for permission names, naming convention, and role mapping
 
 **Avoid:** verbs that overlap (Create vs Connect — pick one per resource), verbs in the imperative that imply state (Toggle, Switch).
 
-## Current permission enum (27)
+## Current permission enum (30)
 
 ```edgel
 scalar type Permission extending enum<
     Owner,
-    OrgInvite, OrgRemoveMember, OrgChangeRoles,
+    OrgInvite, OrgRemoveMember, OrgChangeRoles, OrgUpdate, OrgDelete, ApiKeyManage,
     BillingView, BillingDeposit, BillingWithdraw,
     CmsAppConnect, CmsAppDisconnect,
     CmsPostCreate, CmsPostUpdate, CmsPostDelete, CmsPostRestore, CmsPostPublish,
@@ -51,6 +52,8 @@ scalar type Permission extending enum<
 Note: `TaskCreate`, `TaskCancel`, `TaskModerate` are **legacy orphans** — defined for a planned Task entity that was never built. No `@RequirePermission('TaskCreate')` decorator exists in api-gateway. Reserved for future use; do not reference from new code.
 
 Added 2026-07-20 (Task #110 sub-PR 2): `CmsPostRead`, `CmsPostRestore`, `CmsPostResend`, `CmsPostPublish`, `CmsPostUpdate`.
+
+Added 2026-12-10 (Task #203): `OrgUpdate`, `OrgDelete`, `ApiKeyManage` — dedicated permissions instead of reusing `OrgChangeRoles` for organization mutation and API-key management.
 
 ## Role mapping
 
@@ -86,6 +89,15 @@ See `apps/backend/api-gateway/src/cms/AGENTS.md` for the full matrix. Quick refe
 | `POST /cms/publications/:id/publish`     | write   | `CmsPostPublish`    |
 | `DELETE /cms/publications/:id`           | write   | `CmsPostDelete`     |
 
+## Permission ↔ endpoint matrix (auth org / api keys)
+
+| HTTP / GQL | Permission |
+| --- | --- |
+| `PATCH /auth/organizations/:id`, GQL `updateOrganization` | `OrgUpdate` |
+| `DELETE /auth/organizations/:id`, `POST /auth/organizations/:id/soft-delete`, GQL `softDeleteOrganization` | `OrgDelete` |
+| `POST /api-keys`, `GET /api-keys`, `POST /api-keys/:id/revoke` | `ApiKeyManage` |
+| GQL `createApiKey`, `listApiKeys`, `revokeApiKey` | `ApiKeyManage` |
+
 Endpoints with **no** permission decorator (e.g., `GET /health`) are open by design — `PermissionGuard` short-circuits when no `@RequirePermission` is present on the handler.
 
 ## Adding a permission
@@ -94,7 +106,7 @@ Five-step ritual. Each step is its own sub-PR under Task #110.
 
 1. **ESDL extension** — add the name to `Permission` enum in `auth.esdl`. Run `pnpm generate`. Commit the regenerated proto + auth.interfaces.ts together (atomic).
 2. **Role mapping** — update `create_admin_role`, `create_manager_role`, etc. in `auth.esdl` if the new permission should be granted by default. Update ESDL functions are reflected in the same generate.
-3. **DB migration** — `pnpm generate:migration` produces a `.edgeql` migration file. Edit it if you need to backfill existing `CustomRole` rows with the new permission (see Task #110 sub-PR 4 for the pattern).
+3. **DB migration** — `pnpm generate:migration` produces a `.edgeql` migration file. Edit it if you need to backfill existing `CustomRole` rows with the new permission (see Task #110 sub-PR 4 for the pattern). Enum values need their own migration before any function references them — Gel validates the altered function against the enum at apply time, so a migration that adds a value *and* changes a role function in one statement fails (`enum has no member`). Migration `00022`/`00023` is the two-step example.
 4. **Gateway decorator** — add `@RequirePermission('NewPermission')` at method or class level. `PermissionGuard` resolves it via the auth-service `CheckPermission` RPC.
 5. **e2e test** — add a negative-permission test (the same path with `apiKeyAuth('user')` instead of `'owner'` should return 403).
 
@@ -110,7 +122,7 @@ Five-step ritual. Each step is its own sub-PR under Task #110.
 - Restore endpoints for plan / content — currently no REST or GQL handler despite `CmsPostRestore` being registered. Tracked separately.
 - Telegram permission names — `TelegramXxx` reserved but unused.
 - Frontend role-management UI — `src/auth/customrole/` already exists but lacks a permission-set editor.
-- Auto-grant new permissions to existing orgs — every new permission requires a backfill migration. Considered for Task #110 sub-PR 4.
+- Auto-grant new permissions to existing orgs — every new permission requires a backfill migration (`UPDATE auth::CustomRole` for the default `Owner`/`Admin` roles, see migration `00023`).
 
 ## Related
 

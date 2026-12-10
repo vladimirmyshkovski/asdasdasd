@@ -136,7 +136,7 @@ export class OrganizationResolver {
         this.organizationService,
         account,
         input.id,
-        'OrgChangeRoles',
+        'OrgUpdate',
       );
       const { success, error } =
         await this.organizationService.updateOrganization({
@@ -180,7 +180,7 @@ export class OrganizationResolver {
         this.organizationService,
         account,
         organizationId,
-        'OrgChangeRoles',
+        'OrgDelete',
       );
       const { success, error } =
         await this.organizationService.softDeleteOrganization({

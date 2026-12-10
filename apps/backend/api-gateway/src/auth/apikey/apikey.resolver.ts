@@ -35,7 +35,7 @@ export class ApikeyResolver {
         this.organizationService,
         user.account,
         input.organizationId,
-        'OrgChangeRoles',
+        'ApiKeyManage',
       );
       const result = await this.apikeyService.createKey(
         input.name,
@@ -70,7 +70,7 @@ export class ApikeyResolver {
         this.organizationService,
         user.account,
         organizationId,
-        'OrgChangeRoles',
+        'ApiKeyManage',
       );
       const keys = await this.apikeyService.listKeys(organizationId);
       return keys.map((k) => ({
@@ -101,7 +101,7 @@ export class ApikeyResolver {
         this.organizationService,
         user.account,
         organizationId,
-        'OrgChangeRoles',
+        'ApiKeyManage',
       );
       const result = await this.apikeyService.revokeKey(id, organizationId);
       return !!result.id;

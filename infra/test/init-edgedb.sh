@@ -255,6 +255,7 @@ if [ -z "$ORG_ID" ]; then
         permissions := <array<auth::Permission>>[
           auth::Permission.Owner,
           auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
+          auth::Permission.OrgUpdate, auth::Permission.OrgDelete, auth::Permission.ApiKeyManage,
           auth::Permission.BillingView, auth::Permission.BillingDeposit, auth::Permission.BillingWithdraw,
           auth::Permission.CmsAppConnect, auth::Permission.CmsAppDisconnect,
           auth::Permission.CmsPostCreate, auth::Permission.CmsPostUpdate,
@@ -272,6 +273,7 @@ if [ -z "$ORG_ID" ]; then
         name := 'Manager',
         permissions := <array<auth::Permission>>[
           auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
+          auth::Permission.OrgUpdate, auth::Permission.OrgDelete, auth::Permission.ApiKeyManage,
           auth::Permission.CmsPostCreate, auth::Permission.CmsPostUpdate,
           auth::Permission.CmsPostDelete, auth::Permission.CmsPostRestore,
           auth::Permission.CmsPostPublish, auth::Permission.CmsPostRead,
