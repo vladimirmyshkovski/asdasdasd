@@ -186,7 +186,7 @@ export class OrganizationController {
       this.organizationService,
       user.accountId,
       id,
-      'OrgChangeRoles',
+      'OrgUpdate',
     );
     const { success, error } =
       await this.organizationService.updateOrganization({
@@ -221,7 +221,7 @@ export class OrganizationController {
       this.organizationService,
       user.accountId,
       id,
-      'OrgChangeRoles',
+      'OrgDelete',
     );
     const { success, error } =
       await this.organizationService.deleteOrganization({ id });
@@ -255,7 +255,7 @@ export class OrganizationController {
       this.organizationService,
       user.accountId,
       id,
-      'OrgChangeRoles',
+      'OrgDelete',
     );
     const { success, error } =
       await this.organizationService.softDeleteOrganization({

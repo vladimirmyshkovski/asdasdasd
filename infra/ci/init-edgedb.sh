@@ -257,7 +257,8 @@ if [ -z "$ORG_ID" ]; then
       member_role := (INSERT auth::CustomRole {
         organization := org,
         name := 'Manager',
-        permissions := [auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles]
+        permissions := [auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
+          auth::Permission.OrgUpdate, auth::Permission.OrgDelete, auth::Permission.ApiKeyManage]
       }),
       m1 := (INSERT auth::Member {
         organization := org,

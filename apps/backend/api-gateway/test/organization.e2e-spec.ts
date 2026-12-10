@@ -1,5 +1,9 @@
 import request from 'supertest';
-import { freshApiKey, uniqueId } from './helpers';
+import {
+  freshApiKey,
+  freshApiKeyWithoutPermissions,
+  uniqueId,
+} from './helpers';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
@@ -117,6 +121,58 @@ describe('Organization (e2e)', () => {
         .send({ description: 'x' });
 
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe('Permission guard (dedicated org permissions)', () => {
+    let restricted: { apiKey: string; organizationId: string };
+    let noPerms: { apiKey: string; organizationId: string };
+
+    beforeAll(async () => {
+      restricted = await freshApiKey({
+        permissions: ['auth::Permission.OrgUpdate'],
+      });
+      noPerms = await freshApiKeyWithoutPermissions();
+    });
+
+    it('allows PATCH with OrgUpdate but rejects DELETE without OrgDelete', async () => {
+      const update = await request(BASE_URL)
+        .patch(`/auth/organizations/${restricted.organizationId}`)
+        .set('X-API-KEY', restricted.apiKey)
+        .send({ name: uniqueId('renamed'), description: 'updated' });
+
+      expect(update.status).toBe(200);
+
+      const remove = await request(BASE_URL)
+        .delete(`/auth/organizations/${restricted.organizationId}`)
+        .set('X-API-KEY', restricted.apiKey);
+
+      expect(remove.status).toBe(403);
+    });
+
+    it('returns 403 for PATCH without OrgUpdate', async () => {
+      const response = await request(BASE_URL)
+        .patch(`/auth/organizations/${noPerms.organizationId}`)
+        .set('X-API-KEY', noPerms.apiKey)
+        .send({ name: uniqueId('nope'), description: 'nope' });
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for DELETE without OrgDelete', async () => {
+      const response = await request(BASE_URL)
+        .delete(`/auth/organizations/${noPerms.organizationId}`)
+        .set('X-API-KEY', noPerms.apiKey);
+
+      expect(response.status).toBe(403);
+    });
+
+    it('returns 403 for soft-delete without OrgDelete', async () => {
+      const response = await request(BASE_URL)
+        .post(`/auth/organizations/${noPerms.organizationId}/soft-delete`)
+        .set('X-API-KEY', noPerms.apiKey);
+
+      expect(response.status).toBe(403);
     });
   });
 });

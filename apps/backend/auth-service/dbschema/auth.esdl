@@ -5,7 +5,7 @@ module auth {
 	# Атомарные права. Owner — sentinel-значение "все права"
 	scalar type Permission extending enum<
 		Owner,
-		OrgInvite, OrgRemoveMember, OrgChangeRoles,
+		OrgInvite, OrgRemoveMember, OrgChangeRoles, OrgUpdate, OrgDelete, ApiKeyManage,
 		BillingView, BillingDeposit, BillingWithdraw,
 		CmsAppConnect, CmsAppDisconnect,
 		CmsPostCreate, CmsPostUpdate, CmsPostDelete, CmsPostRestore, CmsPostPublish,
@@ -111,6 +111,7 @@ module auth {
 	function create_admin_role(organization: Organization) -> tuple<str, array<Permission>>
 		using (('Admin', [
 			Permission.OrgInvite, Permission.OrgRemoveMember, Permission.OrgChangeRoles,
+			Permission.OrgUpdate, Permission.OrgDelete, Permission.ApiKeyManage,
 			Permission.BillingView, Permission.BillingDeposit, Permission.BillingWithdraw,
 			Permission.CmsAppConnect, Permission.CmsAppDisconnect,
 			Permission.CmsPostCreate, Permission.CmsPostUpdate, Permission.CmsPostDelete,

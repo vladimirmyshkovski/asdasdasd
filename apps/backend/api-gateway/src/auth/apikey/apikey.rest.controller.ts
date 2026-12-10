@@ -80,7 +80,7 @@ export class ApikeyRestController {
       this.organizationService,
       user.account,
       body.organizationId,
-      'OrgChangeRoles',
+      'ApiKeyManage',
     );
     const result = await this.apikeyService.createKey(
       body.name,
@@ -114,7 +114,7 @@ export class ApikeyRestController {
       this.organizationService,
       user.account,
       query.organizationId,
-      'OrgChangeRoles',
+      'ApiKeyManage',
     );
     const keys = await this.apikeyService.listKeys(query.organizationId);
     return { success: { keys } };
@@ -153,7 +153,7 @@ export class ApikeyRestController {
       this.organizationService,
       user.account,
       body.organizationId,
-      'OrgChangeRoles',
+      'ApiKeyManage',
     );
     const result = await this.apikeyService.revokeKey(id, body.organizationId);
     return { success: result };
