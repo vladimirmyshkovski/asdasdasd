@@ -110,11 +110,6 @@
           "points_potential": 1
         },
         {
-          "item": "§8 @ApiOperation on remaining methods",
-          "section": "8",
-          "points_potential": 1
-        },
-        {
           "item": "§13 Per-subdomain documentation",
           "section": "13",
           "points_potential": 1
@@ -125,7 +120,7 @@
           "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §1 typed user payloads, §8/§13 polish."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §1 typed user payloads, §13 docs (§8 Swagger closed in task #204)."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",

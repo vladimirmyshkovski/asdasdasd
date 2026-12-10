@@ -55,6 +55,8 @@
 
 ## Recent milestones (append-only)
 
+- **2026-12-11** — **telegram-gateway §8 Swagger coverage closed** — TASKS/204. `@ApiOperation` added to the last undocumented controller (`telegram/channels`, 7 endpoints), with summaries and the required `TelegramChannel*` permission in each description. Metadata only, no runtime change; lint/build green. Remaining T3: §9 happy paths, §4 proxy throttles, §1 typed user payloads, §13 per-subdomain docs.
+
 - **2026-12-10** — **auth permissions split: OrgUpdate / OrgDelete / ApiKeyManage** — TASKS/203. Organization update, organization delete/soft-delete and API-key management no longer share `OrgChangeRoles`. Enum extended (27 → 30) in migrations `00022`/`00023`, `create_admin_role` updated, and existing `Owner`/`Admin` roles backfilled. Gateway REST + GQL use the dedicated permissions; e2e pins the split (`OrgUpdate` can PATCH but not DELETE, `ApiKeyManage` can mint keys but not edit the org, no-permission callers get 403). Signed internal gRPC context remains the only §3 item.
 
 - **2026-12-10** — **telegram-gateway §9 permission negatives closed** — TASKS/202. 9 new e2e tests assert 403 for every mutating app/channel/proxy/legacy route using a valid JWT / API key whose role has an empty permission set; request bodies stay empty so a 403 proves the guard fired, not DTO validation. Local e2e: 22/22 suites, 274 passed, 1 skipped. Remaining §9 item: auth/legacy/proxy happy paths (need a live MTProto session).
