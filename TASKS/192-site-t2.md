@@ -1,6 +1,6 @@
 # Task #192: site T2 hardening (31 → 88/100)
 
-**Status**: In progress (2026-12-10)
+**Status**: Done — merged in PR #236 (2026-12-10)
 **Branch**: `feature/192-site-t2`
 **Source**: [`docs/audits/frontend-site-honest-audit-2026-12-10.md`](../docs/audits/frontend-site-honest-audit-2026-12-10.md)
 
