@@ -1,6 +1,6 @@
 # Task #197: Fix dependabot config — dead target branch and ungrouped @types
 
-**Status**: In Progress
+**Status**: Done — merged in PR #241
 **Branch**: `feature/197-dependabot-config`
 
 ---
@@ -40,3 +40,10 @@ No dependency versions change here; stale PRs #190–#193 are closed.
   `refs/pull/N/merge` ref, so no `pull_request` workflow starts.
 - #191 (`@types/send` 0.17 → 1.2) was also semantically wrong: types 1.x
   describe `send` 1.x, while express resolves `send` 0.18.
+
+## Result
+
+Merged in PR #241. The weekly block now uses `develop`, the monthly
+`husky`/`@types/*` block emits one grouped `dev-types` PR, and both use the
+`chore(deps)` prefix. Stale #190–#193 are closed; the next monthly run is the
+first live validation of the new config.
