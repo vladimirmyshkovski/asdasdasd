@@ -1,6 +1,6 @@
 # Task #186: cms-service scheduling (T1-CMS-3)
 
-**Status**: In progress (2026-12-09)
+**Status**: Done — merged in PR #230
 **Branch**: `feature/186-cms-scheduling`
 **Source**: T1-CMS-3 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)

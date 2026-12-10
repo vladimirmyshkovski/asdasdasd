@@ -1,6 +1,6 @@
 # Task #190: cms-service type/error closure + readiness re-audit
 
-**Status**: In progress (2026-12-10)
+**Status**: Done — merged in PR #234
 **Branch**: `feature/190-cms-type-error-closure`
 **Source**: [`docs/audits/cms-service-reaudit-2026-12-10.md`](../docs/audits/cms-service-reaudit-2026-12-10.md)
 

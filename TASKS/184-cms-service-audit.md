@@ -1,6 +1,6 @@
 # Task #184: cms-service honest readiness audit
 
-**Status**: Audit complete (2026-12-09) — fixes are separate tasks
+**Status**: Done — merged in PR #229
 **Branch**: `feature/184-cms-service-audit` (docs only)
 **Source**: [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)
 

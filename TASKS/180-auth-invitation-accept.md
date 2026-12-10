@@ -1,6 +1,6 @@
 # Task #180: auth-service invitation acceptance (T1-AS-5)
 
-**Status**: In Progress
+**Status**: Done — merged in PR #224
 **Branch**: `feature/180-auth-invitation-accept`
 **Source**: `docs/audits/auth-service-honest-audit-2026-12-08.md` → T1-AS-5
 

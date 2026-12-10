@@ -1,6 +1,6 @@
 # Task #188: cms-service data correctness and unit tests (T2-4, T2-5)
 
-**Status**: Done — merged in PR #232 (2026-12-09)
+**Status**: Done — merged in PR #232
 **Branch**: `feature/188-cms-data-tests`
 **Source**: T2-4 and T2-5 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)

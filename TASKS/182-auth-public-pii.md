@@ -1,6 +1,6 @@
 # Task #182: auth-service public PII endpoints (T1-AS-4) + re-audit
 
-**Status**: In Progress
+**Status**: Done — merged in PR #226
 **Branch**: `feature/182-auth-public-pii`
 **Source**: `docs/audits/auth-service-honest-audit-2026-12-08.md` → T1-AS-4
 

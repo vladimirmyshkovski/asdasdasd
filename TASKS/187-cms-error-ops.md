@@ -1,6 +1,6 @@
 # Task #187: cms-service error contract and operations (T1-CMS-4)
 
-**Status**: In progress (2026-12-09)
+**Status**: Done — merged in PR #231
 **Branch**: `feature/187-cms-error-ops`
 **Source**: T1-CMS-4 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)

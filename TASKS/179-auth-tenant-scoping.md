@@ -1,6 +1,6 @@
 # Task #179: auth-service tenant scoping (T1-AS-1..3)
 
-**Status**: In Progress
+**Status**: Done — merged in PR #223
 **Branch**: `feature/179-auth-tenant-scoping`
 **Source**: `docs/audits/auth-service-honest-audit-2026-12-08.md` → T1-AS-1, T1-AS-2, T1-AS-3
 

@@ -1,6 +1,6 @@
 # Task #181: auth-service no-op mutations (T1-AS-6)
 
-**Status**: In Progress
+**Status**: Done — merged in PR #225
 **Branch**: `feature/181-auth-noop-mutations`
 **Source**: `docs/audits/auth-service-honest-audit-2026-12-08.md` → T1-AS-6
 

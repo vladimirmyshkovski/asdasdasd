@@ -1,6 +1,6 @@
 # Task #185: cms-service tenant scoping
 
-**Status**: In progress (2026-12-09) — code complete, local e2e green, PR pending
+**Status**: Done — merged in PR #228
 **Branch**: `feature/185-cms-tenant-scoping`
 **Source**: T1-CMS-1 + T1-CMS-2 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)

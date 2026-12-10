@@ -1,6 +1,6 @@
 # Task #191: frontend T1 security (app + site)
 
-**Status**: In progress (2026-12-10)
+**Status**: Done — merged in PR #235
 **Branch**: `feature/191-app-security-t1`
 **Source**: [`docs/audits/frontend-app-honest-audit-2026-12-10.md`](../docs/audits/frontend-app-honest-audit-2026-12-10.md),
 [`docs/audits/frontend-site-honest-audit-2026-12-10.md`](../docs/audits/frontend-site-honest-audit-2026-12-10.md)

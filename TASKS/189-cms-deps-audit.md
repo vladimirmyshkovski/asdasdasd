@@ -1,6 +1,6 @@
 # Task #189: cms-service deps, docs, observability (T2-6, T2-8)
 
-**Status**: In progress (2026-12-09) — PR #233
+**Status**: Done — merged in PR #233
 **Branch**: `feature/189-cms-deps-audit`
 **Source**: T2-6 and T2-8 in
 [`docs/audits/cms-service-honest-audit-2026-12-09.md`](../docs/audits/cms-service-honest-audit-2026-12-09.md)
@@ -53,15 +53,15 @@
 
 ## Acceptance
 
-- [ ] `pnpm install --ignore-scripts` updates the lockfile
-- [ ] `pnpm --filter @kvads/cms-service test` — green (incl. audit specs)
-- [ ] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
-- [ ] `pnpm --filter @kvads/cms-service build` — green
-- [ ] `pnpm lint` — 0 errors
-- [ ] `pnpm test:e2e:local:teardown` — full suite green
-- [ ] `grep -rn "console\." apps/backend/cms-service/src` — only `main.ts`
+- [x] `pnpm install --ignore-scripts` updates the lockfile
+- [x] `pnpm --filter @kvads/cms-service test` — green (incl. audit specs)
+- [x] `pnpm --filter @kvads/cms-service exec tsc --noEmit` — 0 errors
+- [x] `pnpm --filter @kvads/cms-service build` — green
+- [x] `pnpm lint` — 0 errors
+- [x] `pnpm test:e2e:local:teardown` — full suite green
+- [x] `grep -rn "console\." apps/backend/cms-service/src` — only `main.ts`
   bootstrap failure
-- [ ] `docs/DEPENDENCIES.md` records the removals/upgrades
+- [x] `docs/DEPENDENCIES.md` records the removals/upgrades
 
 ## Not in this task
 

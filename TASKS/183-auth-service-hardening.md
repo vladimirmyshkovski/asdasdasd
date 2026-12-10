@@ -1,6 +1,6 @@
 # Task #183: auth-service hardening to production-ready (65 → 85)
 
-**Status**: In Progress
+**Status**: Done — merged in PR #227
 **Branch**: `feature/183-auth-service-hardening`
 **Source**: `docs/audits/auth-service-readiness-reaudit-2026-12-09.md` → remaining backlog
 

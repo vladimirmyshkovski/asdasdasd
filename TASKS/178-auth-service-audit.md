@@ -1,6 +1,6 @@
 # Task #178: auth-service honest audit (21-section rubric)
 
-**Status**: In Progress (audit complete, PR pending)
+**Status**: Done — merged in PR #221
 **Branch**: `feature/178-auth-service-audit`
 **Source**: `docs/CHECKLISTS/SERVICE_READINESS.md` + `SERVICE_READINESS.gRPC.md`; `docs/PRODUCTION_READINESS.json` → `untracked.backend-services`
 
