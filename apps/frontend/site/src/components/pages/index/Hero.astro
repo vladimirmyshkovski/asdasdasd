@@ -1,27 +1,23 @@
 ---
-import * as content from "./en.md";
+import heroImage from "../../../assets/hero.svg";
+import { useTranslations } from "../../../i18n";
 
-let title = "";
-let description = "";
-let text = "";
-
-if (content) {
-  title = content.frontmatter.title;
-  description = content.frontmatter.description;
-  text = content.frontmatter.text;
-}
+const t = useTranslations(Astro.currentLocale);
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? "https://app.website.com";
 ---
 
-<div
-  class="hero min-h-screen"
-  style="background-image: url(https://daisyui.com/images/stock/photo-1507358522600-9f71e620c44e.jpg);"
+<section
+  class="hero min-h-[32rem]"
+  style={`background-image: url(${heroImage.src})`}
+  aria-labelledby="hero-title"
 >
   <div class="hero-overlay bg-opacity-60"></div>
   <div class="hero-content text-center text-neutral-content">
-    <div class="max-w-md">
-      <h1 class="mb-5 text-5xl font-bold">{title}</h1>
-      <p class="mb-5">{description}</p>
-      <button class="btn btn-primary">{text}</button>
+    <div class="max-w-xl">
+      <h1 id="hero-title" class="mb-5 text-5xl font-bold">{t("hero.title")}</h1>
+      <p class="mb-8 text-lg">{t("hero.description")}</p>
+      <a href={appUrl} class="btn btn-primary" rel="noopener">{t("hero.cta")}</a
+      >
     </div>
   </div>
-</div>
+</section>

@@ -67,3 +67,11 @@ jobs:
         run: pnpm --filter @kvads/telegram-service exec jest --maxWorkers=2 --workerIdleMemoryLimit=512MB
       - name: CMS-service unit tests
         run: pnpm --filter @kvads/cms-service exec jest --maxWorkers=2 --workerIdleMemoryLimit=512MB
+      - name: Site type-check + tests
+        run: |
+          pnpm --filter @kvads/site check
+          pnpm --filter @kvads/site test
+      - name: Site bundle budget
+        run: |
+          pnpm --filter @kvads/site build
+          pnpm --filter @kvads/site check:bundle

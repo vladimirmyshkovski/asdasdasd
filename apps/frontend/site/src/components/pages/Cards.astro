@@ -1,44 +1,44 @@
 ---
+import { Image } from "astro:assets";
+import cardAd from "../../assets/card-ad.svg";
+import cardChannels from "../../assets/card-channels.svg";
+import { useTranslations } from "../../i18n";
+
+const t = useTranslations(Astro.currentLocale);
+
 const cards = [
+  { image: cardAd, title: t("cards.ad.title"), text: t("cards.ad.text") },
   {
-    title: "Shoes!",
-    text: "If a dog chews shoes whose shoes does he choose?",
-    button: {
-      text: "Buy Now",
-      href: "#logout",
-    },
-  },
-  {
-    title: "Shoes!",
-    text: "If a dog chews shoes whose shoes does he choose?",
-    button: {
-      text: "Buy Now",
-      href: "#logout",
-    },
+    image: cardChannels,
+    title: t("cards.channels.title"),
+    text: t("cards.channels.text"),
   },
 ];
 ---
 
-<div class="hero min-h-screen">
-  <div class="hero-overlay bg-opacity-60"></div>
-  <div class="hero-content flex-col lg:flex-row-reverse">
+<section class="mx-auto max-w-5xl px-6 py-20" aria-labelledby="services-title">
+  <h2 id="services-title" class="mb-10 text-center text-3xl font-bold">
+    {t("cards.title")}
+  </h2>
+  <div class="grid gap-8 md:grid-cols-2">
     {
       cards.map((card) => (
-        <div class="card w-96 bg-base-100 shadow-xl image-full">
+        <article class="card bg-base-100 shadow-xl">
           <figure>
-            <img src="https://placeimg.com/400/225/arch" alt="Shoes" />
+            <Image
+              src={card.image}
+              alt=""
+              width={400}
+              height={225}
+              loading="lazy"
+            />
           </figure>
           <div class="card-body">
-            <h2 class="card-title">{card.title}!</h2>
+            <h3 class="card-title">{card.title}</h3>
             <p>{card.text}</p>
-            <div class="card-actions justify-end">
-              <a href={card.button.href} class="btn btn-primary">
-                {card.button.text}
-              </a>
-            </div>
           </div>
-        </div>
+        </article>
       ))
     }
   </div>
-</div>
+</section>

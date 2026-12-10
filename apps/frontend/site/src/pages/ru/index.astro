@@ -3,9 +3,12 @@ import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/pages/Navbar.astro";
 import Hero from "../../components/pages/index/Hero.astro";
 import Cards from "../../components/pages/Cards.astro";
+import { useTranslations } from "../../i18n";
+
+const t = useTranslations(Astro.currentLocale);
 ---
 
-<Layout title={"Index page"}>
+<Layout title={t("meta.home.title")} description={t("meta.home.description")}>
   <Navbar />
   <Hero />
   <Cards />

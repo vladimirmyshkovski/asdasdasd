@@ -2,81 +2,83 @@
 
 ## OVERVIEW
 
-Public marketing site for KVADS. First-contact surface for prospects. Astro 4 SSR (not static). Bilingual en/ru. No auth, no dashboards, no business logic. 44 src files, production.
+Public marketing site for KVADS. Astro 4 SSR (`output: 'server'`), bilingual
+en/ru. No auth, no dashboards, no business logic. ~30 src files.
 
 ## STRUCTURE
 
 ```
 apps/frontend/site/
-├── astro.config.mts        # SSR :2999 | Netlify | i18n en/ru
-├── tailwind.config.cjs      # daisyUI (corporate theme)
-├── Dockerfile               # multi-stage, Node :4321
+├── astro.config.mts        # single config (site URL, adapter, i18n)
 ├── src/
-│   ├── pages/               # index, 404 (en + ru/), ru/about
-│   ├── components/
-│   │   ├── base/            # Alert, Footer, Navbar, Drawer, Toast, LanguageSwitcher
-│   │   └── pages/           # Cards, Hero, Login, page Navbar
-│   ├── layouts/             # Layout.astro (Alert+Footer+PostHog+VT), Default.astro (minimal)
-│   ├── content/             # Astro CC: blog, newsletter, authors (Zod schemas)
-│   ├── i18n/                # en.json, ru.json (both empty `{}`)
-│   ├── utils/posthog.ts     # client-side PostHog init
-│   └── common/constants/    # APP_BASE_API_URL
+│   ├── middleware.ts       # security headers (CSP/HSTS/nosniff/frame/referrer)
+│   ├── i18n/               # en.json, ru.json, index.ts (useTranslations) + test
+│   ├── assets/             # local hero/card SVGs (astro:assets)
+│   ├── layouts/Layout.astro
+│   ├── pages/              # index, about, 404, 500, robots.txt, sitemap.xml, ru/
+│   ├── components/base/    # Footer, Toast
+│   ├── components/pages/   # Navbar, About, Cards, index/Hero
+│   └── utils/              # posthog.ts, observability.ts
+├── scripts/check-bundle.mjs
+└── .env.example
 ```
 
 ## ENTRY POINTS
 
 - **Dev**: `pnpm --filter @kvads/site start:dev` — `astro dev` on :2999
-- **Build**: `pnpm --filter @kvads/site build` — `astro build` → `dist/server/entry.mjs`
-- **Docker**: build from repo root: `docker build -f apps/frontend/site/Dockerfile .`
-- **Routes**: `/` (en), `/404`, `/ru/`, `/ru/about`, `/ru/404`
+- **Build**: `pnpm --filter @kvads/site build` — `dist/server/entry.mjs`
+- **Docker**: `docker build -f apps/frontend/site/Dockerfile .`
+- **Routes**: `/`, `/about`, `/404`, `/500`, `/ru`, `/ru/about`, `/ru/404`,
+  `/robots.txt`, `/sitemap.xml`
 
 ## WHERE TO LOOK
 
-| Concern         | File                                                            |
-| --------------- | --------------------------------------------------------------- |
-| Full docs       | `docs/frontend/SITE.md`                                         |
-| Config          | `astro.config.mts`, `tailwind.config.cjs`, `tsconfig.json`      |
-| Layout chrome   | `src/layouts/Layout.astro`                                      |
-| Content schemas | `src/content/schemas/*.schema.ts`                               |
-| i18n            | `astro.i18n.config.ts`, `src/i18n/*.json`, `astro:i18n` virtual |
-| Analytics       | `src/utils/posthog.ts`                                          |
-| Routes          | `src/pages/`                                                    |
+| Concern | File |
+|---------|------|
+| Full docs | `docs/frontend/SITE.md` |
+| SEO / hreflang / JSON-LD | `src/layouts/Layout.astro` |
+| Security headers | `src/middleware.ts` |
+| Translations | `src/i18n/{en,ru}.json` + `useTranslations()` |
+| Analytics / web-vitals | `src/utils/posthog.ts`, `src/utils/observability.ts` |
+| Env vars | `.env.example` |
 
 ## CONVENTIONS
 
-- **Path aliases**: `@components/`, `@layouts/`, `@utils/`, `@common/`, `@content/` — use them, not relative paths
+- **Path aliases**: `@components/`, `@layouts/`, `@utils/`, `@common/` — use them
 - **Theme**: DaisyUI `corporate` via `<html data-theme="corporate">`
-- **Layout**: always wrap pages in `<Layout title="...">` (or `Default.astro` for minimal pages)
-- **i18n**: en = no prefix, ru = `/ru` prefix. Use `getRelativeLocaleUrl()` from `astro:i18n`
-- **PostHog**: init via `initPostHog()` in Layout head script, SSR-guarded
-- **ViewTransitions** (`<ViewTransitions />`) in Layout.astro — keep `<head>` stable across pages
-- **Lint**: Prettier only (no ESLint runner for site). Check via `pnpm lint` (prettier)
+- **Layout**: always wrap pages in `<Layout title description>` (or `noindex`)
+- **i18n**: en = no prefix, ru = `/ru`; use `getRelativeLocaleUrl()` and
+  `useTranslations(Astro.currentLocale)`; no hardcoded UI strings
+- **PostHog**: never import `posthog-js` statically; use `captureEvent()`
+- **Lint**: `pnpm --filter @kvads/site lint` (ESLint + Prettier check)
+- **Types**: `pnpm --filter @kvads/site check` (`astro check`, strict TS)
 
 ## ANTI-PATTERNS
 
-- DONT add DB imports or server-side data fetching (no Gel, no gRPC, no EdgeQL — site is a content-only SSR app)
-- DONT add auth logic — the site is public, login is a link to `/auth/login`, not a form
-- DONT use `src/components/base/` components blindly — Alert, Drawer, LanguageSwitcher are placeholders not wired into Layout
-- DONT break ViewTransitions — keep `<head>` structure identical across page transitions
-- DONT commit `.astro/` or `.astro-i18n/` generated dirs (they are gitignored)
-- DONT remove the SSR adapter — site runs on `output: 'server'`, not static
+- DONT add DB imports or server-side data fetching (no Gel, no gRPC, no EdgeQL)
+- DONT add auth logic — Login is a link to `PUBLIC_APP_URL`
+- DONT use `set:html` / `innerHTML` with user or CMS content (T1 XSS class)
+- DONT add `export const prerender = true` — middleware headers do not run for
+  prerendered pages at runtime
+- DONT remove the SSR adapter or the middleware header block
+- DONT commit `.astro/` or `dist/`
 
 ## COMMANDS
 
 ```bash
-pnpm --filter @kvads/site start:dev     # dev server :2999
-pnpm --filter @kvads/site build         # production build
-pnpm --filter @kvads/site lint          # prettier check
-pnpm --filter @kvads/site lint:fix      # prettier --write
-pnpm --filter @kvads/site i18n:sync     # regen i18n types
+pnpm --filter @kvads/site start:dev     # :2999
+pnpm --filter @kvads/site lint          # eslint + prettier --check
+pnpm --filter @kvads/site check         # astro check
+pnpm --filter @kvads/site test          # node:test (i18n)
+pnpm --filter @kvads/site build         # astro build
+pnpm --filter @kvads/site check:bundle  # JS budget (after build)
 ```
 
 ## NOTES
 
-- `src/components/base/` has several unwired components (Alert empty, Drawer unused, LanguageSwitcher handler is TODO)
-- Content collections (blog, newsletter, authors) are registered but have zero pages using `getCollection()`
-- `en.json` and `ru.json` are empty — translations not yet populated
-- 404 pages are placeholders (`<h1>404!</h1>`)
-- Cross-package imports from `@kvads/shared-frontend` exist (commented out)
-- Docker port is 4321, dev port is 2999
-- See `docs/frontend/SITE.md` for the full reference — this file is a telegraphic summary
+- CI runs `check`, `test`, `build`, `check:bundle` in the quality gate
+- CSP keeps `script-src 'unsafe-inline'` for ViewTransitions (T3: nonces)
+- `sitemap.xml` / `robots.txt` are SSR endpoints using `Astro.site`
+- Analytics is disabled when `PUBLIC_POSTHOG_API_KEY` is empty; the PostHog
+  chunk is then tree-shaken out of the client bundle
+- Content collections were removed; re-add with real pages, not scaffolding
