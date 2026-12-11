@@ -10,6 +10,12 @@ import {
   getTelegramChannelsCountByAccount,
   getTelegramChannelsByAppId,
   updateTelegramChannelById,
+  setChannelAutoImport,
+  SetChannelAutoImportArgs,
+  SetChannelAutoImportReturns,
+  setChannelLastImportedTgId,
+  SetChannelLastImportedTgIdArgs,
+  SetChannelLastImportedTgIdReturns,
   deleteTelegramChannelById,
   DeleteTelegramChannelByIdReturns,
   DeleteTelegramChannelByIdArgs,
@@ -114,6 +120,25 @@ export class TelegramChannelDatabaseProvider {
     input: UpdateTelegramChannelByIdInputDto,
   ): Promise<UpdateTelegramChannelByIdOutputDto | null> {
     return await updateTelegramChannelById(this.$gel.client, input);
+  }
+
+  /**
+   * Turns the auto-import of a channel on/off.
+   */
+  async setChannelAutoImport(
+    input: SetChannelAutoImportArgs,
+  ): Promise<SetChannelAutoImportReturns | null> {
+    return await setChannelAutoImport(this.$gel.client, input);
+  }
+
+  /**
+   * Moves the watermark of a channel: the highest telegram message id that
+   * was already imported.
+   */
+  async setChannelLastImportedTgId(
+    input: SetChannelLastImportedTgIdArgs,
+  ): Promise<SetChannelLastImportedTgIdReturns | null> {
+    return await setChannelLastImportedTgId(this.$gel.client, input);
   }
 
   async getExistingChannels(

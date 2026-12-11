@@ -68,6 +68,8 @@ import {
   DeletePostByIdResponse,
   DeleteTelegramChannelByIdRequest,
   DeleteTelegramChannelByIdResponse,
+  SetChannelAutoImportRequest,
+  SetChannelAutoImportResponse,
   UpdateTelegramChannelByIdRequest,
   UpdateTelegramChannelByIdResponse,
 } from '@kvads/proto/target/telegram/channel.pb';
@@ -138,6 +140,12 @@ export class ProxyTelegramChannelService {
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
     return this.channelService.updateTelegramChannelById(request);
+  }
+
+  async setChannelAutoImport(
+    request: SetChannelAutoImportRequest,
+  ): Promise<SetChannelAutoImportResponse> {
+    return this.channelService.setChannelAutoImport(request);
   }
 
   async deleteTelegramChannelById(

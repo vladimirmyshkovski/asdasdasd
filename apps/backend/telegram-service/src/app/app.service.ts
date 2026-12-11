@@ -33,6 +33,10 @@ import {
   GetAllTelegramAppIdsResponse,
   TelegramAppServiceErrorCode,
 } from '@kvads/proto/target/telegram/app.pb';
+import {
+  SetTelegramAppConnectionStateRequestDto,
+  SetTelegramAppConnectionStateResponseDto,
+} from './dto';
 import { ConstraintViolationError } from 'gel';
 import { AuditLogService } from '../audit-log';
 import { authJobId } from '../common/utils/job-id';
@@ -358,6 +362,80 @@ export class TelegramAppService {
       return {
         success: {
           appIds: appIds.map((appId: { id: string }) => appId.id),
+        },
+      };
+    } catch (e) {
+      return {
+        error: {
+          message: e.message,
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+        },
+      };
+    }
+  }
+
+  /**
+   * Manual control over the MTProto connection of an application.
+   *
+   * - `connected` — connect the client if it is not connected yet;
+   * - `disconnected` — close the connection gracefully, the session and the
+   *   handlers survive;
+   * - `reconnected` — drop the client completely and create a new one, the
+   *   new instance starts a fresh update loop.
+   */
+  async setTelegramAppConnectionState(
+    request: SetTelegramAppConnectionStateRequestDto,
+  ): Promise<SetTelegramAppConnectionStateResponseDto> {
+    try {
+      const { id, organizationId, state } = request;
+      const app = await this.database.getTelegramAppById({
+        id,
+        organizationId,
+      });
+      if (!app) {
+        return {
+          error: {
+            message: '',
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+          },
+        };
+      }
+
+      const apiId = parseInt(app.apiId);
+      const clientInput = {
+        stringSession: app.sessionString,
+        apiId,
+        apiHash: app.apiHash,
+        options: { connectionRetries: 5 },
+        appId: id,
+      };
+      switch (state) {
+        case 'connected':
+          this.client.getClient(clientInput);
+          await this.client.connect(apiId);
+          break;
+        case 'disconnected':
+          await this.client.disconnect(apiId);
+          break;
+        case 'reconnected':
+          await this.client.destroyClient(apiId);
+          this.client.getClient(clientInput);
+          await this.client.connect(apiId);
+          break;
+        default:
+          return {
+            error: {
+              message: `Unknown connection state: ${state}`,
+              code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+            },
+          };
+      }
+
+      return {
+        success: {
+          id,
+          state,
+          connected: this.client.isConnected(apiId),
         },
       };
     } catch (e) {

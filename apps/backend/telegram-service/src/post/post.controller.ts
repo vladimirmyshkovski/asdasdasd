@@ -2,6 +2,8 @@ import { Controller } from '@nestjs/common';
 import {
   DeleteTelegramPostByIdRequest,
   DeleteTelegramPostByIdResponse,
+  GetTelegramPostIdsByTgIdsRequest,
+  GetTelegramPostIdsByTgIdsResponse,
   GetTelegramPostsCountByChannelIdRequest,
   GetTelegramPostsCountByChannelIdResponse,
   TelegramPostServiceController,
@@ -55,6 +57,14 @@ export class TelegramPostController implements TelegramPostServiceController {
     request: GetTelegramPostsCountByChannelIdRequest,
   ): Promise<GetTelegramPostsCountByChannelIdResponse> {
     return await this.postService.getTelegramPostsCountByChannelId({
+      ...request,
+    });
+  }
+
+  async getTelegramPostIdsByTgIds(
+    request: GetTelegramPostIdsByTgIdsRequest,
+  ): Promise<GetTelegramPostIdsByTgIdsResponse> {
+    return await this.postService.getTelegramPostIdsByTgIds({
       ...request,
     });
   }

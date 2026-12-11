@@ -1,6 +1,5 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import { CmsServiceError } from '@kvads/common-module';
-import { buildPlatformChannelUrl } from '../common/helpers';
 import {
   assertDateRange,
   parsePublicationStatus,
@@ -21,8 +20,6 @@ import {
 } from '@kvads/proto/target/cms/publication/dto';
 import type {
   DeletePublicationByIdResponse,
-  FromTgMessagesToPublicationRequest,
-  FromTgMessagesToPublicationResponse,
   PublishPublicationByIdRequest,
   PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
@@ -51,13 +48,10 @@ import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequ
 import {
   PublicationDatabaseProvider,
   PublicationJobDatabaseProvider,
-  TelegramPostGrpcServiseProvider,
 } from './provider';
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { logger } from './publication.logger';
 import { PublishPostInputDto } from './dto/publishPost.dto';
-import { PlanService } from '../plan';
-import { toEdgedbDate } from '../common/helpers';
 import {
   UpdatePublicatedPostByPublicationIdRequestDto,
   UpdatePublicatedPostByPublicationIdResponseDto,
@@ -75,9 +69,7 @@ export class PublicationService {
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
     private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
-    private readonly telegramPostGrcpServiseProvider: TelegramPostGrpcServiseProvider,
     private readonly contentService: ContentService,
-    private readonly planService: PlanService,
     private readonly emitter: EventEmitter2,
     private readonly auditLog: AuditLogService,
   ) {}
@@ -650,115 +642,5 @@ export class PublicationService {
       publicationId: request.id,
     });
     return { success };
-  }
-
-  async fromTgMessagesToPublication(
-    request: FromTgMessagesToPublicationRequest,
-  ): Promise<FromTgMessagesToPublicationResponse> {
-    const { channelId, messageIds, groupedId, planName } = request;
-    const organizationId = requireOrganizationId(request);
-    const messageContents =
-      await this.telegramChannelGrcpServiseProvider.getContentFromTgMessagesById(
-        { channelId, messageIds },
-      );
-    if (!messageContents.success) {
-      throw new CmsServiceError({
-        code: 'UNRECOGNIZED',
-        message: messageContents.error?.message ?? 'UNRECOGNISED',
-      });
-    }
-
-    const createContentResp = await this.contentService.createContent({
-      raw: JSON.stringify({ files: messageContents.success.messageContents }),
-      organizationId,
-    });
-    if (!createContentResp.success) {
-      throw new CmsServiceError({
-        code: 'UNRECOGNIZED',
-        message: createContentResp.error?.message ?? 'UNRECOGNISED',
-      });
-    }
-    const getContentResp = await this.contentService.getContentById({
-      id: createContentResp.success.id,
-      organizationId,
-    });
-    const content =
-      await this.contentService.handleGetContentErrors(getContentResp);
-    const firstId = Math.min(...messageIds.map((id) => Number(id)));
-    const channelResp =
-      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
-        id: channelId,
-        organizationId,
-      });
-    if (!channelResp.success) {
-      throw new CmsServiceError({
-        code: 'UNRECOGNIZED',
-        message: channelResp.error?.message ?? 'UNRECOGNISED',
-      });
-    }
-
-    const raw: { fileIds: { messageContentId: string; tgId: string }[] } = {
-      fileIds: [],
-    };
-    const contentRaw = JSON.parse(content.raw);
-    for (let i = 0; i < contentRaw.length; i++) {
-      const element = contentRaw[i];
-      raw.fileIds.push({
-        messageContentId: element.id,
-        tgId: messageContents.success.messageContents[i].tgId,
-      });
-    }
-
-    const postResp = await this.telegramPostGrcpServiseProvider.createPost({
-      url: buildPlatformChannelUrl(
-        { platform: 'Telegram', username: channelResp.success.username },
-        firstId,
-      ),
-      groupedId,
-      channel: channelId,
-      raw: JSON.stringify(raw),
-      organizationId,
-    });
-
-    if (!postResp.success) {
-      throw new CmsServiceError({
-        code: 'UNRECOGNIZED',
-        message: postResp.error?.message ?? 'UNRECOGNISED',
-      });
-    }
-
-    const start = Date.now();
-    const startAtStr = toEdgedbDate(new Date());
-    const end = start + 86400000;
-    const endAtStr = toEdgedbDate(new Date(end));
-
-    const planResp = await this.planService.createPlan({
-      channelId,
-      name: planName,
-      organizationId,
-      startDate: startAtStr,
-      endDate: endAtStr,
-    });
-
-    if (!planResp.success) {
-      throw new CmsServiceError({
-        code: 'UNRECOGNIZED',
-        message: planResp.error?.message ?? 'UNRECOGNISED',
-      });
-    }
-
-    const publicationResp = await this.createPublication({
-      planId: planResp.success.id,
-      channelId,
-      organizationId,
-      postId: postResp.success.id,
-      contentId: content.id,
-      startDate: undefined,
-      endDate: endAtStr,
-      status: 'Published',
-    });
-
-    this.logger.log(`Imported publication ${publicationResp.id}`);
-    return { success: { publicationId: publicationResp.id } };
   }
 }

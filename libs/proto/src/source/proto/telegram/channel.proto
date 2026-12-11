@@ -39,6 +39,8 @@ service TelegramChannelService {
   rpc GetPinnedMessage(GetPinnedMessageRequest) returns (GetPinnedMessageResponse) {}
   rpc GetAllPinnedMessages(GetAllPinnedMessagesRequest) returns (GetAllPinnedMessagesResponse) {}
 
+  // Turns the auto-import of publications on/off for a channel.
+  rpc SetChannelAutoImport(SetChannelAutoImportRequest) returns (SetChannelAutoImportResponse) {}
 }
 
 
@@ -270,6 +272,9 @@ message UpdateTelegramChannelByIdRequest {
   string accessHash = 6;
   string channelId = 7;
   string appId = 8;
+  // Auto-import of publications for new messages of this channel.
+  // Optional: when absent the current value is kept.
+  optional bool autoImportEnabled = 9;
 }
 
 message UpdateTelegramChannelByIdSuccessResponse {
@@ -285,6 +290,32 @@ message UpdateTelegramChannelByIdResponse {
   oneof response {
     UpdateTelegramChannelByIdSuccessResponse success = 1;
     UpdateTelegramChannelByIdErrorResponse error = 2;
+  }
+}
+
+// Turns the auto-import of publications on/off for a channel. When enabled,
+// every new message (or album) of the channel produces a publication in
+// cms-service. The flag is persisted on the channel, so it survives restarts.
+message SetChannelAutoImportRequest {
+  string id = 1;
+  string organization_id = 2;
+  bool enabled = 3;
+}
+
+message SetChannelAutoImportSuccessResponse {
+  string id = 1;
+  bool enabled = 2;
+}
+
+message SetChannelAutoImportErrorResponse {
+  TelegramChannelServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SetChannelAutoImportResponse {
+  oneof response {
+    SetChannelAutoImportSuccessResponse success = 1;
+    SetChannelAutoImportErrorResponse error = 2;
   }
 }
 

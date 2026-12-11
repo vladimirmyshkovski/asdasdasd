@@ -77,6 +77,21 @@ metadata.set('x-organization-id', organizationId);
 client.getContentById({ id }, metadata, (err, response) => { ... });
 ```
 
+### Автоимпорт публикаций из telegram (задача #199)
+
+`PublicationService.AutoImportTelegramMessages` — создание публикации для новых
+сообщений (или альбома) канала. Вызывает telegram-service, когда канал с
+включённым `autoImportEnabled` получил новое сообщение.
+
+- Цепочка импорта живёт в `PublicationImporter` (`src/publication/importer/`):
+  контент сообщений → `Content` (версия) → `TelegramPost` → `Plan` → `Publication`.
+- Публикация помечается флагом `Publication.autoImported` — она остаётся
+  редактируемой и удаляемой как обычная.
+- Вызов **идемпотентен**: если сообщения уже импортированы, cms возвращает
+  существующую публикацию с `alreadyImported = true` и ничего не создаёт.
+  Проверка: `TelegramPostService.GetTelegramPostIdsByTgIds` в telegram-service
+  + `getPublicationByPostId` в cms.
+
 ## Сборка и запуск
 
 ```bash
@@ -103,8 +118,8 @@ node dist/main.js
 - Платёжная операция создаётся с `from == to` (organizationId) — продуктовая
   семантика F21 не решена (`TASKS/84` F21/#91). Суммы — целые minor units.
 - Нет TLS/mTLS на `:4002`; периметр закрывается сетью/ingress'ом.
-- `publication.service.ts` всё ещё содержит два пути публикации; объединение —
-  отдельный рефакторинг.
+- Дубликат `fromTgMessagesToPublication` в `publication.service.ts` убран
+  (задача #199): цепочка импорта живёт только в `PublicationImporter`.
 
 ## Ссылки
 

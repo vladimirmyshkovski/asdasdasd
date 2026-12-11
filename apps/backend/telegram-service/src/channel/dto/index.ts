@@ -42,6 +42,7 @@ export class GetMessagesViewsInputDto {
   increment: boolean;
 }
 
+export * from './channelDto/dbChannelDto/setChannelAutoImport.dto';
 export * from './channelDto/dbChannelDto/setAdminedPublicChannels.dto';
 export * from './reactionDto/cancelReaction.dto';
 export * from './channelDto/dbChannelDto/getTelegramChannelById.dto';

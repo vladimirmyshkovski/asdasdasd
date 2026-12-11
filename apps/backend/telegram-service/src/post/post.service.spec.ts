@@ -6,6 +6,7 @@ describe('TelegramPostService', () => {
     createTelegramPost: jest.fn(),
     createTelegramMessage: jest.fn(),
     getTelegramPostById: jest.fn(),
+    getTelegramPostIdsByTgIds: jest.fn(),
     getTelegramPostsCountByChannelId: jest.fn(),
     updateTelegramPostById: jest.fn(),
     updateTelegramMessageById: jest.fn(),
@@ -122,5 +123,45 @@ describe('TelegramPostService', () => {
         organizationId: 'org-1',
       } as never),
     ).resolves.toEqual({ success: { id: 'post-1' } });
+  });
+
+  it('returns only the posts that contain all of the given telegram ids', async () => {
+    jest.spyOn(db, 'getTelegramPostIdsByTgIds').mockResolvedValueOnce([
+      {
+        id: 'post-1',
+        groupedId: 'album-1',
+        messages: [{ id: 'm1', tgId: '10' }],
+      },
+      {
+        id: 'post-2',
+        groupedId: 'album-2',
+        messages: [
+          { id: 'm2', tgId: '11' },
+          { id: 'm3', tgId: '12' },
+        ],
+      },
+    ] as never);
+
+    const result = await service.getTelegramPostIdsByTgIds({
+      channelId: 'channel-1',
+      tgIds: ['11', '12'],
+      organizationId: 'org-1',
+    });
+
+    expect(result).toEqual({ success: { postIds: ['post-2'] } });
+  });
+
+  it('returns no post when the channel has no matching messages', async () => {
+    jest
+      .spyOn(db, 'getTelegramPostIdsByTgIds')
+      .mockResolvedValueOnce([] as never);
+
+    const result = await service.getTelegramPostIdsByTgIds({
+      channelId: 'channel-1',
+      tgIds: ['11'],
+      organizationId: 'org-1',
+    });
+
+    expect(result).toEqual({ success: { postIds: [] } });
   });
 });

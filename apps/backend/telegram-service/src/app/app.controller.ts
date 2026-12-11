@@ -14,6 +14,8 @@ import {
   GetTelegramAppsCountByAccountResponse,
   SendCodeByIdRequest,
   SendCodeByIdResponse,
+  SetTelegramAppConnectionStateRequest,
+  SetTelegramAppConnectionStateResponse,
   TelegramAppServiceController,
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdRequest,
@@ -87,5 +89,11 @@ export class TelegramAppController implements TelegramAppServiceController {
     request: GetAllTelegramAppIdsRequest,
   ): Promise<GetAllTelegramAppIdsResponse> {
     return await this.telegramAppService.getAllTelegramAppIds(request);
+  }
+
+  async setTelegramAppConnectionState(
+    request: SetTelegramAppConnectionStateRequest,
+  ): Promise<SetTelegramAppConnectionStateResponse> {
+    return await this.telegramAppService.setTelegramAppConnectionState(request);
   }
 }

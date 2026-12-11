@@ -275,6 +275,8 @@ export namespace $default {
     "raw": unknown;
     "selected": boolean;
     "organizationId": string;
+    "autoImportEnabled"?: boolean | null;
+    "lastImportedTgId"?: number | null;
     "app": TelegramApp;
   }
   export interface TelegramChannelInfo extends std.$Object {

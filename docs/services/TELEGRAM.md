@@ -37,13 +37,23 @@ NestJS gRPC микросервис для управления Telegram-прил
 ### TelegramPost (`src/post/`)
 Управление постами — URL, groupedId, raw data. Удаление сообщений по ID.
 
+### AutoImport (`src/autoimport/`)
+Автоимпорт новых сообщений канала в публикации cms-service. Модуль появился в задаче #199.
+
+- **Детекция — push (MTProto), не polling.** На клиенте приложения регистрируются хендлеры `NewMessage` и `Album` (`telegram/events`). Одно сообщение = одна публикация, альбом = одна публикация.
+- **Только каналы с флагом `TelegramChannel.autoImportEnabled`.** Флаг включается RPC `SetChannelAutoImport` или полем `autoImportEnabled` в `UpdateTelegramChannelById`.
+- **Лидер — только одна реплика.** Redis-lock `lock:autoimport:watcher` (TTL 30 c, heartbeat 10 c). Без этого один и тот же MTProto-сеанс открывался бы дважды.
+- **Дедуп — 3 слоя:** watermark `TelegramChannel.lastImportedTgId` → детерминированный Bull job-id `autoimport:{channelId}:{groupKey}` → проверка в cms по `GetTelegramPostIdsByTgIds`.
+- **Reconcile (catch-up):** раз в 5 минут сверяется история канала, сообщения новее watermark'а догоняются.
+- **Watermark** двигается только после успешного импорта и только вперёд.
+
 ## Database Schema (Gel)
 
 > **Важно:** Это **НЕ MongoDB** (как ошибочно указано в старой версии `docs/DATABASE.md`).
 
 - **TelegramApp** — `phone`, `apiId`, `apiHash`, `sessionString`, `password`, `active`
 - **TelegramBot** — `token`
-- **TelegramChannel** — `username`, `channelId`, `accessHash`, `raw`, `selected`
+- **TelegramChannel** — `username`, `channelId`, `accessHash`, `raw`, `selected`, `autoImportEnabled`, `lastImportedTgId`
 - **TelegramChannelInfo** — `blocked`, `hiddenPrehistory`, `participantsCount`, `adminsCount`
 - **TelegramPost** — `url`, `groupedId`, `raw`
 - **TelegramMessage** — `tgId`, `messageContentId`, `pinned`
@@ -85,13 +95,14 @@ TelegramPost → TelegramMessage (1:N)  // сообщения в посте
 
 ### PostService
 - `getTelegramPostById`, `updateTelegramPostById`, `deleteTelegramMessagesByIds`
+- `getTelegramPostIdsByTgIds` — посты канала, содержащие указанные telegram id (дедуп автоимпорта)
 
 ## External Integrations (gRPC)
 
 | Сервис | Порт | Использование |
 |--------|------|----------------|
 | Auth | 4001 | Валидация токенов (для API Gateway) |
-| CMS | 4002 | Получение контента для публикации (read-only flow) |
+| CMS | 4002 | **Исходящий** вызов `PublicationService.AutoImportTelegramMessages` — автоимпорт публикаций. Входящий: CMS забирает контент сообщений через `getContentFromTgMessagesById` (read-only flow) |
 
 ## Build & Run
 
@@ -104,13 +115,15 @@ TelegramPost → TelegramMessage (1:N)  // сообщения в посте
 
 1. **Facade/Proxy Pattern** (`ProxyTelegramChannelService`) — обёртка над gRPC client
 2. **Factory Pattern** (File sender factories: `photo`, `video`, `audio`, `gif`, `document`) — для отправки разных типов файлов
-3. **Client Pooling** (`TelegramClientProvider`, 10s auto-disconnect) — управление пулом MTProto клиентов
+3. **Client Pooling** (`TelegramClientProvider`) — пул MTProto-клиентов. Клиент подключается один раз и живёт, пока его не выключат явно (см. задачу #200: прежний 10-секундный auto-destroy ломал update-луп grammy). Для «слушающих» клиентов (автоимпорт) включён ручной режим.
 4. **Soft Deletes** — везде
 5. **Async auth flow** — sendCode → Redis state → verifyCode (многошаговая аутентификация)
 
 ## Edge Cases & Gotchas
 
-- **MTProto rate limits:** Telegram может блокировать аккаунт при слишком частых запросах. Используйте `Client Pooling` с задержками.
+- **MTProto rate limits:** Telegram может блокировать аккаунт при слишком частых запросах. Не рвите и не пересоздавайте соединение: клиент живёт, пока его не выключат явно (`SetTelegramAppConnectionState`).
+- **Только один watcher:** автоимпорт держит лидер-lock в Redis. Две реплики с watcher'ом = два MTProto-подключения с одной сессией.
+- **Дедуп альбомов:** альбом импортируется только если он полный (id сообщений идут подряд). Неполный альбом пропускается и догоняется reconcile'ом.
 - **Session strings:** хранятся зашифрованными в Gel. Не логируйте их!
 - **2FA password:** если у аккаунта включена 2FA, `verifyCode` принимает password отдельно.
 - **File uploads:** большие файлы (>50MB) загружаются через MTProto file API, а не через обычный HTTP. Используйте factories.

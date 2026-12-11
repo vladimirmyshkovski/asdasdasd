@@ -31,6 +31,9 @@ import {
   getTelegramPostById,
   GetTelegramPostByIdArgs,
   GetTelegramPostByIdReturns,
+  getTelegramPostIdsByTgIds,
+  GetTelegramPostIdsByTgIdsArgs,
+  GetTelegramPostIdsByTgIdsReturns,
   getTelegramPostCountByChannelId,
   updateTelegramMessageById,
   UpdateTelegramMessageByIdArgs,
@@ -73,6 +76,17 @@ export class TelegramPostDatabaseProvider {
     args: GetTelegramPostByIdArgs,
   ): Promise<GetTelegramPostByIdReturns> {
     return getTelegramPostById(this.$gel.client, args);
+  }
+
+  /**
+   * Posts of a channel that contain at least one of the given telegram
+   * message ids. Used by the auto-import to detect that the messages were
+   * imported before.
+   */
+  async getTelegramPostIdsByTgIds(
+    args: GetTelegramPostIdsByTgIdsArgs,
+  ): Promise<GetTelegramPostIdsByTgIdsReturns> {
+    return getTelegramPostIdsByTgIds(this.$gel.client, args);
   }
 
   async getTelegramPostsCountByChannelId(
