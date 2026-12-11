@@ -14,6 +14,7 @@ import {
   RevokeInvitationResponse,
 } from '@proto/auth/invitation.pb';
 import { getInvitationServiceError } from './invitation.helper';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 const _logger = getLogger('InvitationService');
 
@@ -27,10 +28,11 @@ export class InvitationService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.invitationService =
+    this.invitationService = withGrpcDeadline(
       this.invitationClient.getService<InvitationServiceClient>(
         'InvitationService',
-      );
+      ),
+    );
   }
 
   async createInvitation(

@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import {
   TeamServiceErrorCode,
   CreateTeamRequest,
@@ -73,24 +75,14 @@ export class TeamService {
           },
         };
       } else {
-        return {
-          error: {
-            code: TeamServiceErrorCode.TEAM_INTERNAL,
-            message: 'Failed to create team',
-          },
-        };
+        throw rpcError('Failed to create team', status.INTERNAL);
       }
     } catch (error) {
       this.logger.error(
         'createTeam failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: TeamServiceErrorCode.TEAM_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -130,12 +122,7 @@ export class TeamService {
         'getTeam failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: TeamServiceErrorCode.TEAM_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -176,12 +163,7 @@ export class TeamService {
         'listTeamsByOrgId failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: TeamServiceErrorCode.TEAM_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -229,12 +211,7 @@ export class TeamService {
         'updateTeam failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: TeamServiceErrorCode.TEAM_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -273,12 +250,7 @@ export class TeamService {
         'deleteTeam failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: TeamServiceErrorCode.TEAM_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 }

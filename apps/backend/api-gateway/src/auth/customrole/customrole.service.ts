@@ -21,6 +21,7 @@ import {
   UpdateCustomRoleResponse,
 } from '@proto/auth/customrole.pb';
 import { parseGRPCResponse } from '../../common/helpers';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 function getCustomRoleServiceError(error: {
   code: CustomRoleServiceErrorCode;
@@ -52,10 +53,11 @@ export class CustomRoleService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.customRoleService =
+    this.customRoleService = withGrpcDeadline(
       this.customRoleClient.getService<CustomRoleServiceClient>(
         'CustomRoleService',
-      );
+      ),
+    );
   }
 
   async createCustomRole(

@@ -34,10 +34,26 @@ write to a member) so the gateway can scope it without a second lookup.
 
 ## Error model
 
-Each domain returns `{ success }` or `{ error: { code, message } }` with a per-domain
-`*ServiceErrorCode` enum. The gateway maps codes to HTTP status (400/403/404/409/410/502).
-Unhandled exceptions are translated by `GlobalRpcExceptionFilter` to gRPC `INTERNAL` and
-logged; `RpcException` instances keep their status code.
+Business failures keep the envelope: each domain returns `{ success }` or
+`{ error: { code, message } }` with a per-domain `*ServiceErrorCode` enum, and the
+gateway maps codes to HTTP status (400/403/404/409/410/502). The envelope is the
+documented gRPC convention (`docs/AGENT_IMPLEMENTATION_GUIDE.md` → REST Response
+Convention), not an HTTP status copy.
+
+Infrastructure failures (DB down, unexpected crash) are raised as
+`RpcException` with gRPC `INTERNAL` through `common/rpc-error.ts`, so clients can
+tell them apart from a business error. `GlobalRpcExceptionFilter` logs and
+normalizes anything still unhandled; `RpcException` codes pass through.
+
+## Deadlines
+
+- gateway → auth: every auth gRPC client is wrapped with `withGrpcDeadline`
+  (`api-gateway/src/common/grpc/`), default 10 s, override with
+  `GRPC_CALL_DEADLINE_MS`;
+- the service honors the incoming deadline (`GrpcDeadlineInterceptor`): an
+  already-expired call is rejected before any DB work, and a handler that
+  outlives the deadline is answered with `DEADLINE_EXCEEDED`. Work already in
+  flight is not cancelled.
 
 ## Backward compatibility
 

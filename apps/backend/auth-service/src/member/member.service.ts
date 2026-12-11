@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import {
   MemberServiceErrorCode,
   CreateMemberRequest,
@@ -51,24 +53,14 @@ export class MemberService {
           },
         };
       } else {
-        return {
-          error: {
-            code: MemberServiceErrorCode.MEMBER_INTERNAL,
-            message: 'Failed to create member',
-          },
-        };
+        throw rpcError('Failed to create member', status.INTERNAL);
       }
     } catch (error) {
       this.logger.error(
         'createMember failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: MemberServiceErrorCode.MEMBER_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -110,12 +102,7 @@ export class MemberService {
         'getMember failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: MemberServiceErrorCode.MEMBER_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -155,12 +142,7 @@ export class MemberService {
         'listMembersByOrgId failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: MemberServiceErrorCode.MEMBER_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -206,12 +188,7 @@ export class MemberService {
         'updateMember failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: MemberServiceErrorCode.MEMBER_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -252,12 +229,7 @@ export class MemberService {
         'deleteMember failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: MemberServiceErrorCode.MEMBER_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 }

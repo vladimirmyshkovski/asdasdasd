@@ -20,6 +20,7 @@ import {
   TeamServiceErrorCode,
   UpdateTeamResponse,
 } from '@proto/auth/team.pb';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 function getTeamServiceError(error: {
   code: TeamServiceErrorCode;
@@ -48,8 +49,9 @@ export class TeamService implements OnModuleInit {
   constructor(@Inject('TeamService') private teamClient: ClientGrpc) {}
 
   onModuleInit() {
-    this.teamService =
-      this.teamClient.getService<TeamServiceClient>('TeamService');
+    this.teamService = withGrpcDeadline(
+      this.teamClient.getService<TeamServiceClient>('TeamService'),
+    );
   }
 
   async createTeam(

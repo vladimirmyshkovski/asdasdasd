@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import {
   CustomRoleServiceErrorCode,
   CreateCustomRoleRequest,
@@ -54,24 +56,14 @@ export class RoleService {
           },
         };
       } else {
-        return {
-          error: {
-            code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-            message: 'Failed to create custom role',
-          },
-        };
+        throw rpcError('Failed to create custom role', status.INTERNAL);
       }
     } catch (error) {
       this.logger.error(
         'createCustomRole failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -113,12 +105,7 @@ export class RoleService {
         'getCustomRole failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -157,12 +144,7 @@ export class RoleService {
         'listCustomRolesByOrgId failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -213,12 +195,7 @@ export class RoleService {
         'updateCustomRole failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -272,12 +249,7 @@ export class RoleService {
         'deleteCustomRole failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: CustomRoleServiceErrorCode.ROLE_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 }

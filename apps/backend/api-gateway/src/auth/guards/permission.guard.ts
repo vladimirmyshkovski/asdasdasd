@@ -19,6 +19,7 @@ import {
 } from '@proto/auth/organization.pb';
 import { getLogger } from '@kvads/common-module';
 import { parseGRPCResponse } from '../../common/helpers';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 export const PERMISSIONS_KEY = 'permissions';
 
@@ -34,10 +35,11 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.organizationService =
+    this.organizationService = withGrpcDeadline(
       this.orgClient.getService<OrganizationServiceClient>(
         ORGANIZATION_SERVICE_NAME,
-      );
+      ),
+    );
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

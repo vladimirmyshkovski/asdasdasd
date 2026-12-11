@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import { OrganizationDatabaseProvider } from './db.provider';
 import { checkPermission } from '../../edgeql/queries';
 import {
@@ -98,24 +100,14 @@ export class OrganizationService {
           },
         };
       } else {
-        return {
-          error: {
-            code: OrganizationServiceErrorCode.UNRECOGNIZED,
-            message: 'Failed to create organization',
-          },
-        };
+        throw rpcError('Failed to create organization', status.INTERNAL);
       }
     } catch (error) {
       this.logger.error(
         'createOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -159,12 +151,7 @@ export class OrganizationService {
         'getOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -207,12 +194,7 @@ export class OrganizationService {
         'listOrganizations failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -256,12 +238,7 @@ export class OrganizationService {
         'updateOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -298,12 +275,7 @@ export class OrganizationService {
         'checkPermission failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -334,12 +306,7 @@ export class OrganizationService {
         'deleteOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -371,12 +338,7 @@ export class OrganizationService {
         'softDeleteOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -448,12 +410,7 @@ export class OrganizationService {
         'leaveOrganization failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: OrganizationServiceErrorCode.UNRECOGNIZED,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 }

@@ -18,6 +18,7 @@ import {
   ClassLoggerDecorator as Logger,
   getLogger,
 } from '@kvads/common-module';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 @Logger()
 @Injectable()
@@ -27,8 +28,9 @@ export class AccountService implements OnModuleInit {
   constructor(@Inject(ACCOUNT_SERVICE_NAME) private authClient: ClientGrpc) {}
 
   onModuleInit() {
-    this.authGRPCService =
-      this.authClient.getService<AccountServiceClient>(ACCOUNT_SERVICE_NAME);
+    this.authGRPCService = withGrpcDeadline(
+      this.authClient.getService<AccountServiceClient>(ACCOUNT_SERVICE_NAME),
+    );
   }
 
   async getCurrentAccount(request: {

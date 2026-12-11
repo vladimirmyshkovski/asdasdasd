@@ -353,17 +353,12 @@
           "points_potential": 2
         },
         {
-          "item": "gRPC deadlines and per-handler status codes",
-          "section": "16",
-          "points_potential": 2
-        },
-        {
           "item": "Collapse the provider try/catch envelope boilerplate",
           "section": "12",
           "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs (28 tests), createTeam attribution, dependency cleanup and gRPC docs/BC policy. T3 remaining: signed internal context for mutating RPCs, TLS/mTLS, read throttles, Sentry/metrics/correlation id, gRPC deadlines, provider boilerplate."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy. §16 closed in task #208: gateway→auth RPCs carry a deadline, the service honors it, and infrastructure failures are gRPC INTERNAL instead of an UNRECOGNIZED envelope. T3 remaining: signed internal context for mutating RPCs, TLS/mTLS, read throttles, Sentry/metrics/correlation id, provider boilerplate."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",

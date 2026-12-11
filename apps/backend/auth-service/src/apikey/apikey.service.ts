@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import { randomUUID } from 'crypto';
 import { createHash, timingSafeEqual } from 'crypto';
 import { ApikeyDatabaseProvider } from './db.provider';
@@ -85,12 +87,7 @@ export class ApikeyService {
         'create failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: ApiKeyServiceErrorCode.INTERNAL,
-          message: 'Failed to create API key',
-        },
-      };
+      throw rpcError('Failed to create API key', status.INTERNAL);
     }
   }
 
@@ -152,12 +149,7 @@ export class ApikeyService {
         'validate failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: ApiKeyServiceErrorCode.INTERNAL,
-          message: 'Failed to validate API key',
-        },
-      };
+      throw rpcError('Failed to validate API key', status.INTERNAL);
     }
   }
 
@@ -196,12 +188,7 @@ export class ApikeyService {
         'revoke failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: ApiKeyServiceErrorCode.INTERNAL,
-          message: 'Failed to revoke API key',
-        },
-      };
+      throw rpcError('Failed to revoke API key', status.INTERNAL);
     }
   }
 
@@ -236,12 +223,7 @@ export class ApikeyService {
         'list failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: ApiKeyServiceErrorCode.INTERNAL,
-          message: 'Failed to list API keys',
-        },
-      };
+      throw rpcError('Failed to list API keys', status.INTERNAL);
     }
   }
 }
