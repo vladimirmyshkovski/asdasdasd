@@ -285,6 +285,9 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.4
         version: 1.14.4
+      '@kvads/common-module':
+        specifier: workspace:^
+        version: link:../../../modules/common-module
       '@kvads/gel-module':
         specifier: workspace:^
         version: link:../../../modules/gel-module
