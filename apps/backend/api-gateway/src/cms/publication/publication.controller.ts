@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { Throttle } from '@nestjs/throttler';
 import {
   CreatePublicationRequestDto,
   CreatePublicationResponseDto,
@@ -67,6 +68,7 @@ export class PublicationController {
   }
 
   @Post(':id/resend')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostResend')
   @ApiOperation({
     summary: 'Resend publication from DLQ',
@@ -113,6 +115,7 @@ export class PublicationController {
    * Create publication
    */
   @Post('create')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @ApiOperation({
     summary: 'Create publication',
@@ -132,6 +135,7 @@ export class PublicationController {
    * Update publication by id
    */
   @Patch(':id')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostUpdate')
   @ApiOperation({
     summary: 'Update publication by id',
@@ -152,6 +156,7 @@ export class PublicationController {
    * Publish publication by id
    */
   @Post(':id/publish')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostPublish')
   @ApiOperation({
     summary: 'Publish publication by id',
@@ -172,6 +177,7 @@ export class PublicationController {
    * Delete publication by id
    */
   @Delete(':id')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostDelete')
   @ApiOperation({
     summary: 'Delete publication by id',

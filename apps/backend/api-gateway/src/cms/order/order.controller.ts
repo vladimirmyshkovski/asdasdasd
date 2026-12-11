@@ -6,6 +6,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiKeyGuard, PermissionGuard, RequirePermission } from '@auth';
+import { Throttle } from '@nestjs/throttler';
 import {
   CreatePublicationEmojisOrderRequestDto,
   CreatePublicationEmojisOrderResponseDto,
@@ -33,6 +34,7 @@ export class PublicationActionOrderController {
    * Create publication joins order
    */
   @Post('joins')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication joins order',
@@ -63,6 +65,7 @@ export class PublicationActionOrderController {
    * Create publication views order
    */
   @Post('views')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication views order',
@@ -93,6 +96,7 @@ export class PublicationActionOrderController {
    * Create publication emojis order
    */
   @Post('emojis')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @ApiCreatedResponse({
     description: 'Create publication emojis order',
