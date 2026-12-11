@@ -1,7 +1,7 @@
 # Task #212: cms-service §4 — per-endpoint throttles for publish/delete/order
 
-**Status**: In Progress
-**Branch**: `feature/212-cms-mutation-throttles`
+**Status**: Done
+**Branch**: `feature/212-cms-mutation-throttles` (merged as `1d8cbdea0`, PR #256, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §4; `docs/audits/cms-service-reaudit-2026-12-10.md` §4.
 
 ---
@@ -29,7 +29,7 @@ can multiply cost within the global budget.
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/api-gateway lint/build/test` — green
-- [ ] a throttled endpoint returns 429 above the limit, other endpoints keep
+- [x] `pnpm --filter @kvads/api-gateway lint/build/test` — green
+- [x] a throttled endpoint returns 429 above the limit, other endpoints keep
       working (targeted e2e)
-- [ ] readiness JSON/MD updated
+- [x] readiness JSON/MD updated
