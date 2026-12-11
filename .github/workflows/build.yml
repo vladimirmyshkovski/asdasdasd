@@ -25,6 +25,18 @@ on:
         type: string
         default: ''
         required: false
+      # Manual dispatch is how a single service gets a `latest` backfill when
+      # its develop build was cancelled; default to pushing.
+      push-images:
+        description: 'Push built images to container registry'
+        type: boolean
+        default: true
+        required: false
+      services:
+        description: 'JSON array of {service,file} to build (empty = all)'
+        type: string
+        default: ''
+        required: false
   push:
     branches: [develop]
     paths-ignore:
