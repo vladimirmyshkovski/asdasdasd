@@ -77,6 +77,7 @@ Also in root: `pnpm build:sequential` builds dep order (auth after proto + modul
 - `grpc.health.v1.Health/Check` is served from `proto/health.proto`; k8s probes call it
 - Listen address/port come from `AUTH_SERVICE_HOST/PORT`; legacy `MESSAGE_SERVICE_*` still works
 - Config fails fast at boot on an invalid port (`src/common/configs/config.ts`)
+- `INTERNAL_CONTEXT_SECRET` (shared with api-gateway) signs `x-internal-context`; an org-scoped RPC without a valid token gets `PERMISSION_DENIED`. Unset = enforcement off outside production, boot fails in production
 - `@app/auth-service` registered in root `nest-cli.json` with `tsconfig.build.json`
 - `pnpm generate:migration` creates Gel migrations from ESDL changes
 - auth.esdl uses `using extension auth;` and `using extension ai;` for Gel extensions

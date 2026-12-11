@@ -1,4 +1,8 @@
 import { Metadata } from '@grpc/grpc-js';
+import {
+  INTERNAL_CONTEXT_HEADER,
+  signInternalContext,
+} from '@kvads/common-module';
 
 const DEFAULT_DEADLINE_MS = 10_000;
 
@@ -11,7 +15,8 @@ export function resolveGrpcDeadlineMs(): number {
 }
 
 /**
- * Wrap a gRPC service proxy so every call carries a deadline.
+ * Wrap a gRPC service proxy so every call carries a deadline and — when the
+ * request is tenant-scoped — the gateway-signed organization id.
  *
  * Nest's gRPC client spreads the call args positionally before its own
  * callback: `client.method(...args, callback)`. The raw `@grpc/grpc-js`
@@ -39,9 +44,31 @@ export function withGrpcDeadline<T extends object>(
       return (...args: unknown[]) =>
         (original as (...a: unknown[]) => unknown).apply(target, [
           ...args,
-          new Metadata(),
+          buildMetadata(args[0]),
           { deadline: Date.now() + deadlineMs },
         ]);
     },
   });
+}
+
+/**
+ * Sign the org the gateway is about to send. auth-service overwrites the
+ * payload `organizationId` with this value, so a caller cannot claim another
+ * tenant without the shared secret.
+ */
+function buildMetadata(request: unknown): Metadata {
+  const metadata = new Metadata();
+  const organizationId =
+    typeof (request as { organizationId?: unknown })?.organizationId ===
+    'string'
+      ? (request as { organizationId: string }).organizationId
+      : '';
+  const secret = process.env.INTERNAL_CONTEXT_SECRET;
+  if (organizationId && secret) {
+    metadata.add(
+      INTERNAL_CONTEXT_HEADER,
+      signInternalContext(organizationId, secret),
+    );
+  }
+  return metadata;
 }

@@ -1,10 +1,15 @@
 import { Metadata } from '@grpc/grpc-js';
+import { verifyInternalContext } from '@kvads/common-module';
 import {
   resolveGrpcDeadlineMs,
   withGrpcDeadline,
 } from './with-grpc-deadline.helper';
 
 describe('withGrpcDeadline', () => {
+  afterEach(() => {
+    delete process.env.INTERNAL_CONTEXT_SECRET;
+  });
+
   function recordingService() {
     const calls: unknown[][] = [];
     const service = {
@@ -32,6 +37,30 @@ describe('withGrpcDeadline', () => {
     expect(metadata).toBeInstanceOf(Metadata);
     expect(options.deadline).toBeGreaterThanOrEqual(before + 5_000);
     expect(options.deadline).toBeLessThanOrEqual(Date.now() + 5_000);
+  });
+
+  it('signs the organization id the request carries', () => {
+    process.env.INTERNAL_CONTEXT_SECRET = 'test-internal-secret';
+    const { calls, service } = recordingService();
+    const wrapped = withGrpcDeadline(service, 1_000);
+
+    wrapped.ping({ organizationId: 'org-1' });
+
+    const metadata = calls[0][1] as Metadata;
+    const token = metadata.get('x-internal-context')[0] as string;
+    expect(verifyInternalContext(token, 'test-internal-secret')).toMatchObject({
+      organizationId: 'org-1',
+    });
+  });
+
+  it('sends no context for an org-less request', () => {
+    process.env.INTERNAL_CONTEXT_SECRET = 'test-internal-secret';
+    const { calls, service } = recordingService();
+    const wrapped = withGrpcDeadline(service, 1_000);
+
+    wrapped.ping({ id: 1 });
+
+    expect((calls[0][1] as Metadata).get('x-internal-context')).toEqual([]);
   });
 
   it('passes non-function properties through', () => {
