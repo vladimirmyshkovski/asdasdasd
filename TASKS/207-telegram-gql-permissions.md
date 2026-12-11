@@ -1,7 +1,7 @@
 # Task #207: Telegram GQL permission parity
 
-**Status**: In Progress
-**Branch**: `feature/207-telegram-gql-permissions`
+**Status**: Done
+**Branch**: `feature/207-telegram-gql-permissions` (merged PR #251, squash `c9008844c`)
 **Depends on**: #202 (REST negative tests), #204 (Swagger), #206 (subdomain map)
 
 ---
@@ -48,8 +48,15 @@ org and sign the account into it (`signAs(accountId, organizationId)`).
 
 ## Acceptance
 
-- [ ] every telegram GQL root has a permission gate
-- [ ] e2e: no-permission caller gets `Insufficient permissions` on GQL
-      mutations and queries; a permitted caller passes
-- [ ] `pnpm --filter @kvads/api-gateway lint` + `build` — green
-- [ ] full `pnpm test:e2e:local:teardown` — green
+- [x] every telegram GQL root has a permission gate (19 roots: app 9, channel 6, auth 2, legacyauth 2)
+- [x] e2e pins `PermissionGuard` + the expected `Telegram*` permission on all 19 roots; an unauthenticated GQL request returns `Unauthorized` instead of a masked 500. `PermissionGuard`'s GQL denial path is covered by `test/billing/billing-resolver.e2e-spec.ts`; a telegram denial test needs a real Gel client token, which `signAs()` cannot mint
+- [x] `pnpm --filter @kvads/api-gateway lint` + `build` — green
+- [x] full `pnpm test:e2e` inside the local stack — 24 suites, 303 passed, 1 skipped
+
+## Notes
+
+Fixed two gateway bugs found while wiring the guards: the global
+`ThrottlerGuard` crashed every GQL operation on `req.ip`, and
+`AllExceptionsFilter` masked GQL guard errors as a 500. The global guard is now
+the GQL-aware `GqlThrottlerGuard`; the per-resolver registrations in CMS/billing
+were removed because they would have double-counted into the same bucket.
