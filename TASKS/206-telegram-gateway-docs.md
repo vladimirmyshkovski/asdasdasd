@@ -1,6 +1,6 @@
 # Task #206: Telegram gateway subdomain documentation
 
-**Status**: In Progress
+**Status**: Done — merged in PR #250
 **Branch**: `feature/206-telegram-gateway-docs`
 **Depends on**: nothing
 
@@ -30,7 +30,12 @@ expose (they are telegram-service RPCs).
 
 ## Acceptance
 
-- [ ] every subdomain has REST/GQL/guard/permission/downstream documented
-- [ ] §4 claim verified against the code (no gateway route for the four RPCs)
-- [ ] GQL permission gap recorded in the backlog
-- [ ] readiness JSON parses, no dead links
+- [x] every subdomain has REST/GQL/guard/permission/downstream documented
+- [x] §4 claim verified against the code (0 grep hits for the four RPCs in api-gateway)
+- [x] GQL permission gap recorded in the backlog (tenant-neutral wording)
+- [x] readiness JSON parses, no dead links
+
+## Result
+
+Merged in PR #250 (`3626889c5`). Docs only; score stays 85 pending a re-audit.
+The next telegram item is the GQL permission gate recorded above.
