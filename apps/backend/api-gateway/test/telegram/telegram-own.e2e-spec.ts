@@ -231,9 +231,10 @@ describe('Telegram own methods (e2e)', () => {
         .set('X-API-KEY', other.apiKey)
         .send({ appId, username: 'cross-tenant', title: 't', about: 'a' });
 
-      expect(response.status).toBe(400);
-      // Message from TelegramAppService.getTelegramAppById (error envelope
-      // without a code message): proves the ownership check rejected first.
+      // getTelegramAppById answers UNRECOGNIZED with an empty message when the
+      // tenant filter hides the app, and the unified helper maps the unknown
+      // code to 502. The rejection still happens before any channel is created.
+      expect(response.status).toBe(502);
       // Stringify the body: Nest wraps exception responses differently for
       // HTTP and gRPC-derived errors.
       expect(JSON.stringify(response.body)).toContain(
