@@ -1,6 +1,6 @@
 # Task #205: Telegram gateway typed user payloads
 
-**Status**: In Progress
+**Status**: Done — merged in PR #249
 **Branch**: `feature/205-telegram-typed-user`
 **Depends on**: nothing
 
@@ -36,3 +36,9 @@ Type-only change: decorators (`@JwtUser`, `@GqlUser`) and runtime stay as-is.
 - [x] no `{ token: string; account: string }` left in `src/telegram` (0 occurrences)
 - [x] `pnpm --filter @kvads/api-gateway lint` — green (0 errors, 12 pre-existing warnings)
 - [x] `pnpm --filter @kvads/api-gateway build` — green
+
+## Result
+
+Merged in PR #249 (`8c549e7a3`). CI e2e on the PR images: 23/23 suites.
+Type-only change; the remaining telegram-gateway T3 items are §9 happy paths
+(live MTProto), §2 error helper, §13 docs and the GQL permission gap.
