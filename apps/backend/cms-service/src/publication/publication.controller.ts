@@ -17,8 +17,6 @@ import {
   UpdatePublicationByIdResponse,
   FromTgMessagesToPublicationRequest,
   FromTgMessagesToPublicationResponse,
-  AutoImportTelegramMessagesRequest,
-  AutoImportTelegramMessagesResponse,
   UpdatePublicatedPostByPublicationIdRequest,
   UpdatePublicatedPostByPublicationIdResponse,
   ResendPublicationByIdRequest,
@@ -36,7 +34,6 @@ import {
   GetPublicationsByPlanChannelIdResponseDto,
 } from '@kvads/proto/target/cms/publication/dto';
 import { PublicationService } from './publication.service';
-import { PublicationImporter } from './importer/publication.importer';
 import { PublicationPublisherService } from './publisher/publication.publisher.service';
 import { PublicationResenderService } from './resender';
 import { PublicationServiceControllerMethods } from '@kvads/proto/target/cms/publication/publication.pb';
@@ -62,7 +59,6 @@ import { requireOrganizationId } from '../common/require-organization-id';
 export class PublicationController implements PublicationServiceController {
   constructor(
     private readonly publicationService: PublicationService,
-    private readonly publicationImporter: PublicationImporter,
     private readonly publicationPublisherService: PublicationPublisherService,
     private readonly publicationResenderService: PublicationResenderService,
   ) {}
@@ -229,23 +225,7 @@ export class PublicationController implements PublicationServiceController {
     request: FromTgMessagesToPublicationRequest,
   ): Promise<FromTgMessagesToPublicationResponse> {
     try {
-      return await this.publicationImporter.fromTgMessagesToPublication(
-        request,
-      );
-    } catch (err) {
-      return toPublicationErrorResponse(err);
-    }
-  }
-
-  /**
-   * Creates a publication for messages that appeared in a telegram channel.
-   * Called by telegram-service for channels with auto-import enabled.
-   */
-  async autoImportTelegramMessages(
-    request: AutoImportTelegramMessagesRequest,
-  ): Promise<AutoImportTelegramMessagesResponse> {
-    try {
-      return await this.publicationImporter.autoImportTelegramMessages(request);
+      return await this.publicationService.fromTgMessagesToPublication(request);
     } catch (err) {
       return toPublicationErrorResponse(err);
     }

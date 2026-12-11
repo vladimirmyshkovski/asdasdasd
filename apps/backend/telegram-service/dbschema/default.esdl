@@ -47,14 +47,6 @@ module default {
       constraint exclusive;
     }
     required raw: json;
-    # Auto-import: every new message (or album) of this channel is turned
-    # into a publication in cms-service.
-    autoImportEnabled: bool {
-      default := False;
-    };
-    # Watermark: the highest telegram message id that was already imported.
-    # Used to catch up after a downtime and to skip old messages.
-    lastImportedTgId: int64;
 
     index on (.app);
     index on (.username);

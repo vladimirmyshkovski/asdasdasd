@@ -48,10 +48,6 @@ import {
     TelegramChannelClientParser,
     ProxyTelegramChannelService,
   ],
-  exports: [
-    TelegramChannelService,
-    TelegramChannelDatabaseProvider,
-    TelegramChannelClientProvider,
-  ],
+  exports: [TelegramChannelService, TelegramChannelDatabaseProvider],
 })
 export class TelegramChannelModule {}

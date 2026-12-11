@@ -13,9 +13,6 @@ service TelegramAppService {
   rpc SendCodeById(SendCodeByIdRequest) returns (SendCodeByIdResponse) {}
   rpc VerifyCodeById (VerifyCodeByIdRequest) returns (VerifyCodeByIdResponse) {}
   rpc GetAllTelegramAppIds (GetAllTelegramAppIdsRequest) returns (GetAllTelegramAppIdsResponse) {}
-
-  // Manual control over the MTProto connection of an application.
-  rpc SetTelegramAppConnectionState (SetTelegramAppConnectionStateRequest) returns (SetTelegramAppConnectionStateResponse) {}
 }
 
 enum TelegramAppServiceErrorCode {
@@ -284,33 +281,5 @@ message GetAllTelegramAppIdsResponse {
   oneof response {
     GetAllTelegramAppIdsSuccessResponse success = 1;
     GetAllTelegramAppIdsErrorResponse error = 2;
-  }
-}
-
-// Manual control over the MTProto connection of an application.
-// The connection of a listening application is kept alive on purpose:
-// frequent connect/disconnect cycles are what Telegram reacts to.
-message SetTelegramAppConnectionStateRequest {
-  string id = 1;
-  string organization_id = 2;
-  // connected | disconnected | reconnected
-  string state = 3;
-}
-
-message SetTelegramAppConnectionStateSuccessResponse {
-  string id = 1;
-  string state = 2;
-  bool connected = 3;
-}
-
-message SetTelegramAppConnectionStateErrorResponse {
-  TelegramAppServiceErrorCode code = 1;
-  string message = 2;
-}
-
-message SetTelegramAppConnectionStateResponse {
-  oneof response {
-    SetTelegramAppConnectionStateSuccessResponse success = 1;
-    SetTelegramAppConnectionStateErrorResponse error = 2;
   }
 }

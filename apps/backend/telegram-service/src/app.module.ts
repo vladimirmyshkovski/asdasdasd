@@ -8,7 +8,6 @@ import { TelegramBotModule } from './bot';
 import { TelegramChannelModule } from './channel';
 import { TelegramPostModule } from './post';
 import { AuditLogModule } from './audit-log';
-import { AutoImportModule } from './autoimport';
 import { OrganizationIdGuard } from './common/guards/organization-id.guard';
 import { HealthController } from './health/health.controller';
 import { BullModule } from '@nestjs/bull';
@@ -62,7 +61,6 @@ const proxyModuleImports =
     TelegramChannelModule,
     TelegramPostModule,
     AuditLogModule,
-    AutoImportModule,
   ],
   controllers: [HealthController],
   exports: [],

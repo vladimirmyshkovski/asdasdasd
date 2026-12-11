@@ -42,8 +42,6 @@ import {
   SetAdminedPublicChannelsErrorResponseDto,
   CreateTelegramChannelRequestDto,
   CreateTelegramChannelResponseDto,
-  SetChannelAutoImportRequestDto,
-  SetChannelAutoImportResponseDto,
 } from './../dto';
 import {
   TelegramChannelDatabaseProvider,
@@ -263,52 +261,11 @@ export class ChannelTelegramChannelService {
   ): Promise<UpdateTelegramChannelByIdResponseDto> {
     const success = await this.database.updateTelegramChannelById(input);
     if (success) {
-      // The auto-import flag is optional: when it is absent the current
-      // value is kept, so it is updated by a separate query.
-      if (input.autoImportEnabled !== undefined) {
-        await this.database.setChannelAutoImport({
-          id: input.id,
-          organizationId: input.organizationId,
-          enabled: input.autoImportEnabled,
-        });
-      }
       return {
         success,
       };
     }
     return telegramChannelServiceErrorHandler();
-  }
-
-  /**
-   * Turns the auto-import of a channel on/off.
-   *
-   * When enabled, every new message (or album) of the channel is turned into
-   * a publication in cms-service by the auto-import watcher.
-   */
-  async setChannelAutoImport(
-    input: SetChannelAutoImportRequestDto,
-  ): Promise<SetChannelAutoImportResponseDto> {
-    const { id, organizationId, enabled } = input;
-    const channel = await this.database.getTelegramChannelById({
-      id,
-      organizationId,
-    });
-    if (!channel) {
-      return telegramChannelServiceErrorHandler({
-        code: TelegramChannelServiceErrorCode.TELEGRAM_CHANNEL_DOES_NOT_EXIST,
-      });
-    }
-
-    const success = await this.database.setChannelAutoImport({
-      id,
-      organizationId,
-      enabled,
-    });
-    if (!success) {
-      return telegramChannelServiceErrorHandler();
-    }
-
-    return { success: { id, enabled } };
   }
 
   async deleteTelegramChannelById(

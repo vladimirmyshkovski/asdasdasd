@@ -8,10 +8,6 @@ service TelegramPostService {
   rpc GetTelegramPostsCountByChannelId (GetTelegramPostsCountByChannelIdRequest) returns (GetTelegramPostsCountByChannelIdResponse) {}
   rpc UpdateTelegramPostById (UpdateTelegramPostByIdRequest) returns (UpdateTelegramPostByIdResponse) {}
   rpc DeleteTelegramPostById (DeleteTelegramPostByIdRequest) returns (DeleteTelegramPostByIdResponse) {}
-
-  // Posts that already contain the given telegram message ids.
-  // Used to detect that a group of messages was imported before.
-  rpc GetTelegramPostIdsByTgIds (GetTelegramPostIdsByTgIdsRequest) returns (GetTelegramPostIdsByTgIdsResponse) {}
 }
 
 enum TelegramPostServiceErrorCode {
@@ -145,31 +141,6 @@ message CreateTelegramPostRequest {
     oneof response {
       DeleteTelegramPostByIdSuccessResponse success = 1;
       DeleteTelegramPostByIdErrorResponse error = 2;
-    }
-  }
-
-  ///////////////////////////////////
-
-  message GetTelegramPostIdsByTgIdsRequest {
-    // uuid of the channel in the telegram-service database
-    string channelId = 1;
-    repeated string tgIds = 2;
-    string organizationId = 3;
-  }
-
-  message GetTelegramPostIdsByTgIdsSuccessResponse {
-    repeated string postIds = 1;
-  }
-
-  message GetTelegramPostIdsByTgIdsErrorResponse {
-    TelegramPostServiceErrorCode code = 1;
-    string message = 2;
-  }
-
-  message GetTelegramPostIdsByTgIdsResponse {
-    oneof response {
-      GetTelegramPostIdsByTgIdsSuccessResponse success = 1;
-      GetTelegramPostIdsByTgIdsErrorResponse error = 2;
     }
   }
 

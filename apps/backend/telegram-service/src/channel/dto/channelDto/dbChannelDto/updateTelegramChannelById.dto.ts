@@ -19,11 +19,6 @@ export class UpdateTelegramChannelByIdInputDto implements UpdateTelegramChannelB
   selected: boolean;
   channelId: string;
   accessHash: string;
-  /**
-   * Optional: turns the auto-import of the channel on/off. When absent the
-   * current value is kept.
-   */
-  autoImportEnabled?: boolean;
 }
 
 export class UpdateTelegramChannelByIdOutputDto implements NonNullable<UpdateTelegramChannelByIdReturns> {
@@ -39,8 +34,6 @@ export class UpdateTelegramChannelByIdRequestDto implements UpdateTelegramChanne
   selected: boolean;
   channelId: string;
   accessHash: string;
-  /** Optional: turns the auto-import of the channel on/off. */
-  autoImportEnabled?: boolean;
 }
 
 export class UpdateTelegramChannelByIdSuccessResponseDto implements UpdateTelegramChannelByIdSuccessResponse {

@@ -47,8 +47,6 @@ import {
   SendMessageInChannelByChannelIdResponse,
   SendReactionRequest,
   SendReactionResponse,
-  SetChannelAutoImportRequest,
-  SetChannelAutoImportResponse,
   TelegramChannelServiceController,
   TelegramChannelServiceControllerMethods,
   UnpinMessageRequest,
@@ -127,12 +125,6 @@ export class TelegramChannelController implements TelegramChannelServiceControll
     request: UpdateTelegramChannelByIdRequest,
   ): Promise<UpdateTelegramChannelByIdResponse> {
     return await this.service.updateTelegramChannelById(request);
-  }
-
-  async setChannelAutoImport(
-    request: SetChannelAutoImportRequest,
-  ): Promise<SetChannelAutoImportResponse> {
-    return await this.service.setChannelAutoImport(request);
   }
 
   async deleteTelegramChannelById(

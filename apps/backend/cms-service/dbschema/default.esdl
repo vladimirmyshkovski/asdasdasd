@@ -170,11 +170,6 @@ module default {
     required status: PublicationStatus {
       default := PublicationStatus.Created;
     }
-    # True for publications created by the telegram auto-import: a new message
-    # (or album) of a channel produced this publication.
-    autoImported: bool {
-      default := False;
-    };
     multi jobs := .<publication[is PublicationJob];
     multi orders := .<publication[is PublicationActionOrder];
 

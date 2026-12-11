@@ -16,10 +16,6 @@ import {
   GetTelegramPostsCountByChannelIdRequestDto,
   GetTelegramPostsCountByChannelIdResponseDto,
 } from './dto/getTelegramPostsCountByChannelId.dto';
-import {
-  GetTelegramPostIdsByTgIdsRequestDto,
-  GetTelegramPostIdsByTgIdsResponseDto,
-} from './dto/getTelegramPostIdsByTgIds.dto';
 
 @Injectable()
 export class TelegramPostService {
@@ -175,32 +171,6 @@ export class TelegramPostService {
         count: res.count,
       },
     };
-  }
-
-  /**
-   * Posts of a channel that contain the given telegram message ids.
-   *
-   * Only posts that contain **all** of the given ids are returned: a post of
-   * a part of an album is not a duplicate of the whole album.
-   */
-  async getTelegramPostIdsByTgIds(
-    request: GetTelegramPostIdsByTgIdsRequestDto,
-  ): Promise<GetTelegramPostIdsByTgIdsResponseDto> {
-    const posts = await this.postDatabaseProvider.getTelegramPostIdsByTgIds({
-      channelId: request.channelId,
-      tgIds: request.tgIds,
-      organizationId: request.organizationId,
-    });
-
-    const postIds = posts
-      .filter((post) =>
-        request.tgIds.every((tgId) =>
-          post.messages.some((message) => message.tgId === tgId),
-        ),
-      )
-      .map((post) => post.id);
-
-    return { success: { postIds } };
   }
 
   /*
