@@ -38,9 +38,13 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/ci/changed-areas.test.sh
-          git fetch origin "${{ github.base_ref }}" --depth=1
+          # No --depth=1: a shallow base ref loses the merge base when the
+          # branch is behind, which used to make the diff empty (all checks
+          # skipped). The checkout already has full history.
+          git fetch origin "${{ github.base_ref }}"
           files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" || true)
           out=$(printf '%s\n' "$files" | bash scripts/ci/changed-areas.sh)
+          echo "changed-areas: $out"
 
           run_e2e=$(jq -r '.run_e2e' <<<"$out")
           # A label-only e2e run on a code-free PR uses the published images,
