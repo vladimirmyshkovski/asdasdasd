@@ -1,3 +1,4 @@
+import { status } from '@grpc/grpc-js';
 import { OrganizationServiceErrorCode } from '@kvads/proto/target/auth/organization.pb';
 import { OrganizationService } from './organization.service';
 
@@ -118,18 +119,18 @@ describe('OrganizationService', () => {
     expect(provider.getOrganizationsByAccount).not.toHaveBeenCalled();
   });
 
-  it('maps a list failure to UNRECOGNIZED', async () => {
+  it('maps a list failure to gRPC INTERNAL', async () => {
     const { service, provider } = build();
     provider.getOrganizationsByAccount.mockRejectedValue(new Error('db down'));
 
-    const response = await service.listOrganizations({
-      accountId: 'account-1',
-    } as never);
-
-    expect(response.error?.code).toBe(
-      OrganizationServiceErrorCode.UNRECOGNIZED,
-    );
-    expect(response.success).toBeUndefined();
+    await expect(
+      service.listOrganizations({
+        accountId: 'account-1',
+      } as never),
+    ).rejects.toMatchObject({
+      message: 'Unrecognized error!',
+      error: { code: status.INTERNAL, message: 'Unrecognized error!' },
+    });
   });
 
   it('rejects delete without an organization id', async () => {

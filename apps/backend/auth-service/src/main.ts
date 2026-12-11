@@ -5,6 +5,7 @@ import { AppModule } from './app.module';
 import { AUTH_PACKAGE_NAME } from './auth';
 import { initSentry } from '@kvads/sentry-module';
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
+import { GrpcDeadlineInterceptor } from './common/interceptors/grpc-deadline.interceptor';
 
 if (process.env.SENTRY_DSN) {
   initSentry({
@@ -71,6 +72,7 @@ async function bootstrap() {
   });
   app.enableShutdownHooks();
   app.useGlobalFilters(new GlobalRpcExceptionFilter());
+  app.useGlobalInterceptors(new GrpcDeadlineInterceptor());
   await app.listen();
 }
 bootstrap();

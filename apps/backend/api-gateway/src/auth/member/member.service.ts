@@ -20,6 +20,7 @@ import {
   MemberServiceErrorCode,
   UpdateMemberResponse,
 } from '@proto/auth/member.pb';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 function getMemberServiceError(error: {
   code: MemberServiceErrorCode;
@@ -48,8 +49,9 @@ export class MemberService implements OnModuleInit {
   constructor(@Inject('MemberService') private memberClient: ClientGrpc) {}
 
   onModuleInit() {
-    this.memberService =
-      this.memberClient.getService<MemberServiceClient>('MemberService');
+    this.memberService = withGrpcDeadline(
+      this.memberClient.getService<MemberServiceClient>('MemberService'),
+    );
   }
 
   async createMember(

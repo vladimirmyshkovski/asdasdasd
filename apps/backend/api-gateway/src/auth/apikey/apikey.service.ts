@@ -13,6 +13,7 @@ import {
   ApiKeyServiceErrorCode,
 } from '@proto/auth/apikey.pb';
 import { getApikeyServiceError } from './apikey.helper';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 @Injectable()
 export class ApikeyService implements OnModuleInit {
@@ -23,8 +24,9 @@ export class ApikeyService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.apikeyService =
-      this.client.getService<ApiKeyServiceClient>(API_KEY_SERVICE_NAME);
+    this.apikeyService = withGrpcDeadline(
+      this.client.getService<ApiKeyServiceClient>(API_KEY_SERVICE_NAME),
+    );
   }
 
   async createKey(

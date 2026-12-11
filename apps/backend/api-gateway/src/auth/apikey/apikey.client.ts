@@ -5,6 +5,7 @@ import {
   type ApiKeyServiceController,
 } from '@proto/auth/apikey.pb';
 import { parseGRPCResponse } from '../../common/helpers';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 @Injectable()
 export class ApikeyGrpcService implements OnModuleInit {
@@ -16,10 +17,11 @@ export class ApikeyGrpcService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.apikeyService =
+    this.apikeyService = withGrpcDeadline(
       this.apikeyGrpcClient.getService<ApiKeyServiceController>(
         API_KEY_SERVICE_NAME,
-      );
+      ),
+    );
   }
 
   async validateKey(plaintextKey: string): Promise<{

@@ -23,6 +23,7 @@ import {
   UpdateOrganizationRequest,
   UpdateOrganizationResponse,
 } from '@proto/auth/organization.pb';
+import { withGrpcDeadline } from '../../common/grpc/with-grpc-deadline.helper';
 
 @Injectable()
 export class OrganizationService implements OnModuleInit {
@@ -33,10 +34,11 @@ export class OrganizationService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.organizationGRPCService =
+    this.organizationGRPCService = withGrpcDeadline(
       this.organizationClient.getService<OrganizationServiceClient>(
         'OrganizationService',
-      );
+      ),
+    );
   }
 
   async createOrganization(
