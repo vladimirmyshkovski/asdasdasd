@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
 import { UpdatePlanByIdSuccessResponse } from '@proto/cms/plan.pb';
 import { CmsServiceErrorCode } from '../../cms-error.codes';
 
@@ -44,7 +44,7 @@ export class UpdatePlanByIdRequestDto {
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   startDate?: string;
 
   @ApiProperty({
@@ -55,7 +55,7 @@ export class UpdatePlanByIdRequestDto {
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   endDate?: string;
 }
 

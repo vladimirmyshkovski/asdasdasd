@@ -19,6 +19,7 @@ const CMS_TO_CONTENT_PROTO: Record<CmsErrorCode, ContentServiceErrorCode> = {
     ContentServiceErrorCode.DOES_NOT_EXIST,
   INVALID_ID: ContentServiceErrorCode.INVALID_ID,
   INVALID_RAW: ContentServiceErrorCode.INVALID_RAW,
+  INVALID_STATUS: ContentServiceErrorCode.INVALID_RAW,
   INVALID_START_DATE: ContentServiceErrorCode.INVALID_ID,
   INVALID_END_DATE: ContentServiceErrorCode.INVALID_ID,
   IS_NOT_DELETED: ContentServiceErrorCode.IS_NOT_DELETED,

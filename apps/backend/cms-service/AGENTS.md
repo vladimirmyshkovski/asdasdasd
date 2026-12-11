@@ -43,6 +43,7 @@ gRPC only (no HTTP/REST). Listen address: `src/common/grpc-url.ts`.
 | Auto-generated types | `src/app.interfaces.ts` + `libs/proto/src/target/cms/cms.interfaces.ts` |
 | EdgeQL | `dbqueries/*.edgeql` → generated `edgeql/` |
 | Error contract | `src/common/filters/global-rpc-exception.filter.ts` + per-domain `*.helper.ts` |
+| Payload validation | `src/common/validation.ts` — status enum, ISO dates, `start <= end` |
 | Tenant metadata | `src/common/interceptors/organization-context.interceptor.ts` (`x-organization-id`) |
 | Controllers / Consumers | `src/*/*.controller.ts` / `src/*/*.consumer.ts` |
 

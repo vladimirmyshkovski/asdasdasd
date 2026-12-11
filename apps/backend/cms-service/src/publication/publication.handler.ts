@@ -35,6 +35,8 @@ function mapCmsCodeToPublicationProto(
       return PublicationServiceErrorCode.INVALID_ID;
     case 'INVALID_START_DATE':
       return PublicationServiceErrorCode.INVALID_START_DATE;
+    case 'INVALID_STATUS':
+      return PublicationServiceErrorCode.INVALID_STATUS;
     case 'INVALID_END_DATE':
       return PublicationServiceErrorCode.INVALID_END_DATE;
     case 'IS_NOT_DELETED':

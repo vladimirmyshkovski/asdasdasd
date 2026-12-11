@@ -3,7 +3,7 @@
 > Snapshot of production-readiness state per service / domain.
 > Append-only log of milestones. Score updates append a row to the "History" column of each domain.
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 **Owner:** #96 production-readiness initiative (started 2026-07-15)
 **Threshold:** ≥85/100 + T1 (BLOCKING) clean + §3 no `[TODO]`. See [Tier System](./CHECKLISTS/SERVICE_READINESS.md#tier-system-added-2026-08-06) for T1/T2/T3 definitions.
 **Machine-readable state:** [`docs/PRODUCTION_READINESS.json`](./PRODUCTION_READINESS.json) — single source of truth for `t1_blockers[]` and `t3_backlog[]` per domain.
@@ -43,7 +43,7 @@
 | Service                  | Status      | Notes                                    |
 | ------------------------ | ----------- | ---------------------------------------- |
 | `auth-service`           | 86/100 honest — ✅ production-ready (0 open T1; 6 closed) | 2026-12-09 hardening re-audit: T1-AS-1..6 closed in #223–#226; health check + graceful shutdown, fail-fast config, sensitive-mutation throttles, error logging + RPC filter, 28 unit tests, caller attribution, dependency cleanup, gRPC docs/BC policy. T3 remaining: signed internal context for mutating RPCs, TLS/mTLS, read throttles, Sentry/metrics, gRPC deadlines. See [hardening re-audit](../audits/auth-service-readiness-reaudit-2026-12-09-hardening.md). |
-| `cms-service`            | 86/100 honest — ✅ production-ready (0 open T1; 4 closed) | 2026-12-10 re-audit: T1-CMS-1..4 closed in #228–#231; tenant model + 48/48 filtered queries + 13 tenant e2e, Bull-only restart-safe scheduling, fail-fast + health + global RPC filter, Content.raw round-trip, cms unit tests in the quality gate (12 suites / 49 tests), dead deps/config/builder removed, Sentry capture + x-request-id correlation. T3 remaining: TLS/mTLS, publish/delete throttles, payload validation, metrics, publication.service split, financial idempotency keys, F21. See [re-audit](../audits/cms-service-reaudit-2026-12-10.md). |
+| `cms-service`            | 86/100 honest — ✅ production-ready (0 open T1; 4 closed) | 2026-12-10 re-audit: T1-CMS-1..4 closed in #228–#231; tenant model + 48/48 filtered queries + 13 tenant e2e, Bull-only restart-safe scheduling, fail-fast + health + global RPC filter, Content.raw round-trip, cms unit tests in the quality gate (12 suites / 49 tests), dead deps/config/builder removed, Sentry capture + x-request-id correlation. T3 remaining: TLS/mTLS, publish/delete throttles, metrics, publication.service split, financial idempotency keys, F21. See [re-audit](../audits/cms-service-reaudit-2026-12-10.md). |
 | `telegram-service`       | 75/100 honest | ❌ NOT production-ready (0 open T1; 1 PLANNED) | 2026-12-07 | T1-TS-2 closed (#160); T1-TS-1 PLANNED. Bot controller (#160); 32 unit tests incl. app/channel providers + OrganizationIdGuard (#167/#170); EdgeQL count + Bull job ids (#171); grpc.health.v1 + e2e probe (#172). Open work: app/channel service-level MTProto tests, §12 channel split. See [re-audit](../audits/telegram-readiness-reaudit-2026-12-06.md). |
 | `payment-service`        | WIP         | WIP per AGENTS.md (build skipped)        |
 
@@ -54,6 +54,8 @@
 | `apps/frontend/publications` | not audited | Publications viewer — minimal |
 
 ## Recent milestones (append-only)
+
+- **2026-12-11** — **cms-service §6 closed: payload validation** — TASKS/209. REST DTOs now reject a malformed ISO date (`@IsDateString`) and an unknown `Publication.status` (`@IsIn(Archived|Created|Planned|Published)`) with 400 before gRPC. As defense in depth for the GQL path, cms-service validates at the handler boundary (`common/validation.ts`): `parsePublicationStatus`/`requirePublicationStatus` reject an unknown or missing status with `INVALID_STATUS` (new append-only proto code `= 13`), `parseIsoDate` rejects a malformed date with `INVALID_START_DATE`/`INVALID_END_DATE`, and `assertDateRange` rejects `start > end`. Applied to publication create/update, plan create/update and all six order create/execution RPCs; invalid values no longer reach EdgeQL `to_datetime(...)` or the EdgeDB enum cast. Plan create now returns the domain error envelope instead of gRPC `INTERNAL`. Unit spec for the helpers; new e2e `cms/validation` 7 tests; full CMS e2e 124/124. Lint/build green.
 
 - **2026-12-11** — **auth-service §16 closed: gRPC deadlines + infra status codes** — TASKS/208. Every gateway→auth gRPC client is wrapped with `withGrpcDeadline` (default 10 s via `GRPC_CALL_DEADLINE_MS`), and `GrpcDeadlineInterceptor` in auth-service rejects an already-expired call before DB work and answers `DEADLINE_EXCEEDED` when a handler outlives the deadline. All 39 `UNRECOGNIZED` / `*_INTERNAL` envelope returns across the seven auth domains now `throw rpcError(..., INTERNAL)`, so infrastructure failures are distinguishable from business errors; business errors keep the documented envelope convention. Unit specs for both helpers; targeted e2e 32/32. Lint/build green.
 

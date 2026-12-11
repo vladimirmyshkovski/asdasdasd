@@ -5,7 +5,21 @@ import {
   CreatePublicationResponse,
   CreatePublicationSuccessResponse,
 } from "../publication.pb";
-import { IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
+
+export const PUBLICATION_STATUSES = [
+  "Archived",
+  "Created",
+  "Planned",
+  "Published",
+] as const;
 
 export class CreatePublicationRequestDto implements CreatePublicationRequest {
   @IsUUID()
@@ -23,15 +37,15 @@ export class CreatePublicationRequestDto implements CreatePublicationRequest {
   postId?: string;
 
   @IsOptional()
-  @IsString()
+  @IsDateString()
   startDate?: string;
 
   @IsOptional()
-  @IsString()
+  @IsDateString()
   endDate?: string;
 
   @IsOptional()
-  @IsString()
+  @IsIn(PUBLICATION_STATUSES)
   status?: string;
   /*
   @IsString()

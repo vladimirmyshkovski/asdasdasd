@@ -401,11 +401,6 @@
           "points_potential": 2
         },
         {
-          "item": "UUID/enum/date validation for plan/publication/order payloads",
-          "section": "6",
-          "points_potential": 2
-        },
-        {
           "item": "Metrics and a correlation id in the proto error shape",
           "section": "7",
           "points_potential": 1

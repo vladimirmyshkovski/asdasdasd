@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 import {
   CreatePublicationEmojisOrderErrorResponse,
   CreatePublicationEmojisOrderRequest,
@@ -66,7 +73,7 @@ export class CreatePublicationEmojisOrderRequestDto implements CreatePublication
     type: String,
     required: true,
   })
-  @IsString()
+  @IsDateString()
   startDate: string;
 
   @ApiProperty({
@@ -76,7 +83,7 @@ export class CreatePublicationEmojisOrderRequestDto implements CreatePublication
     type: String,
     required: true,
   })
-  @IsString()
+  @IsDateString()
   endDate: string;
 
   @ApiProperty({
@@ -87,7 +94,7 @@ export class CreatePublicationEmojisOrderRequestDto implements CreatePublication
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   expireDate?: string;
 
   @ApiProperty({

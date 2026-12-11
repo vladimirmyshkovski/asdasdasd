@@ -40,6 +40,7 @@ export enum PublicationServiceErrorCode {
   PUBLICATION_NOT_HAS_CONTENT = 10,
   PUBLICATION_NOT_POSTED = 11,
   PASSED_OLD_CONTENT = 12,
+  INVALID_STATUS = 13,
   UNRECOGNIZED = -1,
 }
 

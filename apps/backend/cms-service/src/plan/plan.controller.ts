@@ -48,7 +48,11 @@ export class PlanController implements PlanServiceController {
   }
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
-    return await this.planService.createPlan(request);
+    try {
+      return await this.planService.createPlan(request);
+    } catch (err) {
+      return toPlanErrorResponse(err);
+    }
   }
 
   async getPlanById(request: GetPlanByIdRequest): Promise<GetPlanByIdResponse> {
