@@ -1,7 +1,7 @@
 # Task #211: auth-service §7 — RPC failure metrics, Sentry capture, correlation id
 
-**Status**: In Progress
-**Branch**: `feature/211-auth-rpc-observability`
+**Status**: Done
+**Branch**: `feature/211-auth-rpc-observability` (merged as `b5658fabf`, PR #255, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service `t3_backlog` §7; `docs/audits/auth-service-readiness-reaudit-2026-12-09-hardening.md` §7.
 
 ---
@@ -36,10 +36,10 @@ id, so a gateway error cannot be matched to the auth-side cause.
 
 ## Acceptance
 
-- [ ] `prom-client` counter exported on `AUTH_METRICS_PORT`; success and error
+- [x] `prom-client` counter exported on `AUTH_METRICS_PORT`; success and error
       RPCs increment the right `result`
-- [ ] gateway RPCs reach auth with `x-request-id`; auth error logs show it
-- [ ] an unexpected error reaches `captureException` (no-op without DSN)
-- [ ] `pnpm --filter @kvads/auth-service lint/build/test` — green
-- [ ] `pnpm --filter @kvads/api-gateway lint/build/test` — green
-- [ ] targeted auth e2e green in the local stack
+- [x] gateway RPCs reach auth with `x-request-id`; auth error logs show it
+- [x] an unexpected error reaches `captureException` (no-op without DSN)
+- [x] `pnpm --filter @kvads/auth-service lint/build/test` — green
+- [x] `pnpm --filter @kvads/api-gateway lint/build/test` — green
+- [x] targeted auth e2e green in the local stack
