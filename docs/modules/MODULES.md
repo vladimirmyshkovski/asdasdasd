@@ -405,22 +405,27 @@ multichannel уведомлений (email, push, in-app, SMS). Использу
   + статический `forRoot(options: any)` (для совместимости с NestJS dynamic
   module pattern), который возвращает global-модуль с `NOVU_OPTIONS`-провайдером.
 - `NovuService` — `@Injectable()`, конструктор `@Inject("NOVU_OPTIONS")
-  options: NovuModuleOptions`. Поле `client: Novu` инициализируется через
-  `new Novu(options.apiKey)`. Метод `getClient(): Novu` — accessor.
-- `NovuModuleOptions` (`lib/novu.interfaces.ts`) — `{ apiKey: string }`.
+  options: NovuModuleOptions`. Клиент `client: Novu` создаётся **лениво** —
+  при первом вызове `getClient(): Novu`. Конструктор не трогает `@novu/node`,
+  поэтому сервис стартует без credentials (см. #218).
+- `NovuModuleOptions` (`lib/novu.interfaces.ts`) — `{ secretKey?: string; apiKey?: string }`,
+  оба поля опциональны.
 - **Зависимости:** `@novu/node` ^2.6.6, `@nestjs/common` ^11.1.23, `rxjs` ^7.8.1.
 - **Не типизированы:** `forRoot(options: any)` принимает `any`; передавайте
-  объект с полем `apiKey` (или расширьте `NovuModuleOptions`).
+  объект с полем `apiKey`/`secretKey` (или расширьте `NovuModuleOptions`).
 
 #### Configuration / Конфигурация
 
-Требуется **одна** обязательная env-vars (через `forRoot`):
-- `NOVU_API_KEY` — project API key из Novu Dashboard → Settings → API Keys.
+Credentials **опциональны** (через `forRoot` или env):
+- `NOVU_SECRET_KEY` — secret key из Novu Dashboard → Settings → API Keys
+  (предпочтительно; в SDK v2 secret key — основной формат).
+- `NOVU_API_KEY` — legacy API key, используется как fallback.
 
-> **Inherited wisdom:** `NOVU_API_KEY` отсутствует в `start:dev` →
-> `start:dev` падает с ошибкой конфигурации. Перед локальным запуском
-> заведите ключ в `.env`. Это **известная проблема** (см. AGENTS.md
-> «Known issues»).
+> **Inherited wisdom:** `NOVU_API_KEY` отсутствует в `start:dev` → раньше
+> `start:dev` падал на инициализации Novu-клиента («Missing secret key»).
+> С #218 клиент создаётся лениво: сервис стартует без ключей, а ошибка
+> возникает только в момент отправки уведомления (сообщение называет
+> `NOVU_SECRET_KEY` / `NOVU_API_KEY`).
 
 #### Usage example / Пример использования
 

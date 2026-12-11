@@ -68,6 +68,7 @@
 | `POSTHOG_API_KEY` | все 6 | `''` | no | PostHog product analytics key |
 | `POSTHOG_HOST` | все 6 | `https://us.i.posthog.com` | no | PostHog API host |
 | `NOVU_API_KEY` | 5 (кроме api-gateway) | `''` | no | Novu notification API key |
+| `NOVU_SECRET_KEY` | 5 (кроме api-gateway) | `''` | no | Novu secret key (предпочтительно над `NOVU_API_KEY`) |
 | `JWT_ACCESS_SECRET` | api-gateway (test only) | `'local-test-secret'` | no | JWT secret (тестовый helper) |
 | `AUTH_SERVICE_URL` | api-gateway | `localhost:4001` | no | gRPC URL auth-сервиса |
 | `REDIS_HOST` | auth, billing, cms (fallback) | `localhost` | no | Redis host |
@@ -173,8 +174,11 @@ if (process.env.SENTRY_DSN) {
 | **Default** | `''` |
 | **Required** | no |
 | **Used in** | `auth`, `cms`, `telegram`, `payment`, `billing` (НЕ api-gateway) |
-| **Description** | Novu notification API key. Передаётся в `NovuModule.forRoot({ apiKey })`. Пустая строка = модуль в no-op. |
+| **Description** | Novu notification API key. Передаётся в `NovuModule.forRoot({ apiKey })`. Пустая строка = модуль в no-op: клиент создаётся лениво, ошибка — только при отправке уведомления (#218). |
 | **Example** | `abc123def456…` |
+
+> С #218 модуль не падает на старте без ключа. Предпочтительный ключ —
+> `NOVU_SECRET_KEY` (secret key), `NOVU_API_KEY` используется как fallback.
 
 ---
 
