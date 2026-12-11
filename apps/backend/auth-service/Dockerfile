@@ -20,6 +20,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 # (tsc would otherwise try to compile their .ts source files and fail on missing decorator flags)
 # .pb.ts artifacts are committed, so tsc alone builds the proto package
 RUN pnpm --filter @kvads/proto exec tsc && \
+    pnpm --filter @kvads/common-module build && \
     pnpm --filter @kvads/gel-module build && \
     pnpm --filter @kvads/novu-module build && \
     pnpm --filter @kvads/posthog-module build && \

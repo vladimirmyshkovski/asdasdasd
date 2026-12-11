@@ -18,6 +18,7 @@ import { writeFileSync } from 'fs';
 import { initSentry } from '@kvads/sentry-module';
 import { correlationIdMiddleware } from './common/middleware/correlation-id.middleware';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { INTERNAL_CONTEXT_HEADER } from '@kvads/common-module';
 
 // Initialize Sentry before bootstrap
 if (process.env.SENTRY_DSN) {
@@ -29,6 +30,14 @@ if (process.env.SENTRY_DSN) {
 }
 
 async function bootstrap() {
+  if (!process.env.INTERNAL_CONTEXT_SECRET) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('INTERNAL_CONTEXT_SECRET is required in production');
+    }
+    console.warn(
+      `${INTERNAL_CONTEXT_HEADER} is not signed: INTERNAL_CONTEXT_SECRET is not set`,
+    );
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // const { schema } = app.get(GraphQLSchemaHost);

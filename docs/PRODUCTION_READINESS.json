@@ -333,11 +333,6 @@
       ],
       "t3_backlog": [
         {
-          "item": "Signed internal context for mutating gRPC RPCs (dedicated OrgUpdate/OrgDelete/ApiKeyManage permissions done in task #203)",
-          "section": "3",
-          "points_potential": 1
-        },
-        {
           "item": "TLS/mTLS on the gRPC port",
           "section": "5",
           "points_potential": 2
@@ -358,7 +353,7 @@
           "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; this PR adds grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy. §16 closed in task #208: gateway→auth RPCs carry a deadline, the service honors it, and infrastructure failures are gRPC INTERNAL instead of an UNRECOGNIZED envelope. T3 remaining: signed internal context for mutating RPCs, TLS/mTLS, read throttles, Sentry/metrics/correlation id, provider boilerplate."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208: gateway→auth RPCs carry a deadline, the service honors it, and infrastructure failures are gRPC INTERNAL instead of an UNRECOGNIZED envelope. §3 closed in #210: the gateway signs the authorized organizationId in x-internal-context (HMAC-SHA256, 60 s TTL, INTERNAL_CONTEXT_SECRET) and auth-service rejects an unsigned org-scoped RPC with PERMISSION_DENIED. T3 remaining: TLS/mTLS, read throttles, Sentry/metrics/correlation id, provider try/catch boilerplate."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",

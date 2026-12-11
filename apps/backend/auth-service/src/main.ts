@@ -6,6 +6,7 @@ import { AUTH_PACKAGE_NAME } from './auth';
 import { initSentry } from '@kvads/sentry-module';
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 import { GrpcDeadlineInterceptor } from './common/interceptors/grpc-deadline.interceptor';
+import { InternalContextInterceptor } from './common/interceptors/internal-context.interceptor';
 
 if (process.env.SENTRY_DSN) {
   initSentry({
@@ -72,7 +73,23 @@ async function bootstrap() {
   });
   app.enableShutdownHooks();
   app.useGlobalFilters(new GlobalRpcExceptionFilter());
-  app.useGlobalInterceptors(new GrpcDeadlineInterceptor());
+  // Signature enforcement is opt-in outside production so `start:dev` works
+  // without the shared secret; a production image without it must not boot.
+  const internalContextSecret = process.env.INTERNAL_CONTEXT_SECRET;
+  if (!internalContextSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('INTERNAL_CONTEXT_SECRET is required in production');
+  }
+  if (internalContextSecret) {
+    app.useGlobalInterceptors(
+      new GrpcDeadlineInterceptor(),
+      new InternalContextInterceptor(internalContextSecret),
+    );
+  } else {
+    console.warn(
+      'INTERNAL_CONTEXT_SECRET is not set: organization-scoped RPCs are not signature-verified',
+    );
+    app.useGlobalInterceptors(new GrpcDeadlineInterceptor());
+  }
   await app.listen();
 }
 bootstrap();

@@ -36,6 +36,7 @@
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.4",
+    "@kvads/common-module": "workspace:^",
     "@kvads/gel-module": "workspace:^",
     "@kvads/proto": "workspace:^",
     "@kvads/sentry-module": "workspace:^",

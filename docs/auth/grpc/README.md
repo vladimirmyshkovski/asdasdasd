@@ -17,9 +17,17 @@ The service registers the package `auth` plus the standard `grpc.health.v1` pack
 
 ## Tenant contract
 
-The service is an internal, trusted-hop service: it does not authenticate callers. The
-gateway is the enforcement point and must pass the account/organization it already
-authorized against the resource:
+The service is an internal, trusted-hop service: it does not authenticate a
+user, and the gateway is the authorization point. For every RPC whose request
+carries an `organizationId`, the gateway signs the org it authorized in the
+`x-internal-context` metadata (HMAC-SHA256 over `{ organizationId, exp }`, TTL
+60 s, shared `INTERNAL_CONTEXT_SECRET`). `InternalContextInterceptor` rejects an
+org-scoped RPC without a valid token with `PERMISSION_DENIED` and overwrites the
+payload value with the signed one. Requests that carry no org (account, health,
+invitation-by-token) are not signature-verified.
+
+The gateway must pass the account/organization it already authorized against the
+resource:
 
 - mutations on an existing resource: the gateway loads the resource, calls
   `assertPermission(account, resource.organizationId, permission)`, then forwards that
@@ -49,7 +57,8 @@ normalizes anything still unhandled; `RpcException` codes pass through.
 
 - gateway → auth: every auth gRPC client is wrapped with `withGrpcDeadline`
   (`api-gateway/src/common/grpc/`), default 10 s, override with
-  `GRPC_CALL_DEADLINE_MS`;
+  `GRPC_CALL_DEADLINE_MS`; the same wrapper appends the signed
+  `x-internal-context` when the request carries an org;
 - the service honors the incoming deadline (`GrpcDeadlineInterceptor`): an
   already-expired call is rejected before any DB work, and a handler that
   outlives the deadline is answered with `DEADLINE_EXCEEDED`. Work already in

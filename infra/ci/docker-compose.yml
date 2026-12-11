@@ -74,6 +74,7 @@ services:
       GEL_CLIENT_TLS_SECURITY: insecure
       JWT_ACCESS_SECRET: ci-test-secret
       NOVU_API_KEY: test-api-key-for-ci
+      INTERNAL_CONTEXT_SECRET: ci-test-internal-secret
     ports:
       - '4001:4001'
     depends_on:
@@ -135,6 +136,7 @@ services:
     environment:
       PORT: 4000
       JWT_ACCESS_SECRET: ci-test-secret
+      INTERNAL_CONTEXT_SECRET: ci-test-internal-secret
       AUTH_SERVICE_URL: auth:4001
       CMS_SERVICE_URL: cms:4002
       TELEGRAM_SERVICE_URL: telegram:4003
