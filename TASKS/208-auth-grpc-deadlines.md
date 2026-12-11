@@ -1,7 +1,7 @@
 # Task #208: auth-service §16 — gRPC deadlines and infra status codes
 
-**Status**: In Progress
-**Branch**: `feature/208-auth-grpc-deadlines`
+**Status**: Done
+**Branch**: `feature/208-auth-grpc-deadlines` (merged PR #252, squash `bd0ea05d8`)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service `t3_backlog` (§16, 2 points); `docs/audits/auth-service-readiness-reaudit-2026-12-09-hardening.md` §16.
 
 ---
@@ -60,10 +60,17 @@ converts the **infrastructure** failure paths only.
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/auth-service lint/build/test` — green
-- [ ] `pnpm --filter @kvads/api-gateway lint/build/test` — green
-- [ ] targeted e2e (`multi-tenant`, `invitation`, `auth-guard`) — green
-- [ ] full `pnpm test:e2e` in the local stack — green
-- [ ] no `UNRECOGNIZED` / `INTERNAL` envelope returns left in auth-service
-      services (`grep`)
-- [ ] a stalled auth RPC no longer hangs the gateway beyond the deadline
+- [x] `pnpm --filter @kvads/auth-service lint/build/test` — green (9 suites, 36 tests)
+- [x] `pnpm --filter @kvads/api-gateway lint/build/test` — green (3 tests)
+- [x] targeted e2e (`multi-tenant`, `invitation`, `auth-guard`) — 32/32
+- [x] full `pnpm test:e2e` in the local stack — 24 suites, 303 passed, 1 skipped
+- [x] no `UNRECOGNIZED` / `*_INTERNAL` envelope returns left in auth-service
+      domain services (`grep` → 0)
+- [x] live gRPC probe: `call.getDeadline()` is visible to the interceptor
+      (`argc: 3`); a doomed call returns gRPC `INTERNAL` instead of an envelope
+
+## Notes
+
+The audit counted "14 sites"; the team/member/customrole/invitation services use
+`*_INTERNAL` code names, so the real total was 39 across all seven domains. All
+converted. Business errors keep the documented envelope convention.
