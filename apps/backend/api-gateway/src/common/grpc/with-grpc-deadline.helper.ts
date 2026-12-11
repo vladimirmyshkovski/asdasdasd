@@ -3,6 +3,7 @@ import {
   INTERNAL_CONTEXT_HEADER,
   signInternalContext,
 } from '@kvads/common-module';
+import { correlationIdStorage } from '../correlation-id/correlation-id.context';
 
 const DEFAULT_DEADLINE_MS = 10_000;
 
@@ -52,12 +53,17 @@ export function withGrpcDeadline<T extends object>(
 }
 
 /**
- * Sign the org the gateway is about to send. auth-service overwrites the
- * payload `organizationId` with this value, so a caller cannot claim another
- * tenant without the shared secret.
+ * Sign the org the gateway is about to send and forward the correlation id.
+ * auth-service overwrites the payload `organizationId` with the signed value,
+ * so a caller cannot claim another tenant without the shared secret, and its
+ * error logs carry the same `x-request-id` as the gateway request.
  */
 function buildMetadata(request: unknown): Metadata {
   const metadata = new Metadata();
+  const correlationId = correlationIdStorage.getStore()?.correlationId;
+  if (correlationId) {
+    metadata.add('x-request-id', correlationId);
+  }
   const organizationId =
     typeof (request as { organizationId?: unknown })?.organizationId ===
     'string'

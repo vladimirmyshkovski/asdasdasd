@@ -104,6 +104,7 @@ services:
       PORT: 4001
       GEL_DSN: gel://edgedb:secret@edgedb:5656/auth
       GEL_CLIENT_TLS_SECURITY: insecure
+      AUTH_METRICS_PORT: 9464
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     ports:

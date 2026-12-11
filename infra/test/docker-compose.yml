@@ -87,6 +87,7 @@ services:
       JWT_ACCESS_SECRET: ci-test-secret
       NOVU_API_KEY: test-api-key-for-ci
       INTERNAL_CONTEXT_SECRET: ci-test-internal-secret
+      AUTH_METRICS_PORT: 9464
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:

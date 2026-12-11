@@ -78,6 +78,8 @@ Also in root: `pnpm build:sequential` builds dep order (auth after proto + modul
 - Listen address/port come from `AUTH_SERVICE_HOST/PORT`; legacy `MESSAGE_SERVICE_*` still works
 - Config fails fast at boot on an invalid port (`src/common/configs/config.ts`)
 - `INTERNAL_CONTEXT_SECRET` (shared with api-gateway) signs `x-internal-context`; an org-scoped RPC without a valid token gets `PERMISSION_DENIED`. Unset = enforcement off outside production, boot fails in production
+- `AUTH_METRICS_PORT` serves `kvads_auth_service_rpc_total{method,result}` plus the default registry on `/metrics`; unset = no listener. Metrics are internal and unauthenticated
+- `x-request-id` from the gateway is logged on auth errors and attached to Sentry events; unhandled and `INTERNAL` errors are captured (no-op without `SENTRY_DSN`)
 - `@app/auth-service` registered in root `nest-cli.json` with `tsconfig.build.json`
 - `pnpm generate:migration` creates Gel migrations from ESDL changes
 - auth.esdl uses `using extension auth;` and `using extension ai;` for Gel extensions
