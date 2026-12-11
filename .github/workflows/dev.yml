@@ -37,52 +37,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin "${{ github.base_ref }}" --depth=1
+          bash scripts/ci/changed-areas.test.sh
+          # No --depth=1: a shallow base ref loses the merge base when the
+          # branch is behind, which used to make the diff empty (all checks
+          # skipped). The checkout already has full history.
+          git fetch origin "${{ github.base_ref }}"
           files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" || true)
+          out=$(printf '%s\n' "$files" | bash scripts/ci/changed-areas.sh)
+          echo "changed-areas: $out"
 
-          backend=false; app=false; site=false; code=false
-          if printf '%s\n' "$files" | grep -qE '^(apps/backend/|libs/|modules/|infra/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
-            backend=true; code=true
-          fi
-          if printf '%s\n' "$files" | grep -qE '^(apps/frontend/app/|libs/gql/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
-            app=true; code=true
-          fi
-          if printf '%s\n' "$files" | grep -qE '^(apps/frontend/site/|libs/gql/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig\.json$)'; then
-            site=true; code=true
-          fi
-          if printf '%s\n' "$files" | grep -qE '^apps/frontend/publications/'; then
-            code=true
-          fi
-
-          services='[]'
-          add() {
-            services=$(jq -c --arg service "$1" --arg file "$2" '. + [{"service":$service,"file":$file}]' <<<"$services")
-          }
-          if [ "$backend" = true ]; then
-            add api-gateway apps/backend/api-gateway/Dockerfile
-            add auth-service apps/backend/auth-service/Dockerfile
-            add cms-service apps/backend/cms-service/Dockerfile
-            add telegram-service apps/backend/telegram-service/Dockerfile
-            add billing-service apps/backend/billing-service/Dockerfile
-          fi
-          if [ "$app" = true ]; then
-            add app apps/frontend/app/Dockerfile
-          fi
-          if [ "$site" = true ]; then
-            add site apps/frontend/site/Dockerfile
-          fi
-          # A label-only e2e run still needs the four backend images the REST suite pulls.
-          if [ "$RUN_E2E_LABEL" = 'true' ] && [ "$backend" = false ]; then
-            add api-gateway apps/backend/api-gateway/Dockerfile
-            add auth-service apps/backend/auth-service/Dockerfile
-            add cms-service apps/backend/cms-service/Dockerfile
-            add telegram-service apps/backend/telegram-service/Dockerfile
-          fi
+          run_e2e=$(jq -r '.run_e2e' <<<"$out")
+          # A label-only e2e run on a code-free PR uses the published images,
+          # so it does not force a rebuild of all four backend images.
+          if [ "$RUN_E2E_LABEL" = 'true' ]; then run_e2e=true; fi
 
           {
-            echo "services=$services"
-            echo "code=$code"
-            echo "run_e2e=$backend"
+            echo "services=$(jq -c '.services' <<<"$out")"
+            echo "code=$(jq -r '.code' <<<"$out")"
+            echo "run_e2e=$run_e2e"
           } >> "$GITHUB_OUTPUT"
 
   quality-gate:
@@ -165,7 +137,15 @@ jobs:
   e2e:
     name: E2E Tests
     needs: [quality-gate, build-pr-image, changes]
-    if: ${{ (needs.changes.outputs.run_e2e == 'true' || contains(github.event.pull_request.labels.*.name, 'run-e2e')) && github.event.pull_request.head.repo.full_name == github.repository }}
+    # A skipped `needs` job (docs-only code, no changed images) must not skip
+    # e2e: infra/CI-only PRs still need the suite. Failed jobs still block it.
+    if: >-
+      !cancelled()
+      && needs.changes.result == 'success'
+      && (needs.quality-gate.result == 'success' || needs.quality-gate.result == 'skipped')
+      && (needs.build-pr-image.result == 'success' || needs.build-pr-image.result == 'skipped')
+      && (needs.changes.outputs.run_e2e == 'true' || contains(github.event.pull_request.labels.*.name, 'run-e2e'))
+      && github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/e2e.yml
     secrets: inherit
     with:
@@ -173,6 +153,7 @@ jobs:
       run-gql: false
       run_e2e: true
       tag: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+      services: ${{ needs.changes.outputs.services }}
 
   # --- deploy — закомментирован до готовности e2e + preprod ---
   #

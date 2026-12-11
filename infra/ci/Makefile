@@ -1,6 +1,9 @@
 REGISTRY  ?= ghcr.io/vladimirmyshkovski
-AUTH_TAG  ?= latest
-API_TAG   ?= latest
+# Empty means "fall back to TAG (or latest)" in the compose file.
+AUTH_TAG  ?=
+API_TAG   ?=
+CMS_TAG   ?=
+TELEGRAM_TAG ?=
 EDGEDB_TAG ?= latest
 
 COMPOSE_FILE := $(CURDIR)/docker-compose.yml
@@ -10,10 +13,10 @@ TEST_DIR     := $(CURDIR)/../../apps/backend/api-gateway
 
 up:
 	@echo "==> Pulling base CI images..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
+	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) CMS_TAG=$(CMS_TAG) TELEGRAM_TAG=$(TELEGRAM_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
 		docker compose -f $(COMPOSE_FILE) pull edgedb redis 2>/dev/null || true
 	@echo "==> Starting CI stack..."
-	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
+	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) CMS_TAG=$(CMS_TAG) TELEGRAM_TAG=$(TELEGRAM_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
 		docker compose -f $(COMPOSE_FILE) up -d
 	@echo "==> Waiting for init-edgedb to complete (stderr surfaces on failure)..."
 	@INIT_EXIT=$$(docker wait kvads-ci-init-edgedb 2>/dev/null || echo -1); \
@@ -56,4 +59,4 @@ ps:
 
 help:
 	@echo "Targets: up, down, test, reset, logs, ps, help"
-	@echo "ENV: REGISTRY, AUTH_TAG, API_TAG, EDGEDB_TAG (defaults: ghcr.io/kvads, latest, latest, latest)"
+	@echo "ENV: REGISTRY, TAG, API_TAG, AUTH_TAG, CMS_TAG, TELEGRAM_TAG, EDGEDB_TAG (tags default to TAG, then latest)"

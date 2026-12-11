@@ -23,6 +23,11 @@ on:
         type: string
         default: 'latest'
         required: false
+      services:
+        description: 'JSON array of {service,file} built for this PR; other services stay on latest'
+        type: string
+        default: '[]'
+        required: false
   workflow_dispatch:
     inputs:
       tag:
@@ -66,20 +71,46 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GHCR_PAT }}
-      - name: Pull pre-built images
+      - name: Resolve image tags
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
         env:
-          TAG: ${{ inputs.tag }}
+          SERVICES: ${{ inputs.services }}
+          PR_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          SERVICES="${SERVICES:-[]}"
+          for svc in api-gateway auth-service cms-service telegram-service; do
+            case "$svc" in
+              api-gateway) var=API_TAG ;;
+              auth-service) var=AUTH_TAG ;;
+              cms-service) var=CMS_TAG ;;
+              telegram-service) var=TELEGRAM_TAG ;;
+            esac
+            # workflow_dispatch has no `services` input: use the requested tag
+            # for every service, as before.
+            if [ "${{ github.event_name }}" = 'workflow_dispatch' ] || \
+               jq -e --arg s "$svc" 'any(.[]; .service == $s)' <<<"$SERVICES" >/dev/null; then
+              echo "$var=$PR_TAG" >> "$GITHUB_ENV"
+            else
+              echo "$var=latest" >> "$GITHUB_ENV"
+            fi
+          done
+      - name: Pull pre-built images
+        if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
         run: |
           set -e
           for svc in api-gateway auth-service cms-service telegram-service; do
-            docker pull "ghcr.io/vladimirmyshkovski/${svc}:${TAG}"
+            case "$svc" in
+              api-gateway) tag="$API_TAG" ;;
+              auth-service) tag="$AUTH_TAG" ;;
+              cms-service) tag="$CMS_TAG" ;;
+              telegram-service) tag="$TELEGRAM_TAG" ;;
+            esac
+            docker pull "ghcr.io/vladimirmyshkovski/${svc}:${tag}"
           done
       - name: Setup test infrastructure
         if: ${{ inputs.setup-infra == true || github.event_name == 'workflow_dispatch' }}
-        env:
-          TAG: ${{ inputs.tag }}
-        run: TAG=${TAG} make -C infra/ci up
+        run: make -C infra/ci up
       - uses: pnpm/action-setup@v4
         with:
           version: 9
