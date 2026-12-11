@@ -1,12 +1,7 @@
 import { Injectable, UseGuards } from '@nestjs/common';
 import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';
-import {
-  GqlAuthGuard,
-  GqlThrottlerGuard,
-  PermissionGuard,
-  RequirePermission,
-} from '@auth';
+import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
 import { BillingService } from './billing.service';
 import {
   ActivationResponseModel,
@@ -31,15 +26,10 @@ import {
  * - `BillingWithdraw` → releaseEscrowFunds
  *                       (pays out escrow to executor)
  *
- * Class-level `GqlThrottlerGuard` keys per-resolver-method throttling
- * (the default ThrottlerGuard registered as APP_GUARD collapses all GQL
- * operations on this resolver into one bucket — see GqlThrottlerGuard).
- *
  * Per-method `@Throttle({ default: { limit: 20, ttl: 60_000 } })`
  * overrides apply on top of the global 100 req/60s default.
  */
 @Injectable()
-@UseGuards(GqlThrottlerGuard)
 @Resolver()
 export class BillingResolver {
   constructor(private readonly billingService: BillingService) {}

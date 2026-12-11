@@ -12,7 +12,6 @@ import { GraphQLError } from 'graphql';
 import { Inject, UseGuards, forwardRef } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { GqlAuthGuard, PermissionGuard, RequirePermission } from '@auth';
-import { GqlThrottlerGuard } from '../../auth/guards/gql-throttler.guard';
 import { PublicationService } from '../publication';
 import { PublicationModel } from '../publication/models';
 import { CreatePlanInput, PlanModel, UpdatePlanInput } from './models';
@@ -21,7 +20,6 @@ import { TelegramChannelService } from '../../telegram';
 import { getLogger } from '@kvads/common-module';
 
 // @Logger()
-@UseGuards(GqlThrottlerGuard)
 @Resolver(() => PlanModel)
 export class PlanResolver {
   private readonly logger = getLogger('PlanResolver');

@@ -1,6 +1,11 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { TelegramAuthService } from './auth.service';
-import { GqlAuthGuard, GqlUser } from '@auth';
+import {
+  GqlAuthGuard,
+  GqlUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import {
   Logger as CommonLogger,
@@ -22,7 +27,8 @@ export class TelegramAuthResolver {
   constructor(private readonly telegramAuthService: TelegramAuthService) {}
 
   @Mutation(() => SendCodeByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async sendCodeById(@Args('id') id: string, @GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     return await this.telegramAuthService.sendCodeByAppId({
@@ -32,7 +38,8 @@ export class TelegramAuthResolver {
   }
 
   @Mutation(() => VerifyCodeByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async verifyCodeById(
     @Args('id') id: string,
     @Args('code') code: string,

@@ -40,12 +40,10 @@ import {
   PermissionGuard,
   RequirePermission,
 } from '@auth';
-import { GqlThrottlerGuard } from '../../auth/guards/gql-throttler.guard';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 
 @Logger()
-@UseGuards(GqlThrottlerGuard)
 @Resolver(() => PublicationActionOrderModel)
 export class PublicationActionOrderResolver {
   private readonly logger = logger;
@@ -186,7 +184,6 @@ export class PublicationActionOrderResolver {
   }
 }
 
-@UseGuards(GqlThrottlerGuard)
 @Resolver(() => PublicationActionOrderExecutionModel)
 export class PublicationActionOrderExecutionResolver {
   private readonly logger = logger;
