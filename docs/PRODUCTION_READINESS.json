@@ -343,17 +343,12 @@
           "points_potential": 1
         },
         {
-          "item": "Sentry capture + kvads_auth_service_* metrics for RPC failures; correlation id in logs",
-          "section": "7",
-          "points_potential": 2
-        },
-        {
           "item": "Collapse the provider try/catch envelope boilerplate",
           "section": "12",
           "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208: gateway→auth RPCs carry a deadline, the service honors it, and infrastructure failures are gRPC INTERNAL instead of an UNRECOGNIZED envelope. §3 closed in #210: the gateway signs the authorized organizationId in x-internal-context (HMAC-SHA256, 60 s TTL, INTERNAL_CONTEXT_SECRET) and auth-service rejects an unsigned org-scoped RPC with PERMISSION_DENIED. T3 remaining: TLS/mTLS, read throttles, Sentry/metrics/correlation id, provider try/catch boilerplate."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208 (gateway→auth deadlines, INTERNAL instead of UNRECOGNIZED); §3 closed in #210 (gateway signs the authorized organizationId in x-internal-context, auth rejects an unsigned org-scoped RPC with PERMISSION_DENIED); §7 closed in #211: service-side `kvads_auth_service_rpc_total{method,result}` on AUTH_METRICS_PORT, Sentry capture for unhandled/INTERNAL errors, gateway x-request-id in auth logs. T3 remaining: TLS/mTLS, read throttles, provider try/catch boilerplate."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",

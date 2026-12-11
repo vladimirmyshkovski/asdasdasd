@@ -1,5 +1,6 @@
 import { Metadata } from '@grpc/grpc-js';
 import { verifyInternalContext } from '@kvads/common-module';
+import { correlationIdStorage } from '../correlation-id/correlation-id.context';
 import {
   resolveGrpcDeadlineMs,
   withGrpcDeadline,
@@ -61,6 +62,26 @@ describe('withGrpcDeadline', () => {
     wrapped.ping({ id: 1 });
 
     expect((calls[0][1] as Metadata).get('x-internal-context')).toEqual([]);
+  });
+
+  it('forwards the correlation id from the request context', () => {
+    const { calls, service } = recordingService();
+    const wrapped = withGrpcDeadline(service, 1_000);
+
+    correlationIdStorage.run({ correlationId: 'req-1' }, () =>
+      wrapped.ping({ id: 1 }),
+    );
+
+    expect((calls[0][1] as Metadata).get('x-request-id')).toEqual(['req-1']);
+  });
+
+  it('sends no request id outside a request context', () => {
+    const { calls, service } = recordingService();
+    const wrapped = withGrpcDeadline(service, 1_000);
+
+    wrapped.ping({ id: 1 });
+
+    expect((calls[0][1] as Metadata).get('x-request-id')).toEqual([]);
   });
 
   it('passes non-function properties through', () => {

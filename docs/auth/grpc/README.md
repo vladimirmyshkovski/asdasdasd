@@ -51,7 +51,21 @@ Convention), not an HTTP status copy.
 Infrastructure failures (DB down, unexpected crash) are raised as
 `RpcException` with gRPC `INTERNAL` through `common/rpc-error.ts`, so clients can
 tell them apart from a business error. `GlobalRpcExceptionFilter` logs and
-normalizes anything still unhandled; `RpcException` codes pass through.
+normalizes anything still unhandled; `RpcException` codes pass through,
+`INTERNAL` and unhandled errors are also reported to Sentry (no-op without a
+DSN).
+
+## Observability
+
+- `kvads_auth_service_rpc_total{method,result}` counts every answered RPC
+  (`result=success|error`), including rejections from the deadline and
+  internal-context interceptors.
+- Set `AUTH_METRICS_PORT` to serve the Prometheus registry on
+  `:PORT/metrics`; unset means no listener. Internal port, unauthenticated —
+  scrape it like api-gateway `/metrics`, never expose it publicly.
+- The gateway forwards the request `x-request-id` on every auth call; auth
+  error logs and Sentry events carry it, so a gateway error can be matched to
+  the auth-side cause.
 
 ## Deadlines
 
