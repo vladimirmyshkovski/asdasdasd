@@ -190,6 +190,7 @@ export class PublicationActionOrderExecutionResolver {
   constructor(private readonly orderService: PublicationActionOrderService) {}
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationJoinsOrderExecution(
@@ -230,6 +231,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationViewsOrderExecution(
@@ -270,6 +272,7 @@ export class PublicationActionOrderExecutionResolver {
   }
 
   @Mutation((_returns) => PublicationActionOrderExecutionModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async createPublicationEmojisOrderExecution(

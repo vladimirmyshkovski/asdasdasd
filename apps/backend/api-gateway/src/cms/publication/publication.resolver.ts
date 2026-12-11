@@ -64,6 +64,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostUpdate')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async updatePublicationById(
@@ -95,6 +96,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => PublicationModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostPublish')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async publishPublicationById(@Args('id', { type: () => ID }) id: string) {
@@ -110,6 +112,7 @@ export class PublicationResolver {
   }
 
   @Mutation(() => DeletePublicationOutput)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostDelete')
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async deletePublicationById(@Args('id', { type: () => ID }) id: string) {

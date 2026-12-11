@@ -36,6 +36,7 @@ Apollo `include` exposes: `PlanResolver`, `ContentResolver`, `PublicationResolve
 - DTO error codes use `CmsServiceErrorCode` (string enum) for OpenAPI clarity; numeric proto enums stay internal to services.
 - HTTP request correlation id is forwarded into every cms gRPC call via `wrapGrpcServiceWithMetadata`; no manual metadata threading.
 - ESM/CommonJS: NestJS project — `*.controller.ts` not `.js`; imports via `@kvads/proto` paths.
+- Mutation endpoints (plan, content, publication writes, order creation/execution) carry `@Throttle({ default: { limit: 20, ttl: 60_000 } })` on the REST controller and the matching GQL resolver; reads stay on the global 100/60 s guard.
 
 ## ANTI-PATTERNS
 

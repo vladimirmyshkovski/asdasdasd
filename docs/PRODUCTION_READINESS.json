@@ -386,11 +386,6 @@
           "points_potential": 2
         },
         {
-          "item": "Per-endpoint throttles for publish/delete/order",
-          "section": "4",
-          "points_potential": 2
-        },
-        {
           "item": "Metrics and a correlation id in the proto error shape",
           "section": "7",
           "points_potential": 1
@@ -420,7 +415,8 @@
           "section": "1",
           "points_potential": 1
         }
-      ]
+      ],
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. §4 closed in #212: publication writes (resend/create/update/publish/delete) and the order creation/execution mutations carry per-endpoint 20 req/60 s throttles on top of the global guard; reads stay on the global limit. T3 remaining: TLS/mTLS, service metrics + correlation in the proto error shape, publication.service split, legacy PublicationJob removal plan, financial idempotency keys, F21 payment source, DTO boundary casts."
     },
     "site": {
       "scope": "apps/frontend/site/",
