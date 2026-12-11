@@ -1148,3 +1148,24 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9090/                 
 ```
 
 **Где встречалось:** 2026-12-08, `infra/development/docker-compose.yaml` — `minio` + `console` + `edgedb`. В `infra/local`, `infra/ci`, `infra/test` флаг `internal: true` не используется, поэтому баг там не проявлялся.
+
+---
+
+## 24. PR CI собирает только изменённые образы, e2e — PR-тег для них и `latest` для остальных
+
+**Симптом:** e2e job падает на `docker pull ghcr.io/vladimirmyshkovski/<svc>:pr-<N>-<sha>` с `manifest unknown`, хотя PR зелёный по Quality Gate.
+
+**Причина:** с task #215 PR собирает только образы изменённых областей
+(`scripts/ci/changed-areas.sh`). Для сервисов вне изменённых областей PR-тег
+не существует, поэтому e2e тянет их как `latest`, а PR-тег — только для
+собранных. Если тег запрошен для несобранного сервиса, workflow собран
+неверно (список `services` разошёлся с build-матрицей).
+
+**Как проверить:** в Dev CI job `Detect changed areas` посмотреть output
+`services` — это тот же JSON, что получает `Build PR image` и `E2E Tests`.
+Локально: `printf '%s\n' <changed files> | bash scripts/ci/changed-areas.sh`.
+
+**Правило:** любой новый верхнеуровневый путь без явного правила в скрипте
+попадает в `all` (7 образов) — так новый каталог не может «недостроиться».
+Per-service теги compose: `API_TAG`/`AUTH_TAG`/`CMS_TAG`/`TELEGRAM_TAG`
+переопределяют `TAG`; без них всё работает как раньше (`TAG`, затем `latest`).

@@ -8,6 +8,8 @@
 #
 # Required environment:
 #   TAG - image tag for all services (default: latest)
+#   API_TAG / AUTH_TAG / CMS_TAG / TELEGRAM_TAG - per-service override for PR
+#   runs, where only the changed images are rebuilt and the rest stay on latest.
 #
 # Usage:
 #   docker compose -f infra/ci/docker-compose.yml up -d
@@ -65,7 +67,7 @@ services:
       - default
 
   auth:
-    image: ghcr.io/vladimirmyshkovski/auth-service:${TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/auth-service:${AUTH_TAG:-${TAG:-latest}}
     container_name: kvads-ci-auth
     hostname: auth
     environment:
@@ -86,7 +88,7 @@ services:
         condition: service_completed_successfully
 
   cms:
-    image: ghcr.io/vladimirmyshkovski/cms-service:${TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/cms-service:${CMS_TAG:-${TAG:-latest}}
     container_name: kvads-ci-cms
     hostname: cms
     environment:
@@ -107,7 +109,7 @@ services:
         condition: service_completed_successfully
 
   telegram:
-    image: ghcr.io/vladimirmyshkovski/telegram-service:${TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/telegram-service:${TELEGRAM_TAG:-${TAG:-latest}}
     container_name: kvads-ci-telegram
     hostname: telegram
     environment:
@@ -130,7 +132,7 @@ services:
         condition: service_completed_successfully
 
   api:
-    image: ghcr.io/vladimirmyshkovski/api-gateway:${TAG:-latest}
+    image: ghcr.io/vladimirmyshkovski/api-gateway:${API_TAG:-${TAG:-latest}}
     container_name: kvads-ci-api
     hostname: api
     environment:
