@@ -1,6 +1,11 @@
 import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import { CmsServiceError } from '@kvads/common-module';
 import { buildPlatformChannelUrl } from '../common/helpers';
+import {
+  assertDateRange,
+  parsePublicationStatus,
+  requirePublicationStatus,
+} from '../common/validation';
 
 import {
   CreatePublicationOutputDto,
@@ -81,10 +86,13 @@ export class PublicationService {
     request: CreatePublicationRequestDto,
   ): Promise<CreatePublicationOutputDto> {
     const { startDate, endDate } = request;
+    const status = parsePublicationStatus(request.status);
+    assertDateRange(startDate, endDate);
     const organizationId = requireOrganizationId(request);
     const { id } = await this.publicationDatabaseProvider.createPublication({
       ...request,
       organizationId,
+      status,
     });
     this.emitter.emit(
       LIFECYCLE_EVENTS.PUBLICATION_CREATED,
@@ -500,7 +508,8 @@ export class PublicationService {
   ): Promise<UpdatePublicationByIdResponseDto> {
     const { id, contentId, channelId, planId, postId, startDate, endDate } =
       request;
-    const status = request.status as PublicationStatus;
+    const status = requirePublicationStatus(request.status);
+    assertDateRange(startDate, endDate);
     const organizationId = requireOrganizationId(request);
     const response =
       await this.publicationDatabaseProvider.updatePublicationById({

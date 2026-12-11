@@ -19,6 +19,7 @@ const CMS_TO_PLAN_PROTO: Record<CmsErrorCode, PlanServiceErrorCode> = {
     PlanServiceErrorCode.PLAN_DOES_NOT_EXIST,
   INVALID_ID: PlanServiceErrorCode.INVALID_ID,
   INVALID_RAW: PlanServiceErrorCode.INVALID_ID,
+  INVALID_STATUS: PlanServiceErrorCode.INVALID_ID,
   INVALID_START_DATE: PlanServiceErrorCode.INVALID_ID,
   INVALID_END_DATE: PlanServiceErrorCode.INVALID_ID,
   IS_NOT_DELETED: PlanServiceErrorCode.PLAN_IS_NOT_DELETED,

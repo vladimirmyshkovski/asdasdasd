@@ -40,6 +40,7 @@ import { OrderPaymentService } from './payment/order.payment.service';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { assertDateRange } from '../common/validation';
 import { calculateOrderAmount } from './order.amount';
 
 @Injectable()
@@ -60,6 +61,7 @@ export class PublicationActionOrderService {
   async createPublicationJoinsOrder(
     request: CreatePublicationJoinsOrderArgs,
   ): Promise<CreatePublicationJoinsOrderReturns> {
+    assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
@@ -111,6 +113,7 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrder(
     request: CreatePublicationEmojisOrderArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
@@ -162,6 +165,7 @@ export class PublicationActionOrderService {
   async createPublicationEmojisOrderExecution(
     request: CreatePublicationEmojisOrderExecutionArgs,
   ): Promise<CreatePublicationEmojisOrderReturns> {
+    assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const order =
       await this.orderLifecycleService.getPublicationEmojisOrderById({
@@ -291,6 +295,7 @@ export class PublicationActionOrderService {
   async createPublicationJoinsOrderExecution(
     request: CreatePublicationJoinsOrderExecutionArgs,
   ): Promise<CreatePublicationJoinsOrderExecutionReturns> {
+    assertDateRange(request.startDate, request.endDate);
     return this.orderLifecycleService.createPublicationJoinsOrderExecution(
       request,
     );
@@ -323,6 +328,7 @@ export class PublicationActionOrderService {
   async createPublicationViewsOrder(
     request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
+    assertDateRange(request.startDate, request.endDate);
     const created =
       await this.orderLifecycleService.createPublicationViewsOrder(request);
     this.emitter.emit(
@@ -335,6 +341,7 @@ export class PublicationActionOrderService {
   async createPublicationViewsOrderExecution(
     request: CreatePublicationViewsOrderExecutionArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
+    assertDateRange(request.startDate, request.endDate);
     return this.orderLifecycleService.createPublicationViewsOrderExecution(
       request,
     );

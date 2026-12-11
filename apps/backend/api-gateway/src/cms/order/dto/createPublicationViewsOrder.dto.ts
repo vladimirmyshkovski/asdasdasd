@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 import {
   CreatePublicationViewsOrderErrorResponse,
   CreatePublicationViewsOrderRequest,
@@ -47,7 +54,7 @@ export class CreatePublicationViewsOrderRequestDto implements CreatePublicationV
     type: String,
     required: true,
   })
-  @IsString()
+  @IsDateString()
   startDate: string;
 
   @ApiProperty({
@@ -57,7 +64,7 @@ export class CreatePublicationViewsOrderRequestDto implements CreatePublicationV
     type: String,
     required: true,
   })
-  @IsString()
+  @IsDateString()
   endDate: string;
 
   @ApiProperty({
@@ -68,7 +75,7 @@ export class CreatePublicationViewsOrderRequestDto implements CreatePublicationV
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   expireDate?: string;
 }
 

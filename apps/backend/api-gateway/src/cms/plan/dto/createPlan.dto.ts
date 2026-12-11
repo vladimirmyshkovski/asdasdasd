@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  IsDateString,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 import {
   CreatePlanRequest,
   CreatePlanSuccessResponse,
@@ -34,7 +40,7 @@ export class CreatePlanRequestDto implements CreatePlanRequest {
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   startDate?: string;
 
   @ApiProperty({
@@ -44,7 +50,7 @@ export class CreatePlanRequestDto implements CreatePlanRequest {
     required: false,
   })
   @IsOptional()
-  @IsString()
+  @IsDateString()
   endDate?: string;
 }
 export class CreatePlanSuccessResponseDto implements CreatePlanSuccessResponse {

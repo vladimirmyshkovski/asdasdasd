@@ -22,6 +22,7 @@ import { DeletePlanByIdRequestDto, RestorePlanByIdRequestDto } from './dto';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { getLogger } from './plan.logger';
 import { requireOrganizationId } from '../common/require-organization-id';
+import { assertDateRange } from '../common/validation';
 import { AuditLogService } from '../audit-log';
 import { PlanDatabaseProvider } from './providers';
 
@@ -35,6 +36,7 @@ export class PlanService {
   ) {}
 
   async createPlan(request: CreatePlanRequest): Promise<CreatePlanResponse> {
+    assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const success = await this.planDatabaseProvider.createPlan({
       ...request,
@@ -114,6 +116,7 @@ export class PlanService {
   async updatePlanById(
     request: UpdatePlanByIdRequest,
   ): Promise<UpdatePlanByIdResponse> {
+    assertDateRange(request.startDate, request.endDate);
     const success = await this.planDatabaseProvider.updatePlanById({
       ...request,
       organizationId: requireOrganizationId(request),

@@ -1,4 +1,11 @@
-import { IsNumber, IsString, IsUUID } from "class-validator";
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsString,
+  IsUUID,
+} from "class-validator";
+import { PUBLICATION_STATUSES } from "./createPublication.dto";
 import {
   UpdatePublicationByIdErrorResponse,
   PublicationServiceErrorCode,
@@ -24,13 +31,13 @@ export class UpdatePublicationByIdRequestDto implements UpdatePublicationByIdReq
   @IsUUID()
   postId: string;
 
-  @IsString()
+  @IsIn(PUBLICATION_STATUSES)
   status: string;
 
-  @IsString()
+  @IsDateString()
   startDate: string;
 
-  @IsString()
+  @IsDateString()
   endDate: string;
 }
 
@@ -50,10 +57,10 @@ export class UpdatePublicationByIdInputDto {
   @IsUUID()
   postId: string;
 
-  @IsString()
+  @IsDateString()
   startDate: string;
 
-  @IsString()
+  @IsDateString()
   endDate: string;
 
   status: PublicationStatus;

@@ -7,7 +7,7 @@ export declare class CreatePublicationRequestDto {
   postId: string | undefined;
   startDate?: string;
   endDate?: string;
-  status: 'Archived' | 'Created' | 'Planed' | 'Published';
+  status?: 'Archived' | 'Created' | 'Planned' | 'Published';
 }
 export declare class CreatePublicationInputDto {
   organizationId: string;
@@ -17,5 +17,5 @@ export declare class CreatePublicationInputDto {
   postId: string | undefined;
   startDate?: string;
   endDate?: string;
-  status: 'Archived' | 'Created' | 'Planed' | 'Published';
+  status?: 'Archived' | 'Created' | 'Planned' | 'Published';
 }

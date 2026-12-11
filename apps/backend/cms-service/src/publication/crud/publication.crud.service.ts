@@ -1,4 +1,3 @@
-import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import { CmsServiceError } from '@kvads/common-module';
 import {
   GetPublicationByIdInputDto,
@@ -18,6 +17,10 @@ import { Injectable } from '@nestjs/common';
 import { UpdatePublicationByIdRequestDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationDatabaseProvider } from '../provider/db.provider';
 import { requireOrganizationId } from '../../common/require-organization-id';
+import {
+  assertDateRange,
+  requirePublicationStatus,
+} from '../../common/validation';
 
 /**
  * Pure CRUD operations for Publication domain.
@@ -106,7 +109,8 @@ export class PublicationCrudService {
   ): Promise<UpdatePublicationByIdResponseDto> {
     const { id, contentId, channelId, planId, postId, startDate, endDate } =
       request;
-    const status = request.status as PublicationStatus;
+    const status = requirePublicationStatus(request.status);
+    assertDateRange(startDate, endDate);
     const organizationId = requireOrganizationId(request);
     const response =
       await this.publicationDatabaseProvider.updatePublicationById({
