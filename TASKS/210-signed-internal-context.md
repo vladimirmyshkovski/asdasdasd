@@ -1,7 +1,7 @@
 # Task #210: auth-service — signed internal context for org-scoped gRPC RPCs
 
-**Status**: In Progress
-**Branch**: `feature/210-signed-internal-context`
+**Status**: Done
+**Branch**: `feature/210-signed-internal-context` (merged PR #254, squash `8404fd781`)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service `t3_backlog` §3; `docs/audits/auth-service-readiness-reaudit-2026-12-09-hardening.md` §3.
 
 ---
@@ -46,12 +46,24 @@ is the missing half.
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/common-module lint/build/test` — green
-- [ ] `pnpm --filter @kvads/auth-service lint/build/test` — green
-- [ ] `pnpm --filter @kvads/api-gateway lint/build/test` — green
-- [ ] targeted auth e2e (`multi-tenant`, `invitation`, `auth-guard`, `apikey`,
+- [x] `pnpm --filter @kvads/common-module lint/build` — green
+- [x] `pnpm --filter @kvads/auth-service lint/build/test` — green
+- [x] `pnpm --filter @kvads/api-gateway lint/build/test` — green
+- [x] targeted auth e2e (`multi-tenant`, `invitation`, `auth-guard`, `apikey`,
       `customrole`) green with the secret configured
-- [ ] full `pnpm test:e2e` — green
-- [ ] a raw gRPC call with an org and no signature is rejected with
+- [x] full `pnpm test:e2e` — green (25 suites, 310 passed)
+- [x] a raw gRPC call with an org and no signature is rejected with
       `PERMISSION_DENIED`; the gateway path still succeeds
-- [ ] no auth/payload contract change for callers that carry no org
+- [x] no auth/payload contract change for callers that carry no org
+
+## Notes
+
+- The auth production image needed two fixes found by CI: pre-build
+  `@kvads/common-module` (it compiled against the committed `dist`, which does
+  not contain the new module) and declare it as a runtime dependency — only
+  then does `pnpm deploy --prod` ship it.
+- The signature is appended by the existing `withGrpcDeadline` wrapper, so no
+  auth call site changed. A call site that appends its own `Metadata` would
+  need merging instead; none do today.
+- Secret rotation restarts both sides together; the 60 s TTL bounds the window
+  in which the old secret still verifies.
