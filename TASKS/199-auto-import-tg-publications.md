@@ -1,7 +1,7 @@
 # Task #199: auto-import of telegram messages as publications
 
-**Status**: In progress
-**Branch**: `feature/199-auto-import-tg-publications`
+**Status**: In Progress
+**Branch**: `feature/199-auto-import-tg-publications` (PR #244)
 **Depends on**: #200 (lifecycle of the MTProto client)
 
 ---
