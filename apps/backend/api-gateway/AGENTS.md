@@ -49,7 +49,7 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
   - `src/common/filters/all-exceptions.filter.ts` — global AllExceptionsFilter, formats error responses with `correlationId` for traceability.
   - `src/common/prometheus/metrics.module.ts` — PrometheusModule wired with `kvads_` prefix on custom metrics.
   - `src/common/prometheus/http-metrics.interceptor.ts` — records HTTP request count + duration histogram, registered as `APP_INTERCEPTOR`.
-  - `src/main.ts` — wires ValidationPipe with `whitelist: true` + `forbidNonWhitelisted: true` (mass-assignment protection), ThrottlerGuard as global `APP_GUARD` (100 req/60s default), helmet AFTER cors.
+  - `src/main.ts` — wires ValidationPipe with `whitelist: true` + `forbidNonWhitelisted: true` (mass-assignment protection), `GqlThrottlerGuard` as global `APP_GUARD` (100 req/60s default), helmet AFTER cors.
   - `src/auth/types/{jwt-user.payload,api-key-user.payload}.ts` — typed payload interfaces replacing `any` from `req.user`.
   - `src/common/errors/constants.ts` — `UNRECOGNIZED_ERROR_MESSAGE` constant for default 502 fallback.
 
@@ -64,7 +64,7 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
 - **Type safety:** user payload types in `src/auth/types/*.payload.ts` (never `any` from `req.user`).
 - **Error handling pattern:** controllers do NOT have try/catch around gRPC calls — rely on AllExceptionsFilter to convert gRPC errors to HTTP. Use `getXServiceError()` helpers for service-specific error mapping.
 - **Permission gates:** for admin operations, use `@UseGuards(PermissionGuard) + @RequirePermission('PermissionName')` at method level. PermissionGuard calls auth-service `checkPermission` RPC. See [`docs/auth/PERMISSIONS.md`](../../../../docs/auth/PERMISSIONS.md) for the naming convention and endpoint matrix.
-- **Rate limiting:** global ThrottlerGuard is `APP_GUARD`. Per-endpoint override via `@Throttle({ default: { limit, ttl } })`. Default: 100 req/60s.
+- **Rate limiting:** `GqlThrottlerGuard` is `APP_GUARD` (GraphQL-aware `ThrottlerGuard`; per resolver class + method keys). Per-endpoint override via `@Throttle({ default: { limit, ttl } })`. Default: 100 req/60s.
 - **Swagger:** every public REST method must have `@ApiOperation({ summary, description })` and `@ApiBearerAuth('JWT-auth')` or `'API-key'`. See `docs/CHECKLISTS/SERVICE_READINESS.md`.
 
 ## ANTI-PATTERNS

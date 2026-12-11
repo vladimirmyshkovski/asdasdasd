@@ -12,7 +12,12 @@ import {
   ConsoleLogger,
   UseGuards,
 } from '@nestjs/common';
-import { GqlAuthGuard, GqlUser } from '@auth';
+import {
+  GqlAuthGuard,
+  GqlUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { TelegramChannelService } from '../channel';
 import {
@@ -40,7 +45,8 @@ export class TelegramAppResolver {
   ) {}
 
   @Mutation(() => TelegramAppModel)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppCreate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createTelegramApp(
     @Args('createTelegramAppData') input: CreateTelegramAppInput,
     @GqlUser() user: { account: string },
@@ -57,7 +63,8 @@ export class TelegramAppResolver {
   }
 
   @Mutation(() => SendCodeByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async sendCodeById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,
@@ -70,7 +77,8 @@ export class TelegramAppResolver {
   }
 
   @Mutation(() => DeleteTelegramAppByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppDelete')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async deleteTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,
@@ -83,7 +91,8 @@ export class TelegramAppResolver {
   }
 
   @Mutation(() => VerifyCodeByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async verifyCodeById(
     @Args('id', { type: () => ID }) id: string,
     @Args('code', { type: () => String }) code: string,
@@ -98,7 +107,8 @@ export class TelegramAppResolver {
   }
 
   @Mutation(() => DeactivateByIdOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async deactivateById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,
@@ -121,7 +131,8 @@ export class TelegramAppResolver {
   */
 
   @Query(() => TelegramAppModel)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,
@@ -134,7 +145,8 @@ export class TelegramAppResolver {
   }
 
   @Query(() => [TelegramAppModel])
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramAppsByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     const response = await this.telegramAppService.getTelegramAppsByAccount({
@@ -144,7 +156,8 @@ export class TelegramAppResolver {
   }
 
   @Query(() => GetTelegramAppsCountByAccountOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramAppsCountByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     try {
@@ -160,7 +173,8 @@ export class TelegramAppResolver {
   }
 
   @Query(() => [AdminedPublicChannelModel])
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramAppRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getAdminedPublicChannelsById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,

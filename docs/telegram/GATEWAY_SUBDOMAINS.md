@@ -9,9 +9,9 @@ clients** and **what guards the call**. Source root:
 |---|---|---|---|---|---|
 | app | `/telegram/apps` | `TelegramAppResolver` | JWT | `TelegramApp*` | `TelegramAppService` |
 | proxy | `/telegram/proxy` | — | JWT | `TelegramAppUpdate` | `TelegramAppService` |
-| auth | — | `TelegramAuthResolver` | JWT | — (JWT only) | `TelegramAuthService` |
+| auth | — | `TelegramAuthResolver` | JWT | `TelegramAppUpdate` | `TelegramAuthService` |
 | legacyauth | `/telegram/auth/legacy` | `TelegramLegacyAuthResolver` | JWT | `TelegramAppUpdate` | `TelegramLegacyAuthService` (deprecated) |
-| channel | `/telegram/channels` | `TelegramChannelResolver` | JWT | `TelegramChannel*` (REST) | `TelegramChannelService` |
+| channel | `/telegram/channels` | `TelegramChannelResolver` | JWT | `TelegramChannel*` | `TelegramChannelService` |
 | bot | — | — | — | — | `TelegramBotService` (proxy only) |
 
 All gRPC calls unwrap through `parseGRPCResponse` from `@kvads/common-module`;
@@ -23,9 +23,9 @@ see `grpc/README.md` for the response envelope.
 the same service. REST: `POST /telegram/apps`, `GET`, `GET /count`,
 `GET /:id`, `DELETE /:id` with `TelegramAppCreate` / `TelegramAppRead` /
 `TelegramAppDelete`. GQL exposes the same CRUD plus `sendCodeById`,
-`verifyCodeById`, `deactivateById`, `updatePostByIdt` and the
-`adminedPublicChannels` / `channels` field resolvers — guarded by
-`GqlAuthGuard` only.
+`verifyCodeById`, `deactivateById` and the `adminedPublicChannels` / `channels`
+field resolvers (`updatePostByIdt` is commented out in the resolver). Every GQL
+root requires its `TelegramApp*` permission, same as REST.
 
 `organizationId` always comes from the JWT (`user.account`), never from the
 request body.
@@ -42,9 +42,8 @@ resolvers.
 
 `TelegramAuthResolver` exposes `sendCodeById` and `verifyCodeById` as GQL
 mutations on `TelegramAppModel`. `auth.controller.ts` is an empty Swagger
-stub — the REST equivalents are the proxy routes above. JWT guarded; no
-`TelegramApp*` permission check on this surface (tracked as a readiness
-backlog item).
+stub — the REST equivalents are the proxy routes above. JWT guarded; both
+mutations require `TelegramAppUpdate`, matching the REST proxy.
 
 ## legacyauth
 
@@ -62,9 +61,10 @@ REST `/telegram/channels` uses **API-key auth** (`ApiKeyGuard`) plus
 Routes: `POST`, `PATCH /:id`, `DELETE /:id`, `GET`, `GET /count`, `GET /:id`,
 `GET /:id/history`.
 
-`TelegramChannelResolver` (GQL) uses `GqlAuthGuard` and passes `user.account`
-as `organizationId` into every channel RPC; it has no `TelegramChannel*`
-permission check (readiness backlog item). Channel RPCs are org-scoped in
+`TelegramChannelResolver` (GQL) uses `GqlAuthGuard` + `PermissionGuard` and
+passes `user.account` as `organizationId` into every channel RPC; each root
+requires its `TelegramChannel*` permission, same as REST. Field resolvers stay
+on `GqlAuthGuard` (reachable only through a guarded root). Channel RPCs are org-scoped in
 telegram-service for own-DB reads/writes; `CreateTelegramChannel` binds the
 new row to the supplied `appId`, and the gateway's `TelegramChannelService`
 fetches that app under the caller-derived organization first, so an app from

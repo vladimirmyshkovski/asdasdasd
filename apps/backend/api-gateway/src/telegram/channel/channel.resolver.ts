@@ -18,7 +18,12 @@ import {
   UpdateTelegramChannelByIdInput,
 } from './models';
 import { TelegramChannelService } from './channel.service';
-import { GqlAuthGuard, GqlUser } from '@auth';
+import {
+  GqlAuthGuard,
+  GqlUser,
+  PermissionGuard,
+  RequirePermission,
+} from '@auth';
 import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
@@ -38,7 +43,8 @@ export class TelegramChannelResolver {
   ) {}
 
   @Mutation(() => CreateTelegramChannelsOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelCreate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
     @GqlUser() user: JwtUserPayload,
@@ -74,7 +80,8 @@ export class TelegramChannelResolver {
   }
 
   @Mutation(() => TelegramChannelModel)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
@@ -88,7 +95,8 @@ export class TelegramChannelResolver {
   }
 
   @Mutation(() => TelegramChannelModel)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelDelete')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async deleteTelegramChannelById(
     @Args('id', { type: () => ID }) id: string,
     @GqlUser() user: JwtUserPayload,
@@ -101,7 +109,8 @@ export class TelegramChannelResolver {
   }
 
   @Query(() => TelegramChannelModel)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramChannelById(
     @GqlUser() user: JwtUserPayload,
     @Args('id', { type: () => ID }) id: string,
@@ -118,7 +127,8 @@ export class TelegramChannelResolver {
   }
 
   @Query(() => [TelegramChannelModel])
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramChannelsByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     const { success, error } =
@@ -135,7 +145,8 @@ export class TelegramChannelResolver {
   }
 
   @Query(() => GetTelegramChannelsCountByAccountOutput)
-  @UseGuards(GqlAuthGuard)
+  @RequirePermission('TelegramChannelRead')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async getTelegramChannelsCountByAccount(
     @GqlUser() user: JwtUserPayload,
   ): Promise<GetTelegramChannelsCountByAccountOutput> {
