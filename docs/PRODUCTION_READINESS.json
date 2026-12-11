@@ -90,7 +90,7 @@
       ],
       "t3_backlog": [
         {
-          "item": "§3 GQL telegram resolvers enforce GqlAuthGuard only (app/auth/legacyauth/channel); REST enforces Telegram* permissions - add PermissionGuard + resolve the tenant from req.organizationId",
+          "item": "§3 GQL telegram resolvers enforce GqlAuthGuard only (app/auth/legacyauth/channel); REST enforces Telegram* permissions - add PermissionGuard + RequirePermission, keeping the existing account/org tenant semantics",
           "section": "3",
           "points_potential": 0
         },
