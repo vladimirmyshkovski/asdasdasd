@@ -95,6 +95,7 @@ export class ApikeyRestController {
    * `keyPrefix` to identify the key in logs / UI).
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'List API keys for an organization',
     description:

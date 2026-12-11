@@ -96,6 +96,7 @@ export class InvitationController {
    * Get invitation by token (public — no auth required)
    */
   @Get('by-token/:token')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Public()
   @ApiOperation({
     summary: 'Get an invitation by token (public)',
@@ -123,6 +124,7 @@ export class InvitationController {
    * organization; the public flow uses `by-token/:token` instead.
    */
   @Get(':id')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @UseGuards(ApiKeyGuard)
   @ApiOperation({
     summary: 'Get an invitation by id',
@@ -153,6 +155,7 @@ export class InvitationController {
    * List invitations by organization id
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @UseGuards(ApiKeyGuard)
   @ApiOperation({
     summary: 'List invitations by organization id',

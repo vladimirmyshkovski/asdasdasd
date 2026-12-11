@@ -98,6 +98,7 @@ export class TeamController {
    * Get a team by id. Public -- no authentication required.
    */
   @Get(':id')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Public()
   @ApiOperation({
     summary: 'Get a team by id (public)',
@@ -120,6 +121,7 @@ export class TeamController {
    * List teams for an organization.
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'List teams for an organization',
     description: 'Returns all teams belonging to the given organizationId.',

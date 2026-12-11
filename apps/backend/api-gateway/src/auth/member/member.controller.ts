@@ -105,6 +105,7 @@ export class MemberController {
    * account email, role and permission list.
    */
   @Get(':id')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Get a member by id',
     description:
@@ -133,6 +134,7 @@ export class MemberController {
    * List members for an organization.
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'List members for an organization',
     description: 'Returns all members belonging to the given organizationId.',

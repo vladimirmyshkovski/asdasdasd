@@ -100,6 +100,7 @@ export class CustomRoleController {
    * Get a custom role by id. Public -- no authentication required.
    */
   @Get(':id')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Public()
   @ApiOperation({
     summary: 'Get a custom role by id (public)',
@@ -122,6 +123,7 @@ export class CustomRoleController {
    * List custom roles for an organization.
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'List custom roles for an organization',
     description: 'Returns all roles belonging to the given organizationId.',

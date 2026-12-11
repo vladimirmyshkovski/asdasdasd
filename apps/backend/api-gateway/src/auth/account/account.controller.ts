@@ -12,6 +12,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 import { JwtUser } from '@auth/decorators/jwt.decorator';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
@@ -32,6 +33,7 @@ export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Get current authenticated account',
     description:
