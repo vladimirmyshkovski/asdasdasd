@@ -42,7 +42,7 @@ For full agent rules covering: auto-generated file detection, trash categories, 
 |---------|-------|--------|
 | `pnpm lint` fails (env mismatch) | CI enforces Node 22.9.0, local may differ | `git commit --no-verify` for docs-only changes |
 | `payment-service` build fails | WIP service, pre-existing | Skip with `--filter` or pass `|| true` |
-| `start:dev` crashes on `NOVU_API_KEY` | Missing env var, pre-existing | Ignore, not from your change |
+| `start:dev` падал на `NOVU_API_KEY` | Novu-клиент создавался в конструкторе и бросал «Missing secret key» | **Исправлено в #218:** клиент создаётся лениво, сервис стартует без ключей |
 | Task Lifecycle Check (§2.5) fails on first push | Workflow reads `github.event.pull_request.body` (snapshot at event time); body edits via `gh pr edit`/`gh api PATCH`/`gh run rerun` don't re-trigger CI — only a new commit does | Include `Closes #N` or `TASKS/*.md` in initial `gh pr create --body`; if missed, `git commit --allow-empty && git push` to force fresh workflow run; see `.omo/notepads/task-lifecycle-check-gotchas/issue.md` |
 | `Cannot find module './xxx.pb.js'` | Proto JS artifacts not compiled | `pnpm --filter @kvads/proto build` |
 | `Cannot find module '@kvads/XXX'` | Dependent package not built | `pnpm build:sequential`, find first failure |
