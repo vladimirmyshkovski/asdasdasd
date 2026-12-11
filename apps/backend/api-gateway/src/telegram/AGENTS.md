@@ -29,6 +29,7 @@ Apollo `include` exposes: `TelegramAppResolver`, `TelegramChannelResolver`. REST
 | GraphQL schema | auto-generated at runtime; resolvers in `telegram/<sub>/<sub>.resolver.ts` |
 | Bot domain (no REST/GQL) | `telegram/bot/bot.service.ts` (gRPC proxy only) |
 | Metrics | `src/common/prometheus/telegram-metrics.interceptor.ts` (T2.7) |
+| Gateway subdomain map (REST/GQL/guards) | [`docs/telegram/GATEWAY_SUBDOMAINS.md`](../../../../../docs/telegram/GATEWAY_SUBDOMAINS.md) |
 | Audit history | `docs/audits/telegram-honest-audit-2026-08-26.md` + `telegram-post-fix-2026-08-29.md` |
 
 ## CONVENTIONS
