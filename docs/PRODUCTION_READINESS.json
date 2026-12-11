@@ -90,14 +90,14 @@
       ],
       "t3_backlog": [
         {
+          "item": "§3 GQL telegram resolvers enforce GqlAuthGuard only (app/auth/legacyauth/channel); REST enforces Telegram* permissions - add PermissionGuard + RequirePermission, keeping the existing account/org tenant semantics",
+          "section": "3",
+          "points_potential": 0
+        },
+        {
           "item": "§9 Happy paths for auth/legacy/proxy (403 negatives covered by task #202; happy paths need a live MTProto session)",
           "section": "9",
           "points_potential": 1
-        },
-        {
-          "item": "§4 Per-endpoint throttles on remaining proxy methods (send/join/leave/forward)",
-          "section": "4",
-          "points_potential": 2
         },
         {
           "item": "§2 getTelegramServiceError() helper",
@@ -105,17 +105,12 @@
           "points_potential": 2
         },
         {
-          "item": "§13 Per-subdomain documentation",
-          "section": "13",
-          "points_potential": 1
-        },
-        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §4 remaining proxy throttles, §13 docs (§1 typed user payloads closed in task #205) (§8 Swagger closed in task #204)."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §2 getTelegramServiceError() helper, §3 GQL permission parity (resolvers are GqlAuthGuard-only). §1/§8/§13 closed in tasks #205/#204/#206; the old §4 proxy-throttle item was dropped because the gateway exposes no send/join/leave/forward route."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",

@@ -55,6 +55,8 @@
 
 ## Recent milestones (append-only)
 
+- **2026-12-11** — **telegram-gateway §13 subdomain docs closed** — TASKS/206. New `docs/telegram/GATEWAY_SUBDOMAINS.md` maps every subdomain (app, proxy, auth, legacyauth, channel, bot) to its REST routes, GQL resolvers, auth mechanism, required permissions and downstream RPC service. While writing it: the §4 readiness item asking for throttles on send/join/leave/forward was dropped — those are telegram-service RPCs with no api-gateway route (`grep` finds no controller/resolver reference); and a real gap was recorded as backlog: the telegram GQL resolvers enforce `GqlAuthGuard` only, while REST enforces `Telegram*` permissions. Docs only, no runtime change.
+
 - **2026-12-11** — **telegram-gateway §1 typed user payloads closed** — TASKS/205. All 34 inline `{ token: string; account: string }` annotations across the 7 telegram REST/GQL files replaced with the existing `JwtUserPayload` interface (`@auth/types/jwt-user.payload`). Type-only change: lint/build green, no runtime behaviour. Remaining T3: §9 happy paths, §4 proxy throttles, §13 per-subdomain docs.
 
 - **2026-12-11** — **telegram-gateway §8 Swagger coverage closed** — TASKS/204. `@ApiOperation` added to the last undocumented controller (`telegram/channels`, 7 endpoints), with summaries and the required `TelegramChannel*` permission in each description. Metadata only, no runtime change; lint/build green. Remaining T3: §9 happy paths, §4 proxy throttles, §1 typed user payloads, §13 per-subdomain docs.
