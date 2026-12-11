@@ -1,7 +1,7 @@
-# Task #215: CI — build only changed PR images (plan)
+# Task #215: CI — build only changed PR images
 
-**Status**: Planned (start after #255→#214 drain)
-**Branch**: `feature/215-ci-changed-image-matrix` (not created yet)
+**Status**: Done
+**Branch**: `feature/215-ci-changed-image-matrix` (merged as `78c94ebdb`, PR #260, 2026-12-12)
 **Source**: observed on PRs #253–#256 — every PR rebuilds all 7 images
 serially on one self-hosted runner, ~13 min each, ~2 h per PR including e2e.
 
@@ -52,6 +52,11 @@ remaining T3 work.
   new rule (PR images for changed areas, `latest` only for untouched).
 
 ## Acceptance
+
+Verified on PR #260 itself: `Build PR image` and `Quality Gate` skipped,
+`E2E Tests` ran on `latest` and passed in 8m30s, `Readiness JSON Gate` and
+`Task Lifecycle Check` passed. The single-image path is verified by the next
+PR (#212).
 
 - docs-only PR: Quality Gate + readiness checks only, no image builds, well
   under 10 minutes
