@@ -1,4 +1,6 @@
+import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
+import { rpcError } from '../common/rpc-error';
 import {
   InvitationServiceErrorCode,
   CreateInvitationRequest,
@@ -71,24 +73,14 @@ export class InvitationService {
           },
         };
       } else {
-        return {
-          error: {
-            code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-            message: 'Failed to create invitation',
-          },
-        };
+        throw rpcError('Failed to create invitation', status.INTERNAL);
       }
     } catch (error) {
       this.logger.error(
         'createInvitation error',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -133,12 +125,7 @@ export class InvitationService {
         'getInvitation error',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -185,12 +172,7 @@ export class InvitationService {
         'getInvitationByToken failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -233,12 +215,7 @@ export class InvitationService {
         'listInvitationsByOrgId error',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -326,12 +303,7 @@ export class InvitationService {
         'acceptInvitation error',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 
@@ -372,12 +344,7 @@ export class InvitationService {
         'revokeInvitation failed',
         error instanceof Error ? error.stack : String(error),
       );
-      return {
-        error: {
-          code: InvitationServiceErrorCode.INVITATION_INTERNAL,
-          message: 'Unrecognized error!',
-        },
-      };
+      throw rpcError('Unrecognized error!', status.INTERNAL);
     }
   }
 }
