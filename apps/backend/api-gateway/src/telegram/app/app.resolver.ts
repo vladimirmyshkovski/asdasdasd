@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { GqlAuthGuard, GqlUser } from '@auth';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { TelegramChannelService } from '../channel';
 import {
   AdminedPublicChannelModel,
@@ -59,7 +60,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async sendCodeById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return await this.telegramAppService.sendCodeById({
@@ -72,7 +73,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return await this.telegramAppService.deleteTelegramAppById({
@@ -86,7 +87,7 @@ export class TelegramAppResolver {
   async verifyCodeById(
     @Args('id', { type: () => ID }) id: string,
     @Args('code', { type: () => String }) code: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return await this.telegramAppService.verifyCodeById({
@@ -100,7 +101,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async deactivateById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     return await this.telegramAppService.deactivateById({
       id,
@@ -113,7 +114,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async updatePostByIdt(
     @Args('updatePostByIdData') input: UpdatePostByIdInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<UpdatePostByIdOutput> {
     return await this.telegramAppService.updatePostById(input);
   }
@@ -123,7 +124,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async getTelegramAppById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return this.telegramAppService.getTelegramAppById({
@@ -134,9 +135,7 @@ export class TelegramAppResolver {
 
   @Query(() => [TelegramAppModel])
   @UseGuards(GqlAuthGuard)
-  async getTelegramAppsByAccount(
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async getTelegramAppsByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     const response = await this.telegramAppService.getTelegramAppsByAccount({
       organizationId,
@@ -146,9 +145,7 @@ export class TelegramAppResolver {
 
   @Query(() => GetTelegramAppsCountByAccountOutput)
   @UseGuards(GqlAuthGuard)
-  async getTelegramAppsCountByAccount(
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async getTelegramAppsCountByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     try {
       const response =
@@ -166,7 +163,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async getAdminedPublicChannelsById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<AdminedPublicChannelModel[]> {
     const { channels } =
       await this.telegramAppService.getAdminedPublicChannelsById({
@@ -180,7 +177,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async adminedPublicChannels(
     @Parent() app: TelegramAppModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<AdminedPublicChannelModel[]> {
     const { id } = app;
     if (app.active) {
@@ -198,7 +195,7 @@ export class TelegramAppResolver {
   @UseGuards(GqlAuthGuard)
   async channels(
     @Parent() app: TelegramAppModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const appId = app.id;
     const { success } =

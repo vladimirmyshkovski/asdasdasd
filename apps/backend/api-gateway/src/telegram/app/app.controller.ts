@@ -27,6 +27,7 @@ import {
   GetTelegramAppsCountByAccountRequest,
 } from '@proto/telegram/app.pb';
 import { JwtUser, PermissionGuard, RequirePermission } from '@auth';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
 
 @Controller('telegram/apps')
@@ -48,7 +49,7 @@ export class TelegramAppController {
   })
   async createTelegramApp(
     @Body() payload: CreateTelegramAppRequestDto,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ) {
     // organizationId is not client-controlled: a caller with a valid JWT
     // for org A must not be able to create an app under org B.
@@ -70,9 +71,7 @@ export class TelegramAppController {
     description: 'Telegram accounts',
     type: GetTelegramAppsByAccountResponseDto,
   })
-  async getTelegramAppsByAccount(
-    @JwtUser() user: { token: string; account: string },
-  ) {
+  async getTelegramAppsByAccount(@JwtUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     const success = await this.telegramAppService.getTelegramAppsByAccount({
       organizationId,
@@ -101,7 +100,7 @@ export class TelegramAppController {
   })
   async deleteTelegramAppById(
     @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const request: DeleteTelegramAppByIdRequest = { id, organizationId };
@@ -119,7 +118,7 @@ export class TelegramAppController {
     description: 'Get telegram apps count by account',
   })
   async getTelegramAppsCountByAccount(
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const request: GetTelegramAppsByAccountRequest = { organizationId };
@@ -139,7 +138,7 @@ export class TelegramAppController {
   })
   async getTelegramAppById(
     @Param('id') id: string,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const request: GetTelegramAppByIdRequest = { id, organizationId };

@@ -22,6 +22,7 @@ import {
 } from '@proto/telegram/app.pb';
 import { TelegramAppService } from './app.service';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { JwtUser } from '@auth/decorators';
 import { PermissionGuard, RequirePermission } from '@auth';
 
@@ -78,7 +79,7 @@ export class TelegramProxyController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async sendCodeByAppId(
     @Param() request: SendCodeByIdRequestDto,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const req: SendCodeByIdRequest = { id: request.id, organizationId };
@@ -98,7 +99,7 @@ export class TelegramProxyController {
   async verifyCodeByAppId(
     @Param('id') id: string,
     @Body() body: VerifyCodeBody,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const request: VerifyCodeByIdRequest = {

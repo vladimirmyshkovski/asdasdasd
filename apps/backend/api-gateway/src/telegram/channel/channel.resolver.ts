@@ -19,6 +19,7 @@ import {
 } from './models';
 import { TelegramChannelService } from './channel.service';
 import { GqlAuthGuard, GqlUser } from '@auth';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
@@ -40,7 +41,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async createTelegramChannels(
     @Args('createTelegramChannelsData') input: CreateTelegramChannelsInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<CreateTelegramChannelsOutput> {
     const { channels: channelInputs } = input;
     const resultChannels: CreateTelegramChannelByIdOutput[] = [];
@@ -77,7 +78,7 @@ export class TelegramChannelResolver {
   async updateTelegramChannelById(
     @Args('updateTelegramChannelByIdData')
     input: UpdateTelegramChannelByIdInput,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return this.telegramChannelService.updateTelegramChannelById({
@@ -90,7 +91,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async deleteTelegramChannelById(
     @Args('id', { type: () => ID }) id: string,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ) {
     const { account: organizationId } = user;
     return this.telegramChannelService.deleteTelegramChannelById({
@@ -102,7 +103,7 @@ export class TelegramChannelResolver {
   @Query(() => TelegramChannelModel)
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelById(
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
     @Args('id', { type: () => ID }) id: string,
   ) {
     const { account: organizationId } = user;
@@ -118,9 +119,7 @@ export class TelegramChannelResolver {
 
   @Query(() => [TelegramChannelModel])
   @UseGuards(GqlAuthGuard)
-  async getTelegramChannelsByAccount(
-    @GqlUser() user: { token: string; account: string },
-  ) {
+  async getTelegramChannelsByAccount(@GqlUser() user: JwtUserPayload) {
     const { account: organizationId } = user;
     const { success, error } =
       await this.telegramChannelService.getTelegramChannelsByAccount({
@@ -138,7 +137,7 @@ export class TelegramChannelResolver {
   @Query(() => GetTelegramChannelsCountByAccountOutput)
   @UseGuards(GqlAuthGuard)
   async getTelegramChannelsCountByAccount(
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<GetTelegramChannelsCountByAccountOutput> {
     const { account: organizationId } = user;
     const { success, error } =
@@ -158,7 +157,7 @@ export class TelegramChannelResolver {
   @ResolveField()
   @UseGuards(GqlAuthGuard)
   async history(
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
     @Parent() channel: TelegramChannelModel,
     @Args('offset', { type: () => Int, nullable: true })
     offset?: number | undefined,
@@ -180,7 +179,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async info(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<TelegramChannelInfoModel> {
     const { id, app } = channel;
     return await this.telegramAppService.getChannelInfo({
@@ -193,7 +192,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async app(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<TelegramAppModel> {
     const { id } = channel?.app;
     const { account: organizationId } = user;
@@ -239,7 +238,7 @@ export class TelegramChannelResolver {
   @UseGuards(GqlAuthGuard)
   async publications(
     @Parent() channel: TelegramChannelModel,
-    @GqlUser() user: { token: string; account: string },
+    @GqlUser() user: JwtUserPayload,
   ): Promise<PublicationModel[]> {
     const channelId = channel.id;
 

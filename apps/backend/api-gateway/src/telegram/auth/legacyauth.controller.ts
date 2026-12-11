@@ -22,6 +22,7 @@ import { SendCodeByAppIdRequestDto } from './dtos/sendCodyByAppId.dto';
 import { VerifyCodeByAppIdRequest } from '@proto/telegram/legacyauth.pb';
 import { logger } from './auth.logger';
 import { JwtAuthGuard } from '@auth/guards/jwt.guard';
+import { JwtUserPayload } from '@auth/types/jwt-user.payload';
 import { JwtUser } from '@auth/decorators';
 import { PermissionGuard, RequirePermission } from '@auth';
 
@@ -59,7 +60,7 @@ export class TelegramLegacyAuthController {
   @ApiOperation({ summary: 'Deprecated legacy sendCode', deprecated: true })
   async sendCodeByAppId(
     @Param() request: SendCodeByAppIdRequestDto,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const { phoneCodeHash, isCodeViaApp } = await parseGRPCResponse(
@@ -94,7 +95,7 @@ export class TelegramLegacyAuthController {
   async verifyCodeByAppId(
     @Param('id') id: string,
     @Body() body: VerifyCodeBody,
-    @JwtUser() user: { token: string; account: string },
+    @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
     const request: VerifyCodeByAppIdRequest = {
