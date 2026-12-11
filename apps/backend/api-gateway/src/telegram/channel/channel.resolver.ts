@@ -29,8 +29,29 @@ import { UseGuards } from '@nestjs/common';
 import { TelegramAppService } from '../app';
 import { GraphQLError } from 'graphql';
 import { TelegramAppModel } from '../app/models';
+import { TelegramAppServiceErrorCode } from '@proto/telegram/app.pb';
 import { logger } from './channel.logger';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import {
+  TelegramServiceError,
+  getTelegramServiceError,
+} from '../telegram-error.helper';
+
+/**
+ * GraphQL surface of the unified telegram error mapping: the same code →
+ * status table as REST, surfaced as a `GraphQLError` message.
+ */
+function toGraphQLError(error: TelegramServiceError | undefined): GraphQLError {
+  const exception = getTelegramServiceError(error, 'channel');
+  const response = exception.getResponse();
+  const message =
+    typeof response === 'string'
+      ? response
+      : ((response as { message?: string | string[] }).message ?? '');
+  return new GraphQLError(
+    Array.isArray(message) ? message.join(', ') : message,
+  );
+}
 
 @Logger()
 @Resolver(() => TelegramChannelModel)
@@ -72,7 +93,7 @@ export class TelegramChannelResolver {
         this.logger.error(
           `createTelegramChannels failed for appId=${channelInput.appId} username=${channelInput.username}: ${error?.message}`,
         );
-        throw new GraphQLError(`ERROR: ${error?.message || 'Unknown error'}`);
+        throw toGraphQLError(error);
       }
     }
 
@@ -140,7 +161,7 @@ export class TelegramChannelResolver {
     }
 
     if (error) {
-      throw new GraphQLError(error.message);
+      throw toGraphQLError(error);
     }
   }
 
@@ -159,10 +180,7 @@ export class TelegramChannelResolver {
       return { count: success.count };
     }
 
-    if (error) {
-      throw new GraphQLError(error.message);
-    }
-    throw new GraphQLError('');
+    throw toGraphQLError(error);
   }
 
   @ResolveField()
@@ -227,7 +245,10 @@ export class TelegramChannelResolver {
         };
       }
     }
-    throw new GraphQLError('');
+    throw toGraphQLError({
+      code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+      message: 'Telegram app not found',
+    });
   }
 
   /*

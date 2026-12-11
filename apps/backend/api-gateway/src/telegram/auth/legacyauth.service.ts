@@ -15,6 +15,7 @@ import { VerifyCodeByAppIdInputDto, VerifyCodeByAppIdOutputDto } from './dtos';
 import { SendCodeByAppIdInputDto, SendCodeByAppIdOutputDto } from './dtos';
 import { logger } from './auth.logger';
 import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
+import { getTelegramServiceError } from '../telegram-error.helper';
 
 @Logger()
 @Injectable()
@@ -39,17 +40,13 @@ export class TelegramLegacyAuthService implements OnModuleInit {
     const response =
       await this.telegramLegacyAuthGRPCService.sendCodeByAppId(request);
     if (response instanceof Observable) {
-      const { success } = await firstValueFrom(response);
+      const { success, error } = await firstValueFrom(response);
       if (success) {
         return { ...success, isCodeViaApp: false, phoneCodeHash: '' };
       }
-      throw new Error();
+      throw getTelegramServiceError(error, 'auth');
     } else {
-      // const { success, error } = response;
-      // if (success) {
-      //   return { ...success };
-      // }
-      throw new Error();
+      throw getTelegramServiceError(response?.error, 'auth');
     }
   }
 
@@ -59,18 +56,19 @@ export class TelegramLegacyAuthService implements OnModuleInit {
     const response =
       await this.telegramLegacyAuthGRPCService.verifyCodeByAppId(request);
     if (response instanceof Observable) {
-      const { success } = await firstValueFrom(response);
+      const { success, error } = await firstValueFrom(response);
       if (success) {
         return { ...success, verified: success.verified };
       }
-      throw new Error();
+      throw getTelegramServiceError(error, 'auth');
     } else {
-      if ('error' in response) {
+      if ('error' in response && response.error) {
+        throw getTelegramServiceError(response.error, 'auth');
       }
       if ('success' in response) {
         return { ...response.success, verified: false };
       }
-      throw new Error();
+      throw getTelegramServiceError(undefined, 'auth');
     }
   }
 }

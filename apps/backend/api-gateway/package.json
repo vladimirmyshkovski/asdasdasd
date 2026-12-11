@@ -115,6 +115,14 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "moduleNameMapper": {
+      "^@api/(.*)$": "<rootDir>/$1",
+      "^@auth$": "<rootDir>/auth/index.ts",
+      "^@auth/(.*)$": "<rootDir>/auth/$1",
+      "^@common$": "<rootDir>/common/index.ts",
+      "^@common/(.*)$": "<rootDir>/common/$1",
+      "^@proto/(.*)$": "<rootDir>/../../../../libs/proto/src/target/$1"
+    },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
