@@ -45,10 +45,7 @@ import type {
 import { ContentService } from '../content';
 import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequest.dto';
-import {
-  PublicationDatabaseProvider,
-  PublicationJobDatabaseProvider,
-} from './provider';
+import { PublicationDatabaseProvider } from './provider';
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { logger } from './publication.logger';
 import { PublishPostInputDto } from './dto/publishPost.dto';
@@ -67,7 +64,6 @@ export class PublicationService {
   constructor(
     @InjectQueue('cms:publication') private publicationQueue: Queue,
     private readonly publicationDatabaseProvider: PublicationDatabaseProvider,
-    private readonly publicationJobDatabaseProvider: PublicationJobDatabaseProvider,
     private readonly telegramChannelGrcpServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
     private readonly emitter: EventEmitter2,
@@ -127,70 +123,6 @@ export class PublicationService {
     //   await this.publishPublicationById({ id });
     // }
     return { id };
-  }
-
-  async createPublishTask(input: {
-    id: string;
-    organizationId?: string;
-  }): Promise<PublishPublicationByIdResponse> {
-    const { id } = input;
-    const organizationId = requireOrganizationId(input);
-    const job = await this.publicationQueue.add(
-      'publish',
-      { id, organizationId },
-      {
-        delay: 3000,
-        lifo: false,
-        priority: 3,
-      },
-    );
-    const startAt = new Date();
-    const endAt = new Date();
-    startAt.setSeconds(startAt.getSeconds() + 2400000);
-    endAt.setSeconds(endAt.getSeconds() + 4800000000);
-    const publicationJobId =
-      await this.publicationJobDatabaseProvider.createJob({
-        jobId: job.id.toString(),
-        publicationId: id,
-        organizationId,
-        startAt,
-        endAt,
-      });
-    return { success: { id: publicationJobId.id } };
-  }
-
-  async createUpdateTask(input: {
-    id: string;
-    organizationId?: string;
-  }): Promise<void> {
-    const { id } = input;
-    const organizationId = requireOrganizationId(input);
-    await this.publicationQueue.add(
-      'update',
-      { id, organizationId },
-      {
-        delay: 3000,
-        lifo: false,
-        priority: 2,
-      },
-    );
-  }
-
-  async createUnpublishTask(input: {
-    id: string;
-    organizationId?: string;
-  }): Promise<void> {
-    const { id } = input;
-    const organizationId = requireOrganizationId(input);
-    await this.publicationQueue.add(
-      'unpublish',
-      { id, organizationId },
-      {
-        delay: 3000,
-        lifo: false,
-        priority: 1,
-      },
-    );
   }
 
   async publishPublicationById(

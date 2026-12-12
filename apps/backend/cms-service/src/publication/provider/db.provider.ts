@@ -27,8 +27,6 @@ import {
   createPublicationViewsOrderExecution,
   createPublicationEmojisOrderExecution,
   createPublicationJoinsOrderExecution,
-  createJob,
-  getJobById,
   GetPublicationsByChannelIdArgs,
   GetPublicationsByPlanChannelIdArgs,
   GetPublicationsByChannelIdReturns,
@@ -44,13 +42,7 @@ import {
   CreatePublicationEmojisOrderReturns,
   CreatePublicationEmojisOrderExecutionArgs,
 } from '../../../edgeql/queries';
-import {
-  CreatePublicationOutputDto,
-  CreateJobInputDto,
-  CreateJobOutputDto,
-  GetJobByIdInputDto,
-  GetJobByIdOutputDto,
-} from '@kvads/proto/target/cms/publication/dto';
+import { CreatePublicationOutputDto } from '@kvads/proto/target/cms/publication/dto';
 import { UpdatePublicationByIdInputDto } from '../dto/updatePublicationByIdRequest.dto';
 import { PublicationStatus } from '../../app.interfaces';
 import { CreatePublicationInputDto } from '../dto/createPublicationInputDto';
@@ -252,20 +244,5 @@ export class PublicationDatabaseProvider {
       }),
       request,
     );
-  }
-}
-
-@Injectable()
-export class PublicationJobDatabaseProvider {
-  constructor(private readonly $gel: GelService) {}
-
-  async createJob(request: CreateJobInputDto): Promise<CreateJobOutputDto> {
-    return await createJob(this.$gel.client, request);
-  }
-
-  async getJobById(
-    request: GetJobByIdInputDto,
-  ): Promise<GetJobByIdOutputDto | null> {
-    return await getJobById(this.$gel.client, request);
   }
 }
