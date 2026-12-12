@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -104,7 +105,7 @@ export class TelegramChannelController {
     description: 'Delete telegram channel by id',
   })
   async deleteTelegramChannelById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
     const { organizationId } = user;
@@ -188,7 +189,7 @@ export class TelegramChannelController {
     description: 'Get telegram channel by id',
   })
   async getTelegramChannelById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @ApiKeyUser() user: { organizationId: string },
   ): Promise<unknown> {
     const { organizationId } = user;
@@ -211,7 +212,7 @@ export class TelegramChannelController {
     description: 'Get message history of telegram channel',
   })
   async getMessageHistoryOfChannelByChannelId(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Body() request: GetMessageHistoryOfChannelByChannelIdRequest,
   ): Promise<unknown> {
     const fullRequest = { ...request, channelId: id };
