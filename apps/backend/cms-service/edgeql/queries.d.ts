@@ -381,6 +381,7 @@ export type CreatePublicationEmojisOrderArgs = {
   readonly "endDate"?: string | null;
   readonly "expireDate"?: string | null;
   readonly "startDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
 };
 
 export type CreatePublicationEmojisOrderReturns = {
@@ -411,6 +412,7 @@ export type CreatePublicationViewsOrderArgs = {
   readonly "endDate"?: string | null;
   readonly "expireDate"?: string | null;
   readonly "startDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
 };
 
 export type CreatePublicationViewsOrderReturns = {
@@ -427,6 +429,7 @@ export type CreatePublicationJoinsOrderArgs = {
   readonly "endDate"?: string | null;
   readonly "expireDate"?: string | null;
   readonly "startDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
 };
 
 export type CreatePublicationJoinsOrderReturns = {
@@ -954,3 +957,25 @@ export type UpdatePublicationByIdReturns = {
 } | null;
 
 export function updatePublicationById(client: Executor, args: UpdatePublicationByIdArgs): Promise<UpdatePublicationByIdReturns>;
+
+export type GetPublicationActionOrderByIdempotencyKeyArgs = {
+  readonly "idempotencyKey": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationActionOrderByIdempotencyKeyReturns = {
+  "id": string;
+} | null;
+
+export function getPublicationActionOrderByIdempotencyKey(client: Executor, args: GetPublicationActionOrderByIdempotencyKeyArgs): Promise<GetPublicationActionOrderByIdempotencyKeyReturns>;
+
+export type DeletePublicationActionOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type DeletePublicationActionOrderByIdReturns = {
+  "id": string;
+} | null;
+
+export function deletePublicationActionOrderById(client: Executor, args: DeletePublicationActionOrderByIdArgs): Promise<DeletePublicationActionOrderByIdReturns>;

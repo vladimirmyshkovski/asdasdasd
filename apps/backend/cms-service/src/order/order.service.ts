@@ -65,6 +65,12 @@ export class PublicationActionOrderService {
     assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const treasuryAccountId = resolveTreasuryAccountId();
+    const replay = await this.findReplayedOrder(
+      request.idempotencyKey,
+      organizationId,
+    );
+    if (replay) return replay;
+
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -96,15 +102,27 @@ export class PublicationActionOrderService {
       amount,
       currencyId,
     );
-    const operation = await this.orderPaymentService.createPaymentOperation({
-      amountId,
-      from: organizationId,
-      to: treasuryAccountId,
-    });
-    if (!operation.id) {
-      throw new Error('Payment operation was not created');
+
+    let created: { id: string };
+    try {
+      created = await this.database.createPublicationJoinsOrder(request);
+    } catch (error) {
+      const raced = await this.findReplayedOrder(
+        request.idempotencyKey,
+        organizationId,
+      );
+      if (raced) return raced;
+      throw error;
     }
-    const created = await this.database.createPublicationJoinsOrder(request);
+
+    await this.chargeOrRollback(created.id, organizationId, () =>
+      this.orderPaymentService.createPaymentOperation({
+        amountId,
+        from: organizationId,
+        to: treasuryAccountId,
+      }),
+    );
+
     this.emitter.emit(
       LIFECYCLE_EVENTS.ORDER_CREATED,
       buildLifecycleEvent(created.id, 'created'),
@@ -118,6 +136,12 @@ export class PublicationActionOrderService {
     assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
     const treasuryAccountId = resolveTreasuryAccountId();
+    const replay = await this.findReplayedOrder(
+      request.idempotencyKey,
+      organizationId,
+    );
+    if (replay) return replay;
+
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -149,15 +173,27 @@ export class PublicationActionOrderService {
       amount,
       currencyId,
     );
-    const operation = await this.orderPaymentService.createPaymentOperation({
-      amountId,
-      from: organizationId,
-      to: treasuryAccountId,
-    });
-    if (!operation.id) {
-      throw new Error('Payment operation was not created');
+
+    let created: { id: string };
+    try {
+      created = await this.database.createPublicationEmojisOrder(request);
+    } catch (error) {
+      const raced = await this.findReplayedOrder(
+        request.idempotencyKey,
+        organizationId,
+      );
+      if (raced) return raced;
+      throw error;
     }
-    const created = await this.database.createPublicationEmojisOrder(request);
+
+    await this.chargeOrRollback(created.id, organizationId, () =>
+      this.orderPaymentService.createPaymentOperation({
+        amountId,
+        from: organizationId,
+        to: treasuryAccountId,
+      }),
+    );
+
     this.emitter.emit(
       LIFECYCLE_EVENTS.ORDER_CREATED,
       buildLifecycleEvent(created.id, 'created'),
@@ -325,8 +361,25 @@ export class PublicationActionOrderService {
     request: CreatePublicationViewsOrderArgs,
   ): Promise<CreatePublicationViewsOrderExecutionReturns> {
     assertDateRange(request.startDate, request.endDate);
-    const created =
-      await this.orderLifecycleService.createPublicationViewsOrder(request);
+    const organizationId = requireOrganizationId(request);
+    const replay = await this.findReplayedOrder(
+      request.idempotencyKey,
+      organizationId,
+    );
+    if (replay) return replay;
+
+    let created: { id: string };
+    try {
+      created =
+        await this.orderLifecycleService.createPublicationViewsOrder(request);
+    } catch (error) {
+      const raced = await this.findReplayedOrder(
+        request.idempotencyKey,
+        organizationId,
+      );
+      if (raced) return raced;
+      throw error;
+    }
     this.emitter.emit(
       LIFECYCLE_EVENTS.ORDER_CREATED,
       buildLifecycleEvent(created.id, 'created'),
@@ -387,6 +440,56 @@ export class PublicationActionOrderService {
     return this.orderLifecycleService.getPublicationEmojisOrderExecutionsByTelegramAppId(
       request,
     );
+  }
+
+  // ===== Idempotency =====
+
+  /**
+   * A retried create carries the same `idempotencyKey`; returning the order
+   * already stored for it keeps the retry from charging the payer twice.
+   */
+  private async findReplayedOrder(
+    idempotencyKey: string | null | undefined,
+    organizationId: string,
+  ): Promise<{ id: string } | null> {
+    if (!idempotencyKey) return null;
+    const existing =
+      await this.database.getPublicationActionOrderByIdempotencyKey({
+        idempotencyKey,
+        organizationId,
+      });
+    return existing ? { id: existing.id } : null;
+  }
+
+  /**
+   * The order row is written before the charge, so a failed charge must not
+   * leave a free order behind. A failed rollback is logged, not thrown: the
+   * original payment error is what the caller needs to see.
+   */
+  private async chargeOrRollback(
+    orderId: string,
+    organizationId: string,
+    charge: () => Promise<{ id?: string }>,
+  ): Promise<void> {
+    try {
+      const operation = await charge();
+      if (!operation.id) {
+        throw new Error('Payment operation was not created');
+      }
+    } catch (error) {
+      try {
+        await this.database.deletePublicationActionOrderById({
+          id: orderId,
+          organizationId,
+        });
+      } catch (rollbackError) {
+        this.logger.error(
+          `Failed to roll back order ${orderId} after a payment error`,
+          rollbackError instanceof Error ? rollbackError.stack : undefined,
+        );
+      }
+      throw error;
+    }
   }
 
   async hasUserExecutedOrder(
