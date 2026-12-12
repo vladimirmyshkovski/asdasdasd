@@ -1,6 +1,6 @@
 # Task #217: telegram-gateway §2 — unified `getTelegramServiceError()` helper
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/217-telegram-service-error-helper`
 **Source**: `docs/PRODUCTION_READINESS.json` → telegram-gateway `t3_backlog` §2; `docs/audits/telegram-readiness-reaudit-2026-12-06.md` §2 ("no `getTelegramServiceError()` helper; no per-domain error mapping").
 
