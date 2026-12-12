@@ -1,6 +1,6 @@
 # Task #233: make `pnpm.overrides` effective and clear the remaining transitive advisories
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/233-pnpm-overrides-effective`
 **Source**: `pnpm audit --prod --audit-level=high` (the advisory job from #229);
 found while refreshing frontend deps in #231.
@@ -38,12 +38,25 @@ So the CVEs those overrides were meant to close were still open:
 - Move the rules to `pnpm.overrides` in the root `package.json`.
 - Same-major global overrides for `shell-quote`, `multer`, `axios`, `lodash`,
   `body-parser`, `@fastify/busboy`, `ws` and the frontend build tools.
-  - `ws` 7.x consumers (`subscriptions-transport-ws`,
-    `@walletconnect/jsonrpc-ws-connection`) are not vulnerable — the advisory
-    starts at 8.0.0 — and are optional peers, so a global 8.x override is safe.
+  - `ws` is range-scoped (`ws@^8.0.0` → `^8.23.0`): the advisory starts at 8.0.0,
+    and the two 7.x consumers (`subscriptions-transport-ws`,
+    `@walletconnect/jsonrpc-ws-connection`) are real dependencies that must
+    keep the 7.x API.
+- Same-major overrides for the remaining transitive advisories found in the
+  same audit: `handlebars` 4.7.10, `proxy-addr` 2.0.8, `@grpc/grpc-js` 1.14.5,
+  `hono` 4.13.26, `ip-address` 10.7.7, `socket.io-parser` 4.2.7,
+  `undici` 6.29.2.
+- Range-scoped `brace-expansion` (`@^1.0.0` → `^1.1.20`, `@^5.0.0` →
+  `^5.0.11`): `minimatch` 3 and 10 need different majors, both patchable.
+- Range-scoped `zod` (`@^4.0.0` → `^4.6.6`): the 4.x copies come from
+  `porto`/`@wagmi/cli`; Astro's 3.x copy stays untouched.
 - Scope `js-yaml` per parent (`@nestjs/swagger>js-yaml`, `astro>js-yaml`):
   `gray-matter`/istanbul need the 3.x API, and a blanket `js-yaml ^4` would
   break them.
+- Bump the `@nestjs/*` set to 11.2.12 as direct dependencies (not an
+  override): `@nestjs/microservices` < 11.2.4 is vulnerable, and 11.2 needs
+  the `safe-instance-decorator` helper added in `@nestjs/core` 11.2. Service
+  manifests keep their `^11.1.23` ranges; the lock resolves 11.2.12.
 - `pnpm-workspace.yaml` stays free of `overrides` (removed in #231) so pnpm 10
   cannot silently activate the unsafe blanket rules.
 
@@ -51,6 +64,10 @@ So the CVEs those overrides were meant to close were still open:
 
 - `@graphql-tools/utils` 12 — major upgrade of the GraphQL Tools packages in
   `libs/gql`, separate task.
+- `tar` 7 — major, only reachable through `apps/frontend/publications`
+  (`@astrojs/vercel`), out of scope.
+- `decode-uri-component` 0.2 → 0.5 — `query-string@7` calls the CommonJS API;
+  0.5 is ESM, so it needs the `query-string` major first.
 - Astro / Tailwind / daisyUI majors and the framework-pinned `astro`, `vite`,
   `devalue`, `@astrojs/node`, `sharp`, `zod` — task #232.
 - `payment-service` runtime fixes (WIP); it only rides along in the lockfile.
