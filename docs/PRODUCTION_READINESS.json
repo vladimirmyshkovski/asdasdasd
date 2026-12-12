@@ -90,17 +90,12 @@
           "points_potential": 1
         },
         {
-          "item": "§2 getTelegramServiceError() helper",
-          "section": "2",
-          "points_potential": 2
-        },
-        {
           "item": "Direct write Telegram → CMS per ARCHITECTURE_CONCERNS #4 (future direction; needs Telegram readiness first)",
           "section": "arch",
           "points_potential": 0
         }
       ],
-      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session), §2 getTelegramServiceError() helper. §1/§3/§8/§13 closed in tasks #205/#207/#204/#206; the old §4 proxy-throttle item was dropped because the gateway exposes no send/join/leave/forward route."
+      "next_steps": "PRODUCTION-READY at 85/100, 0 T1. T3 remaining: §9 auth/legacy/proxy happy paths (403 negatives closed in task #202; happy paths need a live MTProto session). §2 getTelegramServiceError() helper closed in task #217 (unified code → status mapping for app/auth/bot/channel). §1/§3/§8/§13 closed in tasks #205/#207/#204/#206; the old §4 proxy-throttle item was dropped because the gateway exposes no send/join/leave/forward route."
     },
     "telegram-service": {
       "scope": "apps/backend/telegram-service/",

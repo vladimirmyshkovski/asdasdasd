@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
   CreateTelegramChannelRequest,
@@ -29,6 +24,7 @@ import { ClassLoggerDecorator as Logger } from '@kvads/common-module';
 import { PLAN_SERVICE_NAME, PlanServiceController } from '@proto/cms/plan.pb';
 import { parseGRPCResponse } from '@kvads/common-module';
 import { TelegramAppService } from '../app';
+import { getTelegramServiceError } from '../telegram-error.helper';
 
 @Logger()
 @Injectable()
@@ -70,9 +66,9 @@ export class TelegramChannelService implements OnModuleInit {
     if (success) {
       return { success };
     } else if (error) {
-      throw new BadRequestException(error.message);
+      throw getTelegramServiceError(error, 'channel');
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(undefined, 'channel');
   }
 
   async getTelegramChannelById(
@@ -83,9 +79,8 @@ export class TelegramChannelService implements OnModuleInit {
     );
     if (success) {
       return { success };
-    } else if (error) {
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(error, 'channel');
   }
 
   async getTelegramChannelsByAccount(
@@ -97,7 +92,7 @@ export class TelegramChannelService implements OnModuleInit {
     if (success) {
       return { success };
     }
-    throw new BadRequestException(error?.message);
+    throw getTelegramServiceError(error, 'channel');
   }
 
   async getTelegramChannelsCountByAccount(
@@ -111,7 +106,7 @@ export class TelegramChannelService implements OnModuleInit {
     if (success) {
       return { success };
     }
-    throw new BadRequestException(error?.message);
+    throw getTelegramServiceError(error, 'channel');
   }
 
   async getTelegramChannelsByAppId(
@@ -124,9 +119,9 @@ export class TelegramChannelService implements OnModuleInit {
     if (success) {
       return { success };
     } else if (error) {
-      throw new BadRequestException(error.message);
+      throw getTelegramServiceError(error, 'channel');
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(undefined, 'channel');
   }
 
   async updateTelegramChannelById(
@@ -138,9 +133,9 @@ export class TelegramChannelService implements OnModuleInit {
     if (success && !error) {
       return { success };
     } else if (error) {
-      throw new BadRequestException(error.message);
+      throw getTelegramServiceError(error, 'channel');
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(undefined, 'channel');
   }
 
   async deleteTelegramChannelById(
@@ -152,9 +147,9 @@ export class TelegramChannelService implements OnModuleInit {
     if (success && !error) {
       return { success };
     } else if (error) {
-      throw new BadRequestException(error.message);
+      throw getTelegramServiceError(error, 'channel');
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(undefined, 'channel');
   }
 
   async getMessageHistoryOfChannelByChannelId(
@@ -168,9 +163,9 @@ export class TelegramChannelService implements OnModuleInit {
     if (success && !error) {
       return success;
     } else if (error) {
-      throw new BadRequestException(error?.message);
+      throw getTelegramServiceError(error, 'channel');
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(undefined, 'channel');
   }
 
   async getPlansByChannelId(request: { channelId: string }) {
