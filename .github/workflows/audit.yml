@@ -1,0 +1,39 @@
+name: Dependency Audit
+
+on:
+  schedule:
+    # Weekly: Monday 03:00 UTC.
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: pnpm audit (production deps)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.9.0
+      # pnpm audit builds the whole dependency graph in memory; the default
+      # 4 GB heap OOMs on this lockfile, so the bound is explicit.
+      - name: pnpm audit
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          set +e
+          pnpm audit --prod --audit-level=high > audit.txt 2>&1
+          code=$?
+          tail -40 audit.txt >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::pnpm audit reported high/critical advisories in production deps"
+          fi
+          # Advisory job: pre-existing advisories are reported, not gating.
+          exit 0

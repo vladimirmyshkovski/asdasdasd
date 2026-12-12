@@ -381,7 +381,7 @@
     },
     "app": {
       "scope": "apps/frontend/app/",
-      "score": 88,
+      "score": 89,
       "status": "production-ready",
       "last_audit": "2026-12-10",
       "audit_doc": "docs/audits/frontend-app-reaudit-2026-12-10.md",
@@ -428,11 +428,6 @@
           "item": "Visual regression / e2e smoke in CI",
           "section": "12",
           "points_potential": 2
-        },
-        {
-          "item": "pnpm audit in a memory-bounded job",
-          "section": "12",
-          "points_potential": 1
         }
       ]
     }
