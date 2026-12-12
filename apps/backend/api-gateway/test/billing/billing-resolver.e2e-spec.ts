@@ -7,6 +7,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ClientGrpc } from '@nestjs/microservices';
 import { Test } from '@nestjs/testing';
 import { ORGANIZATION_SERVICE_NAME } from '@proto/auth/organization.pb';
+import { status } from '@grpc/grpc-js';
 import request from 'supertest';
 import {
   GqlAuthGuard,
@@ -414,6 +415,23 @@ describe('Billing resolver (e2e)', () => {
       expect(response.body.errors?.[0]?.message).toMatch(
         /Int cannot represent non-integer value/,
       );
+    });
+  });
+
+  describe('service errors', () => {
+    it('maps a missing plan to the domain error instead of a 500', async () => {
+      allowed('BillingDeposit');
+      plan.activatePlan.mockRejectedValueOnce({
+        code: status.NOT_FOUND,
+        message: 'Plan not found',
+      });
+
+      const response = await gql(ACTIVATE_PLAN, OPERATIONS[6].variables, {
+        authorization: token(),
+        orgId: ORG_ID,
+      });
+
+      expect(response.body.errors?.[0]?.message).toBe('Plan not found');
     });
   });
 

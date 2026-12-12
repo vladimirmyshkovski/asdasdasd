@@ -276,11 +276,6 @@
           "item": "§9 Full-stack gateway→billing e2e (real Gel Auth token + billing container)",
           "section": "9",
           "points_potential": 1
-        },
-        {
-          "item": "§12 getBillingServiceError() domain helper",
-          "section": "12",
-          "points_potential": 1
         }
       ],
       "closed_in": [
@@ -290,7 +285,7 @@
           "description": "26-test in-process resolver e2e: real GraphQL + GqlAuthGuard + PermissionGuard, mocked gRPC clients. Covers 401 (missing/invalid/expired), 403 for all 7 operations, BillingDeposit-without-BillingWithdraw, GraphQL validation, and happy paths for every resolver method."
         }
       ],
-      "next_steps": "Production-ready at 93/100 with 0 T1. Remaining T3: full-stack gateway→billing e2e (blocked on a real Gel Auth client token; REST signAs JWT is not accepted by getCurrentAccount), domain error helper."
+      "next_steps": "Production-ready at 93/100 with 0 T1. Remaining T3: full-stack gateway→billing e2e (blocked on a real Gel Auth client token; REST signAs JWT is not accepted by getCurrentAccount). §12 closed in #219: getBillingServiceError() maps gRPC statuses to HTTP and activatePlan answers NOT_FOUND instead of UNKNOWN."
     },
     "auth-service": {
       "scope": "apps/backend/auth-service/",

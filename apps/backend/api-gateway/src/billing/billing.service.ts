@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import type { ServiceError } from '@grpc/grpc-js';
+import { getBillingServiceError } from './billing-error.helper';
 import { WalletGrpcService } from './wallet.client';
 import { LedgerGrpcService } from './ledger.client';
 import { PlanGrpcService } from './plan.client';
@@ -13,8 +15,17 @@ export class BillingService {
     private readonly invoice: InvoiceGrpcService,
   ) {}
 
+  /** Every billing RPC fails through the same status → HTTP mapping. */
+  private async call<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+      return await operation();
+    } catch (error) {
+      throw getBillingServiceError(error as ServiceError);
+    }
+  }
+
   getWallet(args: { organizationId: string; resourceTypes: string[] }) {
-    return this.wallet.getWallet(args);
+    return this.call(() => this.wallet.getWallet(args));
   }
 
   getLedger(args: {
@@ -23,7 +34,7 @@ export class BillingService {
     toUnix: number;
     limit: number;
   }) {
-    return this.ledger.getLedger(args);
+    return this.call(() => this.ledger.getLedger(args));
   }
 
   checkAndConsumeResource(args: {
@@ -32,7 +43,7 @@ export class BillingService {
     amount: number;
     idempotencyKey?: string;
   }) {
-    return this.wallet.checkAndConsumeResource(args);
+    return this.call(() => this.wallet.checkAndConsumeResource(args));
   }
 
   lockEscrowFunds(args: {
@@ -42,7 +53,7 @@ export class BillingService {
     totalAmountCents: number;
     idempotencyKey?: string;
   }) {
-    return this.wallet.lockEscrowFunds(args);
+    return this.call(() => this.wallet.lockEscrowFunds(args));
   }
 
   releaseEscrowFunds(args: {
@@ -52,7 +63,7 @@ export class BillingService {
     platformFeeCents: number;
     idempotencyKey?: string;
   }) {
-    return this.wallet.releaseEscrowFunds(args);
+    return this.call(() => this.wallet.releaseEscrowFunds(args));
   }
 
   createInvoice(args: {
@@ -62,10 +73,10 @@ export class BillingService {
     payCurrency: string;
     idempotencyKey?: string;
   }) {
-    return this.invoice.createInvoice(args);
+    return this.call(() => this.invoice.createInvoice(args));
   }
 
   activatePlan(args: { organizationId: string; planId: string }) {
-    return this.plan.activatePlan(args);
+    return this.call(() => this.plan.activatePlan(args));
   }
 }
