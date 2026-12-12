@@ -1,6 +1,6 @@
 # Task #232: Astro major upgrade (app 3 → 7, site 4 → 7)
 
-**Status**: In Progress (site done, app pending)
+**Status**: Done
 **Source**: `docs/DEPENDENCIES.md` frontend section; the advisories that
 task #231 cannot patch (`astro`, `vite`, `devalue`, `@astrojs/node`).
 
@@ -34,13 +34,22 @@ Vite 5/6 or `@astrojs/node` 11.
   Dockerfile and site `engines`.
 - Site audit: 13 → 0 high/critical.
 
-### App (next)
-1. Astro 3 → 7, 180 files. `Astro.glob` / content collections are dead code
-   (`src/content/` is unused starter leftovers) — delete instead of migrating.
-2. `@astrojs/tailwind` → PostCSS (same as site); `ViewTransitions` →
-   `ClientRouter` in `Layout.astro` / `Dashboard.astro`.
-3. Node 22.23.4 in the app Dockerfile and `engines` (workflows already bumped).
-4. Tailwind 3 → 4 and daisyUI 2 → 5 remain separate majors.
+### App (done, PR #283, squash `494755b62`)
+- `astro` 3.6.5 → 7.5.1, `@astrojs/node` 6.1.0 → 11.2.0,
+  `prettier-plugin-astro` 0.14.1 → 1.1.2.
+- `@astrojs/tailwind` removed; same PostCSS path as the site (Tailwind 3.4 +
+  daisyUI 2.52 unchanged). `ViewTransitions` → `ClientRouter`.
+- `tsconfig` `moduleResolution` `node` → `bundler` (Astro 7 package exports);
+  the PostHog type now comes from the slim module.
+- Dead `src/content/` starter leftovers and stale generated types deleted;
+  `@content` alias removed. Node 22.23.4 in the app Dockerfile and `engines`.
+- App audit: 16 → 2 high/critical (the two left are `@graphql-tools/utils`
+  11 → 12, a separate major). Frontend (app + site) is at 2.
+
+### Remaining (separate tasks)
+- Tailwind 3 → 4 and daisyUI 2 → 5.
+- `@graphql-tools/utils` 11 → 12 in `libs/gql`.
+- The 76 pre-existing `astro check` errors in the app (not in CI).
 
 ## Non-goals
 
