@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { status } from '@grpc/grpc-js';
+import { RpcException } from '@nestjs/microservices';
 import { PlanDatabaseProvider } from './providers/db.provider';
 import { WalletDatabaseProvider } from '../wallet/providers/db.provider';
 
@@ -39,7 +41,10 @@ export class PlanService {
 
     const plan = await this.db.getBillingPlanById(planId);
     if (!plan) {
-      throw new Error('Plan not found');
+      throw new RpcException({
+        code: status.NOT_FOUND,
+        message: 'Plan not found',
+      });
     }
 
     const periodDays = PERIOD_DAYS[plan.period] ?? 30;
