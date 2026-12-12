@@ -9,7 +9,12 @@ describe('ApikeyService', () => {
       revokeApiKey: jest.fn(),
       listApiKeys: jest.fn(),
     };
-    return { service: new ApikeyService(provider as never), provider };
+    const audit = { recordAction: jest.fn() };
+    return {
+      service: new ApikeyService(provider as never, audit as never),
+      provider,
+      audit,
+    };
   }
 
   it('rejects create without name, organization or account', async () => {
@@ -26,7 +31,7 @@ describe('ApikeyService', () => {
   });
 
   it('returns the plaintext key exactly once and stores its hash', async () => {
-    const { service, provider } = build();
+    const { service, provider, audit } = build();
     provider.createApiKey.mockResolvedValue({
       id: 'key-1',
       name: 'ci-key',
@@ -48,6 +53,14 @@ describe('ApikeyService', () => {
         organizationId: 'org-1',
         accountId: 'account-1',
         keyHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      }),
+    );
+    expect(audit.recordAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorId: 'account-1',
+        action: 'ApiKeyCreate',
+        resourceId: 'key-1',
+        organizationId: 'org-1',
       }),
     );
   });

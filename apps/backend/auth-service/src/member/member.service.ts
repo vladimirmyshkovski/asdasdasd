@@ -14,6 +14,7 @@ import {
   DeleteMemberRequest,
   DeleteMemberResponse,
 } from '@kvads/proto/target/auth/member.pb';
+import { AuditLogService } from '../audit-log';
 import { MemberDatabaseProvider } from './db.provider';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class MemberService {
   private readonly logger = new Logger(MemberService.name);
   constructor(
     private readonly memberDatabaseProvider: MemberDatabaseProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createMember(
@@ -43,6 +45,16 @@ export class MemberService {
       });
 
       if (result && result.id) {
+        await this.auditLog.recordAction({
+          action: 'MemberInvite',
+          resourceType: 'Member',
+          resourceId: result.id,
+          organizationId: request.organizationId,
+          metadata: {
+            accountId: request.accountId,
+            roleId: request.roleId || 'Member',
+          },
+        });
         return {
           success: {
             id: result.id,
@@ -162,6 +174,14 @@ export class MemberService {
         };
       }
 
+      await this.auditLog.recordAction({
+        action: 'MemberRoleChange',
+        resourceType: 'Member',
+        resourceId: result.id,
+        organizationId: request.organizationId,
+        metadata: { accountId: result.account.id, roleId: result.role.id },
+      });
+
       return {
         success: {
           id: result.id,
@@ -202,6 +222,13 @@ export class MemberService {
           },
         };
       }
+
+      await this.auditLog.recordAction({
+        action: 'MemberRemove',
+        resourceType: 'Member',
+        resourceId: result.id,
+        organizationId: request.organizationId,
+      });
 
       return {
         success: {

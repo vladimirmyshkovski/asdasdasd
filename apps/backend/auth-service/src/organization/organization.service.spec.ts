@@ -10,13 +10,14 @@ describe('OrganizationService', () => {
       countOrganizationsByAccount: jest.fn(),
       getOrganizationsByAccount: jest.fn(),
     };
+    const audit = { recordAction: jest.fn() };
     const service = new OrganizationService(
       provider as never,
       {} as never,
       {} as never,
-      {} as never,
+      audit as never,
     );
-    return { service, provider };
+    return { service, provider, audit };
   }
 
   it('rejects create without a name', async () => {
@@ -145,7 +146,7 @@ describe('OrganizationService', () => {
   });
 
   it('deletes the organization the gateway already authorized', async () => {
-    const { service, provider } = build();
+    const { service, provider, audit } = build();
     provider.deleteOrganizationById.mockResolvedValue({ id: 'org-1' });
 
     const response = await service.deleteOrganization({
@@ -156,5 +157,12 @@ describe('OrganizationService', () => {
       id: 'org-1',
     });
     expect(response.success?.id).toBe('org-1');
+    expect(audit.recordAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'OrganizationDelete',
+        resourceId: 'org-1',
+        organizationId: 'org-1',
+      }),
+    );
   });
 });

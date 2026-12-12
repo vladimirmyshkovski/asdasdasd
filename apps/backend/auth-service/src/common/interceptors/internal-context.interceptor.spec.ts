@@ -7,6 +7,7 @@ import {
 } from '@kvads/common-module';
 import { of } from 'rxjs';
 import { InternalContextInterceptor } from './internal-context.interceptor';
+import { getInternalContext } from './internal-context.context';
 
 const SECRET = 'test-internal-secret';
 const ORG = '11111111-1111-4111-8111-111111111111';
@@ -69,15 +70,35 @@ describe('InternalContextInterceptor', () => {
 
   it('overwrites the payload org with the signed one', () => {
     const data = { organizationId: 'attacker-org' };
-    const token = signInternalContext(ORG, SECRET, 1_000);
+    const token = signInternalContext(ORG, SECRET, undefined, 1_000);
     interceptor
       .intercept(contextWith(data, withToken(token)), next())
       .subscribe();
     expect(data.organizationId).toBe(ORG);
   });
 
+  it('exposes the signed actor to the handler', () => {
+    const token = signInternalContext(ORG, SECRET, 'acc-1', 1_000);
+    let seen: string | undefined;
+    const handler: CallHandler = {
+      handle: () => {
+        seen = getInternalContext()?.accountId;
+        return of('handled');
+      },
+    };
+
+    interceptor
+      .intercept(
+        contextWith({ organizationId: ORG }, withToken(token)),
+        handler,
+      )
+      .subscribe();
+
+    expect(seen).toBe('acc-1');
+  });
+
   it('rejects a token signed with another secret', () => {
-    const token = signInternalContext(ORG, 'other-secret', 1_000);
+    const token = signInternalContext(ORG, 'other-secret', undefined, 1_000);
     expect(
       catchError(() =>
         interceptor.intercept(
@@ -89,7 +110,7 @@ describe('InternalContextInterceptor', () => {
   });
 
   it('rejects an expired token', () => {
-    const token = signInternalContext(ORG, SECRET, 1_000);
+    const token = signInternalContext(ORG, SECRET, undefined, 1_000);
     const later = new InternalContextInterceptor(
       SECRET,
       () => 1_000 + INTERNAL_CONTEXT_TTL_MS + 31_000,

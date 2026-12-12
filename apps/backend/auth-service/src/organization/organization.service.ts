@@ -206,6 +206,13 @@ export class OrganizationService {
         });
 
       if (result && result.id) {
+        await this.auditLog.recordAction({
+          action: 'OrganizationUpdate',
+          resourceType: 'Organization',
+          resourceId: result.id,
+          organizationId: result.id,
+          metadata: { name: request.name ?? '' },
+        });
         return {
           success: {
             id: result.id,
@@ -276,6 +283,13 @@ export class OrganizationService {
         id: request.id,
       });
 
+      await this.auditLog.recordAction({
+        action: 'OrganizationDelete',
+        resourceType: 'Organization',
+        resourceId: request.id,
+        organizationId: request.id,
+      });
+
       return {
         success: {
           id: request.id,
@@ -301,6 +315,15 @@ export class OrganizationService {
 
       await this.organizationDatabaseProvider.softDeleteOrganization({
         organizationId: request.organizationId,
+      });
+
+      await this.auditLog.recordAction({
+        actorId: request.accountId || undefined,
+        action: 'OrganizationDelete',
+        resourceType: 'Organization',
+        resourceId: request.organizationId,
+        organizationId: request.organizationId,
+        metadata: { soft: true },
       });
 
       return {
@@ -356,6 +379,15 @@ export class OrganizationService {
           organizationId: request.organizationId,
         });
 
+        await this.auditLog.recordAction({
+          actorId: request.accountId,
+          action: 'OrganizationDelete',
+          resourceType: 'Organization',
+          resourceId: request.organizationId,
+          organizationId: request.organizationId,
+          metadata: { via: 'leave' },
+        });
+
         return {
           success: {
             organizationId: request.organizationId,
@@ -368,6 +400,15 @@ export class OrganizationService {
       await this.organizationDatabaseProvider.leaveOrganization({
         accountId: request.accountId,
         organizationId: request.organizationId,
+      });
+
+      await this.auditLog.recordAction({
+        actorId: request.accountId,
+        action: 'MemberRemove',
+        resourceType: 'Member',
+        resourceId: request.accountId,
+        organizationId: request.organizationId,
+        metadata: { self: true },
       });
 
       return {
