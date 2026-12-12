@@ -8,7 +8,12 @@ describe('InvitationService', () => {
       acceptInvitation: jest.fn(),
       deleteInvitation: jest.fn(),
     };
-    return { service: new InvitationService(provider as never), provider };
+    const audit = { recordAction: jest.fn() };
+    return {
+      service: new InvitationService(provider as never, audit as never),
+      provider,
+      audit,
+    };
   }
 
   it('rejects accept without an authenticated account', async () => {
@@ -45,7 +50,7 @@ describe('InvitationService', () => {
   });
 
   it('joins the invitee with the invitation role', async () => {
-    const { service, provider } = build();
+    const { service, provider, audit } = build();
     provider.getInvitationByToken.mockResolvedValue({
       id: 'inv-1',
       email: 'invitee@example.com',
@@ -69,6 +74,14 @@ describe('InvitationService', () => {
       organizationId: 'org-1',
       roleId: 'role-1',
     });
+    expect(audit.recordAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorId: 'account-1',
+        action: 'InvitationAccept',
+        resourceId: 'inv-1',
+        organizationId: 'org-1',
+      }),
+    );
   });
 
   it('returns ENTITY_NOT_FOUND when revoking another organization invitation', async () => {

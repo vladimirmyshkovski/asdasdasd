@@ -13,7 +13,12 @@ import { correlationIdStorage } from './correlation-id.context';
 type RequestWithContext = Request & {
   correlationId?: string;
   organizationId?: string;
-  user?: { organizationId?: string };
+  user?: {
+    organizationId?: string;
+    accountId?: string;
+    sub?: string;
+    account?: string;
+  };
 };
 
 /**
@@ -47,6 +52,7 @@ export class CorrelationIdInterceptor implements NestInterceptor {
     }
     const correlationId = req.correlationId;
     const organizationId = req.organizationId ?? req.user?.organizationId;
+    const accountId = req.user?.accountId ?? req.user?.sub ?? req.user?.account;
     if (!correlationId && !organizationId) {
       return next.handle();
     }
@@ -55,8 +61,9 @@ export class CorrelationIdInterceptor implements NestInterceptor {
     // `await parseGRPCResponse(...)`) can read it synchronously when
     // building gRPC Metadata.
     return from(
-      correlationIdStorage.run({ correlationId, organizationId }, () =>
-        firstValueFrom(next.handle()),
+      correlationIdStorage.run(
+        { correlationId, organizationId, accountId },
+        () => firstValueFrom(next.handle()),
       ),
     );
   }

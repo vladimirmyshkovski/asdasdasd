@@ -10,14 +10,16 @@ import {
   INTERNAL_CONTEXT_HEADER,
   verifyInternalContext,
 } from '@kvads/common-module';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom, from } from 'rxjs';
+import { internalContextStorage } from './internal-context.context';
 
 /**
  * auth-service trusts `organizationId` from the request payload. The gateway
- * signs the org it authorized in `x-internal-context`; an org-scoped RPC
- * without a valid token is rejected, and the signed value wins over the
- * payload. Requests that carry no org (account, health, invitation by token)
- * are unchanged.
+ * signs the org it authorized and the acting account in `x-internal-context`;
+ * an org-scoped RPC without a valid token is rejected, and the signed org wins
+ * over the payload. The verified context is exposed through an ALS so services
+ * can record the actor in the audit log. Requests that carry no org (account,
+ * health, invitation by token) are unchanged.
  */
 @Injectable()
 export class InternalContextInterceptor implements NestInterceptor {
@@ -60,6 +62,8 @@ export class InternalContextInterceptor implements NestInterceptor {
     if (organizationId) {
       data.organizationId = verified.organizationId;
     }
-    return next.handle();
+    return from(
+      internalContextStorage.run(verified, () => firstValueFrom(next.handle())),
+    );
   }
 }

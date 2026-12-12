@@ -13,6 +13,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 export interface CorrelationIdStore {
   correlationId?: string;
   organizationId?: string;
+  /** Authenticated account, signed into the internal context as the actor. */
+  accountId?: string;
 }
 
 export const correlationIdStorage = new AsyncLocalStorage<CorrelationIdStore>();

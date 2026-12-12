@@ -10,7 +10,12 @@ describe('MemberService', () => {
       getMemberById: jest.fn(),
       listMembersByOrgId: jest.fn(),
     };
-    return { service: new MemberService(provider as never), provider };
+    const audit = { recordAction: jest.fn() };
+    return {
+      service: new MemberService(provider as never, audit as never),
+      provider,
+      audit,
+    };
   }
 
   it('rejects create without an organization or account', async () => {
@@ -28,7 +33,7 @@ describe('MemberService', () => {
   });
 
   it('scopes a role change to the resource organization', async () => {
-    const { service, provider } = build();
+    const { service, provider, audit } = build();
     provider.updateMemberRole.mockResolvedValue({
       id: 'member-1',
       organization: { id: 'org-1' },
@@ -49,6 +54,13 @@ describe('MemberService', () => {
       roleId: 'role-2',
     });
     expect(response.success?.roleId).toBe('role-2');
+    expect(audit.recordAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'MemberRoleChange',
+        resourceId: 'member-1',
+        organizationId: 'org-1',
+      }),
+    );
   });
 
   it('returns ENTITY_NOT_FOUND when the member is not in the organization', async () => {

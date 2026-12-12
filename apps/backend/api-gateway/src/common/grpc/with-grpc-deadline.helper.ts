@@ -53,10 +53,12 @@ export function withGrpcDeadline<T extends object>(
 }
 
 /**
- * Sign the org the gateway is about to send and forward the correlation id.
- * auth-service overwrites the payload `organizationId` with the signed value,
- * so a caller cannot claim another tenant without the shared secret, and its
- * error logs carry the same `x-request-id` as the gateway request.
+ * Sign the org and the acting account the gateway is about to send, and
+ * forward the correlation id. auth-service overwrites the payload
+ * `organizationId` with the signed value, so a caller cannot claim another
+ * tenant without the shared secret; the signed `accountId` is the actor its
+ * audit log records. Error logs carry the same `x-request-id` as the gateway
+ * request.
  */
 function buildMetadata(request: unknown): Metadata {
   const metadata = new Metadata();
@@ -71,9 +73,10 @@ function buildMetadata(request: unknown): Metadata {
       : '';
   const secret = process.env.INTERNAL_CONTEXT_SECRET;
   if (organizationId && secret) {
+    const accountId = correlationIdStorage.getStore()?.accountId;
     metadata.add(
       INTERNAL_CONTEXT_HEADER,
-      signInternalContext(organizationId, secret),
+      signInternalContext(organizationId, secret, accountId),
     );
   }
   return metadata;

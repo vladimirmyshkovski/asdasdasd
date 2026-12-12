@@ -16,6 +16,7 @@ import {
   RevokeInvitationRequest,
   RevokeInvitationResponse,
 } from '@kvads/proto/target/auth/invitation.pb';
+import { AuditLogService } from '../audit-log';
 import { InvitationDatabaseProvider } from './db.provider';
 
 @Injectable()
@@ -24,6 +25,7 @@ export class InvitationService {
 
   constructor(
     private readonly invitationDatabaseProvider: InvitationDatabaseProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async createInvitation(
@@ -61,6 +63,13 @@ export class InvitationService {
       });
 
       if (result && result.id) {
+        await this.auditLog.recordAction({
+          action: 'InvitationCreate',
+          resourceType: 'Invitation',
+          resourceId: result.id,
+          organizationId: request.organizationId,
+          metadata: { email: request.email, roleId: validRoleId },
+        });
         return {
           success: {
             id: result.id,
@@ -265,6 +274,14 @@ export class InvitationService {
       });
 
       if (result) {
+        await this.auditLog.recordAction({
+          actorId: request.accountId,
+          action: 'InvitationAccept',
+          resourceType: 'Invitation',
+          resourceId: invitation.id,
+          organizationId: invitation.organization?.id || '',
+          metadata: { roleId: invitation.role?.id || '' },
+        });
         return {
           success: {
             id: invitation.id,
@@ -313,6 +330,13 @@ export class InvitationService {
           },
         };
       }
+
+      await this.auditLog.recordAction({
+        action: 'InvitationRevoke',
+        resourceType: 'Invitation',
+        resourceId: result.id,
+        organizationId: request.organizationId,
+      });
 
       return {
         success: {

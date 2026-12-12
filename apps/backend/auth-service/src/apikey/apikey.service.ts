@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { logAndFailRpc } from '../common/rpc-error';
 import { randomUUID } from 'crypto';
 import { createHash, timingSafeEqual } from 'crypto';
+import { AuditLogService } from '../audit-log';
 import { ApikeyDatabaseProvider } from './db.provider';
 import type {
   CreateApiKeyRequest,
@@ -47,6 +48,7 @@ export class ApikeyService {
   private readonly logger = new Logger(ApikeyService.name);
   constructor(
     private readonly apikeyDatabaseProvider: ApikeyDatabaseProvider,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async create(request: CreateApiKeyRequest): Promise<CreateApiKeyResponse> {
@@ -68,6 +70,15 @@ export class ApikeyService {
         keyHash: hash,
         keyPrefix: prefix,
         name: request.name,
+      });
+
+      await this.auditLog.recordAction({
+        actorId: request.accountId,
+        action: 'ApiKeyCreate',
+        resourceType: 'ApiKey',
+        resourceId: result.id,
+        organizationId: request.organizationId,
+        metadata: { name: request.name, keyPrefix: result.keyPrefix },
       });
 
       return {
@@ -178,6 +189,13 @@ export class ApikeyService {
           },
         };
       }
+
+      await this.auditLog.recordAction({
+        action: 'ApiKeyRevoke',
+        resourceType: 'ApiKey',
+        resourceId: result.id,
+        organizationId: request.organizationId,
+      });
 
       return {
         success: {

@@ -54,6 +54,24 @@ describe('withGrpcDeadline', () => {
     });
   });
 
+  it('signs the acting account from the request context', () => {
+    process.env.INTERNAL_CONTEXT_SECRET = 'test-internal-secret';
+    const { calls, service } = recordingService();
+    const wrapped = withGrpcDeadline(service, 1_000);
+
+    correlationIdStorage.run(
+      { organizationId: 'org-1', accountId: 'acc-1' },
+      () => wrapped.ping({ organizationId: 'org-1' }),
+    );
+
+    const metadata = calls[0][1] as Metadata;
+    const token = metadata.get('x-internal-context')[0] as string;
+    expect(verifyInternalContext(token, 'test-internal-secret')).toMatchObject({
+      organizationId: 'org-1',
+      accountId: 'acc-1',
+    });
+  });
+
   it('sends no context for an org-less request', () => {
     process.env.INTERNAL_CONTEXT_SECRET = 'test-internal-secret';
     const { calls, service } = recordingService();

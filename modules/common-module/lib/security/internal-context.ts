@@ -17,6 +17,8 @@ export const INTERNAL_CONTEXT_CLOCK_SKEW_MS = 30_000;
 
 export interface InternalContext {
   organizationId: string;
+  /** Account that performed the call; absent on tokens minted before it existed. */
+  accountId?: string;
   exp: number;
 }
 
@@ -24,14 +26,23 @@ function sign(body: string, secret: string): string {
   return createHmac("sha256", secret).update(body).digest("base64url");
 }
 
-/** Create `body.signature` for `organizationId`, valid for `INTERNAL_CONTEXT_TTL_MS`. */
+/**
+ * Create `body.signature` for the tenant and the acting account, valid for
+ * `INTERNAL_CONTEXT_TTL_MS`. `accountId` is optional so a caller that only
+ * knows the tenant can still mint a token; services treat it as the actor.
+ */
 export function signInternalContext(
   organizationId: string,
   secret: string,
+  accountId?: string,
   now: number = Date.now(),
 ): string {
   const body = Buffer.from(
-    JSON.stringify({ organizationId, exp: now + INTERNAL_CONTEXT_TTL_MS }),
+    JSON.stringify({
+      organizationId,
+      accountId,
+      exp: now + INTERNAL_CONTEXT_TTL_MS,
+    }),
   ).toString("base64url");
   return `${body}.${sign(body, secret)}`;
 }
@@ -68,7 +79,14 @@ export function verifyInternalContext(
     ) {
       return null;
     }
-    return { organizationId: payload.organizationId, exp: payload.exp };
+    return {
+      organizationId: payload.organizationId,
+      accountId:
+        typeof payload.accountId === "string" && payload.accountId
+          ? payload.accountId
+          : undefined,
+      exp: payload.exp,
+    };
   } catch {
     return null;
   }
