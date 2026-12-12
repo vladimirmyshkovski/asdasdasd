@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test": "node --experimental-strip-types --test src/i18n/i18n.test.ts",
+    "test": "node --experimental-strip-types --test src/i18n/i18n.test.ts src/layouts/layout.a11y.test.ts",
     "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {

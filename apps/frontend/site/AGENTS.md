@@ -50,7 +50,9 @@ apps/frontend/site/
 - **i18n**: en = no prefix, ru = `/ru`; use `getRelativeLocaleUrl()` and
   `useTranslations(Astro.currentLocale)`; no hardcoded UI strings
 - **PostHog**: never import `posthog-js` statically; use `captureEvent()`
-- **Lint**: `pnpm --filter @kvads/site lint` (ESLint + Prettier check)
+- **Lint**: `pnpm --filter @kvads/site lint` (ESLint + Prettier check). ESLint
+  extends `plugin:astro/jsx-a11y-recommended` — the a11y rules are the automated
+  WCAG gate, do not disable them to make a change pass.
 - **Types**: `pnpm --filter @kvads/site check` (`astro check`, strict TS)
 
 ## ANTI-PATTERNS
@@ -69,7 +71,7 @@ apps/frontend/site/
 pnpm --filter @kvads/site start:dev     # :2999
 pnpm --filter @kvads/site lint          # eslint + prettier --check
 pnpm --filter @kvads/site check         # astro check
-pnpm --filter @kvads/site test          # node:test (i18n)
+pnpm --filter @kvads/site test          # node:test (i18n + layout a11y contract)
 pnpm --filter @kvads/site build         # astro build
 pnpm --filter @kvads/site check:bundle  # JS budget (after build)
 ```

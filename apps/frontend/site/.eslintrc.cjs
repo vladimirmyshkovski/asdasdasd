@@ -1,7 +1,7 @@
 /** @type {import("eslint").Linter.Config} */
 module.exports = {
   root: true,
-  extends: ['plugin:astro/recommended'],
+  extends: ['plugin:astro/recommended', 'plugin:astro/jsx-a11y-recommended'],
   parser: '@typescript-eslint/parser',
   plugins: ['@typescript-eslint'],
   parserOptions: {
