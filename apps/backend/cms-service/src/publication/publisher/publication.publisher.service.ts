@@ -22,6 +22,7 @@ import { PublishPostInputDto } from '../dto/publishPost.dto';
 import { PublicationDatabaseProvider } from '../provider';
 import { TelegramChannelGrpcServiseProvider } from '../provider/grcp.channel.provider';
 import { requireOrganizationId } from '../../common/require-organization-id';
+import { AuditLogService } from '../../audit-log';
 
 /**
  * PublicationPublisherService — publishing lifecycle for publications.
@@ -53,6 +54,7 @@ export class PublicationPublisherService {
     private readonly publicationCrudService: PublicationCrudService,
     private readonly telegramChannelGrpcServiseProvider: TelegramChannelGrpcServiseProvider,
     private readonly contentService: ContentService,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   async publishPublicationById(
@@ -101,6 +103,15 @@ export class PublicationPublisherService {
       status,
     });
 
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationPublish',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+      metadata: { postId },
+    });
+
     return { success: { id: postId } };
   }
 
@@ -129,12 +140,30 @@ export class PublicationPublisherService {
         postId: undefined,
         status: 'Created' as PublicationStatus,
       });
+      await this.auditLog.recordAction({
+        actorPlatform: 'system',
+        action: 'PublicationUnpublish',
+        resourceType: 'Publication',
+        resourceId: id,
+        publicationId: id,
+        metadata: {
+          deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
+        },
+      });
       return {
         success: {
           deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
         },
       };
     }
+    await this.auditLog.recordAction({
+      actorPlatform: 'system',
+      action: 'PublicationUnpublish',
+      resourceType: 'Publication',
+      resourceId: id,
+      publicationId: id,
+      metadata: { hadPost: false },
+    });
     return {
       success: { deletedMessagesAmount: 0 },
     };

@@ -1,4 +1,3 @@
-import { PublicationStatus } from '@kvads/proto/target/cms/cms.interfaces';
 import { CmsServiceError } from '@kvads/common-module';
 import {
   assertDateRange,
@@ -9,29 +8,18 @@ import {
 import {
   CreatePublicationOutputDto,
   DeletePublicationByIdRequestDto,
-  FileRequestDto,
   GetPublicationByIdInputDto,
   GetPublicationByIdOutputDto,
   GetPublicationsByPlanChannelIdRequestDto,
   GetPublicationsByPlanChannelIdResponseDto,
-  GetPublicationsByPlanChannelIdSuccessResponseDto,
   RestorePublicationByIdRequestDto,
   UpdatePublicationByIdResponseDto,
 } from '@kvads/proto/target/cms/publication/dto';
 import type {
   DeletePublicationByIdResponse,
-  PublishPublicationByIdRequest,
-  PublishPublicationByIdResponse,
   RestorePublicationByIdResponse,
-  UnpublishPublicationByIdRequest,
-  UnpublishPublicationByIdResponse,
 } from '@kvads/proto/target/cms/publication/publication.pb';
-import type {
-  DeletePostByIdRequest,
-  DeletePostByIdSuccessResponse,
-  FileRequest,
-  SendMessageInChannelByChannelIdSuccessResponse,
-} from '@kvads/proto/target/telegram/channel.pb';
+import type { FileRequest } from '@kvads/proto/target/telegram/channel.pb';
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -48,7 +36,7 @@ import { UpdatePublicationByIdRequestDto } from './dto/updatePublicationByIdRequ
 import { PublicationDatabaseProvider } from './provider';
 import { TelegramChannelGrpcServiseProvider } from './provider/grcp.channel.provider';
 import { logger } from './publication.logger';
-import { PublishPostInputDto } from './dto/publishPost.dto';
+import { PublicationPublisherService } from './publisher/publication.publisher.service';
 import {
   UpdatePublicatedPostByPublicationIdRequestDto,
   UpdatePublicatedPostByPublicationIdResponseDto,
@@ -68,6 +56,7 @@ export class PublicationService {
     private readonly contentService: ContentService,
     private readonly emitter: EventEmitter2,
     private readonly auditLog: AuditLogService,
+    private readonly publisher: PublicationPublisherService,
   ) {}
 
   async createPublication(
@@ -123,157 +112,6 @@ export class PublicationService {
     //   await this.publishPublicationById({ id });
     // }
     return { id };
-  }
-
-  async publishPublicationById(
-    input: PublishPublicationByIdRequest,
-  ): Promise<PublishPublicationByIdResponse> {
-    const { id } = input;
-    const organizationId = requireOrganizationId(input);
-    const publication = await this.getPublicationById({ id, organizationId });
-
-    if (publication.postId) {
-      throw new CmsServiceError({
-        code: 'PUBLICATION_IS_ALREADY_PUBLISHED',
-        message: 'Publication is already published',
-      });
-    }
-
-    const { plan, startDate, endDate } = publication;
-    const channelId = String(publication.channelId);
-    const content = await this.getContentByPublication(
-      publication,
-      organizationId,
-    );
-    const files = JSON.parse(content) as FileRequestDto[];
-
-    const { postId } = await this.publishPostAndGetOutput({
-      channelId,
-      files,
-      organizationId,
-    });
-    const contentId = String(publication.content?.id);
-    const planId = plan.id;
-    const status: PublicationStatus = 'Published';
-
-    await this.publicationDatabaseProvider.updatePublicationById({
-      id,
-      organizationId,
-      channelId,
-      postId,
-      contentId,
-      planId,
-      startDate,
-      endDate,
-      status,
-    });
-
-    await this.auditLog.recordAction({
-      actorPlatform: 'system',
-      action: 'PublicationPublish',
-      resourceType: 'Publication',
-      resourceId: id,
-      publicationId: id,
-      metadata: { postId },
-    });
-
-    return { success: { id: postId } };
-  }
-
-  async unpublishPublicationById(
-    input: UnpublishPublicationByIdRequest,
-  ): Promise<UnpublishPublicationByIdResponse> {
-    const { id } = input;
-    const organizationId = requireOrganizationId(input);
-    const publication = await this.getPublicationById({ id, organizationId });
-    const { postId, content, plan, channelId } = publication;
-    if (postId) {
-      const deletedPostRes = await this.deletePost({
-        postId,
-      });
-      await this.updatePublicationById({
-        ...publication,
-        organizationId,
-        contentId: content ? (content.id ? content.id : '') : '',
-        planId: plan.id,
-        channelId: String(channelId),
-        postId: undefined,
-        status: 'Created' as PublicationStatus,
-      });
-      await this.auditLog.recordAction({
-        actorPlatform: 'system',
-        action: 'PublicationUnpublish',
-        resourceType: 'Publication',
-        resourceId: id,
-        publicationId: id,
-        metadata: {
-          deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
-        },
-      });
-      return {
-        success: {
-          deletedMessagesAmount: deletedPostRes.deletedMessagesAmount,
-        },
-      };
-    }
-    await this.auditLog.recordAction({
-      actorPlatform: 'system',
-      action: 'PublicationUnpublish',
-      resourceType: 'Publication',
-      resourceId: id,
-      publicationId: id,
-      metadata: { hadPost: false },
-    });
-    return {
-      success: { deletedMessagesAmount: 0 },
-    };
-  }
-
-  private async publishPostAndGetOutput({
-    channelId,
-    files,
-    organizationId,
-  }: PublishPostInputDto): Promise<SendMessageInChannelByChannelIdSuccessResponse> {
-    const channelResp =
-      await this.telegramChannelGrcpServiseProvider.getTelegramChannelById({
-        id: channelId,
-        organizationId,
-      });
-    if (!channelResp.success) {
-      throw new Error(channelResp.error?.message ?? 'UNRECOGNISED');
-    }
-    const { success, error } =
-      await this.telegramChannelGrcpServiseProvider.publishPost({
-        channelId,
-        files,
-        organizationId,
-      });
-    if (!success) {
-      if (error) throw new Error(error.message);
-      throw new Error('UNRECOGNISED');
-    }
-    return success;
-  }
-
-  async getContentByPublication(
-    input: GetPublicationByIdOutputDto,
-    organizationId: string,
-  ): Promise<string> {
-    if (input.content) {
-      const id = input.content.id;
-      const { success, error } = await this.contentService.getContentById({
-        id,
-        organizationId,
-      });
-      if (!success) {
-        if (error) throw new Error(error?.message);
-      }
-      if (success) {
-        return success.raw;
-      }
-      throw new Error('UNRECOGNISED');
-    }
-    throw new Error('UNRECOGNISED');
   }
 
   private async schedulePublicationTask(
@@ -498,7 +336,10 @@ export class PublicationService {
       });
     }
 
-    await this.unpublishPublicationById({ ...request, organizationId });
+    await this.publisher.unpublishPublicationById({
+      ...request,
+      organizationId,
+    });
 
     const success =
       await this.publicationDatabaseProvider.switchIsDeletedPublicationById({
@@ -523,20 +364,6 @@ export class PublicationService {
       publicationId: id,
     });
     return { success };
-  }
-
-  private async deletePost(
-    postInput: DeletePostByIdRequest,
-  ): Promise<DeletePostByIdSuccessResponse> {
-    const { success, error } =
-      await this.telegramChannelGrcpServiseProvider.deletePost({
-        ...postInput,
-      });
-    if (!success) {
-      if (error) throw new Error(error.message);
-      throw new Error('UNRECOGNISED');
-    }
-    return success;
   }
 
   async restorePublicationById(
@@ -566,7 +393,7 @@ export class PublicationService {
         message: `Publication ${request.id} not found`,
       });
     }
-    await this.publishPublicationById({
+    await this.publisher.publishPublicationById({
       id: request.id,
       organizationId,
     });
