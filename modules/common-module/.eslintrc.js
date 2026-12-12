@@ -1,7 +1,7 @@
 module.exports = {
   parser: '@typescript-eslint/parser',
   parserOptions: {
-    project: 'tsconfig.json',
+    project: 'tsconfig.eslint.json',
     sourceType: 'module',
   },
   plugins: ['@typescript-eslint/eslint-plugin'],
@@ -14,6 +14,13 @@ module.exports = {
     node: true,
     jest: true,
   },
+  overrides: [
+    {
+      // Fixtures spell environment variables and grpc-js field names as-is.
+      files: ['**/*.spec.ts'],
+      rules: { '@typescript-eslint/naming-convention': 'off' },
+    },
+  ],
   rules: {
     '@typescript-eslint/naming-convention': [
       'error',

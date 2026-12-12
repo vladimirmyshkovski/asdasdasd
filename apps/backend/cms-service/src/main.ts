@@ -10,6 +10,7 @@ import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.i
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 import { resolveGrpcUrl } from './common/grpc-url';
 import { initSentry } from '@kvads/sentry-module';
+import { resolveGrpcServerCredentials } from '@kvads/common-module';
 
 if (process.env.SENTRY_DSN) {
   initSentry({
@@ -20,6 +21,9 @@ if (process.env.SENTRY_DSN) {
 }
 
 async function bootstrap() {
+  // mTLS on the internal gRPC port; undefined (plaintext) in dev/test,
+  // fail-fast in production.
+  const grpcCredentials = resolveGrpcServerCredentials();
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
@@ -29,6 +33,7 @@ async function bootstrap() {
         ...options.protoPath,
       ],
       url: resolveGrpcUrl(),
+      ...(grpcCredentials ? { credentials: grpcCredentials } : {}),
     },
   });
 

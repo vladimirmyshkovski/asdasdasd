@@ -67,6 +67,12 @@ DSN).
   error logs and Sentry events carry it, so a gateway error can be matched to
   the auth-side cause.
 
+## Transport security
+
+The port can terminate mTLS (server certificate plus a required client
+certificate). See [`docs/grpc-mtls.md`](../../grpc-mtls.md) for the env vars,
+dev/CI certificate generation and the health-probe caveat.
+
 ## Deadlines
 
 - gateway → auth: every auth gRPC client is wrapped with `withGrpcDeadline`
