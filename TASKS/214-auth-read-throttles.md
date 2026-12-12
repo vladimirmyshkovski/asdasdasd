@@ -1,7 +1,7 @@
 # Task #214: auth-service §4 — per-endpoint throttles on read/list routes
 
-**Status**: In Progress
-**Branch**: `feature/214-auth-read-throttles`
+**Status**: Done
+**Branch**: `feature/214-auth-read-throttles` (merged as `d02636abd`, PR #264, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service `t3_backlog` §4; `docs/audits/auth-service-readiness-reaudit-2026-12-09-hardening.md` §4.
 
 ---
@@ -30,7 +30,7 @@ down, and `getInvitationByToken` is a token-probing surface.
 
 ## Acceptance
 
-- [ ] `pnpm --filter @kvads/api-gateway lint/build/test` — green
-- [ ] targeted auth e2e green in the local stack (limits are above real test
+- [x] `pnpm --filter @kvads/api-gateway lint/build/test` — green
+- [x] targeted auth e2e green in the local stack (limits are above real test
       volume)
-- [ ] readiness JSON/MD updated
+- [x] readiness JSON/MD updated
