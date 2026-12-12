@@ -1,6 +1,6 @@
 import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc, rpcError } from '../common/rpc-error';
 import {
   TeamServiceErrorCode,
   CreateTeamRequest,
@@ -78,11 +78,7 @@ export class TeamService {
         throw rpcError('Failed to create team', status.INTERNAL);
       }
     } catch (error) {
-      this.logger.error(
-        'createTeam failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'createTeam failed', error);
     }
   }
 
@@ -118,11 +114,7 @@ export class TeamService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'getTeam failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getTeam failed', error);
     }
   }
 
@@ -159,11 +151,7 @@ export class TeamService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'listTeamsByOrgId failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'listTeamsByOrgId failed', error);
     }
   }
 
@@ -207,11 +195,7 @@ export class TeamService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'updateTeam failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'updateTeam failed', error);
     }
   }
 
@@ -246,11 +230,7 @@ export class TeamService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'deleteTeam failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'deleteTeam failed', error);
     }
   }
 }

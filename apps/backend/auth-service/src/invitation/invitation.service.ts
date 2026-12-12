@@ -1,6 +1,6 @@
 import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc, rpcError } from '../common/rpc-error';
 import {
   InvitationServiceErrorCode,
   CreateInvitationRequest,
@@ -76,11 +76,7 @@ export class InvitationService {
         throw rpcError('Failed to create invitation', status.INTERNAL);
       }
     } catch (error) {
-      this.logger.error(
-        'createInvitation error',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'createInvitation error', error);
     }
   }
 
@@ -121,11 +117,7 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'getInvitation error',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getInvitation error', error);
     }
   }
 
@@ -168,11 +160,7 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'getInvitationByToken failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getInvitationByToken failed', error);
     }
   }
 
@@ -211,11 +199,7 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'listInvitationsByOrgId error',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'listInvitationsByOrgId error', error);
     }
   }
 
@@ -299,11 +283,7 @@ export class InvitationService {
         };
       }
     } catch (error) {
-      this.logger.error(
-        'acceptInvitation error',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'acceptInvitation error', error);
     }
   }
 
@@ -340,11 +320,7 @@ export class InvitationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'revokeInvitation failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'revokeInvitation failed', error);
     }
   }
 }

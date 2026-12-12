@@ -302,14 +302,8 @@
           "evidence": "updateMember/deleteMember/updateTeam/deleteTeam/updateCustomRole/deleteCustomRole/revokeInvitation are org-scoped real writes; updateAccount returns UNIMPLEMENTED / 501. e2e asserts persistence, not HTTP 200."
         }
       ],
-      "t3_backlog": [
-        {
-          "item": "Collapse the provider try/catch envelope boilerplate",
-          "section": "12",
-          "points_potential": 1
-        }
-      ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208 (gateway→auth deadlines, INTERNAL instead of UNRECOGNIZED); §3 closed in #210 (gateway signs the authorized organizationId in x-internal-context, auth rejects an unsigned org-scoped RPC with PERMISSION_DENIED); §7 closed in #211: service-side `kvads_auth_service_rpc_total{method,result}` on AUTH_METRICS_PORT, Sentry capture for unhandled/INTERNAL errors, gateway x-request-id in auth logs; §4 closed in #214: 60 req/60 s on auth reads, 20 req/60 s on invitation-by-token. §5 closed in #216: mTLS on the gRPC port — the gateway presents a client certificate, the service requires one, and production boot fails without TLS env. T3 remaining: provider try/catch boilerplate."
+      "t3_backlog": [],
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208 (gateway→auth deadlines, INTERNAL instead of UNRECOGNIZED); §3 closed in #210 (gateway signs the authorized organizationId in x-internal-context, auth rejects an unsigned org-scoped RPC with PERMISSION_DENIED); §7 closed in #211: service-side `kvads_auth_service_rpc_total{method,result}` on AUTH_METRICS_PORT, Sentry capture for unhandled/INTERNAL errors, gateway x-request-id in auth logs; §4 closed in #214: 60 req/60 s on auth reads, 20 req/60 s on invitation-by-token. §5 closed in #216: mTLS on the gRPC port — the gateway presents a client certificate, the service requires one, and production boot fails without TLS env. §12 closed in #221: logAndFailRpc() collapses 34 duplicated catch blocks in seven services (log label, INTERNAL status and message preserved; audit-log keeps its swallow-on-failure catch). No open T3."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",

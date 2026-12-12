@@ -1,6 +1,6 @@
 import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc, rpcError } from '../common/rpc-error';
 import {
   CustomRoleServiceErrorCode,
   CreateCustomRoleRequest,
@@ -59,11 +59,7 @@ export class RoleService {
         throw rpcError('Failed to create custom role', status.INTERNAL);
       }
     } catch (error) {
-      this.logger.error(
-        'createCustomRole failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'createCustomRole failed', error);
     }
   }
 
@@ -101,11 +97,7 @@ export class RoleService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'getCustomRole failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getCustomRole failed', error);
     }
   }
 
@@ -140,11 +132,7 @@ export class RoleService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'listCustomRolesByOrgId failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'listCustomRolesByOrgId failed', error);
     }
   }
 
@@ -191,11 +179,7 @@ export class RoleService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'updateCustomRole failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'updateCustomRole failed', error);
     }
   }
 
@@ -245,11 +229,7 @@ export class RoleService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'deleteCustomRole failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'deleteCustomRole failed', error);
     }
   }
 }

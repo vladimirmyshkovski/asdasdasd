@@ -1,4 +1,5 @@
 import { status } from '@grpc/grpc-js';
+import { Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 
 /**
@@ -18,4 +19,19 @@ export function rpcError(
   const error = new RpcException({ code, message });
   error.message = message;
   return error;
+}
+
+/**
+ * Log a service-method failure and answer INTERNAL. Replaces the duplicated
+ * log+throw block in every service catch: the caller-visible message stays
+ * stable while the stack goes to the log.
+ */
+export function logAndFailRpc(
+  logger: Logger,
+  label: string,
+  error: unknown,
+  message = 'Unrecognized error!',
+): never {
+  logger.error(label, error instanceof Error ? error.stack : String(error));
+  throw rpcError(message, status.INTERNAL);
 }

@@ -1,6 +1,6 @@
 import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc, rpcError } from '../common/rpc-error';
 import {
   MemberServiceErrorCode,
   CreateMemberRequest,
@@ -56,11 +56,7 @@ export class MemberService {
         throw rpcError('Failed to create member', status.INTERNAL);
       }
     } catch (error) {
-      this.logger.error(
-        'createMember failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'createMember failed', error);
     }
   }
 
@@ -98,11 +94,7 @@ export class MemberService {
         };
       }
     } catch (error) {
-      this.logger.error(
-        'getMember failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getMember failed', error);
     }
   }
 
@@ -138,11 +130,7 @@ export class MemberService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'listMembersByOrgId failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'listMembersByOrgId failed', error);
     }
   }
 
@@ -184,11 +172,7 @@ export class MemberService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'updateMember failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'updateMember failed', error);
     }
   }
 
@@ -225,11 +209,7 @@ export class MemberService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'deleteMember failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'deleteMember failed', error);
     }
   }
 }
