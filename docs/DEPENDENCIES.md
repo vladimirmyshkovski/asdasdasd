@@ -6,6 +6,28 @@
 
 ## Changes (2026-12-13)
 
+### security: effective `pnpm.overrides` + Nest 11.2.12
+- **Fixed:** the `overrides:` block in `pnpm-workspace.yaml` never applied —
+  pnpm 9 reads only `pnpm.overrides` in the root `package.json`. The rules now
+  live there; `pnpm-workspace.yaml` stays free of `overrides`.
+- **Added (root `pnpm.overrides`):** `shell-quote ^1.11`, `multer ^2.5`,
+  `axios ^1.20`, `lodash ^4.18`, `body-parser ^2.4`, `@fastify/busboy ^3.2.1`,
+  `handlebars ^4.7.10`, `proxy-addr ^2.0.8`, `@grpc/grpc-js ^1.14.5`,
+  `hono ^4.12.25`, `ip-address ^10.3.1`, `socket.io-parser ^4.2.7`,
+  `undici ^6.29.1`, `nanoid ^3.3.20`, `postcss ^8.5.35`,
+  `browserslist ^4.29.6`, `cross-spawn ^7.1.2`, `source-map-js ^1.3.0`,
+  `probe-image-size ^7.5`.
+- **Scoped:** `@nestjs/swagger>js-yaml` and `astro>js-yaml` (3.x stays for
+  `gray-matter`/istanbul), `ws@^8.0.0` (7.x stays for
+  `subscriptions-transport-ws`/walletconnect), `brace-expansion@^1`/`@^5`,
+  `zod@^4`.
+- **Updated:** `@nestjs/{common,core,microservices,platform-express,testing}`
+  11.1.24 → 11.2.12 (the microservices advisory is patched in 11.2.4, and 11.2
+  needs the `@nestjs/core` 11.2 helper).
+- **Verified:** `pnpm build:sequential`; billing 4 + 28 e2e, telegram 92, CMS
+  82; site/app check/test/build/bundle. Audit high/critical: frontend 33 → 18,
+  repo-wide 81 → 30 (51 findings closed).
+
 ### frontend: dependency refresh within current majors
 - **Updated (app):** `posthog-js` 1.383 → 1.458, `nanostores` 1.3 → 1.5,
   `@tailwindcss/typography` 0.5.19 → 0.5.20, `sanitize-html` 2.17 → 2.18,
