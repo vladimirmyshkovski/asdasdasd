@@ -11,9 +11,8 @@ if (!token) {
 }
 const planId = Astro.params.id as string;
 const id = Astro.params.publicationId as string;
-let publication: {
-    id: string;
-} | undefined;
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
+let publication: Publication | undefined;
 
 try {
   const publicationFromServer = await getPublicationById({ id }, { token , fetchPolicy });

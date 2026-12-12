@@ -37,7 +37,7 @@ try {
 if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
-    let planId = data.get("planId") || id;
+    let planId = String(data.get("planId") ?? id);
     const message = data.get("text") as string;
     const startDate = data.get("startDate") as string;
     const endDate = data.get("endDate") as string;
@@ -88,11 +88,10 @@ if (Astro.request.method === "POST") {
       }
       error = `Something's wrong! Try again later.`
     }
-  } catch (error) {
-    console.error('error', error);
-    if (error instanceof Error) {
-      error = error.message;
-      console.error(error.message);
+  } catch (err) {
+    console.error('error', err);
+    if (err instanceof Error) {
+      error = err.message;
     }
   }
 }

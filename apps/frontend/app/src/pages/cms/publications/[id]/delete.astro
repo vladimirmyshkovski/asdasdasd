@@ -10,11 +10,9 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 const id = Astro.params.id as string;
-let publication: NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
-
 try {
   const publication = await getPublicationById({ id }, { token, fetchPolicy });
-  if (!publication.id) {
+  if (!publication?.id) {
     return Astro.redirect('/404');
   }
 } catch (error) {

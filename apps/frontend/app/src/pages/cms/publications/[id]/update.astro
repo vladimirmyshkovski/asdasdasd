@@ -110,11 +110,10 @@ if (Astro.request.method === "POST") {
       }
       error = `Something's wrong! Try again later.`
     }
-  } catch (error) {
-    console.error('error', error);
-    if (error instanceof Error) {
-      error = error.message;
-      console.error(error.message);
+  } catch (err) {
+    console.error('error', err);
+    if (err instanceof Error) {
+      error = err.message;
     }
   }
 }

@@ -11,8 +11,8 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-type PaymentInvoices = Awaited<ReturnType<typeof getPaymentEvmInvoicesByAccount>>;
-let  invoices: PaymentInvoices[];
+type PaymentInvoices = NonNullable<Awaited<ReturnType<typeof getPaymentEvmInvoicesByAccount>>>;
+let invoices: PaymentInvoices = [];
 try {
   invoices = await getPaymentEvmInvoicesByAccount({ token, fetchPolicy }) || []
 } catch (error) {

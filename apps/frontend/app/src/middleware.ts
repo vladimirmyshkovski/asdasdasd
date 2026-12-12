@@ -1,4 +1,5 @@
 import { randomBytes, createHash } from "node:crypto";
+import type { MiddlewareHandler } from "astro";
 
 /*
 There is currently no way to get a `.astro` route to just return the HTML
@@ -68,7 +69,7 @@ const generatePKCE = () => {
   return { verifier, challenge };
 };
 
-export const onRequest = async (context, next) => {
+export const onRequest: MiddlewareHandler = async (context, next) => {
   const pathname = context.url.pathname;
   const isPublic =
     PUBLIC_PATHS.includes(pathname) ||

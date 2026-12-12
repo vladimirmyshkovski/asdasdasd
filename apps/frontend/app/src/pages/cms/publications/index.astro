@@ -23,7 +23,7 @@ type Plans = Awaited<ReturnType<typeof getPlansByChannelId>>;
 type TelegramChannels = Awaited<ReturnType<typeof getTelegramChannelsByAccount>>;
 
 let channelId = Astro.url.searchParams.get('channelId') || '';
-let publications: Publications; 
+let publications: NonNullable<Publications> = [];
 let plan: Plan; 
 let plans: Plans = []
 let channels: TelegramChannels = []

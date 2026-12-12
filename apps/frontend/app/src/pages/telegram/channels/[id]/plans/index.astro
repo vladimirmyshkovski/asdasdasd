@@ -21,7 +21,7 @@ try {
     plans = await getPlansByChannelId(
       { channelId },
       { token, fetchPolicy }
-    )
+    ) || []
   }
 } catch (error) {
   console.error('error', error)

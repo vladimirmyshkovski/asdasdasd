@@ -27,16 +27,8 @@ const errors: {
 
 let error = '';
 
-let execution: {
-  id?: string;
-  orderId?: string;
-  telegramAppId?: string;
-  order?: {
-    id: string;
-  };
-  startDate?: string,
-  endDate?: string
-} = {}
+type Execution = NonNullable<Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionById>>>;
+let execution: Execution | undefined;
 
 try {
   const executionFromServer = await getPublicationEmojisOrderExecutionById(
@@ -52,9 +44,9 @@ try {
 <Dashboard title="Crete new Telegram Application">
   <div class="flex flex-column justify-center align-center p-20">
     {error && <p>{ error }</p>}
-    { execution.id }
-    { execution.startDate }
-    { execution.endDate }
+    { execution?.id }
+    { execution?.startAt }
+    { execution?.endAt }
   </div>
 </Dashboard>
 

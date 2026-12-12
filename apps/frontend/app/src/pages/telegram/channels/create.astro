@@ -31,8 +31,8 @@ if (Astro.request.method === "POST") {
     const appId = data.get("appId") as string;
     const username = data.get("name") as string;
     const apiHash = data.get("apiHash") as string;
-    const accessHash = data.get("accessHash") || 'TEST ACCESS HASH' as string;
-    const channelId = data.get("channel") as string;
+    const accessHash = String(data.get("accessHash") ?? 'TEST ACCESS HASH');
+    const channelId = String(data.get("channel") ?? '');
 
     /*
     if (typeof username !== "string" || username.length < 1) {
@@ -55,6 +55,10 @@ if (Astro.request.method === "POST") {
             {
               appId,
               username,
+              accessHash,
+              channelId,
+              raw: JSON.stringify({ appId, username, accessHash, channelId }),
+              selected: false,
             }
           ]
         }

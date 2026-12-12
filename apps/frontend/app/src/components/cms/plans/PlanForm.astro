@@ -2,15 +2,15 @@
 interface Props {
   id?: string;
   name?: string;
-  channel: {
+  channel?: {
     id: string;
   };
   channels: {
     id: string;
     username: string;
   }[],
-  startDate: string,
-  endDate: string
+  startDate?: string,
+  endDate?: string
   errors?: {
     name: string,
     channel: string,
@@ -64,7 +64,7 @@ const errors = Astro.props.errors;
           required
           minlength="5"
           maxlength="25"
-          value={channel.id}
+          value={channel?.id}
         />
         {errors && errors.channel && <p>{errors.channel}</p>}
       </div>

@@ -45,7 +45,7 @@ if (Astro.request.method === "POST") {
         { token }
       );
 
-      if (response && response.id) {
+      if (response) {
         success = true;
       } else {
         error = 'Failed to update member role';
@@ -103,7 +103,7 @@ if (Astro.request.method === "POST") {
               <p class="text-sm text-gray-500 mb-2">Available roles in this organization:</p>
               <ul class="text-sm">
                 {roles.map((role: any) => (
-                  <li key={role.id} class="mb-1">
+                  <li class="mb-1">
                     <code>{role.id}</code> — {role.name}
                   </li>
                 ))}

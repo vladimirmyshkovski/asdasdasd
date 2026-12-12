@@ -41,11 +41,11 @@ try {
 }
 
 if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
+  const redirectUrl = `/telegram/apps/${id}`;
   try {
       const data = await Astro.request.formData();
       const code = data.get("code") as string;
       const response = await verifyCodeByAppId({ id, code }, { token })
-      const redirectUrl = `/telegram/apps/${id}`;
       return Astro.redirect(redirectUrl)
     } catch (error) {
       console.error(`error`, error)

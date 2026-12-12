@@ -41,28 +41,8 @@ const order: {
   endDate?: string
 } = {}
 
-let publication: {
-  __typename?: "PublicationModel" | undefined;
-  id: string;
-  postId?: string | null | undefined;
-  status: string;
-  /*
-  channel?: {
-    __typename?: "TelegramChannelModel" | undefined;
-    id: string;
-  };
-  */
-  content?: {
-    __typename?: "ContentModel" | undefined;
-    id: string;
-    raw: string;
-    versionId: string;
-  } | null | undefined;
-  plan?: {
-    __typename?: "PlanModel" | undefined;
-    id: string;
-  } | null | undefined;
-} | undefined;
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
+let publication: Publication | undefined;
 
 try {
   const publicationFromServer = await getPublicationById(
@@ -82,6 +62,8 @@ if (Astro.request.method === "POST") {
     const count = parseInt(data.get("count") as string) as number;
     const startDate = data.get("startDate") as string;
     const endDate = data.get("endDate") as string;
+    const paymentAmountValue = parseInt(data.get("paymentAmountValue") as string) as number;
+    const paymentCurrencyId = data.get("paymentCurrencyId") as string;
 
     // const contentId = data.get("contentId") as string;
     // const startDate = data.get("startDate") as string;
@@ -102,6 +84,8 @@ if (Astro.request.method === "POST") {
         emoji: { emoji },
         startDate,
         endDate,
+        paymentAmountValue,
+        paymentCurrencyId,
       }
       const response = await createPublicationEmojisOrder({
         createPublicationEmojisOrderData
@@ -112,11 +96,10 @@ if (Astro.request.method === "POST") {
       }
       error = `Something's wrong! Try again later.`
     }
-  } catch (error) {
-    console.error('error', error);
-    if (error instanceof Error) {
-      error = error.message;
-      console.error(error.message);
+  } catch (err) {
+    console.error('error', err);
+    if (err instanceof Error) {
+      error = err.message;
     }
   }
 }

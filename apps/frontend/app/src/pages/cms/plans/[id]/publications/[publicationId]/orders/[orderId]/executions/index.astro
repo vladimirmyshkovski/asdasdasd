@@ -26,7 +26,7 @@ const errors: {
   endDate?: string
   order?: number;
 } = {}
-let executions: Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionsByTelegramAppId>>
+let executions: NonNullable<Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionsByTelegramAppId>>> = [];
 let error = '';
 
 type Publication = Awaited<ReturnType<typeof getPublicationById>>;
@@ -46,7 +46,7 @@ try {
   executions = await getPublicationEmojisOrderExecutionsByTelegramAppId(
     { telegramAppId },
     { token, fetchPolicy }
-  ) 
+  ) || []
   
 } catch (error) {
   console.error('Error in plans/create', error);

@@ -15,7 +15,7 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     const organizationId = data.get("orgId") as string;
-    const email = data.get("email") as string || undefined;
+    const email = String(data.get("email") ?? "");
 
     if (!organizationId) {
       error = "Organization ID is required";
