@@ -1,6 +1,6 @@
 # Task #234: app `astro check` clean + type-check in CI
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/234-app-astro-check`
 **Source**: #232 added `moduleResolution: bundler` and cleared the Astro 7
 resolution errors, but `astro check` still reports 76 pre-existing strict-mode
@@ -54,3 +54,15 @@ Clusters:
   snapshot (stale since June; separate task).
 - `astro check` hints/`any` cleanup — only errors are gated.
 - `publications` (Astro 3, out of scope).
+
+## Result (PR #284, squash `ba0985bc2`)
+
+- `pnpm --filter @kvads/app check` exits 0 (76 → 0 errors, 81 hints).
+- The eight auth query helpers accept `fetchPolicy`; the execution query
+  selects `startAt`/`endAt`.
+- 53 files, +190/−359: stale hand-written models replaced by
+  `NonNullable<Awaited<ReturnType<typeof getX>>>`, catch bindings no longer
+  shadow the page error, `FormData` values narrowed, form props loosened,
+  and the real bugs the types exposed fixed.
+- Quality Gate runs the check after gql codegen; Build/Lint/Readiness/
+  Lifecycle passed on PR #284.
