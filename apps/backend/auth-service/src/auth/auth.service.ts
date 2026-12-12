@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc } from '../common/rpc-error';
 import { status } from '@grpc/grpc-js';
 import { AuthDatabaseProvider } from '../providers';
 import {
@@ -55,11 +55,7 @@ export class AuthService {
         };
       }
     } catch (error) {
-      this.logger.error(
-        'getCurrentAccount failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getCurrentAccount failed', error);
     }
   }
 

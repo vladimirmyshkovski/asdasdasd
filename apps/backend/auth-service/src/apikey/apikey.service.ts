@@ -1,6 +1,5 @@
-import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc } from '../common/rpc-error';
 import { randomUUID } from 'crypto';
 import { createHash, timingSafeEqual } from 'crypto';
 import { ApikeyDatabaseProvider } from './db.provider';
@@ -83,11 +82,12 @@ export class ApikeyService {
         },
       };
     } catch (error) {
-      this.logger.error(
+      logAndFailRpc(
+        this.logger,
         'create failed',
-        error instanceof Error ? error.stack : String(error),
+        error,
+        'Failed to create API key',
       );
-      throw rpcError('Failed to create API key', status.INTERNAL);
     }
   }
 
@@ -145,11 +145,12 @@ export class ApikeyService {
         },
       };
     } catch (error) {
-      this.logger.error(
+      logAndFailRpc(
+        this.logger,
         'validate failed',
-        error instanceof Error ? error.stack : String(error),
+        error,
+        'Failed to validate API key',
       );
-      throw rpcError('Failed to validate API key', status.INTERNAL);
     }
   }
 
@@ -184,11 +185,12 @@ export class ApikeyService {
         },
       };
     } catch (error) {
-      this.logger.error(
+      logAndFailRpc(
+        this.logger,
         'revoke failed',
-        error instanceof Error ? error.stack : String(error),
+        error,
+        'Failed to revoke API key',
       );
-      throw rpcError('Failed to revoke API key', status.INTERNAL);
     }
   }
 
@@ -219,11 +221,12 @@ export class ApikeyService {
         },
       };
     } catch (error) {
-      this.logger.error(
+      logAndFailRpc(
+        this.logger,
         'list failed',
-        error instanceof Error ? error.stack : String(error),
+        error,
+        'Failed to list API keys',
       );
-      throw rpcError('Failed to list API keys', status.INTERNAL);
     }
   }
 }

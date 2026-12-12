@@ -1,6 +1,6 @@
 import { status } from '@grpc/grpc-js';
 import { Injectable, Logger } from '@nestjs/common';
-import { rpcError } from '../common/rpc-error';
+import { logAndFailRpc, rpcError } from '../common/rpc-error';
 import { OrganizationDatabaseProvider } from './db.provider';
 import { checkPermission } from '../../edgeql/queries';
 import {
@@ -103,11 +103,7 @@ export class OrganizationService {
         throw rpcError('Failed to create organization', status.INTERNAL);
       }
     } catch (error) {
-      this.logger.error(
-        'createOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'createOrganization failed', error);
     }
   }
 
@@ -147,11 +143,7 @@ export class OrganizationService {
         };
       }
     } catch (error) {
-      this.logger.error(
-        'getOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'getOrganization failed', error);
     }
   }
 
@@ -190,11 +182,7 @@ export class OrganizationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'listOrganizations failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'listOrganizations failed', error);
     }
   }
 
@@ -234,11 +222,7 @@ export class OrganizationService {
         };
       }
     } catch (error) {
-      this.logger.error(
-        'updateOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'updateOrganization failed', error);
     }
   }
 
@@ -271,11 +255,7 @@ export class OrganizationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'checkPermission failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'checkPermission failed', error);
     }
   }
 
@@ -302,11 +282,7 @@ export class OrganizationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'deleteOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'deleteOrganization failed', error);
     }
   }
 
@@ -334,11 +310,7 @@ export class OrganizationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'softDeleteOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'softDeleteOrganization failed', error);
     }
   }
 
@@ -406,11 +378,7 @@ export class OrganizationService {
         },
       };
     } catch (error) {
-      this.logger.error(
-        'leaveOrganization failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw rpcError('Unrecognized error!', status.INTERNAL);
+      logAndFailRpc(this.logger, 'leaveOrganization failed', error);
     }
   }
 }
