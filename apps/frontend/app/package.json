@@ -14,7 +14,8 @@
     "lint": "eslint --ext .astro,.ts,.js src",
     "lint:fix": "eslint --ext .astro,.ts,.js src --fix",
     "test": "node --experimental-strip-types --experimental-require-module --test src/utils/sanitize.test.ts",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",

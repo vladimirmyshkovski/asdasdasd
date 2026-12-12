@@ -42,22 +42,8 @@ const order: {
   endDate?: string
 } = {}
 
-let publication: {
-  __typename?: "PublicationModel" | undefined;
-  id: string;
-  postId?: string | null | undefined;
-  status: string;
-  content?: {
-    __typename?: "ContentModel" | undefined;
-    id: string;
-    raw: string;
-    versionId: string;
-  } | null | undefined;
-  plan?: {
-    __typename?: "PlanModel" | undefined;
-    id: string;
-  } | null | undefined;
-} | undefined;
+type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
+let publication: Publication | undefined;
 
 let currencies: { id: string; name: string; symbol: string}[] = []
 let paymentCurrencyId = ''
@@ -120,11 +106,10 @@ if (Astro.request.method === "POST") {
       }
       error = `Something's wrong! Try again later.`
     }
-  } catch (error) {
-    console.error('error', error);
-    if (error instanceof Error) {
-      error = error.message;
-      console.error(error.message);
+  } catch (err) {
+    console.error('error', err);
+    if (err instanceof Error) {
+      error = err.message;
     }
   }
 }

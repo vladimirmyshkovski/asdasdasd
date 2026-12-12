@@ -3,7 +3,7 @@ import { getPublicationById } from '@kvads/gql/src';
 
 type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
 
-interface Props extends Publication { 
+interface Props extends Partial<Publication> {
   errors: { 
     raw: string,
     versionId: string 

@@ -2,6 +2,7 @@ import { GraphQLError } from "graphql";
 import { gql } from "../../../../__generated__";
 import { QueryGetOrganizationArgs } from "../../../../__generated__/graphql";
 import { client } from "../../../client";
+import { FetchPolicy } from "@apollo/client/core";
 
 const GET_ORGANIZATION = gql(`
   query getOrganization($id: ID!) {
@@ -16,13 +17,14 @@ const GET_ORGANIZATION = gql(`
 
 export const getOrganization = async (
   variables: QueryGetOrganizationArgs,
-  options: { token: string },
+  options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
-  const { token } = options;
+  const { token, fetchPolicy } = options;
   try {
     const { data } = await client.query({
       query: GET_ORGANIZATION,
       variables,
+      fetchPolicy,
       context: {
         headers: {
           Authorization: `Bearer ${token}`,

@@ -60,7 +60,7 @@ if (Astro.request.method === "POST") {
     }
   } catch (err) {
     error = String(err).split(':').slice(-1)[0]
-    for (const field of  ['apiId', 'apiHash', 'passwprd', 'phone'] ) {
+    for (const field of ['apiId', 'apiHash', 'password', 'phone'] as const) {
       if (error.includes(field)) {
         errors[field] = error
       }

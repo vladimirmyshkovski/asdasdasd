@@ -28,10 +28,10 @@ try {
 
 if (Astro.request.method === "POST" && invitation) {
   try {
-    const response = await acceptInvitation({ token: tokenStr }, { token });
-    if (response && response.id) {
+    const organizationId = await acceptInvitation({ token: tokenStr }, { token });
+    if (organizationId) {
       success = true;
-      acceptedOrgId = response.organizationId || '';
+      acceptedOrgId = organizationId;
     } else {
       error = 'Failed to accept invitation';
     }

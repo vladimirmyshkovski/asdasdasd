@@ -3,9 +3,9 @@ import { getPublicationsByPlanId } from '@kvads/gql/src';
 type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationsByPlanId>>>[number];
 
 interface Props {
-  path: string;
-  offset: number;
-  limit: number;
+  path?: string;
+  offset?: number;
+  limit?: number;
   planId: string;
   publications: Publication[] 
 }

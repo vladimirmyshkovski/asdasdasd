@@ -58,8 +58,8 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
     // const publicationId = data.get("publicationId") as string;
-    const startDate = data.get("startDate") || '2019-01-01T00:00:00.000Z' as string;
-    const endDate = data.get("endDate") || '2035-01-01T00:00:00.000Z' as string;
+    const startDate = String(data.get("startDate") ?? '2019-01-01T00:00:00.000Z');
+    const endDate = String(data.get("endDate") ?? '2035-01-01T00:00:00.000Z');
     const telegramAppId =  publicationId;
     const hasErrors = Object.values(errors).some(msg => msg)
     if (!hasErrors) {
@@ -78,11 +78,10 @@ if (Astro.request.method === "POST") {
       }
       error = `Something's wrong! Try again later.`
     }
-  } catch (error) {
-    console.error('error', error);
-    if (error instanceof Error) {
-      error = error.message;
-      console.error(error.message);
+  } catch (err) {
+    console.error('error', err);
+    if (err instanceof Error) {
+      error = err.message;
     }
   }
 }
