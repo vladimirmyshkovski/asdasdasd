@@ -1,6 +1,6 @@
 # Task #219: billing-gateway §12 — `getBillingServiceError()` helper
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/219-billing-error-helper`
 **Source**: `docs/PRODUCTION_READINESS.json` → billing-gateway `t3_backlog`
 §12 ("`getBillingServiceError()` domain helper");
