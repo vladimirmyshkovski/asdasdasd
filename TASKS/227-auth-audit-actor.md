@@ -61,7 +61,7 @@ rolling deploy the only effect is a skipped audit row plus a warning.
 
 ## Validation
 
-- `pnpm --filter @kvads/auth-service test` — 12 suites / 50 tests
+- `pnpm --filter @kvads/auth-service test` — 13 suites / 52 tests
 - `pnpm --filter @kvads/auth-service lint` / `build` — green
 - `pnpm --filter @kvads/api-gateway test` — 1 suite / 8 tests
 - `pnpm --filter @kvads/api-gateway lint` / `build` — green
