@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
+import { e2eChannelCredentials } from './helpers';
 
 const AUTH_URL = process.env.AUTH_GRPC_URL || 'localhost:4001';
 const CMS_URL = process.env.CMS_GRPC_URL || 'localhost:4002';
@@ -11,9 +12,6 @@ const PROTO_PATH = join(
 );
 // Inside the compose stack the certs live at /certs; CI sets host paths.
 const CA_PATH = process.env.GRPC_TLS_CA || '/certs/ca.crt';
-const CLIENT_CERT_PATH =
-  process.env.GRPC_TLS_CLIENT_CERT || '/certs/client.crt';
-const CLIENT_KEY_PATH = process.env.GRPC_TLS_CLIENT_KEY || '/certs/client.key';
 
 interface HealthClient extends grpc.Client {
   Check(
@@ -65,14 +63,7 @@ describe('gRPC mTLS on the internal auth/cms hops (e2e)', () => {
   );
 
   function tlsClient(url: string): HealthClient {
-    return healthClient(
-      url,
-      grpc.credentials.createSsl(
-        readFileSync(CA_PATH),
-        readFileSync(CLIENT_KEY_PATH),
-        readFileSync(CLIENT_CERT_PATH),
-      ),
-    );
+    return healthClient(url, e2eChannelCredentials());
   }
 
   afterAll(() => {

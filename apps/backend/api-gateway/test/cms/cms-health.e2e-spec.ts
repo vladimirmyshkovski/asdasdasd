@@ -1,6 +1,7 @@
 import { join } from 'path';
 import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
+import { e2eChannelCredentials } from '../helpers';
 
 const GRPC_URL = process.env.CMS_GRPC_URL || 'localhost:4002';
 const PROTO_PATH = join(
@@ -37,7 +38,7 @@ describe('CMS gRPC health (e2e)', () => {
     };
     client = new proto.grpc.health.v1.Health(
       GRPC_URL,
-      grpc.credentials.createInsecure(),
+      e2eChannelCredentials(),
     );
   });
 

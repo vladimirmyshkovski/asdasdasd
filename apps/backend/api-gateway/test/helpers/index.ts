@@ -3,6 +3,7 @@ import { execFileSync, execSync } from 'child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+import { e2eChannelCredentials } from './grpc-credentials';
 
 const DEFAULT_USER_ID = '00000000-0000-0000-0000-000000000001';
 const SECRET = process.env.JWT_ACCESS_SECRET || 'local-test-secret';
@@ -268,5 +269,6 @@ export {
   freshApiKey,
   freshApiKeyWithoutPermissions,
   apiKeyAuth,
+  e2eChannelCredentials,
 };
 export type { FreshApiKey };
