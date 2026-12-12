@@ -22,14 +22,8 @@
       "last_audit": "2026-08-03",
       "audit_doc": "docs/audits/auth-honest-audit-2026-07-28.md",
       "t1_blockers": [],
-      "t3_backlog": [
-        {
-          "item": "Audit log (#41, shared with cms)",
-          "section": "shared",
-          "points_potential": 1
-        }
-      ],
-      "next_steps": "Production-ready at 95/100 with 0 T1. §4 closed in #220: explicit per-endpoint throttles on the nine remaining mutating auth handlers (creates 20/60 s, accept/leave/account 10/60 s, check-permission 60/60 s), pinned by a metadata spec. §8 closed in #220: the organization create response documents CreateOrganizationResponseDto. §11 closed as obsolete: the domain has 0 process.env references and the global Zod schema validates everything it reads (no per-domain config file exists anywhere in the gateway). Remaining T3: the shared audit log (#41). §13 closed in TASKS/218 (`auth/AGENTS.md`)."
+      "t3_backlog": [],
+      "next_steps": "Production-ready at 95/100 with 0 T1. §4 closed in #220: explicit per-endpoint throttles on the nine remaining mutating auth handlers (creates 20/60 s, accept/leave/account 10/60 s, check-permission 60/60 s), pinned by a metadata spec. §8 closed in #220: the organization create response documents CreateOrganizationResponseDto. §11 closed as obsolete: the domain has 0 process.env references and the global Zod schema validates everything it reads (no per-domain config file exists anywhere in the gateway). The shared audit log (#41) closed in #227: the gateway signs `{organizationId, accountId}` into `x-internal-context`, auth-service keeps the verified context in an AsyncLocalStorage, and every auth mutation records its action; a missing actor skips the row, never the mutation. Remaining T3: none. §13 closed in TASKS/218 (`auth/AGENTS.md`)."
     },
     "cms": {
       "scope": "apps/backend/api-gateway/src/cms/",
