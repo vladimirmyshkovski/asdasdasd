@@ -77,6 +77,12 @@ services:
       JWT_ACCESS_SECRET: ci-test-secret
       NOVU_API_KEY: test-api-key-for-ci
       INTERNAL_CONTEXT_SECRET: ci-test-internal-secret
+      GRPC_TLS_CERT: /certs/auth.crt
+      GRPC_TLS_KEY: /certs/auth.key
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_REQUIRE_CLIENT_CERT: 'true'
+    volumes:
+      - ./certs:/certs:ro
     ports:
       - '4001:4001'
     depends_on:
@@ -98,6 +104,12 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: '6379'
       NOVU_API_KEY: test-api-key-for-ci
+      GRPC_TLS_CERT: /certs/cms.crt
+      GRPC_TLS_KEY: /certs/cms.key
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_REQUIRE_CLIENT_CERT: 'true'
+    volumes:
+      - ./certs:/certs:ro
     ports:
       - '4002:4002'
     depends_on:
@@ -144,6 +156,12 @@ services:
       TELEGRAM_SERVICE_URL: telegram:4003
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main
       GEL_CLIENT_TLS_SECURITY: insecure
+      GRPC_TLS_ENABLED: 'true'
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_CLIENT_CERT: /certs/client.crt
+      GRPC_TLS_CLIENT_KEY: /certs/client.key
+    volumes:
+      - ./certs:/certs:ro
     ports:
       - '4000:4000'
     depends_on:

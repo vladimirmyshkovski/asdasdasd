@@ -121,6 +121,11 @@ jobs:
       - name: Run REST E2E tests
         env:
           JWT_ACCESS_SECRET: ci-test-secret
+          # grpc-mtls.e2e-spec.ts proves the plaintext clients are rejected and
+          # the gateway certificate is accepted on the auth/cms ports.
+          GRPC_TLS_CA: ${{ github.workspace }}/infra/ci/certs/ca.crt
+          GRPC_TLS_CLIENT_CERT: ${{ github.workspace }}/infra/ci/certs/client.crt
+          GRPC_TLS_CLIENT_KEY: ${{ github.workspace }}/infra/ci/certs/client.key
         run: cd apps/backend/api-gateway && pnpm test:e2e
 
       - name: Capture service logs on failure

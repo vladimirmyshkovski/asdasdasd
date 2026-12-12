@@ -1421,6 +1421,9 @@ importers:
 
   modules/common-module:
     dependencies:
+      '@grpc/grpc-js':
+        specifier: ^1.14.4
+        version: 1.14.4
       '@kvads/proto':
         specifier: workspace:^
         version: link:../../libs/proto

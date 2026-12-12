@@ -18,7 +18,10 @@ import { writeFileSync } from 'fs';
 import { initSentry } from '@kvads/sentry-module';
 import { correlationIdMiddleware } from './common/middleware/correlation-id.middleware';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { INTERNAL_CONTEXT_HEADER } from '@kvads/common-module';
+import {
+  INTERNAL_CONTEXT_HEADER,
+  assertGrpcClientTls,
+} from '@kvads/common-module';
 
 // Initialize Sentry before bootstrap
 if (process.env.SENTRY_DSN) {
@@ -30,6 +33,9 @@ if (process.env.SENTRY_DSN) {
 }
 
 async function bootstrap() {
+  // The auth/cms channels must not stay plaintext in production; services
+  // import the same barrel, so the check lives here, on the client side.
+  assertGrpcClientTls();
   if (!process.env.INTERNAL_CONTEXT_SECRET) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('INTERNAL_CONTEXT_SECRET is required in production');

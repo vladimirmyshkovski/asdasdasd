@@ -23,6 +23,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
     "@kvads/proto": "workspace:^",
     "@nestjs/common": "^11.1.23",
     "@nestjs/microservices": "^11.1.23",
