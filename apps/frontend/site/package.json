@@ -17,26 +17,26 @@
   },
   "dependencies": {
     "@astrojs/netlify": "^3.1.1",
-    "@astrojs/node": "^7.0.0",
-    "@astrojs/tailwind": "^5.0.3",
-    "astro": "^4.0.3",
+    "@astrojs/node": "^7.0.4",
+    "@astrojs/tailwind": "^5.1.5",
+    "astro": "^4.16.19",
     "daisyui": "^2.52.0",
-    "posthog-js": "^1.383.0",
-    "tailwindcss": "^3.3.6",
+    "posthog-js": "^1.458.9",
+    "tailwindcss": "^3.4.19",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/ts-plugin": "^1.10.9",
-    "@typescript-eslint/eslint-plugin": "^6.13.2",
-    "@typescript-eslint/parser": "^6.13.2",
-    "eslint": "^8.55.0",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-plugin": "^1.11.1",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^8.57.1",
     "eslint-plugin-astro": "^1.7.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "prettier": "^3.8.3",
+    "prettier": "^3.10.2",
     "prettier-config-standard": "^7.0.0",
     "prettier-plugin-astro": "^0.14.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": "22.9.0",
