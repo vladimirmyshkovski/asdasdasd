@@ -1,6 +1,6 @@
 # Task #231: frontend dependency refresh (within current majors)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/231-frontend-dependency-refresh`
 **Source**: user request ("поработаем над frontend, возможно зависимости нужно обновить");
 `docs/DEPENDENCIES.md` frontend section.
