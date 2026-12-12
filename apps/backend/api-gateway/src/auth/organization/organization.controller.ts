@@ -58,6 +58,7 @@ export class OrganizationController {
    * `accountId` is injected from the API key context (hidden from Swagger).
    */
   @Post()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Create a new organization',
     description:
@@ -66,6 +67,7 @@ export class OrganizationController {
   })
   @ApiCreatedResponse({
     description: 'Organization created',
+    type: CreateOrganizationResponseDto,
   })
   async createOrganization(
     @ApiKeyUser() user: ApiKeyUserPayload,
@@ -93,6 +95,8 @@ export class OrganizationController {
    * Declared BEFORE `:id` route so the literal path takes precedence.
    */
   @Post('check-permission')
+  // Read-like oracle polled by the UI; keep it on the read budget.
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Check whether an account has a permission',
     description:
@@ -277,6 +281,7 @@ export class OrganizationController {
    * - If regular Member → Member link removed.
    */
   @Post(':id/leave')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Leave an organization',
     description:

@@ -67,6 +67,7 @@ export class MemberController {
    * API-key's bound org is only a fallback, never the target.
    */
   @Post()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Create a new member',
     description:

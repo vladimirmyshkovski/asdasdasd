@@ -58,6 +58,7 @@ export class InvitationController {
    * Asserts `OrgInvite` against the body organization.
    */
   @Post()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @UseGuards(ApiKeyGuard)
   @ApiOperation({
     summary: 'Create an invitation',
@@ -188,6 +189,7 @@ export class InvitationController {
    * accepted invitation inserts a Member with the invited role.
    */
   @Post('accept')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(200)
   @UseGuards(JwtAuthGuard)
   @ApiOperation({

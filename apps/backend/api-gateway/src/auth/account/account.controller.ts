@@ -56,6 +56,7 @@ export class AccountController {
   }
 
   @Patch()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Update current authenticated account',
     description:

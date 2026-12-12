@@ -66,6 +66,7 @@ export class CustomRoleController {
    * Asserts `OrgChangeRoles` against the body organization.
    */
   @Post()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Create a custom role',
     description:

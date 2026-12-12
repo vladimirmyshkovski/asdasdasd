@@ -24,26 +24,12 @@
       "t1_blockers": [],
       "t3_backlog": [
         {
-          "item": "§4 per-endpoint throttles on sensitive endpoints",
-          "section": "4",
-          "points_potential": 1
-        },
-        {
-          "item": "§8 incomplete response schemas",
-          "section": "8",
-          "points_potential": 1
-        },
-        {
-          "item": "§11 auth-specific Zod config",
-          "section": "11",
-          "points_potential": 1
-        },
-        {
           "item": "Audit log (#41, shared with cms)",
           "section": "shared",
           "points_potential": 1
         }
-      ]
+      ],
+      "next_steps": "Production-ready at 95/100 with 0 T1. §4 closed in #220: explicit per-endpoint throttles on the nine remaining mutating auth handlers (creates 20/60 s, accept/leave/account 10/60 s, check-permission 60/60 s), pinned by a metadata spec. §8 closed in #220: the organization create response documents CreateOrganizationResponseDto. §11 closed as obsolete: the domain has 0 process.env references and the global Zod schema validates everything it reads (no per-domain config file exists anywhere in the gateway). Remaining T3: the shared audit log (#41). §13 closed in TASKS/218 (`auth/AGENTS.md`)."
     },
     "cms": {
       "scope": "apps/backend/api-gateway/src/cms/",

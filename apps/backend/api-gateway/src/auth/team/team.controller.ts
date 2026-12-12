@@ -63,6 +63,7 @@ export class TeamController {
    * Asserts `OrgChangeRoles` against the body organization.
    */
   @Post()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Create a new team',
     description: 'Creates a team within an organization.',
