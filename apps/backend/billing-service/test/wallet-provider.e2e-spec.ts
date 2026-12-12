@@ -34,10 +34,10 @@ describe('WalletDatabaseProvider.applyBalanceDelta', () => {
     const result = await provider.applyBalanceDelta('org-1', 'USD', 50);
 
     expect(transaction).toHaveBeenCalledTimes(1);
-    expect(getWallet).toHaveBeenCalledWith(tx, { organization_id: 'org-1' });
+    expect(getWallet).toHaveBeenCalledWith(tx, { organizationId: 'org-1' });
     expect(update).toHaveBeenCalledWith(tx, {
       id: 'wallet-1',
-      balances_json: JSON.stringify({ USD: 150 }),
+      balancesJson: JSON.stringify({ USD: 150 }),
     });
     expect(result).toEqual({ ok: true, walletId: 'wallet-1', balance: 150 });
   });
@@ -56,10 +56,10 @@ describe('WalletDatabaseProvider.applyBalanceDelta', () => {
 
     const result = await provider.applyBalanceDelta('org-1', 'USD', 1000);
 
-    expect(create).toHaveBeenCalledWith(tx, { organization_id: 'org-1' });
+    expect(create).toHaveBeenCalledWith(tx, { organizationId: 'org-1' });
     expect(update).toHaveBeenCalledWith(tx, {
       id: 'wallet-1',
-      balances_json: JSON.stringify({ USD: 1000 }),
+      balancesJson: JSON.stringify({ USD: 1000 }),
     });
     expect(result).toEqual({ ok: true, walletId: 'wallet-1', balance: 1000 });
   });
