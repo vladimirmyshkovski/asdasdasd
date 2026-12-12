@@ -1,7 +1,7 @@
 # Task #218: api-gateway auth domain AGENTS.md (§13, +1)
 
-**Status**: In Progress
-**Branch**: `feature/218-auth-domain-agents-md`
+**Status**: Done
+**Branch**: `feature/218-auth-domain-agents-md` (merged as `b1bc11750`, PR #267, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth domain `t3_backlog` §13
 ("auth/AGENTS.md missing"); `docs/audits/auth-honest-audit-2026-07-28.md` §13.
 
