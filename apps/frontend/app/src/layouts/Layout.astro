@@ -5,7 +5,7 @@ export interface Props {
 
 const { title } = Astro.props;
 import Footer from '../components/base/Footer.astro';
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 ---
 <!DOCTYPE html>
 <html lang="en" data-theme="corporate">
@@ -19,7 +19,7 @@ import { ViewTransitions } from 'astro:transitions';
     <title>{title}</title>
     <script defer src="https://unpkg.com/htmx.org@1.9.5"></script>
     <script defer src="https://unpkg.com/hyperscript.org@0.9.11"></script>
-    <ViewTransitions />
+    <ClientRouter />
     <style is:global>
       @media (prefers-reduced-motion: reduce) {
         *,
