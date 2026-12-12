@@ -28,11 +28,11 @@ module.exports.createIdempotencyKey = createIdempotencyKey;
 async function createInvoice(client, args) {
   return client.queryRequiredSingle(`\
 insert PaymentInvoice {
-  organizationId := <uuid>$organization_id,
-  amountCents := <int64>$amount_cents,
-  currencyCode := <str>$currency_code,
+  organizationId := <uuid>$organizationId,
+  amountCents := <int64>$amountCents,
+  currencyCode := <str>$currencyCode,
   status := <PaymentStatus>$status,
-  planId := <optional uuid>$plan_id
+  planId := <optional uuid>$planId
 }`, args);
 
 }
@@ -81,13 +81,13 @@ module.exports.getBillingPlanById = getBillingPlanById;
 async function createTask(client, args) {
   return client.queryRequiredSingle(`\
 insert Task {
-  organizationId := <uuid>$organization_id,
-  taskType := <str>$task_type,
+  organizationId := <uuid>$organizationId,
+  taskType := <str>$taskType,
   status := TaskStatus.Pending,
-  escrowAmountCents := <int64>$escrow_amount_cents,
-  resourceType := <ResourceType>$resource_type,
-  executorId := <uuid>$executor_id,
-  platformFeeCents := <int64>$platform_fee_cents,
+  escrowAmountCents := <int64>$escrowAmountCents,
+  resourceType := <ResourceType>$resourceType,
+  executorId := <uuid>$executorId,
+  platformFeeCents := <int64>$platformFeeCents,
   attempts := 0
 }`, args);
 
@@ -106,7 +106,7 @@ module.exports.getInvoiceById = getInvoiceById;
 async function getInvoicesByOrganizationId(client, args) {
   return client.query(`\
 select PaymentInvoice { * }
-filter .organizationId = <uuid>$organization_id and .isDeleted = false
+filter .organizationId = <uuid>$organizationId and .isDeleted = false
 order by .createdAt desc
 limit <int64>$limit`, args);
 
@@ -128,14 +128,14 @@ module.exports.getPendingTasks = getPendingTasks;
 async function createLedgerEntry(client, args) {
   return client.queryRequiredSingle(`\
 insert TransactionLedger {
-  organizationId := <uuid>$organization_id,
-  taskId := <uuid>$task_id,
-  transactionType := <TransactionType>$transaction_type,
-  amountCents := <int64>$amount_cents,
-  resourceType := <ResourceType>$resource_type,
+  organizationId := <uuid>$organizationId,
+  taskId := <uuid>$taskId,
+  transactionType := <TransactionType>$transactionType,
+  amountCents := <int64>$amountCents,
+  resourceType := <ResourceType>$resourceType,
   status := <TransactionStatus>$status,
-  currentBalanceCents := <int64>$current_balance_cents,
-  executorId := <optional uuid>$executor_id,
+  currentBalanceCents := <int64>$currentBalanceCents,
+  executorId := <optional uuid>$executorId,
   description := <optional str>$description
 }`, args);
 
@@ -161,8 +161,8 @@ async function updateInvoiceNowPayments(client, args) {
 update PaymentInvoice
 filter .id = <uuid>$id and .isDeleted = false
 set {
-  nowpaymentsInvoiceId := <str>$np_invoice_id,
-  nowpaymentsPaymentUrl := <str>$np_payment_url,
+  nowpaymentsInvoiceId := <str>$npInvoiceId,
+  nowpaymentsPaymentUrl := <str>$npPaymentUrl,
   updatedAt := datetime_of_statement()
 }`, args);
 
@@ -198,7 +198,7 @@ filter .id = <uuid>$id and .isDeleted = false
 set {
   status := <TaskStatus>$status,
   error := <optional str>$error,
-  resultJson := <optional str>$result_json,
+  resultJson := <optional str>$resultJson,
   attempts := <int64>$attempts,
   updatedAt := datetime_of_statement()
 }`, args);
@@ -210,7 +210,7 @@ module.exports.updateTaskStatus = updateTaskStatus;
 async function getLedgerByOrganizationId(client, args) {
   return client.query(`\
 select TransactionLedger { * }
-filter .organizationId = <uuid>$organization_id
+filter .organizationId = <uuid>$organizationId
 order by .createdAt desc
 limit <int64>$limit`, args);
 
@@ -220,7 +220,7 @@ module.exports.getLedgerByOrganizationId = getLedgerByOrganizationId;
 
 async function getWalletByOrganizationId(client, args) {
   return client.querySingle(`\
-select OrganizationResourceWallet { * } filter .organizationId = <uuid>$organization_id and .isDeleted = false limit 1`, args);
+select OrganizationResourceWallet { * } filter .organizationId = <uuid>$organizationId and .isDeleted = false limit 1`, args);
 
 }
 
@@ -229,7 +229,7 @@ module.exports.getWalletByOrganizationId = getWalletByOrganizationId;
 async function createWallet(client, args) {
   return client.queryRequiredSingle(`\
 insert OrganizationResourceWallet {
-  organizationId := <uuid>$organization_id,
+  organizationId := <uuid>$organizationId,
   balancesJson := '{}',
   planExpiresAt := datetime_of_statement(),
   isActive := true
@@ -244,7 +244,7 @@ async function updateWalletBalances(client, args) {
 update OrganizationResourceWallet
 filter .id = <uuid>$id and .isDeleted = false
 set {
-  balancesJson := <str>$balances_json,
+  balancesJson := <str>$balancesJson,
   updatedAt := datetime_of_statement()
 }`, args);
 
@@ -257,8 +257,8 @@ async function updateWalletPlan(client, args) {
 update OrganizationResourceWallet
 filter .id = <uuid>$id and .isDeleted = false
 set {
-  activePlan := (select BillingPlan filter .id = <uuid>$plan_id),
-  planExpiresAt := <datetime>$expires_at,
+  activePlan := (select BillingPlan filter .id = <uuid>$planId),
+  planExpiresAt := <datetime>$expiresAt,
   updatedAt := datetime_of_statement()
 }`, args);
 

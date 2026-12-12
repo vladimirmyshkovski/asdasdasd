@@ -113,17 +113,11 @@
       "last_audit": "2026-08-12",
       "audit_doc": "docs/audits/billing-honest-audit-2026-08-06.md",
       "t1_blockers": [],
-      "t3_backlog": [
-        {
-          "item": "§12 EdgeQL parameter naming convention refactor ($organization_id -> $organizationId)",
-          "section": "12",
-          "points_potential": 1
-        }
-      ],
+      "t3_backlog": [],
       "additional_issues": [
         "Two webhook entry points still exist: api-gateway HTTP controller + billing-service gRPC method (no change from audit; intentional until next phase)"
       ],
-      "next_steps": "PRODUCTION-READY (≥85 + T1 clean). Score ceiling without re-audit: 92/100 (1 T3 item: EdgeQL param refactor +1). To exceed 93, run a fresh honest audit — the 2026-08-06 audit is now stale; new gaps will have surfaced.",
+      "next_steps": "PRODUCTION-READY (≥85 + T1 clean). Score ceiling without re-audit: 92/100 (0 T3 items; §12 EdgeQL param refactor closed in #228). To exceed 93, run a fresh honest audit — the 2026-08-06 audit is now stale; new gaps will have surfaced.",
       "closed_in": [
         {
           "id": "T1-1",

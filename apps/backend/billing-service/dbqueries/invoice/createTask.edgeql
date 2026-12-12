@@ -1,10 +1,10 @@
 insert Task {
-  organizationId := <uuid>$organization_id,
-  taskType := <str>$task_type,
+  organizationId := <uuid>$organizationId,
+  taskType := <str>$taskType,
   status := TaskStatus.Pending,
-  escrowAmountCents := <int64>$escrow_amount_cents,
-  resourceType := <ResourceType>$resource_type,
-  executorId := <uuid>$executor_id,
-  platformFeeCents := <int64>$platform_fee_cents,
+  escrowAmountCents := <int64>$escrowAmountCents,
+  resourceType := <ResourceType>$resourceType,
+  executorId := <uuid>$executorId,
+  platformFeeCents := <int64>$platformFeeCents,
   attempts := 0
 }

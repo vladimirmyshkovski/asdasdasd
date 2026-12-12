@@ -34,11 +34,11 @@ export type CreateIdempotencyKeyReturns = {
 export function createIdempotencyKey(client: Executor, args: CreateIdempotencyKeyArgs): Promise<CreateIdempotencyKeyReturns>;
 
 export type CreateInvoiceArgs = {
-  readonly "amount_cents": number;
-  readonly "currency_code": string;
-  readonly "organization_id": string;
+  readonly "amountCents": number;
+  readonly "currencyCode": string;
+  readonly "organizationId": string;
   readonly "status": ("Pending" | "Paid" | "Partial" | "Cancelled" | "Expired");
-  readonly "plan_id"?: string | null;
+  readonly "planId"?: string | null;
 };
 
 export type CreateInvoiceReturns = {
@@ -83,12 +83,12 @@ export type GetBillingPlanByIdReturns = {
 export function getBillingPlanById(client: Executor, args: GetBillingPlanByIdArgs): Promise<GetBillingPlanByIdReturns>;
 
 export type CreateTaskArgs = {
-  readonly "escrow_amount_cents": number;
-  readonly "executor_id": string;
-  readonly "organization_id": string;
-  readonly "platform_fee_cents": number;
-  readonly "resource_type": ("USD" | "CmsGroups" | "CmsPosts" | "SearchApiRequests");
-  readonly "task_type": string;
+  readonly "escrowAmountCents": number;
+  readonly "executorId": string;
+  readonly "organizationId": string;
+  readonly "platformFeeCents": number;
+  readonly "resourceType": ("USD" | "CmsGroups" | "CmsPosts" | "SearchApiRequests");
+  readonly "taskType": string;
 };
 
 export type CreateTaskReturns = {
@@ -121,7 +121,7 @@ export function getInvoiceById(client: Executor, args: GetInvoiceByIdArgs): Prom
 
 export type GetInvoicesByOrganizationIdArgs = {
   readonly "limit": number;
-  readonly "organization_id": string;
+  readonly "organizationId": string;
 };
 
 export type GetInvoicesByOrganizationIdReturns = Array<{
@@ -164,15 +164,15 @@ export type GetPendingTasksReturns = Array<{
 export function getPendingTasks(client: Executor): Promise<GetPendingTasksReturns>;
 
 export type CreateLedgerEntryArgs = {
-  readonly "amount_cents": number;
-  readonly "current_balance_cents": number;
-  readonly "organization_id": string;
-  readonly "resource_type": ("USD" | "CmsGroups" | "CmsPosts" | "SearchApiRequests");
+  readonly "amountCents": number;
+  readonly "currentBalanceCents": number;
+  readonly "organizationId": string;
+  readonly "resourceType": ("USD" | "CmsGroups" | "CmsPosts" | "SearchApiRequests");
   readonly "status": ("Pending" | "Completed" | "Failed");
-  readonly "task_id": string;
-  readonly "transaction_type": ("Credit" | "Debit" | "EscrowLock" | "EscrowRelease" | "Refund");
+  readonly "taskId": string;
+  readonly "transactionType": ("Credit" | "Debit" | "EscrowLock" | "EscrowRelease" | "Refund");
   readonly "description"?: string | null;
-  readonly "executor_id"?: string | null;
+  readonly "executorId"?: string | null;
 };
 
 export type CreateLedgerEntryReturns = {
@@ -193,8 +193,8 @@ export function markInvoicePaid(client: Executor, args: MarkInvoicePaidArgs): Pr
 
 export type UpdateInvoiceNowPaymentsArgs = {
   readonly "id": string;
-  readonly "np_invoice_id": string;
-  readonly "np_payment_url": string;
+  readonly "npInvoiceId": string;
+  readonly "npPaymentUrl": string;
 };
 
 export type UpdateInvoiceNowPaymentsReturns = {
@@ -240,7 +240,7 @@ export type UpdateTaskStatusArgs = {
   readonly "id": string;
   readonly "status": ("Pending" | "Processing" | "Completed" | "Failed");
   readonly "error"?: string | null;
-  readonly "result_json"?: string | null;
+  readonly "resultJson"?: string | null;
 };
 
 export type UpdateTaskStatusReturns = {
@@ -251,7 +251,7 @@ export function updateTaskStatus(client: Executor, args: UpdateTaskStatusArgs): 
 
 export type GetLedgerByOrganizationIdArgs = {
   readonly "limit": number;
-  readonly "organization_id": string;
+  readonly "organizationId": string;
 };
 
 export type GetLedgerByOrganizationIdReturns = Array<{
@@ -272,7 +272,7 @@ export type GetLedgerByOrganizationIdReturns = Array<{
 export function getLedgerByOrganizationId(client: Executor, args: GetLedgerByOrganizationIdArgs): Promise<GetLedgerByOrganizationIdReturns>;
 
 export type GetWalletByOrganizationIdArgs = {
-  readonly "organization_id": string;
+  readonly "organizationId": string;
 };
 
 export type GetWalletByOrganizationIdReturns = {
@@ -290,7 +290,7 @@ export type GetWalletByOrganizationIdReturns = {
 export function getWalletByOrganizationId(client: Executor, args: GetWalletByOrganizationIdArgs): Promise<GetWalletByOrganizationIdReturns>;
 
 export type CreateWalletArgs = {
-  readonly "organization_id": string;
+  readonly "organizationId": string;
 };
 
 export type CreateWalletReturns = {
@@ -300,7 +300,7 @@ export type CreateWalletReturns = {
 export function createWallet(client: Executor, args: CreateWalletArgs): Promise<CreateWalletReturns>;
 
 export type UpdateWalletBalancesArgs = {
-  readonly "balances_json": string;
+  readonly "balancesJson": string;
   readonly "id": string;
 };
 
@@ -311,9 +311,9 @@ export type UpdateWalletBalancesReturns = {
 export function updateWalletBalances(client: Executor, args: UpdateWalletBalancesArgs): Promise<UpdateWalletBalancesReturns>;
 
 export type UpdateWalletPlanArgs = {
-  readonly "expires_at": Date;
+  readonly "expiresAt": Date;
   readonly "id": string;
-  readonly "plan_id": string;
+  readonly "planId": string;
 };
 
 export type UpdateWalletPlanReturns = {

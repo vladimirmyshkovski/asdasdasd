@@ -1,5 +1,5 @@
 insert OrganizationResourceWallet {
-  organizationId := <uuid>$organization_id,
+  organizationId := <uuid>$organizationId,
   balancesJson := '{}',
   planExpiresAt := datetime_of_statement(),
   isActive := true

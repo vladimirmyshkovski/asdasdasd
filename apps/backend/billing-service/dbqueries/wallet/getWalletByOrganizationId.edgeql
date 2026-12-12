@@ -1,1 +1,1 @@
-select OrganizationResourceWallet { * } filter .organizationId = <uuid>$organization_id and .isDeleted = false limit 1
+select OrganizationResourceWallet { * } filter .organizationId = <uuid>$organizationId and .isDeleted = false limit 1
