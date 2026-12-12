@@ -1,7 +1,7 @@
 # Task #213: cms-service §1 — remove boundary casts in publication mapping
 
-**Status**: In Progress
-**Branch**: `feature/213-cms-publication-casts`
+**Status**: Done
+**Branch**: `feature/213-cms-publication-casts` (merged as `c420929ea`, PR #263, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §1; `docs/audits/cms-service-reaudit-2026-12-10.md` §1.
 
 ---
@@ -26,8 +26,8 @@ query or the proto DTO would compile and surface only at runtime.
 
 ## Acceptance
 
-- [ ] neither `as unknown as` nor `as never` remains in
+- [x] neither `as unknown as` nor `as never` remains in
       `apps/backend/cms-service/src/publication/publication.service.ts`
-- [ ] `pnpm --filter @kvads/cms-service lint/build/test` — green
-- [ ] cms publication e2e unchanged (same REST payloads)
-- [ ] readiness JSON/MD updated
+- [x] `pnpm --filter @kvads/cms-service lint/build/test` — green (14 suites / 62 tests)
+- [x] cms publication e2e unchanged (same REST payloads)
+- [x] readiness JSON/MD updated
