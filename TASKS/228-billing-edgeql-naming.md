@@ -1,6 +1,6 @@
 # Task #228: billing-service §12 — camelCase EdgeQL parameters
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/228-billing-edgeql-naming`
 **Source**: `docs/PRODUCTION_READINESS.json` → billing-service `t3_backlog`
 ("§12 EdgeQL parameter naming convention refactor ($organization_id ->

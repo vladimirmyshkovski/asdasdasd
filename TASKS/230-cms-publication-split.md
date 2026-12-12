@@ -1,6 +1,6 @@
 # Task #230: cms-service §12 — split `publication.service.ts` (finish the publisher extraction)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/230-cms-publication-split`
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog`
 ("Split publication.service.ts and merge the two publish implementations").

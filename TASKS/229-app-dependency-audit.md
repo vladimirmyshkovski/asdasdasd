@@ -1,6 +1,6 @@
 # Task #229: app §12 — `pnpm audit` in a memory-bounded job
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/229-app-dependency-audit`
 **Source**: `docs/PRODUCTION_READINESS.json` → app `t3_backlog`
 ("pnpm audit in a memory-bounded job"); `docs/audits/frontend-app-reaudit-2026-12-10.md`
