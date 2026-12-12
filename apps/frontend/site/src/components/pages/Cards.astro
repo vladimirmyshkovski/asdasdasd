@@ -21,24 +21,22 @@ const cards = [
     {t("cards.title")}
   </h2>
   <div class="grid gap-8 md:grid-cols-2">
-    {
-      cards.map((card) => (
-        <article class="card bg-base-100 shadow-xl">
-          <figure>
-            <Image
-              src={card.image}
-              alt=""
-              width={400}
-              height={225}
-              loading="lazy"
-            />
-          </figure>
-          <div class="card-body">
-            <h3 class="card-title">{card.title}</h3>
-            <p>{card.text}</p>
-          </div>
-        </article>
-      ))
-    }
+    {cards.map((card) => (
+      <article class="card bg-base-100 shadow-xl">
+        <figure>
+          <Image
+            src={card.image}
+            alt=""
+            width={400}
+            height={225}
+            loading="lazy"
+          />
+        </figure>
+        <div class="card-body">
+          <h3 class="card-title">{card.title}</h3>
+          <p>{card.text}</p>
+        </div>
+      </article>
+    ))}
   </div>
 </section>

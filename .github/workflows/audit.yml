@@ -21,7 +21,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.9.0
+          node-version: 22.23.4
       # pnpm audit builds the whole dependency graph in memory; the default
       # 4 GB heap OOMs on this lockfile, so the bound is explicit.
       - name: pnpm audit
