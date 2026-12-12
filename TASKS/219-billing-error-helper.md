@@ -31,7 +31,7 @@ Every other gateway domain maps downstream failures through a
   `FAILED_PRECONDITION` → 409, `DEADLINE_EXCEEDED` → 504, everything else
   (incl. `UNKNOWN`, `INTERNAL`, `UNAVAILABLE`) → 502. The original message is
   preserved, replaced only when empty.
-- `BillingService` wraps its eight delegations in try/catch and rethrows the
+- `BillingService` wraps its seven delegations in try/catch and rethrows the
   mapped exception; the clients stay thin.
 - billing-service `activatePlan` answers a missing plan with a real
   `RpcException(NOT_FOUND)` instead of `Error`, so the helper has something
