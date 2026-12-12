@@ -16,7 +16,8 @@ export async function initPostHog(): Promise<void> {
   const key = import.meta.env.PUBLIC_POSTHOG_API_KEY;
   if (!key) return;
 
-  const { default: posthog } = await import("posthog-js");
+  // Slim build: no session recording/surveys, 57 kB gzip vs 137 kB.
+  const { default: posthog } = await import("posthog-js/dist/module.slim");
   posthog.init(key, {
     api_host: import.meta.env.PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
     // This is an authenticated dashboard: autocapture would collect user text.

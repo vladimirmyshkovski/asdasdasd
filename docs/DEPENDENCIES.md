@@ -1,6 +1,36 @@
 # Dependencies
 
-> Last updated: 2026-12-12
+> Last updated: 2026-12-13
+
+---
+
+## Changes (2026-12-13)
+
+### frontend: dependency refresh within current majors
+- **Updated (app):** `posthog-js` 1.383 → 1.458, `nanostores` 1.3 → 1.5,
+  `@tailwindcss/typography` 0.5.19 → 0.5.20, `sanitize-html` 2.17 → 2.18,
+  `@astrojs/check` 0.9.9 → 0.9.12, `prettier` 3.8 → 3.10,
+  `@typescript-eslint/*` 6.13 → 6.21, `eslint` 8.55 → 8.57.
+- **Updated (site):** `posthog-js` 1.383 → 1.458, `@astrojs/check`
+  0.9.9 → 0.9.12, `@astrojs/ts-plugin` 1.10.9 → 1.11.1, `prettier` 3.8 → 3.10,
+  `@typescript-eslint/*` 6.13 → 6.21, `eslint` 8.55 → 8.57, `typescript`
+  `^5.3` → `^5.9` (already installed), `astro` range `^4.0.3` → `^4.16.19`
+  (already installed).
+- **PostHog slim build:** `apps/frontend/app/src/utils/posthog.ts` imports
+  `posthog-js/dist/module.slim` (57 kB gzip vs 137 kB full). The app uses only
+  `init`/`capture` — no session recording or surveys.
+- **Root devDeps pinned:** `@commitlint/cli`, `@commitlint/config-conventional`,
+  `@semantic-release/github`, `semantic-release` were `"latest"`; pinned to the
+  versions already in the lockfile (21.2.2, 21.2.2, 12.0.9, 25.0.9) so a
+  frontend change does not re-resolve release tooling.
+- **Removed from `pnpm-workspace.yaml`:** the `overrides:` block. pnpm 9 reads
+  overrides only from `pnpm.overrides` in the root `package.json`, so the block
+  was dead — the lockfile still contained versions it forbade (`js-yaml@3`,
+  `ws@8.18`). Remaining advisories: TASKS/233 (backend/transitive) and
+  TASKS/232 (Astro-pinned `astro`, `vite`, `devalue`, `@astrojs/node`).
+- **Verified:** app `lint`/`test`/`build`/`check:bundle`; site
+  `lint`/`check`/`test`/`build`/`check:bundle`. `dompurify` is now 3.5.1 via
+  `posthog-js`.
 
 ---
 
