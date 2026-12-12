@@ -9,6 +9,11 @@ import { OrganizationContextInterceptor } from './common/interceptors/organizati
 import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.interceptor';
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 import { resolveGrpcUrl } from './common/grpc-url';
+import {
+  resolveMetricsPort,
+  startMetricsServer,
+} from './common/metrics/rpc-metrics';
+import { RpcMetricsInterceptor } from './common/metrics/rpc-metrics.interceptor';
 import { initSentry } from '@kvads/sentry-module';
 import { resolveGrpcServerCredentials } from '@kvads/common-module';
 
@@ -42,8 +47,14 @@ async function bootstrap() {
   app.useGlobalFilters(new GlobalRpcExceptionFilter());
   app.useGlobalInterceptors(
     new CorrelationIdInterceptor(),
+    new RpcMetricsInterceptor(),
     new OrganizationContextInterceptor(),
   );
+
+  const metricsPort = resolveMetricsPort();
+  if (metricsPort) {
+    startMetricsServer(metricsPort);
+  }
 
   await app.listen();
 }
