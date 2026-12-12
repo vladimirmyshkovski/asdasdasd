@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import {
   DeleteTelegramAppByIdRequest,
@@ -38,6 +33,7 @@ import {
   parseGRPCResponse,
 } from '@kvads/common-module';
 import { unwrapTelegramAppResponse } from './app.helper';
+import { getTelegramServiceError } from '../telegram-error.helper';
 
 @Injectable()
 @Logger()
@@ -124,7 +120,7 @@ export class TelegramAppService implements OnModuleInit {
     if (response.success) {
       return response.success as unknown as GetAdminedPublicChannelsByIdOutputDto;
     }
-    throw new BadRequestException();
+    throw getTelegramServiceError(response.error, 'channel');
   }
 
   async sendCodeById(

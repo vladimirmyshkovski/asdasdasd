@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -99,7 +100,7 @@ export class TelegramAppController {
     description: 'Delete telegram app by id',
   })
   async deleteTelegramAppById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
@@ -137,7 +138,7 @@ export class TelegramAppController {
     description: 'Get telegram app by id',
   })
   async getTelegramAppById(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @JwtUser() user: JwtUserPayload,
   ): Promise<unknown> {
     const { account: organizationId } = user;
