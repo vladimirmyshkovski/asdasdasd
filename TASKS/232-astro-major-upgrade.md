@@ -1,6 +1,6 @@
 # Task #232: Astro major upgrade (app 3 → 7, site 4 → 7)
 
-**Status**: Planned
+**Status**: In Progress (site done, app pending)
 **Source**: `docs/DEPENDENCIES.md` frontend section; the advisories that
 task #231 cannot patch (`astro`, `vite`, `devalue`, `@astrojs/node`).
 
@@ -21,17 +21,26 @@ the framework itself:
 They cannot be fixed with `pnpm.overrides` — Astro 3/4 APIs do not run on
 Vite 5/6 or `@astrojs/node` 11.
 
-## Plan (not started)
+## Progress
 
-1. Site first (smaller, 5 pages, Astro 4 → 7): `astro@7`, `@astrojs/node@11`,
-   `@astrojs/netlify@8`, `@astrojs/tailwind` → Tailwind 4 integration or
-   `@tailwindcss/vite`, check `ViewTransitions` → `ClientRouter`,
-   `output`/`adapter` changes, Node 22.9 already satisfied.
-2. App after site is green: Astro 3 → 7, 89 pages. Expect
-   `Astro.glob` removal, `astro:assets` changes, middleware API, HTMX/Quill
-   bootstrap still inline (CSP nonce task is separate).
-3. Tailwind 3 → 4 and daisyUI 2 → 5 are separate majors; decide whether they
-   ride along or stay.
+### Site (done, PR #282, squash `ca27e3c63`)
+- `astro` 4.16.19 → 7.5.1, `@astrojs/node` 7.0.4 → 11.2.0,
+  `@astrojs/netlify` 3.1.1 → 8.2.15.
+- `@astrojs/tailwind` removed (supports Astro ≤ 5); Tailwind 3.4 + daisyUI 2.52
+  stay via `postcss.config.cjs` + `autoprefixer`.
+- `ViewTransitions` → `ClientRouter`; Netlify adapter imported from the root
+  export (`functionPerRoute` removed in v8); adapter moved to `devDependencies`.
+- Node 22.9.0 → 22.23.4 (Astro 7 requires `>=22.23.4`) in the workflows, site
+  Dockerfile and site `engines`.
+- Site audit: 13 → 0 high/critical.
+
+### App (next)
+1. Astro 3 → 7, 180 files. `Astro.glob` / content collections are dead code
+   (`src/content/` is unused starter leftovers) — delete instead of migrating.
+2. `@astrojs/tailwind` → PostCSS (same as site); `ViewTransitions` →
+   `ClientRouter` in `Layout.astro` / `Dashboard.astro`.
+3. Node 22.23.4 in the app Dockerfile and `engines` (workflows already bumped).
+4. Tailwind 3 → 4 and daisyUI 2 → 5 remain separate majors.
 
 ## Non-goals
 
