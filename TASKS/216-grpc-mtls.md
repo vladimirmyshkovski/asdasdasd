@@ -1,7 +1,7 @@
 # Task #216: gRPC mTLS for auth-service and cms-service (plan)
 
-**Status**: Planned (after #215)
-**Branch**: `feature/216-grpc-mtls` (not created yet)
+**Status**: Done
+**Branch**: `feature/216-grpc-mtls` (merged as `c9c0b9999`, PR #266, 2026-12-12)
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service §5 (+2), cms-service
 §5 (+2); both audits note "TLS/mTLS on the gRPC port; TLS is terminated by the
 network today".
