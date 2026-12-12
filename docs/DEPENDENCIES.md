@@ -6,6 +6,22 @@
 
 ## Changes (2026-12-13)
 
+### site: Astro 4 → 7
+- **Updated:** `astro` 4.16.19 → 7.5.1, `@astrojs/node` 7.0.4 → 11.2.0,
+  `@astrojs/netlify` 3.1.1 → 8.2.15, `prettier-plugin-astro` 0.14.1 → 1.1.2.
+- **Removed:** `@astrojs/tailwind` (6.x supports Astro ≤ 5). Tailwind 3 and
+  daisyUI 2 stay via `postcss.config.cjs` + `autoprefixer`.
+- **Code:** `ViewTransitions` → `ClientRouter`; Netlify adapter imported from
+  `@astrojs/netlify` (`functionPerRoute` was removed in v8).
+- **Dev-only:** `@astrojs/netlify` moved to `devDependencies` — it is a
+  build-time adapter and the Node Docker image never loads it, so its
+  build-tool tree stays out of the production audit. `fast-uri` pinned to
+  `^3.1.7` for the remaining dev tree.
+- **Node:** 22.9.0 → 22.23.4 (Astro 7 requires `>=22.23.4`) in the workflows,
+  the site Dockerfile and the site `engines`.
+- **Verified:** site `check` 0 errors, `build` (node + netlify adapters),
+  `lint`, 5 tests, `check:bundle` (4 chunks).
+
 ### security: effective `pnpm.overrides` + Nest 11.2.12
 - **Fixed:** the `overrides:` block in `pnpm-workspace.yaml` never applied —
   pnpm 9 reads only `pnpm.overrides` in the root `package.json`. The rules now

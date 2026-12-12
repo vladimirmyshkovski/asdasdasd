@@ -23,7 +23,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.9.0
+          node-version: 22.23.4
       - name: Install protoc
         run: |
           if ! command -v protoc >/dev/null; then
@@ -47,7 +47,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.9.0
+          node-version: 22.23.4
       - name: Install protoc
         run: |
           if ! command -v protoc >/dev/null; then

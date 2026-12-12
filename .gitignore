@@ -77,3 +77,6 @@ modules/*/node_modules/.bin/
 
 # Generated internal gRPC certs (dev/CI only)
 infra/*/certs/
+
+# Netlify build output
+.netlify/

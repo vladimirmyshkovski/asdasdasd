@@ -16,10 +16,8 @@
     "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
-    "@astrojs/netlify": "^3.1.1",
-    "@astrojs/node": "^7.0.4",
-    "@astrojs/tailwind": "^5.1.5",
-    "astro": "^4.16.19",
+    "@astrojs/node": "^11.2.0",
+    "astro": "^7.5.1",
     "daisyui": "^2.52.0",
     "posthog-js": "^1.458.9",
     "tailwindcss": "^3.4.19",
@@ -35,11 +33,14 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "prettier": "^3.10.2",
     "prettier-config-standard": "^7.0.0",
-    "prettier-plugin-astro": "^0.14.1",
-    "typescript": "^5.9.3"
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.35",
+    "@astrojs/netlify": "^8.2.15"
   },
   "engines": {
-    "node": "22.9.0",
+    "node": "22.23.4",
     "pnpm": ">=8.0.0",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"

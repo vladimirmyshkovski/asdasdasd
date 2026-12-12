@@ -14,10 +14,13 @@ const appUrl = import.meta.env.PUBLIC_APP_URL ?? "https://app.website.com";
   <div class="hero-overlay bg-opacity-60"></div>
   <div class="hero-content text-center text-neutral-content">
     <div class="max-w-xl">
-      <h1 id="hero-title" class="mb-5 text-5xl font-bold">{t("hero.title")}</h1>
+      <h1 id="hero-title" class="mb-5 text-5xl font-bold">
+        {t("hero.title")}
+      </h1>
       <p class="mb-8 text-lg">{t("hero.description")}</p>
-      <a href={appUrl} class="btn btn-primary" rel="noopener">{t("hero.cta")}</a
-      >
+      <a href={appUrl} class="btn btn-primary" rel="noopener">
+        {t("hero.cta")}
+      </a>
     </div>
   </div>
 </section>

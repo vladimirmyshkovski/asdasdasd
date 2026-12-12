@@ -1,6 +1,6 @@
 ---
 import Footer from "../components/base/Footer.astro";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import { useTranslations } from "../i18n";
 
 export interface Props {
@@ -67,8 +67,7 @@ const jsonLd = JSON.stringify({
     <meta name="twitter:image" content={ogImage} />
 
     <script is:inline type="application/ld+json" set:html={jsonLd} />
-
-    <ViewTransitions />
+    <ClientRouter />
     <script>
       // Analytics and RUM stay out of the critical path; load after the page is idle.
       const start = () => {

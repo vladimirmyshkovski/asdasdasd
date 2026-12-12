@@ -20,21 +20,23 @@ const appUrl = import.meta.env.PUBLIC_APP_URL ?? "https://app.website.com";
     aria-label="Main"
   >
     <div class="flex-1">
-      <a href={indexUrl} class="btn btn-ghost normal-case text-xl"
-        >{t("nav.home")}</a
-      >
+      <a href={indexUrl} class="btn btn-ghost normal-case text-xl">
+        {t("nav.home")}
+      </a>
     </div>
     <ul class="flex-none menu menu-horizontal items-center gap-2">
-      <li><a href={aboutUrl}>{t("nav.about")}</a></li>
       <li>
-        <a href={switchUrl} hreflang={otherLocale} lang={otherLocale}
-          >{otherLocale.toUpperCase()}</a
-        >
+        <a href={aboutUrl}>{t("nav.about")}</a>
       </li>
       <li>
-        <a href={appUrl} class="btn btn-outline btn-success" rel="noopener"
-          >{t("nav.login")}</a
-        >
+        <a href={switchUrl} hreflang={otherLocale} lang={otherLocale}>
+          {otherLocale.toUpperCase()}
+        </a>
+      </li>
+      <li>
+        <a href={appUrl} class="btn btn-outline btn-success" rel="noopener">
+          {t("nav.login")}
+        </a>
       </li>
     </ul>
   </nav>

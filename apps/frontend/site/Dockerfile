@@ -2,7 +2,7 @@
 # ==========================================
 # Stage 1: Builder
 # ==========================================
-FROM node:22.9.0-alpine AS builder
+FROM node:22.23.4-alpine AS builder
 WORKDIR /usr/src/app
 
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
@@ -26,7 +26,7 @@ RUN pnpm --filter site --prod deploy /prod && \
 # ==========================================
 # Stage 2: Runner
 # ==========================================
-FROM node:22.9.0-alpine AS runner
+FROM node:22.23.4-alpine AS runner
 WORKDIR /usr/src/app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
