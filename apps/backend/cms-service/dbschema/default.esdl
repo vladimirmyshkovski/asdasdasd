@@ -47,6 +47,12 @@ module default {
       default := 0;
     };
     required amountId: uuid;
+    # Client-supplied key: a retried create returns the existing order
+    # instead of charging again. Must be a UUID: uniqueness is platform-wide,
+    # while lookups are scoped to the caller's organization.
+    idempotencyKey: str {
+      constraint exclusive;
+    };
     expireAt: datetime;
 
     archivedExecutions := (( select .executions filter .status = PublicationActionOrderStatus.Archived ));

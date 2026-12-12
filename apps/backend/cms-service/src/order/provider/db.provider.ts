@@ -17,6 +17,8 @@ import {
   getPublicationEmojisOrderExecutionById,
   getPublicationEmojisOrderExecutionsByTelegramAppId,
   getActivePublicationEmojisOrderExecutionActors,
+  getPublicationActionOrderByIdempotencyKey,
+  deletePublicationActionOrderById,
   CreatePublicationJoinsOrderArgs,
   CreatePublicationJoinsOrderReturns,
   CreatePublicationJoinsOrderExecutionArgs,
@@ -50,6 +52,10 @@ import {
   GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   GetPublicationEmojisOrderExecutionByOrderAndAppReturns,
   GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs,
+  GetPublicationActionOrderByIdempotencyKeyArgs,
+  GetPublicationActionOrderByIdempotencyKeyReturns,
+  DeletePublicationActionOrderByIdArgs,
+  DeletePublicationActionOrderByIdReturns,
 } from '../../../edgeql/queries';
 import { getLogger } from '../order.logger';
 
@@ -247,6 +253,28 @@ export class PublicationActionOrderDatabaseProvider {
     request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   ): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns> {
     return await getPublicationEmojisOrderExecutionByOrderAndApp(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationActionOrderByIdempotencyKey(
+    request: GetPublicationActionOrderByIdempotencyKeyArgs,
+  ): Promise<GetPublicationActionOrderByIdempotencyKeyReturns> {
+    return await getPublicationActionOrderByIdempotencyKey(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async deletePublicationActionOrderById(
+    request: DeletePublicationActionOrderByIdArgs,
+  ): Promise<DeletePublicationActionOrderByIdReturns> {
+    return await deletePublicationActionOrderById(
       this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),

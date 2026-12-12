@@ -37,6 +37,8 @@ message CreatePublicationJoinsOrderRequest {
   string startDate = 4;
   string endDate = 5;
   optional string expireDate = 6;
+  // Client-supplied retry key: a repeat create returns the existing order.
+  optional string idempotencyKey = 7;
 
   // Tenant scope injected from the authenticated caller; cms-service
   // overwrites it from gRPC metadata and rejects a missing value.
@@ -158,6 +160,8 @@ message CreatePublicationViewsOrderRequest {
   string startDate = 4;
   string endDate = 5;
   optional string expireDate = 6;
+  // Client-supplied retry key: a repeat create returns the existing order.
+  optional string idempotencyKey = 7;
 
   // Tenant scope injected from the authenticated caller; cms-service
   // overwrites it from gRPC metadata and rejects a missing value.
@@ -284,6 +288,8 @@ message CreatePublicationEmojisOrderRequest {
   string startDate = 5;
   string endDate = 6;
   optional string expireDate = 7;
+  // Client-supplied retry key: a repeat create returns the existing order.
+  optional string idempotencyKey = 8;
 
   // Tenant scope injected from the authenticated caller; cms-service
   // overwrites it from gRPC metadata and rejects a missing value.

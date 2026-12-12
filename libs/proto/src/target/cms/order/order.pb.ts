@@ -29,6 +29,10 @@ export interface CreatePublicationJoinsOrderRequest {
   expireDate?:
     | string
     | undefined;
+  /** Client-supplied retry key: a repeat create returns the existing order. */
+  idempotencyKey?:
+    | string
+    | undefined;
   /**
    * Tenant scope injected from the authenticated caller; cms-service
    * overwrites it from gRPC metadata and rejects a missing value.
@@ -139,6 +143,10 @@ export interface CreatePublicationViewsOrderRequest {
   startDate: string;
   endDate: string;
   expireDate?:
+    | string
+    | undefined;
+  /** Client-supplied retry key: a repeat create returns the existing order. */
+  idempotencyKey?:
     | string
     | undefined;
   /**
@@ -256,6 +264,10 @@ export interface CreatePublicationEmojisOrderRequest {
   startDate: string;
   endDate: string;
   expireDate?:
+    | string
+    | undefined;
+  /** Client-supplied retry key: a repeat create returns the existing order. */
+  idempotencyKey?:
     | string
     | undefined;
   /**

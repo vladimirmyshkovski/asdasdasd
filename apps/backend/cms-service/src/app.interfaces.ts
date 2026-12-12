@@ -319,6 +319,7 @@ export namespace $default {
     "completedExecutionsCount": number;
     "canceledExecutionsCount": number;
     "archivedExecutionsCount": number;
+    "idempotencyKey"?: string | null;
     "expireAt"?: Date | null;
     "publication": Publication;
     "executions": PublicationActionOrderExecution[];

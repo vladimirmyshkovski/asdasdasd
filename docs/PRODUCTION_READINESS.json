@@ -339,14 +339,9 @@
           "item": "Split publication.service.ts and merge the two publish implementations",
           "section": "12",
           "points_potential": 1
-        },
-        {
-          "item": "Financial idempotency keys for order creation",
-          "section": "19",
-          "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. T3 work: §4 closed in #212 (publication write + order mutation throttles), §1 closed in #213 (the publication row→proto mapping no longer uses `as unknown as`; the EdgeQL `content: null` vs optional proto field difference is mapped explicitly). §5 closed in #216 (mTLS on the gRPC port; production boot requires the TLS env). §7 closed in #222: kvads_cms_service_rpc_total{method,result} via a global interceptor, opt-in CMS_METRICS_PORT serving /metrics; the correlation-id-in-error-payload half is not possible (gRPC Status has no fields), x-request-id correlation stays in logs/Sentry. §18 closed in #224 (F21): platform-priced orders credit the account in `PLATFORM_TREASURY_ACCOUNT_ID` instead of looping back to the payer, and emoji execution pays the app owner directly — the balance now actually drops (`income - outcome` no longer cancels). Remaining: publication.service split, legacy PublicationJob removal plan, financial idempotency keys."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. T3 work: §4 closed in #212 (publication write + order mutation throttles), §1 closed in #213 (the publication row→proto mapping no longer uses `as unknown as`; the EdgeQL `content: null` vs optional proto field difference is mapped explicitly). §5 closed in #216 (mTLS on the gRPC port; production boot requires the TLS env). §7 closed in #222: kvads_cms_service_rpc_total{method,result} via a global interceptor, opt-in CMS_METRICS_PORT serving /metrics; the correlation-id-in-error-payload half is not possible (gRPC Status has no fields), x-request-id correlation stays in logs/Sentry. §18 closed in #224 (F21): platform-priced orders credit the account in `PLATFORM_TREASURY_ACCOUNT_ID` instead of looping back to the payer, and emoji execution pays the app owner directly — the balance now actually drops (`income - outcome` no longer cancels). §19 closed in #226: order creation accepts a client `idempotencyKey` (unique, org-scoped lookup); a replay returns the stored order without a second charge, a lost insert race resolves to the winner, and a failed charge deletes the just-created order so a retry cannot get it for free. Remaining: publication.service split."
     },
     "site": {
       "scope": "apps/frontend/site/",

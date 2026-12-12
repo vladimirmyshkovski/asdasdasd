@@ -80,6 +80,18 @@ export class CreatePublicationJoinsOrderRequestDto implements CreatePublicationJ
 
   @ApiProperty({
     description:
+      'Optional client retry key (UUID4); a repeated create returns the existing order',
+    example: '487cba72-7e5a-11ed-846e-032c05ae1619',
+    format: 'string',
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsUUID()
+  idempotencyKey?: string;
+
+  @ApiProperty({
+    description:
       'Payment amount value (gateway-injected, used to create payment amount via PaymentService)',
     example: 5000,
     format: 'int32',

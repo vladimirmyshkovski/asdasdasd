@@ -1002,3 +1002,26 @@ set {
 }
 
 module.exports.updatePublicationById = updatePublicationById;
+
+
+async function getPublicationActionOrderByIdempotencyKey(client, args) {
+  return client.querySingle(`\
+select PublicationActionOrder {
+  id,
+} filter .idempotencyKey = <str>$idempotencyKey
+  and .publication.organizationId = <uuid>$organizationId
+limit 1`, args);
+
+}
+
+module.exports.getPublicationActionOrderByIdempotencyKey = getPublicationActionOrderByIdempotencyKey;
+
+async function deletePublicationActionOrderById(client, args) {
+  return client.querySingle(`\
+delete PublicationActionOrder
+filter .id = <uuid>$id
+  and .publication.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.deletePublicationActionOrderById = deletePublicationActionOrderById;

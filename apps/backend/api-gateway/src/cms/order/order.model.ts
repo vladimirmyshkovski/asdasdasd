@@ -72,6 +72,9 @@ export class CreatePublicationJoinsOrderInput implements CreatePublicationJoinsO
   @Field(() => String)
   endDate: string;
 
+  @Field(() => String, { nullable: true })
+  idempotencyKey?: string;
+
   @HideField()
   amountId: string;
 
@@ -110,6 +113,9 @@ export class CreatePublicationViewsOrderInput implements CreatePublicationViewsO
 
   @Field(() => String)
   endDate: string;
+
+  @Field(() => String, { nullable: true })
+  idempotencyKey?: string;
 
   @HideField()
   amountId: string;
@@ -152,6 +158,9 @@ export class CreatePublicationEmojisOrderInput implements CreatePublicationEmoji
 
   @Field(() => PublicationEmojiInput)
   emoji: PublicationEmojiInput;
+
+  @Field(() => String, { nullable: true })
+  idempotencyKey?: string;
 
   @HideField()
   amountId: string;
