@@ -17,11 +17,10 @@
     "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^6.1.0",
-    "@astrojs/tailwind": "^5.1.5",
+    "@astrojs/node": "^11.2.0",
     "@kvads/gql": "workspace:^",
     "@tailwindcss/typography": "^0.5.20",
-    "astro": "^3.6.5",
+    "astro": "^7.5.1",
     "daisyui": "^2.52.0",
     "nanostores": "^1.5.5",
     "posthog-js": "^1.458.9",
@@ -37,11 +36,13 @@
     "eslint": "^8.57.1",
     "eslint-plugin-astro": "^1.7.0",
     "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^0.14.1",
-    "typescript": "^5.9.3"
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.35"
   },
   "engines": {
-    "node": "22.9.0",
+    "node": "22.23.4",
     "pnpm": ">=8.0.0",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"

@@ -3,7 +3,7 @@
   "compilerOptions": {
     "jsx": "react",
     "verbatimModuleSyntax": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
       "@trpc/*": [
@@ -23,9 +23,6 @@
       ],
       "@common/*": [
         "src/common/*"
-      ],
-      "@content/*": [
-        "src/content/*"
       ]
     },
     "strictNullChecks": true,

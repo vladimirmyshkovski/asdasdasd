@@ -6,6 +6,27 @@
 
 ## Changes (2026-12-13)
 
+### app: Astro 3 → 7
+- **Updated:** `astro` 3.6.5 → 7.5.1, `@astrojs/node` 6.1.0 → 11.2.0,
+  `prettier-plugin-astro` 0.14.1 → 1.1.2.
+- **Removed:** `@astrojs/tailwind` (supports Astro ≤ 5). Tailwind 3.4 and
+  daisyUI 2.52 stay via `postcss.config.cjs` + `autoprefixer`.
+- **Code:** `ViewTransitions` → `ClientRouter` in `Layout.astro` and
+  `Dashboard.astro`; the PostHog client type now comes from
+  `posthog-js/dist/module.slim` (matches the #231 import).
+- **Deleted:** dead Astro-starter `src/content/` (unused markdown, no
+  `getCollection` calls) and the stale `types.generated.d.ts`; the `@content`
+  alias is gone.
+- **tsconfig:** `moduleResolution` `node` → `bundler` (Astro 7 uses package
+  exports).
+- **Node:** 22.23.4 in the app Dockerfile and `engines` (workflows were bumped
+  with the site migration).
+- **Verified:** app `build`, `lint`, 3 tests, `check:bundle` (6 chunks);
+  audit high/critical 16 → 2 (the two left are `@graphql-tools/utils` 11 →
+  12, a separate major). `astro check` still reports 76 pre-existing
+  strict-mode errors (GraphQL model mismatches, `unknown` catch clauses); it
+  is not part of CI and is a separate cleanup.
+
 ### site: Astro 4 → 7
 - **Updated:** `astro` 4.16.19 → 7.5.1, `@astrojs/node` 7.0.4 → 11.2.0,
   `@astrojs/netlify` 3.1.1 → 8.2.15, `prettier-plugin-astro` 0.14.1 → 1.1.2.

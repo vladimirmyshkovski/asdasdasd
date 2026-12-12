@@ -1,5 +1,4 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
 import node from "@astrojs/node";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
@@ -9,14 +8,13 @@ var adapter = node({
     mode: "standalone",
 });
 // https://astro.build/config
-// experimental: none. View transitions are stable in Astro 3; actions/i18n are
-// not used by this single-locale admin app.
+// experimental: none. Actions and i18n are not used by this single-locale
+// admin app.
 export default defineConfig({
     // Used for canonical URLs and absolute redirects; override per deployment.
     site: process.env.PUBLIC_SITE_URL ?? "http://localhost:3000",
     output: "server",
     adapter: adapter,
-    integrations: [tailwind()],
     server: { port: 3000 },
     vite: {
         server: {
@@ -34,7 +32,6 @@ export default defineConfig({
                 "@utils": resolve(__dirname, "./src/utils"),
                 "@store": resolve(__dirname, "./src/store"),
                 "@common": resolve(__dirname, "./src/common"),
-                "@content": resolve(__dirname, "./src/content"),
             },
         },
     },

@@ -1,7 +1,7 @@
 ---
 import Drawer from '../components/base/Drawer.astro';
 import Navbar from '../components/base/Navbar.astro';
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 
 export interface Props {
   title: string;
@@ -22,7 +22,7 @@ const { title } = Astro.props;
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={title} />
     <title>{title}</title>
-    <ViewTransitions />
+    <ClientRouter />
     <style is:global>
       @media (prefers-reduced-motion: reduce) {
         *,
