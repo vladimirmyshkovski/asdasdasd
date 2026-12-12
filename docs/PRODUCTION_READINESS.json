@@ -409,14 +409,9 @@
           "item": "Resolve F21 payment from == to (product decision)",
           "section": "18",
           "points_potential": 1
-        },
-        {
-          "item": "Remove the remaining boundary casts in publication DTO mapping",
-          "section": "1",
-          "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. §4 closed in #212: publication writes (resend/create/update/publish/delete) and the order creation/execution mutations carry per-endpoint 20 req/60 s throttles on top of the global guard; reads stay on the global limit. T3 remaining: TLS/mTLS, service metrics + correlation in the proto error shape, publication.service split, legacy PublicationJob removal plan, financial idempotency keys, F21 payment source, DTO boundary casts."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. T3 work: §4 closed in #212 (publication write + order mutation throttles), §1 closed in #213 (the publication row→proto mapping no longer uses `as unknown as`; the EdgeQL `content: null` vs optional proto field difference is mapped explicitly). Remaining: TLS/mTLS, service metrics + correlation in the proto error shape, publication.service split, legacy PublicationJob removal plan, financial idempotency keys, F21 payment source."
     },
     "site": {
       "scope": "apps/frontend/site/",

@@ -375,7 +375,7 @@ export class PublicationService {
         message: `Publication ${request.id} not found`,
       });
     }
-    return publication as unknown as GetPublicationByIdOutputDto;
+    return publication;
   }
 
   async getPublicationsByPlanChannelId(
@@ -397,8 +397,16 @@ export class PublicationService {
     }
     return {
       success: {
-        publications,
-      } as unknown as GetPublicationsByPlanChannelIdSuccessResponseDto,
+        // EdgeQL returns null for the nullable columns (channelId, postId,
+        // content) while the proto fields are optional (`undefined`), and
+        // proto3 omits both on the wire — map them instead of casting.
+        publications: publications.map((publication) => ({
+          ...publication,
+          channelId: publication.channelId ?? undefined,
+          postId: publication.postId ?? undefined,
+          content: publication.content ?? undefined,
+        })),
+      },
     };
   }
 
