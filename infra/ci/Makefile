@@ -12,6 +12,8 @@ TEST_DIR     := $(CURDIR)/../../apps/backend/api-gateway
 .PHONY: up down test reset logs ps help
 
 up:
+	@echo "==> Generating internal gRPC certs..."
+	@bash ../certs/generate.sh $(CURDIR)/certs
 	@echo "==> Pulling base CI images..."
 	REGISTRY=$(REGISTRY) AUTH_TAG=$(AUTH_TAG) API_TAG=$(API_TAG) CMS_TAG=$(CMS_TAG) TELEGRAM_TAG=$(TELEGRAM_TAG) EDGEDB_TAG=$(EDGEDB_TAG) \
 		docker compose -f $(COMPOSE_FILE) pull edgedb redis 2>/dev/null || true
@@ -42,10 +44,15 @@ up:
 down:
 	@echo "==> Stopping CI stack..."
 	docker compose -f $(COMPOSE_FILE) down -v
+	@rm -rf $(CURDIR)/certs
 
 test: up
 	@echo "==> Running e2e tests..."
-	@cd $(TEST_DIR) && pnpm test:e2e
+	@cd $(TEST_DIR) && \
+		GRPC_TLS_CA=$(CURDIR)/certs/ca.crt \
+		GRPC_TLS_CLIENT_CERT=$(CURDIR)/certs/client.crt \
+		GRPC_TLS_CLIENT_KEY=$(CURDIR)/certs/client.key \
+		pnpm test:e2e
 	@echo "==> Tests done. Stack still running. Use 'make down' to stop."
 
 reset: down

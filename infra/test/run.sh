@@ -60,6 +60,9 @@ echo "==> [1/5] Freeing ports (6379, 5656, 4000, 4001)..."
 # ----------------------------------------------------------------------------
 # Step 2: Build and start the stack
 # ----------------------------------------------------------------------------
+echo "==> [2/5] Generating internal gRPC certs..."
+bash "$SCRIPT_DIR/../certs/generate.sh" "$SCRIPT_DIR/certs"
+
 echo "==> [2/5] Building and starting local e2e stack..."
 docker compose -f "$COMPOSE_FILE" up -d --build
 
@@ -86,7 +89,11 @@ docker exec -w /workspace/apps/backend/api-gateway kvads-e2e-api sh -c \
      AUTH_GEL_DSN="gel://edgedb:secret@edgedb:5656/auth?tls_security=insecure" \
      TELEGRAM_GEL_DSN="gel://edgedb:secret@edgedb:5656/telegram?tls_security=insecure" \
      TELEGRAM_GRPC_URL="telegram:4003" \
+     AUTH_GRPC_URL="auth:4001" \
      CMS_GRPC_URL="cms:4002" \
+     GRPC_TLS_CA="/certs/ca.crt" \
+     GRPC_TLS_CLIENT_CERT="/certs/client.crt" \
+     GRPC_TLS_CLIENT_KEY="/certs/client.key" \
      pnpm test:e2e' || TEST_EXIT=$?
 
 # ----------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { AUTH_PACKAGE_NAME } from './auth';
 import { initSentry } from '@kvads/sentry-module';
+import { resolveGrpcServerCredentials } from '@kvads/common-module';
 import { GlobalRpcExceptionFilter } from './common/filters/global-rpc-exception.filter';
 import { GrpcDeadlineInterceptor } from './common/interceptors/grpc-deadline.interceptor';
 import { InternalContextInterceptor } from './common/interceptors/internal-context.interceptor';
@@ -68,12 +69,16 @@ function resolveGrpcUrl(): string {
 }
 
 async function bootstrap() {
+  // mTLS on the internal gRPC port; undefined (plaintext) in dev/test,
+  // fail-fast in production.
+  const grpcCredentials = resolveGrpcServerCredentials();
   const app = await NestFactory.createMicroservice<GrpcOptions>(AppModule, {
     transport: Transport.GRPC as Transport.GRPC,
     options: {
       package: [AUTH_PACKAGE_NAME, 'grpc.health.v1'],
       protoPath: AUTH_PROTO_PATHS,
       url: resolveGrpcUrl(),
+      ...(grpcCredentials ? { credentials: grpcCredentials } : {}),
     },
   });
   app.enableShutdownHooks();

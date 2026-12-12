@@ -42,6 +42,7 @@ import {
 import { LEDGER_SERVICE_NAME } from '@proto/billing/ledger.pb';
 import { BILLING_PLAN_SERVICE_NAME } from '@proto/billing/plan.pb';
 import { INVOICE_SERVICE_NAME } from '@proto/billing/invoice.pb';
+import { resolveGrpcClientCredentials } from '@kvads/common-module';
 
 const baseProtoPath = join(
   dirname(require.resolve('@kvads/proto/package.json')),
@@ -49,6 +50,11 @@ const baseProtoPath = join(
 );
 
 const BILLING_SERVICE_URL = process.env.BILLING_SERVICE_URL || 'localhost:4005';
+
+// The internal auth/cms hops carry mTLS when GRPC_TLS_ENABLED=true
+// (required in production); other services stay plaintext for now.
+const tlsCredentials = resolveGrpcClientCredentials();
+const tlsOptions = tlsCredentials ? { credentials: tlsCredentials } : {};
 
 export const options = {
   [ACCOUNT_SERVICE_NAME]: {
@@ -58,6 +64,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/account.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [PLAN_SERVICE_NAME]: {
@@ -67,6 +74,7 @@ export const options = {
       package: CMS_PACKAGE_NAME,
       protoPath: baseProtoPath + '/cms/plan.proto',
       url: process.env.CMS_SERVICE_URL || 'localhost:4002',
+      ...tlsOptions,
     },
   } as const,
   [CONTENT_SERVICE_NAME]: {
@@ -75,6 +83,7 @@ export const options = {
     options: {
       protoPath: baseProtoPath + '/cms/content.proto',
       url: process.env.CMS_SERVICE_URL || 'localhost:4002',
+      ...tlsOptions,
       package: CMS_PACKAGE_NAME,
     },
   } as const,
@@ -84,6 +93,7 @@ export const options = {
     options: {
       protoPath: baseProtoPath + '/cms/publication.proto',
       url: process.env.CMS_SERVICE_URL || 'localhost:4002',
+      ...tlsOptions,
       package: CMS_PACKAGE_NAME,
     },
   } as const,
@@ -93,6 +103,7 @@ export const options = {
     options: {
       protoPath: baseProtoPath + '/cms/order.proto',
       url: process.env.CMS_SERVICE_URL || 'localhost:4002',
+      ...tlsOptions,
       package: CMS_PACKAGE_NAME,
     },
   } as const,
@@ -208,6 +219,7 @@ export const options = {
       package: ORGANIZATION_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/organization.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [TEAM_SERVICE_NAME]: {
@@ -217,6 +229,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/team.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [MEMBER_SERVICE_NAME]: {
@@ -226,6 +239,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/member.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [CUSTOM_ROLE_SERVICE_NAME]: {
@@ -235,6 +249,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/customrole.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [INVITATION_SERVICE_NAME]: {
@@ -244,6 +259,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/invitation.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [API_KEY_SERVICE_NAME]: {
@@ -253,6 +269,7 @@ export const options = {
       package: AUTH_PACKAGE_NAME,
       protoPath: baseProtoPath + '/auth/apikey.proto',
       url: process.env.AUTH_SERVICE_URL || 'localhost:4001',
+      ...tlsOptions,
     },
   } as const,
   [WALLET_SERVICE_NAME]: {

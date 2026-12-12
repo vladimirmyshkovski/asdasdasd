@@ -88,6 +88,10 @@ services:
       NOVU_API_KEY: test-api-key-for-ci
       INTERNAL_CONTEXT_SECRET: ci-test-internal-secret
       AUTH_METRICS_PORT: 9464
+      GRPC_TLS_CERT: /certs/auth.crt
+      GRPC_TLS_KEY: /certs/auth.key
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_REQUIRE_CLIENT_CERT: 'true'
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -99,6 +103,7 @@ services:
       - ../../apps/backend/auth-service/proto:/workspace/apps/backend/auth-service/proto:ro
       - ../../libs:/workspace/libs
       - ../../modules:/workspace/modules:ro
+      - ./certs:/certs:ro
     ports:
       - '127.0.0.1:4001:4001'
     depends_on:
@@ -122,6 +127,10 @@ services:
       QUEUE_PORT: "6379"
       GEL_DSN: gel://edgedb:secret@edgedb:5656/cms?tls_security=insecure
       GEL_CLIENT_TLS_SECURITY: insecure
+      GRPC_TLS_CERT: /certs/cms.crt
+      GRPC_TLS_KEY: /certs/cms.key
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_REQUIRE_CLIENT_CERT: 'true'
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -131,6 +140,7 @@ services:
       - ../../apps/backend/cms-service/package.json:/workspace/apps/backend/cms-service/package.json:ro
       - ../../libs:/workspace/libs:ro
       - ../../modules:/workspace/modules:ro
+      - ./certs:/certs:ro
     ports:
       - '127.0.0.1:4002:4002'
     depends_on:
@@ -189,6 +199,10 @@ services:
       TELEGRAM_SERVICE_URL: telegram:4003
       GEL_DSN: gel://edgedb:secret@edgedb:5656/main?tls_security=insecure
       GEL_CLIENT_TLS_SECURITY: insecure
+      GRPC_TLS_ENABLED: 'true'
+      GRPC_TLS_CA: /certs/ca.crt
+      GRPC_TLS_CLIENT_CERT: /certs/client.crt
+      GRPC_TLS_CLIENT_KEY: /certs/client.key
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -197,6 +211,7 @@ services:
       - ../../apps/backend/telegram-service/proto:/workspace/apps/backend/telegram-service/proto:ro
       - ../../libs:/workspace/libs
       - ../../modules:/workspace/modules
+      - ./certs:/certs:ro
     ports:
       - '127.0.0.1:4000:4000'
     depends_on:

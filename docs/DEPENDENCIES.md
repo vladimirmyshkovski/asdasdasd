@@ -1,6 +1,18 @@
 # Dependencies
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-12
+
+---
+
+## Changes (2026-12-12)
+
+### common-module: gRPC TLS credentials
+- **Added:** `@grpc/grpc-js@^1.14.4` (already the version every backend uses) as a
+  direct dependency. `lib/grpc/tls.ts` calls `ServerCredentials`/`credentials`
+  from it; it was previously only transitive through `@nestjs/microservices`.
+- **Why:** the module now owns credential resolution for the internal mTLS hop
+  (TASKS/216) and must not rely on a hoisted transitive package.
+- **Verified:** `pnpm --filter @kvads/common-module build && lint && test`.
 
 ---
 

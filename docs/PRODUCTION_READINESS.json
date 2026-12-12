@@ -333,17 +333,12 @@
       ],
       "t3_backlog": [
         {
-          "item": "TLS/mTLS on the gRPC port",
-          "section": "5",
-          "points_potential": 2
-        },
-        {
           "item": "Collapse the provider try/catch envelope boilerplate",
           "section": "12",
           "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208 (gateway→auth deadlines, INTERNAL instead of UNRECOGNIZED); §3 closed in #210 (gateway signs the authorized organizationId in x-internal-context, auth rejects an unsigned org-scoped RPC with PERMISSION_DENIED); §7 closed in #211: service-side `kvads_auth_service_rpc_total{method,result}` on AUTH_METRICS_PORT, Sentry capture for unhandled/INTERNAL errors, gateway x-request-id in auth logs; §4 closed in #214: 60 req/60 s on auth reads, 20 req/60 s on invitation-by-token. T3 remaining: TLS/mTLS, provider try/catch boilerplate."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1. T1-AS-1..6 closed in #223/#224/#225/#226; grpc.health.v1 + graceful shutdown, fail-fast config, throttles on sensitive mutations, error logging/global RPC filter, auth-service unit specs, createTeam attribution, dependency cleanup and gRPC docs/BC policy landed earlier. §16 closed in #208 (gateway→auth deadlines, INTERNAL instead of UNRECOGNIZED); §3 closed in #210 (gateway signs the authorized organizationId in x-internal-context, auth rejects an unsigned org-scoped RPC with PERMISSION_DENIED); §7 closed in #211: service-side `kvads_auth_service_rpc_total{method,result}` on AUTH_METRICS_PORT, Sentry capture for unhandled/INTERNAL errors, gateway x-request-id in auth logs; §4 closed in #214: 60 req/60 s on auth reads, 20 req/60 s on invitation-by-token. §5 closed in #216: mTLS on the gRPC port — the gateway presents a client certificate, the service requires one, and production boot fails without TLS env. T3 remaining: provider try/catch boilerplate."
     },
     "cms-service": {
       "scope": "apps/backend/cms-service/",
@@ -376,11 +371,6 @@
       ],
       "t3_backlog": [
         {
-          "item": "TLS/mTLS on the gRPC port",
-          "section": "5",
-          "points_potential": 2
-        },
-        {
           "item": "Metrics and a correlation id in the proto error shape",
           "section": "7",
           "points_potential": 1
@@ -406,7 +396,7 @@
           "points_potential": 1
         }
       ],
-      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. T3 work: §4 closed in #212 (publication write + order mutation throttles), §1 closed in #213 (the publication row→proto mapping no longer uses `as unknown as`; the EdgeQL `content: null` vs optional proto field difference is mapped explicitly). Remaining: TLS/mTLS, service metrics + correlation in the proto error shape, publication.service split, legacy PublicationJob removal plan, financial idempotency keys, F21 payment source."
+      "next_steps": "PRODUCTION-READY at 86/100, 0 T1; T1-CMS-1..4 closed in #228–#231. T3 work: §4 closed in #212 (publication write + order mutation throttles), §1 closed in #213 (the publication row→proto mapping no longer uses `as unknown as`; the EdgeQL `content: null` vs optional proto field difference is mapped explicitly). §5 closed in #216 (mTLS on the gRPC port; production boot requires the TLS env). Remaining: service metrics + correlation in the proto error shape, publication.service split, legacy PublicationJob removal plan, financial idempotency keys, F21 payment source."
     },
     "site": {
       "scope": "apps/frontend/site/",

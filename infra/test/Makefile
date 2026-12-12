@@ -13,6 +13,8 @@ SCRIPT       := $(CURDIR)/run.sh
 PORTS = 6379 5656 4000 4001
 
 up:
+	@echo "==> Generating internal gRPC certs..."
+	@bash ../certs/generate.sh $(CURDIR)/certs
 	@echo "==> Freeing ports $(PORTS)..."
 	@./free-ports.sh $(PORTS)
 	@echo "==> Building and starting local e2e stack..."
@@ -23,6 +25,7 @@ up:
 down:
 	@echo "==> Stopping local e2e stack..."
 	@docker compose -f $(COMPOSE_FILE) down -v
+	@rm -rf $(CURDIR)/certs
 
 run:
 	@./$(SCRIPT)        # leave stack running after tests
