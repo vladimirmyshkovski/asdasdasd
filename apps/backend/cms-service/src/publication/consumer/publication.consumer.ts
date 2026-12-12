@@ -111,9 +111,10 @@ export class PublicationConsumer {
   @Process('unpublish')
   async unpublish(job: Job<{ id: string; organizationId: string }>) {
     try {
-      const data = await this.publicationService.unpublishPublicationById(
-        job.data,
-      );
+      const data =
+        await this.publicationPublisherService.unpublishPublicationById(
+          job.data,
+        );
       return { ...data };
     } catch (err) {
       const attempt = (job.attemptsMade ?? 0) + 1;
