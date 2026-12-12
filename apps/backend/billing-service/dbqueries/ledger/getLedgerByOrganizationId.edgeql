@@ -1,4 +1,4 @@
 select TransactionLedger { * }
-filter .organizationId = <uuid>$organization_id
+filter .organizationId = <uuid>$organizationId
 order by .createdAt desc
 limit <int64>$limit

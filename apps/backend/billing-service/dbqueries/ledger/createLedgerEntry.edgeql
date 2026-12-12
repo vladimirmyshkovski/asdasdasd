@@ -1,11 +1,11 @@
 insert TransactionLedger {
-  organizationId := <uuid>$organization_id,
-  taskId := <uuid>$task_id,
-  transactionType := <TransactionType>$transaction_type,
-  amountCents := <int64>$amount_cents,
-  resourceType := <ResourceType>$resource_type,
+  organizationId := <uuid>$organizationId,
+  taskId := <uuid>$taskId,
+  transactionType := <TransactionType>$transactionType,
+  amountCents := <int64>$amountCents,
+  resourceType := <ResourceType>$resourceType,
   status := <TransactionStatus>$status,
-  currentBalanceCents := <int64>$current_balance_cents,
-  executorId := <optional uuid>$executor_id,
+  currentBalanceCents := <int64>$currentBalanceCents,
+  executorId := <optional uuid>$executorId,
   description := <optional str>$description
 }

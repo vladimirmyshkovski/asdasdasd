@@ -74,9 +74,10 @@ the real `AppModule`. Score unchanged: 91/100 assumed a bootable service.
 - §7: `kvads_billing_*` metrics + `BillingMetricsInterceptor` in api-gateway (mirrors `kvads_cms_*` / `kvads_auth_*` pattern)
 - §13: this audit-scorecard subsection
 
+**Closed T3 (TASKS/228):**
+- §12 EdgeQL parameter convention — every snake_case parameter (`$organization_id`, `$amount_cents`, `$np_invoice_id`, …) renamed to camelCase across `dbqueries/**/*.edgeql`, the committed generated queries and the three DB providers.
+
 **T3 backlog (not closed):**
-- §12 row-level lock on invoice during credit (concurrent webhook double-credit) — +1pt — separate task
-- §12 EdgeQL parameter convention refactor (`$organization_id` → `$organizationId` across 17 dbqueries) — +1pt — separate refactor PR
 - package.json dependency cleanup (remove `@nestjs/bull`, `@kvads/posthog-module`, `@kvads/novu-module` if no longer needed) — out of audit scope, tracked separately
 
 **Out-of-scope for billing-service scoreboard:**

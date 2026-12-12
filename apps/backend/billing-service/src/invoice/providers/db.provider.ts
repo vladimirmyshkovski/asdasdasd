@@ -27,7 +27,7 @@ export class InvoiceDatabaseProvider {
 
   getInvoicesByOrganizationId(organizationId: string, limit: number) {
     return getInvoicesByOrganizationId(this.client, {
-      organization_id: organizationId,
+      organizationId: organizationId,
       limit,
     });
   }
@@ -40,16 +40,16 @@ export class InvoiceDatabaseProvider {
     planId?: string;
   }) {
     return createInvoice(this.client, {
-      organization_id: input.organizationId,
-      amount_cents: input.amountCents,
-      currency_code: input.currencyCode,
+      organizationId: input.organizationId,
+      amountCents: input.amountCents,
+      currencyCode: input.currencyCode,
       status: input.status as
         | 'Pending'
         | 'Paid'
         | 'Partial'
         | 'Cancelled'
         | 'Expired',
-      plan_id: input.planId ?? null,
+      planId: input.planId ?? null,
     });
   }
 
@@ -80,8 +80,8 @@ export class InvoiceDatabaseProvider {
   ) {
     return updateInvoiceNowPayments(this.client, {
       id,
-      np_invoice_id: npInvoiceId,
-      np_payment_url: npPaymentUrl,
+      npInvoiceId: npInvoiceId,
+      npPaymentUrl: npPaymentUrl,
     });
   }
 }

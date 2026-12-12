@@ -20,7 +20,7 @@ export class LedgerDatabaseProvider {
 
   getLedgerByOrganizationId(organizationId: string, limit: number) {
     return getLedgerByOrganizationId(this.client, {
-      organization_id: organizationId,
+      organizationId: organizationId,
       limit,
     });
   }
@@ -41,23 +41,23 @@ export class LedgerDatabaseProvider {
     description?: string;
   }) {
     return createLedgerEntry(this.client, {
-      organization_id: input.organizationId,
-      task_id: input.taskId,
-      transaction_type: input.transactionType as
+      organizationId: input.organizationId,
+      taskId: input.taskId,
+      transactionType: input.transactionType as
         | 'Credit'
         | 'Debit'
         | 'EscrowLock'
         | 'EscrowRelease'
         | 'Refund',
-      amount_cents: input.amountCents,
-      resource_type: input.resourceType as
+      amountCents: input.amountCents,
+      resourceType: input.resourceType as
         | 'USD'
         | 'CmsGroups'
         | 'CmsPosts'
         | 'SearchApiRequests',
       status: input.status as 'Pending' | 'Completed' | 'Failed',
-      current_balance_cents: input.currentBalanceCents,
-      executor_id: input.executorId ?? null,
+      currentBalanceCents: input.currentBalanceCents,
+      executorId: input.executorId ?? null,
       description: input.description ?? null,
     });
   }

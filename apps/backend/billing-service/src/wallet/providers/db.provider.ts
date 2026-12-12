@@ -25,18 +25,18 @@ export class WalletDatabaseProvider {
 
   getWalletByOrganizationId(organizationId: string) {
     return getWalletByOrganizationId(this.client, {
-      organization_id: organizationId,
+      organizationId: organizationId,
     });
   }
 
   createWallet(organizationId: string) {
-    return createWallet(this.client, { organization_id: organizationId });
+    return createWallet(this.client, { organizationId: organizationId });
   }
 
   updateWalletBalances(id: string, balancesJson: string) {
     return updateWalletBalances(this.client, {
       id,
-      balances_json: balancesJson,
+      balancesJson: balancesJson,
     });
   }
 
@@ -60,12 +60,12 @@ export class WalletDatabaseProvider {
   > {
     return this.gel.client.transaction(async (tx: Executor) => {
       let wallet = await getWalletByOrganizationId(tx, {
-        organization_id: organizationId,
+        organizationId: organizationId,
       });
       if (!wallet) {
-        await createWallet(tx, { organization_id: organizationId });
+        await createWallet(tx, { organizationId: organizationId });
         wallet = await getWalletByOrganizationId(tx, {
-          organization_id: organizationId,
+          organizationId: organizationId,
         });
       }
       if (!wallet) {
@@ -83,7 +83,7 @@ export class WalletDatabaseProvider {
       balances[resourceType] = balance;
       await updateWalletBalances(tx, {
         id: wallet.id,
-        balances_json: JSON.stringify(balances),
+        balancesJson: JSON.stringify(balances),
       });
       return { ok: true as const, walletId: wallet.id, balance };
     });
@@ -92,8 +92,8 @@ export class WalletDatabaseProvider {
   updateWalletPlan(id: string, planId: string, expiresAt: Date) {
     return updateWalletPlan(this.client, {
       id,
-      plan_id: planId,
-      expires_at: expiresAt,
+      planId: planId,
+      expiresAt: expiresAt,
     });
   }
 
@@ -108,16 +108,16 @@ export class WalletDatabaseProvider {
     platformFeeCents: number;
   }) {
     return createTask(this.client, {
-      organization_id: input.organizationId,
-      task_type: input.taskType,
-      escrow_amount_cents: input.escrowAmountCents,
-      resource_type: input.resourceType as
+      organizationId: input.organizationId,
+      taskType: input.taskType,
+      escrowAmountCents: input.escrowAmountCents,
+      resourceType: input.resourceType as
         | 'USD'
         | 'CmsGroups'
         | 'CmsPosts'
         | 'SearchApiRequests',
-      executor_id: input.executorId,
-      platform_fee_cents: input.platformFeeCents,
+      executorId: input.executorId,
+      platformFeeCents: input.platformFeeCents,
     });
   }
 
@@ -136,7 +136,7 @@ export class WalletDatabaseProvider {
       id,
       status: status as 'Pending' | 'Processing' | 'Completed' | 'Failed',
       error: error ?? null,
-      result_json: resultJson ?? null,
+      resultJson: resultJson ?? null,
       attempts: attempts ?? 0,
     });
   }

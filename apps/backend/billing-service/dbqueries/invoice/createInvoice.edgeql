@@ -1,7 +1,7 @@
 insert PaymentInvoice {
-  organizationId := <uuid>$organization_id,
-  amountCents := <int64>$amount_cents,
-  currencyCode := <str>$currency_code,
+  organizationId := <uuid>$organizationId,
+  amountCents := <int64>$amountCents,
+  currencyCode := <str>$currencyCode,
   status := <PaymentStatus>$status,
-  planId := <optional uuid>$plan_id
+  planId := <optional uuid>$planId
 }
