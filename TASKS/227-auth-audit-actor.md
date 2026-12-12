@@ -1,6 +1,6 @@
 # Task #227: auth audit log (#41) — signed actor context
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/227-auth-audit-actor`
 **Source**: `docs/PRODUCTION_READINESS.json` → auth domain `t3_backlog`
 ("Audit log (#41, shared with cms)"); TASKS/41 (the original audit-log

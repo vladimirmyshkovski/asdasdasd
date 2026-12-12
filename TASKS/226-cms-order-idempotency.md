@@ -1,6 +1,6 @@
 # Task #226: cms-service §19 — financial idempotency for order creation
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/226-cms-order-idempotency`
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §19
 ("Financial idempotency keys for order creation");

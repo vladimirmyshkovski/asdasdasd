@@ -1,6 +1,6 @@
 # Task #225: site §6 — prefers-reduced-motion + automated a11y gate
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/225-site-a11y`
 **Source**: `docs/PRODUCTION_READINESS.json` → site `t3_backlog` §6
 ("prefers-reduced-motion and automated a11y test");

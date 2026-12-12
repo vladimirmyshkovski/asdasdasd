@@ -1,6 +1,6 @@
 # Task #222: cms-service §7 — service-side RPC metrics
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/222-cms-service-metrics`
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §7
 ("Metrics and a correlation id in the proto error shape");

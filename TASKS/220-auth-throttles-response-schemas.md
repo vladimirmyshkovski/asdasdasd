@@ -1,6 +1,6 @@
 # Task #220: auth §4/§8/§11 — per-endpoint throttles, response schema, config verdict
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/220-auth-throttles-response-schemas`
 **Source**: `docs/PRODUCTION_READINESS.json` → auth `t3_backlog`
 (§4 per-endpoint throttles, §8 incomplete response schemas, §11 auth-specific

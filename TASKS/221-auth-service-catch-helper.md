@@ -1,6 +1,6 @@
 # Task #221: auth-service §12 — collapse the service try/catch boilerplate
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/221-auth-service-catch-helper`
 **Source**: `docs/PRODUCTION_READINESS.json` → auth-service `t3_backlog`
 §12 ("Collapse the provider try/catch envelope boilerplate");

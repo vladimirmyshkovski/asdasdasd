@@ -1,6 +1,6 @@
 # Task #224: cms-service §18 — F21 payment self-loop (treasury account)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/224-cms-payment-treasury`
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §18
 ("Resolve F21 payment from == to (product decision)");

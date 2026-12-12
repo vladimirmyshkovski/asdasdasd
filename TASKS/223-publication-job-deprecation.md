@@ -1,6 +1,6 @@
 # Task #223: cms-service §14 — retire the legacy `PublicationJob` writes
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/223-publication-job-deprecation`
 **Source**: `docs/PRODUCTION_READINESS.json` → cms-service `t3_backlog` §14
 ("Deprecation/removal plan for legacy `PublicationJob` semantics");
