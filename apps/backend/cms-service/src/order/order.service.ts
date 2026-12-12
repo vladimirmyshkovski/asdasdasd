@@ -37,6 +37,7 @@ import { LIFECYCLE_EVENTS, buildLifecycleEvent } from '../lifecycle';
 import { logger } from './order.logger';
 import { PublicationActionOrderDatabaseProvider } from './provider';
 import { OrderPaymentService } from './payment/order.payment.service';
+import { resolveTreasuryAccountId } from './payment/treasury';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
 import { requireOrganizationId } from '../common/require-organization-id';
@@ -63,6 +64,7 @@ export class PublicationActionOrderService {
   ): Promise<CreatePublicationJoinsOrderReturns> {
     assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
+    const treasuryAccountId = resolveTreasuryAccountId();
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -97,7 +99,7 @@ export class PublicationActionOrderService {
     const operation = await this.orderPaymentService.createPaymentOperation({
       amountId,
       from: organizationId,
-      to: organizationId,
+      to: treasuryAccountId,
     });
     if (!operation.id) {
       throw new Error('Payment operation was not created');
@@ -115,6 +117,7 @@ export class PublicationActionOrderService {
   ): Promise<CreatePublicationEmojisOrderReturns> {
     assertDateRange(request.startDate, request.endDate);
     const organizationId = requireOrganizationId(request);
+    const treasuryAccountId = resolveTreasuryAccountId();
     const { value, currencyId } =
       await this.orderPaymentService.getPaymentAmountById({
         id: request.amountId,
@@ -149,7 +152,7 @@ export class PublicationActionOrderService {
     const operation = await this.orderPaymentService.createPaymentOperation({
       amountId,
       from: organizationId,
-      to: organizationId,
+      to: treasuryAccountId,
     });
     if (!operation.id) {
       throw new Error('Payment operation was not created');
@@ -220,19 +223,12 @@ export class PublicationActionOrderService {
       }
       const { id: amountId } =
         await this.orderPaymentService.createPaymentAmount(amount, currencyId);
-      const outcomeOperation =
-        await this.orderPaymentService.createPaymentOperation({
-          amountId,
-          from: organizationId,
-          to: organizationId,
-        });
-      const incomeOperation =
-        await this.orderPaymentService.createPaymentOperation({
-          amountId,
-          from: app.organizationId,
-          to: app.organizationId,
-        });
-      if (!outcomeOperation.id || !incomeOperation.id) {
+      const operation = await this.orderPaymentService.createPaymentOperation({
+        amountId,
+        from: organizationId,
+        to: app.organizationId,
+      });
+      if (!operation.id) {
         throw new Error('Payment operation was not created');
       }
       await this.orderReactionService.sendReaction(postId, order.emoji.emoji);
