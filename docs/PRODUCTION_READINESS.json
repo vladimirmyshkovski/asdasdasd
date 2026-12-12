@@ -355,7 +355,7 @@
     },
     "site": {
       "scope": "apps/frontend/site/",
-      "score": 88,
+      "score": 90,
       "status": "production-ready",
       "last_audit": "2026-12-10",
       "audit_doc": "docs/audits/frontend-site-reaudit-2026-12-10.md",
@@ -376,11 +376,6 @@
         {
           "item": "Lighthouse CI and field Core Web Vitals",
           "section": "7",
-          "points_potential": 2
-        },
-        {
-          "item": "prefers-reduced-motion and automated a11y test",
-          "section": "6",
           "points_potential": 2
         },
         {
