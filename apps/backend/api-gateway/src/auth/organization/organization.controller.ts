@@ -119,6 +119,7 @@ export class OrganizationController {
    * Get an organization by id.
    */
   @Get(':id')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'Get an organization by id',
     description: 'Returns full organization details.',
@@ -143,6 +144,7 @@ export class OrganizationController {
    * List organizations for an account.
    */
   @Get()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({
     summary: 'List organizations for an account',
     description:
