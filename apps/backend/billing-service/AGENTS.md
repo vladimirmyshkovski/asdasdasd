@@ -78,7 +78,6 @@ the real `AppModule`. Score unchanged: 91/100 assumed a bootable service.
 - §12 EdgeQL parameter convention — every snake_case parameter (`$organization_id`, `$amount_cents`, `$np_invoice_id`, …) renamed to camelCase across `dbqueries/**/*.edgeql`, the committed generated queries and the three DB providers.
 
 **T3 backlog (not closed):**
-- §12 row-level lock on invoice during credit (concurrent webhook double-credit) — +1pt — separate task
 - package.json dependency cleanup (remove `@nestjs/bull`, `@kvads/posthog-module`, `@kvads/novu-module` if no longer needed) — out of audit scope, tracked separately
 
 **Out-of-scope for billing-service scoreboard:**
