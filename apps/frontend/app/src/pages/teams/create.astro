@@ -62,17 +62,17 @@ if (Astro.request.method === "POST") {
           )}
 
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="orgId">
               <span class="label-text">Organization ID</span>
             </label>
-            <input type="text" name="orgId" value={orgId} class="input input-bordered" required />
+            <input id="orgId" type="text" name="orgId" value={orgId} class="input input-bordered" required />
           </div>
 
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="name">
               <span class="label-text">Team Name *</span>
             </label>
-            <input type="text" name="name" placeholder="Team name" class="input input-bordered" required />
+            <input id="name" type="text" name="name" placeholder="Team name" class="input input-bordered" required />
           </div>
 
           <div class="form-control mt-6">

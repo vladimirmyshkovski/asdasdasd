@@ -86,10 +86,10 @@ if (Astro.request.method === "POST") {
           )}
 
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="roleId">
               <span class="label-text">Role ID *</span>
             </label>
-            <input
+            <input id="roleId"
               type="text"
               name="roleId"
               value={member?.roleId || ''}

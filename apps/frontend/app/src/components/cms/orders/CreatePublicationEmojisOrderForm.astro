@@ -45,18 +45,18 @@ const errors = Astro.props.errors;
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="paymentCurrencyId">
           <span class="label-text">Currency</span>
         </label>
-        <select name="paymentCurrencyId" class="select select-bordered">
+        <select id="paymentCurrencyId" name="paymentCurrencyId" class="select select-bordered">
           { currencies.map((currency) => <option value={currency.id}>{currency.name} ({currency.symbol})</option>) }
         </select>
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="paymentAmountValue">
           <span class="label-text">Amount</span>
         </label>
-        <input
+        <input id="paymentAmountValue"
           class="input input-bordered"
           type="number"
           name="paymentAmountValue"
@@ -66,10 +66,10 @@ const errors = Astro.props.errors;
       </div>
       { publications.length > 0 ?
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="publicationId">
           <span class="label-text">Publication</span>
         </label>
-        <select name="publicatiionId" class="select select-bordered">
+        <select id="publicationId" name="publicationId" class="select select-bordered">
           { publications.map((publication) => <option value={publication.id}>{publication.id}</option>) }
         </select>
       </div>
@@ -90,10 +90,10 @@ const errors = Astro.props.errors;
       </div>
       }
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="count">
           <span class="label-text">Count</span>
         </label>
-        <input
+        <input id="count"
           class="input input-bordered"
           type="number"
           name="count"
@@ -102,10 +102,10 @@ const errors = Astro.props.errors;
         {errors && errors.count && <p>{errors.count}</p>}
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="emoji">
           <span class="label-text">Emoji</span>
         </label>
-        <input
+        <input id="emoji"
           class="input input-bordered"
           type="text"
           name="emoji"
@@ -114,10 +114,10 @@ const errors = Astro.props.errors;
         {errors && errors.emoji && <p>{errors.emoji}</p>}
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="startDate">
           <span class="label-text">Start date</span>
         </label>
-        <input
+        <input id="startDate"
           class="input input-bordered"
           type="text"
           name="startDate"
@@ -126,10 +126,10 @@ const errors = Astro.props.errors;
         {errors && errors.startDate && <p>{errors.startDate}</p>}
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="endDate">
           <span class="label-text">End date</span>
         </label>
-        <input
+        <input id="endDate"
           class="input input-bordered"
           type="text"
           name="endDate"

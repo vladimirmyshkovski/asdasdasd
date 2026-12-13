@@ -23,10 +23,10 @@ const apps = Astro.props.apps;
   </select>
   :
   <div class="form-control">
-    <label class="label">
+    <label class="label" for="appId">
       <span class="label-text">Application ID</span>
     </label>
-    <input
+    <input id="appId"
       type="text"
       class="input input-bordered"
       name="appId"
@@ -38,10 +38,10 @@ const apps = Astro.props.apps;
   </div>
   }
   <div class="form-control" style="display: none">
-    <label class="label">
+    <label class="label" for="id">
       <span class="label-text">Id</span>
     </label>
-    <input
+    <input id="id"
       type="text"
       class="input input-bordered"
       name="id"
@@ -50,10 +50,10 @@ const apps = Astro.props.apps;
     />
   </div>
   <div class="form-control">
-    <label class="label">
+    <label class="label" for="name">
       <span class="label-text">Name</span>
     </label>
-    <input
+    <input id="name"
       type="text"
       class="input input-bordered"
       name="name"

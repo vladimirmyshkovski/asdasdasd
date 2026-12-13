@@ -8,19 +8,21 @@ const version = packageJson.version
 <div
   class="hidden absolute bottom-0 left-0 justify-center p-4 space-x-4 w-full lg:flex bg-white dark:bg-gray-800 z-20"
 >
-  <a
-    href="#"
+  <button
+    type="button"
     class="inline-flex justify-center p-2 text-gray-500 rounded cursor-pointer dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-600"
   >
+    <span class="sr-only">Preferences</span>
     <PreferencesIcon />
-  </a>
-  <a
-    href="#"
+  </button>
+  <button
+    type="button"
     data-tooltip-target="tooltip-settings"
     class="inline-flex justify-center p-2 text-gray-500 rounded cursor-pointer dark:text-gray-400 dark:hover:text-white hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-600"
   >
+    <span class="sr-only">Settings</span>
     <SettingsIcon />
-  </a>
+  </button>
   <div
     id="tooltip-settings"
     role="tooltip"

@@ -72,10 +72,10 @@ try {
             </select>
           </div-->
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="planId">
               <span class="label-text">Plan</span>
             </label>
-              <select name="planId" required class="select select-bordered">
+              <select id="planId" name="planId" required class="select select-bordered">
               { plans?.map((plan) => <option value={plan.id}>{ plan.name }</option>) }
             </select>
           </div>
