@@ -6,6 +6,19 @@
 
 ## Changes (2026-12-13)
 
+### site: Lighthouse CI
+- **Added:** `@lhci/cli ^0.17` (dev) and `cookie ^2.0.2` (runtime).
+- **Why `cookie`:** the standalone server imports `cookie` as a bare
+  specifier; with `shamefully-hoist=true` Node resolved the root
+  `cookie@0.5.0` (pulled by the Astro 3 `publications` app) instead of the
+  `cookie@2.0.2` that `@astrojs/node` 11 needs, crashing on
+  `parseCookie`/`stringifySetCookie`. Docker was unaffected only because
+  `pnpm deploy` gives the site a private `node_modules`.
+- **Config:** `apps/frontend/site/lighthouserc.cjs` audits `/`, `/about`,
+  `/ru/`, `/ru/about`; a11y/BP/SEO are errors, performance is a warning.
+  Quality Gate runs `lhci autorun` after the site build, reports in
+  `.lighthouseci/` (gitignored).
+
 ### app: Astro 3 → 7
 - **Updated:** `astro` 3.6.5 → 7.5.1, `@astrojs/node` 6.1.0 → 11.2.0,
   `prettier-plugin-astro` 0.14.1 → 1.1.2.

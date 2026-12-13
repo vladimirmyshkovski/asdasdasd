@@ -143,8 +143,10 @@ bundle budget. Root `pnpm lint` runs ESLint + Prettier for the site.
 3. **Content Collections удалены** — blog/newsletter/authors scaffolding не
    использовался ни одной страницей; вернуть вместе с реальными страницами.
 4. **`/auth/*` на сайте отсутствует** — Login ведёт на `PUBLIC_APP_URL`.
-5. **Lighthouse CI не подключён** — бюджет бандла и web-vitals есть, полный
-   Lighthouse-гейт — T3 (нужен headless Chrome на runner).
+5. **Lighthouse CI подключён** — `lhci autorun` в Quality Gate после сборки:
+   `/`, `/about`, `/ru/`, `/ru/about`; a11y ≥ 0.95, best-practices/SEO ≥ 0.9
+   (errors), performance — advisory. Отчёты в `.lighthouseci/`. Один аудит
+   `target-size` ещё падает (мелкие touch-targets в шапке) — отдельная задача.
 
 ## Связанные документы / Related Docs
 
