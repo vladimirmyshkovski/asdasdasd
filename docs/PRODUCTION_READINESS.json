@@ -327,10 +327,10 @@
     },
     "site": {
       "scope": "apps/frontend/site/",
-      "score": 90,
+      "score": 94,
       "status": "production-ready",
-      "last_audit": "2026-12-10",
-      "audit_doc": "docs/audits/frontend-site-reaudit-2026-12-10.md",
+      "last_audit": "2026-12-13",
+      "audit_doc": "docs/audits/frontend-reaudit-2026-12-13.md",
       "t1_blockers": [],
       "t1_closed": [
         {
@@ -346,19 +346,14 @@
           "points_potential": 1
         },
         {
-          "item": "Lighthouse CI and field Core Web Vitals",
+          "item": "Field Core Web Vitals",
           "section": "7",
-          "points_potential": 2
+          "points_potential": 1
         },
         {
-          "item": "Sentry-style error tracking with releases",
-          "section": "10",
-          "points_potential": 2
-        },
-        {
-          "item": "Visual regression / e2e smoke in CI",
+          "item": "Visual regression",
           "section": "12",
-          "points_potential": 2
+          "points_potential": 1
         },
         {
           "item": "Prerender plus proxy-level headers for CDN caching",
@@ -369,10 +364,10 @@
     },
     "app": {
       "scope": "apps/frontend/app/",
-      "score": 89,
+      "score": 92,
       "status": "production-ready",
-      "last_audit": "2026-12-10",
-      "audit_doc": "docs/audits/frontend-app-reaudit-2026-12-10.md",
+      "last_audit": "2026-12-13",
+      "audit_doc": "docs/audits/frontend-reaudit-2026-12-13.md",
       "t1_blockers": [],
       "t1_closed": [
         {
@@ -388,11 +383,6 @@
       ],
       "t3_backlog": [
         {
-          "item": "Fix ~75 astro-check type errors and gate type-check in CI",
-          "section": "12",
-          "points_potential": 2
-        },
-        {
           "item": "Nonce-based CSP without unsafe-inline script-src",
           "section": "8",
           "points_potential": 1
@@ -403,14 +393,9 @@
           "points_potential": 2
         },
         {
-          "item": "Sentry-style error tracking with source maps",
-          "section": "10",
-          "points_potential": 2
-        },
-        {
-          "item": "Automated a11y test plus screen-reader/contrast pass",
+          "item": "Screen-reader and contrast pass",
           "section": "6",
-          "points_potential": 2
+          "points_potential": 1
         },
         {
           "item": "Visual regression / e2e smoke in CI",
