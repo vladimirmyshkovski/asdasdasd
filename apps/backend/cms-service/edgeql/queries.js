@@ -844,6 +844,7 @@ select Publication {
   endDate := to_str(.endAt),
   status,
   orders: {
+    __type__: { name },
     id,
     status,
     count,

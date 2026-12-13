@@ -85,6 +85,8 @@ message PublicationActionOrder {
   int32 canceledExecutionsCount = 10;
 
   repeated PublicationActionOrderExecution executions = 11;
+  // Discriminator of the concrete order type: Emojis, Joins or Views.
+  optional string kind = 12;
 }
 
 message UpdatePublicationByIdRequest {

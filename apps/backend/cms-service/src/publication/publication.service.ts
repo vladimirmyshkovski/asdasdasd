@@ -20,6 +20,26 @@ import type {
   RestorePublicationByIdResponse,
 } from '@kvads/proto/target/cms/publication/publication.pb';
 import type { FileRequest } from '@kvads/proto/target/telegram/channel.pb';
+/**
+ * EdgeQL can only expose the concrete type through a `__type__` shape, so the
+ * orders arrive with `__type__: { name }` and no flat discriminator. Collapse
+ * it to `kind` (Emojis / Joins / Views) for the proto and GraphQL layers.
+ */
+export function withOrderKind<
+  T extends { orders: { __type__: { name: string } }[] },
+>(publication: T) {
+  return {
+    ...publication,
+    orders: publication.orders.map(({ __type__, ...order }) => ({
+      ...order,
+      kind: __type__.name
+        .split('::')
+        .pop()
+        ?.replace(/^Publication|Order$/g, ''),
+    })),
+  };
+}
+
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -145,7 +165,7 @@ export class PublicationService {
         message: `Publication ${request.id} not found`,
       });
     }
-    return publication;
+    return withOrderKind(publication) as GetPublicationByIdOutputDto;
   }
 
   async getPublicationsByPlanChannelId(

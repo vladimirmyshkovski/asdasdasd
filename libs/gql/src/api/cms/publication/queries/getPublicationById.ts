@@ -29,6 +29,7 @@ const GET_PUBLICATION_BY_ID = gql(`
       endDate
       orders {
         id,
+        kind,
         count,
         completed,
         totalExecutionsCount,

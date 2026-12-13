@@ -506,9 +506,10 @@ type PublicationActionOrderModel {
   createdExecutions: [PublicationActionOrderExecutionModel!]
   createdExecutionsCount: Float
   endAt: DateTime
-  executions: PublicationActionOrderExecutionModel
+  executions: [PublicationActionOrderExecutionModel!]
   id: ID!
   isDeleted: Boolean
+  kind: String
   processedExecutions: [PublicationActionOrderExecutionModel!]
   processedExecutionsCount: Float
   publication: PublicationModel
@@ -588,6 +589,7 @@ type Query {
   getPublicationEmojisOrderExecutionsByActor(actor: ActorInput!): [PublicationActionOrderExecutionModel!]!
   getPublicationJoinsOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationJoinsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
+  getPublicationOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationViewsOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationViewsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
   getPublicationsByChannelId(channelId: String!, limit: Float, offset: Float): [PublicationModel!]!

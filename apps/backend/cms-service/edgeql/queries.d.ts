@@ -804,6 +804,9 @@ export type GetPublicationByIdReturns = {
   "channelId": string | null;
   "postId": string | null;
   "orders": Array<{
+    "__type__": {
+      "name": string;
+    };
     "amountId": string;
     "archivedExecutionsCount": number;
     "canceledExecutionsCount": number;

@@ -88,6 +88,17 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @RequirePermission('CmsPostRead')
+  @Query(() => PublicationActionOrderModel)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async getPublicationOrderById(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: JwtUserPayload,
+  ) {
+    const order = await this.orderService.getPublicationOrderById(id);
+    return { ...order.success };
+  }
+
   @Mutation((_returns) => PublicationActionOrderModel)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @RequirePermission('CmsPostCreate')
