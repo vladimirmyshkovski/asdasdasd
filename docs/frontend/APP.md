@@ -21,7 +21,7 @@ roles). Приложение работает в SSR-режиме (Node adapter,
 | UI | Чистые `.astro` файлы (без React/Svelte/Vue — устаревшее выпилено) |
 | State | `nanostores` (`auth`, `banner`) |
 | Data | GraphQL через shared-пакет `@kvads/gql` (Apollo Client) |
-| Interactivity | HTMX `1.9.5` / `2.0.3` (через CDN), hyperscript, нативный JS |
+| Interactivity | HTMX `1.9.5` (CDN, `defer`), нативный JS |
 | PWA | `@vite-pwa/astro` + `vite-plugin-pwa` |
 | Analytics | `posthog-js` (lazy import) |
 | Error tracking | `@sentry/astro` (build-time env-gated, source maps) |
@@ -175,7 +175,7 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | `/telegram/apps/[id]/deactivate` | `deactivate.astro` | Деактивация |
 | `/telegram/apps/[id]/send` | `send.astro` | Отправка сообщения |
 | `/telegram/apps/[id]/public-channels` | `public-channels/index.astro` | Публичные каналы App |
-| `/telegram/apps/[id]/public-channels/partial` | `partial.astro` | **HTMX fragment** для batch add/remove (`export const partial = true`) |
+| `/telegram/apps/[id]/public-channels/partial` | `partial.astro` | **HTMX fragment** для batch add/remove; отдаёт HTML без layout |
 | `/telegram/channels` + `create`, `[id]/*` | `telegram/channels/*` | Каналы, планы канала, messages, CRUD |
 | `/telegram/bots` | `telegram/bots/index.astro` | (использует `AppTable` как заглушку — WIP) |
 
@@ -212,7 +212,7 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | Layout | Используется | Особенности |
 |--------|--------------|-------------|
 | `Dashboard.astro` | Все защищённые страницы (CMS, Telegram, Payments, Auth/profile) | DaisyUI `drawer` + Navbar + Drawer, тема `cupcake`, ViewTransitions, skip-link, `<main>`, sr-only `<h1>`, reduced-motion |
-| `Layout.astro` | Главная `/`, `404`, `500`, onboarding | Тема `corporate`, Footer, htmx + hyperscript CDN (`defer`), skip-link, `<main>`, sr-only `<h1>`, reduced-motion |
+| `Layout.astro` | Главная `/`, `404`, `500`, onboarding | Тема `corporate`, Footer, htmx CDN (`defer`), skip-link, `<main>`, sr-only `<h1>`, reduced-motion |
 
 Оба layout'а подключают `astro:transitions` (`<ViewTransitions />`) и
 `noindex, nofollow` (приложение приватное). Analytics/RUM грузятся после
@@ -365,32 +365,35 @@ state-management'а. См. `docs/frontend/FRONTEND.md` § Framework.
 
 ## HTMX Integration
 
-HTMX подключён через CDN во всех layouts, **НО реально используется
-только в одном месте** — `pages/telegram/apps/[id]/public-channels/partial.astro`
-(см. `Task #34` / `TASKS/56-logger-htmx-opisanie.md`).
+HTMX `1.9.5` подключён через CDN (`unpkg`, `defer`) в `Layout.astro` и
+`Dashboard.astro`. Реально он используется в одном месте —
+`pages/telegram/apps/[id]/public-channels/partial.astro` — и это
+единственный поддерживаемый паттерн fragment-роутов:
 
-`partial.astro` помечен `export const partial = true` (Astro convention для
-fragment-роутов, чтобы отдавать HTML без `<html>` / CSS / JS) и
-используется как action для формы в
-`components/telegram/channels/PublicChannelsTable.astro`:
+- **Layout не добавляется автоматически.** Astro-страница возвращает ровно то,
+  что в её шаблоне; layout — обычный компонент, который страница импортирует.
+  Fragment-роут layout не импортирует, поэтому в ответе нет `<html>`/`<body>`.
+- **`export const partial = true`** (Astro ≥ 3.4) убирает из ответа
+  `<!DOCTYPE html>` и автодобавляемый `<head>`-контент (scoped `<style>`,
+  hoisted scripts). Без него htmx вставил бы в страницу второй doctype и
+  дубли стилей. Ограничение Astro: scoped-стили у partial-страницы
+  вырезаются, поэтому фрагмент опирается на глобальный CSS (Tailwind).
+- Оба условия закреплены тестом `src/utils/public-channels.test.ts`
+  («fragment route stays a layout-free Astro partial»).
+- **Разметка:** таблица живёт в `components/telegram/channels/PublicChannelsTable.astro`
+  внутри `<div id="public-channels">`; две формы с `hx-post` на один роут и
+  скрытым `name="intent"`:
+  - `intent=add` — чекбоксы `active:<username>`, создаёт выбранные каналы;
+  - `intent=delete` — чекбоксы `remove:<channelId>`, удаляет выбранные
+    (`deleteTelegramChannelById`).
+- **Замена:** `hx-target="#public-channels"` + `hx-swap="outerHTML settle:3s"`;
+  после мутации роут перечитывает данные и отдаёт новый фрагмент.
+- Чистая логика выбора — `src/utils/public-channels.ts`
+  (`notAddedYet`, `picked`), загрузка — `src/utils/public-channels.server.ts`,
+  покрытие — `src/utils/public-channels.test.ts`.
 
-```astro
-<form
-  id="public-channels-form"
-  hx-post={`/telegram/apps/${app.id}/public-channels/partial?`}
-  hx-swap="outerHTML settle:3s"
->
-  <!-- ... -->
-</form>
-```
-
-`PublicChannelsTable.astro` дополнительно подгружает HTMX 2.0.3 локально
-(другие layouts — 1.9.5). Это позволяет делать batch add/remove
-public-channels без полного перезагруза страницы.
-
-> Текущее состояние: HTMX-интеграция **минимальна и локальна**. Roadmap —
-> расширить на весь проект (см. `docs/frontend/FRONTEND.md` § Framework и
-> `TASKS/56-logger-htmx-opisanie.md`).
+> Текущее состояние: один fragment-роут. Расширение на другие страницы —
+> `TASKS/56-logger-htmx-opisanie.md`.
 
 ## Key Components
 
@@ -517,8 +520,7 @@ manifest-ссылки убраны как мёртвый scaffolding. `public/ap
 
 | # | Проблема | Где | Решение |
 |---|----------|-----|---------|
-| 1 | `astro-check` показывает ~75 ошибок типов (GraphQL-модели, `fetchPolicy`, strict) | `src/pages/**` | Починить и включить `astro check` в CI (T3) |
-| 2 | HTMX-интеграция только в одном месте (PublicChannelsTable) | `telegram/apps/[id]/public-channels/partial.astro` | Расширить (см. `TASKS/56-logger-htmx-opisanie.md`) |
+| 1 | HTMX-интеграция только в одном месте (PublicChannelsTable) | `telegram/apps/[id]/public-channels/partial.astro` | Расширить (см. `TASKS/56-logger-htmx-opisanie.md`) |
 | 3 | `components/base/` частично дублирует navbar/sidebar | `src/components/base/` | Декомпозиция/унификация (T3) |
 | 4 | CSP содержит `'unsafe-inline'` для scripts/styles (Quill/HTMX + inline bootstrap) | `middleware.ts` | Nonce-CSP после бандлинга редакторов (T3) |
 | 5 | Нет Lighthouse CI / e2e для приватного приложения | CI | T3: Lighthouse с авторизованной сессией, Playwright smoke |

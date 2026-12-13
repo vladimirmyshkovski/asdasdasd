@@ -2,47 +2,33 @@
 import {
   getTelegramAppById,
   getTelegramAppAdminedPublicChannelsById,
-} from '@kvads/gql/src';
-import PublicChannelsTableRow from './PublicChannelsTableRow.astro';
+  getTelegramChannelsByAccount,
+} from "@kvads/gql/src";
+import PublicChannelsTableRow from "./PublicChannelsTableRow.astro";
 
 interface Props {
   app: NonNullable<Awaited<ReturnType<typeof getTelegramAppById>>>;
-  channels: NonNullable<Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>>;
+  available: NonNullable<
+    Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>
+  >;
+  added: NonNullable<
+    Awaited<ReturnType<typeof getTelegramChannelsByAccount>>
+  >;
 }
 
-const { app, channels } = Astro.props;
+const { app, available, added } = Astro.props;
+const action = `/telegram/apps/${app.id}/public-channels/partial`;
 ---
-<script>
-  const generalCheckbox = document.getElementById('general-checkbox') as HTMLInputElement | null;
-  const checkboxes = document.getElementsByClassName('secondary-checkbox');
-  let controls = document.getElementById('public-channels-table-controls');
-
-  if (generalCheckbox) {
-    generalCheckbox.addEventListener('click', (event) => {
-      controls = document.getElementById('public-channels-table-controls');
-      const checked = (event.target as HTMLInputElement).checked;
-
-      if (controls) {
-        controls.style.display = checked ? 'block' : 'none';
-      }
-
-      for (const checkbox of checkboxes) {
-        (checkbox as HTMLInputElement).checked = checked;
-      }
-    });
-  }
-</script>
-<form
-  id="public-channels-form"
-  hx-post={`/telegram/apps/${app.id}/public-channels/partial?`}
-  hx-swap="outerHTML settle:3s"
->
-  <div class="flex flex-wrap">
-    <div class="flex flex-row-reverse w-full py-5" style="height: 100px;">
-      <div class="join" id="public-channels-table-controls">
-        <button type="submit" class="btn btn-error" id="delete-button">Delete</button>
-        <button type="submit" class="btn btn-success" id="add-button">Add</button>
-      </div>
+<div id="public-channels" class="flex flex-col gap-8">
+  <form
+    hx-post={action}
+    hx-target="#public-channels"
+    hx-swap="outerHTML settle:3s"
+  >
+    <input type="hidden" name="intent" value="add" />
+    <h2 class="text-lg font-semibold">Available public channels</h2>
+    <div class="flex justify-end py-2">
+      <button type="submit" class="btn btn-success">Add selected</button>
     </div>
     <table class="table w-full">
       <thead>
@@ -50,22 +36,67 @@ const { app, channels } = Astro.props;
           <th>Avatar</th>
           <th>Username</th>
           <th>Subscribers</th>
-          <th>
-            <label>
-              <input type="checkbox" id="general-checkbox" class="checkbox" />
-              <span class="sr-only">Select all channels</span>
-            </label>
-          </th>
+          <th>Status</th>
+          <th>Select</th>
         </tr>
       </thead>
       <tbody>
         {
-          channels.length > 0 ? (
-            channels.map((channel) => <PublicChannelsTableRow channel={channel} app={app} />)
+          available.length > 0 ? (
+            available.map((channel) => (
+              <PublicChannelsTableRow
+                username={channel.username}
+                participantsCount={channel.participantsCount}
+                status="Not added"
+                name={`active:${channel.username}`}
+              />
+            ))
           ) : (
             <tr>
-              <td colspan="4" class="text-center p-10">
-                <p>You don't have a single public channel yet.</p>
+              <td colspan="5" class="text-center p-10">
+                <p>All admined public channels are already added.</p>
+              </td>
+            </tr>
+          )
+        }
+      </tbody>
+    </table>
+  </form>
+
+  <form
+    hx-post={action}
+    hx-target="#public-channels"
+    hx-swap="outerHTML settle:3s"
+  >
+    <input type="hidden" name="intent" value="delete" />
+    <h2 class="text-lg font-semibold">Channels in this app</h2>
+    <div class="flex justify-end py-2">
+      <button type="submit" class="btn btn-error">Delete selected</button>
+    </div>
+    <table class="table w-full">
+      <thead>
+        <tr>
+          <th>Avatar</th>
+          <th>Username</th>
+          <th>Subscribers</th>
+          <th>Status</th>
+          <th>Select</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          added.length > 0 ? (
+            added.map((channel) => (
+              <PublicChannelsTableRow
+                username={channel.username}
+                status="Added"
+                name={`remove:${channel.id}`}
+              />
+            ))
+          ) : (
+            <tr>
+              <td colspan="5" class="text-center p-10">
+                <p>No channels added yet.</p>
                 <a href="/telegram/channels/create" class="btn btn-primary mt-4">
                   Create new Channel
                 </a>
@@ -75,5 +106,5 @@ const { app, channels } = Astro.props;
         }
       </tbody>
     </table>
-  </div>
-</form>
+  </form>
+</div>

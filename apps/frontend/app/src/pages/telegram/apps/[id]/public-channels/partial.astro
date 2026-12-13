@@ -1,72 +1,76 @@
 ---
-import { 
-  getTelegramAppById,
-  getTelegramAppAdminedPublicChannelsById,
-  getTelegramChannelsByAccount,
-  createTelegramChannels
-} from '@kvads/gql/src';
-import PublicChanneslTable from '../../../../../components/telegram/channels/PublicChannelsTable.astro';
+import {
+  createTelegramChannels,
+  deleteTelegramChannelById,
+} from "@kvads/gql/src";
+import PublicChannelsTable from "../../../../../components/telegram/channels/PublicChannelsTable.astro";
+import { picked } from "../../../../../utils/public-channels";
+import {
+  loadPublicChannels,
+  type PublicChannelsPage,
+} from "../../../../../utils/public-channels.server";
+
+// Fragment route: htmx swaps this markup into #public-channels. `partial`
+// keeps Astro from emitting the doctype and injected <head> content, and the
+// page imports no layout, so the response is a bare fragment.
 export const partial = true;
-interface Props {
-  id: string;
-}
-
-const id = Astro.params.id || '';
-const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-
+const token = Astro.cookies.get("edgedb-auth-token")?.value || "";
 if (!token) {
-  return Astro.redirect('/auth/signin');
+  return Astro.redirect("/auth/signin");
 }
 
-let app: Awaited<ReturnType<typeof getTelegramAppById>>; 
-let publicChannels: NonNullable<Awaited<ReturnType<typeof getTelegramAppAdminedPublicChannelsById>>> = [];
-let channels: Awaited<ReturnType<typeof getTelegramChannelsByAccount>> = [];
+const appId = Astro.params.id || "";
+let page: PublicChannelsPage | null = null;
 try {
-  app = await getTelegramAppById({ id }, { token });
-  if (!app) {
-    return Astro.redirect(`/telegram/apps`);
-  }
-  publicChannels = await getTelegramAppAdminedPublicChannelsById({ id }, { token }) || []
-  channels = await getTelegramChannelsByAccount({ token }) || [];
-  publicChannels = publicChannels.filter((channel) => channels?.filter((c) => c.username === channel.username))
+  page = await loadPublicChannels(appId, token);
 } catch (error) {
-  console.error('error', error);
-  return Astro.redirect(`/telegram/apps`);
+  console.error("public-channels load", error);
+  return Astro.redirect("/telegram/apps");
 }
-if (Astro.request.method === "POST" && Astro.params.id && app.id ) {
-  const data = await Astro.request.formData();
-  const key = `active:${publicChannels[0].username}`
-  const b = data.get(key)
+if (!page) {
+  return Astro.redirect("/telegram/apps");
+}
+const current = page;
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+  const intent = formData.get("intent");
   try {
-    const appId = app.id;
-    const response = await createTelegramChannels(
-      { 
-        createTelegramChannelsData: { 
-          channels:  publicChannels.filter((channel) => Boolean(data.get(`active:${channel.username}`))).map((channel) => {
-            return {
-              username: channel.username,
-              accessHash: channel.accessHash,  
-              channelId: channel.channelId,  
-              appId,
-              selected: true,
-              raw: '',
-              organizationId: app.organizationId,
-            }
-          })
-        } 
-      },
-      { token }
-    )
-
-
-    if (channels) {
-      publicChannels = publicChannels.filter((channel) => channels?.filter((c: { username: string }) => c.username !== channel.username))
-      // channels = channels.filter((channel) => channels?.filter((c: { username: string }) => c.username !== channel.username))
+    if (intent === "add") {
+      const usernames = new Set(picked(formData, "active:"));
+      const channels = current.available.filter((channel) =>
+        usernames.has(channel.username),
+      );
+      if (channels.length > 0) {
+        await createTelegramChannels(
+          {
+            createTelegramChannelsData: {
+              channels: channels.map((channel) => ({
+                username: channel.username,
+                accessHash: channel.accessHash,
+                channelId: channel.channelId,
+                appId: current.app.id,
+                selected: true,
+                raw: "",
+                organizationId: current.app.organizationId,
+              })),
+            },
+          },
+          { token },
+        );
+      }
+    } else if (intent === "delete") {
+      for (const channelId of picked(formData, "remove:")) {
+        await deleteTelegramChannelById({ id: channelId, code: "" }, { token });
+      }
     }
-
+    // Re-read so the swapped fragment shows the new state.
+    page = (await loadPublicChannels(appId, token)) ?? current;
   } catch (error) {
-    console.error(`error`, error)
+    console.error("public-channels mutate", error);
   }
 }
+
+const { app, available, added } = page;
 ---
-<PublicChanneslTable channels={publicChannels} {app} />
+<PublicChannelsTable {app} {available} {added} />
