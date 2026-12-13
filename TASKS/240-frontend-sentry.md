@@ -1,6 +1,6 @@
 # Task #240: Sentry error tracking for both frontends
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/240-frontend-sentry`
 **Source**: readiness T3 §10 — site `+2` "Sentry-style error tracking with
 releases", app `+2` "Sentry-style error tracking with source maps". The
@@ -44,6 +44,22 @@ before a user reports it.
 - `astro check`, lint, build, bundle budget, Lighthouse and the e2e smoke
   stay green.
 - No secret is committed; the DSN is public by design.
+
+## Result (PR #293, squash `4dd040de6`)
+
+- `@sentry/astro ^11.27` added to `@kvads/site` and `@kvads/app`; the
+  integration is only constructed when `PUBLIC_SENTRY_DSN` is set at build
+  time, so default builds ship no Sentry code (verified: 0 `sentry` refs in
+  `dist/` for both apps).
+- `PUBLIC_SENTRY_RELEASE` (falls back to the git SHA), source maps uploaded
+  only with `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`, `errorHandler`
+  downgrades upload failures to warnings.
+- Site CSP `connect-src` gains the DSN origin; the app already allows `https:`.
+- Docker `ARG`/`ENV` in both frontend Dockerfiles; `build.yml` passes
+  `vars.PUBLIC_SENTRY_DSN`/`PUBLIC_SENTRY_RELEASE` (empty = disabled).
+- Verified with a dummy DSN: release sha + DSN in the bundle, ingest origin in
+  the CSP, `pnpm --prod deploy` boots for both apps; site e2e 8/8, LHCI
+  100/100/100/100, app budget ok, site+app lint and `check` green.
 
 ## Non-goals
 
