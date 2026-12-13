@@ -1,7 +1,8 @@
 # Task #246: telegram channels — a working CRUD
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/246-telegram-channels-crud`
+**Merged**: PR #296 → `develop` `884d1795b` (squash, 2026-12-14)
 **Source**: the channel pages are a skeleton. Every verb is broken in a way a
 user notices, so the page cannot be used to manage channels.
 

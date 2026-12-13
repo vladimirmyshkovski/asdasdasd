@@ -1,7 +1,8 @@
 # Task #245: HTMX fragment contract in app + working add/delete of public channels
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/245-htmx-partial`
+**Merged**: PR #295 → `develop` `8342d489a` (squash, 2026-12-14)
 **Source**: the app is meant to be static pages + HTMX fragments, but the only
 fragment route is broken and its "contract" does not exist in Astro.
 
