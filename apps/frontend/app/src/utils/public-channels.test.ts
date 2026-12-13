@@ -40,7 +40,7 @@ test("picked returns only checked participants of one prefix", () => {
   assert.deepEqual(picked(formData, "missing:"), []);
 });
 
-test("fragment route stays layout-free", () => {
+test("fragment route stays a layout-free Astro partial", () => {
   const source = readFileSync(
     new URL(
       "../pages/telegram/apps/[id]/public-channels/partial.astro",
@@ -48,10 +48,11 @@ test("fragment route stays layout-free", () => {
     ),
     "utf8",
   );
-  // The fragment is swapped into #public-channels by htmx; a layout here would
-  // nest a second shell into the page. Astro has no `partial` export to lean on.
+  // htmx swaps this markup into #public-channels: a layout here would nest a
+  // second shell into the page, and without `partial` Astro would prepend a
+  // doctype plus its injected head elements to the fragment.
   assert.doesNotMatch(source, /layouts\//);
-  assert.doesNotMatch(source, /^export const partial\b/m);
+  assert.match(source, /^export const partial = true;$/m);
   assert.match(source, /PublicChannelsTable/);
 });
 

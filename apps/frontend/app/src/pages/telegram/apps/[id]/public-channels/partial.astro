@@ -10,9 +10,10 @@ import {
   type PublicChannelsPage,
 } from "../../../../../utils/public-channels.server";
 
-// Fragment route: no layout import on purpose — htmx swaps this markup into
-// #public-channels. The contract test keeps it that way (Astro has no
-// `partial` export; the old `export const partial = true` was a no-op).
+// Fragment route: htmx swaps this markup into #public-channels. `partial`
+// keeps Astro from emitting the doctype and injected <head> content, and the
+// page imports no layout, so the response is a bare fragment.
+export const partial = true;
 const token = Astro.cookies.get("edgedb-auth-token")?.value || "";
 if (!token) {
   return Astro.redirect("/auth/signin");

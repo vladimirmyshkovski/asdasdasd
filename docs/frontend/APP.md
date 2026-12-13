@@ -370,11 +370,16 @@ HTMX `1.9.5` подключён через CDN (`unpkg`, `defer`) в `Layout.ast
 `pages/telegram/apps/[id]/public-channels/partial.astro` — и это
 единственный поддерживаемый паттерн fragment-роутов:
 
-- **Контракт роута:** страница в `src/pages/**/partial.astro` **не импортирует
-  layout**. Astro не имеет `partial`-экспорта (`export const partial = true`
-  был пустышкой и удалён в #245); фрагмент отдаётся потому, что шаблон сам
-  содержит только разметку фрагмента. Это закреплено тестом
-  `src/utils/public-channels.test.ts` («fragment route stays layout-free»).
+- **Layout не добавляется автоматически.** Astro-страница возвращает ровно то,
+  что в её шаблоне; layout — обычный компонент, который страница импортирует.
+  Fragment-роут layout не импортирует, поэтому в ответе нет `<html>`/`<body>`.
+- **`export const partial = true`** (Astro ≥ 3.4) убирает из ответа
+  `<!DOCTYPE html>` и автодобавляемый `<head>`-контент (scoped `<style>`,
+  hoisted scripts). Без него htmx вставил бы в страницу второй doctype и
+  дубли стилей. Ограничение Astro: scoped-стили у partial-страницы
+  вырезаются, поэтому фрагмент опирается на глобальный CSS (Tailwind).
+- Оба условия закреплены тестом `src/utils/public-channels.test.ts`
+  («fragment route stays a layout-free Astro partial»).
 - **Разметка:** таблица живёт в `components/telegram/channels/PublicChannelsTable.astro`
   внутри `<div id="public-channels">`; две формы с `hx-post` на один роут и
   скрытым `name="intent"`:

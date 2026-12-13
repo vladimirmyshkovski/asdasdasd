@@ -6,11 +6,10 @@
 
 **Архитектура**: Astro SSR + HTMX. Frontend — MPA: Astro-страница обращается
 к GraphQL (`@kvads/gql`) и возвращает готовый HTML; submit формы — полный
-reload. Точечные обновления — HTMX-фрагментами: отдельный роут
-`**/partial.astro`, который **не импортирует layout** и возвращает только
-разметку фрагмента, а `hx-target`/`hx-swap` заменяют её в странице (см.
-`APP.md` § HTMX Integration). `export const partial` в Astro не существует —
-это была пустышка.
+reload. Точечные обновления — HTMX-фрагментами: роут `**/partial.astro` с
+`export const partial = true` (Astro не добавляет doctype и injected head) и
+**без импорта layout**, а `hx-target`/`hx-swap` заменяют его разметку в
+странице (см. `APP.md` § HTMX Integration).
 
 **Без фреймворков**: Никаких Svelte, React, Vue. Только чистые `.astro` файлы + нативный HTML/CSS/JS. Формы — обычный HTML, обрабатываются Astro backend.
 
