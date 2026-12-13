@@ -1,57 +1,107 @@
 ---
-import Layout from '../../../../layouts/Dashboard.astro';
-import {
- getTelegramChannelById
-} from '@kvads/gql/src';
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { getTelegramChannelById } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
-const id = Astro.params.id || ''
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-type Channel = Awaited<ReturnType<typeof getTelegramChannelById>>;
-type Message = NonNullable<NonNullable<Channel>['history']>[number];
-
-let channel: Channel; 
-let messages: Message[]  = [];
-
+const id = Astro.params.id || '';
+let channel;
 try {
-  if (id) {
-    channel = await getTelegramChannelById(
-      { id }, { token, fetchPolicy }
-    )
-    if (channel && channel.history) {
-      messages = channel.history; 
-      for (const history of channel.history) {
-        if (history.reactions) {
-          for (const reaction of history.reactions) {
-          }
-        }
-      }
-    }
-  }
-} catch {
-  return  Astro.redirect('/telegram/channels')
+  channel = await getTelegramChannelById(
+    { id },
+    { token, fetchPolicy: 'network-only' },
+  );
+} catch (error) {
+  console.error('channel load', error);
+  return Astro.redirect('/telegram/channels');
 }
+if (!channel) {
+  return Astro.redirect('/telegram/channels');
+}
+
+const messages = channel.history ?? [];
 ---
-<Layout title={id}>
-  <div>
-    <div class="card">{messages.map((message) =>
+
+<Dashboard title={`@${channel.username}`}>
+  <div class="p-5 flex flex-col gap-5">
+    <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
-        <a
-          class="link link-primary"
-          href={`https://t.me/${channel?.username}/${message.id}`}
-        >
-          { message.id }
-        </a>
-        <p>
-          { message.text }
-        </p>
+        <h1 class="card-title">@{channel.username}</h1>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt class="opacity-60">Telegram</dt>
+          <dd>
+            <a
+              class="link link-primary"
+              href={`https://t.me/${channel.username}`}
+            >
+              t.me/{channel.username}
+            </a>
+          </dd>
+          <dt class="opacity-60">Application</dt>
+          <dd>
+            <a
+              class="link link-primary"
+              href={`/telegram/apps/${channel.app.id}`}
+            >
+              {channel.app.id}
+            </a>
+          </dd>
+          <dt class="opacity-60">Channel id</dt>
+          <dd>{channel.channelId}</dd>
+        </dl>
+        <div class="card-actions justify-end mt-2">
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/telegram/channels/${id}/messages`}
+          >
+            Messages
+          </a>
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/telegram/channels/${id}/plans`}
+          >
+            Plans
+          </a>
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/telegram/channels/${id}/update`}
+          >
+            Update
+          </a>
+          <a
+            class="btn btn-sm btn-outline btn-error"
+            href={`/telegram/channels/${id}/delete`}
+          >
+            Delete
+          </a>
+        </div>
       </div>
-      )}
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Messages</h2>
+        {
+          messages.length > 0 ? (
+            messages.map((message) => (
+              <div class="border-b border-base-300 py-2">
+                <a
+                  class="link link-primary"
+                  href={`https://t.me/${channel.username}/${message.id}`}
+                >
+                  #{message.id}
+                </a>
+                <p>{message.text}</p>
+              </div>
+            ))
+          ) : (
+            <p class="opacity-60">No messages stored for this channel.</p>
+          )
+        }
+      </div>
     </div>
   </div>
-</Layout>
+</Dashboard>

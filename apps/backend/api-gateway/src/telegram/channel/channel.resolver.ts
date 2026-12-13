@@ -79,8 +79,8 @@ export class TelegramChannelResolver {
           {
             appId: channelInput.appId,
             username: channelInput.username,
-            title: '',
-            about: '',
+            title: channelInput.title ?? '',
+            about: channelInput.about ?? '',
           },
           user.account,
         );

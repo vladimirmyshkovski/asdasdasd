@@ -195,12 +195,14 @@ input CreateTelegramAppInput {
 }
 
 input CreateTelegramChannelByIdInput {
+  about: String
   accessHash: String!
   appId: String!
   channelId: String!
   organizationId: String!
   raw: String!
   selected: Boolean!
+  title: String
   username: String!
 }
 

@@ -1,80 +1,76 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
 import ChannelForm from '../../../components/telegram/channels/ChannelForm.astro';
+import { createTelegramChannels, getTelegramAppsByAccount } from '@kvads/gql/src';
 import {
-  createTelegramChannels,
-  getTelegramAppsByAccount
-} from '@kvads/gql/src';
+  normalizeUsername,
+  validateCreate,
+  type ChannelFormErrors,
+  type ChannelFormValues,
+} from '../../../utils/channel-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const errors = {
-  id: "",
-  name: "",
-  username: "",
-  selected: "",
-  accessHash: "",
-  account: "",
-  active: "",
-  appId: "",
-  apiHash: "",
-  raw: "",
-  channelId: ""
+
+const apps = (await getTelegramAppsByAccount({ token })) || [];
+const values: ChannelFormValues = {
+  appId: '',
+  username: '',
+  title: '',
+  about: '',
 };
-const apps = await getTelegramAppsByAccount({ token }) || [];
+let errors: ChannelFormErrors = {};
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const appId = data.get("appId") as string;
-    const username = data.get("name") as string;
-    const apiHash = data.get("apiHash") as string;
-    const accessHash = String(data.get("accessHash") ?? 'TEST ACCESS HASH');
-    const channelId = String(data.get("channel") ?? '');
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData();
+  values.appId = String(data.get('appId') ?? '');
+  values.username = String(data.get('username') ?? '');
+  values.title = String(data.get('title') ?? '');
+  values.about = String(data.get('about') ?? '');
+  errors = validateCreate(values);
 
-    /*
-    if (typeof username !== "string" || username.length < 1) {
-      errors.username += "Please enter a username. ";
-    }
-
-    if (typeof appId !== "string" || appId.length < 1) {
-      errors.appId += "Please enter a App ID. ";
-    }
-
-    if (typeof apiHash !== "string" || apiHash.length < 1) {
-      errors.apiHash+= "Please enter a API Hash. ";
-      }
-    */
-    const hasErrors = Object.values(errors).some(msg => msg)
-    if (!hasErrors) {
-      const response = await createTelegramChannels({
-        createTelegramChannelsData: {
-          channels: [
-            {
-              appId,
-              username,
-              accessHash,
-              channelId,
-              organizationId: apps[0]?.organizationId ?? '',
-              raw: JSON.stringify({ appId, username, accessHash, channelId }),
-              selected: false,
-            }
-          ]
-        }
-      },
-      { token })
-    }
-  } catch (error) {
-    if (error instanceof Error) {
-      console.error(error.message);
+  if (Object.keys(errors).length === 0) {
+    try {
+      // The gateway creates the channel through the app's Telegram session and
+      // fills accessHash/channelId itself; the empty strings are required by
+      // the legacy input shape and ignored.
+      const created = await createTelegramChannels(
+        {
+          createTelegramChannelsData: {
+            channels: [
+              {
+                appId: values.appId,
+                username: normalizeUsername(values.username),
+                title: values.title.trim(),
+                about: values.about.trim(),
+                organizationId: '',
+                accessHash: '',
+                channelId: '',
+                raw: '',
+                selected: false,
+              },
+            ],
+          },
+        },
+        { token },
+      );
+      const channel = created?.channels?.[0];
+      return Astro.redirect(
+        channel ? `/telegram/channels/${channel.id}` : '/telegram/channels',
+      );
+    } catch (error) {
+      errors.form =
+        error instanceof Error ? error.message : 'Could not create the channel.';
     }
   }
 }
 ---
-<Dashboard title="Welcome to Astro.">
-  <div class="flex flex-column justify-center align-center p-20">
-    <ChannelForm apps={apps} errors={errors} />
+
+<Dashboard title="Create channel">
+  <div class="p-5">
+    <h1 class="text-2xl font-semibold pb-5">Create channel</h1>
+    <ChannelForm mode="create" {apps} {values} {errors} />
   </div>
 </Dashboard>

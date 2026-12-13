@@ -140,6 +140,12 @@ export class CreateTelegramChannelByIdInput {
   @Field(() => String)
   username: string;
 
+  @Field(() => String, { nullable: true })
+  title?: string;
+
+  @Field(() => String, { nullable: true })
+  about?: string;
+
   @Field(() => Boolean)
   selected: false;
 
