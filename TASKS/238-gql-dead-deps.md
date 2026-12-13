@@ -1,6 +1,6 @@
 # Task #238: drop unused Apollo Server deps from `libs/gql`
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/238-gql-dead-deps`
 **Source**: frontend dependency audit (#232/#233) — the last two high
 advisories in the app/site prod tree are `@graphql-tools/utils@11`
@@ -39,6 +39,16 @@ these server packages for no reason.
 - App/site prod dependency trees no longer contain `@graphql-tools/utils@11`.
 - Codegen, `astro check`, builds, lint and bundle budgets still pass.
 - The gateway keeps its own `@apollo/server` (Nest Apollo still needs it).
+
+## Result (PR #288, squash `ff582c1f8`)
+
+- `@apollo/server`, `@graphql-tools/links` and `react` removed from
+  `libs/gql`; only `@apollo/client` remains.
+- `@graphql-tools/utils@11` (two high prototype-pollution advisories) is gone
+  from the app/site prod tree (`pnpm --filter @kvads/app why` is empty).
+- gql generate/build/lint, app check/build, site check green; the gateway
+  keeps its own Apollo Server.
+
 
 ## Non-goals
 

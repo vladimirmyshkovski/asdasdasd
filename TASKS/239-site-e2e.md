@@ -1,6 +1,6 @@
 # Task #239: site e2e smoke in the Quality Gate
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/239-site-e2e`
 **Source**: site readiness re-audit §12 T3 — "Visual regression / e2e smoke
 in CI". The site has `astro check`, `node:test` unit tests, a bundle budget
@@ -37,6 +37,18 @@ stripped security header would pass every current gate.
 - The suite uses the built server, not `astro dev`.
 - No visual baselines, no external services, no credentials.
 - Existing site checks/build/bundle/Lighthouse stay green.
+
+## Result (PR #289, squash `e50977bdd`)
+
+- `@playwright/test` + `playwright.config.ts` run the built standalone server
+  on `127.0.0.1:4322`, reusing the host Chrome with the same
+  `--no-sandbox --disable-dev-shm-usage` flags as LHCI.
+- 8 tests: four pages 200 + one `h1` + `html[lang]`, language switcher
+  (trailing slash tolerated), 404 status, CSP/X-Frame-Options/
+  X-Content-Type-Options, sitemap with both locales.
+- `Site e2e smoke` step in the Quality Gate after Lighthouse; Playwright
+  artifacts gitignored.
+
 
 ## Non-goals
 
