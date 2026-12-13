@@ -32,10 +32,10 @@ const errors = Astro.props.errors;
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="startDate">
           <span class="label-text">Start date</span>
         </label>
-        <input
+        <input id="startDate"
           class="input input-bordered"
           type="text"
           name="startDate"
@@ -43,10 +43,10 @@ const errors = Astro.props.errors;
         >
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="endDate">
           <span class="label-text">End date</span>
         </label>
-        <input
+        <input id="endDate"
           class="input input-bordered"
           type="text"
           name="endDate"
@@ -54,7 +54,7 @@ const errors = Astro.props.errors;
         >
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="text-input">
           <span class="label-text">Text</span>
         </label>
         <!-- Create the editor container -->

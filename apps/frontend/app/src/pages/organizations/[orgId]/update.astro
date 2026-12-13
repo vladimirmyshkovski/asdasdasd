@@ -75,10 +75,10 @@ if (Astro.request.method === "POST") {
           )}
 
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="name">
               <span class="label-text">Name *</span>
             </label>
-            <input
+            <input id="name"
               type="text"
               name="name"
               value={organization.name}
@@ -88,10 +88,10 @@ if (Astro.request.method === "POST") {
           </div>
 
           <div class="form-control">
-            <label class="label">
+            <label class="label" for="description">
               <span class="label-text">Description</span>
             </label>
-            <textarea
+            <textarea id="description"
               name="description"
               class="textarea textarea-bordered"
               rows={3}

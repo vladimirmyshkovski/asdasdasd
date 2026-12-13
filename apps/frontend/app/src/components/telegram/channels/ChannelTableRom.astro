@@ -12,7 +12,7 @@ const { id, username, app }= Astro.props.channel;
 <tr>
   <td>
     <label>
-      <input type="checkbox" class="checkbox secondary-checkbox" />
+      <input type="checkbox" class="checkbox secondary-checkbox" aria-label={`Select ${username}`} />
     </label>
   </td>
   <td>

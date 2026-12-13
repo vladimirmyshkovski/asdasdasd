@@ -13,7 +13,7 @@ const { id, apiId, apiHash, phone, active }= Astro.props.app;
 <tr>
   <td>
     <label>
-      <input type="checkbox" class="checkbox secondary-checkbox" />
+      <input type="checkbox" class="checkbox secondary-checkbox" aria-label={`Select ${apiId}`} />
     </label>
   </td>
   <td>

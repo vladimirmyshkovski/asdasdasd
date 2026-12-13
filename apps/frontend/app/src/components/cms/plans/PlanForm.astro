@@ -26,10 +26,10 @@ const errors = Astro.props.errors;
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
     <div class="card-body">
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="name">
           <span class="label-text">Name</span>
         </label>
-        <input
+        <input id="name"
           type="text"
           name="name"
           placeholder="Name"
@@ -43,20 +43,20 @@ const errors = Astro.props.errors;
       </div>
       { channels.length > 0 ?
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="channelId">
           <span class="label-text">Channel</span>
         </label>
-        <select name="channelId" class="select select-bordered">
+        <select id="channelId" name="channelId" class="select select-bordered">
           <option disabled selected>Pick Telegram Channel</option>
           { channels.map((channel) => <option value={channel.id}>{channel.username}</option>) }
         </select>
       </div>
       :
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="channel">
           <span class="label-text">Telegram channel</span>
         </label>
-        <input
+        <input id="channel"
           type="text"
           name="channel"
           placeholder="Telegram channel"
@@ -70,10 +70,10 @@ const errors = Astro.props.errors;
       </div>
       }
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="startDate">
           <span class="label-text">Start date</span>
         </label>
-        <input
+        <input id="startDate"
           class="input input-bordered"
           type="text"
           name="startDate"
@@ -81,10 +81,10 @@ const errors = Astro.props.errors;
         >
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="endDate">
           <span class="label-text">End date</span>
         </label>
-        <input
+        <input id="endDate"
           class="input input-bordered"
           type="text"
           name="endDate"

@@ -27,20 +27,20 @@ const errors = Astro.props.errors;
     <div class="card-body">
       { publications.length > 0 ?
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="channelId">
           <span class="label-text">Publication</span>
         </label>
-        <select name="channelId" class="select select-bordered">
+        <select id="channelId" name="channelId" class="select select-bordered">
           <option disabled selected>Pick Telegram Channel</option>
           { publications.map((publication) => <option value={publication.id}>{publication.id}</option>) }
         </select>
       </div>
       :
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="publication">
           <span class="label-text">Publication</span>
         </label>
-        <input
+        <input id="publication"
           type="text"
           name="publication"
           placeholder="Telegram channel"
@@ -54,10 +54,10 @@ const errors = Astro.props.errors;
       </div>
       }
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="startDate">
           <span class="label-text">Start date</span>
         </label>
-        <input
+        <input id="startDate"
           class="input input-bordered"
           type="text"
           name="startDate"
@@ -66,10 +66,10 @@ const errors = Astro.props.errors;
         {errors && errors.startDate && <p>{errors.startDate}</p>}
       </div>
       <div class="form-control">
-        <label class="label">
+        <label class="label" for="endDate">
           <span class="label-text">End date</span>
         </label>
-        <input
+        <input id="endDate"
           class="input input-bordered"
           type="text"
           name="endDate"
