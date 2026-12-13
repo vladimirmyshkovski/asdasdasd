@@ -122,7 +122,7 @@
 - `if (process.env.SENTRY_DSN) { initSentry({ ..., environment: process.env.NODE_ENV }) }` — Sentry env tag
 - `playground: process.env.NODE_ENV?.startsWith('dev')` — Apollo Sandbox (api-gateway)
 - `chainId: process.env.NODE_ENV?.startsWith('dev') ? sepolia.id : mainnet.id` — выбор testnet/mainnet (payment)
-- `if (process.env.NODE_ENV === 'production') { writeFileSync('/src/schema.gql', ...) }` — дамп GraphQL-схемы (api-gateway)
+- `if (process.env.NODE_ENV === 'production') { writeFileSync('/src/schema.gql', ...) }` — дамп GraphQL-схемы при production-бутстрапе; вне production — `pnpm --filter @kvads/api-gateway schema:generate` (api-gateway)
 - `getHostByEnv()` в `api-gateway/src/common/options/index.ts` — `''` в production, `'localhost'` иначе
 
 ### 3.2 `SENTRY_DSN`
