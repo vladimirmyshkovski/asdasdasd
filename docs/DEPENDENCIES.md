@@ -16,6 +16,16 @@
   gql generate/build/lint, app check/build and site check pass. The gateway
   keeps its own `@apollo/server` for Nest Apollo.
 
+### site: Playwright e2e smoke
+- **Added:** `@playwright/test ^1.60` (dev) to `@kvads/site`.
+- **Why:** the four public pages were only checked statically; the smoke
+  suite runs the built standalone server (`node dist/server/entry.mjs`) and
+  asserts status codes, `h1`/`lang`, the language switcher, 404, security
+  headers and the sitemap.
+- **Config:** `apps/frontend/site/playwright.config.ts` reuses the host
+  Google Chrome (`channel: 'chrome'`) — Lighthouse CI already requires it,
+  so no second browser download; server listens on `127.0.0.1:4322`.
+
 ### site: Lighthouse CI
 - **Added:** `@lhci/cli ^0.17` (dev) and `cookie ^2.0.2` (runtime).
 - **Why `cookie`:** the standalone server imports `cookie` as a bare

@@ -13,7 +13,8 @@
     "astro": "astro",
     "check": "astro check",
     "test": "node --experimental-strip-types --test src/i18n/i18n.test.ts src/layouts/layout.a11y.test.ts",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
@@ -29,6 +30,7 @@
     "@astrojs/netlify": "^8.2.15",
     "@astrojs/ts-plugin": "^1.11.1",
     "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.60.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "autoprefixer": "^10.4.21",

@@ -84,6 +84,8 @@ jobs:
           pnpm --filter @kvads/site check:bundle
       - name: Site Lighthouse CI
         run: pnpm --filter @kvads/site exec lhci autorun
+      - name: Site e2e smoke
+        run: pnpm --filter @kvads/site test:e2e
       - name: App tests
         run: pnpm --filter @kvads/app test
       - name: App type-check

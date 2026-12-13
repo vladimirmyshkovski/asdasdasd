@@ -156,6 +156,17 @@ missing Tailwind entry must fail the build, not silently ship unstyled HTML.
    Теперь `src/styles/global.css` импортируется в `Layout.astro`, а
    `check:bundle` проверяет наличие скомпилированного DaisyUI-стиля.
 
+   `/`, `/about`, `/ru/`, `/ru/about`; a11y ≥ 0.95, best-practices/SEO ≥ 0.9
+   (errors), performance — advisory. Отчёты в `.lighthouseci/`. Один аудит
+   `target-size` ещё падает (мелкие touch-targets в шапке) — отдельная задача.
+7. **e2e smoke подключён** — `pnpm --filter @kvads/site test:e2e`
+   (Playwright, Chrome с runner-хоста) поднимает `node dist/server/entry.mjs`
+   на :4322 и проверяет: 200 + один `h1` на четырёх страницах, `html[lang]`,
+   переключатель языка, 404-статус неизвестного пути, CSP/X-Frame-Options/
+   X-Content-Type-Options, `sitemap.xml` с обеими локалями. Шаг в Quality
+   Gate после Lighthouse; артефакты (`test-results/`, `playwright-report/`)
+   gitignored.
+
 ## Связанные документы / Related Docs
 
 - [FRONTEND.md](./FRONTEND.md) — обзор всех frontend-приложений
