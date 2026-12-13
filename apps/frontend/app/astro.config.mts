@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
 import node from "@astrojs/node";
+import sentry from "@sentry/astro";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
 
@@ -11,11 +12,24 @@ const adapter = node({
   mode: "standalone",
 });
 
+// Build-time gated: without a DSN the SDK is not bundled at all.
+const sentryDsn = process.env.PUBLIC_SENTRY_DSN;
+
 // https://astro.build/config
 export default defineConfig({
   output: "server",
   adapter,
-  integrations: [tailwind()],
+  integrations: [
+    tailwind(),
+    ...(sentryDsn
+      ? [
+          sentry({
+            release: { name: process.env.PUBLIC_SENTRY_RELEASE },
+            errorHandler: (err) => console.warn(`[sentry] ${err.message}`),
+          }),
+        ]
+      : []),
+  ],
   server: { port: 3000 },
   vite: {
     server: {

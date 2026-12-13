@@ -24,6 +24,7 @@ roles). Приложение работает в SSR-режиме (Node adapter,
 | Interactivity | HTMX `1.9.5` / `2.0.3` (через CDN), hyperscript, нативный JS |
 | PWA | `@vite-pwa/astro` + `vite-plugin-pwa` |
 | Analytics | `posthog-js` (lazy import) |
+| Error tracking | `@sentry/astro` (build-time env-gated, source maps) |
 | Editor | Quill `2.0.2` (в `PublicationForm.astro`) |
 | Tailwind themes | DaisyUI themes `cupcake` (Dashboard), `corporate` (прочие layouts) |
 
@@ -66,6 +67,17 @@ export default defineConfig({
 Алиасы `@layouts`, `@components`, `@utils`, `@store`, `@common`, `@content`
 используются в импортах по всему проекту. `experimental`-флаги не включены:
 view transitions стабильны в Astro 3, actions/i18n приложению не нужны.
+
+### Sentry (error tracking)
+
+`@sentry/astro` подключён в `astro.config.mts` условно: только при заданном
+на сборке `PUBLIC_SENTRY_DSN`. Без DSN SDK не попадает в бандл (проверяется
+`check:bundle` и e2e). `PUBLIC_SENTRY_RELEASE` — release, иначе git SHA;
+source maps грузятся при `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`,
+без токена сборка продолжается с предупреждением. CSP приложения уже
+разрешает `connect-src https:`, отдельная правка не нужна. Docker-образы
+принимают `PUBLIC_SENTRY_DSN`/`PUBLIC_SENTRY_RELEASE` как build-args
+(`build.yml` → `vars.PUBLIC_SENTRY_*`).
 
 ## Структура каталогов
 

@@ -16,6 +16,12 @@ COPY libs/ ./libs/
 # Install all deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
+# Public Sentry build-time config: an empty DSN keeps the SDK out of the bundle.
+ARG PUBLIC_SENTRY_DSN=
+ARG PUBLIC_SENTRY_RELEASE=
+ENV PUBLIC_SENTRY_DSN=$PUBLIC_SENTRY_DSN \
+    PUBLIC_SENTRY_RELEASE=$PUBLIC_SENTRY_RELEASE
+
 # Build the site
 RUN pnpm --filter site build
 

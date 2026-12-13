@@ -91,6 +91,9 @@
 | `COOKIE_PREFIX` | frontend (Astro) | `'gel-auth-token'` | no | Cookie name prefix |
 | `PUBLIC_POSTHOG_API_KEY` | frontend Astro | `''` | no | PostHog public key (browser) |
 | `PUBLIC_POSTHOG_HOST` | frontend Astro | `https://us.i.posthog.com` | no | PostHog host (browser) |
+| `PUBLIC_SENTRY_DSN` | frontend Astro | `''` | no | Sentry DSN; пусто = SDK не бандлится. Build-time (inlined). |
+| `PUBLIC_SENTRY_RELEASE` | frontend Astro | git SHA | no | Sentry release name. Build-time. |
+| `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` | frontend Astro (build) | — | no | Source-map upload; без токена сборка идёт с предупреждением. |
 
 > ℹ️  Переменные `MESSAGE_SERVICE_HOST` / `MESSAGE_SERVICE_PORT` формально
 > *required* — они подставляются в template literal без fallback. Однако в
@@ -665,6 +668,8 @@ export class TelegramAuthenticationClientProvider {
 | `COOKIE_PREFIX` | `'gel-auth-token'` | no | `src/utils/cookies.ts` | Префикс имён auth-cookie. |
 | `PUBLIC_POSTHOG_API_KEY` | `''` | no | `src/utils/posthog.ts` | PostHog public key (для browser SDK, должен начинаться с `PUBLIC_` для Astro). |
 | `PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` | no | `src/utils/posthog.ts` | PostHog host (browser). |
+| `PUBLIC_SENTRY_DSN` | `''` | no | `astro.config.mts` | Sentry DSN (build-time); пусто = SDK не бандлится. |
+| `PUBLIC_SENTRY_RELEASE` | git SHA | no | `astro.config.mts` | Sentry release (build-time). |
 
 `.env.example`:
 
@@ -685,6 +690,8 @@ PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 |---------|---------|----------|-------------|
 | `PUBLIC_POSTHOG_API_KEY` | `''` | no | PostHog public key |
 | `PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` | no | PostHog host |
+| `PUBLIC_SENTRY_DSN` | `''` | no | Sentry DSN (build-time); пусто = SDK не бандлится |
+| `PUBLIC_SENTRY_RELEASE` | git SHA | no | Sentry release (build-time) |
 
 `.env.example` идентичен § 12.1.
 

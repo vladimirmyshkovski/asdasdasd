@@ -83,6 +83,15 @@ CSP использует `script-src 'self' 'unsafe-inline'` — ViewTransitions
 `client_error`). Без `PUBLIC_POSTHOG_API_KEY` analytics не инициализируется
 и код PostHog не попадает в бандл (Vite DCE).
 
+**Sentry** (`@sentry/astro`) подключается в `astro.config.mts` только когда
+задан `PUBLIC_SENTRY_DSN` на этапе сборки — без DSN SDK не попадает в бандл
+вообще. `PUBLIC_SENTRY_RELEASE` задаёт release (иначе плагин берёт git SHA).
+Source maps генерируются и загружаются при наличии `SENTRY_AUTH_TOKEN` +
+`SENTRY_ORG` + `SENTRY_PROJECT`; без токена сборка не падает, а пишет
+предупреждение. `src/middleware.ts` добавляет origin DSN в CSP
+`connect-src`. В Docker DSN/release передаются build-args из
+`vars.PUBLIC_SENTRY_*` (см. `.github/workflows/build.yml`).
+
 ### Компоненты
 
 | Component | Роль |

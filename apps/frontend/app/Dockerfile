@@ -19,6 +19,13 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 # Pre-build workspace dependencies (codegen + compile)
 RUN pnpm --filter @kvads/gql generate && pnpm --filter @kvads/gql build
 
+
+# Public Sentry build-time config: an empty DSN keeps the SDK out of the bundle.
+ARG PUBLIC_SENTRY_DSN=
+ARG PUBLIC_SENTRY_RELEASE=
+ENV PUBLIC_SENTRY_DSN=$PUBLIC_SENTRY_DSN \
+    PUBLIC_SENTRY_RELEASE=$PUBLIC_SENTRY_RELEASE
+
 # Build the app
 RUN pnpm --filter app build
 
