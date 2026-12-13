@@ -48,6 +48,15 @@ const isCreate = mode === 'create';
             </option>
           ))}
         </select>
+        {apps.length === 0 && (
+          <p class="text-sm opacity-70">
+            No Telegram applications yet —{' '}
+            <a class="link" href="/telegram/apps/create">
+              create one
+            </a>{' '}
+            first.
+          </p>
+        )}
         {errors.appId && <p class="text-error text-sm">{errors.appId}</p>}
       </div>
     ) : (
