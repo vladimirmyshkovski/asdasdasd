@@ -176,7 +176,26 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | `/telegram/apps/[id]/send` | `send.astro` | Отправка сообщения |
 | `/telegram/apps/[id]/public-channels` | `public-channels/index.astro` | Публичные каналы App |
 | `/telegram/apps/[id]/public-channels/partial` | `partial.astro` | **HTMX fragment** для batch add/remove; отдаёт HTML без layout |
-| `/telegram/channels` + `create`, `[id]/*` | `telegram/channels/*` | Каналы, планы канала, messages, CRUD |
+| `/telegram/channels` | `channels/index.astro` | Список каналов аккаунта (`getTelegramChannelsByAccount`) |
+| `/telegram/channels/create` | `channels/create.astro` | Новый канал в Telegram (App + username + title + about) |
+| `/telegram/channels/[id]` | `[id]/index.astro` | Карточка канала, история сообщений |
+| `/telegram/channels/[id]/update` | `[id]/update.astro` | Правка username в БД |
+| `/telegram/channels/[id]/delete` | `[id]/delete.astro` | Мягкое удаление записи |
+| `/telegram/channels/[id]/messages` | `[id]/messages/index.astro` | История сообщений |
+| `/telegram/channels/[id]/plans` | `[id]/plans/index.astro` | Планы канала |
+
+CRUD канала:
+
+- `create` создаёт **новый** канал в Telegram через сессию выбранного App;
+  `title`/`about` обязательны — Telegram не принимает пустой заголовок
+  (до #246 gateway всегда отправлял `''`).
+- `[id]/update` меняет только строку в БД (`username`). App и
+  `accessHash`/`channelId` фиксированы: `accessHash` принадлежит сессии
+  конкретного App, поэтому перенос канала на другой App ломает все
+  последующие вызовы Telegram.
+- `[id]/delete` — soft delete записи, канал в Telegram остаётся.
+- Валидация полей — `src/utils/channel-form.ts` (`validateCreate`,
+  `validateUpdate`), покрыта `channel-form.test.ts`.
 | `/telegram/bots` | `telegram/bots/index.astro` | (использует `AppTable` как заглушку — WIP) |
 
 ### Multi-tenancy
@@ -526,6 +545,7 @@ manifest-ссылки убраны как мёртвый scaffolding. `public/ap
 | 5 | Нет Lighthouse CI / e2e для приватного приложения | CI | T3: Lighthouse с авторизованной сессией, Playwright smoke |
 | 6 | `pnpm audit` падает с OOM на монорепо | CI | T3: audit только для production-deps в отдельном job |
 | 7 | `telegram/bots/index.astro` использует заглушку `AppTable` | `pages/telegram/bots/index.astro` | Реализовать источник данных |
+| 8 | Update канала правит только `username` в БД; title/about в Telegram не меняются | `telegram/channels/[id]/update.astro` | Экспортировать `channels.EditTitle` в telegram-service |
 
 ## Тестовое покрытие
 
