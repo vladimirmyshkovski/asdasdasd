@@ -135,6 +135,9 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
   org is the working context. Needs a check in phase 3.
 - CMS pages share data loaders with the api-gateway resolvers only through
   GraphQL; moving URLs must not change query shapes (no codegen churn).
+- Lists load the first 50 rows (`?offset=` later): the old pagination was
+  never wired (offset came from nowhere), so it was removed in the first
+  slice. Pagination belongs to the kit once a list actually needs it.
 
 ## Done criteria for the program
 
