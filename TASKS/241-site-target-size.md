@@ -1,6 +1,6 @@
 # Task #241: site styling entry + Lighthouse a11y 1.0
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/241-site-target-size`
 **Source**: #236 deferred the only failing Lighthouse a11y audit on the site —
 `target-size`. Investigating it exposed the root cause: the site never
@@ -43,6 +43,20 @@ behind the 5-point slack.
   `color-contrast` no longer appear in the reports.
 - Site check/lint/e2e stay green; no visual regressions in the header.
 - `target-size` no longer appears in the report.
+
+## Result (PR #290, squash `ccd995bb8`)
+
+- `src/styles/global.css` is imported in `Layout.astro`; every page now ships
+  the compiled DaisyUI/Tailwind stylesheet (~59 kB).
+- LHCI pins `HOST=127.0.0.1 PORT=4321`; previously the standalone server
+  listened on `localhost`/`::1:2999` and the gate only passed because of the
+  runner environment (same failure then hit #288's build, which is how it was
+  found).
+- Contrast fixes: `btn-primary` 3.37:1 → `btn-neutral`, outline-success
+  1.92:1 → `btn-outline`, footer titles 3.14:1 → `opacity-100`.
+- Lighthouse a11y threshold is **1.0**; `/`, `/about`, `/ru/`, `/ru/about`
+  score 100/100/100/100.
+- `check-bundle.mjs` fails when the compiled DaisyUI stylesheet disappears.
 
 ## Non-goals
 
