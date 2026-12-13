@@ -1,6 +1,6 @@
 # Task #244: frontend readiness re-audit (site + app)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `docs/244-frontend-reaudit`
 **Source**: readiness T3 — five items closed in #234–#241 left the scoreboard
 (`docs/PRODUCTION_READINESS.json`) pointing at 2026-12-10 audit docs and
@@ -30,6 +30,21 @@ remaining work and hides what is actually left.
 - `pnpm readiness:check:ci` green (no score regression vs `develop`).
 - Remaining T3 items are the ones with no merged change, with their real
   point value.
+
+## Result (PR #294, squash `4fa3472a9`)
+
+- `docs/audits/frontend-reaudit-2026-12-13.md` — §1-12 tables for both apps
+  with the evidence behind every point.
+- `docs/PRODUCTION_READINESS.json` — site **90 → 94**, app **89 → 92**;
+  `last_audit` 2026-12-13, `audit_doc` → the new re-audit, T3 pruned to
+  nonce CSP (both), field CWV (site), authenticated Lighthouse (app),
+  visual regression (both), prerender/CDN (site), screen-reader pass (app).
+- `docs/PRODUCTION_READINESS.md` — frontend rows and changelog corrected
+  (the mirror had drifted: site still said 88 after #225 took the JSON to 90).
+- `pnpm readiness:check:ci` green locally. The CI gate for this PR was
+  cancelled after the runner stalled on `pnpm install` (see
+  `docs/KNOWN_ISSUES.md` §25) — the PR touches docs and the readiness JSON
+  only, and that is exactly what the local check runs.
 
 ## Non-goals
 
