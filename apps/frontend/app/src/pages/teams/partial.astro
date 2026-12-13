@@ -1,0 +1,122 @@
+---
+// Fragment route for the teams content region. It renders the same components
+// as the full pages, without a layout, and htmx swaps the result into
+// #main-content. Mutations set HX-Push-Url, so the address bar matches what
+// the region shows.
+export const partial = true;
+
+import TeamsPage from '../../components/teams/TeamsPage.astro';
+import TeamFormPage from '../../components/teams/TeamFormPage.astro';
+import {
+  createTeamFromForm,
+  deleteTeamById,
+  loadTeams,
+  updateTeamFromForm,
+} from '../../server/teams';
+import {
+  validateTeam,
+  type TeamFormErrors,
+  type TeamFormValues,
+} from '../../utils/team-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type FormState = {
+  values: TeamFormValues;
+  organizationId: string;
+  teamId?: string;
+  errors: TeamFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): TeamFormValues => ({
+  name: String(formData.get('name') ?? ''),
+  slug: String(formData.get('slug') ?? ''),
+  isPublic: formData.get('isPublic') === 'on',
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+
+  if (intent === 'delete') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await deleteTeamById(id, token);
+      alert = { kind: 'success', message: 'Team deleted.' };
+    } catch (error) {
+      console.error('team delete', error);
+      alert = { kind: 'error', message: 'Could not delete the team.' };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/teams?org=${org}`);
+  }
+
+  if (intent === 'create' || intent === 'update') {
+    const id = String(formData.get('id') ?? '');
+    const values = readValues(formData);
+    const errors = validateTeam(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, organizationId: org, teamId: id || undefined, errors };
+    } else {
+      try {
+        if (intent === 'update') {
+          await updateTeamFromForm(id, values, token);
+        } else {
+          await createTeamFromForm(values, org, token);
+        }
+        data = await loadTeams({ org }, token);
+        alert = {
+          kind: 'success',
+          message: intent === 'update' ? 'Team updated.' : 'Team created.',
+        };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/teams?org=${data.organizationId}`,
+        );
+      } catch (error) {
+        console.error('team save', error);
+        form = {
+          values,
+          organizationId: org,
+          teamId: id || undefined,
+          errors: {
+            form:
+              error instanceof Error
+                ? error.message
+                : 'Could not save the team.',
+          },
+        };
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadTeams(
+    { org: Astro.url.searchParams.get('org') },
+    token,
+  );
+}
+---
+
+{
+  form ? (
+    <TeamFormPage
+      organizations={data.organizations}
+      organizationId={form.organizationId || data.organizationId}
+      teamId={form.teamId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <TeamsPage {...data} alert={alert} />
+  )
+}

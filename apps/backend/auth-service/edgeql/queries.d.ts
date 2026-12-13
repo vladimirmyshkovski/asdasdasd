@@ -484,6 +484,7 @@ export type GetTeamsByOrgIdArgs = {
 };
 
 export type GetTeamsByOrgIdReturns = Array<{
+  "id": string;
   "isPublic": boolean;
   "member_count": number;
   "name": string;

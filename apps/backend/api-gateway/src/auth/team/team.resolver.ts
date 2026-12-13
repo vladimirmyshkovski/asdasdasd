@@ -111,6 +111,42 @@ export class TeamResolver {
     }
   }
 
+  @Query(() => TeamModel)
+  @UseGuards(GqlAuthGuard)
+  async getTeamById(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    this.logger.log('getTeamById', { id, account: user.account });
+
+    try {
+      const { success, error } = await this.teamService.getTeam(id);
+
+      if (success) {
+        return {
+          id: success.id,
+          name: success.name,
+          slug: success.slug,
+          description: '',
+          organizationId: success.organizationId,
+          isPublic: success.isPublic,
+          createdAt: success.createdAt
+            ? new Date(success.createdAt)
+            : new Date(),
+          members: [],
+        };
+      }
+
+      if (error) {
+        this.logger.error('Error in getTeamById', error);
+        throw new GraphQLError(error.message || 'Failed to get team');
+      }
+    } catch (error) {
+      this.logger.error('Error in getTeamById', error);
+      throw new GraphQLError('Failed to get team');
+    }
+  }
+
   @Mutation(() => TeamModel)
   @UseGuards(GqlAuthGuard)
   async updateTeam(

@@ -1,0 +1,1 @@
+export { getCurrentAccount } from "./getCurrentAccount";

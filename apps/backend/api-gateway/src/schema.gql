@@ -592,6 +592,7 @@ type Query {
   getPublicationViewsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
   getPublicationsByChannelId(channelId: String!, limit: Float, offset: Float): [PublicationModel!]!
   getPublicationsByPlanId(limit: Float, offset: Float, planId: String!): [PublicationModel!]!
+  getTeamById(id: ID!): TeamModel!
   getTeamsByOrgId(organizationId: ID!): [TeamModel!]!
   getTelegramAppById(id: ID!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
@@ -649,9 +650,11 @@ type TeamModel {
   createdAt: DateTime!
   description: String
   id: ID!
+  isPublic: Boolean!
   members: [TeamMemberModel!]
   name: String!
   organizationId: ID!
+  slug: String!
 }
 
 type TelegramAppModel {

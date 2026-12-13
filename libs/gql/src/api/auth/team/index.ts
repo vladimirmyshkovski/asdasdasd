@@ -4,7 +4,7 @@ import {
   MutationDeleteTeamArgs,
 } from "../../../__generated__/graphql";
 import { createTeam, updateTeam, deleteTeam } from "./mutations";
-import { getTeamsByOrgId } from "./queries";
+import { getTeamById, getTeamsByOrgId } from "./queries";
 
 export class TeamGraphApiClient {
   token: string;
@@ -30,4 +30,4 @@ export class TeamGraphApiClient {
   }
 }
 
-export { createTeam, updateTeam, deleteTeam, getTeamsByOrgId };
+export { createTeam, updateTeam, deleteTeam, getTeamById, getTeamsByOrgId };

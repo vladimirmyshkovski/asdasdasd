@@ -10,6 +10,7 @@ describe('TeamService', () => {
       updateTeam: jest.fn(),
       deleteTeam: jest.fn(),
       getTeamById: jest.fn(),
+      getTeamsByOrgId: jest.fn(),
     };
     return { service: new TeamService(provider as never), provider };
   }
@@ -105,5 +106,24 @@ describe('TeamService', () => {
     expect(response.error?.code).toBe(
       TeamServiceErrorCode.TEAM_ENTITY_NOT_FOUND,
     );
+  });
+
+  it('keeps the database id when listing teams', async () => {
+    const { service, provider } = build();
+    provider.getTeamsByOrgId.mockResolvedValue([
+      {
+        id: 'team-uuid',
+        slug: 'team-one',
+        name: 'Team One',
+        isPublic: false,
+      },
+    ]);
+
+    const response = await service.listTeamsByOrgId({
+      organizationId: 'org-1',
+    } as never);
+
+    expect(response.success?.teams?.[0]?.id).toBe('team-uuid');
+    expect(response.success?.teams?.[0]?.slug).toBe('team-one');
   });
 });

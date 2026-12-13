@@ -4,6 +4,7 @@ import { MemberGraphApiClient } from "./member";
 import { CustomRoleGraphApiClient } from "./custom-role";
 import { InvitationGraphApiClient } from "./invitation";
 
+export * from "./account";
 export * from "./organization";
 export * from "./team";
 export * from "./member";
