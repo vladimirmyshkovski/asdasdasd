@@ -2,10 +2,13 @@ import { defineMiddleware } from "astro:middleware";
 
 const posthogHost =
   import.meta.env.PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
+// The Sentry SDK is only bundled when a DSN is set; allow its ingest origin.
+const sentryDsn = import.meta.env.PUBLIC_SENTRY_DSN;
 const connectSources = [
   "'self'",
   posthogHost,
   "https://us-assets.i.posthog.com",
+  ...(sentryDsn ? [new URL(sentryDsn).origin] : []),
 ];
 
 // script-src keeps 'unsafe-inline' because ViewTransitions ships inline

@@ -22,15 +22,15 @@ before a user reports it.
    unchanged.
    - `release: { name: PUBLIC_SENTRY_RELEASE }` (falls back to the git SHA
      auto-detection of the plugin).
-   - `sourcemaps: { delete: false }`? No — default behaviour: the plugin
-     emits hidden source maps and uploads them when `SENTRY_AUTH_TOKEN` is
-     present; `errorHandler` downgrades upload problems to a warning so a
-     token-less build still succeeds.
+   - Source maps: plugin defaults (hidden maps; upload when
+     `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` are present).
+     `errorHandler` downgrades upload problems to a warning, so a token-less
+     build still succeeds.
 3. Site middleware: when the DSN is set, add its origin to `connect-src` so
    the CSP does not block the transport (the app already allows `https:`).
 4. Dockerfiles for both apps: `ARG PUBLIC_SENTRY_DSN` /
    `PUBLIC_SENTRY_RELEASE` in the builder stage; `build.yml` passes
-   `secrets.PUBLIC_SENTRY_DSN` (empty = disabled) and
+   `vars.PUBLIC_SENTRY_DSN` (empty = disabled) and
    `vars.PUBLIC_SENTRY_RELEASE`.
 5. `.env.example` for both apps, `docs/frontend/SITE.md`,
    `docs/frontend/APP.md`, `docs/DEPENDENCIES.md`, `docs/CONFIGURATION.md`.

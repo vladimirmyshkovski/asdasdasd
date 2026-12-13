@@ -26,6 +26,20 @@
   Google Chrome (`channel: 'chrome'`) — Lighthouse CI already requires it,
   so no second browser download; server listens on `127.0.0.1:4322`.
 
+### frontend: Sentry error tracking
+- **Added:** `@sentry/astro ^11.27` (dependency) to `@kvads/site` and
+  `@kvads/app` — the SSR entry imports it at runtime, so `pnpm --prod deploy`
+  must keep it.
+- **Gating:** the integration is added to `astro.config.mts` only when
+  `PUBLIC_SENTRY_DSN` is set at build time; without it the SDK is not in the
+  bundle (verified: zero `sentry` references in `dist/`). Source maps upload
+  needs `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`; `errorHandler`
+  downgrades upload failures to warnings. The site CSP adds the DSN origin to
+  `connect-src`.
+- **Docker:** frontend Dockerfiles accept `PUBLIC_SENTRY_DSN` /
+  `PUBLIC_SENTRY_RELEASE`; `.github/workflows/build.yml` passes them from
+  `vars.PUBLIC_SENTRY_*` (empty = disabled).
+
 ### site: Lighthouse CI
 - **Added:** `@lhci/cli ^0.17` (dev) and `cookie ^2.0.2` (runtime).
 - **Why `cookie`:** the standalone server imports `cookie` as a bare
