@@ -261,14 +261,39 @@ export class ChannelTelegramChannelService {
   async updateTelegramChannelById(
     input: UpdateTelegramChannelByIdRequestDto,
   ): Promise<UpdateTelegramChannelByIdResponseDto> {
-    const success = await this.database.updateTelegramChannelById(input);
+    // The EdgeQL query declares the channel columns only. The optional
+    // auto-import flag lives in a separate query, so it must not be passed as
+    // a named argument — the Gel client rejects it with
+    // "Unused named argument".
+    const {
+      id,
+      appId,
+      username,
+      organizationId,
+      raw,
+      selected,
+      channelId,
+      accessHash,
+    } = input;
+
+    const success = await this.database.updateTelegramChannelById({
+      id,
+      appId,
+      username,
+      organizationId,
+      raw,
+      selected,
+      channelId,
+      accessHash,
+    });
+
     if (success) {
       // The auto-import flag is optional: when it is absent the current
       // value is kept, so it is updated by a separate query.
       if (input.autoImportEnabled !== undefined) {
         await this.database.setChannelAutoImport({
-          id: input.id,
-          organizationId: input.organizationId,
+          id,
+          organizationId,
           enabled: input.autoImportEnabled,
         });
       }
