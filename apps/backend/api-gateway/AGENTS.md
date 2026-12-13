@@ -80,6 +80,7 @@ Apollo `include` targets: `CmsModule`, `MediaModule`, `TelegramModule`, `Payment
 
 ```bash
 pnpm --filter @app/api-gateway build        # compile
+pnpm --filter @app/api-gateway schema:generate  # rebuild src/schema.gql (after build)
 pnpm --filter @app/api-gateway start:dev     # watch mode, port 4000
 pnpm --filter @app/api-gateway test          # unit tests
 pnpm --filter @app/api-gateway test:e2e      # e2e tests (supertest)
@@ -87,7 +88,10 @@ pnpm --filter @app/api-gateway test:e2e      # e2e tests (supertest)
 
 ## NOTES
 
-- `schema.gql` generated at runtime in production (`src/schema.gql`). Committed for CI.
+- `schema.gql` is the input for `@kvads/gql` codegen; committed for CI.
+  Regenerate with `schema:generate` (boots `AppModule`, no HTTP/TLS) after any
+  resolver/model change, then `pnpm --filter @kvads/gql generate`. The Quality
+  Gate fails when the committed file drifts.
 - Apollo error handler strips stack traces — uses `extensions.exception.response.message`.
 - Sentry initialized before NestFactory for early error capture.
 - CORS enabled via config flag (defaults to enabled in dev).

@@ -8,7 +8,7 @@ const GET_TELEGRAM_CHANNELS_BY_ACCOUNT = gql(`
     getTelegramChannelsByAccount {
       id,
       accessHash,
-      account,
+      organizationId,
       app {
         id,
         phone 

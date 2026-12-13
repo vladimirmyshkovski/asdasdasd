@@ -10,7 +10,8 @@ const GET_TELEGRAM_APPS_BY_ACCOUNT = gql(`
       apiId,
       apiHash,
       phone,
-      active
+      active,
+      organizationId
     }
   }
 `);

@@ -3,7 +3,7 @@ import { gql } from "../../../../__generated__";
 import { client } from "../../../client";
 
 const VERIFY_CODE_BY_ID = gql(`
-  mutation verifyCodeById($id: ID!, $code: String!) {
+  mutation verifyCodeById($id: String!, $code: String!) {
     verifyCodeById(id: $id, code: $code) {
       verified
     }

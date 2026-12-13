@@ -7,7 +7,6 @@ const GET_PAYMENT_EVM_INVOICE_BY_ID = gql(`
   query getPaymentEvmInvoiceById($id: ID!) {
     getPaymentEvmInvoiceById(id: $id) {
       id,
-      account,
       chainId,
       createdDate,
       updatedDate,
