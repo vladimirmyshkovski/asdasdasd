@@ -59,7 +59,7 @@ try {
             Delete
           </a>
           <a
-            href={`/cms/plans/${id}/publications/create`}
+            href={`/cms/publications/create?plan=${id}`}
             class="btn btn-sm btn-outline btn-primary"
           >
             Create new Publication
@@ -72,17 +72,6 @@ try {
       <PublicationTable planId={id} {publications} {offset} {limit} {path} />
     </div>
   </div>
-  <!-- div class="flex flex-column justify-center align-center p-5">
-    {plan ? plan.id  : ''}
-  </div>
-  <div class="flex flex-column justify-center align-center">
-    <a
-        href={`/cms/plans/${id}/publications`}
-        class="btn btn-outline btn-primary"
-    >
-        View publications
-    </a>
-  </div -->
 </Layout>
 
 

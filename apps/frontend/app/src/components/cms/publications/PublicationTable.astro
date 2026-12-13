@@ -8,12 +8,13 @@ interface Props {
   // shortcut: optional props kept for the cms/plans call sites; they are
   // unused here and go away when those pages move to the flat list.
   planId?: string;
+  channelId?: string;
   path?: string;
   offset?: number;
   limit?: number;
 }
 
-const publications = Astro.props.publications;
+const { publications, channelId = '', planId = '' } = Astro.props;
 ---
 
 {
@@ -69,12 +70,24 @@ const publications = Astro.props.publications;
                   >
                     Edit
                   </a>
-                  <a
-                    class="btn btn-sm btn-outline btn-error"
-                    href={`/cms/publications/${publication.id}/delete`}
+                  <form
+                    method="post"
+                    action={`/cms/publications/${publication.id}/delete`}
+                    hx-post="/cms/publications/partial"
+                    hx-target="#main-content"
+                    hx-swap="outerHTML"
                   >
-                    Delete
-                  </a>
+                    <input type="hidden" name="intent" value="delete" />
+                    <input type="hidden" name="id" value={publication.id} />
+                    <input type="hidden" name="channel" value={channelId} />
+                    <input type="hidden" name="plan" value={planId} />
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline btn-error"
+                    >
+                      Delete
+                    </button>
+                  </form>
                 </div>
               </td>
             </tr>

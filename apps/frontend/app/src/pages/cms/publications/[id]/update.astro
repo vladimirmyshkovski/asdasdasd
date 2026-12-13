@@ -1,128 +1,68 @@
 ---
-import {
-  createContent,
-  createPublication,
-  updatePublicationById,
-  getPublicationById,
-  getPlanById
-} from '@kvads/gql/src';
+import { getPublicationById } from '@kvads/gql/src';
 import Dashboard from '../../../../layouts/Dashboard.astro';
-import PublicationForm from '../../../../components/cms/publications/PublicationForm.astro';
+import PublicationFormPage from '../../../../components/cms/publications/PublicationFormPage.astro';
+import { updatePublicationFromForm } from '../../../../server/publications';
+import {
+  publicationText,
+  validatePublication,
+  type PublicationFormErrors,
+  type PublicationFormValues,
+} from '../../../../utils/publication-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const id = Astro.params.id as string;;
-const publicationId = Astro.params.publicationId as string;;
-const errors = {
-  raw: '',
-  versionId: ''
-};
+const id = Astro.params.id as string;
 
-let error = '';
-let plan: Awaited<ReturnType<typeof getPlanById>>;
-let publication: Awaited<ReturnType<typeof getPublicationById>>;
-
-
+let publication;
 try {
-  plan = await getPlanById({ id }, { token, fetchPolicy });
-  publication = await getPublicationById({ id: publicationId }, { token, fetchPolicy });
-  if (!plan?.id || !publication?.id) {
-    return Astro.redirect('/404');
-  }
+  publication = await getPublicationById(
+    { id },
+    { token, fetchPolicy: 'network-only' },
+  );
 } catch (error) {
-  console.error('Error in plans/create', error);
+  console.error('publication load', error);
+  return Astro.redirect('/cms/publications');
+}
+if (!publication) {
+  return Astro.redirect('/cms/publications');
 }
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const message = data.get("text") as string;
-    const startDate = data.get("startDate") as string;
-    const endDate = data.get("endDate") as string;
-    const versionId = '1';
-    const channelId = plan?.channel?.id || '';
-    const appId = plan?.channel?.app?.id || '';
-    const raw = JSON.stringify({
-      appId,
-      message ,
-      files: [],
-      channelId,
-    })
-    const response = await createContent(
-    {
-      createContentData: { raw, versionId }
-    },
-    {
-      token
-    });
-    const planId = id
-    const contentId = response?.id as string;
-    // const contentId = data.get("contentId") as string;
-    // const startDate = data.get("startDate") as string;
-    // const endDate= data.get("endDate") as string;
-    /*
-    if (typeof name !== "string" || name.length < 1) {
-      errors.name += "Please enter a name. ";
-    }
-    if (typeof channel!== "string" || channel.length < 1) {
-      errors.channel += "Please enter a password. ";
-    }
-    */
-    const hasErrors = Object.values(errors).some(msg => msg)
-    if (!hasErrors) {
-      if (!id) {
-        const createPublicationData = {
-          planId,
-          contentId,
-          channelId,
-          startDate,
-          endDate,
-        }
-        const response = await createPublication({
-          createPublicationData
-        },
-        { token })
-        if (response && response.id) {
-          return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
-        }
-      } else {
-        const updatePublicationData = {
-          id: publicationId,
-          planId,
-          contentId,
-          channelId,
-          startDate,
-          endDate,
-        }
-        const response = await updatePublicationById({
-          updatePublicationData
-        },
-        { token })
-        if (response && response.id) {
-          return Astro.redirect(`/cms/plans/${id}/publications/${response.id}`)
-        }
+const planId = publication.plan.id;
+const values: PublicationFormValues = {
+  text: publicationText(publication.content?.raw),
+  startDate: publication.startDate ? String(publication.startDate) : '',
+  endDate: publication.endDate ? String(publication.endDate) : '',
+};
+let errors: PublicationFormErrors = {};
 
-      }
-      error = `Something's wrong! Try again later.`
-    }
-  } catch (err) {
-    console.error('error', err);
-    if (err instanceof Error) {
-      error = err.message;
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData();
+  values.text = String(data.get('text') ?? '');
+  values.startDate = String(data.get('startDate') ?? '');
+  values.endDate = String(data.get('endDate') ?? '');
+  errors = validatePublication(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const updated = await updatePublicationFromForm(
+        values,
+        { id, planId },
+        token,
+      );
+      return Astro.redirect(`/cms/publications/${updated.id}`);
+    } catch (error) {
+      console.error('publication update', error);
+      errors.form =
+        error instanceof Error ? error.message : 'Could not update the publication.';
     }
   }
 }
 ---
-<Dashboard title="Crete new Telegram Application">
-  <div class="flex flex-column justify-center align-center p-20">
-    {error && <p>{ error }</p>}
-    <PublicationForm {...publication!} {errors} />
-  </div>
+
+<Dashboard title="Update publication">
+  <PublicationFormPage planId={planId} publicationId={id} {values} {errors} />
 </Dashboard>
-
-
