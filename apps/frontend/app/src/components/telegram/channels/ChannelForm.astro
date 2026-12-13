@@ -1,71 +1,133 @@
 ---
+import type {
+  ChannelFormErrors,
+  ChannelFormValues,
+} from '../../../utils/channel-form';
+
 interface Props {
-  id?: string;
-  username?: string;
-  errors?: {
-    name: string;
-    appId: string;
-  }
-  apps: {
-    id: string;
-    apiId: string;
-  }[];
+  mode: 'create' | 'update';
+  apps?: { id: string; apiId?: string; phone?: string }[];
+  /** Update mode: the bound app, shown read-only. */
+  app?: string;
+  values?: Partial<ChannelFormValues>;
+  errors?: ChannelFormErrors;
 }
-const { id, username } = Astro.props;
-const errors = Astro.props.errors;
-const apps = Astro.props.apps;
+
+const { mode, apps = [], app, values = {}, errors = {} } = Astro.props;
+const isCreate = mode === 'create';
 ---
-<form method="POST">
-  { apps.length > 0 ?
-  <select name="appId" class="select select-bordered">
-    <option disabled selected>Pick Telegram Application</option>
-    { apps.map((app) => <option value={app.id}>{app.apiId}</option>) }
-  </select>
-  :
-  <div class="form-control">
-    <label class="label" for="appId">
-      <span class="label-text">Application ID</span>
-    </label>
-    <input id="appId"
-      type="text"
-      class="input input-bordered"
-      name="appId"
-      placeholder="App ID"
-      disabled
-      required
-    />
-    {errors && errors.appId && <p>{errors.appId}</p>}
-  </div>
+
+<form method="POST" class="flex flex-col gap-4 w-full max-w-lg">
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
   }
-  <div class="form-control" style="display: none">
-    <label class="label" for="id">
-      <span class="label-text">Id</span>
-    </label>
-    <input id="id"
-      type="text"
-      class="input input-bordered"
-      name="id"
-      placeholder="id"
-      value={id}
-    />
-  </div>
+
+  {
+    isCreate ? (
+      <div class="form-control">
+        <label class="label" for="appId">
+          <span class="label-text">Application</span>
+        </label>
+        <select
+          id="appId"
+          name="appId"
+          class="select select-bordered"
+          required
+          aria-invalid={Boolean(errors.appId)}
+        >
+          <option value="" selected={!values.appId} disabled>
+            Pick Telegram application
+          </option>
+          {apps.map((item) => (
+            <option value={item.id} selected={values.appId === item.id}>
+              {item.phone ?? item.apiId ?? item.id}
+            </option>
+          ))}
+        </select>
+        {apps.length === 0 && (
+          <p class="text-sm opacity-70">
+            No Telegram applications yet —{' '}
+            <a class="link" href="/telegram/apps/create">
+              create one
+            </a>{' '}
+            first.
+          </p>
+        )}
+        {errors.appId && <p class="text-error text-sm">{errors.appId}</p>}
+      </div>
+    ) : (
+      <div class="form-control">
+        <span class="label-text">Application</span>
+        <p class="py-3">{app ?? '—'}</p>
+      </div>
+    )
+  }
+
   <div class="form-control">
-    <label class="label" for="name">
-      <span class="label-text">Name</span>
+    <label class="label" for="username">
+      <span class="label-text">Public username</span>
     </label>
-    <input id="name"
-      type="text"
-      class="input input-bordered"
-      name="name"
-      placeholder="Name"
-      value={username}
-      required
-    />
-    {errors && errors.name && <p>{errors.name}</p>}
+    <label class="input input-bordered flex items-center gap-1">
+      <span class="opacity-60">t.me/</span>
+      <input
+        id="username"
+        type="text"
+        class="grow"
+        name="username"
+        placeholder="my_channel"
+        value={values.username}
+        required
+        aria-invalid={Boolean(errors.username)}
+      />
+    </label>
+    {errors.username && <p class="text-error text-sm">{errors.username}</p>}
   </div>
-  <div class="form-control mt-6">
+
+  {
+    isCreate && (
+      <>
+        <div class="form-control">
+          <label class="label" for="title">
+            <span class="label-text">Title</span>
+          </label>
+          <input
+            id="title"
+            type="text"
+            class="input input-bordered"
+            name="title"
+            placeholder="My channel"
+            value={values.title}
+            required
+            aria-invalid={Boolean(errors.title)}
+          />
+          {errors.title && <p class="text-error text-sm">{errors.title}</p>}
+        </div>
+
+        <div class="form-control">
+          <label class="label" for="about">
+            <span class="label-text">About</span>
+          </label>
+          <textarea
+            id="about"
+            class="textarea textarea-bordered"
+            name="about"
+            placeholder="What the channel is about"
+            aria-invalid={Boolean(errors.about)}
+          >{values.about}</textarea>
+          {errors.about && <p class="text-error text-sm">{errors.about}</p>}
+        </div>
+      </>
+    )
+  }
+
+  <div class="form-control mt-2">
     <button class="btn btn-primary">
-      { id ? 'Update' : 'Create' }
+      {isCreate ? 'Create channel' : 'Save'}
     </button>
+    <a href="/telegram/channels" class="btn btn-ghost">Cancel</a>
   </div>
 </form>

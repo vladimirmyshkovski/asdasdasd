@@ -24,6 +24,14 @@ input ActorInput {
   platform: String!
 }
 
+input AdminedPublicChannelInput {
+  accessHash: String!
+  appId: String!
+  channelId: String!
+  raw: String!
+  username: String!
+}
+
 type AdminedPublicChannelModel {
   accessHash: String!
   channelId: String!
@@ -195,12 +203,14 @@ input CreateTelegramAppInput {
 }
 
 input CreateTelegramChannelByIdInput {
+  about: String
   accessHash: String!
   appId: String!
   channelId: String!
   organizationId: String!
   raw: String!
   selected: Boolean!
+  title: String!
   username: String!
 }
 
@@ -356,6 +366,7 @@ type Mutation {
   revokeApiKey(id: String!, organizationId: String!): Boolean!
   sendCodeByAppId(id: String!): SendCodeByIdOutput!
   sendCodeById(id: String!): SendCodeByIdOutput!
+  setAdminedPublicChannels(setAdminedPublicChannelsData: SetAdminedPublicChannelsInput!): CreateTelegramChannelsOutput!
   softDeleteOrganization(organizationId: ID!): SoftDeleteOrganizationResult!
   updateMember(id: ID!, roleId: ID!): MemberModel!
   updateOrganization(updateOrganizationData: UpdateOrganizationInput!): OrganizationModel!
@@ -617,6 +628,10 @@ type SendCodeByIdOutput {
   isCodeVIaApp: Boolean!
   phoneCodeHash: String!
   sent: Boolean!
+}
+
+input SetAdminedPublicChannelsInput {
+  channels: [AdminedPublicChannelInput!]!
 }
 
 type SoftDeleteOrganizationResult {

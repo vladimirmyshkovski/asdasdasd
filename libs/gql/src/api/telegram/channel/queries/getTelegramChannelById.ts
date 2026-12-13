@@ -12,6 +12,9 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
       channelId,
       selected,
       username,
+      app {
+        id
+      },
       info {
         blocked,
         hiddenPrehistory,
