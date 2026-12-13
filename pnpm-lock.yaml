@@ -1264,6 +1264,9 @@ importers:
       '@lhci/cli':
         specifier: ^0.17.0
         version: 0.17.0(@types/node@26.4.0)(bufferutil@4.1.0)(utf-8-validate@5.0.10)(yauzl@3.4.0)
+      '@playwright/test':
+        specifier: ^1.60.0
+        version: 1.60.0
       '@typescript-eslint/eslint-plugin':
         specifier: ^6.21.0
         version: 6.21.0(@typescript-eslint/parser@6.21.0(eslint@8.57.1)(typescript@5.9.3))(eslint@8.57.1)(typescript@5.9.3)
