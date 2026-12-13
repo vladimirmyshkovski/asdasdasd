@@ -65,7 +65,7 @@ if (Astro.request.method === "POST") {
     if (!hasErrors) {
       const createPublicationEmojisOrderExecutionData = {
         orderId,
-        telegramAppId,
+        actor: { platform: 'Telegram', actorId: telegramAppId },
         startDate,
         endDate
       }

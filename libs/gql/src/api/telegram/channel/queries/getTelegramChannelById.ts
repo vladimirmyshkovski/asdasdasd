@@ -8,7 +8,7 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
     getTelegramChannelById(id: $id) {
       id,
       accessHash,
-      account,
+      organizationId,
       channelId,
       selected,
       username,

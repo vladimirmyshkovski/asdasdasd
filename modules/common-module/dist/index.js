@@ -6,3 +6,4 @@ tslib_1.__exportStar(require("./options"), exports);
 tslib_1.__exportStar(require("./helpers"), exports);
 tslib_1.__exportStar(require("./errors"), exports);
 tslib_1.__exportStar(require("./security/internal-context"), exports);
+tslib_1.__exportStar(require("./grpc/tls"), exports);

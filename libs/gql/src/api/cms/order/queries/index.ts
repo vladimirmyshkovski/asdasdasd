@@ -1,6 +1,6 @@
 export * from "./getPublicationEmojisOrderById";
 export * from "./getPublicationEmojisOrderExecutionById";
-export * from "./getPublicationEmojisOrderExecutionsByTelegramAppId";
+export * from "./getPublicationEmojisOrderExecutionsByActor";
 export * from "./getPublicationJoinsOrderById";
 export * from "./getPublicationJoinsOrderExecutionById";
 export * from "./getPublicationViewsOrderById";

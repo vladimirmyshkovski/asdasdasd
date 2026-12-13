@@ -4,7 +4,7 @@ import Dashboard from '../../../../../../../../../layouts/Dashboard.astro';
 import {
   getPublicationById,
   getTelegramAppsByAccount,
-  getPublicationEmojisOrderExecutionsByTelegramAppId,
+  getPublicationEmojisOrderExecutionsByActor,
 } from '@kvads/gql/src';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -26,7 +26,7 @@ const errors: {
   endDate?: string
   order?: number;
 } = {}
-let executions: NonNullable<Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionsByTelegramAppId>>> = [];
+let executions: NonNullable<Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionsByActor>>> = [];
 let error = '';
 
 type Publication = Awaited<ReturnType<typeof getPublicationById>>;
@@ -43,8 +43,8 @@ try {
      }
      )
   const telegramAppId = telegramApps && telegramApps.length  > 0 ? telegramApps[0].id  : '';
-  executions = await getPublicationEmojisOrderExecutionsByTelegramAppId(
-    { telegramAppId },
+  executions = await getPublicationEmojisOrderExecutionsByActor(
+    { actor: { platform: 'Telegram', actorId: telegramAppId } },
     { token, fetchPolicy }
   ) || []
   

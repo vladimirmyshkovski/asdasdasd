@@ -57,6 +57,7 @@ if (Astro.request.method === "POST") {
               username,
               accessHash,
               channelId,
+              organizationId: apps[0]?.organizationId ?? '',
               raw: JSON.stringify({ appId, username, accessHash, channelId }),
               selected: false,
             }

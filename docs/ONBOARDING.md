@@ -118,7 +118,8 @@ The GraphQL schema exists in three representations that must stay in sync:
 
 ```
 1. Write Resolver + Model with @ObjectType, @Query, @Mutation decorators
-2. pnpm --filter api-gateway build          (generates schema.gql)
+2. pnpm --filter @kvads/api-gateway build && \
+   pnpm --filter @kvads/api-gateway schema:generate   (writes schema.gql)
 3. pnpm --filter @kvads/gql generate       (generates __generated__/)
 4. Write frontend query in libs/gql/src/api/...
 5. Use query in Astro page
@@ -244,7 +245,7 @@ Correct approach (backward-fill):
 2. Write Astro page (same)
 3. pnpm build fails: "no field 'getOrganizations'"
 4. ✓ Check Resolver exists → Add Resolver if missing
-   → Check schema.gql updated → Run pnpm build if needed
+   → Check schema.gql updated → Run pnpm --filter @kvads/api-gateway schema:generate
    → Check __generated__/ → Run pnpm generate if needed
    → Check gRPC client registration if needed
 ```

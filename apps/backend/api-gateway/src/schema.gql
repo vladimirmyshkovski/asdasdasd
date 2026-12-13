@@ -2,6 +2,28 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccountModel {
+  avatarUrl: String
+  email: String!
+  id: ID!
+  name: String
+}
+
+type ActivationResponseModel {
+  granted: [GrantedResourceModel!]!
+  subscriptionId: String!
+}
+
+type ActorGraphQLModel {
+  actorId: String!
+  platform: String!
+}
+
+input ActorInput {
+  actorId: String!
+  platform: String!
+}
+
 type AdminedPublicChannelModel {
   accessHash: String!
   channelId: String!
@@ -13,6 +35,20 @@ type AdminedPublicChannelModel {
   username: String!
 }
 
+type ApiKeyModel {
+  createdAt: DateTime!
+  expiresAt: DateTime
+  id: ID!
+  isActive: Boolean!
+
+  """Plaintext key returned ONLY on creation"""
+  key: String
+  keyPrefix: String!
+  lastUsedAt: DateTime
+  name: String!
+  organizationId: String!
+}
+
 type BalanceModel {
   balance: Int!
 }
@@ -21,9 +57,15 @@ type ContentModel {
   createdAt: DateTime
   id: String!
   isDeleted: DateTime
+  organizationId: String!
   raw: String!
   updatedAt: DateTime
   versionId: String!
+}
+
+input CreateApiKeyInput {
+  name: String!
+  organizationId: String!
 }
 
 input CreateContentInput {
@@ -71,16 +113,17 @@ input CreatePlanInput {
 }
 
 input CreatePublicationEmojisOrderExecutionInput {
+  actor: ActorInput!
   endDate: String!
   orderId: ID!
   startDate: String!
-  telegramAppId: ID!
 }
 
 input CreatePublicationEmojisOrderInput {
   count: Float!
   emoji: PublicationEmojiInput!
   endDate: String!
+  idempotencyKey: String
   paymentAmountValue: Int!
   paymentCurrencyId: String!
   publicationId: ID!
@@ -96,15 +139,16 @@ input CreatePublicationInput {
 }
 
 input CreatePublicationJoinsOrderExecutionInput {
+  actor: ActorInput!
   endDate: String!
   orderId: ID!
   startDate: String!
-  telegramAppId: ID!
 }
 
 input CreatePublicationJoinsOrderInput {
   count: Float!
   endDate: String!
+  idempotencyKey: String
   paymentAmountValue: Int!
   paymentCurrencyId: String!
   publicationId: ID!
@@ -112,15 +156,16 @@ input CreatePublicationJoinsOrderInput {
 }
 
 input CreatePublicationViewsOrderExecutionInput {
+  actor: ActorInput!
   endDate: String!
   orderId: ID!
   startDate: String!
-  telegramAppId: ID!
 }
 
 input CreatePublicationViewsOrderInput {
   count: Float!
   endDate: String!
+  idempotencyKey: String
   paymentAmountValue: Int!
   paymentCurrencyId: String!
   publicationId: ID!
@@ -153,6 +198,7 @@ input CreateTelegramChannelByIdInput {
   accessHash: String!
   appId: String!
   channelId: String!
+  organizationId: String!
   raw: String!
   selected: Boolean!
   username: String!
@@ -194,6 +240,11 @@ type DeleteTelegramAppByIdOutput {
   id: ID!
 }
 
+type EscrowResponseModel {
+  escrowTransactionId: String!
+  locked: Boolean!
+}
+
 input GetPaymentCurrenciesInput {
   limit: Int
   offset: Int
@@ -207,6 +258,12 @@ type GetTelegramChannelsCountByAccountOutput {
   count: Int!
 }
 
+type GrantedResourceModel {
+  expiresAtUnix: Int!
+  resourceType: String!
+  volume: Int!
+}
+
 type InvitationModel {
   createdAt: DateTime!
   email: String!
@@ -215,6 +272,33 @@ type InvitationModel {
   organizationId: ID!
   role: String!
   status: String!
+}
+
+type InvoiceResponseModel {
+  invoiceId: String!
+  payAddress: String!
+  payAmountCents: Int!
+  paymentId: String!
+}
+
+type LeaveOrganizationResult {
+  organizationDeleted: Boolean!
+  organizationId: ID!
+  wasOwner: Boolean!
+}
+
+type LedgerEntryModel {
+  amount: Int!
+  createdAtUnix: Int!
+  id: ID!
+  relatedInvoiceId: String!
+  relatedTaskId: String!
+  resourceType: String!
+  type: String!
+}
+
+type LedgerResponseModel {
+  entries: [LedgerEntryModel!]!
 }
 
 type MemberModel {
@@ -233,8 +317,12 @@ type MessagesHistoryModel {
 
 type Mutation {
   acceptInvitation(token: String!): String!
+  activatePlan(organizationId: String!, planId: String!): ActivationResponseModel!
+  checkAndConsumeResource(amount: Int!, idempotencyKey: String, organizationId: String!, resourceType: String!): ResourceResponseModel!
+  createApiKey(input: CreateApiKeyInput!): ApiKeyModel!
   createContent(createContentData: CreateContentInput!): ContentModel!
   createInvitation(createInvitationData: CreateInvitationInput!): InvitationModel!
+  createInvoice(amountCents: Int!, idempotencyKey: String, organizationId: String!, payCurrency: String!, planId: String!): InvoiceResponseModel!
   createOrganization(createOrganizationData: CreateOrganizationInput!): OrganizationModel!
   createPaymentAmount(createPaymentAmountData: CreatePaymentAmountInput!): PaymentAmountModel!
   createPaymentCurrency(createPaymentCurrencyData: CreatePaymentCurrencyInput!): PaymentCurrencyModel!
@@ -259,8 +347,16 @@ type Mutation {
   deleteTeam(id: ID!): Boolean!
   deleteTelegramAppById(id: ID!): DeleteTelegramAppByIdOutput!
   deleteTelegramChannelById(id: ID!): TelegramChannelModel!
+  leaveOrganization(organizationId: ID!): LeaveOrganizationResult!
+  lockEscrowFunds(idempotencyKey: String, organizationId: String!, resourceType: String!, taskId: String!, totalAmountCents: Int!): EscrowResponseModel!
   publishPublicationById(id: ID!): PublicationModel!
-  sendCodeById(id: ID!): SendCodeByIdOutput!
+  releaseEscrowFunds(amountCents: Int!, executorId: String!, idempotencyKey: String, platformFeeCents: Int!, taskId: String!): PayoutResponseModel!
+  restoreContent(id: ID!): ContentModel!
+  restorePlanById(id: ID!): PlanModel!
+  revokeApiKey(id: String!, organizationId: String!): Boolean!
+  sendCodeByAppId(id: String!): SendCodeByIdOutput!
+  sendCodeById(id: String!): SendCodeByIdOutput!
+  softDeleteOrganization(organizationId: ID!): SoftDeleteOrganizationResult!
   updateMember(id: ID!, roleId: ID!): MemberModel!
   updateOrganization(updateOrganizationData: UpdateOrganizationInput!): OrganizationModel!
   updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
@@ -268,7 +364,8 @@ type Mutation {
   updateRole(updateRoleData: UpdateRoleInput!): CustomRoleModel!
   updateTeam(updateTeamData: UpdateTeamInput!): TeamModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
-  verifyCodeById(code: String!, id: ID!): VerifyCodeByIdOutput!
+  verifyCodeByAppId(code: String!, id: String!): VerifyCodeByIdOutput!
+  verifyCodeById(code: String!, id: String!): VerifyCodeByIdOutput!
 }
 
 type OrganizationModel {
@@ -293,26 +390,26 @@ type PaymentCurrencyModel {
 }
 
 type PaymentEvmInvoiceModel {
-  account: String!
   amount: PaymentAmountModel!
   amountId: ID!
   chainId: String!
   createdDate: DateTime
   endDate: DateTime
   id: ID!
+  organizationId: String!
   plan: PaymentPlanModel!
   startDate: DateTime
   updatedDate: DateTime
 }
 
 type PaymentInvoiceModel {
-  account: String!
   amount: PaymentAmountModel!
   amountId: ID!
   chainId: String!
   createdDate: DateTime
   endDate: DateTime
   id: ID!
+  organizationId: String!
   plan: PaymentPlanModel!
   startDate: DateTime
   updatedDate: DateTime
@@ -322,6 +419,11 @@ type PaymentPlanModel {
   id: ID!
   invoices: PaymentInvoiceModel!
   name: String!
+}
+
+type PayoutResponseModel {
+  paid: Boolean!
+  payoutTransactionId: String!
 }
 
 type PlanModel {
@@ -339,6 +441,7 @@ type PlanModel {
   id: ID!
   isDeleted: Boolean!
   name: String!
+  organizationId: String!
   plannedPublications: [PublicationModel!]
   plannedPublicationsCount: Float!
   publications(limit: Float, offset: Float): [PublicationModel!]!
@@ -365,6 +468,7 @@ type PresignedUrl {
 }
 
 type PublicationActionOrderExecutionModel {
+  actor: ActorGraphQLModel
   createdAt: DateTime
   endAt: DateTime
   id: ID!
@@ -439,6 +543,7 @@ type PublicationModel {
   isDeleted: Boolean!
   jobs: PublicationJobModel!
   orders: [PublicationActionOrderModel!]
+  organizationId: String!
   plan: PlanModel!
   postId: String
   processedOrders: [PublicationActionOrderModel!]
@@ -454,7 +559,9 @@ type Query {
   getAdminedPublicChannelsById(id: ID!): [AdminedPublicChannelModel!]!
   getBalanceByAccount: BalanceModel!
   getContentById(id: String!): ContentModel!
+  getCurrentAccount: AccountModel!
   getInvitationByToken(token: String!): InvitationModel!
+  getLedger(fromUnix: Int!, limit: Int!, organizationId: String!, toUnix: Int!): LedgerResponseModel!
   getMember(id: ID!): MemberModel!
   getOrganization(id: ID!): OrganizationModel!
   getOrganizations(accountId: ID!): [OrganizationModel!]!
@@ -467,7 +574,7 @@ type Query {
   getPublicationById(id: ID!): PublicationModel!
   getPublicationEmojisOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationEmojisOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
-  getPublicationEmojisOrderExecutionsByTelegramAppId(telegramAppId: String!): [PublicationActionOrderExecutionModel!]!
+  getPublicationEmojisOrderExecutionsByActor(actor: ActorInput!): [PublicationActionOrderExecutionModel!]!
   getPublicationJoinsOrderById(id: ID!): PublicationActionOrderModel!
   getPublicationJoinsOrderExecutionById(id: ID!): PublicationActionOrderExecutionModel!
   getPublicationViewsOrderById(id: ID!): PublicationActionOrderModel!
@@ -481,6 +588,8 @@ type Query {
   getTelegramChannelById(id: ID!): TelegramChannelModel!
   getTelegramChannelsByAccount: [TelegramChannelModel!]!
   getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput!
+  getWallet(organizationId: String!, resourceTypes: [String!]!): WalletResponseModel!
+  listApiKeys(organizationId: String!): [ApiKeyModel!]!
   listInvitationsByOrgId(organizationId: ID!): [InvitationModel!]!
   listMembersByOrgId(organizationId: ID!): [MemberModel!]!
   listRolesByOrgId(organizationId: ID!): [CustomRoleModel!]!
@@ -498,10 +607,21 @@ type ReactionFromMessageModel {
   reactionEmoji: ReactionEmojiModel
 }
 
+type ResourceResponseModel {
+  allowed: Boolean!
+  chargingMode: String!
+  reason: String!
+}
+
 type SendCodeByIdOutput {
   isCodeVIaApp: Boolean!
   phoneCodeHash: String!
   sent: Boolean!
+}
+
+type SoftDeleteOrganizationResult {
+  deletedAt: String!
+  organizationId: ID!
 }
 
 type TeamMemberModel {
@@ -520,7 +640,6 @@ type TeamModel {
 }
 
 type TelegramAppModel {
-  account: String!
   active: Boolean!
   adminedPublicChannels: [AdminedPublicChannelModel!]!
   apiHash: String!
@@ -529,6 +648,7 @@ type TelegramAppModel {
   createdAt: DateTime!
   id: ID!
   isDeleted: Boolean!
+  organizationId: String!
   password: String!
   phone: String!
   phoneCodeHash: String!
@@ -554,7 +674,6 @@ type TelegramChannelInfoModel {
 
 type TelegramChannelModel {
   accessHash: String!
-  account: String!
   app: TelegramAppModel!
   channel: TelegramChannelModel!
   channelId: String!
@@ -563,6 +682,7 @@ type TelegramChannelModel {
   id: ID!
   info: TelegramChannelInfoModel
   isDeleted: Boolean!
+  organizationId: String!
   selected: Boolean!
   updatedAt: DateTime!
   username: String!
@@ -606,11 +726,11 @@ input UpdateTeamInput {
 
 input UpdateTelegramChannelByIdInput {
   accessHash: String!
-  account: String!
   active: Boolean!
   appId: String!
   channelId: String!
   id: ID!
+  organizationId: String!
   raw: String!
   selected: Boolean!
   username: String!
@@ -618,4 +738,15 @@ input UpdateTelegramChannelByIdInput {
 
 type VerifyCodeByIdOutput {
   verified: Boolean!
+}
+
+type WalletEntryModel {
+  availableAmount: Int!
+  expiresAtUnix: Int!
+  lockedAmount: Int!
+  resourceType: String!
+}
+
+type WalletResponseModel {
+  entries: [WalletEntryModel!]!
 }

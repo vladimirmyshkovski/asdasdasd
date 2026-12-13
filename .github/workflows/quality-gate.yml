@@ -55,6 +55,13 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build:sequential
+      - name: API schema is up to date
+        run: |
+          # build:sequential does not include the gateway; schema:generate
+          # boots AppModule (no listen/TLS) on its built dist.
+          pnpm --filter @kvads/api-gateway build
+          pnpm --filter @kvads/api-gateway schema:generate
+          git diff --exit-code -- apps/backend/api-gateway/src/schema.gql
       # billing-service is not in build:sequential or the docker matrix
       # (edgeql/ is generated), so run its mocked tests explicitly.
       - name: Billing-service tests (mocked)

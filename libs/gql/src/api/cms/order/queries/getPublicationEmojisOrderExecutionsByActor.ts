@@ -4,8 +4,8 @@ import { client } from "../../../client";
 import { FetchPolicy } from "@apollo/client/core";
 
 const GET_PUBLICATION_EMOJIS_ORDER_EXECUTIONS_BY_TELEGRAM_APP_ID = gql(`
-  query getPublicationEmojisOrderExecutionsByTelegramAppId($telegramAppId: String!) {
-      getPublicationEmojisOrderExecutionsByTelegramAppId(telegramAppId: $telegramAppId) {
+  query getPublicationEmojisOrderExecutionsByActor($actor: ActorInput!) {
+      getPublicationEmojisOrderExecutionsByActor(actor: $actor) {
         id,
         telegramAppId, 
         order { 
@@ -15,8 +15,8 @@ const GET_PUBLICATION_EMOJIS_ORDER_EXECUTIONS_BY_TELEGRAM_APP_ID = gql(`
     }
 `);
 
-export const getPublicationEmojisOrderExecutionsByTelegramAppId = async (
-  variables: { telegramAppId: string },
+export const getPublicationEmojisOrderExecutionsByActor = async (
+  variables: { actor: { platform: string; actorId: string } },
   options: { token: string; fetchPolicy?: FetchPolicy },
 ) => {
   const { token, fetchPolicy } = options;
@@ -32,10 +32,10 @@ export const getPublicationEmojisOrderExecutionsByTelegramAppId = async (
       fetchPolicy,
     });
     if (data) {
-      return data.getPublicationEmojisOrderExecutionsByTelegramAppId;
+      return data.getPublicationEmojisOrderExecutionsByActor;
     }
   } catch (error) {
-    console.error("Error in getPublicationEmojisOrderExecutionById", error);
+    console.error("Error in getPublicationEmojisOrderExecutionsByActor", error);
     let message = "error";
     if (error instanceof Error) {
       message = error.message || (error.stack as string);

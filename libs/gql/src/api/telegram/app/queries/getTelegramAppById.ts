@@ -10,7 +10,7 @@ const GET_TELEGRAM_APP_BY_ID = gql(`
       id,
       apiId,
       apiHash,
-      account,    
+      organizationId,
       active,
       phone 
     }
