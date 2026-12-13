@@ -1,0 +1,73 @@
+---
+import type { PublicationsData } from '../../../server/publications';
+import PublicationTable from './PublicationTable.astro';
+
+// The whole content region lives here: the full page wraps it in Dashboard,
+// the fragment route renders it alone and htmx swaps it into #main-content.
+const { channels, plans, channelId, planId, publications } =
+  Astro.props as PublicationsData;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Publications</h1>
+    <a
+      class="btn btn-primary"
+      href={planId ? `/cms/plans/${planId}/publications/create` : '/cms/plans'}
+    >
+      Create publication
+    </a>
+  </div>
+
+  <form
+    method="get"
+    action="/cms/publications"
+    hx-get="/cms/publications/partial"
+    hx-target="#main-content"
+    hx-swap="outerHTML"
+    hx-trigger="change"
+    class="flex flex-wrap items-end gap-4"
+  >
+    <label class="form-control">
+      <span class="label-text">Channel</span>
+      <select name="channel" class="select select-bordered">
+        {
+          channels.map((channel) => (
+            <option value={channel.id} selected={channel.id === channelId}>
+              @{channel.username}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+
+    <label class="form-control">
+      <span class="label-text">Plan</span>
+      <select name="plan" class="select select-bordered">
+        <option value="" selected={!planId}>All plans</option>
+        {
+          plans.map((plan) => (
+            <option value={plan.id} selected={plan.id === planId}>
+              {plan.name}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+
+    <button type="submit" class="btn btn-outline">Apply</button>
+  </form>
+
+  {
+    channels.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No Telegram channel is connected yet.</p>
+        <a class="btn btn-primary mt-3" href="/telegram/channels/create">
+          Create channel
+        </a>
+      </div>
+    ) : (
+      <PublicationTable {publications} />
+    )
+  }
+</div>
