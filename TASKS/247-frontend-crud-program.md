@@ -33,8 +33,25 @@ entity; the CMS routes nest four ids deep; one list exists on several levels.
   `/cms/executions?order=<id>`. The same table component serves every context.
 - **D. At most one id per URL.** Nested ids are replaced by query filters.
   Slugs are a public-site concern; in this admin app one UUID is enough.
-- **E. Old deep routes get 301 redirects** to the canonical URL for one
-  release, then are deleted.
+- **E. Old deep routes are deleted, not redirected.** The app has not been in
+  production, so there is no traffic to preserve: the phase removes the old
+  pages and updates every link in the same PR. No 301 layer.
+- **F. Mutations swap the content region, not the page.** Every page renders
+  its body through one `<Entity>Page.astro` component inside
+  `<div id="main-content">`. Forms post with `hx-post` to a
+  `<route>/partial` fragment route that renders the **same component** without
+  a layout (`export const partial = true`) and is swapped into
+  `#main-content` with `hx-target="#main-content" hx-swap="outerHTML"`. The
+  sidebar, header and footer never reload. Create/update/delete replies set
+  `HX-Push-Url` to the canonical page; the fresh component carries an inline
+  `Alert` with the result. The same POST on the full-page route stays as the
+  no-JS fallback and redirects as before.
+
+  Why two routes: Astro's `partial` export is static per route and cannot be
+  toggled per request, and a non-partial page always gets a doctype plus
+  injected head content — which must not be swapped into a page. The mutation
+  functions live in `server/<entity>.ts` and are called by both routes, so the
+  duplication is the 3-line handler, not the logic.
 
 ## The pattern (one PR per entity)
 
@@ -43,17 +60,23 @@ entity; the CMS routes nest four ids deep; one list exists on several levels.
    returns `null` → 404 instead of a stack trace.
 3. `<Entity>Form.astro` — create/update modes, field errors, form-level error.
 4. Routes: list (`?filters`), `create` (GET/POST), `[id]` (card),
-   `[id]/update` (GET/POST), `[id]/delete` (GET/POST).
-5. After POST: redirect to the card/list; never render a POST response.
+   `[id]/update` (GET/POST), `[id]/delete` (GET/POST), plus one
+   `<route>/partial` fragment route per mutating group (decision F).
+5. After POST: the fragment route returns the refreshed `#main-content` and
+   `HX-Push-Url`; the full-page route redirects. Never render a POST response
+   as a page.
 6. Actions the user cannot perform: the frontend does not know the role's
    permissions (`AccountModel` has none) — see the backend prerequisites.
 
 ### Shared kit (phase 0)
 
 Only what two entities actually repeat: `src/server/session.ts`
-(token+error→redirect), `components/base/FormField.astro`,
-`components/base/Alert.astro`, `components/base/EmptyState.astro`. Tables and
-cards stay per entity.
+(`getToken`, `isHtmx`), `components/base/FormField.astro`,
+`components/base/Alert.astro`, `components/base/EmptyState.astro`, and the
+`<Entity>Page.astro` convention (decision F). Tables and cards stay per
+entity. The first adopter is the walking skeleton: `cms/publications`
+(list with `?channel=&plan=&status=`, card, CRUD, fragment route) — it is the
+deepest nesting today and proves the contract end to end.
 
 ## Entity matrix
 
@@ -89,7 +112,7 @@ cards stay per entity.
 4. **Payments + API keys** (1–2 PRs): invoice card polish; `/api-keys`;
    invoice U/D after the backend.
 5. **Cleanup** (1 PR): delete placeholders and dead components
-   (`ChannelTableRom`, `AppTable` stub), remove the 301 stubs.
+   (`ChannelTableRom`, `AppTable` stub), remove the deleted-route leftovers.
 
 Estimated 8–10 PRs, each ≤ 5 files where possible.
 
@@ -105,8 +128,9 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
 
 ## Risks
 
-- Every table/card links to the old paths — the redirect layer and a grep for
-  `href=` are part of each phase, not an afterthought.
+- Every table/card links to the old paths — updating `href`s and deleting the
+  old pages belongs to the same phase, not an afterthought (no redirects to
+  catch mistakes, by decision E).
 - Multi-org membership has no switcher today; decision A assumes the session
   org is the working context. Needs a check in phase 3.
 - CMS pages share data loaders with the api-gateway resolvers only through
