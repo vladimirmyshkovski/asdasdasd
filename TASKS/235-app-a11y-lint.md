@@ -1,6 +1,6 @@
 # Task #235: app a11y lint + layout test
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/235-app-a11y-lint`
 **Source**: app readiness re-audit (`docs/audits/frontend-app-reaudit-2026-12-10.md`),
 §6/§12 T3: "no automated a11y test". The site already runs
@@ -53,3 +53,15 @@ None of these are new; the app has never run the a11y rules.
   separate task).
 - Screen-reader/contrast manual pass documentation.
 - `publications` (Astro 3, out of scope).
+
+## Result (PR #285, squash `7472b6f09`)
+
+- `pnpm --filter @kvads/app lint` exits 0 with
+  `plugin:astro/jsx-a11y-recommended` (93 → 0 errors).
+- 65 labels associated via `for`/`id`; 8 text-only confirmation labels are
+  now `div`s; 22 placeholder anchors became buttons; 5 tabindex issues fixed;
+  table checkboxes and icon-only buttons have accessible names.
+- `publicatiionId` typo fixed — the selected publication is no longer dropped.
+- `src/layouts/layout.a11y.test.ts` covers both layouts and runs in
+  `pnpm --filter @kvads/app test` (7 tests total).
+- Lint/Build/Readiness/Lifecycle and the PR image passed on PR #285.
