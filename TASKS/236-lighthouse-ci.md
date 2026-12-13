@@ -1,6 +1,6 @@
 # Task #236: Lighthouse CI for the public site
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/236-lighthouse-ci`
 **Source**: site readiness re-audit (`docs/audits/frontend-site-reaudit-2026-12-10.md`),
 §7/§12 T3: "no Lighthouse CI/field data" (the app is behind auth and stays
@@ -44,6 +44,15 @@ scores in CI. Two things block a simple `lhci autorun`:
 - A11y/SEO/BP below the floor fail the job; performance is advisory.
 - No change to site markup, routes or runtime behaviour besides the cookie
   resolution fix.
+
+## Result (PR #286, squash `8ccdb7fc`)
+
+- `cookie@^2.0.2` added to the site dependencies; the standalone server now
+  starts locally and in CI (root `cookie@0.5.0` from Astro 3 no longer wins).
+- `@lhci/cli` + `lighthouserc.cjs` audit `/`, `/about`, `/ru/`, `/ru/about`
+  in the Quality Gate; a11y ≥ 0.95, BP/SEO ≥ 0.9 (errors), performance
+  advisory. First run: performance 100, accessibility 95, BP 100, SEO 100.
+- `docs/frontend/SITE.md` documents the gate.
 
 ## Non-goals
 
