@@ -1,84 +1,80 @@
 ---
-import { getPlansByChannelId  } from '@kvads/gql/src';
+import { getPlansByChannelId } from '@kvads/gql/src';
 
-type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number]
+type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number];
 
 interface Props {
-  plans?: Plan[]
+  plans: Plan[];
+  /** Kept in the delete form so the fragment route can restore the filter. */
+  channelId: string;
 }
 
-const plans = Astro.props.plans || [];
+const { plans, channelId } = Astro.props;
 ---
-<script>
-var generalCheckbox = document.getElementById('general-checkbox');
-if (generalCheckbox) {
-  generalCheckbox.addEventListener('click', (event) => {
-    var checkboxes = document.getElementsByClassName('secondary-checkbox');
-    if (checkboxes) {
-      for (const checkbox of checkboxes) {
-        (checkbox as HTMLInputElement).checked = (event.target as HTMLInputElement).checked
-      }
-    }
-  })
+
+{
+  plans.length > 0 ? (
+    <div class="card w-full shadow-xl">
+      <table class="table w-full">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Total</th>
+            <th>Archived</th>
+            <th>Created</th>
+            <th>Planned</th>
+            <th>Published</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((plan) => (
+            <tr>
+              <td>
+                <a class="link link-primary" href={`/cms/plans/${plan.id}`}>
+                  {plan.name}
+                </a>
+              </td>
+              <td>{plan.totalPublicationsCount}</td>
+              <td>{plan.archivedPublicationsCount}</td>
+              <td>{plan.createdPublicationsCount}</td>
+              <td>{plan.plannedPublicationsCount}</td>
+              <td>{plan.publishedPublicationsCount}</td>
+              <td>
+                <div class="flex gap-2">
+                  <a
+                    class="btn btn-sm btn-outline btn-primary"
+                    href={`/cms/plans/${plan.id}/update`}
+                  >
+                    Edit
+                  </a>
+                  <form
+                    method="post"
+                    action={`/cms/plans/${plan.id}/delete`}
+                    hx-post="/cms/plans/partial"
+                    hx-target="#main-content"
+                    hx-swap="outerHTML"
+                  >
+                    <input type="hidden" name="intent" value="delete" />
+                    <input type="hidden" name="id" value={plan.id} />
+                    <input type="hidden" name="channel" value={channelId} />
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-outline btn-error"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <div class="p-10 text-center">
+      <p>No plans for this channel.</p>
+    </div>
+  )
 }
-</script>
-<div class="overflow-x-auto w-full">
-  <table class="table w-full">
-    <thead>
-      { plans.length > 0 ? () =>
-        <tr>
-          <th>
-            <input id="general-checkbox" type="checkbox" checked="checked" class="checkbox" />
-          </th>
-          <th>Name</th>
-          <th>Total</th>
-          <th>Archived</th>
-          <th>Created</th>
-          <th>Planned</th>
-          <th>Published</th>
-        </tr>
-      :
-        <div class="flex flex-column justify-center align-center p-10">
-          <div>
-            <p>You don't have a single plan. </p>
-            <p>Create one new one.</p>
-            <a href="/cms/plans/create" class="btn btn-primary">Create new Plan</a>
-          </div>
-        </div>
-      }
-    </thead>
-    <tbody>
-    {plans.map((plan) =>
-      <tr>
-        <td>
-          <input
-            type="checkbox"
-            checked="checked"
-            class="checkbox secondary-checkbox"
-          />
-        </td>
-        <td>
-          <a class="link link-primary" href={`/cms/plans/${plan.id}`}>
-            { plan.name }
-          </a>
-        </td>
-        <td>
-          { plan.totalPublicationsCount }
-        </td>
-        <td>
-          { plan.archivedPublicationsCount }
-        </td>
-        <td>
-          { plan.createdPublicationsCount }
-        </td>
-        <td>
-          { plan.plannedPublicationsCount }
-        </td>
-        <td>
-          { plan.publishedPublicationsCount }
-        </td>
-      </tr>
-    )}
-    </tbody>
-  </table>
-</div>

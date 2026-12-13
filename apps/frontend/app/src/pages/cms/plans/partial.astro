@@ -1,0 +1,124 @@
+---
+// Fragment route for the plans content region. It renders the same components
+// as the full pages, without a layout, and htmx swaps the result into
+// #main-content. Mutations set HX-Push-Url, so the address bar matches what
+// the region shows.
+export const partial = true;
+
+import PlansPage from '../../../components/cms/plans/PlansPage.astro';
+import PlanFormPage from '../../../components/cms/plans/PlanFormPage.astro';
+import {
+  createPlanFromForm,
+  deletePlan,
+  loadPlans,
+  updatePlanFromForm,
+} from '../../../server/plans';
+import {
+  validatePlan,
+  type PlanFormErrors,
+  type PlanFormValues,
+} from '../../../utils/plan-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type FormState = {
+  values: PlanFormValues;
+  planId?: string;
+  errors: PlanFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): PlanFormValues => ({
+  name: String(formData.get('name') ?? ''),
+  channelId: String(formData.get('channelId') ?? ''),
+  startDate: String(formData.get('startDate') ?? ''),
+  endDate: String(formData.get('endDate') ?? ''),
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const channel = String(formData.get('channel') ?? '');
+
+  if (intent === 'delete') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await deletePlan(id, token);
+      alert = { kind: 'success', message: 'Plan deleted.' };
+    } catch (error) {
+      console.error('plan delete', error);
+      alert = { kind: 'error', message: 'Could not delete the plan.' };
+    }
+    Astro.response.headers.set(
+      'HX-Push-Url',
+      `/cms/plans?channel=${channel}`,
+    );
+  }
+
+  if (intent === 'create' || intent === 'update') {
+    const id = String(formData.get('id') ?? '');
+    const values = readValues(formData);
+    const errors = validatePlan(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, planId: id || undefined, errors };
+    } else {
+      try {
+        const saved =
+          intent === 'update'
+            ? await updatePlanFromForm(id, values, token)
+            : await createPlanFromForm(values, token);
+        data = await loadPlans({ channel: saved.channelId }, token);
+        alert = {
+          kind: 'success',
+          message: intent === 'update' ? 'Plan updated.' : 'Plan created.',
+        };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/cms/plans?channel=${data.channelId}`,
+        );
+      } catch (error) {
+        console.error('plan save', error);
+        form = {
+          values,
+          planId: id || undefined,
+          errors: {
+            form:
+              error instanceof Error ? error.message : 'Could not save the plan.',
+          },
+        };
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadPlans(
+    { channel: Astro.url.searchParams.get('channel') },
+    token,
+  );
+}
+
+if (form) {
+  data = { ...data, channelId: form.values.channelId || data.channelId };
+}
+---
+
+{
+  form ? (
+    <PlanFormPage
+      channels={data.channels}
+      planId={form.planId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <PlansPage {...data} alert={alert} />
+  )
+}

@@ -1,89 +1,70 @@
-
 ---
+import { getPlanById, getTelegramChannelsByAccount } from '@kvads/gql/src';
 import Dashboard from '../../../../layouts/Dashboard.astro';
-import PlanForm from '../../../../components/cms/plans/PlanForm.astro';
+import PlanFormPage from '../../../../components/cms/plans/PlanFormPage.astro';
+import { updatePlanFromForm } from '../../../../server/plans';
 import {
-  getPlanById,
-  updatePlanById,
-  getTelegramChannelsByAccount
-} from '@kvads/gql/src';
+  validatePlan,
+  type PlanFormErrors,
+  type PlanFormValues,
+} from '../../../../utils/plan-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const id = Astro.params.id as string
-const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const errors = {
-  name: '',
-  channel: '',
-  startDate: '',
-  endDate: ''
-};
-let error = '';
-let channels: {
-  id: string; username: string
-}[] = []
-let plan: {
-  id: string;
-  startDate?: string;
-  endDate?: string;
-} = { id, startDate: '', endDate: '' };
 
+const id = Astro.params.id as string;
+
+let plan;
+let channels: { id: string; username: string }[] = [];
 try {
-  const channelsFromServer = await getTelegramChannelsByAccount({ token, fetchPolicy })
-  if (channelsFromServer) channels = channelsFromServer
-  const planFromServer = await getPlanById({ id }, { token, fetchPolicy })
-  if (planFromServer) plan = planFromServer
+  plan = await getPlanById(
+    { id },
+    { token, fetchPolicy: 'network-only' },
+  );
+  channels =
+    (await getTelegramChannelsByAccount({
+      token,
+      fetchPolicy: 'network-only',
+    })) ?? [];
 } catch (error) {
-  console.error('Error in plans/create', error);
+  console.error('plan load', error);
+  return Astro.redirect('/cms/plans');
+}
+if (!plan) {
+  return Astro.redirect('/cms/plans');
 }
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const name = data.get("name") as string;
-    const channelId = data.get("channelId") as string;
-    const startDate = data.get("startDate") as string;
-    const endDate = data.get("endDate") as string;
+const values: PlanFormValues = {
+  name: plan.name,
+  channelId: plan.channel?.id ?? '',
+  startDate: plan.startDate ? String(plan.startDate) : '',
+  endDate: plan.endDate ? String(plan.endDate) : '',
+};
+let errors: PlanFormErrors = {};
 
-    /*
-    if (typeof name !== "string" || name.length < 1) {
-      errors.name += "Please enter a name. ";
-    }
-    if (typeof channelId !== "string" || channelId.length < 1) {
-      errors.channel += "Please enter a password. ";
-      }
-    */
-    const hasErrors = Object.values(errors).some(msg => msg)
-    if (!hasErrors) {
-      const response = await updatePlanById({
-        updatePlanData: {
-          id,
-          name,
-          channelId,
-          startDate,
-          endDate
-        }
-      },
-      { token })
-      if (response && response.id) {
-        return Astro.redirect(`/cms/plans/${response.id}`)
-      }
-      error = `Something's wrong! Try again later.`
-    }
-  } catch (err) {
-    console.error('error', err);
-    if (err instanceof Error) {
-      error = err.message;
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData();
+  values.name = String(data.get('name') ?? '');
+  values.channelId = String(data.get('channelId') ?? '');
+  values.startDate = String(data.get('startDate') ?? '');
+  values.endDate = String(data.get('endDate') ?? '');
+  errors = validatePlan(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const updated = await updatePlanFromForm(id, values, token);
+      return Astro.redirect(`/cms/plans/${updated.id}`);
+    } catch (error) {
+      console.error('plan update', error);
+      errors.form =
+        error instanceof Error ? error.message : 'Could not update the plan.';
     }
   }
 }
 ---
-<Dashboard title="Crete new Telegram Application">
-  <div class="flex flex-column justify-center align-center p-20">
-    {error && <p>{ error }</p>}
-    <PlanForm {...plan} {errors} {channels} />
-  </div>
-</Dashboard>
 
+<Dashboard title="Update plan">
+  <PlanFormPage {channels} planId={id} {values} {errors} />
+</Dashboard>

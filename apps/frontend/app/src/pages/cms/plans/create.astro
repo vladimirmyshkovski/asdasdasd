@@ -1,74 +1,63 @@
 ---
+import { getTelegramChannelsByAccount } from '@kvads/gql/src';
 import Dashboard from '../../../layouts/Dashboard.astro';
-import PlanForm from '../../../components/cms/plans/PlanForm.astro';
-import { createPlan, getTelegramChannelsByAccount } from '@kvads/gql/src';
+import PlanFormPage from '../../../components/cms/plans/PlanFormPage.astro';
+import { createPlanFromForm } from '../../../server/plans';
+import {
+  validatePlan,
+  type PlanFormErrors,
+  type PlanFormValues,
+} from '../../../utils/plan-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const errors = {
-  name: '',
-  channel: '',
-  startDate: '',
-  endDate: ''
-};
-let error = '';
-let channels: {
-  id: string; username: string
-}[] = []
+
+let channels: { id: string; username: string }[] = [];
 try {
-  const channelsFromServer = await getTelegramChannelsByAccount({ token, fetchPolicy })
-  if (channelsFromServer) channels = channelsFromServer
+  channels =
+    (await getTelegramChannelsByAccount({
+      token,
+      fetchPolicy: 'network-only',
+    })) ?? [];
 } catch (error) {
-  console.error('Error in plans/create', error);
+  console.error('channels load', error);
 }
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const name = data.get("name") as string;
-    const channelId = data.get("channelId") as string;
-    const startDate = data.get("startDate") as string;
-    const endDate = data.get("endDate") as string;
+const requestedChannel = Astro.url.searchParams.get('channel') ?? '';
+const values: PlanFormValues = {
+  name: '',
+  channelId:
+    channels.find((channel) => channel.id === requestedChannel)?.id ??
+    channels[0]?.id ??
+    '',
+  startDate: '',
+  endDate: '',
+};
+let errors: PlanFormErrors = {};
 
-    /*
-    if (typeof name !== "string" || name.length < 1) {
-      errors.name += "Please enter a name. ";
-    }
-    if (typeof channelId !== "string" || channelId.length < 1) {
-      errors.channel += "Please enter a password. ";
-      }
-    */
-    const hasErrors = Object.values(errors).some(msg => msg)
-    if (!hasErrors) {
-      const response = await createPlan({
-        createPlanData: {
-          name,
-          channelId,
-          startDate,
-          endDate
-        }
-      },
-      { token })
-      if (response && response.id) {
-        return Astro.redirect(`/cms/plans/${response.id}`)
-      }
-      error = `Something's wrong! Try again later.`
-    }
-  } catch (err) {
-    console.error('error', err);
-    if (err instanceof Error) {
-      error = err.message;
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData();
+  values.name = String(data.get('name') ?? '');
+  values.channelId = String(data.get('channelId') ?? '');
+  values.startDate = String(data.get('startDate') ?? '');
+  values.endDate = String(data.get('endDate') ?? '');
+  errors = validatePlan(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const created = await createPlanFromForm(values, token);
+      return Astro.redirect(`/cms/plans/${created.id}`);
+    } catch (error) {
+      console.error('plan create', error);
+      errors.form =
+        error instanceof Error ? error.message : 'Could not create the plan.';
     }
   }
 }
 ---
-<Dashboard title="Crete new Telegram Application">
-  <div class="flex flex-column justify-center align-center p-20">
-    {error && <p>{ error }</p>}
-    <PlanForm {errors} {channels} />
-  </div>
-</Dashboard>
 
+<Dashboard title="New plan">
+  <PlanFormPage {channels} {values} {errors} />
+</Dashboard>

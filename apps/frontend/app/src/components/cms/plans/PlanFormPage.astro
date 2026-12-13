@@ -1,0 +1,51 @@
+---
+import PlanForm from './PlanForm.astro';
+import type { PlanFormErrors, PlanFormValues } from '../../../utils/plan-form';
+
+interface Props {
+  channels: { id: string; username: string }[];
+  values: PlanFormValues;
+  planId?: string;
+  errors?: PlanFormErrors;
+}
+
+const { channels, values, planId, errors = {} } = Astro.props;
+const isCreate = !planId;
+const action = isCreate
+  ? `/cms/plans/create?channel=${values.channelId}`
+  : `/cms/plans/${planId}/update`;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">
+    {isCreate ? 'New plan' : 'Update plan'}
+  </h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  {
+    channels.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>A plan belongs to a Telegram channel; none is connected yet.</p>
+        <a class="btn btn-primary mt-3" href="/telegram/channels/create">
+          Create channel
+        </a>
+      </div>
+    ) : (
+      <PlanForm
+        intent={isCreate ? 'create' : 'update'}
+        {action}
+        {channels}
+        {values}
+        {errors}
+        hidden={planId ? { id: planId } : {}}
+      />
+    )
+  }
+</div>
