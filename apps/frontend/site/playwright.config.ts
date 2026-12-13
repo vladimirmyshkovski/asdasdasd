@@ -17,8 +17,15 @@ export default defineConfig({
     {
       name: 'chromium',
       // Use the system Chrome that Lighthouse CI already requires instead of
-      // downloading a second browser build for Playwright.
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      // downloading a second browser build for Playwright. The flags mirror
+      // lighthouserc.cjs: the CI runner has no sandbox and a tiny /dev/shm.
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        launchOptions: {
+          args: ['--no-sandbox', '--disable-dev-shm-usage'],
+        },
+      },
     },
   ],
   webServer: {
