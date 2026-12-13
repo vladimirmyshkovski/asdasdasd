@@ -4,7 +4,13 @@
 
 Все frontend приложения используют **Astro** как основной фреймворк с file-based routing.
 
-**Архитектура**: Astro SSR + HTMX (planned). Frontend — примитивный SPA: Astro backend обращается к GraphQL (`@kvads/gql`), возвращает готовый HTML. При submit формы — полный reload страницы ("как в старые добрые времена"). Позже — HTMX для partial updates через Astro `Astro.self` (возвращает только код компонента, без layout).
+**Архитектура**: Astro SSR + HTMX. Frontend — MPA: Astro-страница обращается
+к GraphQL (`@kvads/gql`) и возвращает готовый HTML; submit формы — полный
+reload. Точечные обновления — HTMX-фрагментами: отдельный роут
+`**/partial.astro`, который **не импортирует layout** и возвращает только
+разметку фрагмента, а `hx-target`/`hx-swap` заменяют её в странице (см.
+`APP.md` § HTMX Integration). `export const partial` в Astro не существует —
+это была пустышка.
 
 **Без фреймворков**: Никаких Svelte, React, Vue. Только чистые `.astro` файлы + нативный HTML/CSS/JS. Формы — обычный HTML, обрабатываются Astro backend.
 
