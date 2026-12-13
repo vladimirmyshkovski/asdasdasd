@@ -15,6 +15,8 @@ import {
   GetTelegramChannelsByAppIdResponse,
   GetTelegramChannelsCountByAccountRequest,
   GetTelegramChannelsCountByAccountResponse,
+  SetAdminedPublicChannelsRequest,
+  SetAdminedPublicChannelsResponse,
   TELEGRAM_CHANNEL_SERVICE_NAME,
   TelegramChannelServiceController,
   UpdateTelegramChannelByIdRequest,
@@ -69,6 +71,22 @@ export class TelegramChannelService implements OnModuleInit {
       throw getTelegramServiceError(error, 'channel');
     }
     throw getTelegramServiceError(undefined, 'channel');
+  }
+
+  /**
+   * Stores channels the app's bot already admins. Nothing is created on
+   * Telegram: `accessHash`/`channelId` arrive from the admined list.
+   */
+  async setAdminedPublicChannels(
+    request: SetAdminedPublicChannelsRequest,
+  ): Promise<SetAdminedPublicChannelsResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.telegramChannelGRPCService.setAdminedPublicChannels(request),
+    );
+    if (success) {
+      return { success };
+    }
+    throw getTelegramServiceError(error, 'channel');
   }
 
   async getTelegramChannelById(

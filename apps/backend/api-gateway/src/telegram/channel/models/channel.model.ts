@@ -140,8 +140,8 @@ export class CreateTelegramChannelByIdInput {
   @Field(() => String)
   username: string;
 
-  @Field(() => String, { nullable: true })
-  title?: string;
+  @Field(() => String)
+  title: string;
 
   @Field(() => String, { nullable: true })
   about?: string;
@@ -244,4 +244,30 @@ export class DeleteTelegramChannelByIdOutput {
 }
 
 @InputType()
-export class AddAdminedPublicChannelsByIdInput extends CreateTelegramChannelsInput {}
+export class SetAdminedPublicChannelsInput {
+  @Field(() => [AdminedPublicChannelInput])
+  channels: AdminedPublicChannelInput[];
+}
+
+/**
+ * A channel the app's bot already admins: accessHash/channelId come from
+ * `getAdminedPublicChannelsById`, so nothing is created on Telegram — the row
+ * is stored as-is.
+ */
+@InputType()
+export class AdminedPublicChannelInput {
+  @Field(() => String)
+  appId: string;
+
+  @Field(() => String)
+  username: string;
+
+  @Field(() => String)
+  accessHash: string;
+
+  @Field(() => String)
+  channelId: string;
+
+  @Field(() => String)
+  raw: string;
+}

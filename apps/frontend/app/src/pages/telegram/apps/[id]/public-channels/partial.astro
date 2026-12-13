@@ -1,7 +1,7 @@
 ---
 import {
-  createTelegramChannels,
   deleteTelegramChannelById,
+  setAdminedPublicChannels,
 } from "@kvads/gql/src";
 import PublicChannelsTable from "../../../../../components/telegram/channels/PublicChannelsTable.astro";
 import { picked } from "../../../../../utils/public-channels";
@@ -42,17 +42,17 @@ if (Astro.request.method === "POST") {
         usernames.has(channel.username),
       );
       if (channels.length > 0) {
-        await createTelegramChannels(
+        // The channels already exist in Telegram: store the admined rows
+        // as-is instead of creating new channels through the bot session.
+        await setAdminedPublicChannels(
           {
-            createTelegramChannelsData: {
+            setAdminedPublicChannelsData: {
               channels: channels.map((channel) => ({
                 username: channel.username,
                 accessHash: channel.accessHash,
                 channelId: channel.channelId,
                 appId: current.app.id,
-                selected: true,
                 raw: "",
-                organizationId: current.app.organizationId,
               })),
             },
           },

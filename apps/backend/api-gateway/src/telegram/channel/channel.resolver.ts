@@ -14,6 +14,7 @@ import {
   CreateTelegramChannelsOutput,
   GetTelegramChannelsCountByAccountOutput,
   MessagesHistoryModel,
+  SetAdminedPublicChannelsInput,
   TelegramChannelModel,
   UpdateTelegramChannelByIdInput,
 } from './models';
@@ -98,6 +99,25 @@ export class TelegramChannelResolver {
     }
 
     return { channels: resultChannels };
+  }
+
+  @Mutation(() => CreateTelegramChannelsOutput)
+  @RequirePermission('TelegramChannelCreate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async setAdminedPublicChannels(
+    @Args('setAdminedPublicChannelsData')
+    input: SetAdminedPublicChannelsInput,
+    @GqlUser() user: JwtUserPayload,
+  ): Promise<CreateTelegramChannelsOutput> {
+    const { success } =
+      await this.telegramChannelService.setAdminedPublicChannels({
+        organizationId: user.account,
+        channels: input.channels.map((channel) => ({
+          ...channel,
+          selected: false,
+        })),
+      });
+    return { channels: success?.channels ?? [] };
   }
 
   @Mutation(() => TelegramChannelModel)
