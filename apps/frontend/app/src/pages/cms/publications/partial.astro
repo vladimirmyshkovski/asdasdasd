@@ -1,0 +1,24 @@
+---
+// Fragment route for the publications content region: htmx swaps this markup
+// into #main-content, so it must stay layout-free (`partial` keeps Astro from
+// emitting the doctype and injected head content).
+export const partial = true;
+
+import PublicationsPage from '../../../components/cms/publications/PublicationsPage.astro';
+import { loadPublications } from '../../../server/publications';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const data = await loadPublications(
+  {
+    channel: Astro.url.searchParams.get('channel'),
+    plan: Astro.url.searchParams.get('plan'),
+  },
+  token,
+);
+---
+
+<PublicationsPage {...data} />
