@@ -33,8 +33,12 @@ user notices, so the page cannot be used to manage channels.
 
 ## Plan
 
-1. **Gateway** — `CreateTelegramChannelByIdInput` gains nullable `title` and
-   `about`; the resolver forwards them instead of `''`. Regenerate
+1. **Gateway** — `CreateTelegramChannelByIdInput` gains a required `title` and
+   a nullable `about`; the resolver forwards them instead of `''`.
+   `setAdminedPublicChannels` is exposed as a mutation over the existing RPC:
+   "Add selected" on the public-channels page stores channels that already
+   exist in Telegram instead of trying to create them (the old call went
+   through `channels.CreateChannel` and could only fail). Regenerate
    `schema.gql` + `libs/gql` types.
 2. **`src/utils/channel-form.ts`** — `normalizeUsername`, `validateCreate`,
    `validateUpdate` (Telegram username rules: 5–32 chars, starts with a
@@ -58,6 +62,8 @@ user notices, so the page cannot be used to manage channels.
 
 - Create produces a channel with the entered title/about (a real Telegram
   channel) and lands on its card.
+- `title` is required in the schema — no caller can ask Telegram to create an
+  untitled channel.
 - Update saves the corrected username and lands on the card.
 - Delete removes the channel and lands on the list.
 - Empty lists and missing ids render instead of throwing.
