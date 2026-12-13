@@ -1,5 +1,6 @@
 # compiled output
 dist/
+.lighthouseci/
 node_modules/
 
 # Host gel CLI binary (statically-linked) — baked into base.Dockerfile so e2e

@@ -75,6 +75,8 @@ jobs:
         run: |
           pnpm --filter @kvads/site build
           pnpm --filter @kvads/site check:bundle
+      - name: Site Lighthouse CI
+        run: pnpm --filter @kvads/site exec lhci autorun
       - name: App tests
         run: pnpm --filter @kvads/app test
       - name: App type-check
