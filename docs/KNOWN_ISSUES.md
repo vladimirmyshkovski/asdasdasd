@@ -1169,3 +1169,40 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9090/                 
 попадает в `all` (7 образов) — так новый каталог не может «недостроиться».
 Per-service теги compose: `API_TAG`/`AUTH_TAG`/`CMS_TAG`/`TELEGRAM_TAG`
 переопределяют `TAG`; без них всё работает как раньше (`TAG`, затем `latest`).
+
+---
+
+## 25. Self-hosted runner: job висит 10-20 мин на `pnpm install`, затем очередь PR стоит
+
+**Симптом:** job (`Quality Gate / Lint`, `Build`, `Readiness JSON Gate`)
+висит на шаге `pnpm install --frozen-lockfile` 10–20 минут: CPU у pnpm
+почти 0, вывода нет, а все остальные PR в статусе `queued`. После
+завершения install остальные шаги идут нормально.
+
+**Причина (наблюдения 2026-12-13):** pnpm держит один ESTAB-сокет к
+`registry.npmjs.org` (104.16.x), пока в store ничего не пишется и новых
+`*-index.json` нет — то есть это не установка пакетов, а ожидание ответа
+registry (в замерах обновлялся только packument `pnpm.json`). Локальный
+`pnpm install --frozen-lockfile` на том же store и lockfile выполняется за
+секунды, значит код, lockfile и store тут ни при чём — упирается в сеть до
+CDN. На этом же хосте параллельно работают другие runner'ы и MCP-сессии,
+они делят CPU и канал.
+
+**Workaround:**
+1. Не убивать `Runner.Worker`/`Runner.Listener` — GitHub оставляет
+   ghost-сессию, раннер навсегда `busy=true`, job'ы не назначаются, и
+   регистрацию приходится удалять (`DELETE .../actions/runners/<id>`) и
+   заново конфигурировать (`rm .runner .runner_migrated .credentials*`,
+   `config.sh --unattended --name ... --labels kvads`).
+2. Отменить сам run: `gh run cancel <run-id>`, дождаться `completed`
+   (`Cannot cancel a workflow run that is completed` — нормально), затем
+   `gh run rerun <run-id> --failed` — создаёт новый job id.
+3. Для docs-only PR полный Build можно не ждать: `pnpm readiness:check:ci`
+   локально проверяет ровно то, что делает `Readiness JSON Gate`.
+
+**Где встречалось:** 2026-12-13, PR #287, #289, #290, #293, #294 — каждое
+падение гейта было этим зависанием, а не кодом.
+
+**Побочное:** `gh` 2.23 не умеет `gh pr checks --json`, а при флаки-сети
+`gh pr checks --watch` падает с `net/http: TLS handshake timeout` —
+достаточно перезапустить команду.
