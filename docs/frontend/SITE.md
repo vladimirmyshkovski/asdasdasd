@@ -8,16 +8,17 @@
 
 ## Технологический стек / Technology Stack
 
-- **Framework**: Astro 4 (SSR, `output: 'server'`)
+- **Framework**: Astro 7 (SSR, `output: 'server'`)
 - **Adapter**: `@astrojs/node` standalone; `DEPLOY_TARGET=netlify` переключает
   на `@astrojs/netlify/functions` (одна конфигурация, явный выбор вместо `||`)
-- **Styling**: Tailwind CSS 3 + DaisyUI 2 (theme `corporate`)
+- **Styling**: Tailwind CSS 3 + DaisyUI 2 (theme `corporate`),
+  entry `src/styles/global.css`, imported once in `Layout.astro`
 - **i18n**: встроенный `astro:i18n` + JSON-словари `src/i18n/{en,ru}.json`
 - **Analytics/RUM**: PostHog + `web-vitals`, лениво после `requestIdleCallback`
 - **TypeScript**: strict mode
 - **Linting**: ESLint 8 (`plugin:astro/recommended` + naming-convention),
   Prettier 3 + `prettier-plugin-astro`
-- **Engines**: `node 22.9.0`, `pnpm >= 8.0.0`
+- **Engines**: `node 22.23.4`, `pnpm >= 8.0.0`
 
 ## Архитектура / Architecture
 
@@ -133,7 +134,9 @@ Docker: `docker build -f apps/frontend/site/Dockerfile -t kvads-site .`.
 ### CI / Quality gates
 
 `quality-gate.yml` (build job): `astro check` + `node:test` + site build +
-bundle budget. Root `pnpm lint` runs ESLint + Prettier for the site.
+bundle budget + Lighthouse. Root `pnpm lint` runs ESLint + Prettier for the
+site. The bundle gate also requires the compiled DaisyUI stylesheet — a
+missing Tailwind entry must fail the build, not silently ship unstyled HTML.
 
 ## Notes & Caveats
 
@@ -144,9 +147,14 @@ bundle budget. Root `pnpm lint` runs ESLint + Prettier for the site.
    использовался ни одной страницей; вернуть вместе с реальными страницами.
 4. **`/auth/*` на сайте отсутствует** — Login ведёт на `PUBLIC_APP_URL`.
 5. **Lighthouse CI подключён** — `lhci autorun` в Quality Gate после сборки:
-   `/`, `/about`, `/ru/`, `/ru/about`; a11y ≥ 0.95, best-practices/SEO ≥ 0.9
-   (errors), performance — advisory. Отчёты в `.lighthouseci/`. Один аудит
-   `target-size` ещё падает (мелкие touch-targets в шапке) — отдельная задача.
+   `/`, `/about`, `/ru/`, `/ru/about`; a11y = 1.0 и best-practices/SEO ≥ 0.9
+   (errors), performance — advisory. Отчёты в `.lighthouseci/`. Сервер
+   аудита стартует с `HOST=127.0.0.1 PORT=4321`: standalone-сервер иначе
+   слушает `localhost`/`:2999`, а URL-список указывает на `127.0.0.1:4321`.
+6. **Стили были не подключены до #241** — `postcss.config.cjs` без
+   CSS-энтрипоинта ничего не собирал; страницы отдавались без CSS.
+   Теперь `src/styles/global.css` импортируется в `Layout.astro`, а
+   `check:bundle` проверяет наличие скомпилированного DaisyUI-стиля.
 
 ## Связанные документы / Related Docs
 

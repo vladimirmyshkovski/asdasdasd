@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 // Analytics/RUM chunks are loaded after idle, so they get a larger allowance.
 const lazyPrefixes = ['posthog', 'observability'];
@@ -19,5 +19,18 @@ for (const file of files) {
   }
 }
 
+// The site once shipped without its Tailwind entry: every class in the
+// markup was inert and no gate noticed. Require a real compiled stylesheet.
+const cssFiles = readdirSync(dir).filter((file) => file.endsWith('.css'));
+const cssOk = cssFiles.some((file) =>
+  readFileSync(new URL(file, dir), 'utf8').includes('--rounded-btn'),
+);
+if (!cssOk) {
+  failed = true;
+  console.error('✗ no compiled Tailwind/DaisyUI stylesheet in dist/client/_astro');
+}
+
 if (failed) process.exit(1);
-console.log(`✓ bundle budget ok (${files.length} js chunks)`);
+console.log(
+  `✓ bundle budget ok (${files.length} js chunks, ${cssFiles.length} css)`,
+);
