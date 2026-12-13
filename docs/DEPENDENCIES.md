@@ -6,6 +6,16 @@
 
 ## Changes (2026-12-13)
 
+### libs/gql: drop unused Apollo Server dependencies
+- **Removed:** `@apollo/server`, `@graphql-tools/links`, `react` from
+  `libs/gql` — none is imported (`@apollo/client/core` only). The first two
+  were the only source of `@graphql-tools/utils@11` in the app/site prod tree
+  (`GHSA-7mx3-vvmw-hjmv`, `GHSA-c4qx-w738-7hr3`, fixed in `>=12.0.2`); `react`
+  is unused by core.
+- **Verified:** `pnpm --filter @kvads/app why @graphql-tools/utils` is empty;
+  gql generate/build/lint, app check/build and site check pass. The gateway
+  keeps its own `@apollo/server` for Nest Apollo.
+
 ### site: Lighthouse CI
 - **Added:** `@lhci/cli ^0.17` (dev) and `cookie ^2.0.2` (runtime).
 - **Why `cookie`:** the standalone server imports `cookie` as a bare
