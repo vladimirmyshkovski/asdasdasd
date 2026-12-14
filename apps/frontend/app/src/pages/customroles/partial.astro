@@ -1,0 +1,123 @@
+---
+// Fragment route for the custom roles content region: the same components as
+// the full pages, without a layout. Mutations set HX-Push-Url so the address
+// bar matches what the region shows.
+export const partial = true;
+
+import RolesPage from '../../components/customroles/RolesPage.astro';
+import RoleFormPage from '../../components/customroles/RoleFormPage.astro';
+import {
+  createRoleFromForm,
+  deleteRoleById,
+  loadRoles,
+  updateRoleFromForm,
+} from '../../server/roles';
+import {
+  validateRole,
+  type RoleFormErrors,
+  type RoleFormValues,
+} from '../../utils/role-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type FormState = {
+  values: RoleFormValues;
+  organizationId: string;
+  roleId?: string;
+  errors: RoleFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): RoleFormValues => ({
+  name: String(formData.get('name') ?? ''),
+  permissions: formData.getAll('permissions').map(String),
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+
+  if (intent === 'delete') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await deleteRoleById(id, token);
+      alert = { kind: 'success', message: 'Role deleted.' };
+    } catch (error) {
+      console.error('role delete', error);
+      alert = {
+        kind: 'error',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Could not delete the role.',
+      };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/customroles?org=${org}`);
+  }
+
+  if (intent === 'create' || intent === 'update') {
+    const id = String(formData.get('id') ?? '');
+    const values = readValues(formData);
+    const errors = validateRole(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, organizationId: org, roleId: id || undefined, errors };
+    } else {
+      try {
+        if (intent === 'update') {
+          await updateRoleFromForm(id, values, token);
+        } else {
+          await createRoleFromForm(values, org, token);
+        }
+        data = await loadRoles({ org }, token);
+        alert = {
+          kind: 'success',
+          message: intent === 'update' ? 'Role updated.' : 'Role created.',
+        };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/customroles?org=${data.organizationId}`,
+        );
+      } catch (error) {
+        console.error('role save', error);
+        form = {
+          values,
+          organizationId: org,
+          roleId: id || undefined,
+          errors: {
+            form:
+              error instanceof Error ? error.message : 'Could not save the role.',
+          },
+        };
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadRoles(
+    { org: Astro.url.searchParams.get('org') },
+    token,
+  );
+}
+---
+
+{
+  form ? (
+    <RoleFormPage
+      organizationId={form.organizationId || data.organizationId}
+      roleId={form.roleId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <RolesPage {...data} alert={alert} />
+  )
+}

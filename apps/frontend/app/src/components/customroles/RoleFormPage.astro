@@ -1,0 +1,45 @@
+---
+import RoleForm from './RoleForm.astro';
+import type { RoleFormErrors, RoleFormValues } from '../../utils/role-form';
+
+interface Props {
+  organizationId: string;
+  roleId?: string;
+  values?: RoleFormValues;
+  errors?: RoleFormErrors;
+}
+
+const {
+  organizationId,
+  roleId,
+  values = { name: '', permissions: [] },
+  errors = {},
+} = Astro.props;
+const isCreate = !roleId;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">
+    {isCreate ? 'New custom role' : 'Update custom role'}
+  </h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  <RoleForm
+    intent={isCreate ? 'create' : 'update'}
+    action={isCreate
+      ? `/customroles/create?org=${organizationId}`
+      : `/customroles/${roleId}/update?org=${organizationId}`}
+    hidden={isCreate
+      ? { org: organizationId }
+      : { id: roleId ?? '', org: organizationId }}
+    {values}
+    {errors}
+  />
+</div>

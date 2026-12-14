@@ -1,0 +1,44 @@
+---
+// No-JS fallback for the Revoke button: a confirm page that posts back here.
+// The list posts to `/invitations/partial` instead.
+import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadInvitation, revokeInvitationById } from '../../../server/invitations';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const invitationId = Astro.params.id as string;
+const invitation = await loadInvitation(invitationId, token);
+if (!invitation) {
+  return Astro.redirect('/404');
+}
+
+if (Astro.request.method === 'POST') {
+  try {
+    await revokeInvitationById(invitationId, token);
+    return Astro.redirect('/invitations');
+  } catch (error) {
+    console.error('invitation revoke', error);
+    return Astro.redirect(`/invitations/${invitationId}`);
+  }
+}
+---
+
+<Dashboard title="Revoke invitation">
+  <div id="main-content" class="p-5 max-w-md">
+    <form method="post" class="card shadow-xl">
+      <div class="card-body">
+        <h1 class="card-title">Revoke the invitation for {invitation.email}?</h1>
+        <p>The invite link stops working immediately.</p>
+        <div class="card-actions justify-end mt-4">
+          <a class="btn btn-outline" href={`/invitations/${invitationId}`}>
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-error">Revoke</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</Dashboard>

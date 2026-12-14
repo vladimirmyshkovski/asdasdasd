@@ -1,0 +1,54 @@
+---
+import Dashboard from '../../layouts/Dashboard.astro';
+import { loadRole } from '../../server/roles';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const role = await loadRole(Astro.params.id as string, token);
+if (!role) {
+  return Astro.redirect('/404');
+}
+---
+
+<Dashboard title={`Role: ${role.name}`}>
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">{role.name}</h1>
+      <div class="flex gap-2">
+        <a
+          class="btn btn-outline btn-primary"
+          href={`/customroles/${role.id}/update`}
+        >
+          Edit
+        </a>
+        <form method="post" action={`/customroles/${role.id}/delete`}>
+          <button type="submit" class="btn btn-outline btn-error">
+            Delete
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card w-full max-w-xl shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title text-lg">Permissions</h2>
+        {
+          role.permissions.length > 0 ? (
+            <ul class="list-disc list-inside">
+              {role.permissions.map((permission) => (
+                <li>{permission}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>This role grants no permissions.</p>
+          )
+        }
+      </div>
+    </div>
+
+    <a class="link link-primary" href="/customroles">All custom roles</a>
+  </div>
+</Dashboard>

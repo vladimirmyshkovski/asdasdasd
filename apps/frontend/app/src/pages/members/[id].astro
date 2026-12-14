@@ -1,0 +1,52 @@
+---
+import Dashboard from '../../layouts/Dashboard.astro';
+import { loadMember } from '../../server/members';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const member = await loadMember(Astro.params.id as string, token);
+if (!member) {
+  return Astro.redirect('/404');
+}
+---
+
+<Dashboard title="Member">
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">{member.email}</h1>
+      <div class="flex gap-2">
+        <a
+          class="btn btn-outline btn-primary"
+          href={`/members/${member.id}/update`}
+        >
+          Change role
+        </a>
+        <form method="post" action={`/members/${member.id}/delete`}>
+          <button type="submit" class="btn btn-outline btn-error">
+            Remove
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card w-full max-w-xl shadow-xl">
+      <div class="card-body">
+        <dl class="grid grid-cols-[10rem_1fr] gap-2">
+          <dt class="font-semibold">Member id</dt>
+          <dd class="break-all">{member.id}</dd>
+          <dt class="font-semibold">Role</dt>
+          <dd>{member.roleName}</dd>
+          <dt class="font-semibold">Joined</dt>
+          <dd>{new Date(member.joinedAt).toLocaleString()}</dd>
+          <dt class="font-semibold">Account id</dt>
+          <dd class="break-all">{member.accountId}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <a class="link link-primary" href="/members">All members</a>
+  </div>
+</Dashboard>

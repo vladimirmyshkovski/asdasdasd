@@ -1,21 +1,44 @@
 ---
-import Layout from '../../../layouts/Dashboard.astro';
-// No deleteRole mutation available in GQL schema
-// Navigate back to roles list
-const orgId = Astro.url.searchParams.get('orgId') || '';
+// No-JS fallback for the Delete button: a confirm page that posts back here.
+// The list posts to `/customroles/partial` instead.
+import Dashboard from '../../../layouts/Dashboard.astro';
+import { deleteRoleById, loadRole } from '../../../server/roles';
 
-return Astro.redirect(orgId ? `/customroles?orgId=${orgId}` : '/customroles');
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const roleId = Astro.params.id as string;
+const role = await loadRole(roleId, token);
+if (!role) {
+  return Astro.redirect('/404');
+}
+
+if (Astro.request.method === 'POST') {
+  try {
+    await deleteRoleById(roleId, token);
+    return Astro.redirect('/customroles');
+  } catch (error) {
+    console.error('role delete', error);
+    return Astro.redirect(`/customroles/${roleId}`);
+  }
+}
 ---
 
-<!-- This page exists as a placeholder but deleteRole is not available in the GQL schema -->
-<Layout title="Delete Custom Role">
-  <div class="flex flex-col items-center justify-center p-20">
-    <p class="text-lg mb-4">Delete functionality not available for Custom Roles</p>
-    <p class="text-sm text-gray-500 mb-4">
-      The <code>deleteRole</code> mutation is not exposed in the GraphQL schema.
-    </p>
-    <a href={orgId ? `/customroles?orgId=${orgId}` : '/customroles'} class="btn btn-primary">
-      Back to Roles
-    </a>
+<Dashboard title="Delete custom role">
+  <div id="main-content" class="p-5 max-w-md">
+    <form method="post" class="card shadow-xl">
+      <div class="card-body">
+        <h1 class="card-title">Delete {role.name}?</h1>
+        <p>Members assigned to this role block the delete.</p>
+        <div class="card-actions justify-end mt-4">
+          <a class="btn btn-outline" href={`/customroles/${roleId}`}>
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-error">Delete</button>
+        </div>
+      </div>
+    </form>
   </div>
-</Layout>
+</Dashboard>

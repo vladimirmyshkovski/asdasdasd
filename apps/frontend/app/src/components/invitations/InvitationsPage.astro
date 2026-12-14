@@ -1,0 +1,149 @@
+---
+import type { InvitationsData } from '../../server/invitations';
+
+const { organizations, organizationId, invitations, roles, alert } =
+  Astro.props as InvitationsData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
+const rows = invitations;
+const roleNames = new Map(roles.map((role) => [role.id, role.name]));
+
+const status = (invitation: (typeof rows)[number]) => {
+  if (invitation.accepted) return 'Accepted';
+  return new Date(invitation.expiresAt) < new Date() ? 'Expired' : 'Pending';
+};
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Invitations</h1>
+    <a
+      class="btn btn-primary"
+      href={organizationId
+        ? `/invitations/create?org=${organizationId}`
+        : '/invitations/create'}
+    >
+      Create invitation
+    </a>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    organizations.length > 0 && (
+      <form
+        method="get"
+        action="/invitations"
+        hx-get="/invitations/partial"
+        hx-target="#main-content"
+        hx-swap="outerHTML"
+        hx-trigger="change"
+        class="flex flex-wrap items-end gap-4"
+      >
+        <label class="form-control">
+          <span class="label-text">Organization</span>
+          <select name="org" class="select select-bordered">
+            {organizations.map((org) => (
+              <option value={org.id} selected={org.id === organizationId}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-outline">
+          Apply
+        </button>
+      </form>
+    )
+  }
+
+  {
+    organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No organization yet; invitations belong to one.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : rows.length > 0 ? (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Expires</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((invitation) => (
+              <tr>
+                <td>
+                  <a
+                    class="link link-primary"
+                    href={`/invitations/${invitation.id}`}
+                  >
+                    {invitation.email}
+                  </a>
+                </td>
+                <td>{roleNames.get(invitation.roleId) ?? invitation.roleId}</td>
+                <td>{new Date(invitation.expiresAt).toLocaleDateString()}</td>
+                <td>{status(invitation)}</td>
+                <td>
+                  <div class="flex gap-2">
+                    <a
+                      class="btn btn-sm btn-outline"
+                      href={`/invitations/${invitation.id}`}
+                    >
+                      Open
+                    </a>
+                    <form
+                      method="post"
+                      action={`/invitations/${invitation.id}/revoke`}
+                      hx-post="/invitations/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="revoke" />
+                      <input type="hidden" name="id" value={invitation.id} />
+                      <input type="hidden" name="org" value={organizationId} />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Revoke
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="p-10 text-center">
+        <p>No pending invitations in this organization.</p>
+        <a
+          class="btn btn-primary mt-3"
+          href={organizationId
+            ? `/invitations/create?org=${organizationId}`
+            : '/invitations/create'}
+        >
+          Create the first invitation
+        </a>
+      </div>
+    )
+  }
+</div>
