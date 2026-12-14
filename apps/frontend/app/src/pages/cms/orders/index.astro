@@ -1,57 +1,19 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
-
-import {
-  getPublicationById,
-} from '@kvads/gql/src';
+import OrdersPage from '../../../components/cms/orders/OrdersPage.astro';
+import { loadOrders } from '../../../server/orders';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const planId = Astro.params.planId as string;;
-const publicationId = Astro.params.publicationId as string;;
-
-const errors: {
-  publication?: {
-    id: string;
-  };
-  startDate?: string,
-  endDate?: string
-  order?: number;
-} = {}
-
-let error = '';
-
-type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
-let publication: Publication | undefined;
-
-try {
-  const publicationFromServer = await getPublicationById(
-    { id: publicationId },
-    { token, fetchPolicy }
-  );
-  if (publicationFromServer) publication = publicationFromServer;
-} catch (error) {
-  console.error('Error in plans/create', error);
-}
-
+const data = await loadOrders(
+  { publication: Astro.url.searchParams.get('publication') },
+  token,
+);
 ---
-<Dashboard title="Crete new Telegram Application">
-  <div class="flex flex-column justify-center align-center p-20">
-    <ul>
-      { publication?.orders?.map((order) =>
-        <li>
-          <a href={`/cms/plans/${planId}/publications/${publicationId}/orders/${order.id}/executions`}>
-            { order.id } | { order.status } | { order.count }
-          </a>
-        </li>
-      )}
-    </ul>
-  </div>
+
+<Dashboard title="Orders">
+  <OrdersPage {...data} />
 </Dashboard>
-
-

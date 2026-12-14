@@ -1,0 +1,100 @@
+---
+import type { OrdersData } from '../../../server/orders';
+
+// The whole content region lives here: the full page wraps it in Dashboard,
+// the fragment route renders it alone and htmx swaps it into #main-content.
+const { publicationId, orders, alert } = Astro.props as OrdersData & {
+  alert?: { kind: 'success' | 'error'; message: string };
+};
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Orders</h1>
+    <div class="flex gap-2">
+      {
+        publicationId && (
+          <a class="btn btn-ghost" href={`/cms/publications/${publicationId}`}>
+            Publication
+          </a>
+        )
+      }
+      {
+        publicationId && (
+          <a
+            class="btn btn-primary"
+            href={`/cms/orders/create?publication=${publicationId}`}
+          >
+            New order
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    !publicationId ? (
+      <div class="p-10 text-center">
+        <p>Orders belong to a publication; open one to see its orders.</p>
+        <a class="btn btn-primary mt-3" href="/cms/publications">
+          All publications
+        </a>
+      </div>
+    ) : orders.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No orders for this publication yet.</p>
+      </div>
+    ) : (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Kind</th>
+              <th>Status</th>
+              <th>Count</th>
+              <th>Executions</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => (
+              <tr>
+                <td>{order.kind ?? '—'}</td>
+                <td>{order.status ?? '—'}</td>
+                <td>{order.count}</td>
+                <td>{order.totalExecutionsCount ?? 0}</td>
+                <td>
+                  <div class="flex gap-2">
+                    <a
+                      class="btn btn-sm btn-outline btn-primary"
+                      href={`/cms/orders/${order.id}`}
+                    >
+                      Open
+                    </a>
+                    <a
+                      class="btn btn-sm btn-outline"
+                      href={`/cms/executions?order=${order.id}`}
+                    >
+                      Executions
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>

@@ -1,0 +1,44 @@
+---
+// Fragment route for the executions content region. It renders the same
+// components as the full pages, without a layout, and htmx swaps the result
+// into #main-content. Mutations set HX-Push-Url, so the address bar matches
+// what the region shows.
+export const partial = true;
+
+import ExecutionsPage from '../../../components/cms/orders/ExecutionsPage.astro';
+import { createExecution, loadExecutions } from '../../../server/orders';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let orderId = Astro.url.searchParams.get('order') ?? '';
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  orderId = String(formData.get('orderId') ?? '') || orderId;
+  try {
+    await createExecution(orderId, token);
+    alert = { kind: 'success', message: 'Execution created.' };
+  } catch (error) {
+    console.error('execution create', error);
+    alert = {
+      kind: 'error',
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Could not create the execution.',
+    };
+  }
+  Astro.response.headers.set(
+    'HX-Push-Url',
+    `/cms/executions?order=${orderId}`,
+  );
+}
+
+const data = await loadExecutions(orderId, token);
+---
+
+<ExecutionsPage {...data} {alert} />

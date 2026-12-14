@@ -11,9 +11,6 @@ const GET_PUBLICATION_ORDER_BY_ID = gql(`
         status,
         count,
         amountId,
-        startAt,
-        endAt,
-        createdAt,
         publication {
           id
         },

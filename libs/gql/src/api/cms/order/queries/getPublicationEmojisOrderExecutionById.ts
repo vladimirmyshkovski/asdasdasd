@@ -7,9 +7,10 @@ const GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID = gql(`
   query getPublicationEmojisOrderExecutionById($id: ID!) {
       getPublicationEmojisOrderExecutionById(id: $id) {
         id,
-        telegramAppId,
-        startAt,
-        endAt,
+        actor {
+          platform,
+          actorId
+        },
         order {
           id
         }
