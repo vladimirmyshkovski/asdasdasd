@@ -1,0 +1,73 @@
+---
+import type { PlansData } from '../../../server/plans';
+import PlanTable from './PlanTable.astro';
+
+// The whole content region lives here: the full page wraps it in Dashboard,
+// the fragment route renders it alone and htmx swaps it into #main-content.
+const { channels, channelId, plans, alert } = Astro.props as PlansData & {
+  alert?: { kind: 'success' | 'error'; message: string };
+};
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Plans</h1>
+    <a
+      class="btn btn-primary"
+      href={channelId
+        ? `/cms/plans/create?channel=${channelId}`
+        : '/cms/plans/create'}
+    >
+      Create plan
+    </a>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  <form
+    method="get"
+    action="/cms/plans"
+    hx-get="/cms/plans/partial"
+    hx-target="#main-content"
+    hx-swap="outerHTML"
+    hx-trigger="change"
+    class="flex flex-wrap items-end gap-4"
+  >
+    <label class="form-control">
+      <span class="label-text">Channel</span>
+      <select name="channel" class="select select-bordered">
+        {
+          channels.map((channel) => (
+            <option value={channel.id} selected={channel.id === channelId}>
+              @{channel.username}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+
+    <button type="submit" class="btn btn-outline">Apply</button>
+  </form>
+
+  {
+    channels.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>A plan belongs to a Telegram channel; none is connected yet.</p>
+        <a class="btn btn-primary mt-3" href="/telegram/channels/create">
+          Create channel
+        </a>
+      </div>
+    ) : (
+      <PlanTable {plans} {channelId} />
+    )
+  }
+</div>

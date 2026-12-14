@@ -139,8 +139,8 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 
 | Path | File | Действие |
 |------|------|----------|
-| `/cms/plans` | `cms/plans/index.astro` | Список планов (фильтр по `?channelId=`) |
-| `/cms/plans/create` | `cms/plans/create.astro` | Создание плана (POST handler) |
+| `/cms/plans` + `/partial` | `cms/plans/index.astro`, `partial.astro` | Один список, фильтр `?channel=`; partial — HTMX-фрагмент `#main-content` |
+| `/cms/plans/create?channel=<id>` | `cms/plans/create.astro` | Создание плана |
 | `/cms/plans/[id]` | `cms/plans/[id]/index.astro` | Карточка плана + publications |
 | `/cms/plans/[id]/update` | `cms/plans/[id]/update.astro` | Редактирование |
 | `/cms/plans/[id]/delete` | `cms/plans/[id]/delete.astro` | Удаление |
@@ -182,7 +182,6 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | `/telegram/channels/[id]/update` | `[id]/update.astro` | Правка username в БД |
 | `/telegram/channels/[id]/delete` | `[id]/delete.astro` | Мягкое удаление записи |
 | `/telegram/channels/[id]/messages` | `[id]/messages/index.astro` | История сообщений |
-| `/telegram/channels/[id]/plans` | `[id]/plans/index.astro` | Планы канала |
 
 CRUD канала:
 
@@ -196,6 +195,7 @@ CRUD канала:
 - `[id]/delete` — soft delete записи, канал в Telegram остаётся.
 - Валидация полей — `src/utils/channel-form.ts` (`validateCreate`,
   `validateUpdate`), покрыта `channel-form.test.ts`.
+- Планы канала — `/cms/plans?channel=<id>` (вложенная страница удалена).
 | `/telegram/bots` | `telegram/bots/index.astro` | (использует `AppTable` как заглушку — WIP) |
 
 ### Multi-tenancy
