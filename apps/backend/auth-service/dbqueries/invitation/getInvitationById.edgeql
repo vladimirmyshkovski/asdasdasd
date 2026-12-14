@@ -1,6 +1,7 @@
 select auth::Invitation {
   id,
   email,
+  token,
   accepted,
   expiresAt,
   organization: { id },

@@ -6,10 +6,12 @@ import { client } from "../../../client";
 const UPDATE_MEMBER = gql(`
   mutation updateMember($id: ID!, $roleId: ID!) {
     updateMember(id: $id, roleId: $roleId) {
+      id,
       accountId,
       email,
-      joinedAt,
-      role
+      roleId,
+      roleName,
+      joinedAt
     }
   }
 `);

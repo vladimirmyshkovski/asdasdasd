@@ -1226,6 +1226,16 @@ ts-jest падает `TS2724`, team-тест «failed to run».
 `acceptInvitation.edgeql` (см. ниже) генератор проходит целиком, и
 `edgeql/queries.{js,d.ts}` больше не нужно патчить руками.
 
+**Второй случай (2026-12-14, PR #302):** `dbqueries/role/getCustomRoleById.edgeql`
+(без `organization`) и `dbqueries/customrole/getCustomRoleById.edgeql` (с
+`organization: { id }`). Генератор пишет в `queries.js` обе функции и два
+`module.exports.getCustomRoleById` — выигрывает последняя, поэтому
+`getCustomRole` молча терял `organization.id`, `organizationId` в gateway
+становился `''`, и REST `PATCH`/`DELETE /auth/customroles/:id` отвечали 400.
+Проверять коллизии по всем поддиректориям `dbqueries/`:
+`find dbqueries -name '*.edgeql' -printf '%f\n' | sort | uniq -d` и
+`grep -oE '^(async )?function [a-zA-Z0-9_]+' edgeql/queries.js | sort | uniq -d`.
+
 **Побочное:** `acceptInvitation.edgeql` падал с `cannot refer to volatile
 WITH bindings from DML` — DML не может читать обычный `with`-биндинг, но
 может цикл по результату другого DML: `update`-гард + `for a in accepted

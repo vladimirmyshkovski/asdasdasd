@@ -67,7 +67,7 @@ describe('InvitationService', () => {
     } as never);
 
     expect(provider.acceptInvitation).toHaveBeenCalledWith({
-      token: 't',
+      invitationId: 'inv-1',
       accountId: 'account-1',
     });
     expect(response.success).toMatchObject({

@@ -1,27 +1,29 @@
+# Accepting is one statement: the invitation update is the guard, and the
+# member is inserted only for the invitation it matched. A plain `with`
+# binding cannot be read from DML, but a loop over the DML result can.
 with
-  inv := (
-    select auth::Invitation
-    filter .token = <str>$token
+  accepted := (
+    update auth::Invitation
+    filter .id = <uuid>$invitationId
       and not .accepted
       and .expiresAt > datetime_current()
-  )
-for i in inv union (
-  with
-    member := (
+    set { accepted := true }
+  ),
+  member := (
+    for a in accepted union (
       insert auth::Member {
-        organization := i.organization,
+        organization := a.organization,
         account := (select auth::Account filter .id = <uuid>$accountId),
-        role := i.role
+        role := a.role
       }
       unless conflict on ((.organization, .account)) else (
         select auth::Member
-        filter .organization = i.organization
+        filter .organization = a.organization
           and .account.id = <uuid>$accountId
       )
-    ),
-    accepted := (update i set { accepted := true })
-  select {
-    invitationId := accepted.id,
-    memberId := member.id
-  }
-)
+    )
+  )
+select {
+  invitationId := accepted.id,
+  memberId := member.id
+}

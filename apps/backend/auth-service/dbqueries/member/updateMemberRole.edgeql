@@ -14,8 +14,8 @@ select (
   }
 ) {
   id,
-  account: { id },
+  account: { id, email },
   organization: { id },
-  role: { id },
+  role: { id, name },
   joinedAt
 }
