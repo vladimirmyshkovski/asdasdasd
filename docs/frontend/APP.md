@@ -195,12 +195,23 @@ CRUD канала:
 
 | Path | Назначение |
 |------|------------|
-| `/organizations` + `create`, `[orgId]/*` | Organizations, teams внутри org, update |
+| `/organizations` + `create`, `[orgId]/*` | Organizations, update, delete |
 | `/teams` + `/partial`, `create` | Один список, фильтр `?org=`; org по умолчанию — первая из сессии; частичный роут — HTMX-фрагмент `#main-content` |
 | `/teams/[id]` + `update`, `delete` | Карточка команды и CRUD |
-| `/members` + `[id]/*` | Members org/team |
-| `/customroles` + `create`, `[id]/*` | Custom roles |
-| `/invitations` + `create`, `[id]/*`, `accept/[token]`, `revoke/[id]` | Приглашения |
+| `/members` + `/partial` | Members сессии, фильтр `?org=`; роль меняется формой, удаление — форма в строке |
+| `/members/[id]` + `update`, `delete` | Карточка, смена роли, удаление |
+| `/customroles` + `/partial`, `create` | Custom roles сессии, фильтр `?org=` |
+| `/customroles/[id]` + `update`, `delete` | Карточка, права, правка, удаление |
+| `/invitations` + `/partial`, `create` | **Пендинг**-приглашения (list по умолчанию `accepted=false`) |
+| `/invitations/[id]` + `revoke` | Карточка со ссылкой-инвайтом, отзыв |
+| `/invitations/accept/[token]` | Публичная страница принятия приглашения |
+
+- Мутации тенасити идут через `/<route>/partial` (`hx-post`), как в CMS:
+  список и форма живут в `components/{members,customroles,invitations}/`,
+  логика — в `server/{members,roles,invitations}.ts`.
+- Приглашение нельзя «принять» из админки: `acceptInvitation` берёт
+  аккаунт из сессии, поэтому в карточке только ссылка для приглашённого.
+- Валидация — `utils/{member,role,invitation}-form.ts`, покрыта тестами.
 
 ### Платежи (`/payments/*`)
 

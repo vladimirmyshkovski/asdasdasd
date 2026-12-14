@@ -1,0 +1,105 @@
+---
+// Fragment route for the invitations content region. Revoking swaps in the
+// refreshed list; creating redirects to the invitation card, because that is
+// where the invite link lives.
+export const partial = true;
+
+import InvitationsPage from '../../components/invitations/InvitationsPage.astro';
+import InvitationFormPage from '../../components/invitations/InvitationFormPage.astro';
+import {
+  createInvitationFromForm,
+  loadInvitations,
+  revokeInvitationById,
+} from '../../server/invitations';
+import {
+  validateInvitation,
+  type InvitationFormErrors,
+  type InvitationFormValues,
+} from '../../utils/invitation-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let form: {
+  values: InvitationFormValues;
+  organizationId: string;
+  errors: InvitationFormErrors;
+} | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+
+  if (intent === 'revoke') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await revokeInvitationById(id, token);
+      alert = { kind: 'success', message: 'Invitation revoked.' };
+    } catch (error) {
+      console.error('invitation revoke', error);
+      alert = {
+        kind: 'error',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Could not revoke the invitation.',
+      };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/invitations?org=${org}`);
+  }
+
+  if (intent === 'create') {
+    const values: InvitationFormValues = {
+      email: String(formData.get('email') ?? ''),
+      roleId: String(formData.get('roleId') ?? ''),
+    };
+    const errors = validateInvitation(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, organizationId: org, errors };
+    } else {
+      try {
+        const created = await createInvitationFromForm(values, org, token);
+        Astro.response.headers.set(
+          'HX-Redirect',
+          `/invitations/${created.id}`,
+        );
+      } catch (error) {
+        console.error('invitation create', error);
+        form = {
+          values,
+          organizationId: org,
+          errors: {
+            form:
+              error instanceof Error
+                ? error.message
+                : 'Could not create the invitation.',
+          },
+        };
+      }
+    }
+  }
+}
+
+const data = await loadInvitations(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+---
+
+{
+  form ? (
+    <InvitationFormPage
+      organizationId={form.organizationId || data.organizationId}
+      roles={data.roles}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <InvitationsPage {...data} {alert} />
+  )
+}

@@ -1,0 +1,65 @@
+---
+// Fragment route for the members content region: the same components as the
+// full pages, without a layout. Mutations set HX-Push-Url so the address bar
+// matches what the region shows.
+export const partial = true;
+
+import MembersPage from '../../components/members/MembersPage.astro';
+import {
+  deleteMemberById,
+  loadMembers,
+  updateMemberRole,
+} from '../../server/members';
+import { validateMember } from '../../utils/member-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type Alert = { kind: 'success' | 'error'; message: string };
+
+let alert: Alert | undefined;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+  const id = String(formData.get('id') ?? '');
+
+  if (intent === 'delete') {
+    try {
+      await deleteMemberById(id, token);
+      alert = { kind: 'success', message: 'Member removed.' };
+    } catch (error) {
+      console.error('member delete', error);
+      alert = { kind: 'error', message: 'Could not remove the member.' };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/members?org=${org}`);
+  }
+
+  if (intent === 'update') {
+    const roleId = String(formData.get('roleId') ?? '');
+    const errors = validateMember({ roleId });
+    if (Object.keys(errors).length > 0) {
+      alert = { kind: 'error', message: 'Choose a role before saving.' };
+    } else {
+      try {
+        await updateMemberRole(id, roleId, token);
+        alert = { kind: 'success', message: 'Member role updated.' };
+      } catch (error) {
+        console.error('member update', error);
+        alert = { kind: 'error', message: 'Could not update the member.' };
+      }
+    }
+    Astro.response.headers.set('HX-Push-Url', `/members?org=${org}`);
+  }
+}
+
+const data = await loadMembers(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+---
+
+<MembersPage {...data} {alert} />
