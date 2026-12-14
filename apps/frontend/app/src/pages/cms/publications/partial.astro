@@ -1,24 +1,151 @@
 ---
-// Fragment route for the publications content region: htmx swaps this markup
-// into #main-content, so it must stay layout-free (`partial` keeps Astro from
-// emitting the doctype and injected head content).
+// Fragment route for the publications content region. It renders the same
+// components as the full pages, without a layout, and htmx swaps the result
+// into #main-content. Mutations set HX-Push-Url, so the address bar matches
+// what the region shows.
 export const partial = true;
 
+import { getPublicationById } from '@kvads/gql/src';
 import PublicationsPage from '../../../components/cms/publications/PublicationsPage.astro';
-import { loadPublications } from '../../../server/publications';
+import PublicationFormPage from '../../../components/cms/publications/PublicationFormPage.astro';
+import {
+  createPublicationFromForm,
+  deletePublication,
+  loadPublications,
+  updatePublicationFromForm,
+} from '../../../server/publications';
+import {
+  publicationText,
+  validatePublication,
+  type PublicationFormErrors,
+  type PublicationFormValues,
+} from '../../../utils/publication-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const data = await loadPublications(
-  {
-    channel: Astro.url.searchParams.get('channel'),
-    plan: Astro.url.searchParams.get('plan'),
-  },
-  token,
-);
+type FormState = {
+  planId: string;
+  publicationId?: string;
+  values: PublicationFormValues;
+  errors: PublicationFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): PublicationFormValues => ({
+  text: String(formData.get('text') ?? ''),
+  startDate: String(formData.get('startDate') ?? ''),
+  endDate: String(formData.get('endDate') ?? ''),
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const channel = String(formData.get('channel') ?? '');
+  const plan = String(formData.get('plan') ?? '');
+
+  if (intent === 'delete') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await deletePublication(id, token);
+      alert = { kind: 'success', message: 'Publication deleted.' };
+    } catch (error) {
+      console.error('publication delete', error);
+      alert = { kind: 'error', message: 'Could not delete the publication.' };
+    }
+    Astro.response.headers.set(
+      'HX-Push-Url',
+      `/cms/publications?channel=${channel}&plan=${plan}`,
+    );
+  }
+
+  if (intent === 'create' || intent === 'update') {
+    const id = String(formData.get('id') ?? '');
+    const values = readValues(formData);
+    const errors = validatePublication(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { planId: plan, publicationId: id || undefined, values, errors };
+    } else {
+      try {
+        if (intent === 'update') {
+          const current = await getPublicationById(
+            { id },
+            { token, fetchPolicy: 'network-only' },
+          );
+          if (!current) {
+            throw new Error('Publication not found.');
+          }
+          const updated = await updatePublicationFromForm(
+            values,
+            { id, planId: current.plan.id },
+            token,
+          );
+          data = await loadPublications(
+            { channel: updated.channelId, plan: updated.planId },
+            token,
+          );
+        } else {
+          const created = await createPublicationFromForm(values, plan, token);
+          data = await loadPublications(
+            { channel: created.channelId, plan: created.planId },
+            token,
+          );
+        }
+        alert = {
+          kind: 'success',
+          message:
+            intent === 'update'
+              ? 'Publication updated.'
+              : 'Publication created.',
+        };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/cms/publications?channel=${data.channelId}&plan=${data.planId}`,
+        );
+      } catch (error) {
+        console.error('publication save', error);
+        form = {
+          planId: plan,
+          publicationId: id || undefined,
+          values,
+          errors: {
+            form:
+              error instanceof Error
+                ? error.message
+                : 'Could not save the publication.',
+          },
+        };
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadPublications(
+    {
+      channel: Astro.url.searchParams.get('channel'),
+      plan: Astro.url.searchParams.get('plan'),
+    },
+    token,
+  );
+}
 ---
 
-<PublicationsPage {...data} />
+{
+  form ? (
+    <PublicationFormPage
+      planId={form.planId}
+      publicationId={form.publicationId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <PublicationsPage {...data} alert={alert} />
+  )
+}

@@ -31,13 +31,13 @@ try {
   <div class="flex flex-column justify-end align-center p-5">
     <div>
       <a
-          href={`/cms/plans/${id}/publications/create`}
+          href={`/cms/publications/create?plan=${id}`}
           class="btn btn-sm btn-outline btn-primary"
       >
           Create new Publication
       </a>
       <a
-          href={`/cms/plans/${id}/publications/${publicationId}/update`}
+          href={`/cms/publications/${publicationId}/update`}
           class="btn btn-sm btn-outline btn-primary"
       >
           Edit Publication
@@ -55,7 +55,7 @@ try {
           Publish Publication
       </a>
       <a
-          href={`/cms/plans/${id}/publications/${publicationId}/delete`}
+          href={`/cms/publications/${publicationId}/delete`}
           class="btn btn-sm btn-outline btn-error"
       >
           Delete Publication

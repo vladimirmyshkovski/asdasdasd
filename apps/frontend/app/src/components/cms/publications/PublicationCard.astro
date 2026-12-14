@@ -1,29 +1,18 @@
 ---
 import { sanitizePublicationHtml } from '@utils/sanitize';
 import { getPublicationById } from '@kvads/gql/src';
+import { publicationText } from '@utils/publication-form';
 
 type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
 
 interface Props extends Publication { }
-const { id, status, channel } = Astro.props;
-const a = Astro.props;
-const c = Astro.props.content;
-let content = { text: '', message: '', files: [{ text: '' }] };
-if (c?.raw) {
-  try {
-    content = JSON.parse(c.raw)[0] ?? content;
-  } catch {
-    // Malformed CMS payload: fall back to an empty card.
-  }
-}
-
-
-const fetchPolicy = 'cache-first'
+const { id, status, channel, plan } = Astro.props;
+const text = publicationText(Astro.props.content?.raw);
 ---
   <div class="flex flex-column justify-end align-center p-5">
     <div>
       <a
-          href={`/cms/publications/create`}
+          href={plan?.id ? `/cms/publications/create?plan=${plan.id}` : '/cms/publications'}
           class="btn btn-primary"
       >
           Create new Publication
@@ -60,14 +49,6 @@ const fetchPolicy = 'cache-first'
   <div class="flex flex-column justify-center align-center">
     <a
       class="link link-primary"
-      href={`/cms/plans/${id}/publications/${id}`}
-    >
-      Publication
-    </a>
-  </div>
-  <div class="flex flex-column justify-center align-center">
-    <a
-      class="link link-primary"
       href={`/telegram/channels/${channel?.id}`}
     >
       Channel
@@ -76,7 +57,7 @@ const fetchPolicy = 'cache-first'
   <div class="flex flex-column justify-center align-center">
     <a
       class="link link-primary"
-      href={`/cms/plans/${id}`}
+      href={`/cms/plans/${plan.id}`}
     >
       Plan
     </a>
@@ -165,7 +146,7 @@ const fetchPolicy = 'cache-first'
         <div class="flex flex-column justify-end align-center mb-5">
           <div class="badge badge-primary badge-outline">{ status }</div>
         </div>
-        <div class="flex flex-column justify-center align-center" set:html={ sanitizePublicationHtml(content?.message || content?.text || '') } />
+        <div class="flex flex-column justify-center align-center" set:html={ sanitizePublicationHtml(text) } />
       </div>
     </div>
   </div>

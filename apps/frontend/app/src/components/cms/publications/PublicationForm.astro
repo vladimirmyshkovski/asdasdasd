@@ -1,104 +1,94 @@
 ---
-import { getPublicationById } from '@kvads/gql/src';
+import type {
+  PublicationFormErrors,
+  PublicationFormValues,
+} from '../../../utils/publication-form';
 
-type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
-
-interface Props extends Partial<Publication> {
-  errors: { 
-    raw: string,
-    versionId: string 
-  } 
+interface Props {
+  intent: 'create' | 'update';
+  /** No-JS fallback target; htmx posts to the fragment route instead. */
+  action: string;
+  values?: Partial<PublicationFormValues>;
+  errors?: PublicationFormErrors;
+  hidden?: Record<string, string>;
+  submitLabel?: string;
 }
 
-const { id , content, startDate, endDate }= Astro.props;
-
-let message = '';
-
-if (id && content) {
-  try {
-    message = content.raw ? JSON.parse(content.raw).message : ''
-  } catch (error) {
-    console.error('error', error);
-  }
-}
-
-const errors = Astro.props.errors;
+const {
+  intent,
+  action,
+  values = {},
+  errors = {},
+  hidden = {},
+  submitLabel = intent === 'create' ? 'Create' : 'Save',
+} = Astro.props;
 ---
-<!-- Include stylesheet -->
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
-<!-- Include the Quill library -->
-<script is:inline src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-<form method="POST">
-  <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
-    <div class="card-body">
-      <div class="form-control">
-        <label class="label" for="startDate">
-          <span class="label-text">Start date</span>
-        </label>
-        <input id="startDate"
-          class="input input-bordered"
-          type="text"
-          name="startDate"
-          value={startDate}
-        >
-      </div>
-      <div class="form-control">
-        <label class="label" for="endDate">
-          <span class="label-text">End date</span>
-        </label>
-        <input id="endDate"
-          class="input input-bordered"
-          type="text"
-          name="endDate"
-          value={endDate}
-        >
-      </div>
-      <div class="form-control">
-        <label class="label" for="text-input">
-          <span class="label-text">Text</span>
-        </label>
-        <!-- Create the editor container -->
-        <div id="editor">
-          { message }
-        </div>
-        <input
-          class="input input-bordered"
-          type="text"
-          name="text"
-          id="text-input"
-          value={message}
-        >
-        {errors && errors.raw && <p>{errors.raw}</p>}
-      </div>
-      <button type="submit" class="btn btn-outline btn-primary mt-5">
-       { id ? 'Update' : 'Create' }
-      </button>
-    </div>
+
+<form
+  method="POST"
+  action={action}
+  hx-post="/cms/publications/partial"
+  hx-target="#main-content"
+  hx-swap="outerHTML"
+  class="flex flex-col gap-4 w-full max-w-lg"
+>
+  <input type="hidden" name="intent" value={intent} />
+  {
+    Object.entries(hidden).map(([name, value]) => (
+      <input type="hidden" name={name} value={value} />
+    ))
+  }
+
+  <div class="form-control">
+    <label class="label" for="startDate">
+      <span class="label-text">Start date</span>
+    </label>
+    <input
+      id="startDate"
+      class="input input-bordered"
+      type="text"
+      name="startDate"
+      placeholder="2026-01-31T10:00:00.000Z"
+      value={values.startDate}
+      aria-invalid={Boolean(errors.startDate)}
+      required
+    />
+    {errors.startDate && <p class="text-error text-sm">{errors.startDate}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="endDate">
+      <span class="label-text">End date</span>
+    </label>
+    <input
+      id="endDate"
+      class="input input-bordered"
+      type="text"
+      name="endDate"
+      placeholder="2026-02-01T10:00:00.000Z"
+      value={values.endDate}
+      aria-invalid={Boolean(errors.endDate)}
+      required
+    />
+    {errors.endDate && <p class="text-error text-sm">{errors.endDate}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="text">
+      <span class="label-text">Text</span>
+    </label>
+    <textarea
+      id="text"
+      class="textarea textarea-bordered"
+      name="text"
+      rows="10"
+      aria-invalid={Boolean(errors.text)}
+      required>{values.text}</textarea>
+    {errors.text && <p class="text-error text-sm">{errors.text}</p>}
+  </div>
+
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-primary">{submitLabel}</button>
+    <a class="btn btn-ghost" href="/cms/publications">Cancel</a>
   </div>
 </form>
-<!-- Initialize Quill editor -->
-<script is:inline>
-  const quill = new Quill('#editor2', {
-    theme: 'snow',
-    // debug: 'info',
-    modules: {
-      toolbar: true,
-    },
-    placeholder: 'Compose an epic...',
-  });
-
-
-  quill.on('editor-change', (eventName, ...args) => {
-    if (eventName === 'text-change') {
-      // message = quill.getText()
-
-      // const content = quill.getContents()
-      const html = quill.getSemanticHTML()
-      message = html
-      document.getElementById('text-input').value = message
-      // args[0] will be delta
-    } else if (eventName === 'selection-change') {
-      // args[0] will be old range
-    }
-  });
-</script>

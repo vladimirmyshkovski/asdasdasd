@@ -135,7 +135,9 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 
 ### CMS (`/cms/*`)
 
-Иерархия: **Plan → Publication → Order → Execution**.
+Иерархия данных: **Plan → Publication → Order → Execution**, но URL плоские:
+список публикаций один (`/cms/publications?channel=&plan=`), заказы и
+executions живут под публикацией.
 
 | Path | File | Действие |
 |------|------|----------|
@@ -144,11 +146,7 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | `/cms/plans/[id]` | `cms/plans/[id]/index.astro` | Карточка плана + publications |
 | `/cms/plans/[id]/update` | `cms/plans/[id]/update.astro` | Редактирование |
 | `/cms/plans/[id]/delete` | `cms/plans/[id]/delete.astro` | Удаление |
-| `/cms/plans/[id]/publications` | `[id]/publications/index.astro` | Список публикаций плана |
-| `/cms/plans/[id]/publications/create` | `publications/create.astro` | Создание |
-| `/cms/plans/[id]/publications/[publicationId]` | `publications/[publicationId]/index.astro` | Карточка |
-| `/cms/plans/[id]/publications/[publicationId]/update` | `update.astro` | Редактирование |
-| `/cms/plans/[id]/publications/[publicationId]/delete` | `delete.astro` | Удаление |
+| `/cms/plans/[id]/publications/[publicationId]` | `publications/[publicationId]/index.astro` | Карточка (вход в orders/executions) |
 | `/cms/plans/[id]/publications/[publicationId]/publish` | `publish.astro` | Публикация |
 | `/cms/plans/[id]/publications/[publicationId]/orders` | `orders/index.astro` | Список заказов |
 | `/cms/plans/[id]/publications/[publicationId]/orders/create` | `orders/create.astro` | Создание |
@@ -156,8 +154,8 @@ Middleware (`src/middleware.ts`) перехватывает все неауте�
 | `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions` | `executions/index.astro` | Список executions |
 | `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions/create` | `create.astro` | Создание |
 | `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions/[executionId]` | `[executionId]/index.astro` | Карточка |
-| `/cms/publications` | `cms/publications/index.astro` | Список публикаций аккаунта |
-| `/cms/publications/create` | `create.astro` | Создание |
+| `/cms/publications` + `/partial` | `cms/publications/index.astro`, `partial.astro` | Один список, фильтры `?channel=&plan=`; partial — HTMX-фрагмент `#main-content` |
+| `/cms/publications/create?plan=<id>` | `create.astro` | Создание |
 | `/cms/publications/[id]` + `update`, `delete`, `publish` | `cms/publications/[id]/*.astro` | CRUD |
 | `/cms/orders` + `create`, `[id]`, `[id]/executions/*` | `cms/orders/*` | Заказы и executions |
 | `/cms/executions` + `create`, `[id]` | `cms/executions/*` | Executions напрямую |
@@ -385,9 +383,19 @@ state-management'а. См. `docs/frontend/FRONTEND.md` § Framework.
 ## HTMX Integration
 
 HTMX `1.9.5` подключён через CDN (`unpkg`, `defer`) в `Layout.astro` и
-`Dashboard.astro`. Реально он используется в одном месте —
-`pages/telegram/apps/[id]/public-channels/partial.astro` — и это
-единственный поддерживаемый паттерн fragment-роутов:
+`Dashboard.astro`. Fragment-роуты:
+
+| Роут | Что отдаёт |
+|------|-----------|
+| `pages/telegram/apps/[id]/public-channels/partial.astro` | таблицу public-channels (batch add/remove) |
+| `pages/cms/publications/partial.astro` | регион `#main-content`: список с фильтрами, форма create/update, delete |
+
+Контракт: весь регион рендерит один `<Entity>Page.astro` внутри
+`<div id="main-content">`; полная страница оборачивает его в `Dashboard`,
+partial рендерит тот же компонент без layout. Формы шлют `hx-post` на
+partial с `hx-target="#main-content" hx-swap="outerHTML"`; после мутации
+partial ставит `HX-Push-Url` и возвращает регион с `Alert`. Тот же POST на
+полный роут — no-JS fallback с редиректом.
 
 - **Layout не добавляется автоматически.** Astro-страница возвращает ровно то,
   что в её шаблоне; layout — обычный компонент, который страница импортирует.
@@ -411,8 +419,22 @@ HTMX `1.9.5` подключён через CDN (`unpkg`, `defer`) в `Layout.ast
   (`notAddedYet`, `picked`), загрузка — `src/utils/public-channels.server.ts`,
   покрытие — `src/utils/public-channels.test.ts`.
 
-> Текущее состояние: один fragment-роут. Расширение на другие страницы —
-> `TASKS/56-logger-htmx-opisanie.md`.
+```astro
+<form
+  id="public-channels-form"
+  hx-post={`/telegram/apps/${app.id}/public-channels/partial?`}
+  hx-swap="outerHTML settle:3s"
+>
+  <!-- ... -->
+</form>
+```
+
+`PublicChannelsTable.astro` дополнительно подгружает HTMX 2.0.3 локально
+(другие layouts — 1.9.5). Это позволяет делать batch add/remove
+public-channels без полного перезагруза страницы.
+
+> Roadmap — перевести остальные сущности на тот же контракт
+> (`TASKS/247-frontend-crud-program.md`).
 
 ## Key Components
 
