@@ -1,0 +1,101 @@
+---
+// Fragment route for the API keys content region. Creating renders the list
+// with the plaintext key above it, because that is the only response that
+// carries the key.
+export const partial = true;
+
+import ApiKeysPage from '../../components/apikeys/ApiKeysPage.astro';
+import ApiKeyFormPage from '../../components/apikeys/ApiKeyFormPage.astro';
+import {
+  createApiKeyFromForm,
+  loadApiKeys,
+  revokeApiKeyById,
+} from '../../server/api-keys';
+import {
+  validateApiKey,
+  type ApiKeyFormErrors,
+  type ApiKeyFormValues,
+} from '../../utils/api-key-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+let form:
+  | { values: ApiKeyFormValues; organizationId: string; errors: ApiKeyFormErrors }
+  | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let createdKey: { name: string; key: string } | undefined;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+
+  if (intent === 'revoke') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await revokeApiKeyById(id, org, token);
+      alert = { kind: 'success', message: 'API key revoked.' };
+    } catch (error) {
+      console.error('api key revoke', error);
+      alert = {
+        kind: 'error',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Could not revoke the API key.',
+      };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/api-keys?org=${org}`);
+  }
+
+  if (intent === 'create') {
+    const values: ApiKeyFormValues = {
+      name: String(formData.get('name') ?? ''),
+    };
+    const errors = validateApiKey(values);
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, organizationId: org, errors };
+    } else {
+      try {
+        const created = await createApiKeyFromForm(values.name, org, token);
+        createdKey = { name: created.name, key: created.key ?? '' };
+        alert = { kind: 'success', message: 'API key created.' };
+        Astro.response.headers.set('HX-Push-Url', `/api-keys?org=${org}`);
+      } catch (error) {
+        console.error('api key create', error);
+        form = {
+          values,
+          organizationId: org,
+          errors: {
+            form:
+              error instanceof Error
+                ? error.message
+                : 'Could not create the API key.',
+          },
+        };
+      }
+    }
+  }
+}
+
+const data = await loadApiKeys(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+---
+
+{
+  form ? (
+    <ApiKeyFormPage
+      organizationId={form.organizationId || data.organizationId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <ApiKeysPage {...data} {alert} {createdKey} />
+  )
+}

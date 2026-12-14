@@ -1,0 +1,19 @@
+---
+import Dashboard from '../../layouts/Dashboard.astro';
+import ApiKeysPage from '../../components/apikeys/ApiKeysPage.astro';
+import { loadApiKeys } from '../../server/api-keys';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const data = await loadApiKeys(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+---
+
+<Dashboard title="API keys">
+  <ApiKeysPage {...data} />
+</Dashboard>

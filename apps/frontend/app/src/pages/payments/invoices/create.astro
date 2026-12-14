@@ -1,61 +1,85 @@
 ---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import PaymentForm from '../../../components/payment/PaymentForm.astro';
 import {
   createPaymentEvmInvoice,
-  getPaymentCurrencies 
+  getPaymentCurrencies,
 } from '@kvads/gql/src';
-import Layout from '../../../layouts/Dashboard.astro';
-import PaymentForm from '../../../components/payment/PaymentForm.astro';
+import {
+  validateInvoice,
+  type InvoiceFormErrors,
+  type InvoiceFormValues,
+} from '../../../utils/invoice-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only';
-
-type Currencies = NonNullable<Awaited<ReturnType<typeof getPaymentCurrencies>>>;
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-let currencies: Currencies = [];
+
+const fetchPolicy = 'network-only';
+let currencies: { id: string; name: string; symbol: string }[] = [];
 try {
-currencies = await getPaymentCurrencies(
-  {
-  getPaymentCurrenciesData: { offset: 0, limit: 10 } 
-  }, 
-  { token, fetchPolicy }
-) || []
+  currencies =
+    (await getPaymentCurrencies(
+      { getPaymentCurrenciesData: { offset: 0, limit: 50 } },
+      { token, fetchPolicy },
+    )) ?? [];
 } catch (error) {
-  console.error('error', error);
+  console.error('currencies', error);
 }
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const value = parseInt(String(data.get("value"))) || 0 as number;
-    const currencyId = data.get("currencyId") as string;
-      const createPaymentEvmInvoiceData = {
-        value,
-        currencyId
+const values: InvoiceFormValues = { value: '', currencyId: '' };
+let errors: InvoiceFormErrors = {};
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.value = String(formData.get('value') ?? '');
+  values.currencyId = String(formData.get('currencyId') ?? '');
+  errors = validateInvoice(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const response = await createPaymentEvmInvoice(
+        {
+          createPaymentEvmInvoiceData: {
+            value: Number(values.value),
+            currencyId: values.currencyId,
+          },
+        },
+        { token },
+      );
+      if (response?.id) {
+        return Astro.redirect(`/payments/invoices/${response.id}`);
       }
-      const response = await createPaymentEvmInvoice({
-        createPaymentEvmInvoiceData
-      },
-      { token })
-      if (response && response.id) {
-        return Astro.redirect(`/payments/invoices/${response.id}`)
-      }
-  } catch (err) {
-    console.error('error', err);
-    if (err instanceof Error) {
-      console.error(err.message);
+      errors.form = 'The invoice was not created.';
+    } catch (error) {
+      console.error('invoice create', error);
+      errors.form =
+        error instanceof Error
+          ? error.message
+          : 'Could not create the invoice.';
     }
   }
 }
-
 ---
-<Layout title="Create Payment Invoice">
-  <div class="flex flex-column justify-center align-center p-20">
-    <PaymentForm  {currencies}/>
+
+<Dashboard title="New invoice">
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <h1 class="text-2xl font-semibold">New invoice</h1>
+
+    {
+      errors.form && (
+        <div role="alert" class="alert alert-error">
+          <span>{errors.form}</span>
+        </div>
+      )
+    }
+
+    <PaymentForm
+      currencies={currencies}
+      value={values.value ? Number(values.value) : undefined}
+      currencyId={values.currencyId}
+      errors={errors}
+    />
   </div>
-</Layout>
-
-
-
+</Dashboard>

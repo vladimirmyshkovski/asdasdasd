@@ -1,0 +1,62 @@
+---
+import type { ApiKeyFormErrors, ApiKeyFormValues } from '../../utils/api-key-form';
+
+interface Props {
+  organizationId: string;
+  values?: ApiKeyFormValues;
+  errors?: ApiKeyFormErrors;
+}
+
+const { organizationId, values = { name: '' }, errors = {} } = Astro.props;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">New API key</h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  <form
+    method="post"
+    action={`/api-keys/create?org=${organizationId}`}
+    hx-post="/api-keys/partial"
+    hx-target="#main-content"
+    hx-swap="outerHTML"
+    class="card w-full max-w-md shadow-xl"
+  >
+    <div class="card-body">
+      <input type="hidden" name="intent" value="create" />
+      <input type="hidden" name="org" value={organizationId} />
+
+      <label class="form-control">
+        <span class="label-text">Name</span>
+        <input
+          type="text"
+          name="name"
+          value={values.name}
+          class="input input-bordered"
+          placeholder="CI deploy"
+          maxlength="64"
+          required
+        />
+        {errors.name && (
+          <span class="label-text-alt text-error">{errors.name}</span>
+        )}
+      </label>
+
+      <p class="text-sm mt-2">
+        The key is shown once after creation; store it before leaving the page.
+      </p>
+
+      <div class="card-actions justify-end mt-4">
+        <a class="btn btn-outline" href="/api-keys">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create key</button>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,152 @@
+---
+import type { ApiKeysData } from '../../server/api-keys';
+
+const { organizations, organizationId, keys, alert, createdKey } =
+  Astro.props as ApiKeysData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+    createdKey?: { name: string; key: string };
+  };
+const rows = keys;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">API keys</h1>
+    <a
+      class="btn btn-primary"
+      href={organizationId
+        ? `/api-keys/create?org=${organizationId}`
+        : '/api-keys/create'}
+    >
+      Create key
+    </a>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    createdKey && (
+      <div class="alert alert-warning flex-col items-stretch gap-2">
+        <p class="font-semibold">
+          Copy the key for {createdKey.name} now — it is not shown again.
+        </p>
+        <input
+          type="text"
+          readonly
+          value={createdKey.key}
+          class="input input-bordered w-full font-mono"
+          onfocus="this.select()"
+        />
+      </div>
+    )
+  }
+
+  {
+    organizations.length > 0 && (
+      <form
+        method="get"
+        action="/api-keys"
+        hx-get="/api-keys/partial"
+        hx-target="#main-content"
+        hx-swap="outerHTML"
+        hx-trigger="change"
+        class="flex flex-wrap items-end gap-4"
+      >
+        <label class="form-control">
+          <span class="label-text">Organization</span>
+          <select name="org" class="select select-bordered">
+            {organizations.map((org) => (
+              <option value={org.id} selected={org.id === organizationId}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-outline">
+          Apply
+        </button>
+      </form>
+    )
+  }
+
+  {
+    organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No organization yet; keys belong to one.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : rows.length > 0 ? (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Prefix</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Last used</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((key) => (
+              <tr>
+                <td>{key.name}</td>
+                <td class="font-mono">{key.keyPrefix}…</td>
+                <td>{key.isActive ? 'Active' : 'Revoked'}</td>
+                <td>{new Date(key.createdAt).toLocaleDateString()}</td>
+                <td>
+                  {key.lastUsedAt
+                    ? new Date(key.lastUsedAt).toLocaleString()
+                    : 'Never'}
+                </td>
+                <td>
+                  {key.isActive && (
+                    <form
+                      method="post"
+                      action={`/api-keys/${key.id}/revoke`}
+                      hx-post="/api-keys/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="revoke" />
+                      <input type="hidden" name="id" value={key.id} />
+                      <input type="hidden" name="org" value={organizationId} />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Revoke
+                      </button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="p-10 text-center">
+        <p>No API keys in this organization yet.</p>
+        <a
+          class="btn btn-primary mt-3"
+          href={organizationId ? `/api-keys/create?org=${organizationId}` : '/api-keys/create'}
+        >
+          Create the first key
+        </a>
+      </div>
+    )
+  }
+</div>
