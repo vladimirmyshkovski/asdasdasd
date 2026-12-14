@@ -136,7 +136,7 @@ export class TeamService {
       });
 
       const teams = result.map((t) => ({
-        id: t.slug,
+        id: t.id,
         slug: t.slug,
         name: t.name,
         organizationId: request.organizationId,

@@ -1,0 +1,137 @@
+---
+import { getTeamsByOrgId } from '@kvads/gql/src';
+import type { TeamsData } from '../../server/teams';
+
+type Team = NonNullable<Awaited<ReturnType<typeof getTeamsByOrgId>>>[number];
+
+const { organizations, organizationId, teams, alert } =
+  Astro.props as TeamsData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
+const rows: Team[] = teams;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Teams</h1>
+    <a
+      class="btn btn-primary"
+      href={organizationId
+        ? `/teams/create?org=${organizationId}`
+        : '/teams/create'}
+    >
+      Create team
+    </a>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    organizations.length > 0 && (
+      <form
+        method="get"
+        action="/teams"
+        hx-get="/teams/partial"
+        hx-target="#main-content"
+        hx-swap="outerHTML"
+        hx-trigger="change"
+        class="flex flex-wrap items-end gap-4"
+      >
+        <label class="form-control">
+          <span class="label-text">Organization</span>
+          <select name="org" class="select select-bordered">
+            {organizations.map((org) => (
+              <option value={org.id} selected={org.id === organizationId}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-outline">
+          Apply
+        </button>
+      </form>
+    )
+  }
+
+  {
+    organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No organization yet; teams belong to one.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : rows.length > 0 ? (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Slug</th>
+              <th>Public</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((team) => (
+              <tr>
+                <td>
+                  <a class="link link-primary" href={`/teams/${team.id}`}>
+                    {team.name}
+                  </a>
+                </td>
+                <td>{team.slug}</td>
+                <td>{team.isPublic ? 'Yes' : 'No'}</td>
+                <td>
+                  <div class="flex gap-2">
+                    <a
+                      class="btn btn-sm btn-outline btn-primary"
+                      href={`/teams/${team.id}/update`}
+                    >
+                      Edit
+                    </a>
+                    <form
+                      method="post"
+                      action={`/teams/${team.id}/delete`}
+                      hx-post="/teams/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="id" value={team.id} />
+                      <input
+                        type="hidden"
+                        name="org"
+                        value={organizationId}
+                      />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="p-10 text-center">
+        <p>No teams in this organization.</p>
+      </div>
+    )
+  }
+</div>

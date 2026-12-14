@@ -1,0 +1,57 @@
+---
+import TeamForm from './TeamForm.astro';
+import type { TeamFormErrors, TeamFormValues } from '../../utils/team-form';
+
+interface Props {
+  organizations: { id: string; name: string }[];
+  values: TeamFormValues;
+  organizationId: string;
+  teamId?: string;
+  errors?: TeamFormErrors;
+}
+
+const {
+  organizations,
+  values,
+  organizationId,
+  teamId,
+  errors = {},
+} = Astro.props;
+const isCreate = !teamId;
+const action = isCreate
+  ? `/teams/create?org=${organizationId}`
+  : `/teams/${teamId}/update`;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">
+    {isCreate ? 'New team' : 'Update team'}
+  </h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  {
+    isCreate && organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>A team belongs to an organization; none exists yet.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : (
+      <TeamForm
+        intent={isCreate ? 'create' : 'update'}
+        {action}
+        {values}
+        {errors}
+        hidden={{ org: organizationId, ...(teamId ? { id: teamId } : {}) }}
+      />
+    )
+  }
+</div>

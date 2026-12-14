@@ -1,0 +1,79 @@
+---
+import type { TeamFormErrors, TeamFormValues } from '../../utils/team-form';
+
+interface Props {
+  intent: 'create' | 'update';
+  /** No-JS fallback target; htmx posts to the fragment route instead. */
+  action: string;
+  values: TeamFormValues;
+  errors?: TeamFormErrors;
+  hidden?: Record<string, string>;
+}
+
+const { intent, action, values, errors = {}, hidden = {} } = Astro.props;
+const submitLabel = intent === 'create' ? 'Create' : 'Save';
+---
+
+<form
+  method="POST"
+  action={action}
+  hx-post="/teams/partial"
+  hx-target="#main-content"
+  hx-swap="outerHTML"
+  class="flex flex-col gap-4 w-full max-w-lg"
+>
+  <input type="hidden" name="intent" value={intent} />
+  {
+    Object.entries(hidden).map(([name, value]) => (
+      <input type="hidden" name={name} value={value} />
+    ))
+  }
+
+  <div class="form-control">
+    <label class="label" for="name">
+      <span class="label-text">Name</span>
+    </label>
+    <input
+      id="name"
+      class="input input-bordered"
+      type="text"
+      name="name"
+      placeholder="Team One"
+      value={values.name}
+      aria-invalid={Boolean(errors.name)}
+      required
+    />
+    {errors.name && <p class="text-error text-sm">{errors.name}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="slug">
+      <span class="label-text">Slug (optional)</span>
+    </label>
+    <input
+      id="slug"
+      class="input input-bordered"
+      type="text"
+      name="slug"
+      placeholder="team-one"
+      value={values.slug}
+      aria-invalid={Boolean(errors.slug)}
+    />
+    {errors.slug && <p class="text-error text-sm">{errors.slug}</p>}
+  </div>
+
+  <label class="label cursor-pointer justify-start gap-3">
+    <input
+      type="checkbox"
+      name="isPublic"
+      class="checkbox"
+      checked={values.isPublic}
+    />
+    <span class="label-text">Public team</span>
+  </label>
+
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-primary">{submitLabel}</button>
+    <a class="btn btn-ghost" href="/teams">Cancel</a>
+  </div>
+</form>

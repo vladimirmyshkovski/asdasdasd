@@ -201,7 +201,8 @@ CRUD канала:
 | Path | Назначение |
 |------|------------|
 | `/organizations` + `create`, `[orgId]/*` | Organizations, teams внутри org, update |
-| `/teams` + `create`, `[id]/*` | Teams (`?orgId=...`) |
+| `/teams` + `/partial`, `create` | Один список, фильтр `?org=`; org по умолчанию — первая из сессии; частичный роут — HTMX-фрагмент `#main-content` |
+| `/teams/[id]` + `update`, `delete` | Карточка команды и CRUD |
 | `/members` + `[id]/*` | Members org/team |
 | `/customroles` + `create`, `[id]/*` | Custom roles |
 | `/invitations` + `create`, `[id]/*`, `accept/[token]`, `revoke/[id]` | Приглашения |

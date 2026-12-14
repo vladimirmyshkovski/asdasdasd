@@ -9,8 +9,10 @@ const GET_TEAMS_BY_ORG_ID = gql(`
     getTeamsByOrgId(organizationId: $organizationId) {
       id,
       name,
+      slug,
       description,
       organizationId,
+      isPublic,
       createdAt,
       members {
         accountId,

@@ -20,6 +20,12 @@ export class TeamModel {
   @Field(() => String)
   name: string;
 
+  @Field(() => String)
+  slug: string;
+
+  @Field(() => Boolean)
+  isPublic: boolean;
+
   @Field(() => String, { nullable: true })
   description?: string;
 

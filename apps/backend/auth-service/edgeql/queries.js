@@ -578,6 +578,7 @@ module.exports.updateOrganizationById = updateOrganizationById;
 async function getTeamsByOrgId(client, args) {
   return client.query(`\
 select auth::Team {
+  id,
   slug,
   name,
   isPublic,

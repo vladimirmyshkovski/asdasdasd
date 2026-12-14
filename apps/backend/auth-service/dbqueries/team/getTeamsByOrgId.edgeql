@@ -1,4 +1,5 @@
 select auth::Team {
+  id,
   slug,
   name,
   isPublic,
