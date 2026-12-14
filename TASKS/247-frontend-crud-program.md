@@ -121,16 +121,19 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
 | Slice | PR | State |
 |---|---|---|
 | Publications list + fragment contract | #297 | merged `b1080a256` |
-| Publication create/update/delete, nested pages deleted | #298 | open |
-| Plans with `?channel=` | #299 | open |
-| Teams with `?org=`, `getTeamById`, `TeamModel.slug/isPublic` | #300 | open |
-| Orders/executions flat (`?publication=`, `?order=`) | — | next, after #298 |
+| Publication create/update/delete, nested pages deleted | #298 | rebased, CI running (`f19c641d4`) |
+| Plans with `?channel=` | #299 | merged `4c0ba27c7` |
+| Teams with `?org=`, `getTeamById`, `TeamModel.slug/isPublic` | #300 | rebased, CI running (`ea0347555`) |
+| Orders/executions flat (`?publication=`, `?order=`) | — | frontend ready, backend `kind` pushed (`185d8d201`); blocked by #298 |
 | Members / custom roles / invitations | — | phase 3 remainder |
 | API keys, invoice polish | — | phase 4 |
 
 Backend fixes landed with the teams slice: `listTeamsByOrgId` returned the
 slug in `id`; `TeamModel` dropped `slug`/`isPublic`; `getTeamById` now exists
-in GraphQL. The `acceptInvitation.edgeql` generator failure still blocks
+in GraphQL. The orders slice needs a discriminator first: `PublicationActionOrder`
+is abstract, so `getPublicationById` now selects `__type__` and exposes
+`kind` (Emojis / Joins / Views); `getPublicationOrderById` resolves any order
+id through the three typed lookups. The `acceptInvitation.edgeql` generator failure still blocks
 `generate:edgeql:queries` (generated artifacts are updated by hand until it is
 fixed).
 
