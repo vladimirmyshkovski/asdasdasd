@@ -1,118 +1,65 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
-import PublicationEmojisOrderForm from '../../../components/cms/orders/CreatePublicationEmojisOrderForm.astro';
-
+import OrderFormPage from '../../../components/cms/orders/OrderFormPage.astro';
+import { createOrderFromForm, loadOrderForm } from '../../../server/orders';
 import {
-  getPublicationById,
-  createPublicationEmojisOrder
-} from '@kvads/gql/src';
+  validateOrder,
+  type OrderFormErrors,
+  type OrderFormValues,
+} from '../../../utils/order-form';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-const planDd = Astro.params.planId as string;;
-const id = Astro.params.publicationId as string;;
-
-const errors: {
-  publication?: {
-    id: string;
-  };
-  startDate?: string,
-  endDate?: string
-  order?: number;
-} = {}
-
-let error = '';
-
-const order: {
-  id?: string;
-  count?: number;
-  publication?: {
-    id: string;
-  };
-  publications?: {
-    id: string;
-  }[],
-  startDate?: string,
-  endDate?: string
-} = {}
-
-type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>;
-let publication: Publication | undefined;
-
-try {
-  const publicationFromServer = await getPublicationById(
-    { id },
-    { token, fetchPolicy }
-  );
-  if (publicationFromServer) publication = publicationFromServer;
-} catch (error) {
-  console.error('Error in plans/create', error);
+const publicationId = Astro.url.searchParams.get('publication') ?? '';
+const loaded = await loadOrderForm(publicationId, token);
+if (!loaded) {
+  return Astro.redirect('/cms/publications?notFound=1');
 }
 
-if (Astro.request.method === "POST") {
-  try {
-    const data = await Astro.request.formData();
-    const emoji = data.get("emoji") as string;
-    const publicationId = data.get("publicationId") as string;
-    const count = parseInt(data.get("count") as string) as number;
-    const startDate = data.get("startDate") as string;
-    const endDate = data.get("endDate") as string;
-    const paymentAmountValue = parseInt(data.get("paymentAmountValue") as string) as number;
-    const paymentCurrencyId = data.get("paymentCurrencyId") as string;
+const values: OrderFormValues = {
+  publicationId,
+  emoji: '',
+  count: '',
+  paymentAmountValue: '',
+  paymentCurrencyId: loaded.currencies[0]?.id ?? '',
+  startDate: '',
+  endDate: '',
+};
+let errors: OrderFormErrors = {};
 
-    // const contentId = data.get("contentId") as string;
-    // const startDate = data.get("startDate") as string;
-    // const endDate= data.get("endDate") as string;
-    /*
-    if (typeof name !== "string" || name.length < 1) {
-      errors.name += "Please enter a name. ";
-    }
-    if (typeof channel!== "string" || channel.length < 1) {
-      errors.channel += "Please enter a password. ";
-    }
-    */
-    const hasErrors = Object.values(errors).some(msg => msg)
-    if (!hasErrors) {
-      const createPublicationEmojisOrderData = {
-        publicationId,
-        count,
-        emoji: { emoji },
-        startDate,
-        endDate,
-        paymentAmountValue,
-        paymentCurrencyId,
-      }
-      const response = await createPublicationEmojisOrder({
-        createPublicationEmojisOrderData
-      },
-      { token })
-      if (response && response.id) {
-        return Astro.redirect(`/cms/plans/${planDd}/publications/${id}`)
-      }
-      error = `Something's wrong! Try again later.`
-    }
-  } catch (err) {
-    console.error('error', err);
-    if (err instanceof Error) {
-      error = err.message;
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.emoji = String(formData.get('emoji') ?? '');
+  values.count = String(formData.get('count') ?? '');
+  values.paymentAmountValue = String(formData.get('paymentAmountValue') ?? '');
+  values.paymentCurrencyId = String(
+    formData.get('paymentCurrencyId') ?? '',
+  );
+  values.startDate = String(formData.get('startDate') ?? '');
+  values.endDate = String(formData.get('endDate') ?? '');
+  errors = validateOrder(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const created = await createOrderFromForm(values, token);
+      return Astro.redirect(`/cms/orders?publication=${created.publicationId}`);
+    } catch (error) {
+      console.error('order create', error);
+      errors.form =
+        error instanceof Error ? error.message : 'Could not create the order.';
     }
   }
 }
 ---
-<Dashboard title="Crete new Telegram Application">
-  <div class="flex flex-column justify-center align-center p-20">
-    {error && <p>{ error }</p>}
-    <PublicationEmojisOrderForm
-      { ...order }
-      {errors}
-      publication={ { id } }
-    />
-  </div>
+
+<Dashboard title="New order">
+  <OrderFormPage
+    publication={loaded.publication}
+    currencies={loaded.currencies}
+    {values}
+    {errors}
+  />
 </Dashboard>
-
-

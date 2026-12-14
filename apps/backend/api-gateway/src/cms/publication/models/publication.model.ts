@@ -149,6 +149,9 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
   @Field(() => String, { nullable: true })
   status: PublicationActionOrderStatus;
 
+  @Field(() => String, { nullable: true })
+  kind?: string;
+
   @Field(() => Date, { nullable: true })
   updatedAt: Date;
 
@@ -167,7 +170,7 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
   @Field(() => Boolean, { nullable: true })
   completed: boolean;
 
-  @Field(() => PublicationActionOrderExecutionModel, { nullable: true })
+  @Field(() => [PublicationActionOrderExecutionModel], { nullable: true })
   executions: PublicationActionOrderExecutionModel[];
 
   @Field(() => PublicationModel, { nullable: true })

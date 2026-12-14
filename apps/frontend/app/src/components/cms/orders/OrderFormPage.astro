@@ -1,0 +1,40 @@
+---
+import OrderForm from './OrderForm.astro';
+import type { OrderFormErrors, OrderFormValues } from '../../../utils/order-form';
+
+interface Props {
+  publication: { id: string };
+  currencies: { id: string; name: string; symbol: string }[];
+  values: OrderFormValues;
+  errors?: OrderFormErrors;
+}
+
+const { publication, currencies, values, errors = {} } = Astro.props;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">New order</h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  {
+    currencies.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>An order needs a payment currency; none exists yet.</p>
+      </div>
+    ) : (
+      <OrderForm
+        action={`/cms/orders/create?publication=${publication.id}`}
+        {values}
+        {errors}
+        {currencies}
+      />
+    )
+  }
+</div>

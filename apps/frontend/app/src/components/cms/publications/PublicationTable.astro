@@ -65,6 +65,12 @@ const { publications, channelId = '', planId = '' } = Astro.props;
                     View
                   </a>
                   <a
+                    class="btn btn-sm btn-outline"
+                    href={`/cms/orders?publication=${publication.id}`}
+                  >
+                    Orders
+                  </a>
+                  <a
                     class="btn btn-sm btn-outline btn-primary"
                     href={`/cms/publications/${publication.id}/update`}
                   >

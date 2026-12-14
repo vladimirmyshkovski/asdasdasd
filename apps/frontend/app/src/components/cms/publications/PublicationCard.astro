@@ -17,17 +17,17 @@ const text = publicationText(Astro.props.content?.raw);
       >
           Create new Publication
       </a>
+      <a
+          href={`/cms/orders?publication=${id}`}
+          class="btn btn-outline"
+      >
+          Orders
+      </a>
       <!--a
           href={`/cms/publications/${id}/update`}
           class="btn btn-sm btn-outline btn-primary"
       >
           Edit Publication
-      </a>
-      <a
-          href={`/cms/publications/${id}/orders`}
-          class="btn btn-sm btn-outline btn-primary"
-      >
-         View Orders
       </a>
       <a
           href={`/cms/publications/${id}/publish`}

@@ -1,0 +1,46 @@
+---
+import type { getPublicationEmojisOrderExecutionById } from '@kvads/gql/src';
+
+type Execution = NonNullable<
+  Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionById>>
+>;
+
+const { execution } = Astro.props as { execution: Execution };
+const orderId = execution.order?.id;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Execution</h1>
+    <a
+      class="btn btn-sm btn-outline"
+      href={orderId ? `/cms/executions?order=${orderId}` : '/cms/publications'}
+    >
+      Back
+    </a>
+  </div>
+
+  <div class="card w-full max-w-lg shadow-xl">
+    <div class="card-body">
+      <p><span class="font-semibold">Id:</span> {execution.id}</p>
+      {
+        execution.actor && (
+          <p>
+            <span class="font-semibold">Actor:</span>
+            {execution.actor.platform} {execution.actor.actorId}
+          </p>
+        )
+      }
+      {
+        orderId && (
+          <p>
+            <span class="font-semibold">Order:</span>
+            <a class="link link-primary" href={`/cms/orders/${orderId}`}>
+              {orderId}
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+</div>

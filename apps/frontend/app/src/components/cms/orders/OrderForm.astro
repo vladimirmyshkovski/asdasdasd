@@ -1,0 +1,142 @@
+---
+import type { OrderFormErrors, OrderFormValues } from '../../../utils/order-form';
+
+interface Props {
+  action: string;
+  values: OrderFormValues;
+  errors?: OrderFormErrors;
+  currencies: { id: string; name: string; symbol: string }[];
+}
+
+const { action, values, errors = {}, currencies } = Astro.props;
+---
+
+<form
+  method="POST"
+  action={action}
+  hx-post="/cms/orders/partial"
+  hx-target="#main-content"
+  hx-swap="outerHTML"
+  class="flex flex-col gap-4 w-full max-w-lg"
+>
+  <input type="hidden" name="intent" value="create" />
+  <input type="hidden" name="publicationId" value={values.publicationId} />
+
+  <div class="form-control">
+    <label class="label" for="paymentCurrencyId">
+      <span class="label-text">Currency</span>
+    </label>
+    <select
+      id="paymentCurrencyId"
+      class="select select-bordered"
+      name="paymentCurrencyId"
+      aria-invalid={Boolean(errors.paymentCurrencyId)}
+    >
+      {
+        currencies.map((currency) => (
+          <option
+            value={currency.id}
+            selected={currency.id === values.paymentCurrencyId}
+          >
+            {currency.name} ({currency.symbol})
+          </option>
+        ))
+      }
+    </select>
+    {errors.paymentCurrencyId && (
+      <p class="text-error text-sm">{errors.paymentCurrencyId}</p>
+    )}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="paymentAmountValue">
+      <span class="label-text">Payment amount</span>
+    </label>
+    <input
+      id="paymentAmountValue"
+      class="input input-bordered"
+      type="number"
+      min="1"
+      name="paymentAmountValue"
+      value={values.paymentAmountValue}
+      aria-invalid={Boolean(errors.paymentAmountValue)}
+      required
+    />
+    {errors.paymentAmountValue && (
+      <p class="text-error text-sm">{errors.paymentAmountValue}</p>
+    )}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="count">
+      <span class="label-text">Count</span>
+    </label>
+    <input
+      id="count"
+      class="input input-bordered"
+      type="number"
+      min="1"
+      name="count"
+      value={values.count}
+      aria-invalid={Boolean(errors.count)}
+      required
+    />
+    {errors.count && <p class="text-error text-sm">{errors.count}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="emoji">
+      <span class="label-text">Emoji</span>
+    </label>
+    <input
+      id="emoji"
+      class="input input-bordered"
+      type="text"
+      name="emoji"
+      placeholder="🔥"
+      value={values.emoji}
+      aria-invalid={Boolean(errors.emoji)}
+      required
+    />
+    {errors.emoji && <p class="text-error text-sm">{errors.emoji}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="startDate">
+      <span class="label-text">Start date (optional, ISO 8601)</span>
+    </label>
+    <input
+      id="startDate"
+      class="input input-bordered"
+      type="text"
+      name="startDate"
+      placeholder="2026-01-31T10:00:00.000Z"
+      value={values.startDate}
+      aria-invalid={Boolean(errors.startDate)}
+    />
+    {errors.startDate && <p class="text-error text-sm">{errors.startDate}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="endDate">
+      <span class="label-text">End date (optional, ISO 8601)</span>
+    </label>
+    <input
+      id="endDate"
+      class="input input-bordered"
+      type="text"
+      name="endDate"
+      placeholder="2026-02-01T10:00:00.000Z"
+      value={values.endDate}
+      aria-invalid={Boolean(errors.endDate)}
+    />
+    {errors.endDate && <p class="text-error text-sm">{errors.endDate}</p>}
+  </div>
+
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a class="btn btn-ghost" href={`/cms/orders?publication=${values.publicationId}`}>
+      Cancel
+    </a>
+  </div>
+</form>

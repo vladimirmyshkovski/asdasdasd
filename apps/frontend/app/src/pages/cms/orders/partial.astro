@@ -1,0 +1,106 @@
+---
+// Fragment route for the orders content region. It renders the same
+// components as the full pages, without a layout, and htmx swaps the result
+// into #main-content. Mutations set HX-Push-Url, so the address bar matches
+// what the region shows.
+export const partial = true;
+
+import OrdersPage from '../../../components/cms/orders/OrdersPage.astro';
+import OrderFormPage from '../../../components/cms/orders/OrderFormPage.astro';
+import { createOrderFromForm, loadOrders, loadOrderForm } from '../../../server/orders';
+import {
+  validateOrder,
+  type OrderFormErrors,
+  type OrderFormValues,
+} from '../../../utils/order-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type FormState = {
+  publication: { id: string };
+  currencies: { id: string; name: string; symbol: string }[];
+  values: OrderFormValues;
+  errors: OrderFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): OrderFormValues => ({
+  publicationId: String(formData.get('publicationId') ?? ''),
+  emoji: String(formData.get('emoji') ?? ''),
+  count: String(formData.get('count') ?? ''),
+  paymentAmountValue: String(formData.get('paymentAmountValue') ?? ''),
+  paymentCurrencyId: String(formData.get('paymentCurrencyId') ?? ''),
+  startDate: String(formData.get('startDate') ?? ''),
+  endDate: String(formData.get('endDate') ?? ''),
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const values = readValues(formData);
+  const errors = validateOrder(values);
+
+  if (intent === 'create') {
+    if (Object.keys(errors).length > 0) {
+      const loaded = await loadOrderForm(values.publicationId, token);
+      if (loaded) {
+        form = { ...loaded, values, errors };
+      }
+    } else {
+      try {
+        const created = await createOrderFromForm(values, token);
+        data = await loadOrders(
+          { publication: created.publicationId },
+          token,
+        );
+        alert = { kind: 'success', message: 'Order created.' };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/cms/orders?publication=${created.publicationId}`,
+        );
+      } catch (error) {
+        console.error('order save', error);
+        const loaded = await loadOrderForm(values.publicationId, token);
+        if (loaded) {
+          form = {
+            ...loaded,
+            values,
+            errors: {
+              form:
+                error instanceof Error
+                  ? error.message
+                  : 'Could not create the order.',
+            },
+          };
+        }
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadOrders(
+    { publication: Astro.url.searchParams.get('publication') },
+    token,
+  );
+}
+---
+
+{
+  form ? (
+    <OrderFormPage
+      publication={form.publication}
+      currencies={form.currencies}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <OrdersPage {...data} alert={alert} />
+  )
+}

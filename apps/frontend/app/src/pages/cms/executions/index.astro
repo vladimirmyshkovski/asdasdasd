@@ -1,0 +1,35 @@
+---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import ExecutionsPage from '../../../components/cms/orders/ExecutionsPage.astro';
+import { createExecution, loadExecutions } from '../../../server/orders';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const orderId = Astro.url.searchParams.get('order') ?? '';
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+
+if (Astro.request.method === 'POST') {
+  try {
+    await createExecution(orderId, token);
+    return Astro.redirect(`/cms/executions?order=${orderId}`);
+  } catch (error) {
+    console.error('execution create', error);
+    alert = {
+      kind: 'error',
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Could not create the execution.',
+    };
+  }
+}
+
+const data = await loadExecutions(orderId, token);
+---
+
+<Dashboard title="Executions">
+  <ExecutionsPage {...data} {alert} />
+</Dashboard>

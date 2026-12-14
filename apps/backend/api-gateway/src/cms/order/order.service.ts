@@ -210,6 +210,29 @@ export class PublicationActionOrderService implements OnModuleInit {
     throw new Error('getPublicationEmojisOrderById: empty response');
   }
 
+  /**
+   * The GraphQL order is a union of three concrete types and there is no
+   * single typed lookup by id. Probe them; the first hit identifies the kind.
+   * A missing order makes all three fail, so any failure means "not found".
+   */
+  async getPublicationOrderById(id: string) {
+    const lookups = [
+      ['Emojis', () => this.getPublicationEmojisOrderById({ id })],
+      ['Joins', () => this.getPublicationJoinsOrderById({ id })],
+      ['Views', () => this.getPublicationViewsOrderById({ id })],
+    ] as const;
+
+    for (const [kind, lookup] of lookups) {
+      try {
+        const { success } = await lookup();
+        if (success) return { success: { ...success, kind } };
+      } catch {
+        continue;
+      }
+    }
+    throw new Error('Publication order not found');
+  }
+
   async getPublicationEmojisOrderExecutionById(
     request: GetPublicationEmojisOrderExecutionByIdRequest,
   ): Promise<GetPublicationEmojisOrderExecutionByIdResponse> {

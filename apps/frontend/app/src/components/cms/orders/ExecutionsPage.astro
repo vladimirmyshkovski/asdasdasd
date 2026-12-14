@@ -1,0 +1,103 @@
+---
+import type { ExecutionsData } from '../../../server/orders';
+
+const { order, executions, alert } = Astro.props as ExecutionsData & {
+  alert?: { kind: 'success' | 'error'; message: string };
+};
+const canCreate = order?.kind === 'Emojis';
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Executions</h1>
+    <div class="flex gap-2">
+      {
+        order && (
+          <a class="btn btn-ghost" href={`/cms/orders/${order.id}`}>
+            Order
+          </a>
+        )
+      }
+      {
+        canCreate && order && (
+          <form
+            method="POST"
+            action={`/cms/executions?order=${order.id}`}
+            hx-post="/cms/executions/partial"
+            hx-target="#main-content"
+            hx-swap="outerHTML"
+          >
+            <input type="hidden" name="intent" value="create" />
+            <input type="hidden" name="orderId" value={order.id} />
+            <button type="submit" class="btn btn-primary">
+              New execution
+            </button>
+          </form>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    !order ? (
+      <div class="p-10 text-center">
+        <p>Executions belong to an order; open one to see its executions.</p>
+        <a class="btn btn-primary mt-3" href="/cms/publications">
+          All publications
+        </a>
+      </div>
+    ) : executions.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>
+          No executions yet.
+          {canCreate
+            ? 'Create one to start processing this order.'
+            : `Only emoji orders execute; this is a ${order.kind ?? 'unknown'} order.`}
+        </p>
+      </div>
+    ) : (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Status</th>
+              <th>Actor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {executions.map((execution) => (
+              <tr>
+                <td>
+                  <a
+                    class="link link-primary"
+                    href={`/cms/executions/${execution.id}`}
+                  >
+                    {execution.id}
+                  </a>
+                </td>
+                <td>{execution.status ?? '—'}</td>
+                <td>
+                  {execution.actor
+                    ? `${execution.actor.platform} ${execution.actor.actorId}`
+                    : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>

@@ -75,6 +75,8 @@ export interface PublicationActionOrder {
   completedExecutionsCount: number;
   canceledExecutionsCount: number;
   executions: PublicationActionOrderExecution[];
+  /** Discriminator of the concrete order type: Emojis, Joins or Views. */
+  kind?: string | undefined;
 }
 
 export interface UpdatePublicationByIdRequest {

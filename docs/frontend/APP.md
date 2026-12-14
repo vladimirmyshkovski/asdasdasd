@@ -146,19 +146,14 @@ executions живут под публикацией.
 | `/cms/plans/[id]` | `cms/plans/[id]/index.astro` | Карточка плана + publications |
 | `/cms/plans/[id]/update` | `cms/plans/[id]/update.astro` | Редактирование |
 | `/cms/plans/[id]/delete` | `cms/plans/[id]/delete.astro` | Удаление |
-| `/cms/plans/[id]/publications/[publicationId]` | `publications/[publicationId]/index.astro` | Карточка (вход в orders/executions) |
-| `/cms/plans/[id]/publications/[publicationId]/publish` | `publish.astro` | Публикация |
-| `/cms/plans/[id]/publications/[publicationId]/orders` | `orders/index.astro` | Список заказов |
-| `/cms/plans/[id]/publications/[publicationId]/orders/create` | `orders/create.astro` | Создание |
-| `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]` | `orders/[orderId]/index.astro` | Карточка |
-| `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions` | `executions/index.astro` | Список executions |
-| `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions/create` | `create.astro` | Создание |
-| `/cms/plans/[id]/publications/[publicationId]/orders/[orderId]/executions/[executionId]` | `[executionId]/index.astro` | Карточка |
 | `/cms/publications` + `/partial` | `cms/publications/index.astro`, `partial.astro` | Один список, фильтры `?channel=&plan=`; partial — HTMX-фрагмент `#main-content` |
 | `/cms/publications/create?plan=<id>` | `create.astro` | Создание |
 | `/cms/publications/[id]` + `update`, `delete`, `publish` | `cms/publications/[id]/*.astro` | CRUD |
-| `/cms/orders` + `create`, `[id]`, `[id]/executions/*` | `cms/orders/*` | Заказы и executions |
-| `/cms/executions` + `create`, `[id]` | `cms/executions/*` | Executions напрямую |
+| `/cms/orders?publication=<id>` + `/partial` | `cms/orders/index.astro`, `partial.astro` | Один список на публикацию, фильтр `?publication=`; partial — HTMX-фрагмент `#main-content` |
+| `/cms/orders/create?publication=<id>` | `cms/orders/create.astro` | Emoji-заказ: валюта, сумма, count, emoji, даты |
+| `/cms/orders/[id]` | `cms/orders/[id].astro` | Карточка заказа; тип из `kind` (Emojis / Joins / Views) |
+| `/cms/executions?order=<id>` + `/partial` | `cms/executions/index.astro`, `partial.astro` | Executions заказа; создать — кнопкой в списке |
+| `/cms/executions/[id]` | `cms/executions/[id].astro` | Карточка execution |
 
 ### Telegram (`/telegram/*`)
 
