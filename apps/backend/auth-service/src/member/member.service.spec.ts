@@ -32,13 +32,37 @@ describe('MemberService', () => {
     expect(provider.addMember).not.toHaveBeenCalled();
   });
 
+  it('carries the account email and role name in the member list', async () => {
+    const { service, provider } = build();
+    provider.listMembersByOrgId.mockResolvedValue([
+      {
+        id: 'member-1',
+        account: { id: 'account-1', email: 'member@example.com' },
+        role: { id: 'role-1', name: 'Member' },
+        joinedAt: new Date(),
+      },
+    ]);
+
+    const response = await service.listMembersByOrgId({
+      organizationId: 'org-1',
+    } as never);
+
+    expect(response.success?.members).toEqual([
+      expect.objectContaining({
+        id: 'member-1',
+        email: 'member@example.com',
+        roleName: 'Member',
+      }),
+    ]);
+  });
+
   it('scopes a role change to the resource organization', async () => {
     const { service, provider, audit } = build();
     provider.updateMemberRole.mockResolvedValue({
       id: 'member-1',
       organization: { id: 'org-1' },
-      account: { id: 'account-1' },
-      role: { id: 'role-2' },
+      account: { id: 'account-1', email: 'member@example.com' },
+      role: { id: 'role-2', name: 'Admin' },
       joinedAt: new Date(),
     });
 
@@ -54,6 +78,8 @@ describe('MemberService', () => {
       roleId: 'role-2',
     });
     expect(response.success?.roleId).toBe('role-2');
+    expect(response.success?.email).toBe('member@example.com');
+    expect(response.success?.roleName).toBe('Admin');
     expect(audit.recordAction).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'MemberRoleChange',

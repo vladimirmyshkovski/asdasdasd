@@ -95,6 +95,8 @@ export class MemberService {
             accountId: result.account.id,
             roleId: result.role?.id || '',
             joinedAt: result.joinedAt?.getTime() || Date.now(),
+            email: result.account.email ?? '',
+            roleName: result.role?.name || '',
           },
         };
       } else {
@@ -133,6 +135,8 @@ export class MemberService {
         accountId: m.account.id,
         roleId: m.role?.id || '',
         joinedAt: m.joinedAt?.getTime() || Date.now(),
+        email: m.account.email ?? '',
+        roleName: m.role?.name || '',
       }));
 
       return {
@@ -189,6 +193,8 @@ export class MemberService {
           accountId: result.account.id,
           roleId: result.role.id,
           joinedAt: result.joinedAt?.getTime() || Date.now(),
+          email: result.account.email ?? '',
+          roleName: result.role.name,
         },
       };
     } catch (error) {

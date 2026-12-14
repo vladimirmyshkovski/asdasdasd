@@ -143,4 +143,71 @@ export class CustomRoleResolver {
       throw new GraphQLError('Failed to update role');
     }
   }
+
+  @Query(() => CustomRoleModel)
+  @UseGuards(GqlAuthGuard)
+  async getRole(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    this.logger.log('getRole', { id, account: user.account });
+
+    try {
+      const { success, error } = await this.customRoleService.getCustomRole(id);
+
+      if (success) {
+        return {
+          id: success.id,
+          name: success.name,
+          permissions: success.permissions,
+        };
+      }
+
+      if (error) {
+        this.logger.error('Error in getRole', error);
+        throw new GraphQLError(error.message || 'Failed to get role');
+      }
+    } catch (error) {
+      this.logger.error('Error in getRole', error);
+      throw new GraphQLError('Failed to get role');
+    }
+  }
+
+  @Mutation(() => Boolean)
+  @UseGuards(GqlAuthGuard)
+  async deleteRole(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() user: { token: string; account: string },
+  ) {
+    this.logger.log('deleteRole', { id, account: user.account });
+
+    // Outside the try, so a denied permission keeps its own message.
+    const { success: role } = await this.customRoleService.getCustomRole(id);
+    const organizationId = role?.organizationId ?? '';
+    await assertPermission(
+      this.organizationService,
+      user.account,
+      organizationId,
+      'OrgChangeRoles',
+    );
+
+    try {
+      const { success, error } = await this.customRoleService.deleteCustomRole(
+        id,
+        organizationId,
+      );
+
+      if (success) {
+        return true;
+      }
+
+      if (error) {
+        this.logger.error('Error in deleteRole', error);
+        throw new GraphQLError(error.message || 'Failed to delete role');
+      }
+    } catch (error) {
+      this.logger.error('Error in deleteRole', error);
+      throw new GraphQLError('Failed to delete role');
+    }
+  }
 }

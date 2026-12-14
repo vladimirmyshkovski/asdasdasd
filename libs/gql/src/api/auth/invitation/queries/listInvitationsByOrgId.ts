@@ -10,10 +10,9 @@ const LIST_INVITATIONS_BY_ORG_ID = gql(`
       id,
       email,
       organizationId,
-      role,
-      status,
-      expiresAt,
-      createdAt
+      roleId,
+      accepted,
+      expiresAt
     }
   }
 `);

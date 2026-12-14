@@ -7,10 +7,12 @@ import { FetchPolicy } from "@apollo/client/core";
 const GET_MEMBER = gql(`
   query getMember($id: ID!) {
     getMember(id: $id) {
+      id,
       accountId,
       email,
-      joinedAt,
-      role
+      roleId,
+      roleName,
+      joinedAt
     }
   }
 `);

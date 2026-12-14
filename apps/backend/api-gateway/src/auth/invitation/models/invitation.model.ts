@@ -11,17 +11,18 @@ export class InvitationModel {
   @Field(() => ID)
   organizationId: string;
 
-  @Field(() => String)
-  role: string;
+  @Field(() => ID)
+  roleId: string;
 
-  @Field(() => String)
-  status: string;
+  @Field(() => Boolean)
+  accepted: boolean;
 
   @Field(() => Date)
   expiresAt: Date;
 
-  @Field(() => Date)
-  createdAt: Date;
+  /** The invite link token; only the create and by-id lookups return it. */
+  @Field(() => String, { nullable: true })
+  token?: string;
 }
 
 @InputType()

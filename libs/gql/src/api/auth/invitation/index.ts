@@ -1,6 +1,17 @@
-import { MutationCreateInvitationArgs } from "../../../__generated__/graphql";
-import { createInvitation, acceptInvitation } from "./mutations";
-import { getInvitationByToken, listInvitationsByOrgId } from "./queries";
+import {
+  MutationCreateInvitationArgs,
+  MutationRevokeInvitationArgs,
+} from "../../../__generated__/graphql";
+import {
+  createInvitation,
+  acceptInvitation,
+  revokeInvitation,
+} from "./mutations";
+import {
+  getInvitation,
+  getInvitationByToken,
+  listInvitationsByOrgId,
+} from "./queries";
 
 export class InvitationGraphApiClient {
   token: string;
@@ -15,6 +26,14 @@ export class InvitationGraphApiClient {
 
   public async accept(token: string) {
     return await acceptInvitation({ token }, { token: this.token });
+  }
+
+  public async get(id: string) {
+    return await getInvitation({ id }, { token: this.token });
+  }
+
+  public async revoke(variables: MutationRevokeInvitationArgs) {
+    return await revokeInvitation(variables, { token: this.token });
   }
 
   public async getByToken(token: string) {
@@ -32,6 +51,8 @@ export class InvitationGraphApiClient {
 export {
   createInvitation,
   acceptInvitation,
+  revokeInvitation,
+  getInvitation,
   getInvitationByToken,
   listInvitationsByOrgId,
 };

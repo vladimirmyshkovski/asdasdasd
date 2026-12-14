@@ -1,9 +1,10 @@
 import {
   MutationCreateRoleArgs,
+  MutationDeleteRoleArgs,
   MutationUpdateRoleArgs,
 } from "../../../__generated__/graphql";
-import { createRole, updateRole } from "./mutations";
-import { listRolesByOrgId } from "./queries";
+import { createRole, deleteRole, updateRole } from "./mutations";
+import { getRole, listRolesByOrgId } from "./queries";
 
 export class CustomRoleGraphApiClient {
   token: string;
@@ -20,9 +21,17 @@ export class CustomRoleGraphApiClient {
     return await updateRole(variables, { token: this.token });
   }
 
+  public async get(id: string) {
+    return await getRole({ id }, { token: this.token });
+  }
+
+  public async delete(variables: MutationDeleteRoleArgs) {
+    return await deleteRole(variables, { token: this.token });
+  }
+
   public async listByOrgId(organizationId: string) {
     return await listRolesByOrgId({ organizationId }, { token: this.token });
   }
 }
 
-export { createRole, updateRole, listRolesByOrgId };
+export { createRole, deleteRole, getRole, updateRole, listRolesByOrgId };

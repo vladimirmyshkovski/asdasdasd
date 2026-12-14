@@ -7,10 +7,12 @@ import { FetchPolicy } from "@apollo/client/core";
 const LIST_MEMBERS_BY_ORG_ID = gql(`
   query listMembersByOrgId($organizationId: ID!) {
     listMembersByOrgId(organizationId: $organizationId) {
+      id,
       accountId,
       email,
-      joinedAt,
-      role
+      roleId,
+      roleName,
+      joinedAt
     }
   }
 `);

@@ -25,6 +25,8 @@ message Member {
   string accountId = 3;
   string roleId = 4;
   int64 joinedAt = 5;
+  optional string email = 6;
+  optional string roleName = 7;
 }
 
 message CreateMemberRequest {
@@ -63,6 +65,8 @@ message GetMemberSuccessResponse {
   string accountId = 3;
   string roleId = 4;
   optional int64 joinedAt = 5;
+  optional string email = 6;
+  optional string roleName = 7;
 }
 
 message GetMemberErrorResponse {
@@ -110,6 +114,8 @@ message UpdateMemberSuccessResponse {
   string accountId = 3;
   string roleId = 4;
   optional int64 joinedAt = 5;
+  optional string email = 6;
+  optional string roleName = 7;
 }
 
 message UpdateMemberErrorResponse {

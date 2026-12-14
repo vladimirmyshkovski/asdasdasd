@@ -10,6 +10,24 @@ import { OrganizationService } from '../organization/organization.service';
 import { MemberService } from './member.service';
 import { MemberModel } from './models/member.model';
 
+function toMemberModel(member: {
+  id: string;
+  accountId: string;
+  email?: string;
+  roleId: string;
+  roleName?: string;
+  joinedAt?: number;
+}) {
+  return {
+    id: member.id,
+    accountId: member.accountId,
+    email: member.email ?? '',
+    roleId: member.roleId,
+    roleName: member.roleName ?? '',
+    joinedAt: member.joinedAt ? new Date(member.joinedAt) : new Date(),
+  };
+}
+
 @Resolver(() => MemberModel)
 export class MemberResolver {
   private readonly logger = getLogger('MemberResolver');
@@ -31,13 +49,7 @@ export class MemberResolver {
       const { success, error } = await this.memberService.getMember(id);
 
       if (success) {
-        return {
-          id: success.id,
-          accountId: success.accountId,
-          organizationId: success.organizationId,
-          roleId: success.roleId,
-          joinedAt: success.joinedAt ? new Date(success.joinedAt) : new Date(),
-        };
+        return toMemberModel(success);
       }
 
       if (error) {
@@ -66,13 +78,7 @@ export class MemberResolver {
         await this.memberService.listMembersByOrgId(organizationId);
 
       if (success && success.members) {
-        return success.members.map((m) => ({
-          id: m.id,
-          accountId: m.accountId,
-          organizationId: m.organizationId,
-          roleId: m.roleId,
-          joinedAt: m.joinedAt ? new Date(m.joinedAt) : new Date(),
-        }));
+        return success.members.map(toMemberModel);
       }
 
       if (error) {
@@ -112,13 +118,7 @@ export class MemberResolver {
       );
 
       if (success) {
-        return {
-          id: success.id,
-          accountId: success.accountId,
-          organizationId: success.organizationId,
-          roleId: success.roleId,
-          joinedAt: success.joinedAt ? new Date(success.joinedAt) : new Date(),
-        };
+        return toMemberModel(success);
       }
 
       if (error) {

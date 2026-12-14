@@ -9,10 +9,10 @@ const CREATE_INVITATION = gql(`
       id,
       email,
       organizationId,
-      role,
-      status,
+      roleId,
+      accepted,
       expiresAt,
-      createdAt
+      token
     }
   }
 `);

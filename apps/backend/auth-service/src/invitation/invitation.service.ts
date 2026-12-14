@@ -119,6 +119,7 @@ export class InvitationService {
           email: invitation.email,
           organizationId: invitation.organization?.id ?? '',
           roleId: invitation.role?.id || '',
+          token: invitation.token,
           expiresAt: invitation.expiresAt
             ? new Date(invitation.expiresAt).getTime()
             : 0,
@@ -269,7 +270,7 @@ export class InvitationService {
       // Possession of the emailed token is the proof of address ownership;
       // the invitation email is not compared to the account's email.
       const result = await this.invitationDatabaseProvider.acceptInvitation({
-        token: request.token,
+        invitationId: invitation.id,
         accountId: request.accountId,
       });
 

@@ -10,10 +10,10 @@ const GET_INVITATION_BY_TOKEN = gql(`
       id,
       email,
       organizationId,
-      role,
-      status,
+      roleId,
+      accepted,
       expiresAt,
-      createdAt
+      token
     }
   }
 `);

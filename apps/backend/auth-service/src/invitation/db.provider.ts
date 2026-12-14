@@ -25,7 +25,7 @@ export class InvitationDatabaseProvider {
     return getInvitationByToken(this.$gel.client, request);
   }
 
-  async acceptInvitation(request: { token: string; accountId: string }) {
+  async acceptInvitation(request: { invitationId: string; accountId: string }) {
     return acceptInvitation(this.$gel.client, request);
   }
 
@@ -39,6 +39,7 @@ export class InvitationDatabaseProvider {
   async getInvitationById(id: string): Promise<{
     id: string;
     email: string;
+    token: string;
     accepted: boolean;
     expiresAt: Date;
     organization: { id: string };
