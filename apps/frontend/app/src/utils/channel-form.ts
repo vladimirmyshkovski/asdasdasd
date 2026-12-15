@@ -5,6 +5,7 @@ export type ChannelFormValues = {
   username: string;
   title: string;
   about: string;
+  autoImportEnabled?: boolean;
 };
 
 /** Telegram public links: 5–32 chars, a letter first, then letters/digits/`_`. */
@@ -42,8 +43,14 @@ export function validateCreate(values: ChannelFormValues): ChannelFormErrors {
   return errors;
 }
 
-/** The app and the Telegram identity are fixed on update; only the link moves. */
-export function validateUpdate(values: { username: string }): ChannelFormErrors {
+/**
+ * The app and the Telegram identity are fixed on update; the link and the
+ * auto-import flag are the editable parts.
+ */
+export function validateUpdate(values: {
+  username: string;
+  autoImportEnabled?: boolean;
+}): ChannelFormErrors {
   const errors: ChannelFormErrors = {};
   const username = usernameError(values.username);
   if (username) errors.username = username;

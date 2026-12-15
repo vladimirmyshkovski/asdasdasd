@@ -51,6 +51,8 @@ const messages = channel.history ?? [];
           </dd>
           <dt class="opacity-60">Channel id</dt>
           <dd>{channel.channelId}</dd>
+          <dt class="opacity-60">Auto-import</dt>
+          <dd>{channel.autoImportEnabled ? 'On' : 'Off'}</dd>
         </dl>
         <div class="card-actions justify-end mt-2">
           <a

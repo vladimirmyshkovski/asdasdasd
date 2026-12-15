@@ -181,7 +181,8 @@ CRUD канала:
 - `create` создаёт **новый** канал в Telegram через сессию выбранного App;
   `title`/`about` обязательны — Telegram не принимает пустой заголовок
   (до #246 gateway всегда отправлял `''`).
-- `[id]/update` меняет только строку в БД (`username`). App и
+- `[id]/update` меняет строку в БД (`username`) и флаг `autoImportEnabled`
+  (его карточка канала показывает как Auto-import On/Off). App и
   `accessHash`/`channelId` фиксированы: `accessHash` принадлежит сессии
   конкретного App, поэтому перенос канала на другой App ломает все
   последующие вызовы Telegram.

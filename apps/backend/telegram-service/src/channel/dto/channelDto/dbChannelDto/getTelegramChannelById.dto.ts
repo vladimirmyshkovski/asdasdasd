@@ -30,6 +30,7 @@ export class GetTelegramChannelByIdOutputDto implements NonNullable<GetTelegramC
   selected: boolean;
   channelId: string;
   accessHash: string;
+  autoImportEnabled: boolean | null;
 }
 
 export class GetTelegramChannelByIdSuccessResponseDto implements GetTelegramChannelByIdSuccessResponse {
@@ -42,6 +43,7 @@ export class GetTelegramChannelByIdSuccessResponseDto implements GetTelegramChan
   channelId: string;
   accessHash: string;
   appId: string;
+  autoImportEnabled?: boolean;
 }
 
 export class GetTelegramChannelByIdErrorResponseDto implements GetTelegramChannelByIdErrorResponse {

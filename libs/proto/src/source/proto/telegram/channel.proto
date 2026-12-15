@@ -177,6 +177,7 @@ message GetTelegramChannelsByAccountChannel {
   string channelId = 5;
   string accessHash = 6;
   optional GetTelegramChannelsByAccountChannelApp app = 7;
+  optional bool auto_import_enabled = 8;
 }
 
 message GetTelegramChannelsByAccountSuccessResponse {

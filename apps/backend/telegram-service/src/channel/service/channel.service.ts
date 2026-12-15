@@ -159,6 +159,7 @@ export class ChannelTelegramChannelService {
             ...channel,
             raw,
             appId,
+            autoImportEnabled: channel.autoImportEnabled ?? false,
           },
         };
       }

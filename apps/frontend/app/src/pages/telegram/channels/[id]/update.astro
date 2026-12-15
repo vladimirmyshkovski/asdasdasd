@@ -34,12 +34,16 @@ if (!channel) {
 
 const apps = (await getTelegramAppsByAccount({ token })) || [];
 const app = apps.find((item) => item.id === channel.app.id);
-const values = { username: channel.username };
+const values = {
+  username: channel.username,
+  autoImportEnabled: channel.autoImportEnabled ?? false,
+};
 let errors: ChannelFormErrors = {};
 
 if (Astro.request.method === 'POST') {
   const data = await Astro.request.formData();
   values.username = String(data.get('username') ?? '');
+  values.autoImportEnabled = data.get('autoImportEnabled') === 'on';
   errors = validateUpdate(values);
 
   if (Object.keys(errors).length === 0) {
@@ -58,6 +62,7 @@ if (Astro.request.method === 'POST') {
             selected: channel.selected,
             raw: '{}',
             active: true,
+            autoImportEnabled: values.autoImportEnabled,
           },
         },
         { token },
