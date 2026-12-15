@@ -8,7 +8,6 @@ import { Api, TelegramClient, utils } from 'telegram';
 import { Album, AlbumEvent } from 'telegram/events/Album';
 import { NewMessage, NewMessageEvent } from 'telegram/events/NewMessage';
 import { TelegramClientProvider } from '../common/provider/client.provider';
-import { TelegramChannelClientProvider } from '../channel/provider/client.provider';
 import { AutoImportAppState, AutoImportChannelState } from './dto';
 import { AutoImportDatabaseProvider } from './provider/autoimport.db.provider';
 import { AutoImportLeaderProvider } from './provider/leader.provider';
@@ -22,10 +21,6 @@ const LOCK_TTL_SECONDS = 30;
 const HEARTBEAT_INTERVAL_MS = 10_000;
 /** How often the watched channels are synchronized with the database. */
 const WATCH_INTERVAL_MS = 30_000;
-/** How often the missed messages are caught up. */
-const RECONCILE_INTERVAL_MS = 5 * 60_000;
-/** How many messages of a channel are inspected during the catch up. */
-const RECONCILE_LIMIT = 20;
 
 interface WatchedApp {
   app: AutoImportAppState;
@@ -34,7 +29,6 @@ interface WatchedApp {
   albumHandler: (event: AlbumEvent) => void;
   /** raw telegram channel id -> the channel */
   channels: Map<string, AutoImportChannelState>;
-  lastReconcileAt: number;
 }
 
 /**
@@ -42,9 +36,10 @@ interface WatchedApp {
  * message (or album) into an import job.
  *
  * The detection is push based: the MTProto client of the application
- * receives the updates and the handler of the client enqueues the job. A
- * polling of the message history would be much more expensive and would
- * delay every publication.
+ * receives the updates and the handler of the client enqueues the job. Only
+ * the messages that are published while the watcher listens to the channel are
+ * imported — the history of the channel is never read, so the messages that
+ * were published before the watcher started are not imported either.
  *
  * Only one replica of the service watches the channels — the leader is
  * elected with a redis lock, otherwise the same MTProto session would be
@@ -61,7 +56,6 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
     private readonly database: AutoImportDatabaseProvider,
     private readonly leader: AutoImportLeaderProvider,
     private readonly clientProvider: TelegramClientProvider,
-    private readonly channelClient: TelegramChannelClientProvider,
     private readonly service: AutoImportService,
   ) {}
 
@@ -102,8 +96,9 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Synchronizes the watched clients with the database and catches up the
-   * messages that were published while the service was down.
+   * Synchronizes the watched clients with the database: the channels of a
+   * watched application are refreshed and an application whose channels are
+   * no longer watched is closed.
    */
   private async tick(): Promise<void> {
     try {
@@ -148,7 +143,6 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
     if (existing) {
       existing.channels = this.buildChannelMap(app);
       existing.app = app;
-      await this.reconcile(existing);
       return;
     }
 
@@ -182,7 +176,6 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
         void this.onAlbum(watched, event);
       },
       channels: this.buildChannelMap(app),
-      lastReconcileAt: 0,
     };
 
     client.addEventHandler(watched.newMessageHandler, new NewMessage({}));
@@ -192,8 +185,6 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
     this.logger.log(
       `The application ${app.id} is watched for ${watched.channels.size} channel(s)`,
     );
-
-    await this.reconcile(watched);
   }
 
   private buildChannelMap(
@@ -351,63 +342,5 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
     const min = Math.min(...ids);
     const max = Math.max(...ids);
     return max - min + 1 === ids.length;
-  }
-
-  /**
-   * Catches up the messages that were published while the service was down:
-   * the history of every watched channel is inspected and the messages that
-   * are newer than the watermark of the channel are imported.
-   */
-  private async reconcile(watched: WatchedApp): Promise<void> {
-    const now = Date.now();
-    if (now - watched.lastReconcileAt < RECONCILE_INTERVAL_MS) return;
-    watched.lastReconcileAt = now;
-
-    for (const channel of watched.channels.values()) {
-      try {
-        const history =
-          await this.channelClient.getMessagesHistoryOfChannelByChannelId({
-            client: watched.client,
-            username: channel.username,
-            limit: RECONCILE_LIMIT,
-            offset: 0,
-          });
-
-        const groups = new Map<string, { groupedId?: string; ids: number[] }>();
-        for (const message of history.messages) {
-          const key = message.groupedId ?? `msg-${message.id}`;
-          const group = groups.get(key) ?? {
-            groupedId: message.groupedId,
-            ids: [],
-          };
-          group.ids.push(message.id);
-          groups.set(key, group);
-        }
-
-        for (const group of groups.values()) {
-          const ids = group.ids.sort((a, b) => a - b);
-          if (!this.isCompleteGroup(ids)) continue;
-          const maxTgId = Math.max(...ids);
-          if (
-            channel.lastImportedTgId !== null &&
-            maxTgId <= channel.lastImportedTgId
-          ) {
-            continue;
-          }
-          await this.service.enqueue({
-            channelId: channel.id,
-            organizationId: watched.app.organizationId,
-            messageIds: ids.map((id) => String(id)),
-            groupedId: group.groupedId,
-          });
-        }
-      } catch (error) {
-        this.logger.warn(
-          `Cannot catch up the messages of the channel ${channel.username}: ${
-            error?.message ?? error
-          }`,
-        );
-      }
-    }
   }
 }
