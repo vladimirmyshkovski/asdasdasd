@@ -171,6 +171,7 @@ kanban-plugin: board
 - [x] **111.** [[./111-cms-api-gateway-final-7pts.md|Close the 7-pt gap on cms]] — done via 8 sub-PRs (PR #99-#104, #111, #119). cms 92 → 96. → [[./111-cms-api-gateway-final-7pts]]
 - [x] **100.** [[./100-fix-dockerfile-builds.md|Fix pre-existing Dockerfile build bugs (rimraf missing + .npmrc not copied)]] — closed via PR #68 → `520e7cadb`. Two pre-existing bugs fixed: (A) `rimraf` missing from `libs/gql/devDependencies`, (B) `telegram-service/Dockerfile` missing `.npmrc` COPY. Both verified via local `docker build`. Bug C (stale error/loading refs) deferred to #101. → [[./100-fix-dockerfile-builds]]
 - [x] **101.** [[./101-fix-gql-stale-error-loading-refs.md|Fix stale `error`/`loading` refs in libs/gql query helpers]] — closed via PR #69 → `ac3b97c07`. Removed vestigial `if (error)` / `if (!loading && data)` refs from 19 query helpers in `libs/gql/src/api/**/queries/*.ts`. Verified via `apps/frontend/app/Dockerfile` build pass. → [[./101-fix-gql-stale-error-loading-refs]]
+- [ ] **248.** [[./248-telegram-bots-crud.md|Telegram bots CRUD (gateway GraphQL + shared-pattern pages)]] — /telegram/bots is a placeholder using the apps table; add Update/Delete RPCs, TelegramBot* permissions, gateway resolver/model, gql wrappers and the flat CRUD pages.
 
 ## Done (drift fix 2026-08-26)
 
