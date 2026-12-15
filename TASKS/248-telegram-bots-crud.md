@@ -1,6 +1,6 @@
 # Task #248: Telegram bots CRUD (gateway GraphQL + shared-pattern pages)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `248-telegram-bots-crud`
 
 ---
@@ -38,6 +38,8 @@ managed from the UI. This task adds the missing backend pieces and rebuilds
 7. `docs/frontend/APP.md` rows, `package.json` test list, TASKS progress.
 
 ## Notes
+
+Merged in PR #305 → `232d0270a` (2026-12-15).
 
 - The bot token is a secret; it must not appear in the card, list or any
   GraphQL response. Update accepts a new token or keeps the stored one.
