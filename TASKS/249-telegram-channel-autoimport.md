@@ -1,6 +1,6 @@
 # Task #249: Telegram channel autoImportEnabled end to end
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `249-telegram-channel-autoimport`
 
 ---
@@ -32,6 +32,8 @@ channel card/update form cannot show or toggle it. This is the follow-up of
 6. `docs/frontend/APP.md`, tests, TASKS progress.
 
 ## Notes
+
+Merged in PR #308 → `17fce9f9e` (2026-12-16).
 
 `GetTelegramChannelsByAccount` (the list query) does not need the flag: the
 card and the update form read the channel by id.

@@ -150,9 +150,6 @@ backend prerequisites below.
 ## Backend prerequisites (separate tasks)
 
 - `updateTelegramApp`.
-- TelegramBot queries/mutations.
-- `autoImportEnabled` in `getTelegramChannelById` + gateway model (follow-up
-  of #243) so the channel has a real update.
 - Invoice update/delete; order/execution update and cancel.
 - Role/permissions in `getCurrentAccount` so the UI can hide forbidden actions
   instead of showing a 403.
