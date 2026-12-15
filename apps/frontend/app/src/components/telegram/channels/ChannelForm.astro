@@ -124,6 +124,22 @@ const isCreate = mode === 'create';
     )
   }
 
+  {
+    !isCreate && (
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          name="autoImportEnabled"
+          class="checkbox"
+          checked={Boolean(values.autoImportEnabled)}
+        />
+        <span class="label-text">
+          Auto-import new messages as publications
+        </span>
+      </label>
+    )
+  }
+
   <div class="form-control mt-2">
     <button class="btn btn-primary">
       {isCreate ? 'Create channel' : 'Save'}

@@ -136,6 +136,7 @@ export interface GetTelegramChannelsByAccountChannel {
   channelId: string;
   accessHash: string;
   app?: GetTelegramChannelsByAccountChannelApp | undefined;
+  autoImportEnabled?: boolean | undefined;
 }
 
 export interface GetTelegramChannelsByAccountSuccessResponse {

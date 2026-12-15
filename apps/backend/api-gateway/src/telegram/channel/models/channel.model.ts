@@ -106,6 +106,9 @@ export class TelegramChannelModel implements TelegramChannel {
 
   @Field(() => Boolean)
   isDeleted: boolean;
+
+  @Field(() => Boolean, { nullable: true })
+  autoImportEnabled?: boolean;
 }
 
 @InputType()
@@ -196,6 +199,10 @@ export class UpdateTelegramChannelByIdInput implements UpdateTelegramChannelById
 
   @Field(() => String)
   channelId: string;
+
+  /** When absent the stored value is kept. */
+  @Field(() => Boolean, { nullable: true })
+  autoImportEnabled?: boolean;
 }
 
 @ObjectType()

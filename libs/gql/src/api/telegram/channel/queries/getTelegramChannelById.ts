@@ -11,6 +11,7 @@ const GET_TELEGRAM_CHANNEL_BY_ID = gql(`
       organizationId,
       channelId,
       selected,
+      autoImportEnabled,
       username,
       app {
         id

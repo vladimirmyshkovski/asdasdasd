@@ -50,3 +50,34 @@ describe('ChannelTelegramChannelService.setAdminedPublicChannels', () => {
     expect(database.createTelegramChannels).not.toHaveBeenCalled();
   });
 });
+
+describe('ChannelTelegramChannelService.getTelegramChannelById', () => {
+  it('passes autoImportEnabled through', async () => {
+    const database = {
+      getTelegramChannelById: jest.fn().mockResolvedValue({
+        id: 'channel-1',
+        organizationId: 'org-1',
+        app: { id: 'app-1' },
+        username: 'my_channel',
+        raw: '{}',
+        selected: false,
+        channelId: '100',
+        accessHash: 'hash',
+        autoImportEnabled: true,
+      }),
+    };
+    const service = new ChannelTelegramChannelService(
+      {} as never,
+      {} as never,
+      database as never,
+      {} as never,
+    );
+
+    const response = await service.getTelegramChannelById({
+      id: 'channel-1',
+      organizationId: 'org-1',
+    });
+
+    expect(response.success?.autoImportEnabled).toBe(true);
+  });
+});

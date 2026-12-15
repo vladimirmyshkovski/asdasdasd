@@ -718,6 +718,7 @@ type TelegramChannelInfoModel {
 type TelegramChannelModel {
   accessHash: String!
   app: TelegramAppModel!
+  autoImportEnabled: Boolean
   channel: TelegramChannelModel!
   channelId: String!
   createdAt: DateTime!
@@ -778,6 +779,7 @@ input UpdateTelegramChannelByIdInput {
   accessHash: String!
   active: Boolean!
   appId: String!
+  autoImportEnabled: Boolean
   channelId: String!
   id: ID!
   organizationId: String!
