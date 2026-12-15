@@ -1,6 +1,6 @@
 # Task #247: frontend CRUD program — flat URLs, one pattern, every entity
 
-**Status**: Planning
+**Status**: In Progress
 **Branch**: —
 **Source**: the channel pages (#246) showed the pattern is hand-rolled per
 entity; the CMS routes nest four ids deep; one list exists on several levels.
@@ -121,25 +121,33 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
 | Slice | PR | State |
 |---|---|---|
 | Publications list + fragment contract | #297 | merged `b1080a256` |
-| Publication create/update/delete, nested pages deleted | #298 | rebased, CI running (`f19c641d4`) |
+| Publication create/update/delete, nested pages deleted | #298 | merged `950c4d9b3` |
 | Plans with `?channel=` | #299 | merged `4c0ba27c7` |
-| Teams with `?org=`, `getTeamById`, `TeamModel.slug/isPublic` | #300 | rebased, CI running (`ea0347555`) |
-| Orders/executions flat (`?publication=`, `?order=`) | — | frontend ready, backend `kind` pushed (`185d8d201`); blocked by #298 |
-| Members / custom roles / invitations | — | phase 3 remainder |
-| API keys, invoice polish | — | phase 4 |
+| Teams with `?org=`, `getTeamById`, `TeamModel.slug/isPublic` | #300 | merged `9aa38a323` |
+| Orders/executions flat (`?publication=`, `?order=`) | #301 | merged `c0e117609` |
+| Members / custom roles / invitations, backend gaps first | #302, #303 | merged `b29914641`, `bd0f020ac` |
+| API keys, invoice polish | #304 | merged `8d5fa8860` |
 
-Backend fixes landed with the teams slice: `listTeamsByOrgId` returned the
-slug in `id`; `TeamModel` dropped `slug`/`isPublic`; `getTeamById` now exists
-in GraphQL. The orders slice needs a discriminator first: `PublicationActionOrder`
-is abstract, so `getPublicationById` now selects `__type__` and exposes
-`kind` (Emojis / Joins / Views); `getPublicationOrderById` resolves any order
-id through the three typed lookups. The `acceptInvitation.edgeql` generator failure still blocks
-`generate:edgeql:queries` (generated artifacts are updated by hand until it is
-fixed).
+Backend fixes landed with these slices: `listTeamsByOrgId` returned the slug
+in `id`, `TeamModel` dropped `slug`/`isPublic`, and `getTeamById` appeared in
+GraphQL. `PublicationActionOrder` is abstract, so `getPublicationById` now
+selects `__type__`, exposes `kind` (Emojis / Joins / Views), and
+`getPublicationOrderById` resolves any order id through the three typed
+lookups. The auth gaps became #302: `MemberModel` stopped declaring fields the
+resolver never filled, `InvitationModel` dropped the phantom `status`/`role`,
+`getRole`/`deleteRole`/`getInvitation`/`revokeInvitation` are in GraphQL,
+`acceptInvitation.edgeql` compiles under `@gel/generate`, and the duplicate
+`dbqueries/role/getCustomRoleById.edgeql` was removed (it silently dropped
+`organization` from the generated query and broke REST role PATCH/DELETE).
+`generate:edgeql:queries` works again without hand patches.
+
+Remaining: phase 5 cleanup (`ChannelTableRom`, `AppTable` stub and the
+`/telegram/bots` placeholder that uses it) and the backend prerequisites
+below.
 
 ## Backend prerequisites (separate tasks)
 
-- `updateTelegramApp`, `deleteRole`, `revokeInvitation`.
+- `updateTelegramApp`.
 - TelegramBot queries/mutations.
 - `autoImportEnabled` in `getTelegramChannelById` + gateway model (follow-up
   of #243) so the channel has a real update.
