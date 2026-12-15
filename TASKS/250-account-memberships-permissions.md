@@ -1,6 +1,6 @@
 # Task #250: account memberships and permissions in getCurrentAccount
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `250-account-memberships-permissions`
 
 ---
@@ -33,6 +33,8 @@ cannot perform.
 7. `docs/frontend/APP.md`, TASKS progress.
 
 ## Notes
+
+Merged in PR #309 → `92df4d6ff` (2026-12-16).
 
 - `Owner` is a sentinel in the permission model: it implies every permission.
 - Other pages can adopt the same helper later; this slice proves the data path

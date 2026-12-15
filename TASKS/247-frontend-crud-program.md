@@ -151,8 +151,6 @@ backend prerequisites below.
 
 - `updateTelegramApp`.
 - Invoice update/delete; order/execution update and cancel.
-- Role/permissions in `getCurrentAccount` so the UI can hide forbidden actions
-  instead of showing a 403.
 
 ## Risks
 
