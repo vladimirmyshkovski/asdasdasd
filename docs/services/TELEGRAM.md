@@ -44,7 +44,7 @@ NestJS gRPC микросервис для управления Telegram-прил
 - **Только каналы с флагом `TelegramChannel.autoImportEnabled`.** Флаг включается RPC `SetChannelAutoImport` или полем `autoImportEnabled` в `UpdateTelegramChannelById`.
 - **Лидер — только одна реплика.** Redis-lock `lock:autoimport:watcher` (TTL 30 c, heartbeat 10 c). Без этого один и тот же MTProto-сеанс открывался бы дважды.
 - **Дедуп — 3 слоя:** watermark `TelegramChannel.lastImportedTgId` → детерминированный Bull job-id `autoimport:{channelId}:{groupKey}` → проверка в cms по `GetTelegramPostIdsByTgIds`.
-- **Reconcile (catch-up):** раз в 5 минут сверяется история канала, сообщения новее watermark'а догоняются.
+- **Только живые события:** импортируются только сообщения, опубликованные пока watcher слушает канал. История канала не читается, поэтому сообщения, вышедшие до старта слушателя, не импортируются (в #244 убран reconcile/catch-up).
 - **Watermark** двигается только после успешного импорта и только вперёд.
 
 ## Database Schema (Gel)
@@ -123,7 +123,7 @@ TelegramPost → TelegramMessage (1:N)  // сообщения в посте
 
 - **MTProto rate limits:** Telegram может блокировать аккаунт при слишком частых запросах. Не рвите и не пересоздавайте соединение: клиент живёт, пока его не выключат явно (`SetTelegramAppConnectionState`).
 - **Только один watcher:** автоимпорт держит лидер-lock в Redis. Две реплики с watcher'ом = два MTProto-подключения с одной сессией.
-- **Дедуп альбомов:** альбом импортируется только если он полный (id сообщений идут подряд). Неполный альбом пропускается и догоняется reconcile'ом.
+- **Дедуп альбомов:** альбом импортируется только если он полный (id сообщений идут подряд). Неполный альбом пропускается — догонять его нечем, catch-up убран (#244).
 - **Session strings:** хранятся зашифрованными в Gel. Не логируйте их!
 - **2FA password:** если у аккаунта включена 2FA, `verifyCode` принимает password отдельно.
 - **File uploads:** большие файлы (>50MB) загружаются через MTProto file API, а не через обычный HTTP. Используйте factories.
