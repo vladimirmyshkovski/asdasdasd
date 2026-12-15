@@ -1,7 +1,7 @@
-# Task #249: Telegram channel autoImportEnabled end to end
+# Task #251: Telegram channel autoImportEnabled end to end
 
 **Status**: Done
-**Branch**: `249-telegram-channel-autoimport`
+**Branch**: `249-telegram-channel-autoimport` (PR #308; number renumbered from #249 after a collision)
 
 ---
 
