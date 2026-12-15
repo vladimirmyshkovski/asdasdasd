@@ -189,7 +189,21 @@ CRUD канала:
 - Валидация полей — `src/utils/channel-form.ts` (`validateCreate`,
   `validateUpdate`), покрыта `channel-form.test.ts`.
 - Планы канала — `/cms/plans?channel=<id>` (вложенная страница удалена).
-| `/telegram/bots` | `telegram/bots/index.astro` | (использует `AppTable` как заглушку — WIP) |
+
+### Telegram bots (`/telegram/bots`)
+
+| Path | File | Описание |
+|------|------|----------|
+| `/telegram/bots` + `/partial` | `telegram/bots/index.astro` | Боты организации из сессии, `?org=` выбирает другую |
+| `/telegram/bots/create` | `create.astro` | Создание бота (`name` + `token` из BotFather) |
+| `/telegram/bots/[id]` | `[id]/index.astro` | Карточка бота; токен write-only и не возвращается |
+| `/telegram/bots/[id]/update` | `[id]/update.astro` | Правка имени; пустой токен оставляет прежний |
+| `/telegram/bots/[id]/delete` | `[id]/delete.astro` | Мягкое удаление записи (`isDeleted`) |
+
+- GraphQL: `getTelegramBotsByAccount(organizationId)`, `getTelegramBotById`,
+  `createTelegramBot`, `updateTelegramBot`, `deleteTelegramBot`; права
+  `TelegramBotCreate/Read/Update/Delete` (Admin — все, Manager — Read).
+- Валидация — `src/utils/bot-form.ts`, покрыта `bot-form.test.ts`.
 
 ### Multi-tenancy
 

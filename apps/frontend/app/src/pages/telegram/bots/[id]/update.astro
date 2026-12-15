@@ -1,0 +1,60 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import BotFormPage from '../../../../components/telegram/bots/BotFormPage.astro';
+import { loadBot, loadBots, updateBotFromForm } from '../../../../server/telegram-bots';
+import {
+  validateBot,
+  type BotFormErrors,
+  type BotFormValues,
+} from '../../../../utils/bot-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+const data = await loadBots(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+const bot = await loadBot(id, data.organizationId, token);
+if (!bot) {
+  return Astro.redirect('/telegram/bots');
+}
+
+const values: BotFormValues = { name: bot.name, token: '' };
+let errors: BotFormErrors = {};
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.name = String(formData.get('name') ?? '');
+  values.token = String(formData.get('token') ?? '');
+  const org =
+    String(formData.get('org') ?? '') || bot.organizationId;
+  errors = validateBot(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      await updateBotFromForm(id, values, org, token);
+      return Astro.redirect(`/telegram/bots/${id}?org=${org}`);
+    } catch (error) {
+      console.error('bot update', error);
+      errors.form =
+        error instanceof Error
+          ? error.message
+          : 'Could not update the Telegram bot.';
+    }
+  }
+}
+---
+
+<Dashboard title="Update Telegram bot">
+  <BotFormPage
+    organizations={data.organizations}
+    organizationId={bot.organizationId}
+    botId={id}
+    {values}
+    {errors}
+  />
+</Dashboard>

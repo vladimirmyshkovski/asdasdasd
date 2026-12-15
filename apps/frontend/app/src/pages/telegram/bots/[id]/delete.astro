@@ -1,0 +1,59 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { deleteBotById, loadBot, loadBots } from '../../../../server/telegram-bots';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+const { organizationId } = await loadBots(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+const bot = await loadBot(id, organizationId, token);
+if (!bot) {
+  return Astro.redirect('/telegram/bots');
+}
+
+const listHref = `/telegram/bots?org=${organizationId}`;
+let errorMessage = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    await deleteBotById(id, organizationId, token);
+    return Astro.redirect(listHref);
+  } catch (error) {
+    console.error('bot delete', error);
+    errorMessage =
+      error instanceof Error
+        ? error.message
+        : 'Could not delete the Telegram bot.';
+  }
+}
+---
+
+<Dashboard title="Delete Telegram bot">
+  <div id="main-content" class="p-5">
+    <form method="POST" class="card w-full max-w-sm shadow-2xl bg-base-100">
+      <div class="card-body">
+        <h1 class="card-title">Delete Telegram bot</h1>
+        {
+          errorMessage && (
+            <div role="alert" class="alert alert-error">
+              <span>{errorMessage}</span>
+            </div>
+          )
+        }
+        <p>Delete the bot <span class="font-semibold">{bot.name}</span>?</p>
+        <div class="card-actions justify-end mt-4">
+          <a href={`/telegram/bots/${id}?org=${organizationId}`} class="btn btn-ghost">
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-error">Delete</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</Dashboard>

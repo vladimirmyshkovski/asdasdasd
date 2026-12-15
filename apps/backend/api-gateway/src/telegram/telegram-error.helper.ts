@@ -14,10 +14,12 @@ import {
 } from '@proto/telegram/auth.pb';
 import {
   CreateTelegramBotErrorCode,
+  DeleteTelegramBotErrorCode,
   GetTelegramBotByIdErrorCode,
   GetTelegramBotsByAccountErrorCode,
   GetTelegramBotsCountByAccountErrorResponse_ErrorCode,
   HandleWebhookByBotIdErrorResponse_ErrorCode,
+  UpdateTelegramBotErrorCode,
 } from '@proto/telegram/bot.pb';
 import { UNRECOGNIZED_ERROR_MESSAGE } from '@common/errors/constants';
 
@@ -145,6 +147,8 @@ const BOT_ERROR_KINDS: Record<string, TelegramErrorKind> = {
   BOT_ACCOUNT_DOES_NOT_EXIST: 'notFound',
   ACCOUNT_DOES_NOT_EXIST: 'notFound',
   BOT_DOES_NOTXIST: 'notFound',
+  UPDATED_BOT_DOES_NOT_EXIST: 'notFound',
+  DELETED_BOT_DOES_NOT_EXIST: 'notFound',
   UNRECOGNIZED: 'unknown',
 };
 
@@ -165,6 +169,8 @@ const BOT_ENUMS: Record<number, string>[] = [
   GetTelegramBotByIdErrorCode,
   GetTelegramBotsCountByAccountErrorResponse_ErrorCode,
   HandleWebhookByBotIdErrorResponse_ErrorCode,
+  UpdateTelegramBotErrorCode,
+  DeleteTelegramBotErrorCode,
 ] as unknown as Record<number, string>[];
 
 const DOMAIN_TABLES: Record<

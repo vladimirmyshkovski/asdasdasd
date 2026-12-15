@@ -7,6 +7,8 @@ service TelegramBotService {
   rpc GetTelegramBotsByAccount (GetTelegramBotsByAccountRequest) returns (GetTelegramBotsByAccountResponse) {}
   rpc GetTelegramBotsCountByAccount (GetTelegramBotsCountByAccountRequest) returns (GetTelegramBotsCountByAccountResponse) {}
   rpc GetTelegramBotById (GetTelegramBotByIdRequest) returns (GetTelegramBotByIdResponse) {}
+  rpc UpdateTelegramBot (UpdateTelegramBotRequest) returns (UpdateTelegramBotResponse) {}
+  rpc DeleteTelegramBot (DeleteTelegramBotRequest) returns (DeleteTelegramBotResponse) {}
   rpc HandleWebhookByBotId (HandleWebhookByBotIdRequest) returns (HandleWebhookByBotIdResponse) {}
 }
 
@@ -119,6 +121,61 @@ message GetTelegramBotByIdResponse {
   oneof response {
     GetTelegramBotByIdSuccessResponse success = 1;
     GetTelegramBotByIdErrorResponse error = 2;
+  }
+}
+
+
+enum UpdateTelegramBotErrorCode {
+  UPDATED_BOT_DOES_NOT_EXIST = 0;
+}
+
+message UpdateTelegramBotRequest {
+  string id = 1;
+  string organization_id = 2;
+  // Empty strings keep the stored values.
+  string name = 3;
+  string token = 4;
+}
+
+message UpdateTelegramBotSuccessResponse {
+  string id = 1;
+}
+
+message UpdateTelegramBotErrorResponse {
+  UpdateTelegramBotErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramBotResponse {
+  oneof response {
+    UpdateTelegramBotSuccessResponse success = 1;
+    UpdateTelegramBotErrorResponse error = 2;
+  }
+}
+
+
+enum DeleteTelegramBotErrorCode {
+  DELETED_BOT_DOES_NOT_EXIST = 0;
+}
+
+message DeleteTelegramBotRequest {
+  string id = 1;
+  string organization_id = 2;
+}
+
+message DeleteTelegramBotSuccessResponse {
+  string id = 1;
+}
+
+message DeleteTelegramBotErrorResponse {
+  DeleteTelegramBotErrorCode code = 1;
+  string message = 2;
+}
+
+message DeleteTelegramBotResponse {
+  oneof response {
+    DeleteTelegramBotSuccessResponse success = 1;
+    DeleteTelegramBotErrorResponse error = 2;
   }
 }
 

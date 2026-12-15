@@ -1,0 +1,58 @@
+---
+import BotForm from './BotForm.astro';
+import type { BotFormErrors, BotFormValues } from '../../../utils/bot-form';
+
+interface Props {
+  organizations: { id: string; name: string }[];
+  values: BotFormValues;
+  organizationId: string;
+  botId?: string;
+  errors?: BotFormErrors;
+}
+
+const {
+  organizations,
+  values,
+  organizationId,
+  botId,
+  errors = {},
+} = Astro.props;
+const isCreate = !botId;
+const action = isCreate
+  ? `/telegram/bots/create?org=${organizationId}`
+  : `/telegram/bots/${botId}/update?org=${organizationId}`;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">
+    {isCreate ? 'New Telegram bot' : 'Update Telegram bot'}
+  </h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  {
+    isCreate && organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>A bot belongs to an organization; none exists yet.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : (
+      <BotForm
+        intent={isCreate ? 'create' : 'update'}
+        {action}
+        {organizationId}
+        {botId}
+        {values}
+        {errors}
+      />
+    )
+  }
+</div>

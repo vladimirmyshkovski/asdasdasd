@@ -1,0 +1,53 @@
+---
+import Dashboard from '../../../layouts/Dashboard.astro';
+import BotFormPage from '../../../components/telegram/bots/BotFormPage.astro';
+import { createBotFromForm, loadBots } from '../../../server/telegram-bots';
+import {
+  validateBot,
+  type BotFormErrors,
+  type BotFormValues,
+} from '../../../utils/bot-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const data = await loadBots(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+const organizationId = data.organizationId;
+const values: BotFormValues = { name: '', token: '' };
+let errors: BotFormErrors = {};
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.name = String(formData.get('name') ?? '');
+  values.token = String(formData.get('token') ?? '');
+  const org = String(formData.get('org') ?? '') || organizationId;
+  errors = validateBot(values, { tokenRequired: true });
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const created = await createBotFromForm(values, org, token);
+      return Astro.redirect(`/telegram/bots/${created.id}?org=${org}`);
+    } catch (error) {
+      console.error('bot create', error);
+      errors.form =
+        error instanceof Error
+          ? error.message
+          : 'Could not create the Telegram bot.';
+    }
+  }
+}
+---
+
+<Dashboard title="New Telegram bot">
+  <BotFormPage
+    organizations={data.organizations}
+    {organizationId}
+    {values}
+    {errors}
+  />
+</Dashboard>

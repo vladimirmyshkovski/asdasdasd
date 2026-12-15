@@ -7,6 +7,8 @@ describe('TelegramBotService', () => {
     getTelegramBotById: jest.fn(),
     getTelegramBotsByAccount: jest.fn(),
     getTelegramBotsCountByAccount: jest.fn(),
+    updateTelegramBot: jest.fn(),
+    deleteTelegramBot: jest.fn(),
   } as unknown as TelegramBotDatabaseProvider;
   const service = new TelegramBotService(db);
 
@@ -42,6 +44,35 @@ describe('TelegramBotService', () => {
     await expect(
       service.getTelegramBotsCountByAccount({ organizationId: 'org-1' }),
     ).resolves.toBe(2);
+  });
+
+  it('updates a bot and returns null when it is missing', async () => {
+    const input = {
+      id: 'bot-1',
+      organizationId: 'org-1',
+      name: 'renamed',
+      token: '',
+    };
+    jest.spyOn(db, 'updateTelegramBot').mockResolvedValueOnce({ id: 'bot-1' });
+    await expect(service.updateTelegramBot(input)).resolves.toEqual({
+      id: 'bot-1',
+    });
+    expect(db.updateTelegramBot).toHaveBeenCalledWith(input);
+
+    jest.spyOn(db, 'updateTelegramBot').mockResolvedValueOnce(null);
+    await expect(service.updateTelegramBot(input)).resolves.toBeNull();
+  });
+
+  it('deletes a bot and returns null when it is missing', async () => {
+    const input = { id: 'bot-1', organizationId: 'org-1' };
+    jest.spyOn(db, 'deleteTelegramBot').mockResolvedValueOnce({ id: 'bot-1' });
+    await expect(service.deleteTelegramBot(input)).resolves.toEqual({
+      id: 'bot-1',
+    });
+    expect(db.deleteTelegramBot).toHaveBeenCalledWith(input);
+
+    jest.spyOn(db, 'deleteTelegramBot').mockResolvedValueOnce(null);
+    await expect(service.deleteTelegramBot(input)).resolves.toBeNull();
   });
 
   it('delegates getTelegramBotsByAccount', async () => {

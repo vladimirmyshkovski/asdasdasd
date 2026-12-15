@@ -1,14 +1,19 @@
 import { Controller } from '@nestjs/common';
 import {
+  DeleteTelegramBotRequestDto,
+  DeleteTelegramBotResponseDto,
   GetTelegramBotByIdRequestDto,
   GetTelegramBotByIdResponseDto,
   GetTelegramBotsByAccountRequestDto,
   GetTelegramBotsByAccountResponseDto,
+  UpdateTelegramBotRequestDto,
+  UpdateTelegramBotResponseDto,
 } from './dto';
 import {
   CreateTelegramBotErrorCode,
   CreateTelegramBotRequest,
   CreateTelegramBotResponse,
+  DeleteTelegramBotErrorCode,
   GetTelegramBotByIdErrorCode,
   GetTelegramBotsCountByAccountRequest,
   GetTelegramBotsCountByAccountResponse,
@@ -16,6 +21,7 @@ import {
   HandleWebhookByBotIdResponse,
   TelegramBotServiceController,
   TelegramBotServiceControllerMethods,
+  UpdateTelegramBotErrorCode,
 } from '@kvads/proto/target/telegram/bot.pb';
 import { TelegramBotService } from './bot.service';
 import { TelegramProxy } from '../common/decorators/telegram-proxy.decorator';
@@ -66,6 +72,36 @@ export class TelegramBotController implements TelegramBotServiceController {
         error: { code: CreateTelegramBotErrorCode.UNRECOGNIZED, message: '' },
       };
     }
+  }
+
+  async updateTelegramBot(
+    request: UpdateTelegramBotRequestDto,
+  ): Promise<UpdateTelegramBotResponseDto> {
+    const data = await this.telegramBotService.updateTelegramBot(request);
+    if (data) {
+      return { success: { id: data.id } };
+    }
+    return {
+      error: {
+        code: UpdateTelegramBotErrorCode.UPDATED_BOT_DOES_NOT_EXIST,
+        message: 'Telegram bot not found',
+      },
+    };
+  }
+
+  async deleteTelegramBot(
+    request: DeleteTelegramBotRequestDto,
+  ): Promise<DeleteTelegramBotResponseDto> {
+    const data = await this.telegramBotService.deleteTelegramBot(request);
+    if (data) {
+      return { success: { id: data.id } };
+    }
+    return {
+      error: {
+        code: DeleteTelegramBotErrorCode.DELETED_BOT_DOES_NOT_EXIST,
+        message: 'Telegram bot not found',
+      },
+    };
   }
 
   /**

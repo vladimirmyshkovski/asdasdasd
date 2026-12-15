@@ -202,6 +202,12 @@ input CreateTelegramAppInput {
   phone: String!
 }
 
+input CreateTelegramBotInput {
+  name: String!
+  organizationId: String!
+  token: String!
+}
+
 input CreateTelegramChannelByIdInput {
   about: String
   accessHash: String!
@@ -351,6 +357,7 @@ type Mutation {
   createRole(createRoleData: CreateRoleInput!): CustomRoleModel!
   createTeam(createTeamData: CreateTeamInput!): TeamModel!
   createTelegramApp(createTelegramAppData: CreateTelegramAppInput!): TelegramAppModel!
+  createTelegramBot(createTelegramBotData: CreateTelegramBotInput!): TelegramBotModel!
   createTelegramChannels(createTelegramChannelsData: CreateTelegramChannelsInput!): CreateTelegramChannelsOutput!
   deactivateById(id: ID!): DeactivateByIdOutput!
   deleteMember(id: ID!): Boolean!
@@ -359,6 +366,7 @@ type Mutation {
   deleteRole(id: ID!): Boolean!
   deleteTeam(id: ID!): Boolean!
   deleteTelegramAppById(id: ID!): DeleteTelegramAppByIdOutput!
+  deleteTelegramBot(id: ID!, organizationId: ID!): Boolean!
   deleteTelegramChannelById(id: ID!): TelegramChannelModel!
   leaveOrganization(organizationId: ID!): LeaveOrganizationResult!
   lockEscrowFunds(idempotencyKey: String, organizationId: String!, resourceType: String!, taskId: String!, totalAmountCents: Int!): EscrowResponseModel!
@@ -378,6 +386,7 @@ type Mutation {
   updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
   updateRole(updateRoleData: UpdateRoleInput!): CustomRoleModel!
   updateTeam(updateTeamData: UpdateTeamInput!): TeamModel!
+  updateTelegramBot(updateTelegramBotData: UpdateTelegramBotInput!): TelegramBotModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
   verifyCodeByAppId(code: String!, id: String!): VerifyCodeByIdOutput!
   verifyCodeById(code: String!, id: String!): VerifyCodeByIdOutput!
@@ -605,6 +614,8 @@ type Query {
   getTelegramAppById(id: ID!): TelegramAppModel!
   getTelegramAppsByAccount: [TelegramAppModel!]!
   getTelegramAppsCountByAccount: GetTelegramAppsCountByAccountOutput!
+  getTelegramBotById(id: ID!, organizationId: ID!): TelegramBotModel!
+  getTelegramBotsByAccount(organizationId: ID!): [TelegramBotModel!]!
   getTelegramChannelById(id: ID!): TelegramChannelModel!
   getTelegramChannelsByAccount: [TelegramChannelModel!]!
   getTelegramChannelsCountByAccount: GetTelegramChannelsCountByAccountOutput!
@@ -682,6 +693,12 @@ type TelegramAppModel {
   updatedAt: DateTime!
 }
 
+type TelegramBotModel {
+  id: ID!
+  name: String!
+  organizationId: String!
+}
+
 type TelegramChannelInfoModel {
   about: String!
   adminsCount: Int!
@@ -748,6 +765,13 @@ input UpdateTeamInput {
   isPublic: Boolean
   name: String
   slug: String
+}
+
+input UpdateTelegramBotInput {
+  id: ID!
+  name: String
+  organizationId: String!
+  token: String
 }
 
 input UpdateTelegramChannelByIdInput {

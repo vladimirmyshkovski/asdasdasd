@@ -1,0 +1,124 @@
+---
+// Fragment route for the Telegram bots content region. It renders the same
+// components as the full pages, without a layout, and htmx swaps the result
+// into #main-content. Mutations set HX-Push-Url, so the address bar matches
+// what the region shows.
+export const partial = true;
+
+import BotsPage from '../../../components/telegram/bots/BotsPage.astro';
+import BotFormPage from '../../../components/telegram/bots/BotFormPage.astro';
+import {
+  createBotFromForm,
+  deleteBotById,
+  loadBots,
+  updateBotFromForm,
+} from '../../../server/telegram-bots';
+import {
+  validateBot,
+  type BotFormErrors,
+  type BotFormValues,
+} from '../../../utils/bot-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+type FormState = {
+  values: BotFormValues;
+  organizationId: string;
+  botId?: string;
+  errors: BotFormErrors;
+};
+
+let form: FormState | undefined;
+let alert: { kind: 'success' | 'error'; message: string } | undefined;
+let data;
+
+const readValues = (formData: FormData): BotFormValues => ({
+  name: String(formData.get('name') ?? ''),
+  token: String(formData.get('token') ?? ''),
+});
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const intent = formData.get('intent');
+  const org = String(formData.get('org') ?? '');
+
+  if (intent === 'delete') {
+    const id = String(formData.get('id') ?? '');
+    try {
+      await deleteBotById(id, org, token);
+      alert = { kind: 'success', message: 'Telegram bot deleted.' };
+    } catch (error) {
+      console.error('bot delete', error);
+      alert = { kind: 'error', message: 'Could not delete the bot.' };
+    }
+    Astro.response.headers.set('HX-Push-Url', `/telegram/bots?org=${org}`);
+  }
+
+  if (intent === 'create' || intent === 'update') {
+    const id = String(formData.get('id') ?? '');
+    const values = readValues(formData);
+    const errors = validateBot(values, {
+      tokenRequired: intent === 'create',
+    });
+
+    if (Object.keys(errors).length > 0) {
+      form = { values, organizationId: org, botId: id || undefined, errors };
+    } else {
+      try {
+        if (intent === 'update') {
+          await updateBotFromForm(id, values, org, token);
+        } else {
+          await createBotFromForm(values, org, token);
+        }
+        data = await loadBots({ org }, token);
+        alert = {
+          kind: 'success',
+          message:
+            intent === 'update' ? 'Telegram bot updated.' : 'Telegram bot created.',
+        };
+        Astro.response.headers.set(
+          'HX-Push-Url',
+          `/telegram/bots?org=${data.organizationId}`,
+        );
+      } catch (error) {
+        console.error('bot save', error);
+        form = {
+          values,
+          organizationId: org,
+          botId: id || undefined,
+          errors: {
+            form:
+              error instanceof Error
+                ? error.message
+                : 'Could not save the Telegram bot.',
+          },
+        };
+      }
+    }
+  }
+}
+
+if (!data) {
+  data = await loadBots(
+    { org: Astro.url.searchParams.get('org') },
+    token,
+  );
+}
+---
+
+{
+  form ? (
+    <BotFormPage
+      organizations={data.organizations}
+      organizationId={form.organizationId || data.organizationId}
+      botId={form.botId}
+      values={form.values}
+      errors={form.errors}
+    />
+  ) : (
+    <BotsPage {...data} alert={alert} />
+  )
+}
