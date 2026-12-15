@@ -2,19 +2,19 @@
 
 interface Props {
   id?: string;
-  amount?: number;
   value?: number;
+  currencyId?: string;
   errors?: {
     value?: string;
-    chainId?: string;
-  },
+    currencyId?: string;
+  };
   currencies?: {
     id: string;
     name: string;
     symbol: string;
-  }[]
+  }[];
 }
-const { id, amount, value, errors, currencies = [] } = Astro.props;
+const { id, value, currencyId, errors, currencies = [] } = Astro.props;
 ---
 <form method="POST">
   <div class="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
@@ -24,8 +24,19 @@ const { id, amount, value, errors, currencies = [] } = Astro.props;
           <span class="label-text">Currency</span>
         </label>
         <select id="currencyId" name="currencyId" class="select select-bordered">
-          { currencies.map((currency) => <option value={currency.id}>{currency.symbol}</option>) }
+          {!currencyId && <option value="" disabled selected>Choose a currency</option>}
+          { currencies.map((currency) => (
+            <option
+              value={currency.id}
+              selected={currency.id === currencyId}
+            >
+              {currency.symbol} ({currency.name})
+            </option>
+          )) }
         </select>
+        {errors && errors.currencyId && (
+          <span class="label-text-alt text-error">{errors.currencyId}</span>
+        )}
       </div>
       <div class="form-control">
         <label class="label" for="value">
@@ -36,10 +47,14 @@ const { id, amount, value, errors, currencies = [] } = Astro.props;
           name="value"
           placeholder="Value"
           class="input input-bordered"
+          min="1"
+          step="1"
           required
           value={value}
         />
-        {errors && errors.value && <p>{errors.value}</p>}
+        {errors && errors.value && (
+          <span class="label-text-alt text-error">{errors.value}</span>
+        )}
       </div>
       <div class="form-control mt-6">
         <button type="submit" class="btn btn-primary">

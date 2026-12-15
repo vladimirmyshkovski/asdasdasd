@@ -1,0 +1,55 @@
+---
+import Dashboard from '../../layouts/Dashboard.astro';
+import ApiKeyFormPage from '../../components/apikeys/ApiKeyFormPage.astro';
+import ApiKeysPage from '../../components/apikeys/ApiKeysPage.astro';
+import { createApiKeyFromForm, loadApiKeys } from '../../server/api-keys';
+import {
+  validateApiKey,
+  type ApiKeyFormErrors,
+  type ApiKeyFormValues,
+} from '../../utils/api-key-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const data = await loadApiKeys(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+const organizationId = data.organizationId;
+const values: ApiKeyFormValues = { name: '' };
+let errors: ApiKeyFormErrors = {};
+let created: { name: string; key: string } | undefined;
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.name = String(formData.get('name') ?? '');
+  const org = String(formData.get('org') ?? '') || organizationId;
+  errors = validateApiKey(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      const key = await createApiKeyFromForm(values.name, org, token);
+      created = { name: key.name, key: key.key ?? '' };
+    } catch (error) {
+      console.error('api key create', error);
+      errors.form =
+        error instanceof Error
+          ? error.message
+          : 'Could not create the API key.';
+    }
+  }
+}
+---
+
+<Dashboard title="New API key">
+  {
+    created ? (
+      <ApiKeysPage {...data} createdKey={created} />
+    ) : (
+      <ApiKeyFormPage {organizationId} {values} {errors} />
+    )
+  }
+</Dashboard>

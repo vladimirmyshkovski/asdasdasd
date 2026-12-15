@@ -1,27 +1,56 @@
 ---
-import Layout from '../../../../layouts/Dashboard.astro';
-import { getPaymentEvmInvoiceById } from '@kvads/gql/src';
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { loadInvoice } from '../../../../server/invoices';
+
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const id = Astro.params.id as string;
-let invoice: Awaited<ReturnType<typeof getPaymentEvmInvoiceById>>;
-try {
-  const invoice = await getPaymentEvmInvoiceById({ id }, { token , fetchPolicy});
-  if (!invoice.id) {
-  // return Astro.redirect('/404')
-  }
-} catch (error) {
-  console.error('error', error);
+
+const invoice = await loadInvoice(Astro.params.id as string, token);
+if (!invoice) {
+  return Astro.redirect('/404');
 }
+
+const date = (value?: string | null) =>
+  value ? new Date(value).toLocaleString() : '—';
 ---
-<Layout title="CMS plans">
-  <div class="flex flex-column justify-center align-center p-5">
-    <p>ID: { id }</p>
+
+<Dashboard title="Invoice">
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">
+        {invoice.amount.value.toLocaleString()}
+        {invoice.amount.currency.symbol}
+      </h1>
+      <a class="btn btn-outline" href="/payments/invoices">
+        All invoices
+      </a>
+    </div>
+
+    <div class="card w-full max-w-xl shadow-xl">
+      <div class="card-body">
+        <dl class="grid grid-cols-[10rem_1fr] gap-2">
+          <dt class="font-semibold">Currency</dt>
+          <dd>{invoice.amount.currency.name} ({invoice.amount.currency.symbol})</dd>
+          <dt class="font-semibold">Chain</dt>
+          <dd>{invoice.chainId}</dd>
+          <dt class="font-semibold">Starts</dt>
+          <dd>{date(invoice.startDate)}</dd>
+          <dt class="font-semibold">Ends</dt>
+          <dd>{date(invoice.endDate)}</dd>
+          <dt class="font-semibold">Created</dt>
+          <dd>{date(invoice.createdDate)}</dd>
+          <dt class="font-semibold">Updated</dt>
+          <dd>{date(invoice.updatedDate)}</dd>
+          <dt class="font-semibold">Invoice id</dt>
+          <dd class="break-all">{invoice.id}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <p class="text-sm">
+      Invoices are read-only here: payment-service has no update or delete yet.
+    </p>
   </div>
-</Layout>
-
-
-
+</Dashboard>

@@ -1,70 +1,85 @@
 ---
-import {
-  getPaymentEvmInvoicesByAccount
-} from '@kvads/gql/src';
-import Layout from '../../../layouts/Dashboard.astro';
+import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadInvoices } from '../../../server/invoices';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
-const fetchPolicy = 'network-only';
-
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
-type PaymentInvoices = NonNullable<Awaited<ReturnType<typeof getPaymentEvmInvoicesByAccount>>>;
-let invoices: PaymentInvoices = [];
-try {
-  invoices = await getPaymentEvmInvoicesByAccount({ token, fetchPolicy }) || []
-} catch (error) {
-  console.error('error', error);
-  return Astro.redirect('/404');
-}
+const invoices = await loadInvoices(token);
 ---
-<Layout title="CMS plans">
-  <div class="flex flex-column justify-center align-center p-20">
-    <div class="overflow-x-auto w-full">
-      <table class="table w-full">
-        <thead>
-        { invoices.length > 0 ? () =>
-          <tr>
-            <th>
-              <input id="general-checkbox" type="checkbox" class="checkbox checkbox-sm" />
-            </th>
-            <th>ID</th>
-          </tr>
-          :
-          <div class="flex flex-column justify-center align-center p-10 text-center">
-            <div>
-              <p>You don't have a single publication. </p>
-              <p>Create one new one.</p>
-              <a href={`/payment/invoices/create`} class="btn btn-primary">
-                Create new Invoice 
-              </a>
-            </div>
-          </div>
-        }
-        </thead>
-        <tbody>
-        { invoices.map((invoice) => 
-          <tr>
-            <td>
-              <input type="checkbox" class="checkbox checkbox-sm secondary-checkbox" />
-            </td>
-          <td>
-            <a
-              class="link link-primary"
-              href={`/payments/invoices/${invoice.id}`}
-            >
-              { invoice.id }
-             </a>
-           </td>
-          </tr>
-        )}
-        </tbody>
-      </table>
+
+<Dashboard title="Invoices">
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">Invoices</h1>
+      <a class="btn btn-primary" href="/payments/invoices/create">
+        Create invoice
+      </a>
     </div>
+
+    {
+      invoices === null ? (
+        <div role="alert" class="alert alert-error">
+          <span>Could not load invoices.</span>
+        </div>
+      ) : invoices.length > 0 ? (
+        <div class="card w-full shadow-xl">
+          <table class="table w-full">
+            <thead>
+              <tr>
+                <th>Amount</th>
+                <th>Currency</th>
+                <th>Chain</th>
+                <th>Starts</th>
+                <th>Ends</th>
+                <th>Created</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((invoice) => (
+                <tr>
+                  <td>{invoice.amount.value.toLocaleString()}</td>
+                  <td>{invoice.amount.currency.symbol}</td>
+                  <td>{invoice.chainId}</td>
+                  <td>
+                    {invoice.startDate
+                      ? new Date(invoice.startDate).toLocaleDateString()
+                      : '—'}
+                  </td>
+                  <td>
+                    {invoice.endDate
+                      ? new Date(invoice.endDate).toLocaleDateString()
+                      : '—'}
+                  </td>
+                  <td>
+                    {invoice.createdDate
+                      ? new Date(invoice.createdDate).toLocaleDateString()
+                      : '—'}
+                  </td>
+                  <td>
+                    <a
+                      class="btn btn-sm btn-outline"
+                      href={`/payments/invoices/${invoice.id}`}
+                    >
+                      Open
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="p-10 text-center">
+          <p>No invoices yet.</p>
+          <a class="btn btn-primary mt-3" href="/payments/invoices/create">
+            Create the first invoice
+          </a>
+        </div>
+      )
+    }
   </div>
-</Layout>
-
-
-
+</Dashboard>

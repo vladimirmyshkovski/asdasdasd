@@ -217,11 +217,16 @@ CRUD канала:
 
 | Path | File | Описание |
 |------|------|----------|
-| `/payments/invoices` | `payments/invoices/index.astro` | Список EVM-invoices (`getPaymentEvmInvoicesByAccount`) |
-| `/payments/invoices/create` | `create.astro` | Создание invoice |
-| `/payments/invoices/[id]` | `[id]/index.astro` | Карточка invoice |
-| `/payments/plans` | `payments/plans/index.ts` | API endpoint (пустой) |
-| `/payments/operations` | `payments/operations/index.ts` | API endpoint (пустой) |
+| `/payments/invoices` | `payments/invoices/index.astro` | Список EVM-invoices: сумма, валюта, chain, период (`getPaymentEvmInvoicesByAccount`) |
+| `/payments/invoices/create` | `create.astro` | Создание invoice; `utils/invoice-form.ts` не пускает `0`, дроби и пустую валюту |
+| `/payments/invoices/[id]` | `[id]/index.astro` | Карточка invoice; read-only — в payment-service нет update/delete |
+| `/api-keys` + `/partial`, `create` | `api-keys/*.astro` | Ключи сессионной организации: список, создание (плейнтекст показывается один раз), отзыв |
+| `/api-keys/[id]/revoke` | `[id]/revoke.astro` | No-JS подтверждение отзыва |
+
+API-ключи и инвойсы не входят в CMS-флоу: у них нет фрагментных форм в
+смысле decision F, кроме `api-keys/partial` (создание и отзыв). Логика —
+`server/api-keys.ts`, `server/invoices.ts`; валидация —
+`utils/api-key-form.ts`, `utils/invoice-form.ts`.
 
 ### Медиа
 
