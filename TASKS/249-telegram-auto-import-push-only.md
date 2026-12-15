@@ -1,8 +1,9 @@
 # Task #249: telegram-service — автоимпорт только по живым событиям, без catch-up
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/249-telegram-auto-import-push-only`
 **Source**: требование владельца — «импортировать только те сообщения, которые были выложены во время работы слушателя событий, а не вообще все новые».
+**Done**: PR #307 (squash `f610f091`, 2026-12-15) — слито в `develop`.
 
 ---
 
