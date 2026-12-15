@@ -1,10 +1,19 @@
 ---
-import Layout from '../../../layouts/Dashboard.astro';
-import AppTable from '../../../components/telegram/apps/AppTable.astro';
----
-<Layout title="Welcome to Astro.">
-    <div class="flex flex-column justify-center align-center p-20">
-        <AppTable />
-    </div>
-</Layout>
+import Dashboard from '../../../layouts/Dashboard.astro';
+import BotsPage from '../../../components/telegram/bots/BotsPage.astro';
+import { loadBots } from '../../../server/telegram-bots';
 
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const data = await loadBots(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+---
+
+<Dashboard title="Telegram bots">
+  <BotsPage {...data} />
+</Dashboard>

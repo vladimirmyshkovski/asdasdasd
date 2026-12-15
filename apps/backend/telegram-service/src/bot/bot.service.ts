@@ -2,11 +2,15 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import {
   CreateTelegramBotInputDto,
+  DeleteTelegramBotInputDto,
+  DeleteTelegramBotOutputDto,
   GetTelegramBotByIdInputDto,
   GetTelegramBotByIdOutputDto,
   CreateTelegramBotOutputDto,
   GetTelegramBotsByAccountIntputDto,
   GetTelegramBotsByAccountOutputDto,
+  UpdateTelegramBotInputDto,
+  UpdateTelegramBotOutputDto,
 } from './dto';
 import { logger } from './bot.logger';
 import { TelegramBotDatabaseProvider } from './providers/db.provider';
@@ -39,5 +43,17 @@ export class TelegramBotService {
     input: GetTelegramBotsByAccountIntputDto,
   ): Promise<number> {
     return await this.database.getTelegramBotsCountByAccount(input);
+  }
+
+  async updateTelegramBot(
+    input: UpdateTelegramBotInputDto,
+  ): Promise<UpdateTelegramBotOutputDto | null> {
+    return await this.database.updateTelegramBot(input);
+  }
+
+  async deleteTelegramBot(
+    input: DeleteTelegramBotInputDto,
+  ): Promise<DeleteTelegramBotOutputDto | null> {
+    return await this.database.deleteTelegramBot(input);
   }
 }

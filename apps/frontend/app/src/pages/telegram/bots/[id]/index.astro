@@ -1,0 +1,59 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { loadBot, loadBots } from '../../../../server/telegram-bots';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+const { organizationId } = await loadBots(
+  { org: Astro.url.searchParams.get('org') },
+  token,
+);
+const bot = await loadBot(id, organizationId, token);
+if (!bot) {
+  return Astro.redirect('/telegram/bots?notFound=1');
+}
+
+const listHref = `/telegram/bots?org=${organizationId}`;
+---
+
+<Dashboard title={`Telegram bot ${bot.name}`}>
+  <div id="main-content" class="p-5 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">{bot.name}</h1>
+      <div class="flex gap-2">
+        <a
+          class="btn btn-sm btn-outline btn-primary"
+          href={`/telegram/bots/${id}/update?org=${organizationId}`}
+        >
+          Edit
+        </a>
+        <a
+          class="btn btn-sm btn-outline btn-error"
+          href={`/telegram/bots/${id}/delete?org=${organizationId}`}
+        >
+          Delete
+        </a>
+        <a class="btn btn-sm btn-outline" href={listHref}>Back</a>
+      </div>
+    </div>
+
+    <div class="card w-full max-w-lg shadow-xl">
+      <div class="card-body">
+        <p>
+          <span class="font-semibold">Organization:</span>
+          <a class="link link-primary" href={`/organizations/${bot.organizationId}`}>
+            {bot.organizationId}
+          </a>
+        </p>
+        <p><span class="font-semibold">Bot id:</span> <span class="break-all">{bot.id}</span></p>
+        <p class="text-sm">
+          The token is write-only and is never shown after creation.
+        </p>
+      </div>
+    </div>
+  </div>
+</Dashboard>

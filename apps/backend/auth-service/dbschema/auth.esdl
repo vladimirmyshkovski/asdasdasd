@@ -12,7 +12,8 @@ module auth {
 		CmsPostRead, CmsPostResend,
 		TaskCreate, TaskCancel, TaskModerate,
 		TelegramAppCreate, TelegramAppRead, TelegramAppUpdate, TelegramAppDelete,
-		TelegramChannelCreate, TelegramChannelRead, TelegramChannelUpdate, TelegramChannelDelete
+		TelegramChannelCreate, TelegramChannelRead, TelegramChannelUpdate, TelegramChannelDelete,
+		TelegramBotCreate, TelegramBotRead, TelegramBotUpdate, TelegramBotDelete
 	>;
 
 	scalar type TeamRole extending enum<Maintainer, Contributor, Viewer>;
@@ -122,6 +123,8 @@ module auth {
 			Permission.TelegramAppUpdate, Permission.TelegramAppDelete,
 			Permission.TelegramChannelCreate, Permission.TelegramChannelRead,
 			Permission.TelegramChannelUpdate, Permission.TelegramChannelDelete,
+			Permission.TelegramBotCreate, Permission.TelegramBotRead,
+			Permission.TelegramBotUpdate, Permission.TelegramBotDelete,
 		]));
 
 	function create_manager_role(organization: Organization) -> tuple<str, array<Permission>>
@@ -132,6 +135,7 @@ module auth {
 			Permission.TaskCreate, Permission.TaskCancel, Permission.TaskModerate,
 			Permission.TelegramAppRead, Permission.TelegramChannelRead,
 			Permission.TelegramChannelCreate, Permission.TelegramChannelUpdate,
+			Permission.TelegramBotRead,
 		]));
 
 	function create_accountant_role(organization: Organization) -> tuple<str, array<Permission>>

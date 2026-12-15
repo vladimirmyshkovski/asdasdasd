@@ -1,0 +1,133 @@
+---
+import type { BotsData } from '../../../server/telegram-bots';
+
+const { organizations, organizationId, bots, alert } =
+  Astro.props as BotsData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
+const rows = bots;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold">Telegram bots</h1>
+    <a
+      class="btn btn-primary"
+      href={organizationId
+        ? `/telegram/bots/create?org=${organizationId}`
+        : '/telegram/bots/create'}
+    >
+      Create bot
+    </a>
+  </div>
+
+  {
+    alert && (
+      <div
+        role="alert"
+        class={`alert ${alert.kind === 'success' ? 'alert-success' : 'alert-error'}`}
+      >
+        <span>{alert.message}</span>
+      </div>
+    )
+  }
+
+  {
+    organizations.length > 0 && (
+      <form
+        method="get"
+        action="/telegram/bots"
+        hx-get="/telegram/bots/partial"
+        hx-target="#main-content"
+        hx-swap="outerHTML"
+        hx-trigger="change"
+        class="flex flex-wrap items-end gap-4"
+      >
+        <label class="form-control">
+          <span class="label-text">Organization</span>
+          <select name="org" class="select select-bordered">
+            {organizations.map((org) => (
+              <option value={org.id} selected={org.id === organizationId}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-outline">
+          Apply
+        </button>
+      </form>
+    )
+  }
+
+  {
+    organizations.length === 0 ? (
+      <div class="p-10 text-center">
+        <p>No organization yet; bots belong to one.</p>
+        <a class="btn btn-primary mt-3" href="/organizations/create">
+          Create organization
+        </a>
+      </div>
+    ) : rows.length > 0 ? (
+      <div class="card w-full shadow-xl">
+        <table class="table w-full">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((bot) => (
+              <tr>
+                <td>
+                  <a
+                    class="link link-primary"
+                    href={`/telegram/bots/${bot.id}?org=${organizationId}`}
+                  >
+                    {bot.name}
+                  </a>
+                </td>
+                <td>
+                  <div class="flex gap-2">
+                    <a
+                      class="btn btn-sm btn-outline btn-primary"
+                      href={`/telegram/bots/${bot.id}/update?org=${organizationId}`}
+                    >
+                      Edit
+                    </a>
+                    <form
+                      method="post"
+                      action={`/telegram/bots/${bot.id}/delete?org=${organizationId}`}
+                      hx-post="/telegram/bots/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="id" value={bot.id} />
+                      <input
+                        type="hidden"
+                        name="org"
+                        value={organizationId}
+                      />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="p-10 text-center">
+        <p>No Telegram bots in this organization.</p>
+      </div>
+    )
+  }
+</div>

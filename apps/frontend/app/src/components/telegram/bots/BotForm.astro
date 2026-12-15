@@ -1,0 +1,84 @@
+---
+import type { BotFormErrors, BotFormValues } from '../../../utils/bot-form';
+
+interface Props {
+  intent: 'create' | 'update';
+  /** No-JS fallback target; htmx posts to the fragment route instead. */
+  action: string;
+  organizationId: string;
+  botId?: string;
+  values: BotFormValues;
+  errors?: BotFormErrors;
+}
+
+const { intent, action, organizationId, botId, values, errors = {} } =
+  Astro.props;
+const isCreate = intent === 'create';
+const cancelHref = botId
+  ? `/telegram/bots/${botId}?org=${organizationId}`
+  : `/telegram/bots?org=${organizationId}`;
+---
+
+<form
+  method="POST"
+  action={action}
+  hx-post="/telegram/bots/partial"
+  hx-target="#main-content"
+  hx-swap="outerHTML"
+  class="flex flex-col gap-4 w-full max-w-lg"
+>
+  <input type="hidden" name="intent" value={intent} />
+  <input type="hidden" name="org" value={organizationId} />
+  {botId && <input type="hidden" name="id" value={botId} />}
+
+  <div class="form-control">
+    <label class="label" for="name">
+      <span class="label-text">Name</span>
+    </label>
+    <input
+      id="name"
+      class="input input-bordered"
+      type="text"
+      name="name"
+      placeholder="Helper bot"
+      value={values.name}
+      aria-invalid={Boolean(errors.name)}
+      required
+    />
+    {errors.name && <p class="text-error text-sm">{errors.name}</p>}
+  </div>
+
+  <div class="form-control">
+    <label class="label" for="token">
+      <span class="label-text">
+        Token{isCreate ? '' : ' (optional)'}
+      </span>
+    </label>
+    <input
+      id="token"
+      class="input input-bordered font-mono"
+      type="password"
+      name="token"
+      autocomplete="off"
+      placeholder={isCreate ? '123456:ABC…' : 'Leave blank to keep the current token'}
+      value={values.token}
+      aria-invalid={Boolean(errors.token)}
+      required={isCreate}
+    />
+    {errors.token && <p class="text-error text-sm">{errors.token}</p>}
+    {
+      !isCreate && (
+        <span class="label-text-alt mt-1">
+          The token is write-only; the stored one is never shown.
+        </span>
+      )
+    }
+  </div>
+
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-primary">
+      {isCreate ? 'Create' : 'Save'}
+    </button>
+    <a class="btn btn-ghost" href={cancelHref}>Cancel</a>
+  </div>
+</form>

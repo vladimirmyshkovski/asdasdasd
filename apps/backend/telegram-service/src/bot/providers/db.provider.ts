@@ -2,18 +2,24 @@ import { LoggerService } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import {
   createTelegramBot,
+  deleteTelegramBot,
   getTelegramBotById,
   getTelegramBotsByAccount,
   getTelegramBotsCountByAccount,
+  updateTelegramBot,
 } from '@apps/backend/telegram-service/edgeql/queries';
 import { GelService } from '@kvads/gel-module';
 import {
   CreateTelegramBotInputDto,
+  DeleteTelegramBotInputDto,
+  DeleteTelegramBotOutputDto,
   GetTelegramBotByIdInputDto,
   GetTelegramBotByIdOutputDto,
   CreateTelegramBotOutputDto,
   GetTelegramBotsByAccountIntputDto,
   GetTelegramBotsByAccountOutputDto,
+  UpdateTelegramBotInputDto,
+  UpdateTelegramBotOutputDto,
 } from '../dto';
 import { logger } from '../bot.logger';
 
@@ -45,5 +51,17 @@ export class TelegramBotDatabaseProvider {
     input: GetTelegramBotsByAccountIntputDto,
   ): Promise<number> {
     return getTelegramBotsCountByAccount(this.$gel.client, input);
+  }
+
+  async updateTelegramBot(
+    input: UpdateTelegramBotInputDto,
+  ): Promise<UpdateTelegramBotOutputDto | null> {
+    return await updateTelegramBot(this.$gel.client, input);
+  }
+
+  async deleteTelegramBot(
+    input: DeleteTelegramBotInputDto,
+  ): Promise<DeleteTelegramBotOutputDto | null> {
+    return await deleteTelegramBot(this.$gel.client, input);
   }
 }
