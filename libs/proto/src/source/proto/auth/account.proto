@@ -15,9 +15,18 @@ message GetCurrentAccountRequest {
   string authToken = 1;
 }
 
+message AccountMembership {
+  string organization_id = 1;
+  string organization_name = 2;
+  string role_id = 3;
+  string role_name = 4;
+  repeated string permissions = 5;
+}
+
 message GetCurrentAccountSuccessResponse {
   string account = 1;
   optional string email = 2;
+  repeated AccountMembership memberships = 3;
 }
 
 message GetCurrentAccountErrorResponse {

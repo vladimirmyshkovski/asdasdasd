@@ -204,6 +204,10 @@ CRUD канала:
 - GraphQL: `getTelegramBotsByAccount(organizationId)`, `getTelegramBotById`,
   `createTelegramBot`, `updateTelegramBot`, `deleteTelegramBot`; права
   `TelegramBotCreate/Read/Update/Delete` (Admin — все, Manager — Read).
+- Кнопки Create/Edit/Delete скрываются по правам из `getCurrentAccount`
+  (`memberships[].permissions`, `Owner` — все права) через
+  `src/utils/permissions.ts`; прямой заход на `create`/`update`/`delete`
+  без права редиректит.
 - Валидация — `src/utils/bot-form.ts`, покрыта `bot-form.test.ts`.
 
 ### Multi-tenancy

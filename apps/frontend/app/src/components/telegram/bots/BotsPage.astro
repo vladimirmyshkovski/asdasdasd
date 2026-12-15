@@ -1,24 +1,32 @@
 ---
 import type { BotsData } from '../../../server/telegram-bots';
+import { hasPermission } from '../../../utils/permissions';
 
-const { organizations, organizationId, bots, alert } =
+const { organizations, organizationId, bots, permissions, alert } =
   Astro.props as BotsData & {
     alert?: { kind: 'success' | 'error'; message: string };
   };
 const rows = bots;
+const canCreate = hasPermission(permissions, 'TelegramBotCreate');
+const canUpdate = hasPermission(permissions, 'TelegramBotUpdate');
+const canDelete = hasPermission(permissions, 'TelegramBotDelete');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Telegram bots</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/telegram/bots/create?org=${organizationId}`
-        : '/telegram/bots/create'}
-    >
-      Create bot
-    </a>
+    {
+      canCreate && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/telegram/bots/create?org=${organizationId}`
+            : '/telegram/bots/create'}
+        >
+          Create bot
+        </a>
+      )
+    }
   </div>
 
   {
@@ -90,33 +98,37 @@ const rows = bots;
                 </td>
                 <td>
                   <div class="flex gap-2">
-                    <a
-                      class="btn btn-sm btn-outline btn-primary"
-                      href={`/telegram/bots/${bot.id}/update?org=${organizationId}`}
-                    >
-                      Edit
-                    </a>
-                    <form
-                      method="post"
-                      action={`/telegram/bots/${bot.id}/delete?org=${organizationId}`}
-                      hx-post="/telegram/bots/partial"
-                      hx-target="#main-content"
-                      hx-swap="outerHTML"
-                    >
-                      <input type="hidden" name="intent" value="delete" />
-                      <input type="hidden" name="id" value={bot.id} />
-                      <input
-                        type="hidden"
-                        name="org"
-                        value={organizationId}
-                      />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline btn-error"
+                    {canUpdate && (
+                      <a
+                        class="btn btn-sm btn-outline btn-primary"
+                        href={`/telegram/bots/${bot.id}/update?org=${organizationId}`}
                       >
-                        Delete
-                      </button>
-                    </form>
+                        Edit
+                      </a>
+                    )}
+                    {canDelete && (
+                      <form
+                        method="post"
+                        action={`/telegram/bots/${bot.id}/delete?org=${organizationId}`}
+                        hx-post="/telegram/bots/partial"
+                        hx-target="#main-content"
+                        hx-swap="outerHTML"
+                      >
+                        <input type="hidden" name="intent" value="delete" />
+                        <input type="hidden" name="id" value={bot.id} />
+                        <input
+                          type="hidden"
+                          name="org"
+                          value={organizationId}
+                        />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline btn-error"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    )}
                   </div>
                 </td>
               </tr>

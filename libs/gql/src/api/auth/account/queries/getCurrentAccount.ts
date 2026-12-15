@@ -9,7 +9,14 @@ const GET_CURRENT_ACCOUNT = gql(`
       id,
       email,
       name,
-      avatarUrl
+      avatarUrl,
+      memberships {
+        organizationId,
+        organizationName,
+        roleId,
+        roleName,
+        permissions
+      }
     }
   }
 `);

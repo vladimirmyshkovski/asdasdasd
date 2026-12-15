@@ -2,10 +2,19 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccountMembershipModel {
+  organizationId: ID!
+  organizationName: String!
+  permissions: [String!]!
+  roleId: ID!
+  roleName: String!
+}
+
 type AccountModel {
   avatarUrl: String
   email: String!
   id: ID!
+  memberships: [AccountMembershipModel!]!
   name: String
 }
 

@@ -13,7 +13,7 @@
     "astro": "astro",
     "lint": "eslint --ext .astro,.ts,.js src",
     "lint:fix": "eslint --ext .astro,.ts,.js src --fix",
-    "test": "node --experimental-strip-types --experimental-require-module --test src/utils/sanitize.test.ts src/utils/public-channels.test.ts src/utils/channel-form.test.ts src/utils/form.test.ts src/utils/plan-form.test.ts src/utils/publication-form.test.ts src/utils/team-form.test.ts src/layouts/layout.a11y.test.ts src/utils/order-form.test.ts src/utils/member-form.test.ts src/utils/role-form.test.ts src/utils/invitation-form.test.ts src/utils/api-key-form.test.ts src/utils/invoice-form.test.ts src/utils/bot-form.test.ts",
+    "test": "node --experimental-strip-types --experimental-require-module --test src/utils/sanitize.test.ts src/utils/public-channels.test.ts src/utils/channel-form.test.ts src/utils/form.test.ts src/utils/plan-form.test.ts src/utils/publication-form.test.ts src/utils/team-form.test.ts src/layouts/layout.a11y.test.ts src/utils/order-form.test.ts src/utils/member-form.test.ts src/utils/role-form.test.ts src/utils/invitation-form.test.ts src/utils/api-key-form.test.ts src/utils/invoice-form.test.ts src/utils/bot-form.test.ts src/utils/permissions.test.ts",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check": "astro check"
   },

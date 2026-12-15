@@ -32,6 +32,16 @@ describe('AuthService', () => {
     provider.getCurrentAccount.mockResolvedValueOnce({
       id: 'account-1',
       email: 'user@example.com',
+      memberships: [
+        {
+          organization: { id: 'org-1', name: 'Org One' },
+          role: {
+            id: 'role-1',
+            name: 'Admin',
+            permissions: ['TelegramBotCreate', 'Owner'],
+          },
+        },
+      ],
     });
 
     const response = await service.getCurrentAccount({
@@ -42,6 +52,15 @@ describe('AuthService', () => {
     expect(response.success).toEqual({
       account: 'account-1',
       email: 'user@example.com',
+      memberships: [
+        {
+          organizationId: 'org-1',
+          organizationName: 'Org One',
+          roleId: 'role-1',
+          roleName: 'Admin',
+          permissions: ['TelegramBotCreate', 'Owner'],
+        },
+      ],
     });
   });
 });
