@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsUUID } from 'class-validator';
 import {
+  AccountMembership,
   AuthServiceErrorCode,
   GetCurrentAccountErrorResponse,
   GetCurrentAccountRequest,
@@ -29,6 +30,12 @@ export class GetCurrentAccountSuccessResponseDto implements GetCurrentAccountSuc
     required: false,
   })
   email?: string;
+
+  @ApiProperty({
+    description: 'Organization memberships with role permissions',
+    required: false,
+  })
+  memberships: AccountMembership[];
 }
 
 export class GetCurrentAccountErrorResponseDto implements GetCurrentAccountErrorResponse {

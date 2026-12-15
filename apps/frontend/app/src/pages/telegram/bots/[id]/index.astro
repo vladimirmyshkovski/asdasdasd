@@ -1,6 +1,7 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import { loadBot, loadBots } from '../../../../server/telegram-bots';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -8,7 +9,7 @@ if (!token) {
 }
 
 const id = Astro.params.id as string;
-const { organizationId } = await loadBots(
+const { organizationId, permissions } = await loadBots(
   { org: Astro.url.searchParams.get('org') },
   token,
 );
@@ -25,18 +26,26 @@ const listHref = `/telegram/bots?org=${organizationId}`;
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-2xl font-semibold">{bot.name}</h1>
       <div class="flex gap-2">
-        <a
-          class="btn btn-sm btn-outline btn-primary"
-          href={`/telegram/bots/${id}/update?org=${organizationId}`}
-        >
-          Edit
-        </a>
-        <a
-          class="btn btn-sm btn-outline btn-error"
-          href={`/telegram/bots/${id}/delete?org=${organizationId}`}
-        >
-          Delete
-        </a>
+        {
+          hasPermission(permissions, 'TelegramBotUpdate') && (
+            <a
+              class="btn btn-sm btn-outline btn-primary"
+              href={`/telegram/bots/${id}/update?org=${organizationId}`}
+            >
+              Edit
+            </a>
+          )
+        }
+        {
+          hasPermission(permissions, 'TelegramBotDelete') && (
+            <a
+              class="btn btn-sm btn-outline btn-error"
+              href={`/telegram/bots/${id}/delete?org=${organizationId}`}
+            >
+              Delete
+            </a>
+          )
+        }
         <a class="btn btn-sm btn-outline" href={listHref}>Back</a>
       </div>
     </div>

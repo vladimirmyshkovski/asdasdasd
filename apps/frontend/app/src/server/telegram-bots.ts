@@ -36,7 +36,12 @@ export async function loadBots(
       [])
     : [];
 
-  return { organizations, organizationId, bots };
+  const permissions =
+    account?.memberships?.find(
+      (membership) => membership.organizationId === organizationId,
+    )?.permissions ?? [];
+
+  return { organizations, organizationId, bots, permissions };
 }
 
 export type BotsData = Awaited<ReturnType<typeof loadBots>>;

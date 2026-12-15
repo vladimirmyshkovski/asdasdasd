@@ -11,6 +11,20 @@ import {
   UpdateAccountResponse,
 } from '@kvads/proto/target/auth/account.pb';
 
+type AccountWithMemberships = NonNullable<
+  Awaited<ReturnType<AuthDatabaseProvider['getCurrentAccount']>>
+>;
+
+function toMemberships(account: AccountWithMemberships | null | undefined) {
+  return (account?.memberships ?? []).map((membership) => ({
+    organizationId: membership.organization.id,
+    organizationName: membership.organization.name,
+    roleId: membership.role.id,
+    roleName: membership.role.name,
+    permissions: [...membership.role.permissions],
+  }));
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -35,6 +49,7 @@ export class AuthService {
             success: {
               account: user.id,
               email: success && success.email ? success.email : '',
+              memberships: toMemberships(success),
             },
           };
         }
@@ -44,6 +59,7 @@ export class AuthService {
           success: {
             account: success.id,
             email: success && success.email ? success.email : '',
+            memberships: toMemberships(success),
           },
         };
       } else {

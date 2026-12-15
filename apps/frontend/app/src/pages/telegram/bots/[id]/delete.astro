@@ -1,6 +1,7 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import { deleteBotById, loadBot, loadBots } from '../../../../server/telegram-bots';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -8,10 +9,13 @@ if (!token) {
 }
 
 const id = Astro.params.id as string;
-const { organizationId } = await loadBots(
+const { organizationId, permissions } = await loadBots(
   { org: Astro.url.searchParams.get('org') },
   token,
 );
+if (!hasPermission(permissions, 'TelegramBotDelete')) {
+  return Astro.redirect(`/telegram/bots/${id}?org=${organizationId}`);
+}
 const bot = await loadBot(id, organizationId, token);
 if (!bot) {
   return Astro.redirect('/telegram/bots');

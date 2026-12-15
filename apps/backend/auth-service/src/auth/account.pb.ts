@@ -19,9 +19,18 @@ export interface GetCurrentAccountRequest {
   authToken: string;
 }
 
+export interface AccountMembership {
+  organizationId: string;
+  organizationName: string;
+  roleId: string;
+  roleName: string;
+  permissions: string[];
+}
+
 export interface GetCurrentAccountSuccessResponse {
   account: string;
   email?: string | undefined;
+  memberships: AccountMembership[];
 }
 
 export interface GetCurrentAccountErrorResponse {

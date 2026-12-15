@@ -29,6 +29,13 @@ export class AccountResolver {
         return {
           id: success.account,
           email: success.email ?? '',
+          memberships: (success.memberships ?? []).map((membership) => ({
+            organizationId: membership.organizationId,
+            organizationName: membership.organizationName,
+            roleId: membership.roleId,
+            roleName: membership.roleName,
+            permissions: membership.permissions ?? [],
+          })),
         };
       }
 
