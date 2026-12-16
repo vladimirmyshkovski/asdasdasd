@@ -1,5 +1,6 @@
 select PublicationActionOrderExecution {
   id,
+  status,
   order: {
     id
   },

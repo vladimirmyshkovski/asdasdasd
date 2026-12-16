@@ -18,11 +18,20 @@ service PublicationActionOrderService {
   rpc GetPublicationEmojisOrderById (GetPublicationEmojisOrderByIdRequest) returns (GetPublicationEmojisOrderByIdResponse) {}
   rpc GetPublicationEmojisOrderExecutionById (GetPublicationEmojisOrderExecutionByIdRequest) returns (GetPublicationEmojisOrderExecutionByIdResponse) {}
   rpc GetPublicationEmojisOrderExecutionsByActor (GetPublicationEmojisOrderExecutionsByActorRequest) returns (GetPublicationEmojisOrderExecutionsByActorResponse) {}
+
+  rpc UpdatePublicationOrder (UpdatePublicationOrderRequest) returns (UpdatePublicationOrderResponse) {}
+  rpc CancelPublicationOrder (CancelPublicationOrderRequest) returns (CancelPublicationOrderResponse) {}
+  rpc UpdatePublicationOrderExecution (UpdatePublicationOrderExecutionRequest) returns (UpdatePublicationOrderExecutionResponse) {}
+  rpc CancelPublicationOrderExecution (CancelPublicationOrderExecutionRequest) returns (CancelPublicationOrderExecutionResponse) {}
 }
 
 
 enum PublicationActionOrderServiceErrorCode {
   PUBLICATION_EMOJIS_ORDER_DOES_NOT_EXIST = 0;
+  PUBLICATION_ACTION_ORDER_DOES_NOT_EXIST = 1;
+  PUBLICATION_ACTION_ORDER_EXECUTION_DOES_NOT_EXIST = 2;
+  PUBLICATION_ACTION_ORDER_INVALID_STATE = 3;
+  PUBLICATION_ACTION_ORDER_INVALID_INPUT = 4;
 }
 
 message OrderActor {
@@ -107,6 +116,7 @@ message GetPublicationJoinsOrderByIdSuccessResponse {
   string startDate = 5;
   string endDate = 6;
   optional string expireDate = 7;
+  string status = 8;
 }
 
 message GetPublicationJoinsOrderByIdErrorResponse {
@@ -137,6 +147,7 @@ message GetPublicationJoinsOrderExecutionByIdSuccessResponse {
   OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
+  string status = 6;
 }
 
 message GetPublicationJoinsOrderExecutionByIdErrorResponse {
@@ -230,6 +241,7 @@ message GetPublicationViewsOrderByIdSuccessResponse {
   string startDate = 5;
   string endDate = 6;
   optional string expireDate = 7;
+  string status = 8;
 }
 
 message GetPublicationViewsOrderByIdErrorResponse {
@@ -260,6 +272,7 @@ message GetPublicationViewsOrderExecutionByIdSuccessResponse {
   OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
+  string status = 6;
 }
 
 message GetPublicationViewsOrderExecutionByIdErrorResponse {
@@ -358,6 +371,7 @@ message GetPublicationEmojisOrderByIdSuccessResponse {
   string startDate = 5;
   string endDate = 6;
   optional string expireDate = 7;
+  string status = 8;
 }
 
 message GetPublicationEmojisOrderByIdErrorResponse {
@@ -388,6 +402,7 @@ message GetPublicationEmojisOrderExecutionByIdSuccessResponse {
   OrderActor actor = 3;
   string startDate = 4;
   string endDate = 5;
+  string status = 6;
 }
 
 message GetPublicationEmojisOrderExecutionByIdErrorResponse {
@@ -425,5 +440,114 @@ message GetPublicationEmojisOrderExecutionsByActorResponse {
   oneof response {
     GetPublicationEmojisOrderExecutionsByActorSuccessResponse success = 1;
     GetPublicationEmojisOrderExecutionsByActorErrorResponse error = 2;
+  }
+}
+
+
+message UpdatePublicationOrderRequest {
+  string id = 1;
+  // Absent or empty keeps the stored value.
+  optional string startDate = 2;
+  optional string endDate = 3;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
+}
+
+message UpdatePublicationOrderSuccessResponse {
+  string id = 1;
+}
+
+message UpdatePublicationOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePublicationOrderResponse {
+  oneof response {
+    UpdatePublicationOrderSuccessResponse success = 1;
+    UpdatePublicationOrderErrorResponse error = 2;
+  }
+}
+
+
+message CancelPublicationOrderRequest {
+  string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
+}
+
+message CancelPublicationOrderSuccessResponse {
+  string id = 1;
+  string status = 2;
+}
+
+message CancelPublicationOrderErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CancelPublicationOrderResponse {
+  oneof response {
+    CancelPublicationOrderSuccessResponse success = 1;
+    CancelPublicationOrderErrorResponse error = 2;
+  }
+}
+
+
+message UpdatePublicationOrderExecutionRequest {
+  string id = 1;
+  // Absent or empty keeps the stored value.
+  optional OrderActor actor = 2;
+  optional string startDate = 3;
+  optional string endDate = 4;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
+}
+
+message UpdatePublicationOrderExecutionSuccessResponse {
+  string id = 1;
+}
+
+message UpdatePublicationOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdatePublicationOrderExecutionResponse {
+  oneof response {
+    UpdatePublicationOrderExecutionSuccessResponse success = 1;
+    UpdatePublicationOrderExecutionErrorResponse error = 2;
+  }
+}
+
+
+message CancelPublicationOrderExecutionRequest {
+  string id = 1;
+
+  // Tenant scope injected from the authenticated caller; cms-service
+  // overwrites it from gRPC metadata and rejects a missing value.
+  optional string organizationId = 100;
+}
+
+message CancelPublicationOrderExecutionSuccessResponse {
+  string id = 1;
+  string status = 2;
+}
+
+message CancelPublicationOrderExecutionErrorResponse {
+  PublicationActionOrderServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message CancelPublicationOrderExecutionResponse {
+  oneof response {
+    CancelPublicationOrderExecutionSuccessResponse success = 1;
+    CancelPublicationOrderExecutionErrorResponse error = 2;
   }
 }

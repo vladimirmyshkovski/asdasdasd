@@ -5,12 +5,33 @@ type Order = NonNullable<Awaited<ReturnType<typeof getPublicationOrderById>>>;
 
 const { order } = Astro.props as { order: Order };
 const publicationId = order.publication?.id;
+const editable = order.status !== 'Canceled' && order.status !== 'Completed';
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Order {order.kind ?? ''}</h1>
     <div class="flex gap-2">
+      {
+        editable && (
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/cms/orders/${order.id}/update`}
+          >
+            Update
+          </a>
+        )
+      }
+      {
+        editable && (
+          <a
+            class="btn btn-sm btn-outline btn-error"
+            href={`/cms/orders/${order.id}/cancel`}
+          >
+            Cancel
+          </a>
+        )
+      }
       <a
         class="btn btn-sm btn-outline"
         href={`/cms/executions?order=${order.id}`}
@@ -33,6 +54,14 @@ const publicationId = order.publication?.id;
       <p><span class="font-semibold">Id:</span> {order.id}</p>
       <p><span class="font-semibold">Status:</span> {order.status ?? '—'}</p>
       <p><span class="font-semibold">Count:</span> {order.count}</p>
+      <p>
+        <span class="font-semibold">Start date:</span>
+        {order.startDate ? String(order.startDate) : '—'}
+      </p>
+      <p>
+        <span class="font-semibold">End date:</span>
+        {order.endDate ? String(order.endDate) : '—'}
+      </p>
       <p><span class="font-semibold">Amount id:</span> {order.amountId}</p>
       {
         publicationId && (

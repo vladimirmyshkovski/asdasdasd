@@ -144,7 +144,7 @@ export class OrderLifecycleService {
       success: {
         executions: nullToUndefined(
           executions,
-        ) as GetPublicationEmojisOrderExecutionByIdSuccessResponse[],
+        ) as unknown as GetPublicationEmojisOrderExecutionByIdSuccessResponse[],
       },
     };
   }

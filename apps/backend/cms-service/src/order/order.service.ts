@@ -41,7 +41,14 @@ import { resolveTreasuryAccountId } from './payment/treasury';
 import { OrderReactionService } from './reaction/order.reaction.service';
 import { OrderLifecycleService } from './lifecycle/order.lifecycle.service';
 import { requireOrganizationId } from '../common/require-organization-id';
-import { assertDateRange } from '../common/validation';
+import { assertDateRange, parseIsoDate } from '../common/validation';
+import { CmsServiceError } from '@kvads/common-module';
+import type {
+  CancelPublicationOrderRequest,
+  CancelPublicationOrderExecutionRequest,
+  UpdatePublicationOrderExecutionRequest,
+  UpdatePublicationOrderRequest,
+} from '@kvads/proto/target/cms/order/order.pb';
 import { calculateOrderAmount } from './order.amount';
 
 @Injectable()
@@ -496,5 +503,180 @@ export class PublicationActionOrderService {
     request: GetPublicationEmojisOrderExecutionByOrderAndAppArgs,
   ): Promise<boolean> {
     return this.orderLifecycleService.hasUserExecutedOrder(request);
+  }
+
+  // ===== Generic update/cancel =====
+
+  private resolveSchedule(
+    current: { startDate: string; endDate: string },
+    patch: { startDate?: string | null; endDate?: string | null },
+  ): { startDate: string; endDate: string } {
+    const patchStart = patch.startDate?.trim();
+    const patchEnd = patch.endDate?.trim();
+    const start = patchStart ? parseIsoDate(patchStart, 'start') : undefined;
+    const end = patchEnd ? parseIsoDate(patchEnd, 'end') : undefined;
+    const startDate = start ?? new Date(current.startDate);
+    const endDate = end ?? new Date(current.endDate);
+    if (startDate.getTime() >= endDate.getTime()) {
+      throw new CmsServiceError({
+        code: 'INVALID_START_DATE',
+        message: 'Start date must be before end date',
+      });
+    }
+    return {
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+    };
+  }
+
+  async updatePublicationOrder(
+    request: UpdatePublicationOrderRequest,
+  ): Promise<{ id: string }> {
+    const organizationId = requireOrganizationId(request);
+    const current = await this.database.getPublicationActionOrderById({
+      id: request.id,
+      organizationId,
+    });
+    if (!current) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order ${request.id} not found`,
+      });
+    }
+    if (current.status === 'Canceled' || current.status === 'Completed') {
+      throw new CmsServiceError({
+        code: 'INVALID_STATUS',
+        message: `Order ${request.id} is ${current.status} and cannot be updated`,
+      });
+    }
+    const schedule = this.resolveSchedule(current, request);
+    const updated = await this.database.updatePublicationOrder({
+      id: request.id,
+      organizationId,
+      ...schedule,
+    });
+    if (!updated) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order ${request.id} not found`,
+      });
+    }
+    return { id: updated.id };
+  }
+
+  async cancelPublicationOrder(
+    request: CancelPublicationOrderRequest,
+  ): Promise<{ id: string; status: string }> {
+    const organizationId = requireOrganizationId(request);
+    const current = await this.database.getPublicationActionOrderById({
+      id: request.id,
+      organizationId,
+    });
+    if (!current) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order ${request.id} not found`,
+      });
+    }
+    if (current.status === 'Completed') {
+      throw new CmsServiceError({
+        code: 'INVALID_STATUS',
+        message: `Completed order ${request.id} cannot be canceled`,
+      });
+    }
+    if (current.status === 'Canceled') {
+      return { id: current.id, status: 'Canceled' };
+    }
+    const updated = await this.database.cancelPublicationOrder({
+      id: request.id,
+      organizationId,
+    });
+    if (!updated) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order ${request.id} not found`,
+      });
+    }
+    return { id: updated.id, status: 'Canceled' };
+  }
+
+  async updatePublicationOrderExecution(
+    request: UpdatePublicationOrderExecutionRequest,
+  ): Promise<{ id: string }> {
+    const organizationId = requireOrganizationId(request);
+    const current = await this.database.getPublicationActionOrderExecutionById({
+      id: request.id,
+      organizationId,
+    });
+    if (!current) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order execution ${request.id} not found`,
+      });
+    }
+    if (current.status === 'Canceled' || current.status === 'Completed') {
+      throw new CmsServiceError({
+        code: 'INVALID_STATUS',
+        message: `Order execution ${request.id} is ${current.status} and cannot be updated`,
+      });
+    }
+    const telegramAppId =
+      request.actor?.actorId?.trim() || current.actor?.actorId;
+    if (!telegramAppId) {
+      throw new CmsServiceError({
+        code: 'INVALID_ID',
+        message: 'Execution actor is required',
+      });
+    }
+    const schedule = this.resolveSchedule(current, request);
+    const updated = await this.database.updatePublicationOrderExecution({
+      id: request.id,
+      organizationId,
+      telegramAppId,
+      ...schedule,
+    });
+    if (!updated) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order execution ${request.id} not found`,
+      });
+    }
+    return { id: updated.id };
+  }
+
+  async cancelPublicationOrderExecution(
+    request: CancelPublicationOrderExecutionRequest,
+  ): Promise<{ id: string; status: string }> {
+    const organizationId = requireOrganizationId(request);
+    const current = await this.database.getPublicationActionOrderExecutionById({
+      id: request.id,
+      organizationId,
+    });
+    if (!current) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order execution ${request.id} not found`,
+      });
+    }
+    if (current.status === 'Completed') {
+      throw new CmsServiceError({
+        code: 'INVALID_STATUS',
+        message: `Completed order execution ${request.id} cannot be canceled`,
+      });
+    }
+    if (current.status === 'Canceled') {
+      return { id: current.id, status: 'Canceled' };
+    }
+    const updated = await this.database.cancelPublicationOrderExecution({
+      id: request.id,
+      organizationId,
+    });
+    if (!updated) {
+      throw new CmsServiceError({
+        code: 'DOES_NOT_EXIST',
+        message: `Order execution ${request.id} not found`,
+      });
+    }
+    return { id: updated.id, status: 'Canceled' };
   }
 }

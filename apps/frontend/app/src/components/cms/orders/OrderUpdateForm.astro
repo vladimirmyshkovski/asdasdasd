@@ -1,0 +1,73 @@
+---
+import type {
+  OrderFormErrors,
+  OrderUpdateValues,
+} from '../../../utils/order-form';
+
+interface Props {
+  orderId: string;
+  values: OrderUpdateValues;
+  errors?: OrderFormErrors;
+}
+
+const { orderId, values, errors = {} } = Astro.props;
+---
+
+<div id="main-content" class="p-5 flex flex-col gap-4">
+  <h1 class="text-2xl font-semibold">Update order</h1>
+
+  {
+    errors.form && (
+      <div role="alert" class="alert alert-error">
+        <span>{errors.form}</span>
+      </div>
+    )
+  }
+
+  <form
+    method="POST"
+    action={`/cms/orders/${orderId}/update`}
+    class="flex flex-col gap-4 w-full max-w-lg"
+  >
+    <div class="form-control">
+      <label class="label" for="startDate">
+        <span class="label-text">Start date (ISO 8601)</span>
+      </label>
+      <input
+        id="startDate"
+        class="input input-bordered"
+        type="text"
+        name="startDate"
+        placeholder="2026-01-31T10:00:00.000Z"
+        value={values.startDate}
+        aria-invalid={Boolean(errors.startDate)}
+      />
+      {errors.startDate && <p class="text-error text-sm">{errors.startDate}</p>}
+    </div>
+
+    <div class="form-control">
+      <label class="label" for="endDate">
+        <span class="label-text">End date (ISO 8601)</span>
+      </label>
+      <input
+        id="endDate"
+        class="input input-bordered"
+        type="text"
+        name="endDate"
+        placeholder="2026-02-01T10:00:00.000Z"
+        value={values.endDate}
+        aria-invalid={Boolean(errors.endDate)}
+      />
+      {errors.endDate && <p class="text-error text-sm">{errors.endDate}</p>}
+    </div>
+
+    <p class="text-sm opacity-70">
+      A blank field keeps the stored value. The start must be before the end.
+    </p>
+
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a class="btn btn-ghost" href={`/cms/orders/${orderId}`}>Cancel</a>
+    </div>
+  </form>
+</div>

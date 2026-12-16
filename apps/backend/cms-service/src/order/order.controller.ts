@@ -31,7 +31,17 @@ import {
   GetPublicationJoinsOrderExecutionByIdResponse,
   GetPublicationEmojisOrderExecutionsByActorRequest,
   GetPublicationEmojisOrderExecutionsByActorResponse,
+  PublicationActionOrderServiceErrorCode,
+  UpdatePublicationOrderRequest,
+  UpdatePublicationOrderResponse,
+  CancelPublicationOrderRequest,
+  CancelPublicationOrderResponse,
+  UpdatePublicationOrderExecutionRequest,
+  UpdatePublicationOrderExecutionResponse,
+  CancelPublicationOrderExecutionRequest,
+  CancelPublicationOrderExecutionResponse,
 } from '@kvads/proto/target/cms/order/order.pb';
+import { CmsServiceError } from '@kvads/common-module';
 import { requireOrganizationId } from '../common/require-organization-id';
 
 function actorToTelegramAppId(actor: OrderActor | undefined): string {
@@ -46,6 +56,45 @@ function telegramAppIdToActor(
 ): OrderActor | undefined {
   if (!telegramAppId) return undefined;
   return { platform: 'Telegram', actorId: telegramAppId };
+}
+
+function toOrderErrorResponse(
+  err: unknown,
+  notFoundCode: PublicationActionOrderServiceErrorCode,
+): { code: PublicationActionOrderServiceErrorCode; message: string } {
+  if (err instanceof CmsServiceError) {
+    switch (err.code) {
+      case 'DOES_NOT_EXIST':
+        return { code: notFoundCode, message: err.message };
+      case 'INVALID_STATUS':
+        return {
+          code: PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_INVALID_STATE,
+          message: err.message,
+        };
+      case 'INVALID_START_DATE':
+      case 'INVALID_END_DATE':
+      case 'INVALID_ID':
+        return {
+          code: PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_INVALID_INPUT,
+          message: err.message,
+        };
+      default:
+        return {
+          code: PublicationActionOrderServiceErrorCode.UNRECOGNIZED,
+          message: err.message,
+        };
+    }
+  }
+  if (err instanceof Error) {
+    return {
+      code: PublicationActionOrderServiceErrorCode.UNRECOGNIZED,
+      message: err.message,
+    };
+  }
+  return {
+    code: PublicationActionOrderServiceErrorCode.UNRECOGNIZED,
+    message: 'Internal error',
+  };
 }
 
 @Controller()
@@ -114,6 +163,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
             actor: telegramAppIdToActor(success.actor?.actorId),
             startDate: success.startDate,
             endDate: success.endDate,
+            status: success.status,
           },
         };
       }
@@ -180,6 +230,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
             actor: telegramAppIdToActor(success.actor?.actorId),
             startDate: success.startDate,
             endDate: success.endDate,
+            status: success.status,
           },
         };
       }
@@ -222,6 +273,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
           actor: telegramAppIdToActor(success.actor?.actorId),
           startDate: success.startDate,
           endDate: success.endDate,
+          status: success.status,
         },
       };
     }
@@ -248,6 +300,7 @@ export class PublicationActionOrderController implements PublicationActionOrderS
               actor: telegramAppIdToActor(e.actor?.actorId),
               startDate: e.startDate,
               endDate: e.endDate,
+              status: e.status,
             }),
           ),
         },
@@ -280,5 +333,87 @@ export class PublicationActionOrderController implements PublicationActionOrderS
         endDate: request.endDate,
       });
     return { success };
+  }
+
+  async updatePublicationOrder(
+    request: UpdatePublicationOrderRequest,
+  ): Promise<UpdatePublicationOrderResponse> {
+    try {
+      const success = await this.publicationOrderService.updatePublicationOrder(
+        {
+          ...request,
+          organizationId: requireOrganizationId(request),
+        },
+      );
+      return { success };
+    } catch (err) {
+      return {
+        error: toOrderErrorResponse(
+          err,
+          PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_DOES_NOT_EXIST,
+        ),
+      };
+    }
+  }
+
+  async cancelPublicationOrder(
+    request: CancelPublicationOrderRequest,
+  ): Promise<CancelPublicationOrderResponse> {
+    try {
+      const success = await this.publicationOrderService.cancelPublicationOrder(
+        {
+          ...request,
+          organizationId: requireOrganizationId(request),
+        },
+      );
+      return { success };
+    } catch (err) {
+      return {
+        error: toOrderErrorResponse(
+          err,
+          PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_DOES_NOT_EXIST,
+        ),
+      };
+    }
+  }
+
+  async updatePublicationOrderExecution(
+    request: UpdatePublicationOrderExecutionRequest,
+  ): Promise<UpdatePublicationOrderExecutionResponse> {
+    try {
+      const success =
+        await this.publicationOrderService.updatePublicationOrderExecution({
+          ...request,
+          organizationId: requireOrganizationId(request),
+        });
+      return { success };
+    } catch (err) {
+      return {
+        error: toOrderErrorResponse(
+          err,
+          PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_EXECUTION_DOES_NOT_EXIST,
+        ),
+      };
+    }
+  }
+
+  async cancelPublicationOrderExecution(
+    request: CancelPublicationOrderExecutionRequest,
+  ): Promise<CancelPublicationOrderExecutionResponse> {
+    try {
+      const success =
+        await this.publicationOrderService.cancelPublicationOrderExecution({
+          ...request,
+          organizationId: requireOrganizationId(request),
+        });
+      return { success };
+    } catch (err) {
+      return {
+        error: toOrderErrorResponse(
+          err,
+          PublicationActionOrderServiceErrorCode.PUBLICATION_ACTION_ORDER_EXECUTION_DOES_NOT_EXIST,
+        ),
+      };
+    }
   }
 }
