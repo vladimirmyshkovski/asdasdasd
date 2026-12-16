@@ -4,127 +4,6 @@
 
 
 
-async function getAllTelegramAppIds(client, args) {
-  return client.query(`\
-select TelegramApp {
-	id
-}
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
-
-}
-
-module.exports.getAllTelegramAppIds = getAllTelegramAppIds;
-
-async function deleteTelegramAppById(client, args) {
-  return client.querySingle(`\
-update TelegramApp
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-set {
-  isDeleted := <bool>true,
-  deletedAt := datetime_of_statement()
-}`, args);
-
-}
-
-module.exports.deleteTelegramAppById = deleteTelegramAppById;
-
-async function createTelegramApp(client, args) {
-  return client.queryRequiredSingle(`\
-insert TelegramApp {
-  organizationId := <uuid>$organizationId,
-  phone  := <str>$phone,
-  apiId := <str>$apiId,
-  apiHash := <str>$apiHash,
-  password := <str>$password,
-  sessionString := <str>$sessionString,
-  phoneCodeHash := <str>$phoneCodeHash
-}`, args);
-
-}
-
-module.exports.createTelegramApp = createTelegramApp;
-
-async function getTelegramAppsCountByAccount(client, args) {
-  return client.querySingle(`\
-select count (TelegramApp)
-filter TelegramApp.organizationId = <uuid>$organizationId`, args);
-
-}
-
-module.exports.getTelegramAppsCountByAccount = getTelegramAppsCountByAccount;
-
-async function getTelegramAppById(client, args) {
-  return client.querySingle(`\
-select TelegramApp {
-  organizationId,
-	phone,
-	apiId,
-	apiHash,
-  password,
-  active,
-  sessionString
-} filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-limit 1;`, args);
-
-}
-
-module.exports.getTelegramAppById = getTelegramAppById;
-
-async function checkTelegramAppExist(client, args) {
-  return client.querySingle(`\
-select TelegramApp {
-  id
-}
-filter .organizationId = <uuid>$organizationId and .apiId = <str>$apiId and .apiHash = <str>$apiHash
-limit 1;`, args);
-
-}
-
-module.exports.checkTelegramAppExist = checkTelegramAppExist;
-
-async function getTelegramAppsByAccount(client, args) {
-  return client.query(`\
-select TelegramApp {
-  id,
-  organizationId,
-  phone,
-  active,
-  apiHash,
-  apiId,
-  password
-} filter .organizationId = <uuid>$organizationId
-offset <optional int64>$offset
-limit <optional int64>$limit`, args);
-
-}
-
-module.exports.getTelegramAppsByAccount = getTelegramAppsByAccount;
-
-async function updateTelegramAppActiveById(client, args) {
-  return client.querySingle(`\
-update TelegramApp
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-set {
-  active := <bool>$active
-}`, args);
-
-}
-
-module.exports.updateTelegramAppActiveById = updateTelegramAppActiveById;
-
-async function updateTelegramAppPasswordById(client, args) {
-  return client.querySingle(`\
-update TelegramApp
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-set {
-  password := <str>$password
-}`, args);
-
-}
-
-module.exports.updateTelegramAppPasswordById = updateTelegramAppPasswordById;
-
 async function deleteTelegramBot(client, args) {
   return client.querySingle(`\
 update TelegramBot
@@ -140,30 +19,17 @@ set {
 
 module.exports.deleteTelegramBot = deleteTelegramBot;
 
-async function getTelegramBotById(client, args) {
-  return client.querySingle(`\
-select TelegramBot {
-  organizationId,
-	name,
-  token,
-} filter .id = <uuid>$id and .organizationId = <uuid>$organizationId and .isDeleted = false
-limit 1;`, args);
-
-}
-
-module.exports.getTelegramBotById = getTelegramBotById;
-
-async function updateTelegramAppPhoneCodeHashById(client, args) {
-  return client.querySingle(`\
-update TelegramApp
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-set {
-  phoneCodeHash := <str>$phoneCodeHash
+async function createTelegramBot(client, args) {
+  return client.queryRequiredSingle(`\
+insert TelegramBot {
+  organizationId := <uuid>$organizationId,
+  name := <str>$name,
+  token  := <str>$token,
 }`, args);
 
 }
 
-module.exports.updateTelegramAppPhoneCodeHashById = updateTelegramAppPhoneCodeHashById;
+module.exports.createTelegramBot = createTelegramBot;
 
 async function getTelegramBotsCountByAccount(client, args) {
   return client.queryRequiredSingle(`\
@@ -192,6 +58,197 @@ select (
 }
 
 module.exports.updateTelegramBot = updateTelegramBot;
+
+async function getTelegramBotById(client, args) {
+  return client.querySingle(`\
+select TelegramBot {
+  organizationId,
+	name,
+  token,
+} filter .id = <uuid>$id and .organizationId = <uuid>$organizationId and .isDeleted = false
+limit 1;`, args);
+
+}
+
+module.exports.getTelegramBotById = getTelegramBotById;
+
+async function checkTelegramAppExist(client, args) {
+  return client.querySingle(`\
+select TelegramApp {
+  id
+}
+filter .organizationId = <uuid>$organizationId and .apiId = <str>$apiId and .apiHash = <str>$apiHash
+limit 1;`, args);
+
+}
+
+module.exports.checkTelegramAppExist = checkTelegramAppExist;
+
+async function getTelegramBotsByAccount(client, args) {
+  return client.query(`\
+select TelegramBot {
+  id,
+  organizationId,
+  name,
+} filter .organizationId = <uuid>$organizationId and .isDeleted = false
+offset <optional int64>$offset
+limit <optional int64>$limit`, args);
+
+}
+
+module.exports.getTelegramBotsByAccount = getTelegramBotsByAccount;
+
+async function getAllTelegramAppIds(client, args) {
+  return client.query(`\
+select TelegramApp {
+	id
+}
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
+
+}
+
+module.exports.getAllTelegramAppIds = getAllTelegramAppIds;
+
+async function getTelegramAppById(client, args) {
+  return client.querySingle(`\
+select TelegramApp {
+  organizationId,
+	phone,
+	apiId,
+	apiHash,
+  password,
+  active,
+  sessionString
+} filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+limit 1;`, args);
+
+}
+
+module.exports.getTelegramAppById = getTelegramAppById;
+
+async function createTelegramApp(client, args) {
+  return client.queryRequiredSingle(`\
+insert TelegramApp {
+  organizationId := <uuid>$organizationId,
+  phone  := <str>$phone,
+  apiId := <str>$apiId,
+  apiHash := <str>$apiHash,
+  password := <str>$password,
+  sessionString := <str>$sessionString,
+  phoneCodeHash := <str>$phoneCodeHash
+}`, args);
+
+}
+
+module.exports.createTelegramApp = createTelegramApp;
+
+async function updateTelegramApp(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id
+  and .organizationId = <uuid>$organizationId
+  and .isDeleted = false
+set {
+  phone := <str>$phone,
+  apiId := <str>$apiId,
+  apiHash := <str>$apiHash,
+  password := <str>$password,
+  sessionString := <str>$sessionString,
+  active := <bool>$active,
+}`, args);
+
+}
+
+module.exports.updateTelegramApp = updateTelegramApp;
+
+async function updateTelegramAppActiveById(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set {
+  active := <bool>$active
+}`, args);
+
+}
+
+module.exports.updateTelegramAppActiveById = updateTelegramAppActiveById;
+
+async function updateTelegramAppPasswordById(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set {
+  password := <str>$password
+}`, args);
+
+}
+
+module.exports.updateTelegramAppPasswordById = updateTelegramAppPasswordById;
+
+async function getTelegramAppsCountByAccount(client, args) {
+  return client.querySingle(`\
+select count (TelegramApp)
+filter TelegramApp.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getTelegramAppsCountByAccount = getTelegramAppsCountByAccount;
+
+async function deleteTelegramAppById(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set {
+  isDeleted := <bool>true,
+  deletedAt := datetime_of_statement()
+}`, args);
+
+}
+
+module.exports.deleteTelegramAppById = deleteTelegramAppById;
+
+async function updateTelegramAppSessionById(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set {
+  sessionString:= <str>$sessionString
+}`, args);
+
+}
+
+module.exports.updateTelegramAppSessionById = updateTelegramAppSessionById;
+
+async function updateTelegramAppPhoneCodeHashById(client, args) {
+  return client.querySingle(`\
+update TelegramApp
+filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
+set {
+  phoneCodeHash := <str>$phoneCodeHash
+}`, args);
+
+}
+
+module.exports.updateTelegramAppPhoneCodeHashById = updateTelegramAppPhoneCodeHashById;
+
+async function getTelegramAppsByAccount(client, args) {
+  return client.query(`\
+select TelegramApp {
+  id,
+  organizationId,
+  phone,
+  active,
+  apiHash,
+  apiId,
+  password
+} filter .organizationId = <uuid>$organizationId
+offset <optional int64>$offset
+limit <optional int64>$limit`, args);
+
+}
+
+module.exports.getTelegramAppsByAccount = getTelegramAppsByAccount;
 
 async function createManyChannels(client, args) {
   return client.query(`\
@@ -237,30 +294,6 @@ for channel in json_array_unpack(raw_data) union (
 
 module.exports.createMultipleChannels = createMultipleChannels;
 
-async function updateTelegramAppSessionById(client, args) {
-  return client.querySingle(`\
-update TelegramApp
-filter .id = <uuid>$id and .organizationId = <uuid>$organizationId
-set {
-  sessionString:= <str>$sessionString
-}`, args);
-
-}
-
-module.exports.updateTelegramAppSessionById = updateTelegramAppSessionById;
-
-async function createTelegramBot(client, args) {
-  return client.queryRequiredSingle(`\
-insert TelegramBot {
-  organizationId := <uuid>$organizationId,
-  name := <str>$name,
-  token  := <str>$token,
-}`, args);
-
-}
-
-module.exports.createTelegramBot = createTelegramBot;
-
 async function createTelegramChannelInfo(client, args) {
   return client.queryRequiredSingle(`\
 insert TelegramChannelInfo {
@@ -289,20 +322,6 @@ insert TelegramChannelInfo {
 
 module.exports.createTelegramChannelInfo = createTelegramChannelInfo;
 
-async function getTelegramBotsByAccount(client, args) {
-  return client.query(`\
-select TelegramBot {
-  id,
-  organizationId,
-  name,
-} filter .organizationId = <uuid>$organizationId and .isDeleted = false
-offset <optional int64>$offset
-limit <optional int64>$limit`, args);
-
-}
-
-module.exports.getTelegramBotsByAccount = getTelegramBotsByAccount;
-
 async function createTelegramChannel(client, args) {
   return client.queryRequiredSingle(`\
 insert TelegramChannel {
@@ -321,57 +340,6 @@ insert TelegramChannel {
 }
 
 module.exports.createTelegramChannel = createTelegramChannel;
-
-async function getExistingChannels(client, args) {
-  return client.query(`\
-with
-  raw_data := <json>$data,
-for item in json_array_unpack(raw_data) union (
-  select TelegramChannel {
-    username
-  } filter .username = <str>item['username'] and .app.organizationId = <uuid>$organizationId
-);`, args);
-
-}
-
-module.exports.getExistingChannels = getExistingChannels;
-
-async function getTelegramChannelById(client, args) {
-  return client.querySingle(`\
-select TelegramChannel {
-  id,
-  organizationId,
-
-	app: {
-    id
-  },
-  username,
-  raw,
-  selected,
-  channelId,
-  accessHash,
-  autoImportEnabled
-} filter .id = <uuid>$id and (
-  not exists <optional uuid>$organizationId
-  or .app.organizationId = <uuid>$organizationId
-)`, args);
-
-}
-
-module.exports.getTelegramChannelById = getTelegramChannelById;
-
-async function deleteTelegramChannelById(client, args) {
-  return client.querySingle(`\
-update TelegramChannel
-filter .id = <uuid>$id and .app.organizationId = <uuid>$organizationId
-set {
-  isDeleted := <bool>true,
-  deletedAt := datetime_of_statement()
-}`, args);
-
-}
-
-module.exports.deleteTelegramChannelById = deleteTelegramChannelById;
 
 async function createTelegramChannels(client, args) {
   return client.query(`\
@@ -395,6 +363,20 @@ for item in json_array_unpack(raw_data) union (
 }
 
 module.exports.createTelegramChannels = createTelegramChannels;
+
+async function getExistingChannels(client, args) {
+  return client.query(`\
+with
+  raw_data := <json>$data,
+for item in json_array_unpack(raw_data) union (
+  select TelegramChannel {
+    username
+  } filter .username = <str>item['username'] and .app.organizationId = <uuid>$organizationId
+);`, args);
+
+}
+
+module.exports.getExistingChannels = getExistingChannels;
 
 async function getAutoImportApps(client) {
   return client.query(`\
@@ -420,6 +402,49 @@ filter exists (select .channels filter .autoImportEnabled = True)`);
 
 module.exports.getAutoImportApps = getAutoImportApps;
 
+async function getTelegramChannelById(client, args) {
+  return client.querySingle(`\
+select TelegramChannel {
+  id,
+  organizationId,
+
+	app: {
+    id
+  },
+  username,
+  raw,
+  selected,
+  channelId,
+  accessHash,
+  autoImportEnabled
+} filter .id = <uuid>$id and (
+  not exists <optional uuid>$organizationId
+  or .app.organizationId = <uuid>$organizationId
+)`, args);
+
+}
+
+module.exports.getTelegramChannelById = getTelegramChannelById;
+
+async function getTelegramChannelByUsername(client, args) {
+  return client.querySingle(`\
+select TelegramChannel {
+  id,
+
+	app: {
+    id
+  },
+  username,
+  raw,
+  selected,
+  channelId,
+  accessHash
+} filter .username = <str>$username and .app.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getTelegramChannelByUsername = getTelegramChannelByUsername;
+
 async function getTelegramChannelInfoByChannelId(client, args) {
   return client.querySingle(`\
 select TelegramChannelInfo {
@@ -444,25 +469,6 @@ limit 1`, args);
 }
 
 module.exports.getTelegramChannelInfoByChannelId = getTelegramChannelInfoByChannelId;
-
-async function getTelegramChannelByUsername(client, args) {
-  return client.querySingle(`\
-select TelegramChannel {
-  id,
-
-	app: {
-    id
-  },
-  username,
-  raw,
-  selected,
-  channelId,
-  accessHash
-} filter .username = <str>$username and .app.organizationId = <uuid>$organizationId`, args);
-
-}
-
-module.exports.getTelegramChannelByUsername = getTelegramChannelByUsername;
 
 async function getTelegramChannelsCountByAccount(client, args) {
   return client.querySingle(`\
@@ -493,26 +499,6 @@ limit <optional int64>$limit`, args);
 
 module.exports.getTelegramChannelsByAccount = getTelegramChannelsByAccount;
 
-async function setChannelLastImportedTgId(client, args) {
-  return client.querySingle(`\
-# Moves the watermark of a channel: the highest telegram message id that was
-# already imported. Used to skip old messages and to catch up after downtime.
-# The watermark only moves forward - an old group of messages that is imported
-# late must not move it back.
-update TelegramChannel
-filter .id = <uuid>$id and .app.organizationId = <uuid>$organizationId
-  and (
-    not exists .lastImportedTgId
-    or .lastImportedTgId < <int64>$lastImportedTgId
-  )
-set {
-  lastImportedTgId := <int64>$lastImportedTgId
-}`, args);
-
-}
-
-module.exports.setChannelLastImportedTgId = setChannelLastImportedTgId;
-
 async function getTelegramChannelsByAppId(client, args) {
   return client.query(`\
 select TelegramChannel {
@@ -533,6 +519,26 @@ limit <optional int64>$limit`, args);
 }
 
 module.exports.getTelegramChannelsByAppId = getTelegramChannelsByAppId;
+
+async function setChannelLastImportedTgId(client, args) {
+  return client.querySingle(`\
+# Moves the watermark of a channel: the highest telegram message id that was
+# already imported. Used to skip old messages and to catch up after downtime.
+# The watermark only moves forward - an old group of messages that is imported
+# late must not move it back.
+update TelegramChannel
+filter .id = <uuid>$id and .app.organizationId = <uuid>$organizationId
+  and (
+    not exists .lastImportedTgId
+    or .lastImportedTgId < <int64>$lastImportedTgId
+  )
+set {
+  lastImportedTgId := <int64>$lastImportedTgId
+}`, args);
+
+}
+
+module.exports.setChannelLastImportedTgId = setChannelLastImportedTgId;
 
 async function setChannelAutoImport(client, args) {
   return client.querySingle(`\
@@ -564,6 +570,19 @@ insert TelegramPost {
 
 module.exports.createTelegramPost = createTelegramPost;
 
+async function deleteTelegramChannelById(client, args) {
+  return client.querySingle(`\
+update TelegramChannel
+filter .id = <uuid>$id and .app.organizationId = <uuid>$organizationId
+set {
+  isDeleted := <bool>true,
+  deletedAt := datetime_of_statement()
+}`, args);
+
+}
+
+module.exports.deleteTelegramChannelById = deleteTelegramChannelById;
+
 async function updateTelegramChannelById(client, args) {
   return client.querySingle(`\
 update TelegramChannel
@@ -585,6 +604,32 @@ set{
 
 module.exports.updateTelegramChannelById = updateTelegramChannelById;
 
+async function createTelegramMessage(client, args) {
+  return client.queryRequiredSingle(`\
+insert TelegramMessage {
+  post := assert_single((
+    select TelegramPost filter .id = <uuid>$postId and .organizationId = <uuid>$organizationId
+  )),
+  messageContentId := <uuid>$messageContentId,
+  tgId := <str>$tgId,
+  organizationId := <uuid>$organizationId,
+}`, args);
+
+}
+
+module.exports.createTelegramMessage = createTelegramMessage;
+
+async function deleteTelegramMessagesByIds(client, args) {
+  return client.query(`\
+with
+    ids := <array<uuid>>$arrayIds,
+delete TelegramMessage
+filter .id in array_unpack(ids) and .organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.deleteTelegramMessagesByIds = deleteTelegramMessagesByIds;
+
 async function deleteTelegramMessageById(client, args) {
   return client.querySingle(`\
 delete TelegramMessage
@@ -603,21 +648,6 @@ filter .id = <uuid>$id and .organizationId = <uuid>$organizationId`, args);
 
 module.exports.deleteTelegramPostById = deleteTelegramPostById;
 
-async function createTelegramMessage(client, args) {
-  return client.queryRequiredSingle(`\
-insert TelegramMessage {
-  post := assert_single((
-    select TelegramPost filter .id = <uuid>$postId and .organizationId = <uuid>$organizationId
-  )),
-  messageContentId := <uuid>$messageContentId,
-  tgId := <str>$tgId,
-  organizationId := <uuid>$organizationId,
-}`, args);
-
-}
-
-module.exports.createTelegramMessage = createTelegramMessage;
-
 async function getTelegramMessageById(client, args) {
   return client.querySingle(`\
 select TelegramMessage {
@@ -632,58 +662,6 @@ limit 1`, args);
 
 module.exports.getTelegramMessageById = getTelegramMessageById;
 
-async function deleteTelegramMessagesByIds(client, args) {
-  return client.query(`\
-with
-    ids := <array<uuid>>$arrayIds,
-delete TelegramMessage
-filter .id in array_unpack(ids) and .organizationId = <uuid>$organizationId`, args);
-
-}
-
-module.exports.deleteTelegramMessagesByIds = deleteTelegramMessagesByIds;
-
-async function getTelegramMessageByTgId(client, args) {
-  return client.querySingle(`\
-select TelegramMessage {
-  id,
-  post,
-  messageContentId,
-}
-filter .tgId = <str>$tgId and .organizationId = <uuid>$organizationId
-limit 1`, args);
-
-}
-
-module.exports.getTelegramMessageByTgId = getTelegramMessageByTgId;
-
-async function getTelegramPostById(client, args) {
-  return client.querySingle(`\
-select TelegramPost {
-  organizationId,
-  channel: { 
-    id 
-  },
-  channelId := .channel.id,
-  messages: {
-    id,
-    messageContentId,
-    tgId
-  },
-  url,
-  raw,
-  groupedId,
-}
-filter .id = <uuid>$id and (
-  not exists <optional uuid>$organizationId
-  or .organizationId = <uuid>$organizationId
-)
-limit 1`, args);
-
-}
-
-module.exports.getTelegramPostById = getTelegramPostById;
-
 async function deleteTelegramMessageByTelegramPostId(client, args) {
   return client.query(`\
 delete TelegramMessage
@@ -692,16 +670,6 @@ filter .post.id = <uuid>$postId and .organizationId = <uuid>$organizationId`, ar
 }
 
 module.exports.deleteTelegramMessageByTelegramPostId = deleteTelegramMessageByTelegramPostId;
-
-async function getTelegramPostCountByChannelId(client, args) {
-  return client.querySingle(`\
-select count (TelegramPost)
-filter TelegramPost.channel.id = <uuid>$channelId
-  and TelegramPost.organizationId = <uuid>$organizationId`, args);
-
-}
-
-module.exports.getTelegramPostCountByChannelId = getTelegramPostCountByChannelId;
 
 async function getTelegramMessageByMessageContentId(client, args) {
   return client.querySingle(`\
@@ -717,27 +685,34 @@ limit 1`, args);
 
 module.exports.getTelegramMessageByMessageContentId = getTelegramMessageByMessageContentId;
 
-async function getTelegramPostIdsByTgIds(client, args) {
+async function getTelegramMessagesByPostId(client, args) {
   return client.query(`\
-# Posts of a channel that contain at least one of the given telegram message
-# ids. Used to detect that a group of messages was imported before.
-select TelegramPost {
+select TelegramMessage {
   id,
-  groupedId,
-  messages: {
-    id,
-    tgId
-  }
+  messageContentId,
+  tgId,
 }
-filter .channel.id = <uuid>$channelId
-  and .organizationId = <uuid>$organizationId
-  and exists (
-    select .messages filter .tgId in array_unpack(<array<str>>$tgIds)
-  )`, args);
+filter .post.id = <uuid>$postId and .organizationId = <uuid>$organizationId
+offset <optional int32>$offset
+limit <optional int32>$limit`, args);
 
 }
 
-module.exports.getTelegramPostIdsByTgIds = getTelegramPostIdsByTgIds;
+module.exports.getTelegramMessagesByPostId = getTelegramMessagesByPostId;
+
+async function getTelegramMessageByTgId(client, args) {
+  return client.querySingle(`\
+select TelegramMessage {
+  id,
+  post,
+  messageContentId,
+}
+filter .tgId = <str>$tgId and .organizationId = <uuid>$organizationId
+limit 1`, args);
+
+}
+
+module.exports.getTelegramMessageByTgId = getTelegramMessageByTgId;
 
 async function updateTelegramMessageById(client, args) {
   return client.querySingle(`\
@@ -752,6 +727,28 @@ set{
 }
 
 module.exports.updateTelegramMessageById = updateTelegramMessageById;
+
+async function getTelegramPostCountByChannelId(client, args) {
+  return client.querySingle(`\
+select count (TelegramPost)
+filter TelegramPost.channel.id = <uuid>$channelId
+  and TelegramPost.organizationId = <uuid>$organizationId`, args);
+
+}
+
+module.exports.getTelegramPostCountByChannelId = getTelegramPostCountByChannelId;
+
+async function updateTelegramMessageContentIdByTgId(client, args) {
+  return client.query(`\
+update TelegramMessage
+filter .tgId = <str>$tgId and .organizationId = <uuid>$organizationId
+set{
+  messageContentId := <uuid>$messageContentId
+}`, args);
+
+}
+
+module.exports.updateTelegramMessageContentIdByTgId = updateTelegramMessageContentIdByTgId;
 
 async function updateTelegramMessageContentIdById(client, args) {
   return client.querySingle(`\
@@ -782,29 +779,51 @@ set{
 
 module.exports.updateTelegramPostById = updateTelegramPostById;
 
-async function getTelegramMessagesByPostId(client, args) {
+async function getTelegramPostById(client, args) {
+  return client.querySingle(`\
+select TelegramPost {
+  organizationId,
+  channel: { 
+    id 
+  },
+  channelId := .channel.id,
+  messages: {
+    id,
+    messageContentId,
+    tgId
+  },
+  url,
+  raw,
+  groupedId,
+}
+filter .id = <uuid>$id and (
+  not exists <optional uuid>$organizationId
+  or .organizationId = <uuid>$organizationId
+)
+limit 1`, args);
+
+}
+
+module.exports.getTelegramPostById = getTelegramPostById;
+
+async function getTelegramPostIdsByTgIds(client, args) {
   return client.query(`\
-select TelegramMessage {
+# Posts of a channel that contain at least one of the given telegram message
+# ids. Used to detect that a group of messages was imported before.
+select TelegramPost {
   id,
-  messageContentId,
-  tgId,
+  groupedId,
+  messages: {
+    id,
+    tgId
+  }
 }
-filter .post.id = <uuid>$postId and .organizationId = <uuid>$organizationId
-offset <optional int32>$offset
-limit <optional int32>$limit`, args);
-
-}
-
-module.exports.getTelegramMessagesByPostId = getTelegramMessagesByPostId;
-
-async function updateTelegramMessageContentIdByTgId(client, args) {
-  return client.query(`\
-update TelegramMessage
-filter .tgId = <str>$tgId and .organizationId = <uuid>$organizationId
-set{
-  messageContentId := <uuid>$messageContentId
-}`, args);
+filter .channel.id = <uuid>$channelId
+  and .organizationId = <uuid>$organizationId
+  and exists (
+    select .messages filter .tgId in array_unpack(<array<str>>$tgIds)
+  )`, args);
 
 }
 
-module.exports.updateTelegramMessageContentIdByTgId = updateTelegramMessageContentIdByTgId;
+module.exports.getTelegramPostIdsByTgIds = getTelegramPostIdsByTgIds;

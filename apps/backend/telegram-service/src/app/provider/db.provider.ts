@@ -5,6 +5,9 @@ import {
   updateTelegramAppPasswordById,
   updateTelegramAppSessionById,
   updateTelegramAppActiveById,
+  updateTelegramApp,
+  UpdateTelegramAppArgs,
+  UpdateTelegramAppReturns,
   createTelegramApp,
   createMultipleChannels,
   getTelegramAppById,
@@ -60,6 +63,12 @@ export class TelegramAppDatabaseProvider {
     input: DeleteTelegramAppByIdArgs,
   ): Promise<DeleteTelegramAppByIdReturns | null> {
     return await deleteTelegramAppById(this.$gel.client, input);
+  }
+
+  async updateTelegramApp(
+    input: UpdateTelegramAppArgs,
+  ): Promise<UpdateTelegramAppReturns | null> {
+    return await updateTelegramApp(this.$gel.client, input);
   }
 
   async createTelegramApp(

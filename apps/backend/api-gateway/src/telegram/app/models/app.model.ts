@@ -70,6 +70,25 @@ export class CreateTelegramAppInput {
   password: string;
 }
 
+@InputType()
+export class UpdateTelegramAppInput {
+  @Field(() => ID)
+  id: string;
+
+  /** Absent or empty fields keep the stored values. */
+  @Field(() => String, { nullable: true })
+  phone?: string;
+
+  @Field(() => String, { nullable: true })
+  apiId?: string;
+
+  @Field(() => String, { nullable: true })
+  apiHash?: string;
+
+  @Field(() => String, { nullable: true })
+  password?: string;
+}
+
 @ObjectType()
 export class GetTelegramAppsCountByAccountOutput {
   @Field(() => Int)

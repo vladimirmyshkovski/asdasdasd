@@ -5,6 +5,7 @@ import {
   DeleteTelegramAppByIdSuccessResponse,
   TELEGRAM_APP_SERVICE_NAME,
   TelegramAppServiceController,
+  UpdateTelegramAppSuccessResponse,
 } from '@proto/telegram/app.pb';
 import {
   CreateTelegramAppInputDto,
@@ -142,6 +143,22 @@ export class TelegramAppService implements OnModuleInit {
     const success =
       unwrapTelegramAppResponse<VerifyCodeByIdOutputDto>(response);
     return { ...success, verified: false };
+  }
+
+  async updateTelegramApp(request: {
+    id: string;
+    organizationId: string;
+    phone?: string;
+    apiId?: string;
+    apiHash?: string;
+    password?: string;
+  }): Promise<UpdateTelegramAppSuccessResponse> {
+    const response = await parseGRPCResponse(
+      this.telegramAppGRPCService.updateTelegramApp(request),
+    );
+    return unwrapTelegramAppResponse<UpdateTelegramAppSuccessResponse>(
+      response,
+    );
   }
 
   async deactivateById(

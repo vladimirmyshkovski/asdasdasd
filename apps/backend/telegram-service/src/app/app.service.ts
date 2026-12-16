@@ -7,6 +7,9 @@ import {
   CreateTelegramAppResponseDto,
   UpdateTelegramAppByIdRequestDto,
   UpdateTelegramAppByIdResponseDto,
+  UpdateTelegramAppRequestDto,
+  UpdateTelegramAppResponseDto,
+  UpdateTelegramAppValuesDto,
   GetTelegramAppByIdRequestDto,
   GetTelegramAppByIdResponseDto,
   DeleteTelegramAppByIdRequestDto,
@@ -164,6 +167,102 @@ export class TelegramAppService {
       else throw new Error('UNRECOGNIZED');
     }
     return app.success;
+  }
+
+  async updateTelegramApp(
+    request: UpdateTelegramAppRequestDto,
+  ): Promise<UpdateTelegramAppResponseDto> {
+    try {
+      const current = await this.database.getTelegramAppById({
+        id: request.id,
+        organizationId: request.organizationId,
+      });
+      if (!current) {
+        return {
+          error: {
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+            message: 'Telegram app not found',
+          },
+        };
+      }
+
+      const phone = request.phone?.trim() || current.phone;
+      const apiId = request.apiId?.trim() || current.apiId;
+      const apiHash = request.apiHash?.trim() || current.apiHash;
+      const password = request.password?.trim() || current.password;
+      // The stored session belongs to the old phone/apiId/apiHash; changing
+      // any of them invalidates it, so the app has to verify again.
+      const credentialsChanged =
+        phone !== current.phone ||
+        apiId !== current.apiId ||
+        apiHash !== current.apiHash;
+      const sessionString = credentialsChanged ? '' : current.sessionString;
+      const active = credentialsChanged ? false : current.active;
+
+      const values: UpdateTelegramAppValuesDto = {
+        id: request.id,
+        organizationId: request.organizationId,
+        phone,
+        apiId,
+        apiHash,
+        password,
+        sessionString,
+        active,
+      };
+      const updated = await this.database.updateTelegramApp(values);
+      if (!updated) {
+        return {
+          error: {
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_DOES_NOT_EXIST,
+            message: 'Telegram app not found',
+          },
+        };
+      }
+      if (credentialsChanged) {
+        await this.client.invalidateByAppId(request.id);
+      }
+      return {
+        success: {
+          id: updated.id,
+          phone,
+          apiId,
+          apiHash,
+          active,
+        },
+      };
+    } catch (error) {
+      if (error instanceof ConstraintViolationError) {
+        const message = error.stack ?? '';
+        if (message.includes(`apiId violates exclusivity constraint`)) {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_WITH_API_ID_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        }
+        if (message.includes(`apiHash violates exclusivity constraint`)) {
+          return {
+            error: {
+              code: TelegramAppServiceErrorCode.TELEGRAM_APP_WITH_API_HASH_ALREADY_EXISTS,
+              message: error.message,
+            },
+          };
+        }
+        return {
+          error: {
+            code: TelegramAppServiceErrorCode.TELEGRAM_APP_ALREADY_EXISTS,
+            message: error.message,
+          },
+        };
+      }
+      return {
+        error: {
+          code: TelegramAppServiceErrorCode.UNRECOGNIZED,
+          message: error instanceof Error ? error.message : String(error),
+        },
+      };
+    }
   }
 
   async updateTelegramAppById(

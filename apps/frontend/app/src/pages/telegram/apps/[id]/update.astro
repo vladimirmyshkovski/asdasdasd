@@ -1,0 +1,75 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import AppUpdateForm from '../../../../components/telegram/apps/AppUpdateForm.astro';
+import { getTelegramAppById, updateTelegramApp } from '@kvads/gql/src';
+import {
+  validateAppUpdate,
+  type AppUpdateErrors,
+  type AppUpdateValues,
+} from '../../../../utils/app-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+let app;
+try {
+  app = await getTelegramAppById({ id }, { token, fetchPolicy: 'network-only' });
+} catch (error) {
+  console.error('app load', error);
+  return Astro.redirect('/telegram/apps');
+}
+if (!app) {
+  return Astro.redirect('/telegram/apps');
+}
+
+const values: AppUpdateValues = {
+  phone: app.phone ?? '',
+  apiId: app.apiId ?? '',
+  apiHash: app.apiHash ?? '',
+  password: '',
+};
+let errors: AppUpdateErrors = {};
+
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData();
+  values.phone = String(data.get('phone') ?? '');
+  values.apiId = String(data.get('apiId') ?? '');
+  values.apiHash = String(data.get('apiHash') ?? '');
+  values.password = String(data.get('password') ?? '');
+  errors = validateAppUpdate(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      await updateTelegramApp(
+        {
+          updateTelegramAppData: {
+            id,
+            phone: values.phone.trim(),
+            apiId: values.apiId.trim(),
+            apiHash: values.apiHash.trim(),
+            password: values.password.trim(),
+          },
+        },
+        { token },
+      );
+      return Astro.redirect(`/telegram/apps/${id}`);
+    } catch (error) {
+      console.error('app update', error);
+      errors.form =
+        error instanceof Error
+          ? error.message
+          : 'Could not update the application.';
+    }
+  }
+}
+---
+
+<Dashboard title="Update Telegram application">
+  <div class="p-5">
+    <h1 class="text-2xl font-semibold pb-5">Update application</h1>
+    <AppUpdateForm appId={id} {values} {errors} />
+  </div>
+</Dashboard>

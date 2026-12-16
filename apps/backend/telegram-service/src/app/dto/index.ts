@@ -40,6 +40,7 @@ export class InviteToChannelInputDto {
 }
 
 export * from './createTelegramApp.dto';
+export * from './updateTelegramApp.dto';
 export * from './getTelegramAppsByAccount.dto';
 export * from './getTelegramAppsCountByAccount.dto';
 export * from './getTelegramAppById.dto';

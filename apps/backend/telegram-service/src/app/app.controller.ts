@@ -20,6 +20,8 @@ import {
   TelegramAppServiceControllerMethods,
   UpdateTelegramAppByIdRequest,
   UpdateTelegramAppByIdResponse,
+  UpdateTelegramAppRequest,
+  UpdateTelegramAppResponse,
   VerifyCodeByIdRequest,
   VerifyCodeByIdResponse,
 } from '@kvads/proto/target/telegram/app.pb';
@@ -39,6 +41,12 @@ export class TelegramAppController implements TelegramAppServiceController {
     return await this.telegramAppService.createTelegramApp({
       ...request,
     });
+  }
+
+  async updateTelegramApp(
+    request: UpdateTelegramAppRequest,
+  ): Promise<UpdateTelegramAppResponse> {
+    return await this.telegramAppService.updateTelegramApp(request);
   }
 
   async updateTelegramAppById(
