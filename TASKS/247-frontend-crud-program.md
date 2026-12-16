@@ -65,8 +65,9 @@ entity; the CMS routes nest four ids deep; one list exists on several levels.
 5. After POST: the fragment route returns the refreshed `#main-content` and
    `HX-Push-Url`; the full-page route redirects. Never render a POST response
    as a page.
-6. Actions the user cannot perform: the frontend does not know the role's
-   permissions (`AccountModel` has none) — see the backend prerequisites.
+6. Actions the user cannot perform: hide them using the membership
+   permissions from `getCurrentAccount` (`src/utils/permissions.ts`, #254)
+   and redirect direct form routes; backend 403 remains the real guard.
 
 ### Shared kit (phase 0)
 
@@ -127,6 +128,7 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
 | Orders/executions flat (`?publication=`, `?order=`) | #301 | merged `c0e117609` |
 | Members / custom roles / invitations, backend gaps first | #302, #303 | merged `b29914641`, `bd0f020ac` |
 | API keys, invoice polish | #304 | merged `8d5fa8860` |
+| Permission-aware actions + route guards across all CRUD pages | #312 | merged `3e67c1410` |
 
 Backend fixes landed with these slices: `listTeamsByOrgId` returned the slug
 in `id`, `TeamModel` dropped `slug`/`isPublic`, and `getTeamById` appeared in

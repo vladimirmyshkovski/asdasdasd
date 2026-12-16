@@ -1,6 +1,6 @@
 # Task #254: hide unauthorized CRUD actions across frontend pages
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `254-ui-permissions-crud-pages`
 
 ---
@@ -36,6 +36,8 @@ Manager/Accountant/non-owner roles. This closes the last frontend gap of the
    TASKS progress.
 
 ## Notes
+
+Merged in PR #312 → `3e67c1410` (2026-12-16).
 
 - Permission mapping mirrors the gateway resolvers/decorators:
   `CmsPost*`, `TelegramApp*`, `TelegramChannel*`, `OrgChangeRoles`,
