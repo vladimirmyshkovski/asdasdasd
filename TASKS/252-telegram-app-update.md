@@ -1,6 +1,6 @@
 # Task #252: telegram app update end to end
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `252-telegram-app-update`
 
 ---
@@ -36,6 +36,8 @@ those credentials) so it must be verified again.
 6. TASKS progress.
 
 ## Notes
+
+Merged in PR #310 → `92a332313` (2026-12-16).
 
 - Empty field = keep current value, so the password can be changed alone.
 - `name` from the create form is not stored anywhere (the DB type has no

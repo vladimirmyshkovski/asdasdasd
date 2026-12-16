@@ -141,15 +141,12 @@ resolver never filled, `InvitationModel` dropped the phantom `status`/`role`,
 `organization` from the generated query and broke REST role PATCH/DELETE).
 `generate:edgeql:queries` works again without hand patches.
 
-Remaining: phase 5 — `/telegram/bots` is still a placeholder that reuses
-`AppTable` (the apps list) instead of bots; it needs api-gateway bot queries
-first. `ChannelTableRom.astro` and `AppTable.astro` are live components (the
-channel row and the apps table); only the `Rom` name is a typo. Plus the
-backend prerequisites below.
+Remaining: phase 5 cleanup — `ChannelTableRom.astro` and `AppTable.astro`
+are live components (the channel row and the apps table); only the `Rom`
+name is a typo. Plus the backend prerequisites below.
 
 ## Backend prerequisites (separate tasks)
 
-- `updateTelegramApp`.
 - Invoice update/delete; order/execution update and cancel.
 
 ## Risks
