@@ -1,6 +1,6 @@
 # Task #202: telegram-gateway permission-model negative tests
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/202-telegram-permission-negative-tests`
 **Depends on**: nothing (204 happy paths need a live MTProto session)
 
@@ -40,6 +40,8 @@ manual smoke run against a test account.
 - [x] `pnpm --filter @kvads/api-gateway build` — green
 
 ## Notes
+
+Merged in PR #246 → `724fcce29` (2026-12-16).
 
 - Request bodies are intentionally empty: guards run before the validation
   pipe, so a 403 proves the permission gate fired rather than DTO validation.

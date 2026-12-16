@@ -1,6 +1,6 @@
 # Task #204: Telegram channel Swagger coverage
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/204-telegram-channel-swagger`
 **Depends on**: nothing
 
@@ -37,3 +37,7 @@ change: Swagger decorators are metadata only.
 - [x] `pnpm --filter @kvads/api-gateway lint` — green (0 errors, 12 pre-existing warnings)
 - [x] `pnpm --filter @kvads/api-gateway build` — green
 - [x] every channel endpoint has a summary + description in the controller (7/7)
+
+## Notes
+
+Merged in PR #248 → `7c3a7d223` (2026-12-16).
