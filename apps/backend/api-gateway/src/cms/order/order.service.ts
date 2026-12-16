@@ -1,5 +1,9 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
+  CancelPublicationOrderExecutionRequest,
+  CancelPublicationOrderExecutionResponse,
+  CancelPublicationOrderRequest,
+  CancelPublicationOrderResponse,
   CreatePublicationEmojisOrderExecutionRequest,
   CreatePublicationEmojisOrderExecutionResponse,
   CreatePublicationEmojisOrderRequest,
@@ -28,6 +32,10 @@ import {
   GetPublicationViewsOrderExecutionByIdResponse,
   PUBLICATION_ACTION_ORDER_SERVICE_NAME,
   PublicationActionOrderServiceClient,
+  UpdatePublicationOrderExecutionRequest,
+  UpdatePublicationOrderExecutionResponse,
+  UpdatePublicationOrderRequest,
+  UpdatePublicationOrderResponse,
 } from '@proto/cms/order/order.pb';
 import { logger } from './order.logger';
 import { ClientGrpc } from '@nestjs/microservices';
@@ -266,5 +274,49 @@ export class PublicationActionOrderService implements OnModuleInit {
     if (success) return { success };
     if (error) throw getOrderServiceError(error);
     throw new Error('createPublicationEmojisOrderExecution: empty response');
+  }
+
+  async updatePublicationOrder(
+    request: UpdatePublicationOrderRequest,
+  ): Promise<UpdatePublicationOrderResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.orderGRPCService.updatePublicationOrder(request),
+    );
+    if (success) return { success };
+    if (error) throw getOrderServiceError(error);
+    throw new Error('updatePublicationOrder: empty response');
+  }
+
+  async cancelPublicationOrder(
+    request: CancelPublicationOrderRequest,
+  ): Promise<CancelPublicationOrderResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.orderGRPCService.cancelPublicationOrder(request),
+    );
+    if (success) return { success };
+    if (error) throw getOrderServiceError(error);
+    throw new Error('cancelPublicationOrder: empty response');
+  }
+
+  async updatePublicationOrderExecution(
+    request: UpdatePublicationOrderExecutionRequest,
+  ): Promise<UpdatePublicationOrderExecutionResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.orderGRPCService.updatePublicationOrderExecution(request),
+    );
+    if (success) return { success };
+    if (error) throw getOrderServiceError(error);
+    throw new Error('updatePublicationOrderExecution: empty response');
+  }
+
+  async cancelPublicationOrderExecution(
+    request: CancelPublicationOrderExecutionRequest,
+  ): Promise<CancelPublicationOrderExecutionResponse> {
+    const { success, error } = await parseGRPCResponse(
+      this.orderGRPCService.cancelPublicationOrderExecution(request),
+    );
+    if (success) return { success };
+    if (error) throw getOrderServiceError(error);
+    throw new Error('cancelPublicationOrderExecution: empty response');
   }
 }

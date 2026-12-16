@@ -1,0 +1,52 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import OrderUpdateForm from '../../../../components/cms/orders/OrderUpdateForm.astro';
+import {
+  loadOrder,
+  updateOrderFromForm,
+} from '../../../../server/orders';
+import {
+  validateOrderUpdate,
+  type OrderFormErrors,
+  type OrderUpdateValues,
+} from '../../../../utils/order-form';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+const order = await loadOrder(id, token);
+if (!order) {
+  return Astro.redirect('/cms/orders?notFound=1');
+}
+
+const values: OrderUpdateValues = {
+  startDate: order.startDate ? String(order.startDate) : '',
+  endDate: order.endDate ? String(order.endDate) : '',
+};
+let errors: OrderFormErrors = {};
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  values.startDate = String(formData.get('startDate') ?? '');
+  values.endDate = String(formData.get('endDate') ?? '');
+  errors = validateOrderUpdate(values);
+
+  if (Object.keys(errors).length === 0) {
+    try {
+      await updateOrderFromForm(values, id, token);
+      return Astro.redirect(`/cms/orders/${id}`);
+    } catch (error) {
+      console.error('order update', error);
+      errors.form =
+        error instanceof Error ? error.message : 'Could not update the order.';
+    }
+  }
+}
+---
+
+<Dashboard title="Update order">
+  <OrderUpdateForm orderId={id} {values} {errors} />
+</Dashboard>

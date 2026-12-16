@@ -1,4 +1,5 @@
 select PublicationJoinsOrder {
+  status,
   id,
   amountId,
   publication: {

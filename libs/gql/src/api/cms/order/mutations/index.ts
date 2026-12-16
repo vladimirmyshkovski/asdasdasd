@@ -4,3 +4,7 @@ export { createPublicationViewsOrder } from "./createPublicationViewsOrder";
 export { createPublicationViewsOrderExecution } from "./createPublicationViewsOrderExecution";
 export { createPublicationJoinsOrder } from "./createPublicationJoinsOrder";
 export { createPublicationJoinsOrderExecution } from "./createPublicationJoinsOrderExecution";
+export { updatePublicationOrder } from "./updatePublicationOrder";
+export { cancelPublicationOrder } from "./cancelPublicationOrder";
+export { updatePublicationOrderExecution } from "./updatePublicationOrderExecution";
+export { cancelPublicationOrderExecution } from "./cancelPublicationOrderExecution";

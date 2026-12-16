@@ -164,6 +164,12 @@ export class PublicationActionOrderModel implements PublicationActionOrder {
   @Field(() => Date, { nullable: true })
   endAt: Date;
 
+  @Field(() => Date, { nullable: true })
+  startDate?: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  endDate?: Date | null;
+
   @Field(() => Boolean, { nullable: true })
   isDeleted: boolean;
 
@@ -247,6 +253,12 @@ export class PublicationActionOrderExecutionModel implements PublicationActionOr
 
   @Field(() => Date, { nullable: true })
   endAt: Date;
+
+  @Field(() => Date, { nullable: true })
+  startDate?: Date | null;
+
+  @Field(() => Date, { nullable: true })
+  endDate?: Date | null;
 
   @Field(() => Boolean, { nullable: true })
   isDeleted: boolean;

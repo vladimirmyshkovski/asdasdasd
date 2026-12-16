@@ -7,6 +7,9 @@ const GET_PUBLICATION_EMOJIS_ORDER_EXECUTION_BY_ID = gql(`
   query getPublicationEmojisOrderExecutionById($id: ID!) {
       getPublicationEmojisOrderExecutionById(id: $id) {
         id,
+        status,
+        startDate,
+        endDate,
         actor {
           platform,
           actorId

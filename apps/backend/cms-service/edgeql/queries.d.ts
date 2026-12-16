@@ -4,6 +4,35 @@
 
 import type {Executor} from "gel";
 
+export type CreateContentArgs = {
+  readonly "organizationId": string;
+  readonly "raw": unknown;
+  readonly "versionId": string;
+  readonly "nextContentId"?: string | null;
+  readonly "prevContentId"?: string | null;
+};
+
+export type CreateContentReturns = {
+  "id": string;
+};
+
+export function createContent(client: Executor, args: CreateContentArgs): Promise<CreateContentReturns>;
+
+export type GetContentsArgs = {
+  readonly "organizationId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetContentsReturns = Array<{
+  "raw": unknown;
+  "versionId": string;
+  "next": string | null;
+  "prev": string | null;
+}>;
+
+export function getContents(client: Executor, args: GetContentsArgs): Promise<GetContentsReturns>;
+
 export type GetContentByIdArgs = {
   readonly "id": string;
   readonly "organizationId": string;
@@ -17,6 +46,21 @@ export type GetContentByIdReturns = {
 } | null;
 
 export function getContentById(client: Executor, args: GetContentByIdArgs): Promise<GetContentByIdReturns>;
+
+export type CreateMessageContentArgs = {
+  readonly "contentId": string;
+  readonly "organizationId": string;
+  readonly "position": number;
+  readonly "prevId"?: string | null;
+  readonly "text"?: string | null;
+  readonly "url"?: string | null;
+};
+
+export type CreateMessageContentReturns = {
+  "id": string;
+} | null;
+
+export function createMessageContent(client: Executor, args: CreateMessageContentArgs): Promise<CreateMessageContentReturns>;
 
 export type GetMessageContentByContentIdArgs = {
   readonly "contentId": string;
@@ -34,50 +78,6 @@ export type GetMessageContentByContentIdReturns = {
 } | null;
 
 export function getMessageContentByContentId(client: Executor, args: GetMessageContentByContentIdArgs): Promise<GetMessageContentByContentIdReturns>;
-
-export type CreateMessageContentArgs = {
-  readonly "contentId": string;
-  readonly "organizationId": string;
-  readonly "position": number;
-  readonly "prevId"?: string | null;
-  readonly "text"?: string | null;
-  readonly "url"?: string | null;
-};
-
-export type CreateMessageContentReturns = {
-  "id": string;
-} | null;
-
-export function createMessageContent(client: Executor, args: CreateMessageContentArgs): Promise<CreateMessageContentReturns>;
-
-export type GetContentsArgs = {
-  readonly "organizationId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetContentsReturns = Array<{
-  "raw": unknown;
-  "versionId": string;
-  "next": string | null;
-  "prev": string | null;
-}>;
-
-export function getContents(client: Executor, args: GetContentsArgs): Promise<GetContentsReturns>;
-
-export type CreateContentArgs = {
-  readonly "organizationId": string;
-  readonly "raw": unknown;
-  readonly "versionId": string;
-  readonly "nextContentId"?: string | null;
-  readonly "prevContentId"?: string | null;
-};
-
-export type CreateContentReturns = {
-  "id": string;
-};
-
-export function createContent(client: Executor, args: CreateContentArgs): Promise<CreateContentReturns>;
 
 export type GetContentByRawAndVersionIdArgs = {
   readonly "organizationId": string;
@@ -116,19 +116,19 @@ export type LinkMessageContentReturns = {
 
 export function linkMessageContent(client: Executor, args: LinkMessageContentArgs): Promise<LinkMessageContentReturns>;
 
-export type UpdateContentByIdArgs = {
-  readonly "id": string;
+export type CreateJobArgs = {
+  readonly "endAt": Date;
+  readonly "jobId": string;
   readonly "organizationId": string;
-  readonly "raw": unknown;
-  readonly "nextContentId"?: string | null;
-  readonly "prevContentId"?: string | null;
+  readonly "publicationId": string;
+  readonly "startAt": Date;
 };
 
-export type UpdateContentByIdReturns = {
+export type CreateJobReturns = {
   "id": string;
-} | null;
+};
 
-export function updateContentById(client: Executor, args: UpdateContentByIdArgs): Promise<UpdateContentByIdReturns>;
+export function createJob(client: Executor, args: CreateJobArgs): Promise<CreateJobReturns>;
 
 export type SwitchIsDeletedContentByIdArgs = {
   readonly "id": string;
@@ -154,19 +154,472 @@ export type GetJobByIdReturns = {
 
 export function getJobById(client: Executor, args: GetJobByIdArgs): Promise<GetJobByIdReturns>;
 
-export type CreateJobArgs = {
-  readonly "endAt": Date;
-  readonly "jobId": string;
+export type UpdateContentByIdArgs = {
+  readonly "id": string;
   readonly "organizationId": string;
-  readonly "publicationId": string;
-  readonly "startAt": Date;
+  readonly "raw": unknown;
+  readonly "nextContentId"?: string | null;
+  readonly "prevContentId"?: string | null;
 };
 
-export type CreateJobReturns = {
+export type UpdateContentByIdReturns = {
+  "id": string;
+} | null;
+
+export function updateContentById(client: Executor, args: UpdateContentByIdArgs): Promise<UpdateContentByIdReturns>;
+
+export type CancelPublicationOrderArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type CancelPublicationOrderReturns = {
+  "id": string;
+} | null;
+
+export function cancelPublicationOrder(client: Executor, args: CancelPublicationOrderArgs): Promise<CancelPublicationOrderReturns>;
+
+export type CancelPublicationOrderExecutionArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type CancelPublicationOrderExecutionReturns = {
+  "id": string;
+} | null;
+
+export function cancelPublicationOrderExecution(client: Executor, args: CancelPublicationOrderExecutionArgs): Promise<CancelPublicationOrderExecutionReturns>;
+
+export type CancelPublicationOrderExecutionsArgs = {
+  readonly "orderId": string;
+  readonly "organizationId": string;
+};
+
+export type CancelPublicationOrderExecutionsReturns = Array<{
+  "id": string;
+}>;
+
+export function cancelPublicationOrderExecutions(client: Executor, args: CancelPublicationOrderExecutionsArgs): Promise<CancelPublicationOrderExecutionsReturns>;
+
+export type CreatePublicationEmojisOrderArgs = {
+  readonly "amountId": string;
+  readonly "count": number;
+  readonly "emoji": string;
+  readonly "organizationId": string;
+  readonly "publicationId": string;
+  readonly "endDate"?: string | null;
+  readonly "expireDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationEmojisOrderReturns = {
   "id": string;
 };
 
-export function createJob(client: Executor, args: CreateJobArgs): Promise<CreateJobReturns>;
+export function createPublicationEmojisOrder(client: Executor, args: CreatePublicationEmojisOrderArgs): Promise<CreatePublicationEmojisOrderReturns>;
+
+export type CreatePublicationEmojisOrderExecutionArgs = {
+  readonly "orderId": string;
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "endDate"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationEmojisOrderExecutionReturns = {
+  "id": string;
+};
+
+export function createPublicationEmojisOrderExecution(client: Executor, args: CreatePublicationEmojisOrderExecutionArgs): Promise<CreatePublicationEmojisOrderExecutionReturns>;
+
+export type CreatePublicationJoinsOrderArgs = {
+  readonly "amountId": string;
+  readonly "count": number;
+  readonly "organizationId": string;
+  readonly "publicationId": string;
+  readonly "endDate"?: string | null;
+  readonly "expireDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationJoinsOrderReturns = {
+  "id": string;
+};
+
+export function createPublicationJoinsOrder(client: Executor, args: CreatePublicationJoinsOrderArgs): Promise<CreatePublicationJoinsOrderReturns>;
+
+export type CreatePublicationJoinsOrderExecutionArgs = {
+  readonly "orderId": string;
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "endDate"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationJoinsOrderExecutionReturns = {
+  "id": string;
+};
+
+export function createPublicationJoinsOrderExecution(client: Executor, args: CreatePublicationJoinsOrderExecutionArgs): Promise<CreatePublicationJoinsOrderExecutionReturns>;
+
+export type CreatePublicationViewsOrderExecutionArgs = {
+  readonly "orderId": string;
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "endDate"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationViewsOrderExecutionReturns = {
+  "id": string;
+};
+
+export function createPublicationViewsOrderExecution(client: Executor, args: CreatePublicationViewsOrderExecutionArgs): Promise<CreatePublicationViewsOrderExecutionReturns>;
+
+export type CreatePublicationViewsOrderArgs = {
+  readonly "amountId": string;
+  readonly "count": number;
+  readonly "organizationId": string;
+  readonly "publicationId": string;
+  readonly "endDate"?: string | null;
+  readonly "expireDate"?: string | null;
+  readonly "idempotencyKey"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type CreatePublicationViewsOrderReturns = {
+  "id": string;
+};
+
+export function createPublicationViewsOrder(client: Executor, args: CreatePublicationViewsOrderArgs): Promise<CreatePublicationViewsOrderReturns>;
+
+export type DeletePublicationActionOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type DeletePublicationActionOrderByIdReturns = {
+  "id": string;
+} | null;
+
+export function deletePublicationActionOrderById(client: Executor, args: DeletePublicationActionOrderByIdArgs): Promise<DeletePublicationActionOrderByIdReturns>;
+
+
+export type GetActivePublicationEmojisOrderExecutionActorsReturns = Array<[string, string]>;
+
+export function getActivePublicationEmojisOrderExecutionActors(client: Executor): Promise<GetActivePublicationEmojisOrderExecutionActorsReturns>;
+
+export type GetPublicationActionOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationActionOrderByIdReturns = {
+  "endDate": string;
+  "id": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "publication": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationActionOrderById(client: Executor, args: GetPublicationActionOrderByIdArgs): Promise<GetPublicationActionOrderByIdReturns>;
+
+export type GetPublicationActionOrderByIdempotencyKeyArgs = {
+  readonly "idempotencyKey": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationActionOrderByIdempotencyKeyReturns = {
+  "id": string;
+} | null;
+
+export function getPublicationActionOrderByIdempotencyKey(client: Executor, args: GetPublicationActionOrderByIdempotencyKeyArgs): Promise<GetPublicationActionOrderByIdempotencyKeyReturns>;
+
+export type GetPublicationActionOrderExecutionByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationActionOrderExecutionByIdReturns = {
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationActionOrderExecutionById(client: Executor, args: GetPublicationActionOrderExecutionByIdArgs): Promise<GetPublicationActionOrderExecutionByIdReturns>;
+
+export type GetPublicationEmojisOrderExecutionByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationEmojisOrderExecutionByIdReturns = {
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationEmojisOrderExecutionById(client: Executor, args: GetPublicationEmojisOrderExecutionByIdArgs): Promise<GetPublicationEmojisOrderExecutionByIdReturns>;
+
+export type GetPublicationEmojisOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPublicationEmojisOrderByIdReturns = {
+  "amountId": string;
+  "count": number;
+  "endDate": string;
+  "id": string;
+  "publicationId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "expireDate": string | null;
+  "executions": Array<{
+    "id": string;
+    "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+    "actor": {
+      "platform": ("Telegram" | "YouTube");
+      "actorId": string;
+    } | null;
+  }>;
+  "emoji": {
+    "emoji": string;
+  };
+  "publication": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationEmojisOrderById(client: Executor, args: GetPublicationEmojisOrderByIdArgs): Promise<GetPublicationEmojisOrderByIdReturns>;
+
+export type GetPublicationEmojisOrderExecutionByOrderAndAppArgs = {
+  readonly "orderId": string;
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+};
+
+export type GetPublicationEmojisOrderExecutionByOrderAndAppReturns = {
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationEmojisOrderExecutionByOrderAndApp(client: Executor, args: GetPublicationEmojisOrderExecutionByOrderAndAppArgs): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns>;
+
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs = {
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns = Array<{
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+}>;
+
+export function getPublicationEmojisOrderExecutionsByTelegramAppId(client: Executor, args: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns>;
+
+export type GetPublicationJoinsOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationJoinsOrderByIdReturns = {
+  "amountId": string;
+  "count": number;
+  "endDate": string;
+  "id": string;
+  "publicationId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "expireDate": string | null;
+  "publication": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationJoinsOrderById(client: Executor, args: GetPublicationJoinsOrderByIdArgs): Promise<GetPublicationJoinsOrderByIdReturns>;
+
+export type GetPublicationViewsOrderByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationViewsOrderByIdReturns = {
+  "amountId": string;
+  "count": number;
+  "endDate": string;
+  "id": string;
+  "publicationId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "expireDate": string | null;
+  "publication": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationViewsOrderById(client: Executor, args: GetPublicationViewsOrderByIdArgs): Promise<GetPublicationViewsOrderByIdReturns>;
+
+export type GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs = {
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns = Array<{
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+}>;
+
+export function getPublicationJoinsOrdersExecutionByTelegramAppId(client: Executor, args: GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs): Promise<GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns>;
+
+export type GetPublicationViewsOrdersExecutionByTelegramAppIdArgs = {
+  readonly "organizationId": string;
+  readonly "telegramAppId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPublicationViewsOrdersExecutionByTelegramAppIdReturns = Array<{
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+}>;
+
+export function getPublicationViewsOrdersExecutionByTelegramAppId(client: Executor, args: GetPublicationViewsOrdersExecutionByTelegramAppIdArgs): Promise<GetPublicationViewsOrdersExecutionByTelegramAppIdReturns>;
+
+export type GetPublicationJoinsOrderExecutionByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationJoinsOrderExecutionByIdReturns = {
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationJoinsOrderExecutionById(client: Executor, args: GetPublicationJoinsOrderExecutionByIdArgs): Promise<GetPublicationJoinsOrderExecutionByIdReturns>;
+
+export type GetPublicationViewsOrderExecutionByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type GetPublicationViewsOrderExecutionByIdReturns = {
+  "endDate": string;
+  "id": string;
+  "orderId": string;
+  "startDate": string;
+  "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+  "actor": {
+    "platform": ("Telegram" | "YouTube");
+    "actorId": string;
+  } | null;
+  "order": {
+    "id": string;
+  };
+} | null;
+
+export function getPublicationViewsOrderExecutionById(client: Executor, args: GetPublicationViewsOrderExecutionByIdArgs): Promise<GetPublicationViewsOrderExecutionByIdReturns>;
+
+export type UpdatePublicationOrderArgs = {
+  readonly "endDate": string;
+  readonly "id": string;
+  readonly "organizationId": string;
+  readonly "startDate": string;
+};
+
+export type UpdatePublicationOrderReturns = {
+  "id": string;
+} | null;
+
+export function updatePublicationOrder(client: Executor, args: UpdatePublicationOrderArgs): Promise<UpdatePublicationOrderReturns>;
+
+export type UpdatePublicationOrderExecutionArgs = {
+  readonly "endDate": string;
+  readonly "id": string;
+  readonly "organizationId": string;
+  readonly "startDate": string;
+  readonly "telegramAppId": string;
+};
+
+export type UpdatePublicationOrderExecutionReturns = {
+  "id": string;
+} | null;
+
+export function updatePublicationOrderExecution(client: Executor, args: UpdatePublicationOrderExecutionArgs): Promise<UpdatePublicationOrderExecutionReturns>;
 
 export type CreatePlanArgs = {
   readonly "channelId": string;
@@ -205,16 +658,30 @@ export type GetPlanByIdReturns = {
 
 export function getPlanById(client: Executor, args: GetPlanByIdArgs): Promise<GetPlanByIdReturns>;
 
-export type IsPlanDeletedByIdArgs = {
-  readonly "id": string;
+export type GetPlansArgs = {
   readonly "organizationId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
 };
 
-export type IsPlanDeletedByIdReturns = {
+export type GetPlansReturns = Array<{
+  "archivedPublicationsCount": number;
+  "channelId": string;
+  "createdDate": string;
+  "createdPublicationsCount": number;
+  "endDate": string;
+  "id": string;
   "isDeleted": boolean;
-} | null;
+  "name": string;
+  "plannedPublicationsCount": number;
+  "publishedPublicationsCount": number;
+  "startDate": string;
+  "totalPublicationsCount": number;
+  "updatedDate": string;
+  "deletedDate": string | null;
+}>;
 
-export function isPlanDeletedById(client: Executor, args: IsPlanDeletedByIdArgs): Promise<IsPlanDeletedByIdReturns>;
+export function getPlans(client: Executor, args: GetPlansArgs): Promise<GetPlansReturns>;
 
 export type GetPlansByChannelIdArgs = {
   readonly "channelId": string;
@@ -268,30 +735,43 @@ export type GetPlansByChannelIdsReturns = Array<{
 
 export function getPlansByChannelIds(client: Executor, args: GetPlansByChannelIdsArgs): Promise<GetPlansByChannelIdsReturns>;
 
-export type GetPlansArgs = {
+export type SwitchIsDeletedPlanByIdArgs = {
+  readonly "id": string;
+  readonly "isDeleted": boolean;
   readonly "organizationId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
 };
 
-export type GetPlansReturns = Array<{
-  "archivedPublicationsCount": number;
-  "channelId": string;
-  "createdDate": string;
-  "createdPublicationsCount": number;
-  "endDate": string;
+export type SwitchIsDeletedPlanByIdReturns = {
   "id": string;
-  "isDeleted": boolean;
-  "name": string;
-  "plannedPublicationsCount": number;
-  "publishedPublicationsCount": number;
-  "startDate": string;
-  "totalPublicationsCount": number;
-  "updatedDate": string;
-  "deletedDate": string | null;
-}>;
+} | null;
 
-export function getPlans(client: Executor, args: GetPlansArgs): Promise<GetPlansReturns>;
+export function switchIsDeletedPlanById(client: Executor, args: SwitchIsDeletedPlanByIdArgs): Promise<SwitchIsDeletedPlanByIdReturns>;
+
+export type IsPlanDeletedByIdArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+};
+
+export type IsPlanDeletedByIdReturns = {
+  "isDeleted": boolean;
+} | null;
+
+export function isPlanDeletedById(client: Executor, args: IsPlanDeletedByIdArgs): Promise<IsPlanDeletedByIdReturns>;
+
+export type UpdatePlanByIdArgs = {
+  readonly "channelId": string;
+  readonly "id": string;
+  readonly "name": string;
+  readonly "organizationId": string;
+  readonly "endDate"?: string | null;
+  readonly "startDate"?: string | null;
+};
+
+export type UpdatePlanByIdReturns = {
+  "id": string;
+} | null;
+
+export function updatePlanById(client: Executor, args: UpdatePlanByIdArgs): Promise<UpdatePlanByIdReturns>;
 
 export type GetPublicationsByPlanIdArgs = {
   readonly "id": string;
@@ -345,272 +825,6 @@ export type GetPublicationsByPlanIdReturns = {
 
 export function getPublicationsByPlanId(client: Executor, args: GetPublicationsByPlanIdArgs): Promise<GetPublicationsByPlanIdReturns>;
 
-export type SwitchIsDeletedPlanByIdArgs = {
-  readonly "id": string;
-  readonly "isDeleted": boolean;
-  readonly "organizationId": string;
-};
-
-export type SwitchIsDeletedPlanByIdReturns = {
-  "id": string;
-} | null;
-
-export function switchIsDeletedPlanById(client: Executor, args: SwitchIsDeletedPlanByIdArgs): Promise<SwitchIsDeletedPlanByIdReturns>;
-
-export type UpdatePlanByIdArgs = {
-  readonly "channelId": string;
-  readonly "id": string;
-  readonly "name": string;
-  readonly "organizationId": string;
-  readonly "endDate"?: string | null;
-  readonly "startDate"?: string | null;
-};
-
-export type UpdatePlanByIdReturns = {
-  "id": string;
-} | null;
-
-export function updatePlanById(client: Executor, args: UpdatePlanByIdArgs): Promise<UpdatePlanByIdReturns>;
-
-export type CreatePublicationEmojisOrderArgs = {
-  readonly "amountId": string;
-  readonly "count": number;
-  readonly "emoji": string;
-  readonly "organizationId": string;
-  readonly "publicationId": string;
-  readonly "endDate"?: string | null;
-  readonly "expireDate"?: string | null;
-  readonly "startDate"?: string | null;
-  readonly "idempotencyKey"?: string | null;
-};
-
-export type CreatePublicationEmojisOrderReturns = {
-  "id": string;
-};
-
-export function createPublicationEmojisOrder(client: Executor, args: CreatePublicationEmojisOrderArgs): Promise<CreatePublicationEmojisOrderReturns>;
-
-export type CreatePublicationEmojisOrderExecutionArgs = {
-  readonly "orderId": string;
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "endDate"?: string | null;
-  readonly "startDate"?: string | null;
-};
-
-export type CreatePublicationEmojisOrderExecutionReturns = {
-  "id": string;
-};
-
-export function createPublicationEmojisOrderExecution(client: Executor, args: CreatePublicationEmojisOrderExecutionArgs): Promise<CreatePublicationEmojisOrderExecutionReturns>;
-
-export type CreatePublicationViewsOrderArgs = {
-  readonly "amountId": string;
-  readonly "count": number;
-  readonly "organizationId": string;
-  readonly "publicationId": string;
-  readonly "endDate"?: string | null;
-  readonly "expireDate"?: string | null;
-  readonly "startDate"?: string | null;
-  readonly "idempotencyKey"?: string | null;
-};
-
-export type CreatePublicationViewsOrderReturns = {
-  "id": string;
-};
-
-export function createPublicationViewsOrder(client: Executor, args: CreatePublicationViewsOrderArgs): Promise<CreatePublicationViewsOrderReturns>;
-
-export type CreatePublicationJoinsOrderArgs = {
-  readonly "amountId": string;
-  readonly "count": number;
-  readonly "organizationId": string;
-  readonly "publicationId": string;
-  readonly "endDate"?: string | null;
-  readonly "expireDate"?: string | null;
-  readonly "startDate"?: string | null;
-  readonly "idempotencyKey"?: string | null;
-};
-
-export type CreatePublicationJoinsOrderReturns = {
-  "id": string;
-};
-
-export function createPublicationJoinsOrder(client: Executor, args: CreatePublicationJoinsOrderArgs): Promise<CreatePublicationJoinsOrderReturns>;
-
-export type CreatePublicationJoinsOrderExecutionArgs = {
-  readonly "orderId": string;
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "endDate"?: string | null;
-  readonly "startDate"?: string | null;
-};
-
-export type CreatePublicationJoinsOrderExecutionReturns = {
-  "id": string;
-};
-
-export function createPublicationJoinsOrderExecution(client: Executor, args: CreatePublicationJoinsOrderExecutionArgs): Promise<CreatePublicationJoinsOrderExecutionReturns>;
-
-export type CreatePublicationViewsOrderExecutionArgs = {
-  readonly "orderId": string;
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "endDate"?: string | null;
-  readonly "startDate"?: string | null;
-};
-
-export type CreatePublicationViewsOrderExecutionReturns = {
-  "id": string;
-};
-
-export function createPublicationViewsOrderExecution(client: Executor, args: CreatePublicationViewsOrderExecutionArgs): Promise<CreatePublicationViewsOrderExecutionReturns>;
-
-export type GetPublicationEmojisOrderExecutionByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type GetPublicationEmojisOrderExecutionByIdReturns = {
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationEmojisOrderExecutionById(client: Executor, args: GetPublicationEmojisOrderExecutionByIdArgs): Promise<GetPublicationEmojisOrderExecutionByIdReturns>;
-
-export type GetPublicationJoinsOrderByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type GetPublicationJoinsOrderByIdReturns = {
-  "amountId": string;
-  "count": number;
-  "endDate": string;
-  "id": string;
-  "publicationId": string;
-  "startDate": string;
-  "expireDate": string | null;
-  "publication": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationJoinsOrderById(client: Executor, args: GetPublicationJoinsOrderByIdArgs): Promise<GetPublicationJoinsOrderByIdReturns>;
-
-export type GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs = {
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns = Array<{
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-}>;
-
-export function getPublicationEmojisOrderExecutionsByTelegramAppId(client: Executor, args: GetPublicationEmojisOrderExecutionsByTelegramAppIdArgs): Promise<GetPublicationEmojisOrderExecutionsByTelegramAppIdReturns>;
-
-export type GetPublicationEmojisOrderExecutionByOrderAndAppArgs = {
-  readonly "orderId": string;
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-};
-
-export type GetPublicationEmojisOrderExecutionByOrderAndAppReturns = {
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationEmojisOrderExecutionByOrderAndApp(client: Executor, args: GetPublicationEmojisOrderExecutionByOrderAndAppArgs): Promise<GetPublicationEmojisOrderExecutionByOrderAndAppReturns>;
-
-export type GetPublicationJoinsOrderExecutionByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type GetPublicationJoinsOrderExecutionByIdReturns = {
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationJoinsOrderExecutionById(client: Executor, args: GetPublicationJoinsOrderExecutionByIdArgs): Promise<GetPublicationJoinsOrderExecutionByIdReturns>;
-
-export type GetPublicationEmojisOrderByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetPublicationEmojisOrderByIdReturns = {
-  "amountId": string;
-  "count": number;
-  "endDate": string;
-  "id": string;
-  "publicationId": string;
-  "startDate": string;
-  "expireDate": string | null;
-  "executions": Array<{
-    "id": string;
-    "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
-    "actor": {
-      "platform": ("Telegram" | "YouTube");
-      "actorId": string;
-    } | null;
-  }>;
-  "emoji": {
-    "emoji": string;
-  };
-  "publication": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationEmojisOrderById(client: Executor, args: GetPublicationEmojisOrderByIdArgs): Promise<GetPublicationEmojisOrderByIdReturns>;
-
-
-export type GetActivePublicationEmojisOrderExecutionActorsReturns = Array<[string, string]>;
-
-export function getActivePublicationEmojisOrderExecutionActors(client: Executor): Promise<GetActivePublicationEmojisOrderExecutionActorsReturns>;
-
 export type CreatePublicationArgs = {
   readonly "autoImported": boolean;
   readonly "contentId": string;
@@ -629,92 +843,57 @@ export type CreatePublicationReturns = {
 
 export function createPublication(client: Executor, args: CreatePublicationArgs): Promise<CreatePublicationReturns>;
 
-export type GetPublicationViewsOrderExecutionByIdArgs = {
+export type GetPublicationByIdArgs = {
   readonly "id": string;
   readonly "organizationId": string;
+  readonly "executionsLimit"?: number | null;
+  readonly "executionsOffset"?: number | null;
+  readonly "ordersLimit"?: number | null;
+  readonly "ordersOffset"?: number | null;
 };
 
-export type GetPublicationViewsOrderExecutionByIdReturns = {
+export type GetPublicationByIdReturns = {
+  "archivedOrdersCount": number;
+  "canceledOrdersCount": number;
+  "completedOrdersCount": number;
+  "createdOrdersCount": number;
   "endDate": string;
   "id": string;
-  "orderId": string;
+  "processedOrdersCount": number;
   "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
+  "status": ("Archived" | "Created" | "Planned" | "Published");
+  "totalOrdersCount": number;
+  "channelId": string | null;
+  "postId": string | null;
+  "orders": Array<{
+    "amountId": string;
+    "archivedExecutionsCount": number;
+    "canceledExecutionsCount": number;
+    "completed": boolean;
+    "completedExecutionsCount": number;
+    "count": number;
+    "createdExecutionsCount": number;
+    "id": string;
+    "processedExecutionsCount": number;
+    "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+    "totalExecutionsCount": number;
+    "executions": Array<{
+      "id": string;
+      "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
+    }>;
+    "__type__": {
+      "name": string;
+    };
+  }>;
+  "plan": {
     "id": string;
   };
+  "content": {
+    "id": string;
+  } | null;
 } | null;
 
-export function getPublicationViewsOrderExecutionById(client: Executor, args: GetPublicationViewsOrderExecutionByIdArgs): Promise<GetPublicationViewsOrderExecutionByIdReturns>;
-
-export type GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs = {
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns = Array<{
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-}>;
-
-export function getPublicationJoinsOrdersExecutionByTelegramAppId(client: Executor, args: GetPublicationJoinsOrdersExecutionByTelegramAppIdArgs): Promise<GetPublicationJoinsOrdersExecutionByTelegramAppIdReturns>;
-
-export type GetPublicationViewsOrdersExecutionByTelegramAppIdArgs = {
-  readonly "organizationId": string;
-  readonly "telegramAppId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetPublicationViewsOrdersExecutionByTelegramAppIdReturns = Array<{
-  "endDate": string;
-  "id": string;
-  "orderId": string;
-  "startDate": string;
-  "actor": {
-    "platform": ("Telegram" | "YouTube");
-    "actorId": string;
-  } | null;
-  "order": {
-    "id": string;
-  };
-}>;
-
-export function getPublicationViewsOrdersExecutionByTelegramAppId(client: Executor, args: GetPublicationViewsOrdersExecutionByTelegramAppIdArgs): Promise<GetPublicationViewsOrdersExecutionByTelegramAppIdReturns>;
-
-export type GetPublicationViewsOrderByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type GetPublicationViewsOrderByIdReturns = {
-  "amountId": string;
-  "count": number;
-  "endDate": string;
-  "id": string;
-  "publicationId": string;
-  "startDate": string;
-  "expireDate": string | null;
-  "publication": {
-    "id": string;
-  };
-} | null;
-
-export function getPublicationViewsOrderById(client: Executor, args: GetPublicationViewsOrderByIdArgs): Promise<GetPublicationViewsOrderByIdReturns>;
+export function getPublicationById(client: Executor, args: GetPublicationByIdArgs): Promise<GetPublicationByIdReturns>;
 
 export type GetPublicationByPostIdArgs = {
   readonly "organizationId": string;
@@ -780,83 +959,6 @@ export type GetPublicationsByChannelIdReturns = Array<{
 }>;
 
 export function getPublicationsByChannelId(client: Executor, args: GetPublicationsByChannelIdArgs): Promise<GetPublicationsByChannelIdReturns>;
-
-export type GetPublicationByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-  readonly "executionsLimit"?: number | null;
-  readonly "executionsOffset"?: number | null;
-  readonly "ordersLimit"?: number | null;
-  readonly "ordersOffset"?: number | null;
-};
-
-export type GetPublicationByIdReturns = {
-  "archivedOrdersCount": number;
-  "canceledOrdersCount": number;
-  "completedOrdersCount": number;
-  "createdOrdersCount": number;
-  "endDate": string;
-  "id": string;
-  "processedOrdersCount": number;
-  "startDate": string;
-  "status": ("Archived" | "Created" | "Planned" | "Published");
-  "totalOrdersCount": number;
-  "channelId": string | null;
-  "postId": string | null;
-  "orders": Array<{
-    "__type__": {
-      "name": string;
-    };
-    "amountId": string;
-    "archivedExecutionsCount": number;
-    "canceledExecutionsCount": number;
-    "completed": boolean;
-    "completedExecutionsCount": number;
-    "count": number;
-    "createdExecutionsCount": number;
-    "id": string;
-    "processedExecutionsCount": number;
-    "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
-    "totalExecutionsCount": number;
-    "executions": Array<{
-      "id": string;
-      "status": ("Archived" | "Created" | "Processed" | "Completed" | "Canceled");
-    }>;
-  }>;
-  "plan": {
-    "id": string;
-  };
-  "content": {
-    "id": string;
-  } | null;
-} | null;
-
-export function getPublicationById(client: Executor, args: GetPublicationByIdArgs): Promise<GetPublicationByIdReturns>;
-
-export type GetPublicationsStatByTagsArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-  readonly "limit"?: number | null;
-  readonly "offset"?: number | null;
-};
-
-export type GetPublicationsStatByTagsReturns = {
-  "id": string;
-} | null;
-
-export function getPublicationsStatByTags(client: Executor, args: GetPublicationsStatByTagsArgs): Promise<GetPublicationsStatByTagsReturns>;
-
-export type SwitchIsDeletedPublicationByIdArgs = {
-  readonly "id": string;
-  readonly "isDeleted": boolean;
-  readonly "organizationId": string;
-};
-
-export type SwitchIsDeletedPublicationByIdReturns = {
-  "id": string;
-} | null;
-
-export function switchIsDeletedPublicationById(client: Executor, args: SwitchIsDeletedPublicationByIdArgs): Promise<SwitchIsDeletedPublicationByIdReturns>;
 
 export type GetPublicationsByPlanIdOldArgs = {
   readonly "organizationId": string;
@@ -932,6 +1034,19 @@ export type GetPublicationsByPlanChannelIdReturns = Array<{
 
 export function getPublicationsByPlanChannelId(client: Executor, args: GetPublicationsByPlanChannelIdArgs): Promise<GetPublicationsByPlanChannelIdReturns>;
 
+export type GetPublicationsStatByTagsArgs = {
+  readonly "id": string;
+  readonly "organizationId": string;
+  readonly "limit"?: number | null;
+  readonly "offset"?: number | null;
+};
+
+export type GetPublicationsStatByTagsReturns = {
+  "id": string;
+} | null;
+
+export function getPublicationsStatByTags(client: Executor, args: GetPublicationsStatByTagsArgs): Promise<GetPublicationsStatByTagsReturns>;
+
 export type IsPublicationDeletedByIdArgs = {
   readonly "id": string;
   readonly "organizationId": string;
@@ -942,6 +1057,18 @@ export type IsPublicationDeletedByIdReturns = {
 } | null;
 
 export function isPublicationDeletedById(client: Executor, args: IsPublicationDeletedByIdArgs): Promise<IsPublicationDeletedByIdReturns>;
+
+export type SwitchIsDeletedPublicationByIdArgs = {
+  readonly "id": string;
+  readonly "isDeleted": boolean;
+  readonly "organizationId": string;
+};
+
+export type SwitchIsDeletedPublicationByIdReturns = {
+  "id": string;
+} | null;
+
+export function switchIsDeletedPublicationById(client: Executor, args: SwitchIsDeletedPublicationByIdArgs): Promise<SwitchIsDeletedPublicationByIdReturns>;
 
 export type UpdatePublicationByIdArgs = {
   readonly "channelId": string;
@@ -960,25 +1087,3 @@ export type UpdatePublicationByIdReturns = {
 } | null;
 
 export function updatePublicationById(client: Executor, args: UpdatePublicationByIdArgs): Promise<UpdatePublicationByIdReturns>;
-
-export type GetPublicationActionOrderByIdempotencyKeyArgs = {
-  readonly "idempotencyKey": string;
-  readonly "organizationId": string;
-};
-
-export type GetPublicationActionOrderByIdempotencyKeyReturns = {
-  "id": string;
-} | null;
-
-export function getPublicationActionOrderByIdempotencyKey(client: Executor, args: GetPublicationActionOrderByIdempotencyKeyArgs): Promise<GetPublicationActionOrderByIdempotencyKeyReturns>;
-
-export type DeletePublicationActionOrderByIdArgs = {
-  readonly "id": string;
-  readonly "organizationId": string;
-};
-
-export type DeletePublicationActionOrderByIdReturns = {
-  "id": string;
-} | null;
-
-export function deletePublicationActionOrderById(client: Executor, args: DeletePublicationActionOrderByIdArgs): Promise<DeletePublicationActionOrderByIdReturns>;

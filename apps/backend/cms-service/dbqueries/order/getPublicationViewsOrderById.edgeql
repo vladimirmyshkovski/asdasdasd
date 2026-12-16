@@ -1,4 +1,5 @@
 select PublicationViewsOrder {
+  status,
   id,
   amountId,
   publication: {
