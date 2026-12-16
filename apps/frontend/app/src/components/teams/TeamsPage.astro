@@ -1,27 +1,33 @@
 ---
 import { getTeamsByOrgId } from '@kvads/gql/src';
 import type { TeamsData } from '../../server/teams';
+import { hasPermission } from '../../utils/permissions';
 
 type Team = NonNullable<Awaited<ReturnType<typeof getTeamsByOrgId>>>[number];
 
-const { organizations, organizationId, teams, alert } =
+const { organizations, organizationId, teams, permissions, alert } =
   Astro.props as TeamsData & {
     alert?: { kind: 'success' | 'error'; message: string };
   };
 const rows: Team[] = teams;
+const canChange = hasPermission(permissions, 'OrgChangeRoles');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Teams</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/teams/create?org=${organizationId}`
-        : '/teams/create'}
-    >
-      Create team
-    </a>
+    {
+      canChange && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/teams/create?org=${organizationId}`
+            : '/teams/create'}
+        >
+          Create team
+        </a>
+      )
+    }
   </div>
 
   {
@@ -93,35 +99,37 @@ const rows: Team[] = teams;
                 <td>{team.slug}</td>
                 <td>{team.isPublic ? 'Yes' : 'No'}</td>
                 <td>
-                  <div class="flex gap-2">
-                    <a
-                      class="btn btn-sm btn-outline btn-primary"
-                      href={`/teams/${team.id}/update`}
-                    >
-                      Edit
-                    </a>
-                    <form
-                      method="post"
-                      action={`/teams/${team.id}/delete`}
-                      hx-post="/teams/partial"
-                      hx-target="#main-content"
-                      hx-swap="outerHTML"
-                    >
-                      <input type="hidden" name="intent" value="delete" />
-                      <input type="hidden" name="id" value={team.id} />
-                      <input
-                        type="hidden"
-                        name="org"
-                        value={organizationId}
-                      />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline btn-error"
+                  {canChange && (
+                    <div class="flex gap-2">
+                      <a
+                        class="btn btn-sm btn-outline btn-primary"
+                        href={`/teams/${team.id}/update`}
                       >
-                        Delete
-                      </button>
-                    </form>
-                  </div>
+                        Edit
+                      </a>
+                      <form
+                        method="post"
+                        action={`/teams/${team.id}/delete`}
+                        hx-post="/teams/partial"
+                        hx-target="#main-content"
+                        hx-swap="outerHTML"
+                      >
+                        <input type="hidden" name="intent" value="delete" />
+                        <input type="hidden" name="id" value={team.id} />
+                        <input
+                          type="hidden"
+                          name="org"
+                          value={organizationId}
+                        />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline btn-error"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}

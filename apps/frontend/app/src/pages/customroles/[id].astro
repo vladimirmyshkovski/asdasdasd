@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../server/access';
 import { loadRole } from '../../server/roles';
+import { hasPermission } from '../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -11,6 +13,8 @@ const role = await loadRole(Astro.params.id as string, token);
 if (!role) {
   return Astro.redirect('/404');
 }
+const permissions = await loadPermissions(token);
+const canChange = hasPermission(permissions, 'OrgChangeRoles');
 ---
 
 <Dashboard title={`Role: ${role.name}`}>
@@ -18,17 +22,25 @@ if (!role) {
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-2xl font-semibold">{role.name}</h1>
       <div class="flex gap-2">
-        <a
-          class="btn btn-outline btn-primary"
-          href={`/customroles/${role.id}/update`}
-        >
-          Edit
-        </a>
-        <form method="post" action={`/customroles/${role.id}/delete`}>
-          <button type="submit" class="btn btn-outline btn-error">
-            Delete
-          </button>
-        </form>
+        {
+          canChange && (
+            <a
+              class="btn btn-outline btn-primary"
+              href={`/customroles/${role.id}/update`}
+            >
+              Edit
+            </a>
+          )
+        }
+        {
+          canChange && (
+            <form method="post" action={`/customroles/${role.id}/delete`}>
+              <button type="submit" class="btn btn-outline btn-error">
+                Delete
+              </button>
+            </form>
+          )
+        }
       </div>
     </div>
 

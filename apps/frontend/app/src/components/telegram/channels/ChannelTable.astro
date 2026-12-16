@@ -1,12 +1,16 @@
 ---
 import { getTelegramChannelsByAccount } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 import ChannelTableRow from './ChannelTableRom.astro';
 
 interface Props {
   channels: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>>;
+  permissions?: readonly string[];
 }
 
 const channels = Astro.props.channels;
+const permissions = Astro.props.permissions ?? [];
+const canCreate = hasPermission(permissions, 'TelegramChannelCreate');
 ---
 
 {
@@ -21,16 +25,20 @@ const channels = Astro.props.channels;
       </thead>
       <tbody>
         {channels.map((channel) => (
-          <ChannelTableRow channel={channel} />
+          <ChannelTableRow channel={channel} {permissions} />
         ))}
       </tbody>
     </table>
   ) : (
     <div class="flex flex-col items-center gap-3 p-10 text-center">
       <p>You don't have a single channel.</p>
-      <a href="/telegram/channels/create" class="btn btn-primary">
-        Create new Channel
-      </a>
+      {
+        canCreate && (
+          <a href="/telegram/channels/create" class="btn btn-primary">
+            Create new Channel
+          </a>
+        )
+      }
     </div>
   )
 }

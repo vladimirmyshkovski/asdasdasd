@@ -5,6 +5,7 @@ import {
   createInvitationFromForm,
   loadInvitations,
 } from '../../server/invitations';
+import { hasPermission } from '../../utils/permissions';
 import {
   validateInvitation,
   type InvitationFormErrors,
@@ -21,6 +22,11 @@ const data = await loadInvitations(
   token,
 );
 const organizationId = data.organizationId;
+if (!hasPermission(data.permissions, 'OrgInvite')) {
+  return Astro.redirect(
+    organizationId ? `/invitations?org=${organizationId}` : '/invitations',
+  );
+}
 const values: InvitationFormValues = { email: '', roleId: '' };
 let errors: InvitationFormErrors = {};
 

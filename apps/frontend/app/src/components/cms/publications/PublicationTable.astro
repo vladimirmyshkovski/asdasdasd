@@ -1,5 +1,6 @@
 ---
 import { getPublicationsByPlanId } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 interface Props {
   publications: NonNullable<
@@ -12,9 +13,14 @@ interface Props {
   path?: string;
   offset?: number;
   limit?: number;
+  permissions?: readonly string[];
 }
 
 const { publications, channelId = '', planId = '' } = Astro.props;
+const permissions = Astro.props.permissions ?? [];
+const canPublish = hasPermission(permissions, 'CmsPostPublish');
+const canUpdate = hasPermission(permissions, 'CmsPostUpdate');
+const canDelete = hasPermission(permissions, 'CmsPostDelete');
 ---
 
 {
@@ -50,7 +56,7 @@ const { publications, channelId = '', planId = '' } = Astro.props;
               <td>{new Date(publication.endDate).toLocaleString()}</td>
               <td>
                 <div class="flex gap-2">
-                  {publication.status !== 'Published' && (
+                  {canPublish && publication.status !== 'Published' && (
                     <a
                       class="btn btn-sm btn-outline btn-success"
                       href={`/cms/publications/${publication.id}/publish`}
@@ -70,30 +76,34 @@ const { publications, channelId = '', planId = '' } = Astro.props;
                   >
                     Orders
                   </a>
-                  <a
-                    class="btn btn-sm btn-outline btn-primary"
-                    href={`/cms/publications/${publication.id}/update`}
-                  >
-                    Edit
-                  </a>
-                  <form
-                    method="post"
-                    action={`/cms/publications/${publication.id}/delete`}
-                    hx-post="/cms/publications/partial"
-                    hx-target="#main-content"
-                    hx-swap="outerHTML"
-                  >
-                    <input type="hidden" name="intent" value="delete" />
-                    <input type="hidden" name="id" value={publication.id} />
-                    <input type="hidden" name="channel" value={channelId} />
-                    <input type="hidden" name="plan" value={planId} />
-                    <button
-                      type="submit"
-                      class="btn btn-sm btn-outline btn-error"
+                  {canUpdate && (
+                    <a
+                      class="btn btn-sm btn-outline btn-primary"
+                      href={`/cms/publications/${publication.id}/update`}
                     >
-                      Delete
-                    </button>
-                  </form>
+                      Edit
+                    </a>
+                  )}
+                  {canDelete && (
+                    <form
+                      method="post"
+                      action={`/cms/publications/${publication.id}/delete`}
+                      hx-post="/cms/publications/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="id" value={publication.id} />
+                      <input type="hidden" name="channel" value={channelId} />
+                      <input type="hidden" name="plan" value={planId} />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Delete
+                      </button>
+                    </form>
+                  )}
                 </div>
               </td>
             </tr>

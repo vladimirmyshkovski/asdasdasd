@@ -3,6 +3,7 @@
 // The list posts to `/api-keys/partial` instead.
 import Dashboard from '../../../layouts/Dashboard.astro';
 import { loadApiKeys, revokeApiKeyById } from '../../../server/api-keys';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -17,6 +18,9 @@ const data = await loadApiKeys(
 const key = data.keys.find((candidate) => candidate.id === keyId);
 if (!key) {
   return Astro.redirect('/404');
+}
+if (!hasPermission(data.permissions, 'ApiKeyManage')) {
+  return Astro.redirect('/api-keys');
 }
 
 if (Astro.request.method === 'POST') {

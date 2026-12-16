@@ -4,6 +4,8 @@ import {
   deleteTelegramChannelById,
   getTelegramChannelById,
 } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -23,6 +25,10 @@ try {
 }
 if (!channel) {
   return Astro.redirect('/telegram/channels');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'TelegramChannelDelete')) {
+  return Astro.redirect(`/telegram/channels/${id}`);
 }
 
 let errorMessage = '';

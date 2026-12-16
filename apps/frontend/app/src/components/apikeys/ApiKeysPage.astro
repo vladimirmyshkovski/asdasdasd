@@ -1,25 +1,31 @@
 ---
 import type { ApiKeysData } from '../../server/api-keys';
+import { hasPermission } from '../../utils/permissions';
 
-const { organizations, organizationId, keys, alert, createdKey } =
+const { organizations, organizationId, keys, permissions, alert, createdKey } =
   Astro.props as ApiKeysData & {
     alert?: { kind: 'success' | 'error'; message: string };
     createdKey?: { name: string; key: string };
   };
 const rows = keys;
+const canManage = hasPermission(permissions, 'ApiKeyManage');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">API keys</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/api-keys/create?org=${organizationId}`
-        : '/api-keys/create'}
-    >
-      Create key
-    </a>
+    {
+      canManage && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/api-keys/create?org=${organizationId}`
+            : '/api-keys/create'}
+        >
+          Create key
+        </a>
+      )
+    }
   </div>
 
   {
@@ -112,7 +118,7 @@ const rows = keys;
                     : 'Never'}
                 </td>
                 <td>
-                  {key.isActive && (
+                  {key.isActive && canManage && (
                     <form
                       method="post"
                       action={`/api-keys/${key.id}/revoke`}
@@ -140,12 +146,16 @@ const rows = keys;
     ) : (
       <div class="p-10 text-center">
         <p>No API keys in this organization yet.</p>
-        <a
-          class="btn btn-primary mt-3"
-          href={organizationId ? `/api-keys/create?org=${organizationId}` : '/api-keys/create'}
-        >
-          Create the first key
-        </a>
+        {
+          canManage && (
+            <a
+              class="btn btn-primary mt-3"
+              href={organizationId ? `/api-keys/create?org=${organizationId}` : '/api-keys/create'}
+            >
+              Create the first key
+            </a>
+          )
+        }
       </div>
     )
   }

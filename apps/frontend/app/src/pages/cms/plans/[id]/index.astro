@@ -5,6 +5,8 @@ import {
   getPublicationsByPlanId,
 } from '@kvads/gql/src';
 import PublicationTable from '../../../../components/cms/publications/PublicationTable.astro';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'cache-first'
 if (!token) {
@@ -14,6 +16,10 @@ if (!token) {
 const page = Astro.url.searchParams.has('page') ? Number(Astro.url.searchParams.get('page')) : 1;
 const id = Astro.params.id as string;
 
+const permissions = await loadPermissions(token);
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
+const canUpdate = hasPermission(permissions, 'CmsPostUpdate');
+const canDelete = hasPermission(permissions, 'CmsPostDelete');
 let plan: {
     id: string | number;
     name: string;
@@ -40,36 +46,52 @@ try {
   <div class="card shadow-xl m-5">
     <div class="card-body">
       <div class="flex flex-column justify-end align-center">
-          <a
-            href="/cms/plans/create"
-            class="btn btn-sm btn-outline btn-primary"
-          >
-            Create new Plan
-          </a>
-          <a
-            href={`/cms/plans/${id}/update`}
-            class="btn btn-sm btn-outline btn-primary"
-          >
-            Edit
-          </a>
-          <a
-            href={`/cms/plans/${id}/delete`}
-            class="btn btn-sm btn-outline btn-error"
-          >
-            Delete
-          </a>
-          <a
-            href={`/cms/publications/create?plan=${id}`}
-            class="btn btn-sm btn-outline btn-primary"
-          >
-            Create new Publication
-          </a>
+          {
+            canCreate && (
+              <a
+                href="/cms/plans/create"
+                class="btn btn-sm btn-outline btn-primary"
+              >
+                Create new Plan
+              </a>
+            )
+          }
+          {
+            canUpdate && (
+              <a
+                href={`/cms/plans/${id}/update`}
+                class="btn btn-sm btn-outline btn-primary"
+              >
+                Edit
+              </a>
+            )
+          }
+          {
+            canDelete && (
+              <a
+                href={`/cms/plans/${id}/delete`}
+                class="btn btn-sm btn-outline btn-error"
+              >
+                Delete
+              </a>
+            )
+          }
+          {
+            canCreate && (
+              <a
+                href={`/cms/publications/create?plan=${id}`}
+                class="btn btn-sm btn-outline btn-primary"
+              >
+                Create new Publication
+              </a>
+            )
+          }
         </div>
       </div>
     </div>
   <div class="flex flex-column justify-center align-center p-5">
     <div class="card w-full shadow-xl">
-      <PublicationTable planId={id} {publications} {offset} {limit} {path} />
+      <PublicationTable planId={id} {publications} {permissions} {offset} {limit} {path} />
     </div>
   </div>
 </Layout>

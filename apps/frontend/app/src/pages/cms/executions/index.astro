@@ -2,6 +2,8 @@
 import Dashboard from '../../../layouts/Dashboard.astro';
 import ExecutionsPage from '../../../components/cms/orders/ExecutionsPage.astro';
 import { createExecution, loadExecutions } from '../../../server/orders';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -9,9 +11,14 @@ if (!token) {
 }
 
 const orderId = Astro.url.searchParams.get('order') ?? '';
+const permissions = await loadPermissions(token);
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
 let alert: { kind: 'success' | 'error'; message: string } | undefined;
 
 if (Astro.request.method === 'POST') {
+  if (!canCreate) {
+    return Astro.redirect(`/cms/executions?order=${orderId}`);
+  }
   try {
     await createExecution(orderId, token);
     return Astro.redirect(`/cms/executions?order=${orderId}`);
@@ -31,5 +38,5 @@ const data = await loadExecutions(orderId, token);
 ---
 
 <Dashboard title="Executions">
-  <ExecutionsPage {...data} {alert} />
+  <ExecutionsPage {...data} {permissions} {alert} />
 </Dashboard>

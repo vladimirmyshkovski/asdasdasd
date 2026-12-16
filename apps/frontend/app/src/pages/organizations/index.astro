@@ -1,8 +1,13 @@
 ---
 import Layout from '../../layouts/Dashboard.astro';
 import {
+  getCurrentAccount,
   getOrganizations,
 } from '@kvads/gql/src';
+import {
+  hasPermission,
+  permissionsForOrganization,
+} from '../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
@@ -16,11 +21,16 @@ type Organization = NonNullable<Awaited<ReturnType<typeof getOrganizations>>>[nu
 
 let organizations: Organization[] = [];
 let error = '';
+let memberships: readonly { organizationId: string; permissions: readonly string[] }[] = [];
 
 try {
   if (accountId) {
-    const result = await getOrganizations({ accountId }, { token, fetchPolicy });
+    const [result, account] = await Promise.all([
+      getOrganizations({ accountId }, { token, fetchPolicy }),
+      getCurrentAccount({ token, fetchPolicy }),
+    ]);
     if (result) organizations = result as Organization[];
+    memberships = account?.memberships ?? [];
   }
 } catch (e) {
   error = 'Failed to load organizations';
@@ -60,7 +70,17 @@ try {
               <td>{org.description || '-'}</td>
               <td>
                 <a href={`/organizations/${org.id}`} class="btn btn-sm btn-outline btn-info">View</a>
-                <a href={`/organizations/${org.id}/update`} class="btn btn-sm btn-outline btn-warning ml-2">Edit</a>
+                {hasPermission(
+                  permissionsForOrganization(memberships, org.id),
+                  'OrgUpdate',
+                ) && (
+                  <a
+                    href={`/organizations/${org.id}/update`}
+                    class="btn btn-sm btn-outline btn-warning ml-2"
+                  >
+                    Edit
+                  </a>
+                )}
               </td>
             </tr>
           ))}

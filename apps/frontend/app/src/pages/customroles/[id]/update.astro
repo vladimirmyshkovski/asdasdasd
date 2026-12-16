@@ -2,6 +2,7 @@
 import Dashboard from '../../../layouts/Dashboard.astro';
 import RoleFormPage from '../../../components/customroles/RoleFormPage.astro';
 import { loadRole, loadRoles, updateRoleFromForm } from '../../../server/roles';
+import { hasPermission } from '../../../utils/permissions';
 import {
   validateRole,
   type RoleFormErrors,
@@ -24,6 +25,9 @@ const data = await loadRoles(
   token,
 );
 const organizationId = data.organizationId;
+if (!hasPermission(data.permissions, 'OrgChangeRoles')) {
+  return Astro.redirect(`/customroles/${roleId}`);
+}
 const values: RoleFormValues = {
   name: role.name,
   permissions: [...role.permissions],

@@ -2,7 +2,9 @@
 // No-JS fallback for the Remove button: a confirm page that posts back here.
 // The list posts to `/members/partial` instead, so htmx never loads this page.
 import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../server/access';
 import { deleteMemberById, loadMember } from '../../../server/members';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -13,6 +15,10 @@ const memberId = Astro.params.id as string;
 const member = await loadMember(memberId, token);
 if (!member) {
   return Astro.redirect('/404');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'OrgRemoveMember')) {
+  return Astro.redirect(`/members/${memberId}`);
 }
 
 if (Astro.request.method === 'POST') {

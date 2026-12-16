@@ -1,12 +1,16 @@
 ---
 import AppTableRow from './AppTableRow.astro';
 import { getTelegramAppsByAccount } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 interface Props {
   apps?: Awaited<ReturnType<typeof getTelegramAppsByAccount>> 
+  permissions?: readonly string[];
 }
 
 const apps = Astro.props.apps || [];
+const permissions = Astro.props.permissions ?? [];
+const canCreate = hasPermission(permissions, 'TelegramAppCreate');
 ---
 <script>
   var generalCheckbox = document.getElementById("general-checkbox");
@@ -60,12 +64,18 @@ const apps = Astro.props.apps || [];
         <div>
           <p>You don't have a single application. </p>
           <p>Create one new one.</p>
-          <a href="/telegram/apps/create" class="btn btn-primary mt-5">Create new App</a>
+          {
+            canCreate && (
+              <a href="/telegram/apps/create" class="btn btn-primary mt-5">
+                Create new App
+              </a>
+            )
+          }
         </div>
       </div>
     }
   </thead>
   <tbody>
-    {apps.map((app) => <AppTableRow app={app} /> )}
+    {apps.map((app) => <AppTableRow app={app} {permissions} /> )}
   </tbody>
 </table>

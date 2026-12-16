@@ -1,23 +1,32 @@
 ---
 import type { MembersData } from '../../server/members';
+import { hasPermission } from '../../utils/permissions';
 
-const { organizations, organizationId, members, alert } = Astro.props as MembersData & {
-  alert?: { kind: 'success' | 'error'; message: string };
-};
+const { organizations, organizationId, members, permissions, alert } =
+  Astro.props as MembersData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
 const rows = members;
+const canInvite = hasPermission(permissions, 'OrgInvite');
+const canChange = hasPermission(permissions, 'OrgChangeRoles');
+const canRemove = hasPermission(permissions, 'OrgRemoveMember');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Members</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/invitations/create?org=${organizationId}`
-        : '/invitations/create'}
-    >
-      Invite member
-    </a>
+    {
+      canInvite && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/invitations/create?org=${organizationId}`
+            : '/invitations/create'}
+        >
+          Invite member
+        </a>
+      )
+    }
   </div>
 
   {
@@ -90,29 +99,33 @@ const rows = members;
                 <td>{new Date(member.joinedAt).toLocaleDateString()}</td>
                 <td>
                   <div class="flex gap-2">
-                    <a
-                      class="btn btn-sm btn-outline btn-primary"
-                      href={`/members/${member.id}/update?org=${organizationId}`}
-                    >
-                      Change role
-                    </a>
-                    <form
-                      method="post"
-                      action={`/members/${member.id}/delete`}
-                      hx-post="/members/partial"
-                      hx-target="#main-content"
-                      hx-swap="outerHTML"
-                    >
-                      <input type="hidden" name="intent" value="delete" />
-                      <input type="hidden" name="id" value={member.id} />
-                      <input type="hidden" name="org" value={organizationId} />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline btn-error"
+                    {canChange && (
+                      <a
+                        class="btn btn-sm btn-outline btn-primary"
+                        href={`/members/${member.id}/update?org=${organizationId}`}
                       >
-                        Remove
-                      </button>
-                    </form>
+                        Change role
+                      </a>
+                    )}
+                    {canRemove && (
+                      <form
+                        method="post"
+                        action={`/members/${member.id}/delete`}
+                        hx-post="/members/partial"
+                        hx-target="#main-content"
+                        hx-swap="outerHTML"
+                      >
+                        <input type="hidden" name="intent" value="delete" />
+                        <input type="hidden" name="id" value={member.id} />
+                        <input type="hidden" name="org" value={organizationId} />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline btn-error"
+                        >
+                          Remove
+                        </button>
+                      </form>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -123,14 +136,18 @@ const rows = members;
     ) : (
       <div class="p-10 text-center">
         <p>No members in this organization yet.</p>
-        <a
-          class="btn btn-primary mt-3"
-          href={organizationId
-            ? `/invitations/create?org=${organizationId}`
-            : '/invitations/create'}
-        >
-          Invite the first member
-        </a>
+        {
+          canInvite && (
+            <a
+              class="btn btn-primary mt-3"
+              href={organizationId
+                ? `/invitations/create?org=${organizationId}`
+                : '/invitations/create'}
+            >
+              Invite the first member
+            </a>
+          )
+        }
       </div>
     )
   }

@@ -7,16 +7,20 @@ export const partial = true;
 
 import ExecutionsPage from '../../../components/cms/orders/ExecutionsPage.astro';
 import { createExecution, loadExecutions } from '../../../server/orders';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
+const permissions = await loadPermissions(token);
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
 let alert: { kind: 'success' | 'error'; message: string } | undefined;
 let orderId = Astro.url.searchParams.get('order') ?? '';
 
-if (Astro.request.method === 'POST') {
+if (Astro.request.method === 'POST' && canCreate) {
   const formData = await Astro.request.formData();
   orderId = String(formData.get('orderId') ?? '') || orderId;
   try {
@@ -41,4 +45,4 @@ if (Astro.request.method === 'POST') {
 const data = await loadExecutions(orderId, token);
 ---
 
-<ExecutionsPage {...data} {alert} />
+<ExecutionsPage {...data} {permissions} {alert} />

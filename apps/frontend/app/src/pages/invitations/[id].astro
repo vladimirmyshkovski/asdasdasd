@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../server/access';
 import { loadInvitation, loadInvitations } from '../../server/invitations';
+import { hasPermission } from '../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -12,6 +14,8 @@ if (!invitation) {
   return Astro.redirect('/404');
 }
 
+const permissions = await loadPermissions(token, invitation.organizationId);
+const canInvite = hasPermission(permissions, 'OrgInvite');
 const { roles } = await loadInvitations({}, token);
 const roleName =
   roles.find((role) => role.id === invitation.roleId)?.name ?? invitation.roleId;
@@ -31,11 +35,15 @@ const status = invitation.accepted
       <h1 class="text-2xl font-semibold">{invitation.email}</h1>
       <div class="flex gap-2">
         <a class="btn btn-outline" href="/invitations">All invitations</a>
-        <form method="post" action={`/invitations/${invitation.id}/revoke`}>
-          <button type="submit" class="btn btn-outline btn-error">
-            Revoke
-          </button>
-        </form>
+        {
+          canInvite && (
+            <form method="post" action={`/invitations/${invitation.id}/revoke`}>
+              <button type="submit" class="btn btn-outline btn-error">
+                Revoke
+              </button>
+            </form>
+          )
+        }
       </div>
     </div>
 

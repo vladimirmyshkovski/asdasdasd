@@ -2,6 +2,7 @@
 import { getPublicationById } from '@kvads/gql/src';
 import Layout from '../../../../layouts/Dashboard.astro';
 import PublicationCard from '../../../../components/cms/publications/PublicationCard.astro';
+import { loadPermissions } from '../../../../server/access';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -26,8 +27,9 @@ try {
 }
 if (!publication) {
   Astro.redirect('/404')
-}  
+}
+const permissions = await loadPermissions(token);
 ---
 <Layout title={`CMS publicationo #${publication!.id}`}>
-  <PublicationCard {...publication!} />
+  <PublicationCard {...publication!} {permissions} />
 </Layout>

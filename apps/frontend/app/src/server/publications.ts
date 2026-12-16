@@ -11,6 +11,7 @@ import {
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
 import type { PublicationFormValues } from '../utils/publication-form';
+import { loadPermissions } from './access';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 const PAGE = 50;
@@ -51,7 +52,10 @@ export async function loadPublications(
         )) ?? []);
   }
 
-  return { channels, plans, channelId, planId, publications };
+  const selected = channels.find((channel) => channel.id === channelId);
+  const permissions = await loadPermissions(token, selected?.organizationId);
+
+  return { channels, plans, channelId, planId, publications, permissions };
 }
 
 export type PublicationsData = Awaited<ReturnType<typeof loadPublications>>;

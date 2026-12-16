@@ -8,6 +8,7 @@ import {
   updateRole,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
+import { permissionsForOrganization } from '../utils/permissions';
 import type { RoleFormValues } from '../utils/role-form';
 
 const fetchPolicy: FetchPolicy = 'network-only';
@@ -30,7 +31,12 @@ export async function loadRoles(
     ? ((await listRolesByOrgId({ organizationId }, { token, fetchPolicy })) ?? [])
     : [];
 
-  return { organizations, organizationId, roles };
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
+
+  return { organizations, organizationId, roles, permissions };
 }
 
 export type RolesData = Awaited<ReturnType<typeof loadRoles>>;

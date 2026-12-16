@@ -1,7 +1,9 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
 import TeamFormPage from '../../../components/teams/TeamFormPage.astro';
+import { loadPermissions } from '../../../server/access';
 import { loadTeam, updateTeamFromForm } from '../../../server/teams';
+import { hasPermission } from '../../../utils/permissions';
 import {
   validateTeam,
   type TeamFormErrors,
@@ -17,6 +19,10 @@ const id = Astro.params.id as string;
 const team = await loadTeam(id, token);
 if (!team) {
   return Astro.redirect('/teams');
+}
+const permissions = await loadPermissions(token, team.organizationId);
+if (!hasPermission(permissions, 'OrgChangeRoles')) {
+  return Astro.redirect(`/teams/${id}`);
 }
 
 const values: TeamFormValues = {

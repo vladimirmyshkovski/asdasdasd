@@ -2,6 +2,7 @@
 import Layout from '../../../../layouts/Dashboard.astro';
 import AppCard from '../../../../components/telegram/apps/AppCard.astro';
 import { getTelegramAppById } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
 
 const id = Astro.params.id || '';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -23,6 +24,8 @@ let app: {
   active: false
 };
 
+const permissions = await loadPermissions(token);
+
 try {
   const appFromServer = await getTelegramAppById({ id }, { token, fetchPolicy })
   if (appFromServer) app = appFromServer
@@ -36,7 +39,7 @@ try {
 ---
 <Layout title="Telegram application">
   { app.id ?
-    <AppCard app={app} /> :
+    <AppCard app={app} {permissions} /> :
     <div>Not found</div>
   }
 </Layout>

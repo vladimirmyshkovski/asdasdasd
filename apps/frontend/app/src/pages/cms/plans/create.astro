@@ -3,6 +3,8 @@ import { getTelegramChannelsByAccount } from '@kvads/gql/src';
 import Dashboard from '../../../layouts/Dashboard.astro';
 import PlanFormPage from '../../../components/cms/plans/PlanFormPage.astro';
 import { createPlanFromForm } from '../../../server/plans';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 import {
   validatePlan,
   type PlanFormErrors,
@@ -14,6 +16,10 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'CmsPostCreate')) {
+  return Astro.redirect('/cms/plans');
+}
 let channels: { id: string; username: string }[] = [];
 try {
   channels =

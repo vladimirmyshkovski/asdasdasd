@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import { verifyCodeByAppId, getTelegramAppById } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 
 interface Props {
   id: string;
@@ -38,6 +40,10 @@ try {
 } catch (error) {
   console.error('error', error);
   return Astro.redirect(`/telegram/apps`);
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'TelegramAppUpdate')) {
+  return Astro.redirect(`/telegram/apps/${id}`);
 }
 
 if (Astro.request.method === "POST" && Astro.params.id && app.id ) {

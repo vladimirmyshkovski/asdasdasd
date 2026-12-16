@@ -2,7 +2,9 @@
 // No-JS fallback for the Revoke button: a confirm page that posts back here.
 // The list posts to `/invitations/partial` instead.
 import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../server/access';
 import { loadInvitation, revokeInvitationById } from '../../../server/invitations';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -13,6 +15,10 @@ const invitationId = Astro.params.id as string;
 const invitation = await loadInvitation(invitationId, token);
 if (!invitation) {
   return Astro.redirect('/404');
+}
+const permissions = await loadPermissions(token, invitation.organizationId);
+if (!hasPermission(permissions, 'OrgInvite')) {
+  return Astro.redirect(`/invitations/${invitationId}`);
 }
 
 if (Astro.request.method === 'POST') {

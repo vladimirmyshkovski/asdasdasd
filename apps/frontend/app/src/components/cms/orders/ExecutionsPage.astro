@@ -1,10 +1,14 @@
 ---
 import type { ExecutionsData } from '../../../server/orders';
+import { hasPermission } from '../../../utils/permissions';
 
-const { order, executions, alert } = Astro.props as ExecutionsData & {
+const { order, executions, permissions, alert } = Astro.props as ExecutionsData & {
+  permissions?: readonly string[];
   alert?: { kind: 'success' | 'error'; message: string };
 };
-const canCreate = order?.kind === 'Emojis';
+const canCreate =
+  order?.kind === 'Emojis' &&
+  hasPermission(permissions ?? [], 'CmsPostCreate');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">

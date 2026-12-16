@@ -3,6 +3,7 @@ import Dashboard from '../../../layouts/Dashboard.astro';
 import MemberRoleFormPage from '../../../components/members/MemberRoleFormPage.astro';
 import { loadMember, loadMembers, updateMemberRole } from '../../../server/members';
 import { validateMember } from '../../../utils/member-form';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -20,6 +21,9 @@ const data = await loadMembers(
   token,
 );
 const organizationId = data.organizationId;
+if (!hasPermission(data.permissions, 'OrgChangeRoles')) {
+  return Astro.redirect(`/members/${memberId}`);
+}
 let values = { roleId: member.roleId };
 let errors = {};
 

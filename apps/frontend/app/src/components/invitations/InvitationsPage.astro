@@ -1,11 +1,13 @@
 ---
 import type { InvitationsData } from '../../server/invitations';
+import { hasPermission } from '../../utils/permissions';
 
-const { organizations, organizationId, invitations, roles, alert } =
+const { organizations, organizationId, invitations, roles, permissions, alert } =
   Astro.props as InvitationsData & {
     alert?: { kind: 'success' | 'error'; message: string };
   };
 const rows = invitations;
+const canInvite = hasPermission(permissions, 'OrgInvite');
 const roleNames = new Map(roles.map((role) => [role.id, role.name]));
 
 const status = (invitation: (typeof rows)[number]) => {
@@ -17,14 +19,18 @@ const status = (invitation: (typeof rows)[number]) => {
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Invitations</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/invitations/create?org=${organizationId}`
-        : '/invitations/create'}
-    >
-      Create invitation
-    </a>
+    {
+      canInvite && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/invitations/create?org=${organizationId}`
+            : '/invitations/create'}
+        >
+          Create invitation
+        </a>
+      )
+    }
   </div>
 
   {
@@ -108,23 +114,25 @@ const status = (invitation: (typeof rows)[number]) => {
                     >
                       Open
                     </a>
-                    <form
-                      method="post"
-                      action={`/invitations/${invitation.id}/revoke`}
-                      hx-post="/invitations/partial"
-                      hx-target="#main-content"
-                      hx-swap="outerHTML"
-                    >
-                      <input type="hidden" name="intent" value="revoke" />
-                      <input type="hidden" name="id" value={invitation.id} />
-                      <input type="hidden" name="org" value={organizationId} />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline btn-error"
+                    {canInvite && (
+                      <form
+                        method="post"
+                        action={`/invitations/${invitation.id}/revoke`}
+                        hx-post="/invitations/partial"
+                        hx-target="#main-content"
+                        hx-swap="outerHTML"
                       >
-                        Revoke
-                      </button>
-                    </form>
+                        <input type="hidden" name="intent" value="revoke" />
+                        <input type="hidden" name="id" value={invitation.id} />
+                        <input type="hidden" name="org" value={organizationId} />
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline btn-error"
+                        >
+                          Revoke
+                        </button>
+                      </form>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -135,14 +143,18 @@ const status = (invitation: (typeof rows)[number]) => {
     ) : (
       <div class="p-10 text-center">
         <p>No pending invitations in this organization.</p>
-        <a
-          class="btn btn-primary mt-3"
-          href={organizationId
-            ? `/invitations/create?org=${organizationId}`
-            : '/invitations/create'}
-        >
-          Create the first invitation
-        </a>
+        {
+          canInvite && (
+            <a
+              class="btn btn-primary mt-3"
+              href={organizationId
+                ? `/invitations/create?org=${organizationId}`
+                : '/invitations/create'}
+            >
+              Create the first invitation
+            </a>
+          )
+        }
       </div>
     )
   }

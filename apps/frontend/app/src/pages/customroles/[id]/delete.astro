@@ -2,7 +2,9 @@
 // No-JS fallback for the Delete button: a confirm page that posts back here.
 // The list posts to `/customroles/partial` instead.
 import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../server/access';
 import { deleteRoleById, loadRole } from '../../../server/roles';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -13,6 +15,10 @@ const roleId = Astro.params.id as string;
 const role = await loadRole(roleId, token);
 if (!role) {
   return Astro.redirect('/404');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'OrgChangeRoles')) {
+  return Astro.redirect(`/customroles/${roleId}`);
 }
 
 if (Astro.request.method === 'POST') {

@@ -5,6 +5,7 @@ import {
   getTelegramChannelsByAccount,
 } from "@kvads/gql/src";
 import PublicChannelsTableRow from "./PublicChannelsTableRow.astro";
+import { hasPermission } from "../../../utils/permissions";
 
 interface Props {
   app: NonNullable<Awaited<ReturnType<typeof getTelegramAppById>>>;
@@ -14,9 +15,13 @@ interface Props {
   added: NonNullable<
     Awaited<ReturnType<typeof getTelegramChannelsByAccount>>
   >;
+  permissions?: readonly string[];
 }
 
 const { app, available, added } = Astro.props;
+const permissions = Astro.props.permissions ?? [];
+const canCreate = hasPermission(permissions, 'TelegramChannelCreate');
+const canDelete = hasPermission(permissions, 'TelegramChannelDelete');
 const action = `/telegram/apps/${app.id}/public-channels/partial`;
 ---
 <div id="public-channels" class="flex flex-col gap-8">
@@ -27,9 +32,13 @@ const action = `/telegram/apps/${app.id}/public-channels/partial`;
   >
     <input type="hidden" name="intent" value="add" />
     <h2 class="text-lg font-semibold">Available public channels</h2>
-    <div class="flex justify-end py-2">
-      <button type="submit" class="btn btn-success">Add selected</button>
-    </div>
+    {
+      canCreate && (
+        <div class="flex justify-end py-2">
+          <button type="submit" class="btn btn-success">Add selected</button>
+        </div>
+      )
+    }
     <table class="table w-full">
       <thead>
         <tr>
@@ -70,9 +79,13 @@ const action = `/telegram/apps/${app.id}/public-channels/partial`;
   >
     <input type="hidden" name="intent" value="delete" />
     <h2 class="text-lg font-semibold">Channels in this app</h2>
-    <div class="flex justify-end py-2">
-      <button type="submit" class="btn btn-error">Delete selected</button>
-    </div>
+    {
+      canDelete && (
+        <div class="flex justify-end py-2">
+          <button type="submit" class="btn btn-error">Delete selected</button>
+        </div>
+      )
+    }
     <table class="table w-full">
       <thead>
         <tr>
@@ -97,9 +110,13 @@ const action = `/telegram/apps/${app.id}/public-channels/partial`;
             <tr>
               <td colspan="5" class="text-center p-10">
                 <p>No channels added yet.</p>
-                <a href="/telegram/channels/create" class="btn btn-primary mt-4">
-                  Create new Channel
-                </a>
+                {
+                  canCreate && (
+                    <a href="/telegram/channels/create" class="btn btn-primary mt-4">
+                      Create new Channel
+                    </a>
+                  )
+                }
               </td>
             </tr>
           )

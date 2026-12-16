@@ -4,6 +4,8 @@ import {
   publishPublicationById
 } from '@kvads/gql/src';
 import Layout from '../../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
@@ -11,6 +13,10 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 const id = Astro.params.id as string;
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'CmsPostPublish')) {
+  return Astro.redirect(`/cms/publications/${id}`);
+}
 
 try {
   const publication = await getPublicationById({ id }, { token , fetchPolicy });

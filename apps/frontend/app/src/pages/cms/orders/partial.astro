@@ -7,7 +7,9 @@ export const partial = true;
 
 import OrdersPage from '../../../components/cms/orders/OrdersPage.astro';
 import OrderFormPage from '../../../components/cms/orders/OrderFormPage.astro';
+import { loadPermissions } from '../../../server/access';
 import { createOrderFromForm, loadOrders, loadOrderForm } from '../../../server/orders';
+import { hasPermission } from '../../../utils/permissions';
 import {
   validateOrder,
   type OrderFormErrors,
@@ -40,7 +42,10 @@ const readValues = (formData: FormData): OrderFormValues => ({
   endDate: String(formData.get('endDate') ?? ''),
 });
 
-if (Astro.request.method === 'POST') {
+const permissions = await loadPermissions(token);
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
+
+if (Astro.request.method === 'POST' && canCreate) {
   const formData = await Astro.request.formData();
   const intent = formData.get('intent');
   const values = readValues(formData);
@@ -101,6 +106,6 @@ if (!data) {
       errors={form.errors}
     />
   ) : (
-    <OrdersPage {...data} alert={alert} />
+    <OrdersPage {...data} {permissions} alert={alert} />
   )
 }

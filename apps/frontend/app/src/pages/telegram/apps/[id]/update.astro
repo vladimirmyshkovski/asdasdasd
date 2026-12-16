@@ -2,11 +2,13 @@
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import AppUpdateForm from '../../../../components/telegram/apps/AppUpdateForm.astro';
 import { getTelegramAppById, updateTelegramApp } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
 import {
   validateAppUpdate,
   type AppUpdateErrors,
   type AppUpdateValues,
 } from '../../../../utils/app-form';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -23,6 +25,10 @@ try {
 }
 if (!app) {
   return Astro.redirect('/telegram/apps');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'TelegramAppUpdate')) {
+  return Astro.redirect(`/telegram/apps/${id}`);
 }
 
 const values: AppUpdateValues = {

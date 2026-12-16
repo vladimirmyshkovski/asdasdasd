@@ -6,6 +6,8 @@ import {
   getTelegramChannelById,
   updateTelegramChannelById,
 } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 import {
   normalizeUsername,
   validateUpdate,
@@ -30,6 +32,10 @@ try {
 }
 if (!channel) {
   return Astro.redirect('/telegram/channels');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'TelegramChannelUpdate')) {
+  return Astro.redirect(`/telegram/channels/${id}`);
 }
 
 const apps = (await getTelegramAppsByAccount({ token })) || [];
