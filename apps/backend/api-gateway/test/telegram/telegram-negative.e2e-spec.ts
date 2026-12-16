@@ -75,7 +75,6 @@ describe('Telegram negative paths (e2e)', () => {
   describe('TelegramAppService validation', () => {
     const validBody = {
       organizationId: '00000000-0000-0000-0000-000000000000',
-      name: 'negative-test',
       phone: '+995599130125',
       apiId: '1',
       apiHash: 'hash',

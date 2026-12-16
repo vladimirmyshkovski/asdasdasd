@@ -539,7 +539,7 @@ public-channels без полного перезагруза страницы.
 ### `src/components/telegram/`
 
 - **`apps/AppTable.astro`**, **`AppTableRow.astro`**, **`AppCard.astro`**, **`AppForm.astro`** — список/карточка/форма Telegram App.
-- **`channels/ChannelTable.astro`**, **`ChannelTableRom.astro`**, **`ChannelForm.astro`** — каналы.
+- **`channels/ChannelTable.astro`**, **`ChannelTableRow.astro`**, **`ChannelForm.astro`** — каналы.
 - **`channels/PublicChannelsTable.astro`**, **`PublicChannelsTableRow.astro`** — **HTMX-driven** таблица публичных каналов (см. § HTMX).
 - **`bots/BotTable.astro`**, **`BotForm.astro`** — боты (WIP).
 
