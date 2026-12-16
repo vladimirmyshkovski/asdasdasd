@@ -1,5 +1,6 @@
 ---
 import { getPlansByChannelId } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 type Plan = NonNullable<Awaited<ReturnType<typeof getPlansByChannelId>>>[number];
 
@@ -7,9 +8,13 @@ interface Props {
   plans: Plan[];
   /** Kept in the delete form so the fragment route can restore the filter. */
   channelId: string;
+  permissions?: readonly string[];
 }
 
 const { plans, channelId } = Astro.props;
+const permissions = Astro.props.permissions ?? [];
+const canUpdate = hasPermission(permissions, 'CmsPostUpdate');
+const canDelete = hasPermission(permissions, 'CmsPostDelete');
 ---
 
 {
@@ -42,29 +47,33 @@ const { plans, channelId } = Astro.props;
               <td>{plan.publishedPublicationsCount}</td>
               <td>
                 <div class="flex gap-2">
-                  <a
-                    class="btn btn-sm btn-outline btn-primary"
-                    href={`/cms/plans/${plan.id}/update`}
-                  >
-                    Edit
-                  </a>
-                  <form
-                    method="post"
-                    action={`/cms/plans/${plan.id}/delete`}
-                    hx-post="/cms/plans/partial"
-                    hx-target="#main-content"
-                    hx-swap="outerHTML"
-                  >
-                    <input type="hidden" name="intent" value="delete" />
-                    <input type="hidden" name="id" value={plan.id} />
-                    <input type="hidden" name="channel" value={channelId} />
-                    <button
-                      type="submit"
-                      class="btn btn-sm btn-outline btn-error"
+                  {canUpdate && (
+                    <a
+                      class="btn btn-sm btn-outline btn-primary"
+                      href={`/cms/plans/${plan.id}/update`}
                     >
-                      Delete
-                    </button>
-                  </form>
+                      Edit
+                    </a>
+                  )}
+                  {canDelete && (
+                    <form
+                      method="post"
+                      action={`/cms/plans/${plan.id}/delete`}
+                      hx-post="/cms/plans/partial"
+                      hx-target="#main-content"
+                      hx-swap="outerHTML"
+                    >
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="id" value={plan.id} />
+                      <input type="hidden" name="channel" value={channelId} />
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline btn-error"
+                      >
+                        Delete
+                      </button>
+                    </form>
+                  )}
                 </div>
               </td>
             </tr>

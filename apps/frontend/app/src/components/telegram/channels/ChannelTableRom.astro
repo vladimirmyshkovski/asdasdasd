@@ -1,13 +1,18 @@
 ---
 import { getTelegramChannelsByAccount } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 interface Props {
   channel: NonNullable<
     Awaited<ReturnType<typeof getTelegramChannelsByAccount>>
   >[number];
+  permissions?: readonly string[];
 }
 
 const { id, username, app } = Astro.props.channel;
+const permissions = Astro.props.permissions ?? [];
+const canUpdate = hasPermission(permissions, 'TelegramChannelUpdate');
+const canDelete = hasPermission(permissions, 'TelegramChannelDelete');
 ---
 
 <tr>
@@ -29,18 +34,26 @@ const { id, username, app } = Astro.props.channel;
       >
         View
       </a>
-      <a
-        class="btn btn-sm btn-outline btn-primary"
-        href={`/telegram/channels/${id}/update`}
-      >
-        Update
-      </a>
-      <a
-        class="btn btn-sm btn-outline btn-error"
-        href={`/telegram/channels/${id}/delete`}
-      >
-        Delete
-      </a>
+      {
+        canUpdate && (
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/telegram/channels/${id}/update`}
+          >
+            Update
+          </a>
+        )
+      }
+      {
+        canDelete && (
+          <a
+            class="btn btn-sm btn-outline btn-error"
+            href={`/telegram/channels/${id}/delete`}
+          >
+            Delete
+          </a>
+        )
+      }
     </div>
   </td>
 </tr>

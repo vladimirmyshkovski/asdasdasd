@@ -8,6 +8,7 @@ import {
   updateTeam,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
+import { permissionsForOrganization } from '../utils/permissions';
 import type { TeamFormValues } from '../utils/team-form';
 
 const fetchPolicy: FetchPolicy = 'network-only';
@@ -35,7 +36,12 @@ export async function loadTeams(
     ? ((await getTeamsByOrgId({ organizationId }, { token, fetchPolicy })) ?? [])
     : [];
 
-  return { organizations, organizationId, teams };
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
+
+  return { organizations, organizationId, teams, permissions };
 }
 
 export type TeamsData = Awaited<ReturnType<typeof loadTeams>>;

@@ -4,6 +4,8 @@ import ChannelTable from '../../../components/telegram/channels/ChannelTable.ast
 import {
   getTelegramChannelsByAccount,
 } from '@kvads/gql/src';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
@@ -11,6 +13,8 @@ if (!token) {
   return Astro.redirect('/auth/signin');
 }
 let channels: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>> = [];
+const permissions = await loadPermissions(token);
+const canCreate = hasPermission(permissions, 'TelegramChannelCreate');
 
 try {
   channels = await getTelegramChannelsByAccount(
@@ -24,17 +28,18 @@ try {
 <Layout title="Telegram channels">
   <div class="flex flex-column justify-end align-center p-5">
     <div>
-      <a
-          href="/telegram/channels/create"
-          class="btn btn-primary"
-      >
-          Create new Channel 
-      </a>
+      {
+        canCreate && (
+          <a href="/telegram/channels/create" class="btn btn-primary">
+            Create new Channel
+          </a>
+        )
+      }
     </div>
   </div>
   <div class="flex flex-column justify-center align-center px-5">
     <div class="card w-full shadow-xl">
-      <ChannelTable channels={channels} />
+      <ChannelTable channels={channels} {permissions} />
     </div>
   </div>
 </Layout>

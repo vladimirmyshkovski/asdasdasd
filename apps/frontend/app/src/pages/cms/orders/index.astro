@@ -1,6 +1,7 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
 import OrdersPage from '../../../components/cms/orders/OrdersPage.astro';
+import { loadPermissions } from '../../../server/access';
 import { loadOrders } from '../../../server/orders';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -12,8 +13,9 @@ const data = await loadOrders(
   { publication: Astro.url.searchParams.get('publication') },
   token,
 );
+const permissions = await loadPermissions(token);
 ---
 
 <Dashboard title="Orders">
-  <OrdersPage {...data} />
+  <OrdersPage {...data} {permissions} />
 </Dashboard>

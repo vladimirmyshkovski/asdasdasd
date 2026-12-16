@@ -8,6 +8,7 @@ import {
   updateMember,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
+import { permissionsForOrganization } from '../utils/permissions';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 
@@ -38,11 +39,17 @@ export async function loadMembers(
       ])
     : [[], []];
 
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
+
   return {
     organizations,
     organizationId,
     members: members ?? [],
     roles: roles ?? [],
+    permissions,
   };
 }
 

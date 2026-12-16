@@ -7,6 +7,7 @@ import {
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
 import type { PlanFormValues } from '../utils/plan-form';
+import { loadPermissions } from './access';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 
@@ -26,11 +27,15 @@ export async function loadPlans(
     channels[0]?.id ??
     '';
 
-  const plans = channelId
-    ? ((await getPlansByChannelId({ channelId }, { token, fetchPolicy })) ?? [])
-    : [];
+  const selected = channels.find((channel) => channel.id === channelId);
+  const [plans, permissions] = await Promise.all([
+    channelId
+      ? getPlansByChannelId({ channelId }, { token, fetchPolicy })
+      : Promise.resolve([]),
+    loadPermissions(token, selected?.organizationId),
+  ]);
 
-  return { channels, channelId, plans };
+  return { channels, channelId, plans: plans ?? [], permissions };
 }
 
 export type PlansData = Awaited<ReturnType<typeof loadPlans>>;

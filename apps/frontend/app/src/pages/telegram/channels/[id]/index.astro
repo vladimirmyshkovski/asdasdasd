@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import { getTelegramChannelById } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -23,6 +25,9 @@ if (!channel) {
 }
 
 const messages = channel.history ?? [];
+const permissions = await loadPermissions(token);
+const canUpdate = hasPermission(permissions, 'TelegramChannelUpdate');
+const canDelete = hasPermission(permissions, 'TelegramChannelDelete');
 ---
 
 <Dashboard title={`@${channel.username}`}>
@@ -67,18 +72,26 @@ const messages = channel.history ?? [];
           >
             Plans
           </a>
-          <a
-            class="btn btn-sm btn-outline btn-primary"
-            href={`/telegram/channels/${id}/update`}
-          >
-            Update
-          </a>
-          <a
-            class="btn btn-sm btn-outline btn-error"
-            href={`/telegram/channels/${id}/delete`}
-          >
-            Delete
-          </a>
+          {
+            canUpdate && (
+              <a
+                class="btn btn-sm btn-outline btn-primary"
+                href={`/telegram/channels/${id}/update`}
+              >
+                Update
+              </a>
+            )
+          }
+          {
+            canDelete && (
+              <a
+                class="btn btn-sm btn-outline btn-error"
+                href={`/telegram/channels/${id}/delete`}
+              >
+                Delete
+              </a>
+            )
+          }
         </div>
       </div>
     </div>

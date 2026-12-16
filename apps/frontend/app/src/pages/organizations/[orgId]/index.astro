@@ -3,6 +3,8 @@ import Layout from '../../../layouts/Dashboard.astro';
 import {
   getOrganization,
 } from '@kvads/gql/src';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'cache-first'
@@ -11,6 +13,10 @@ if (!token) {
 }
 
 const orgId = Astro.params.orgId as string;
+const permissions = await loadPermissions(token, orgId);
+const canUpdate = hasPermission(permissions, 'OrgUpdate');
+const canChangeRoles = hasPermission(permissions, 'OrgChangeRoles');
+const canInvite = hasPermission(permissions, 'OrgInvite');
 
 let organization: {
   id: string;
@@ -39,9 +45,11 @@ try {
               )}
             </div>
             <div class="flex gap-2">
-              <a href={`/organizations/${orgId}/update`} class="btn btn-sm btn-outline btn-warning">
-                Edit
-              </a>
+              {canUpdate && (
+                <a href={`/organizations/${orgId}/update`} class="btn btn-sm btn-outline btn-warning">
+                  Edit
+                </a>
+              )}
               <a href="/organizations" class="btn btn-sm btn-outline">
                 Back
               </a>
@@ -57,7 +65,9 @@ try {
             <p>Manage teams within this organization</p>
             <div class="card-actions justify-center mt-4">
               <a href={`/teams?org=${orgId}`} class="btn btn-primary btn-sm">View Teams</a>
-              <a href={`/teams/create?org=${orgId}`} class="btn btn-outline btn-sm">Create Team</a>
+              {canChangeRoles && (
+                <a href={`/teams/create?org=${orgId}`} class="btn btn-outline btn-sm">Create Team</a>
+              )}
             </div>
           </div>
         </div>
@@ -78,7 +88,9 @@ try {
             <p>Configure custom roles and permissions</p>
             <div class="card-actions justify-center mt-4">
               <a href={`/customroles?org=${orgId}`} class="btn btn-primary btn-sm">View Roles</a>
-              <a href={`/customroles/create?org=${orgId}`} class="btn btn-outline btn-sm">Create Role</a>
+              {canChangeRoles && (
+                <a href={`/customroles/create?org=${orgId}`} class="btn btn-outline btn-sm">Create Role</a>
+              )}
             </div>
           </div>
         </div>
@@ -91,7 +103,9 @@ try {
             <p>Invite people to this organization</p>
             <div class="card-actions justify-center mt-4">
               <a href={`/invitations?org=${orgId}`} class="btn btn-primary btn-sm">View Invitations</a>
-              <a href={`/invitations/create?org=${orgId}`} class="btn btn-outline btn-sm">Send Invitation</a>
+              {canInvite && (
+                <a href={`/invitations/create?org=${orgId}`} class="btn btn-outline btn-sm">Send Invitation</a>
+              )}
             </div>
           </div>
         </div>

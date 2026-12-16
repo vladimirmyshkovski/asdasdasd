@@ -2,21 +2,33 @@
 import { sanitizePublicationHtml } from '@utils/sanitize';
 import { getPublicationById } from '@kvads/gql/src';
 import { publicationText } from '@utils/publication-form';
+import { hasPermission } from '@utils/permissions';
 
 type Publication = NonNullable<Awaited<ReturnType<typeof getPublicationById>>>
 
-interface Props extends Publication { }
+interface Props extends Publication {
+  permissions?: readonly string[];
+}
 const { id, status, channel, plan } = Astro.props;
 const text = publicationText(Astro.props.content?.raw);
+const permissions = Astro.props.permissions ?? [];
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
+const canPublish = hasPermission(permissions, 'CmsPostPublish');
+const canUpdate = hasPermission(permissions, 'CmsPostUpdate');
+const canDelete = hasPermission(permissions, 'CmsPostDelete');
 ---
   <div class="flex flex-column justify-end align-center p-5">
     <div>
-      <a
-          href={plan?.id ? `/cms/publications/create?plan=${plan.id}` : '/cms/publications'}
-          class="btn btn-primary"
-      >
-          Create new Publication
-      </a>
+      {
+        canCreate && (
+          <a
+            href={plan?.id ? `/cms/publications/create?plan=${plan.id}` : '/cms/publications'}
+            class="btn btn-primary"
+          >
+            Create new Publication
+          </a>
+        )
+      }
       <a
           href={`/cms/orders?publication=${id}`}
           class="btn btn-outline"
@@ -86,6 +98,7 @@ const text = publicationText(Astro.props.content?.raw);
               </div>
             </div>
             <ul class="dropdown-content menu bg-base-100 rounded-box z-[4] w-14 p-2 shadow-xl">
+              {canPublish && (
               <li>
                 <a
                   href={`/cms/publications/${id}/publish`}
@@ -107,6 +120,7 @@ const text = publicationText(Astro.props.content?.raw);
                   </svg>
                 </a>
               </li>
+              )}
               <li>
                 <a
                   href={`/cms/publications/${id}`}
@@ -118,6 +132,7 @@ const text = publicationText(Astro.props.content?.raw);
                   </svg>
                 </a>
               </li>
+              {canUpdate && (
               <li>
                 <a
                   href={`/cms/publications/${id}/update`}
@@ -128,6 +143,8 @@ const text = publicationText(Astro.props.content?.raw);
                   </svg>
                 </a>
               </li>
+              )}
+              {canDelete && (
               <li>
                 <a
                   href={`/cms/publications/${id}/delete`}
@@ -138,6 +155,7 @@ const text = publicationText(Astro.props.content?.raw);
                   </svg>
                 </a>
               </li>
+              )}
             </ul>
           </div>
         </div>

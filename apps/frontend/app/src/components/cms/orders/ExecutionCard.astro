@@ -1,14 +1,20 @@
 ---
 import type { getPublicationEmojisOrderExecutionById } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 type Execution = NonNullable<
   Awaited<ReturnType<typeof getPublicationEmojisOrderExecutionById>>
 >;
 
-const { execution } = Astro.props as { execution: Execution };
+const { execution, permissions = [] } = Astro.props as {
+  execution: Execution;
+  permissions?: readonly string[];
+};
 const orderId = execution.order?.id;
 const editable =
-  execution.status !== 'Canceled' && execution.status !== 'Completed';
+  execution.status !== 'Canceled' &&
+  execution.status !== 'Completed' &&
+  hasPermission(permissions, 'CmsPostUpdate');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">

@@ -2,13 +2,18 @@
 import {
   getTelegramAppsByAccount,
 } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 
 interface Props {
   app: NonNullable<Awaited<ReturnType<typeof getTelegramAppsByAccount>>>[number]; 
+  permissions?: readonly string[];
 }
 
 const { id, apiId, apiHash, phone, active }= Astro.props.app;
+const permissions = Astro.props.permissions ?? [];
+const canUpdate = hasPermission(permissions, 'TelegramAppUpdate');
+const canDelete = hasPermission(permissions, 'TelegramAppDelete');
 ---
 <tr>
   <td>
@@ -32,6 +37,8 @@ const { id, apiId, apiHash, phone, active }= Astro.props.app;
     </a>
   </td>
   <td>
+    {
+      canUpdate && (
     <div class="lg:tooltip" data-tip={ active ? `Deactivate` : `Activate`}>
       <a
         class={
@@ -78,6 +85,10 @@ const { id, apiId, apiHash, phone, active }= Astro.props.app;
         }
       </a>
     </div>
+      )
+    }
+    {
+      canDelete && (
     <div class="lg:tooltip" data-tip="Delete">
       <a
         class="btn btn-sm btn-outline btn-error"
@@ -99,6 +110,8 @@ const { id, apiId, apiHash, phone, active }= Astro.props.app;
         </svg>
       </a>
     </div>
+      )
+    }
     <div class="lg:tooltip" data-tip="Edit">
     </div>
     <div class="lg:tooltip" data-tip="Details">

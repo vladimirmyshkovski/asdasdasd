@@ -3,6 +3,8 @@ import { getPlanById } from '@kvads/gql/src';
 import Dashboard from '../../../layouts/Dashboard.astro';
 import PublicationFormPage from '../../../components/cms/publications/PublicationFormPage.astro';
 import { createPublicationFromForm } from '../../../server/publications';
+import { loadPermissions } from '../../../server/access';
+import { hasPermission } from '../../../utils/permissions';
 import {
   validatePublication,
   type PublicationFormErrors,
@@ -12,6 +14,10 @@ import {
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
   return Astro.redirect('/auth/signin');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'CmsPostCreate')) {
+  return Astro.redirect('/cms/publications');
 }
 
 const planId = Astro.url.searchParams.get('plan') ?? '';

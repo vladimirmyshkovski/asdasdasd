@@ -1,6 +1,7 @@
 ---
 import Dashboard from "../../../../../layouts/Dashboard.astro";
 import PublicChannelsTable from "../../../../../components/telegram/channels/PublicChannelsTable.astro";
+import { loadPermissions } from "../../../../../server/access";
 import {
   loadPublicChannels,
   type PublicChannelsPage,
@@ -24,9 +25,10 @@ if (!page) {
 }
 
 const { app, available, added } = page;
+const permissions = await loadPermissions(token);
 ---
 <Dashboard title="Public channels">
   <div class="p-5">
-    <PublicChannelsTable {app} {available} {added} />
+    <PublicChannelsTable {app} {available} {added} {permissions} />
   </div>
 </Dashboard>

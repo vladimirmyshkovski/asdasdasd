@@ -1,22 +1,30 @@
 ---
 import type { PublicationsData } from '../../../server/publications';
 import PublicationTable from './PublicationTable.astro';
+import { hasPermission } from '../../../utils/permissions';
 
 // The whole content region lives here: the full page wraps it in Dashboard,
 // the fragment route renders it alone and htmx swaps it into #main-content.
-const { channels, plans, channelId, planId, publications, alert } = Astro.props as
-  PublicationsData & { alert?: { kind: 'success' | 'error'; message: string } };
+const { channels, plans, channelId, planId, publications, permissions, alert } =
+  Astro.props as PublicationsData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
+const canCreate = hasPermission(permissions, 'CmsPostCreate');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Publications</h1>
-    <a
-      class="btn btn-primary"
-      href={planId ? `/cms/publications/create?plan=${planId}` : '/cms/plans'}
-    >
-      Create publication
-    </a>
+    {
+      canCreate && (
+        <a
+          class="btn btn-primary"
+          href={planId ? `/cms/publications/create?plan=${planId}` : '/cms/plans'}
+        >
+          Create publication
+        </a>
+      )
+    }
   </div>
 
   {
@@ -78,7 +86,7 @@ const { channels, plans, channelId, planId, publications, alert } = Astro.props 
         </a>
       </div>
     ) : (
-      <PublicationTable {publications} {channelId} {planId} />
+      <PublicationTable {publications} {channelId} {planId} {permissions} />
     )
   }
 </div>

@@ -3,6 +3,7 @@ import Dashboard from '../../layouts/Dashboard.astro';
 import ApiKeyFormPage from '../../components/apikeys/ApiKeyFormPage.astro';
 import ApiKeysPage from '../../components/apikeys/ApiKeysPage.astro';
 import { createApiKeyFromForm, loadApiKeys } from '../../server/api-keys';
+import { hasPermission } from '../../utils/permissions';
 import {
   validateApiKey,
   type ApiKeyFormErrors,
@@ -19,6 +20,11 @@ const data = await loadApiKeys(
   token,
 );
 const organizationId = data.organizationId;
+if (!hasPermission(data.permissions, 'ApiKeyManage')) {
+  return Astro.redirect(
+    organizationId ? `/api-keys?org=${organizationId}` : '/api-keys',
+  );
+}
 const values: ApiKeyFormValues = { name: '' };
 let errors: ApiKeyFormErrors = {};
 let created: { name: string; key: string } | undefined;

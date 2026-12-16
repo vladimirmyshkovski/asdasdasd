@@ -1,11 +1,18 @@
 ---
 import type { getPublicationOrderById } from '@kvads/gql/src';
+import { hasPermission } from '../../../utils/permissions';
 
 type Order = NonNullable<Awaited<ReturnType<typeof getPublicationOrderById>>>;
 
-const { order } = Astro.props as { order: Order };
+const { order, permissions = [] } = Astro.props as {
+  order: Order;
+  permissions?: readonly string[];
+};
 const publicationId = order.publication?.id;
-const editable = order.status !== 'Canceled' && order.status !== 'Completed';
+const editable =
+  order.status !== 'Canceled' &&
+  order.status !== 'Completed' &&
+  hasPermission(permissions, 'CmsPostUpdate');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">

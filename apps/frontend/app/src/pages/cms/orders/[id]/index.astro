@@ -1,6 +1,7 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import OrderCard from '../../../../components/cms/orders/OrderCard.astro';
+import { loadPermissions } from '../../../../server/access';
 import { loadOrder } from '../../../../server/orders';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -13,8 +14,9 @@ const order = await loadOrder(id, token);
 if (!order) {
   return Astro.redirect('/cms/publications?notFound=1');
 }
+const permissions = await loadPermissions(token);
 ---
 
 <Dashboard title={`Order ${order.kind ?? id}`}>
-  <OrderCard {order} />
+  <OrderCard {order} {permissions} />
 </Dashboard>

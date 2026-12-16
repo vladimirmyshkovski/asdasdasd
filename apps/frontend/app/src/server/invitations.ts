@@ -8,6 +8,7 @@ import {
   revokeInvitation,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
+import { permissionsForOrganization } from '../utils/permissions';
 import type { InvitationFormValues } from '../utils/invitation-form';
 
 const fetchPolicy: FetchPolicy = 'network-only';
@@ -38,11 +39,17 @@ export async function loadInvitations(
       ])
     : [[], []];
 
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
+
   return {
     organizations,
     organizationId,
     invitations: invitations ?? [],
     roles: roles ?? [],
+    permissions,
   };
 }
 

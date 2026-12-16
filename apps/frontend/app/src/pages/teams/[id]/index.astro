@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../server/access';
 import { loadTeam } from '../../../server/teams';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -14,6 +16,8 @@ if (!team) {
 }
 
 const listHref = `/teams?org=${team.organizationId}`;
+const permissions = await loadPermissions(token, team.organizationId);
+const canChange = hasPermission(permissions, 'OrgChangeRoles');
 ---
 
 <Dashboard title={`Team ${team.name}`}>
@@ -21,12 +25,20 @@ const listHref = `/teams?org=${team.organizationId}`;
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-2xl font-semibold">{team.name}</h1>
       <div class="flex gap-2">
-        <a class="btn btn-sm btn-outline btn-primary" href={`/teams/${id}/update`}>
-          Edit
-        </a>
-        <a class="btn btn-sm btn-outline btn-error" href={`/teams/${id}/delete`}>
-          Delete
-        </a>
+        {
+          canChange && (
+            <a class="btn btn-sm btn-outline btn-primary" href={`/teams/${id}/update`}>
+              Edit
+            </a>
+          )
+        }
+        {
+          canChange && (
+            <a class="btn btn-sm btn-outline btn-error" href={`/teams/${id}/delete`}>
+              Delete
+            </a>
+          )
+        }
         <a class="btn btn-sm btn-outline" href={listHref}>Back</a>
       </div>
     </div>

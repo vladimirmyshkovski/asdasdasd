@@ -1,11 +1,14 @@
 ---
 import type { OrdersData } from '../../../server/orders';
+import { hasPermission } from '../../../utils/permissions';
 
 // The whole content region lives here: the full page wraps it in Dashboard,
 // the fragment route renders it alone and htmx swaps it into #main-content.
-const { publicationId, orders, alert } = Astro.props as OrdersData & {
+const { publicationId, orders, permissions, alert } = Astro.props as OrdersData & {
+  permissions?: readonly string[];
   alert?: { kind: 'success' | 'error'; message: string };
 };
+const canCreate = hasPermission(permissions ?? [], 'CmsPostCreate');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
@@ -20,7 +23,7 @@ const { publicationId, orders, alert } = Astro.props as OrdersData & {
         )
       }
       {
-        publicationId && (
+        publicationId && canCreate && (
           <a
             class="btn btn-primary"
             href={`/cms/orders/create?publication=${publicationId}`}

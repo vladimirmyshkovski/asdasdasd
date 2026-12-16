@@ -4,15 +4,21 @@ import {
   getTelegramAppById,
   deleteTelegramAppById
 } from '@kvads/gql/src';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 const fetchPolicy = 'network-only'
 if (!token) {
   return Astro.redirect('/auth/signin');
 }
-const id = Astro.params.publicationId as string;
+const id = Astro.params.id as string;
 let app: {
     id: string;
 } | undefined;
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'TelegramAppDelete')) {
+  return Astro.redirect(`/telegram/apps/${id}`);
+}
 
 try {
   const appFromServer = await getTelegramAppById({ id }, { token, fetchPolicy });

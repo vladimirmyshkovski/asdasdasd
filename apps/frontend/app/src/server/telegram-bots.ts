@@ -9,6 +9,7 @@ import {
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
 import type { BotFormValues } from '../utils/bot-form';
+import { permissionsForOrganization } from '../utils/permissions';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 
@@ -36,10 +37,10 @@ export async function loadBots(
       [])
     : [];
 
-  const permissions =
-    account?.memberships?.find(
-      (membership) => membership.organizationId === organizationId,
-    )?.permissions ?? [];
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
 
   return { organizations, organizationId, bots, permissions };
 }

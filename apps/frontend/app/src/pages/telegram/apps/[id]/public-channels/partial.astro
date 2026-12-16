@@ -4,7 +4,9 @@ import {
   setAdminedPublicChannels,
 } from "@kvads/gql/src";
 import PublicChannelsTable from "../../../../../components/telegram/channels/PublicChannelsTable.astro";
+import { loadPermissions } from "../../../../../server/access";
 import { picked } from "../../../../../utils/public-channels";
+import { hasPermission } from "../../../../../utils/permissions";
 import {
   loadPublicChannels,
   type PublicChannelsPage,
@@ -31,12 +33,18 @@ if (!page) {
   return Astro.redirect("/telegram/apps");
 }
 const current = page;
+const permissions = await loadPermissions(token);
 
 if (Astro.request.method === "POST") {
   const formData = await Astro.request.formData();
   const intent = formData.get("intent");
+  const allowed =
+    intent === "add"
+      ? hasPermission(permissions, "TelegramChannelCreate")
+      : intent === "delete" &&
+        hasPermission(permissions, "TelegramChannelDelete");
   try {
-    if (intent === "add") {
+    if (intent === "add" && allowed) {
       const usernames = new Set(picked(formData, "active:"));
       const channels = current.available.filter((channel) =>
         usernames.has(channel.username),
@@ -59,7 +67,7 @@ if (Astro.request.method === "POST") {
           { token },
         );
       }
-    } else if (intent === "delete") {
+    } else if (intent === "delete" && allowed) {
       for (const channelId of picked(formData, "remove:")) {
         await deleteTelegramChannelById({ id: channelId, code: "" }, { token });
       }
@@ -73,4 +81,4 @@ if (Astro.request.method === "POST") {
 
 const { app, available, added } = page;
 ---
-<PublicChannelsTable {app} {available} {added} />
+<PublicChannelsTable {app} {available} {added} {permissions} />

@@ -1,6 +1,8 @@
 ---
 import Dashboard from '../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../server/access';
 import { deleteTeamById, loadTeam } from '../../../server/teams';
+import { hasPermission } from '../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -11,6 +13,10 @@ const id = Astro.params.id as string;
 const team = await loadTeam(id, token);
 if (!team) {
   return Astro.redirect('/teams');
+}
+const permissions = await loadPermissions(token, team.organizationId);
+if (!hasPermission(permissions, 'OrgChangeRoles')) {
+  return Astro.redirect(`/teams/${id}`);
 }
 
 const listHref = `/teams?org=${team.organizationId}`;

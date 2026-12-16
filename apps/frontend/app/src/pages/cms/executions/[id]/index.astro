@@ -1,6 +1,7 @@
 ---
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import ExecutionCard from '../../../../components/cms/orders/ExecutionCard.astro';
+import { loadPermissions } from '../../../../server/access';
 import { loadExecution } from '../../../../server/orders';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
@@ -13,8 +14,9 @@ const execution = await loadExecution(id, token);
 if (!execution) {
   return Astro.redirect('/cms/publications?notFound=1');
 }
+const permissions = await loadPermissions(token);
 ---
 
 <Dashboard title="Execution">
-  <ExecutionCard {execution} />
+  <ExecutionCard {execution} {permissions} />
 </Dashboard>

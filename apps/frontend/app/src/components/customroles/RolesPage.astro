@@ -1,23 +1,30 @@
 ---
 import type { RolesData } from '../../server/roles';
+import { hasPermission } from '../../utils/permissions';
 
-const { organizations, organizationId, roles, alert } = Astro.props as RolesData & {
-  alert?: { kind: 'success' | 'error'; message: string };
-};
+const { organizations, organizationId, roles, permissions, alert } =
+  Astro.props as RolesData & {
+    alert?: { kind: 'success' | 'error'; message: string };
+  };
 const rows = roles;
+const canChange = hasPermission(permissions, 'OrgChangeRoles');
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Custom roles</h1>
-    <a
-      class="btn btn-primary"
-      href={organizationId
-        ? `/customroles/create?org=${organizationId}`
-        : '/customroles/create'}
-    >
-      Create role
-    </a>
+    {
+      canChange && (
+        <a
+          class="btn btn-primary"
+          href={organizationId
+            ? `/customroles/create?org=${organizationId}`
+            : '/customroles/create'}
+        >
+          Create role
+        </a>
+      )
+    }
   </div>
 
   {
@@ -91,31 +98,35 @@ const rows = roles;
                     : 'No permissions'}
                 </td>
                 <td>
-                  <div class="flex gap-2">
-                    <a
-                      class="btn btn-sm btn-outline btn-primary"
-                      href={`/customroles/${role.id}/update`}
-                    >
-                      Edit
-                    </a>
-                    <form
-                      method="post"
-                      action={`/customroles/${role.id}/delete`}
-                      hx-post="/customroles/partial"
-                      hx-target="#main-content"
-                      hx-swap="outerHTML"
-                    >
-                      <input type="hidden" name="intent" value="delete" />
-                      <input type="hidden" name="id" value={role.id} />
-                      <input type="hidden" name="org" value={organizationId} />
-                      <button
-                        type="submit"
-                        class="btn btn-sm btn-outline btn-error"
-                      >
-                        Delete
-                      </button>
-                    </form>
-                  </div>
+                  {
+                    canChange && (
+                      <div class="flex gap-2">
+                        <a
+                          class="btn btn-sm btn-outline btn-primary"
+                          href={`/customroles/${role.id}/update`}
+                        >
+                          Edit
+                        </a>
+                        <form
+                          method="post"
+                          action={`/customroles/${role.id}/delete`}
+                          hx-post="/customroles/partial"
+                          hx-target="#main-content"
+                          hx-swap="outerHTML"
+                        >
+                          <input type="hidden" name="intent" value="delete" />
+                          <input type="hidden" name="id" value={role.id} />
+                          <input type="hidden" name="org" value={organizationId} />
+                          <button
+                            type="submit"
+                            class="btn btn-sm btn-outline btn-error"
+                          >
+                            Delete
+                          </button>
+                        </form>
+                      </div>
+                    )
+                  }
                 </td>
               </tr>
             ))}

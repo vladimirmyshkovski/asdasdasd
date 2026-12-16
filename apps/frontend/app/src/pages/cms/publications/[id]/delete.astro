@@ -2,6 +2,8 @@
 import { getPublicationById } from '@kvads/gql/src';
 import Dashboard from '../../../../layouts/Dashboard.astro';
 import { deletePublication } from '../../../../server/publications';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
@@ -9,6 +11,10 @@ if (!token) {
 }
 
 const id = Astro.params.id as string;
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'CmsPostDelete')) {
+  return Astro.redirect(`/cms/publications/${id}`);
+}
 let publication;
 try {
   publication = await getPublicationById({ id }, { token, fetchPolicy: 'network-only' });

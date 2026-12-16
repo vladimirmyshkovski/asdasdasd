@@ -6,6 +6,7 @@ import {
   revokeApiKey,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
+import { permissionsForOrganization } from '../utils/permissions';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 
@@ -31,7 +32,12 @@ export async function loadApiKeys(
     ? ((await listApiKeys({ organizationId }, { token, fetchPolicy })) ?? [])
     : [];
 
-  return { organizations, organizationId, keys };
+  const permissions = permissionsForOrganization(
+    account?.memberships,
+    organizationId,
+  );
+
+  return { organizations, organizationId, keys, permissions };
 }
 
 export type ApiKeysData = Awaited<ReturnType<typeof loadApiKeys>>;
