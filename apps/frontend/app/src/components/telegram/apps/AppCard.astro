@@ -16,6 +16,9 @@ const app = Astro.props.app;
       <h2 class="card-title">{ app.id }</h2>
       <p>{ app.phone }</p>
       <div class="card-actions justify-end">
+        <a class="btn btn-sm btn-outline btn-primary" href={`/telegram/apps/${app.id}/update`}>
+          Update
+        </a>
         <button class="btn btn-primary">Learn now!</button>
       </div>
     </div>

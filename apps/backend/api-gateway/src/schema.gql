@@ -395,6 +395,7 @@ type Mutation {
   updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
   updateRole(updateRoleData: UpdateRoleInput!): CustomRoleModel!
   updateTeam(updateTeamData: UpdateTeamInput!): TeamModel!
+  updateTelegramApp(updateTelegramAppData: UpdateTelegramAppInput!): TelegramAppModel!
   updateTelegramBot(updateTelegramBotData: UpdateTelegramBotInput!): TelegramBotModel!
   updateTelegramChannelById(updateTelegramChannelByIdData: UpdateTelegramChannelByIdInput!): TelegramChannelModel!
   verifyCodeByAppId(code: String!, id: String!): VerifyCodeByIdOutput!
@@ -775,6 +776,14 @@ input UpdateTeamInput {
   isPublic: Boolean
   name: String
   slug: String
+}
+
+input UpdateTelegramAppInput {
+  apiHash: String
+  apiId: String
+  id: ID!
+  password: String
+  phone: String
 }
 
 input UpdateTelegramBotInput {

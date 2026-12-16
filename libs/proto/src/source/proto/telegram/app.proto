@@ -5,6 +5,7 @@ package telegram;
 service TelegramAppService {
   rpc CreateTelegramApp (CreateTelegramAppRequest) returns (CreateTelegramAppResponse) {}
   rpc GetTelegramAppById (GetTelegramAppByIdRequest) returns (GetTelegramAppByIdResponse) {}
+  rpc UpdateTelegramApp (UpdateTelegramAppRequest) returns (UpdateTelegramAppResponse) {}
   rpc UpdateTelegramAppById (UpdateTelegramAppByIdRequest) returns (UpdateTelegramAppByIdResponse) {}
   rpc DeleteTelegramAppById (DeleteTelegramAppByIdRequest) returns (DeleteTelegramAppByIdResponse) {}
   rpc GetTelegramAppsByAccount (GetTelegramAppsByAccountRequest) returns (GetTelegramAppsByAccountResponse) {}
@@ -136,6 +137,37 @@ message UpdateTelegramAppByIdResponse {
   oneof response {
     UpdateTelegramAppByIdSuccessResponse success = 1;
     UpdateTelegramAppByIdErrorResponse error = 2;
+  }
+}
+
+
+message UpdateTelegramAppRequest {
+  string id = 1;
+  string organization_id = 2;
+  // Empty strings keep the stored values.
+  optional string phone = 3;
+  optional string api_id = 4;
+  optional string api_hash = 5;
+  optional string password = 6;
+}
+
+message UpdateTelegramAppSuccessResponse {
+  string id = 1;
+  string phone = 2;
+  string api_id = 3;
+  string api_hash = 4;
+  bool active = 5;
+}
+
+message UpdateTelegramAppErrorResponse {
+  TelegramAppServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message UpdateTelegramAppResponse {
+  oneof response {
+    UpdateTelegramAppSuccessResponse success = 1;
+    UpdateTelegramAppErrorResponse error = 2;
   }
 }
 

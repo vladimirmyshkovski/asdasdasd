@@ -28,6 +28,7 @@ import {
   GetTelegramAppsCountByAccountOutput,
   SendCodeByIdOutput,
   TelegramAppModel,
+  UpdateTelegramAppInput,
   VerifyCodeByIdOutput,
 } from './models';
 import { TelegramAppService } from './app.service';
@@ -60,6 +61,25 @@ export class TelegramAppResolver {
     });
     this.logger.log('successss', success);
     return { ...success };
+  }
+
+  @Mutation(() => TelegramAppModel)
+  @RequirePermission('TelegramAppUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async updateTelegramApp(
+    @Args('updateTelegramAppData') input: UpdateTelegramAppInput,
+    @GqlUser() user: JwtUserPayload,
+  ) {
+    const { account: organizationId } = user;
+    const success = await this.telegramAppService.updateTelegramApp({
+      id: input.id,
+      organizationId,
+      phone: input.phone,
+      apiId: input.apiId,
+      apiHash: input.apiHash,
+      password: input.password,
+    });
+    return { ...success, organizationId };
   }
 
   @Mutation(() => SendCodeByIdOutput)

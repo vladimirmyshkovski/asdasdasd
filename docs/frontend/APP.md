@@ -161,7 +161,8 @@ executions живут под публикацией.
 |------|------|----------|
 | `/telegram/apps` | `telegram/apps/index.astro` | Список Telegram Apps (`getTelegramAppsByAccount`) |
 | `/telegram/apps/create` | `create.astro` | Создание App |
-| `/telegram/apps/[id]` | `[id]/index.astro` | Карточка App (`AppCard.astro`) |
+| `/telegram/apps/[id]` | `[id]/index.astro` | Карточка App (`AppCard.astro`), кнопка Update |
+| `/telegram/apps/[id]/update` | `[id]/update.astro` | Правка phone / apiId / apiHash / 2FA password; смена credentials сбрасывает сессию и деактивирует App (нужна повторная верификация) |
 | `/telegram/apps/[id]/update` | `update.astro` | Редактирование |
 | `/telegram/apps/[id]/delete` | `delete.astro` | Удаление |
 | `/telegram/apps/[id]/verify` | `verify.astro` | Верификация (Telegram sign-in) |

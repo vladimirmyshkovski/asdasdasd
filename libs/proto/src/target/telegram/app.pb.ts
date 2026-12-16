@@ -127,6 +127,34 @@ export interface UpdateTelegramAppByIdResponse {
   error?: UpdateTelegramAppByIdErrorResponse | undefined;
 }
 
+export interface UpdateTelegramAppRequest {
+  id: string;
+  organizationId: string;
+  /** Empty strings keep the stored values. */
+  phone?: string | undefined;
+  apiId?: string | undefined;
+  apiHash?: string | undefined;
+  password?: string | undefined;
+}
+
+export interface UpdateTelegramAppSuccessResponse {
+  id: string;
+  phone: string;
+  apiId: string;
+  apiHash: string;
+  active: boolean;
+}
+
+export interface UpdateTelegramAppErrorResponse {
+  code: TelegramAppServiceErrorCode;
+  message: string;
+}
+
+export interface UpdateTelegramAppResponse {
+  success?: UpdateTelegramAppSuccessResponse | undefined;
+  error?: UpdateTelegramAppErrorResponse | undefined;
+}
+
 export interface GetTelegramAppsByAccountRequest {
   organizationId: string;
   offset?: number | undefined;
@@ -298,6 +326,8 @@ export interface TelegramAppServiceClient {
 
   getTelegramAppById(request: GetTelegramAppByIdRequest): Observable<GetTelegramAppByIdResponse>;
 
+  updateTelegramApp(request: UpdateTelegramAppRequest): Observable<UpdateTelegramAppResponse>;
+
   updateTelegramAppById(request: UpdateTelegramAppByIdRequest): Observable<UpdateTelegramAppByIdResponse>;
 
   deleteTelegramAppById(request: DeleteTelegramAppByIdRequest): Observable<DeleteTelegramAppByIdResponse>;
@@ -329,6 +359,10 @@ export interface TelegramAppServiceController {
   getTelegramAppById(
     request: GetTelegramAppByIdRequest,
   ): Promise<GetTelegramAppByIdResponse> | Observable<GetTelegramAppByIdResponse> | GetTelegramAppByIdResponse;
+
+  updateTelegramApp(
+    request: UpdateTelegramAppRequest,
+  ): Promise<UpdateTelegramAppResponse> | Observable<UpdateTelegramAppResponse> | UpdateTelegramAppResponse;
 
   updateTelegramAppById(
     request: UpdateTelegramAppByIdRequest,
@@ -379,6 +413,7 @@ export function TelegramAppServiceControllerMethods() {
     const grpcMethods: string[] = [
       "createTelegramApp",
       "getTelegramAppById",
+      "updateTelegramApp",
       "updateTelegramAppById",
       "deleteTelegramAppById",
       "getTelegramAppsByAccount",
