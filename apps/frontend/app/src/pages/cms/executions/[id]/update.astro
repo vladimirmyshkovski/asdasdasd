@@ -1,6 +1,8 @@
 ---
 import { getTelegramAppsByAccount } from '@kvads/gql/src';
 import Dashboard from '../../../../layouts/Dashboard.astro';
+import { loadPermissions } from '../../../../server/access';
+import { hasPermission } from '../../../../utils/permissions';
 import ExecutionUpdateForm from '../../../../components/cms/orders/ExecutionUpdateForm.astro';
 import {
   loadExecution,
@@ -15,6 +17,10 @@ import {
 const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
 if (!token) {
   return Astro.redirect('/auth/signin');
+}
+const permissions = await loadPermissions(token);
+if (!hasPermission(permissions, 'CmsPostUpdate')) {
+  return Astro.redirect(`/cms/executions/${Astro.params.id}`);
 }
 
 const id = Astro.params.id as string;

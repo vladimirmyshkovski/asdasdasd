@@ -215,6 +215,23 @@ CRUD канала:
   без права редиректит.
 - Валидация — `src/utils/bot-form.ts`, покрыта `bot-form.test.ts`.
 
+### Permissions-aware UI
+
+CRUD-кнопки скрываются по правам членства выбранной организации из
+`getCurrentAccount` (`memberships[].permissions`; `Owner` — все права).
+`hasPermission` и `permissionsForOrganization` живут в
+`src/utils/permissions.ts`, `loadPermissions(token, organizationId?)` — в
+`src/server/access.ts`; без `organizationId` берётся первая организация
+(как fallback gateway). Прямой заход на форму без права редиректит на
+карточку или список; backend 403 остаётся основной защитой.
+
+| Раздел | Права |
+|--------|-------|
+| CMS (`/cms/*`) | `CmsPostCreate`, `CmsPostUpdate`, `CmsPostDelete`, `CmsPostPublish`; Update/Cancel заказа и execution — `CmsPostUpdate` |
+| Telegram apps/channels | `TelegramAppCreate/Update/Delete`, `TelegramChannelCreate/Update/Delete` (включая public-channels add/remove) |
+| Multi-tenancy | `OrgUpdate` (organizations), `OrgChangeRoles` (teams, смена роли, custom roles), `OrgRemoveMember` (удаление member), `OrgInvite` (invitations) |
+| API keys | `ApiKeyManage` |
+
 ### Multi-tenancy
 
 | Path | Назначение |
