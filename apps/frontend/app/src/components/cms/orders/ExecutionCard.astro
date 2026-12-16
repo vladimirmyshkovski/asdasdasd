@@ -7,22 +7,55 @@ type Execution = NonNullable<
 
 const { execution } = Astro.props as { execution: Execution };
 const orderId = execution.order?.id;
+const editable =
+  execution.status !== 'Canceled' && execution.status !== 'Completed';
 ---
 
 <div id="main-content" class="p-5 flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold">Execution</h1>
-    <a
-      class="btn btn-sm btn-outline"
-      href={orderId ? `/cms/executions?order=${orderId}` : '/cms/publications'}
-    >
-      Back
-    </a>
+    <div class="flex gap-2">
+      {
+        editable && (
+          <a
+            class="btn btn-sm btn-outline btn-primary"
+            href={`/cms/executions/${execution.id}/update`}
+          >
+            Update
+          </a>
+        )
+      }
+      {
+        editable && (
+          <a
+            class="btn btn-sm btn-outline btn-error"
+            href={`/cms/executions/${execution.id}/cancel`}
+          >
+            Cancel
+          </a>
+        )
+      }
+      <a
+        class="btn btn-sm btn-outline"
+        href={orderId ? `/cms/executions?order=${orderId}` : '/cms/publications'}
+      >
+        Back
+      </a>
+    </div>
   </div>
 
   <div class="card w-full max-w-lg shadow-xl">
     <div class="card-body">
       <p><span class="font-semibold">Id:</span> {execution.id}</p>
+      <p><span class="font-semibold">Status:</span> {execution.status ?? '—'}</p>
+      <p>
+        <span class="font-semibold">Start date:</span>
+        {execution.startDate ? String(execution.startDate) : '—'}
+      </p>
+      <p>
+        <span class="font-semibold">End date:</span>
+        {execution.endDate ? String(execution.endDate) : '—'}
+      </p>
       {
         execution.actor && (
           <p>

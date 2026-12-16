@@ -27,6 +27,8 @@ import {
   CreatePublicationJoinsOrderInput,
   CreatePublicationViewsOrderExecutionInput,
   CreatePublicationViewsOrderInput,
+  UpdatePublicationOrderExecutionInput,
+  UpdatePublicationOrderInput,
 } from './order.model';
 import { PublicationActionOrderService } from './order.service';
 import { logger } from './order.logger';
@@ -185,6 +187,42 @@ export class PublicationActionOrderResolver {
     throw new GraphQLError('Error');
   }
 
+  @Mutation(() => PublicationActionOrderModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @RequirePermission('CmsPostUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async updatePublicationOrder(
+    @Args('updatePublicationOrderData') input: UpdatePublicationOrderInput,
+    @GqlUser() _user: JwtUserPayload,
+  ) {
+    const { success } = await this.orderService.updatePublicationOrder({
+      id: input.id,
+      startDate: input.startDate,
+      endDate: input.endDate,
+    });
+    if (success) {
+      const order = await this.orderService.getPublicationOrderById(success.id);
+      return { ...order.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Mutation(() => PublicationActionOrderModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @RequirePermission('CmsPostUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async cancelPublicationOrder(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: JwtUserPayload,
+  ) {
+    const { success } = await this.orderService.cancelPublicationOrder({ id });
+    if (success) {
+      const order = await this.orderService.getPublicationOrderById(success.id);
+      return { ...order.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
   @ResolveField(() => [PublicationActionOrderModel])
   @UseGuards(GqlAuthGuard, PermissionGuard)
   async executions(
@@ -319,6 +357,58 @@ export class PublicationActionOrderExecutionResolver {
       });
     if (execution.success) {
       return { ...execution.success };
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Mutation(() => PublicationActionOrderExecutionModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @RequirePermission('CmsPostUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async updatePublicationOrderExecution(
+    @Args('updatePublicationOrderExecutionData')
+    input: UpdatePublicationOrderExecutionInput,
+    @GqlUser() _user: JwtUserPayload,
+  ) {
+    const { success } = await this.orderService.updatePublicationOrderExecution(
+      {
+        id: input.id,
+        actor: input.actor,
+        startDate: input.startDate,
+        endDate: input.endDate,
+      },
+    );
+    if (success) {
+      const execution =
+        await this.orderService.getPublicationEmojisOrderExecutionById({
+          id: success.id,
+        });
+      if (execution.success) {
+        return { ...execution.success };
+      }
+    }
+    throw new GraphQLError('Error');
+  }
+
+  @Mutation(() => PublicationActionOrderExecutionModel)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @RequirePermission('CmsPostUpdate')
+  @UseGuards(GqlAuthGuard, PermissionGuard)
+  async cancelPublicationOrderExecution(
+    @Args('id', { type: () => ID }) id: string,
+    @GqlUser() _user: JwtUserPayload,
+  ) {
+    const { success } = await this.orderService.cancelPublicationOrderExecution(
+      { id },
+    );
+    if (success) {
+      const execution =
+        await this.orderService.getPublicationEmojisOrderExecutionById({
+          id: success.id,
+        });
+      if (execution.success) {
+        return { ...execution.success };
+      }
     }
     throw new GraphQLError('Error');
   }

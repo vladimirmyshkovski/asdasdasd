@@ -151,9 +151,13 @@ executions живут под публикацией.
 | `/cms/publications/[id]` + `update`, `delete`, `publish` | `cms/publications/[id]/*.astro` | CRUD |
 | `/cms/orders?publication=<id>` + `/partial` | `cms/orders/index.astro`, `partial.astro` | Один список на публикацию, фильтр `?publication=`; partial — HTMX-фрагмент `#main-content` |
 | `/cms/orders/create?publication=<id>` | `cms/orders/create.astro` | Emoji-заказ: валюта, сумма, count, emoji, даты |
-| `/cms/orders/[id]` | `cms/orders/[id].astro` | Карточка заказа; тип из `kind` (Emojis / Joins / Views) |
+| `/cms/orders/[id]` | `cms/orders/[id]/index.astro` | Карточка заказа; тип из `kind` (Emojis / Joins / Views), статус, даты; Update/Cancel для нетерминальных |
+| `/cms/orders/[id]/update` | `cms/orders/[id]/update.astro` | Правка startDate/endDate; пустое поле сохраняет значение |
+| `/cms/orders/[id]/cancel` | `cms/orders/[id]/cancel.astro` | Отмена заказа; pending executions отменяются в той же транзакции |
 | `/cms/executions?order=<id>` + `/partial` | `cms/executions/index.astro`, `partial.astro` | Executions заказа; создать — кнопкой в списке |
-| `/cms/executions/[id]` | `cms/executions/[id].astro` | Карточка execution |
+| `/cms/executions/[id]` | `cms/executions/[id]/index.astro` | Карточка execution; статус, даты, actor; Update/Cancel для нетерминальных |
+| `/cms/executions/[id]/update` | `cms/executions/[id]/update.astro` | Правка actor (Telegram app) и startDate/endDate |
+| `/cms/executions/[id]/cancel` | `cms/executions/[id]/cancel.astro` | Отмена execution (не для Completed) |
 
 ### Telegram (`/telegram/*`)
 

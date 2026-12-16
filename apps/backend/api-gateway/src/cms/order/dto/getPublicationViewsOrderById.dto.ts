@@ -92,6 +92,16 @@ export class GetPublicationViewsOrderByIdOutputDto {
   @IsOptional()
   @IsString()
   expireDate?: string;
+
+  @ApiProperty({
+    description: 'Order status',
+    example: 'Created',
+    format: 'string',
+    type: String,
+    required: true,
+  })
+  @IsString()
+  status: string;
 }
 
 export class GetPublicationViewsOrderByIdSuccessResponseDto

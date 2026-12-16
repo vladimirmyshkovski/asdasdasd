@@ -147,7 +147,7 @@ name is a typo. Plus the backend prerequisites below.
 
 ## Backend prerequisites (separate tasks)
 
-- Invoice update/delete; order/execution update and cancel.
+- Invoice update/delete (payment-service WIP; deferred).
 
 ## Risks
 

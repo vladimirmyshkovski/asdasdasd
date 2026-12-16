@@ -345,6 +345,8 @@ type MessagesHistoryModel {
 type Mutation {
   acceptInvitation(token: String!): String!
   activatePlan(organizationId: String!, planId: String!): ActivationResponseModel!
+  cancelPublicationOrder(id: ID!): PublicationActionOrderModel!
+  cancelPublicationOrderExecution(id: ID!): PublicationActionOrderExecutionModel!
   checkAndConsumeResource(amount: Int!, idempotencyKey: String, organizationId: String!, resourceType: String!): ResourceResponseModel!
   createApiKey(input: CreateApiKeyInput!): ApiKeyModel!
   createContent(createContentData: CreateContentInput!): ContentModel!
@@ -393,6 +395,8 @@ type Mutation {
   updateOrganization(updateOrganizationData: UpdateOrganizationInput!): OrganizationModel!
   updatePlanById(updatePlanData: UpdatePlanInput!): PlanModel!
   updatePublicationById(updatePublicationData: UpdatePublicationInput!): PublicationModel!
+  updatePublicationOrder(updatePublicationOrderData: UpdatePublicationOrderInput!): PublicationActionOrderModel!
+  updatePublicationOrderExecution(updatePublicationOrderExecutionData: UpdatePublicationOrderExecutionInput!): PublicationActionOrderExecutionModel!
   updateRole(updateRoleData: UpdateRoleInput!): CustomRoleModel!
   updateTeam(updateTeamData: UpdateTeamInput!): TeamModel!
   updateTelegramApp(updateTelegramAppData: UpdateTelegramAppInput!): TelegramAppModel!
@@ -505,10 +509,12 @@ type PublicationActionOrderExecutionModel {
   actor: ActorGraphQLModel
   createdAt: DateTime
   endAt: DateTime
+  endDate: DateTime
   id: ID!
   isDeleted: Boolean
   order: PublicationActionOrderModel
   startAt: DateTime
+  startDate: DateTime
   status: String
   telegramAppId: String!
   updatedAt: DateTime
@@ -529,6 +535,7 @@ type PublicationActionOrderModel {
   createdExecutions: [PublicationActionOrderExecutionModel!]
   createdExecutionsCount: Float
   endAt: DateTime
+  endDate: DateTime
   executions: [PublicationActionOrderExecutionModel!]
   id: ID!
   isDeleted: Boolean
@@ -537,6 +544,7 @@ type PublicationActionOrderModel {
   processedExecutionsCount: Float
   publication: PublicationModel
   startAt: DateTime
+  startDate: DateTime
   status: String
   totalExecutions: [PublicationActionOrderExecutionModel!]
   totalExecutionsCount: Float
@@ -762,6 +770,19 @@ input UpdatePublicationInput {
   endDate: String
   id: ID!
   planId: String!
+  startDate: String
+}
+
+input UpdatePublicationOrderExecutionInput {
+  actor: ActorInput
+  endDate: String
+  id: ID!
+  startDate: String
+}
+
+input UpdatePublicationOrderInput {
+  endDate: String
+  id: ID!
   startDate: String
 }
 

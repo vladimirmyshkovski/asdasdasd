@@ -9,6 +9,8 @@ const GET_PUBLICATION_ORDER_BY_ID = gql(`
         id,
         kind,
         status,
+        startDate,
+        endDate,
         count,
         amountId,
         publication {

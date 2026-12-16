@@ -1,0 +1,53 @@
+---
+import Dashboard from '../../../../layouts/Dashboard.astro';
+import { cancelOrder, loadOrder } from '../../../../server/orders';
+
+const token = Astro.cookies.get('edgedb-auth-token')?.value || '';
+if (!token) {
+  return Astro.redirect('/auth/signin');
+}
+
+const id = Astro.params.id as string;
+const order = await loadOrder(id, token);
+if (!order) {
+  return Astro.redirect('/cms/orders?notFound=1');
+}
+
+let errorMessage = '';
+if (Astro.request.method === 'POST') {
+  try {
+    await cancelOrder(id, token);
+    return Astro.redirect(`/cms/orders/${id}`);
+  } catch (error) {
+    console.error('order cancel', error);
+    errorMessage =
+      error instanceof Error ? error.message : 'Could not cancel the order.';
+  }
+}
+---
+
+<Dashboard title="Cancel order">
+  <div id="main-content" class="p-5">
+    <form method="POST" class="card w-full max-w-sm shadow-2xl bg-base-100">
+      <div class="card-body">
+        <h1 class="card-title">Cancel order</h1>
+        {
+          errorMessage && (
+            <div role="alert" class="alert alert-error">
+              <span>{errorMessage}</span>
+            </div>
+          )
+        }
+        <p>
+          Cancel the {order.kind ?? ''} order
+          <span class="font-semibold break-all">{order.id}</span>?
+          Pending executions are canceled too.
+        </p>
+        <div class="card-actions justify-end mt-4">
+          <a href={`/cms/orders/${id}`} class="btn btn-ghost">Back</a>
+          <button type="submit" class="btn btn-error">Cancel order</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</Dashboard>

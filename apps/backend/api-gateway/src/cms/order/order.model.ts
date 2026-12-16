@@ -173,6 +173,36 @@ export class CreatePublicationEmojisOrderInput implements CreatePublicationEmoji
 }
 
 @InputType()
+export class UpdatePublicationOrderInput {
+  @Field(() => ID)
+  id: string;
+
+  /** Absent or empty keeps the stored value. */
+  @Field(() => String, { nullable: true })
+  startDate?: string;
+
+  @Field(() => String, { nullable: true })
+  endDate?: string;
+}
+
+@InputType()
+export class UpdatePublicationOrderExecutionInput {
+  @Field(() => ID)
+  id: string;
+
+  /** Absent or empty keeps the stored actor. */
+  @Field(() => ActorInput, { nullable: true })
+  actor?: ActorInput;
+
+  /** Absent or empty keeps the stored value. */
+  @Field(() => String, { nullable: true })
+  startDate?: string;
+
+  @Field(() => String, { nullable: true })
+  endDate?: string;
+}
+
+@InputType()
 export class CreatePublicationEmojisOrderExecutionInput implements CreatePublicationEmojisOrderExecutionRequest {
   @Field(() => ID)
   orderId: string;

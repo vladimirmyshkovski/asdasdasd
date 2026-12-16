@@ -1,4 +1,6 @@
 import {
+  cancelPublicationOrder,
+  cancelPublicationOrderExecution,
   createPublicationEmojisOrder,
   createPublicationEmojisOrderExecution,
   getPaymentCurrencies,
@@ -6,9 +8,15 @@ import {
   getPublicationEmojisOrderExecutionById,
   getPublicationOrderById,
   getTelegramAppsByAccount,
+  updatePublicationOrder,
+  updatePublicationOrderExecution,
 } from '@kvads/gql/src';
 import type { FetchPolicy } from '@apollo/client/core';
-import type { OrderFormValues } from '../utils/order-form';
+import type {
+  ExecutionUpdateValues,
+  OrderFormValues,
+  OrderUpdateValues,
+} from '../utils/order-form';
 
 const fetchPolicy: FetchPolicy = 'network-only';
 
@@ -147,6 +155,65 @@ export async function createExecution(orderId: string, token: string) {
   );
   if (!execution?.id) {
     throw new Error('Execution was not created.');
+  }
+  return { id: execution.id };
+}
+
+export async function updateOrderFromForm(
+  values: OrderUpdateValues,
+  id: string,
+  token: string,
+) {
+  const order = await updatePublicationOrder(
+    {
+      updatePublicationOrderData: {
+        id,
+        startDate: values.startDate.trim(),
+        endDate: values.endDate.trim(),
+      },
+    },
+    { token },
+  );
+  if (!order?.id) {
+    throw new Error('Order was not updated.');
+  }
+  return { id: order.id };
+}
+
+export async function cancelOrder(id: string, token: string) {
+  const order = await cancelPublicationOrder({ id }, { token });
+  if (!order?.id) {
+    throw new Error('Order was not canceled.');
+  }
+  return { id: order.id };
+}
+
+export async function updateExecutionFromForm(
+  values: ExecutionUpdateValues,
+  id: string,
+  token: string,
+) {
+  const execution = await updatePublicationOrderExecution(
+    {
+      updatePublicationOrderExecutionData: {
+        id,
+        actor: { platform: 'Telegram', actorId: values.actorId.trim() },
+        startDate: values.startDate.trim(),
+        endDate: values.endDate.trim(),
+      },
+    },
+    { token },
+  );
+  if (!execution?.id) {
+    throw new Error('Execution was not updated.');
+  }
+  return { id: execution.id };
+}
+
+export async function cancelExecution(id: string, token: string) {
+  const execution = await cancelPublicationOrderExecution({ id }, { token });
+  if (!execution?.id) {
+    throw new Error('Execution was not canceled.');
   }
   return { id: execution.id };
 }

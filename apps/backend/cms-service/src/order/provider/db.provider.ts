@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { GelService } from '@kvads/gel-module';
+import type { Executor } from 'gel';
 import {
   createPublicationViewsOrder,
   createPublicationEmojisOrder,
@@ -19,6 +20,13 @@ import {
   getActivePublicationEmojisOrderExecutionActors,
   getPublicationActionOrderByIdempotencyKey,
   deletePublicationActionOrderById,
+  getPublicationActionOrderById,
+  getPublicationActionOrderExecutionById,
+  updatePublicationOrder,
+  cancelPublicationOrder,
+  cancelPublicationOrderExecutions,
+  updatePublicationOrderExecution,
+  cancelPublicationOrderExecution,
   CreatePublicationJoinsOrderArgs,
   CreatePublicationJoinsOrderReturns,
   CreatePublicationJoinsOrderExecutionArgs,
@@ -56,6 +64,18 @@ import {
   GetPublicationActionOrderByIdempotencyKeyReturns,
   DeletePublicationActionOrderByIdArgs,
   DeletePublicationActionOrderByIdReturns,
+  GetPublicationActionOrderByIdArgs,
+  GetPublicationActionOrderByIdReturns,
+  GetPublicationActionOrderExecutionByIdArgs,
+  GetPublicationActionOrderExecutionByIdReturns,
+  UpdatePublicationOrderArgs,
+  UpdatePublicationOrderReturns,
+  CancelPublicationOrderArgs,
+  CancelPublicationOrderReturns,
+  UpdatePublicationOrderExecutionArgs,
+  UpdatePublicationOrderExecutionReturns,
+  CancelPublicationOrderExecutionArgs,
+  CancelPublicationOrderExecutionReturns,
 } from '../../../edgeql/queries';
 import { getLogger } from '../order.logger';
 
@@ -275,6 +295,78 @@ export class PublicationActionOrderDatabaseProvider {
     request: DeletePublicationActionOrderByIdArgs,
   ): Promise<DeletePublicationActionOrderByIdReturns> {
     return await deletePublicationActionOrderById(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationActionOrderById(
+    request: GetPublicationActionOrderByIdArgs,
+  ): Promise<GetPublicationActionOrderByIdReturns> {
+    return await getPublicationActionOrderById(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async getPublicationActionOrderExecutionById(
+    request: GetPublicationActionOrderExecutionByIdArgs,
+  ): Promise<GetPublicationActionOrderExecutionByIdReturns> {
+    return await getPublicationActionOrderExecutionById(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async updatePublicationOrder(
+    request: UpdatePublicationOrderArgs,
+  ): Promise<UpdatePublicationOrderReturns> {
+    return await updatePublicationOrder(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async cancelPublicationOrder(
+    request: CancelPublicationOrderArgs,
+  ): Promise<CancelPublicationOrderReturns> {
+    const client = this.$gel.client.withGlobals({
+      'base::enableSoftDeliting': false,
+    });
+    return await client.transaction(async (tx: Executor) => {
+      const updated = await cancelPublicationOrder(tx, request);
+      if (!updated) return null;
+      await cancelPublicationOrderExecutions(tx, {
+        orderId: request.id,
+        organizationId: request.organizationId,
+      });
+      return updated;
+    });
+  }
+
+  async updatePublicationOrderExecution(
+    request: UpdatePublicationOrderExecutionArgs,
+  ): Promise<UpdatePublicationOrderExecutionReturns> {
+    return await updatePublicationOrderExecution(
+      this.$gel.client.withGlobals({
+        'base::enableSoftDeliting': false,
+      }),
+      request,
+    );
+  }
+
+  async cancelPublicationOrderExecution(
+    request: CancelPublicationOrderExecutionArgs,
+  ): Promise<CancelPublicationOrderExecutionReturns> {
+    return await cancelPublicationOrderExecution(
       this.$gel.client.withGlobals({
         'base::enableSoftDeliting': false,
       }),
