@@ -1,6 +1,6 @@
 # Task #253: order/execution update and cancel end to end
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `253-order-execution-update-cancel`
 
 ---
@@ -38,7 +38,7 @@ the last `order/execution update and cancel` backend prerequisite of #247
    `cancelPublicationOrder`, `updatePublicationOrderExecution`,
    `cancelPublicationOrderExecution` mutations with `CmsPostUpdate`
    permission; execution getters return status; order/execution models expose
-   `startDate`/`endDate` (and `expireDate` on order); `schema.gql` regenerated.
+   `startDate`/`endDate`; `schema.gql` regenerated.
 4. `libs/gql`: mutation wrappers, select `status`/dates in the order and
    execution queries, regenerate/build.
 5. frontend app: `utils/order-form.ts` update validators + tests, card
@@ -49,6 +49,8 @@ the last `order/execution update and cancel` backend prerequisite of #247
 6. TASKS progress.
 
 ## Notes
+
+Merged in PR #311 → `a4a437b6e` (2026-12-16).
 
 - A blank date field keeps the stored value; the merged start < end range is
   validated before the DB sees it.
