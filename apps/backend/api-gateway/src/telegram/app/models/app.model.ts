@@ -55,9 +55,6 @@ export class TelegramAppModel implements TelegramApp {
 @InputType()
 export class CreateTelegramAppInput {
   @Field(() => String)
-  name: string;
-
-  @Field(() => String)
   apiHash: string;
 
   @Field(() => String)

@@ -156,7 +156,6 @@ describe('Telegram own methods (e2e)', () => {
           // Deliberately different from the JWT org: the controller must
           // override it with the authenticated account.
           organizationId: uniqueUuid(),
-          name: uniqueId('app'),
           phone: `+995599${String(Date.now()).slice(-5)}${Math.floor(Math.random() * 10)}`,
           apiId: String(Date.now()),
           apiHash: uniqueId('hash'),

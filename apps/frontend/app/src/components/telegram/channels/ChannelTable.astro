@@ -1,7 +1,7 @@
 ---
 import { getTelegramChannelsByAccount } from '@kvads/gql/src';
 import { hasPermission } from '../../../utils/permissions';
-import ChannelTableRow from './ChannelTableRom.astro';
+import ChannelTableRow from './ChannelTableRow.astro';
 
 interface Props {
   channels: NonNullable<Awaited<ReturnType<typeof getTelegramChannelsByAccount>>>;

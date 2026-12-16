@@ -10,10 +10,6 @@ export class CreateTelegramAppInputDto implements CreateTelegramAppRequest {
   @IsUUID()
   organizationId: string;
 
-  @ApiProperty({ example: 'Admin Channel' })
-  @IsString()
-  name: string;
-
   @ApiProperty({ example: '+995599130125' })
   @IsPhoneNumber()
   phone: string;

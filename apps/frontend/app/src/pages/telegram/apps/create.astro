@@ -14,7 +14,6 @@ if (!hasPermission(permissions, 'TelegramAppCreate')) {
   return Astro.redirect('/telegram/apps');
 }
 const errors = {
-  name: '',
   apiId: '',
   apiHash: '',
   phone: '',
@@ -26,15 +25,10 @@ if (Astro.request.method === "POST") {
   try {
     const data = await Astro.request.formData();
 
-    let name = (data.get("name") as string).trim();
     let apiId = (data.get("apiId") as string).trim();
     let apiHash = (data.get("apiHash") as string).trim();
     let phone = (data.get("phone") as string).trim();
     let password = (data.get("password") as string).trim();
-
-    if (typeof name !== "string" || name.length < 1) {
-      errors.name += "Please enter a name. ";
-    }
 
     if (typeof apiId !== "string" || apiId.length < 1) {
       errors.apiId += "Please enter a API ID. ";
@@ -52,7 +46,6 @@ if (Astro.request.method === "POST") {
     if (!hasErrors) {
       const response = await createTelegramApp({
         createTelegramAppData: {
-          name,
           apiId,
           apiHash,
           phone,
