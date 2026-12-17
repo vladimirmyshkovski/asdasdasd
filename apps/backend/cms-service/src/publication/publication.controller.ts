@@ -19,6 +19,8 @@ import {
   FromTgMessagesToPublicationResponse,
   AutoImportTelegramMessagesRequest,
   AutoImportTelegramMessagesResponse,
+  SyncTelegramPostMessagesRequest,
+  SyncTelegramPostMessagesResponse,
   UpdatePublicatedPostByPublicationIdRequest,
   UpdatePublicatedPostByPublicationIdResponse,
   ResendPublicationByIdRequest,
@@ -39,6 +41,7 @@ import { PublicationService } from './publication.service';
 import { PublicationImporter } from './importer/publication.importer';
 import { PublicationPublisherService } from './publisher/publication.publisher.service';
 import { PublicationResenderService } from './resender';
+import { PublicationSyncService } from './sync/publication.sync.service';
 import { PublicationServiceControllerMethods } from '@kvads/proto/target/cms/publication/publication.pb';
 import { toPublicationErrorResponse } from './publication.handler';
 import { CreatePublicationRequestDto } from './dto/createPublicationInputDto';
@@ -65,6 +68,7 @@ export class PublicationController implements PublicationServiceController {
     private readonly publicationImporter: PublicationImporter,
     private readonly publicationPublisherService: PublicationPublisherService,
     private readonly publicationResenderService: PublicationResenderService,
+    private readonly publicationSyncService: PublicationSyncService,
   ) {}
 
   async createPublication(
@@ -246,6 +250,25 @@ export class PublicationController implements PublicationServiceController {
   ): Promise<AutoImportTelegramMessagesResponse> {
     try {
       return await this.publicationImporter.autoImportTelegramMessages(request);
+    } catch (err) {
+      return toPublicationErrorResponse(err);
+    }
+  }
+
+  /**
+   * Synchronizes the content of an auto-imported publication with the state
+   * of the telegram channel: a message was edited or deleted.
+   *
+   * Nothing is deleted — the change creates the next version of the content.
+   * Called by telegram-service for channels with auto-import enabled.
+   */
+  async syncTelegramPostMessages(
+    request: SyncTelegramPostMessagesRequest,
+  ): Promise<SyncTelegramPostMessagesResponse> {
+    try {
+      return await this.publicationSyncService.syncTelegramPostMessages(
+        request,
+      );
     } catch (err) {
       return toPublicationErrorResponse(err);
     }

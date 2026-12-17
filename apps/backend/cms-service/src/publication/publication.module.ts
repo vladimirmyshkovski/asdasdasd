@@ -18,6 +18,7 @@ import { PublicationImporter } from './importer/publication.importer';
 import { PublicationCrudService } from './crud/publication.crud.service';
 import { PublicationPublisherService } from './publisher/publication.publisher.service';
 import { PublicationResenderService } from './resender/publication.resender.service';
+import { PublicationSyncService } from './sync/publication.sync.service';
 import { gelClient as client } from '../common';
 import { PublicationConsumer } from './consumer';
 import {
@@ -56,6 +57,7 @@ import { AuditLogModule } from '../audit-log';
     PublicationCrudService,
     PublicationPublisherService,
     PublicationResenderService,
+    PublicationSyncService,
     TelegramAppGrpcServiseProvider,
     TelegramPostGrpcServiseProvider,
     TelegramChannelGrpcServiseProvider,
