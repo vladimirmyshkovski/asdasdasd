@@ -19,7 +19,7 @@ gRPC-микросервис `:4002` для версионированного к
 |---|---|
 | `content/` | Версионированный контент: `createContent`, `getContentById`, `getContents`, `updateContentById`, `deleteContentById`, `restoreContentById` |
 | `plan/` | Планы по каналам: CRUD + `getPlansByChannelId(s)` |
-| `publication/` | CRUD, publish/unpublish, resend, импорт из TG-сообщений, Bull consumer |
+| `publication/` | CRUD, publish/unpublish, resend, импорт из TG-сообщений, синхронизация правок, Bull consumer |
 | `order/` | Заказы joins/views/emojis, executions, reaction/resend worker'ы |
 | `lifecycle/` | Доменные события (`ORDER_CREATED`, `CONTENT_UPDATED`, …) |
 | `audit-log/` | `AuditLogEntry` для publication/plan/content мутаций |
@@ -91,6 +91,30 @@ client.getContentById({ id }, metadata, (err, response) => { ... });
   существующую публикацию с `alreadyImported = true` и ничего не создаёт.
   Проверка: `TelegramPostService.GetTelegramPostIdsByTgIds` в telegram-service
   + `getPublicationByPostId` в cms.
+
+### Синхронизация правок и удалений сообщений (задача #253)
+
+`PublicationService.SyncTelegramPostMessages` — приводит контент публикации в
+соответствие с состоянием канала, когда сообщение было отредактировано или
+удалено. Вызывает telegram-service.
+
+- **Ничего не удаляется.** Изменение создаёт **следующую версию** `Content`:
+  - отредактированное сообщение → новая строка `MessageContent` с
+    `prev` → строки, которую она заменяет;
+  - неизменённые сообщения → та же строка `MessageContent`, общая с прежней
+    версией;
+  - удалённое сообщение → в новую версию не линкуется, его строка остаётся в
+    БД и в предыдущих версиях.
+- `Publication.content` переключается на новую версию, цепочка
+  `Content.prev/next` остаётся линейной.
+- Логика живёт в `PublicationSyncService` (`src/publication/sync/`): публикация
+  по `postId` → текущая версия → актуальный контент отредактированных
+  сообщений (запрашивается у telegram-service через
+  `GetContentFromTgMessagesById`, медиа перезаливается в MinIO) → новая
+  версия → переключение публикации.
+- Если ничего не изменилось — новая версия не создаётся (`changed = false`).
+- Ответ содержит новую карту `tgId → messageContentId`: telegram-service
+  обновляет по ней `TelegramMessage.messageContentId`.
 
 ## Сборка и запуск
 
