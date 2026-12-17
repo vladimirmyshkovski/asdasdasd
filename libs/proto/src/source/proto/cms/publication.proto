@@ -15,6 +15,7 @@ service PublicationService {
   rpc GetPublicationsByPlanChannelId (GetPublicationsByPlanChannelIdRequest) returns (GetPublicationsByPlanChannelIdResponse) {}
   rpc FromTgMessagesToPublication (FromTgMessagesToPublicationRequest) returns (FromTgMessagesToPublicationResponse) {}
   rpc AutoImportTelegramMessages (AutoImportTelegramMessagesRequest) returns (AutoImportTelegramMessagesResponse) {}
+  rpc SyncTelegramPostMessages (SyncTelegramPostMessagesRequest) returns (SyncTelegramPostMessagesResponse) {}
   rpc UpdatePublicatedPostByPublicationId (UpdatePublicatedPostByPublicationIdRequest) returns (UpdatePublicatedPostByPublicationIdResponse) {}
   rpc ResendPublicationById (ResendPublicationByIdRequest) returns (ResendPublicationByIdResponse) {}
   rpc GetPublicationStatus (GetPublicationStatusRequest) returns (GetPublicationStatusResponse) {}
@@ -445,6 +446,71 @@ message AutoImportTelegramMessagesResponse {
   oneof response {
     AutoImportTelegramMessagesSuccessResponse success = 1;
     AutoImportTelegramMessagesErrorResponse error = 2;
+  }
+}
+
+///////////////////////////////////////////
+
+// Synchronizes the content of an auto-imported publication with the state of
+// the telegram channel: a message was edited or deleted.
+//
+// Nothing is deleted in cms-service: the change creates the next version of
+// the content. The edited message gets the next generation of its
+// `MessageContent` row, the unchanged messages keep the row they share with
+// the current version, and a deleted message is simply not linked into the
+// new version.
+
+// A message of the telegram post and its state.
+message SyncTelegramPostMessage {
+  // telegram message id
+  string tgId = 1;
+  // uuid of the `MessageContent` row that currently holds the content of the
+  // message — the base of the next generation
+  string messageContentId = 2;
+  // the message was removed from the channel
+  bool deleted = 3;
+  // the message was edited in the channel — its content is fetched again
+  bool edited = 4;
+}
+
+message SyncTelegramPostMessagesRequest {
+  // uuid of the telegram post (telegram-service database)
+  string postId = 1;
+  // uuid of the telegram channel (telegram-service database) — the content of
+  // the edited messages is fetched from it
+  string channelId = 2;
+  // the messages of the post and their state
+  repeated SyncTelegramPostMessage messages = 3;
+
+  // Tenant scope of the telegram application that owns the channel.
+  string organizationId = 100;
+}
+
+// The content row of a message after the synchronization.
+message SyncTelegramPostMessageResult {
+  string tgId = 1;
+  string messageContentId = 2;
+}
+
+message SyncTelegramPostMessagesSuccessResponse {
+  string publicationId = 1;
+  // uuid of the content version that is current after the synchronization
+  string contentId = 2;
+  // false when the content did not change — no new version was created
+  bool changed = 3;
+  // the content row of every message of the post
+  repeated SyncTelegramPostMessageResult messages = 4;
+}
+
+message SyncTelegramPostMessagesErrorResponse {
+  PublicationServiceErrorCode code = 1;
+  string message = 2;
+}
+
+message SyncTelegramPostMessagesResponse {
+  oneof response {
+    SyncTelegramPostMessagesSuccessResponse success = 1;
+    SyncTelegramPostMessagesErrorResponse error = 2;
   }
 }
 
