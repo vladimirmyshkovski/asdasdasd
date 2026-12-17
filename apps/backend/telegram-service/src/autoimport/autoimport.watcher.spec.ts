@@ -51,6 +51,7 @@ describe('AutoImportWatcher', () => {
   };
   const service = {
     enqueue: jest.fn(async () => undefined),
+    enqueueSync: jest.fn(async () => undefined),
   };
 
   function buildWatcher() {
@@ -179,5 +180,72 @@ describe('AutoImportWatcher', () => {
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(service.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('synchronizes a message that was edited', async () => {
+    const watcher = buildWatcher();
+    await start(watcher);
+
+    handlers[2]({
+      message: { ...message(42), editDate: 1700000000 },
+    } as never);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(service.enqueueSync).toHaveBeenCalledWith(
+      {
+        channelId: 'channel-1',
+        organizationId: 'org-1',
+        editedMessageIds: ['42'],
+        deletedMessageIds: [],
+      },
+      'edit-42-1700000000',
+    );
+  });
+
+  it('ignores an edit of a channel that is not watched', async () => {
+    const watcher = buildWatcher();
+    await start(watcher);
+
+    handlers[2]({
+      message: {
+        id: 42,
+        editDate: 1700000000,
+        peerId: { className: 'PeerChannel', channelId: '999' },
+      },
+    } as never);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(service.enqueueSync).not.toHaveBeenCalled();
+  });
+
+  it('synchronizes the messages that were deleted', async () => {
+    const watcher = buildWatcher();
+    await start(watcher);
+
+    handlers[3]({
+      deletedIds: [10, 11],
+      peer: { className: 'PeerChannel', channelId: '2077077918' },
+    } as never);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(service.enqueueSync).toHaveBeenCalledWith(
+      {
+        channelId: 'channel-1',
+        organizationId: 'org-1',
+        editedMessageIds: [],
+        deletedMessageIds: ['10', '11'],
+      },
+      expect.stringContaining('del-10-11-'),
+    );
+  });
+
+  it('ignores a deletion without a peer — the chat of the message is unknown', async () => {
+    const watcher = buildWatcher();
+    await start(watcher);
+
+    handlers[3]({ deletedIds: [10] } as never);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(service.enqueueSync).not.toHaveBeenCalled();
   });
 });

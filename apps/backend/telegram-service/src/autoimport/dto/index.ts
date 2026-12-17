@@ -19,6 +19,25 @@ export interface AutoImportJobPayload {
 }
 
 /**
+ * Payload of a synchronization job of the auto-import.
+ *
+ * The job is created by the watcher when a message of a channel with
+ * auto-import enabled was edited or deleted, and processed by the consumer
+ * that asks cms-service to create the next version of the content of the
+ * publication.
+ */
+export interface AutoImportSyncJobPayload {
+  /** uuid of the channel in the telegram-service database */
+  channelId: string;
+  /** tenant scope of the channel */
+  organizationId: string;
+  /** telegram message ids that were edited in the channel */
+  editedMessageIds: string[];
+  /** telegram message ids that were deleted from the channel */
+  deletedMessageIds: string[];
+}
+
+/**
  * A channel with auto-import enabled.
  */
 export interface AutoImportChannelState {
