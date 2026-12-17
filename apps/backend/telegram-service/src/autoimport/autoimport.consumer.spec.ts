@@ -180,6 +180,41 @@ describe('AutoImportConsumer', () => {
       expect(posts.deleteTelegramPostById).not.toHaveBeenCalled();
     });
 
+    it('keeps the fields of the raw data of the post that are not the link', async () => {
+      posts.getTelegramPostById.mockResolvedValue({
+        id: 'post-1',
+        channel: { id: 'channel-1' },
+        channelId: 'channel-1',
+        url: 'https://t.me/channel/10',
+        groupedId: 'album-7',
+        raw: { groupedId: 'album-7', fileIds: [] },
+        organizationId: 'org-1',
+        messages: postMessages,
+      });
+
+      await consumer.sync({
+        data: {
+          channelId: 'channel-1',
+          organizationId: 'org-1',
+          editedMessageIds: ['10'],
+          deletedMessageIds: [],
+        },
+      } as never);
+
+      expect(posts.updateTelegramPostById).toHaveBeenCalledWith(
+        expect.objectContaining({
+          groupedId: 'album-7',
+          raw: {
+            groupedId: 'album-7',
+            fileIds: [
+              { messageContentId: 'mc-3', tgId: '10' },
+              { messageContentId: 'mc-2', tgId: '11' },
+            ],
+          },
+        }),
+      );
+    });
+
     it('removes the deleted message and keeps the post', async () => {
       await consumer.sync({
         data: {

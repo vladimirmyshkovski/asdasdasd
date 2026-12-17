@@ -208,13 +208,7 @@ export class AutoImportConsumer {
       channel: post.channel.id,
       url: post.url,
       groupedId: post.groupedId ?? undefined,
-      raw: {
-        fileIds: remaining.map((message) => ({
-          messageContentId:
-            contentIds.get(message.tgId) ?? message.messageContentId,
-          tgId: message.tgId,
-        })),
-      },
+      raw: this.buildPostRaw(post.raw, remaining, contentIds),
     });
 
     // The edited message points to the new row of the content.
@@ -247,5 +241,46 @@ export class AutoImportConsumer {
     this.logger.log(
       `The post ${postId} of the channel ${channelId} was synchronized: ${state.edited.size} edited, ${state.deleted.size} deleted`,
     );
+  }
+
+  /**
+   * Rebuilds the raw data of the post.
+   *
+   * The raw keeps the copy of the link between the telegram messages and the
+   * rows of the content of the publication — the fields that are not related
+   * to the link are kept as they are.
+   */
+  private buildPostRaw(
+    raw: unknown,
+    remaining: { messageContentId: string; tgId: string }[],
+    contentIds: Map<string, string>,
+  ): Record<string, unknown> {
+    const base =
+      typeof raw === 'string'
+        ? this.parseJson(raw)
+        : this.parseJson(JSON.stringify(raw ?? {}));
+
+    return {
+      ...base,
+      fileIds: remaining.map((message) => ({
+        messageContentId:
+          contentIds.get(message.tgId) ?? message.messageContentId,
+        tgId: message.tgId,
+      })),
+    };
+  }
+
+  /**
+   * Reads a json value, an unreadable value is an empty object.
+   */
+  private parseJson(value: string): Record<string, unknown> {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
   }
 }
