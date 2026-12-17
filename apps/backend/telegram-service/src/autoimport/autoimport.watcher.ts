@@ -6,6 +6,14 @@ import {
 } from '@nestjs/common';
 import { Api, TelegramClient, utils } from 'telegram';
 import { Album, AlbumEvent } from 'telegram/events/Album';
+import {
+  DeletedMessage,
+  DeletedMessageEvent,
+} from 'telegram/events/DeletedMessage';
+import {
+  EditedMessage,
+  EditedMessageEvent,
+} from 'telegram/events/EditedMessage';
 import { NewMessage, NewMessageEvent } from 'telegram/events/NewMessage';
 import { TelegramClientProvider } from '../common/provider/client.provider';
 import { AutoImportAppState, AutoImportChannelState } from './dto';
@@ -27,6 +35,8 @@ interface WatchedApp {
   client: TelegramClient;
   newMessageHandler: (event: NewMessageEvent) => void;
   albumHandler: (event: AlbumEvent) => void;
+  editedMessageHandler: (event: EditedMessageEvent) => void;
+  deletedMessageHandler: (event: DeletedMessageEvent) => void;
   /** raw telegram channel id -> the channel */
   channels: Map<string, AutoImportChannelState>;
 }
@@ -40,6 +50,10 @@ interface WatchedApp {
  * the messages that are published while the watcher listens to the channel are
  * imported — the history of the channel is never read, so the messages that
  * were published before the watcher started are not imported either.
+ *
+ * The edits and the deletions of the imported messages are watched as well:
+ * they produce a synchronization job that asks cms-service for the next
+ * version of the content of the publication.
  *
  * Only one replica of the service watches the channels — the leader is
  * elected with a redis lock, otherwise the same MTProto session would be
@@ -175,11 +189,22 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
       albumHandler: (event: AlbumEvent) => {
         void this.onAlbum(watched, event);
       },
+      editedMessageHandler: (event: EditedMessageEvent) => {
+        void this.onMessageEdited(watched, event);
+      },
+      deletedMessageHandler: (event: DeletedMessageEvent) => {
+        void this.onMessageDeleted(watched, event);
+      },
       channels: this.buildChannelMap(app),
     };
 
     client.addEventHandler(watched.newMessageHandler, new NewMessage({}));
     client.addEventHandler(watched.albumHandler, new Album({}));
+    client.addEventHandler(watched.editedMessageHandler, new EditedMessage({}));
+    client.addEventHandler(
+      watched.deletedMessageHandler,
+      new DeletedMessage({}),
+    );
 
     this.watched.set(apiId, watched);
     this.logger.log(
@@ -212,6 +237,14 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
         new NewMessage({}),
       );
       watched.client.removeEventHandler(watched.albumHandler, new Album({}));
+      watched.client.removeEventHandler(
+        watched.editedMessageHandler,
+        new EditedMessage({}),
+      );
+      watched.client.removeEventHandler(
+        watched.deletedMessageHandler,
+        new DeletedMessage({}),
+      );
     } catch (error) {
       this.logger.warn(
         `Cannot remove the handlers of the telegram client ${apiId}: ${
@@ -267,6 +300,84 @@ export class AutoImportWatcher implements OnModuleInit, OnModuleDestroy {
       messages,
       messages[0]?.groupedId?.toString(),
     );
+  }
+
+  /**
+   * A message was edited in the channel. The content of the publication has
+   * to follow: the consumer asks cms-service for the next version of the
+   * content.
+   */
+  private async onMessageEdited(
+    watched: WatchedApp,
+    event: EditedMessageEvent,
+  ): Promise<void> {
+    const message = event.message;
+    if (!message) return;
+
+    try {
+      const channel = this.findChannel(watched, message);
+      if (!channel) return;
+
+      // The time of the edit is a part of the id of the job: a message that
+      // was edited twice has to be synchronized twice.
+      const editedAt = message.editDate ?? Date.now();
+
+      await this.service.enqueueSync(
+        {
+          channelId: channel.id,
+          organizationId: watched.app.organizationId,
+          editedMessageIds: [String(message.id)],
+          deletedMessageIds: [],
+        },
+        `edit-${message.id}-${editedAt}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Cannot enqueue the synchronization of the edited message ${message.id}: ${
+          error?.message ?? error
+        }`,
+      );
+    }
+  }
+
+  /**
+   * Messages were deleted from the channel. The content of the publication has
+   * to follow: the consumer asks cms-service for the next version of the
+   * content.
+   *
+   * Telegram does not tell where a message was deleted in a private chat, so
+   * only the channels (where the peer is known) are synchronized.
+   */
+  private async onMessageDeleted(
+    watched: WatchedApp,
+    event: DeletedMessageEvent,
+  ): Promise<void> {
+    const peer = event.peer as Api.PeerChannel | undefined;
+    if (!peer || peer.className !== 'PeerChannel') return;
+
+    const deletedMessageIds = (event.deletedIds ?? []).map((id) => String(id));
+    if (deletedMessageIds.length === 0) return;
+
+    try {
+      const channel = watched.channels.get(peer.channelId.toString());
+      if (!channel) return;
+
+      await this.service.enqueueSync(
+        {
+          channelId: channel.id,
+          organizationId: watched.app.organizationId,
+          editedMessageIds: [],
+          deletedMessageIds,
+        },
+        `del-${deletedMessageIds.join('-')}-${Date.now()}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Cannot enqueue the synchronization of the deleted messages ${deletedMessageIds.join(
+          ',',
+        )}: ${error?.message ?? error}`,
+      );
+    }
   }
 
   /**

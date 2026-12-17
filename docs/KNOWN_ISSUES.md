@@ -1240,3 +1240,33 @@ ts-jest падает `TS2724`, team-тест «failed to run».
 WITH bindings from DML` — DML не может читать обычный `with`-биндинг, но
 может цикл по результату другого DML: `update`-гард + `for a in accepted
 union (insert ... a.organization ...)` компилируется и атомарен.
+
+---
+
+## 27. Локальный `protoc` 3.21.12 переписывает шапку всех `*.pb.ts` (шум в diff)
+
+**Симптом:** `pnpm --filter @kvads/proto build` (или `pnpm build:sequential`)
+перегенерирует **все** `libs/proto/src/target/**/*.pb.ts`, и в `git status`
+оказываются ~20 изменённых файлов, хотя код в них не изменился. В diff —
+одна строка в шапке:
+
+```diff
+-//   protoc               v4.24.4
++//   protoc               v3.21.12
+```
+
+**Причина:** закоммиченные файлы сгенерированы `protoc` v4.24.4, а локально
+стоит v3.21.12 (`/usr/bin/protoc`). `protoc-gen-ts_proto` пишет версию
+`protoc` в шапку каждого файла. Код при этом идентичен.
+
+**Workaround:** после `pnpm build:sequential` / `pnpm --filter @kvads/proto build`
+откатывать только шум, сохраняя реальные изменения:
+
+```bash
+git checkout -- libs/proto/src/target/   # если менялся только твой .proto-файл — regenerate его заново:
+cd libs/proto && pnpm generate:proto:cms:publication
+```
+
+**Побочное:** `libs/proto/src/target/cms/publication/publication.pb.ts`
+закоммичен сгенерированным v3.21.12 — поэтому его регенерация локально даёт
+чистый diff, а остальные файлы шумят.
