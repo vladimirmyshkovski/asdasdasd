@@ -1,6 +1,6 @@
 # Task #253: telegram-service — синхронизация правок и удалений сообщений автоимпорта
 
-**Status**: In Progress
+**Status**: In Progress (в работе, PR готовится)
 **Branch**: `feature/253-telegram-auto-import-sync`
 **Source**: требование владельца — «если изменилось сообщение в канале — то нужно автоматически изменить его и в БД сервисов telegram и cms; если из группы сообщений была удалена какая-то часть — это тоже считается за изменение».
 
@@ -72,18 +72,18 @@ Watermark канала при синхронизации **не двигаетс
 
 ## Acceptance
 
-- [ ] правка сообщения создаёт новую версию `Content` и переключает на неё публикацию
-- [ ] не изменившиеся сообщения альбома переиспользуют ту же строку `MessageContent`
-- [ ] удаление сообщения не удаляет ничего в cms — создаётся новая версия без него
-- [ ] `TelegramMessage` удалённого сообщения удаляется; `TelegramPost` остаётся, если в альбоме
+- [x] правка сообщения создаёт новую версию `Content` и переключает на неё публикацию
+- [x] не изменившиеся сообщения альбома переиспользуют ту же строку `MessageContent`
+- [x] удаление сообщения не удаляет ничего в cms — создаётся новая версия без него
+- [x] `TelegramMessage` удалённого сообщения удаляется; `TelegramPost` остаётся, если в альбоме
       есть сообщения, и удаляется, если опустел
-- [ ] watcher реагирует на `EditedMessage` и `DeletedMessage`, чужие каналы игнорируются
-- [ ] `pnpm --filter @kvads/cms-service lint` — green
-- [ ] `pnpm --filter @kvads/cms-service build` — green
-- [ ] `pnpm --filter @kvads/cms-service exec jest --maxWorkers=2` — green
-- [ ] `pnpm --filter @kvads/telegram-service lint` — green
-- [ ] `pnpm --filter @kvads/telegram-service build` — green
-- [ ] `pnpm --filter @kvads/telegram-service exec jest --maxWorkers=2` — green
+- [x] watcher реагирует на `EditedMessage` и `DeletedMessage`, чужие каналы игнорируются
+- [x] `pnpm --filter @kvads/cms-service lint` — green
+- [x] `pnpm --filter @kvads/cms-service build` — green
+- [x] `pnpm --filter @kvads/cms-service exec jest --maxWorkers=2` — green
+- [x] `pnpm --filter @kvads/telegram-service lint` — green
+- [x] `pnpm --filter @kvads/telegram-service build` — green
+- [x] `pnpm --filter @kvads/telegram-service exec jest --maxWorkers=2` — green
 
 ## Notes
 
