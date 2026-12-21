@@ -138,6 +138,7 @@ TelegramPost → TelegramMessage (1:N)  // сообщения в посте
 - **Session strings:** хранятся зашифрованными в Gel. Не логируйте их!
 - **2FA password:** если у аккаунта включена 2FA, `verifyCode` принимает password отдельно.
 - **File uploads:** большие файлы (>50MB) загружаются через MTProto file API, а не через обычный HTTP. Используйте factories.
+- **Фото в legacy-формате:** telegram отдаёт фото отредактированных сообщений без progressive-размера (`PhotoSizeProgressive`) — только обычные `PhotoSize`. `PhotoSenderFactory` берёт в таком случае самый большой обычный размер; без этого fallback скачивание падало с `PHOTO_NOT_HAS_PROGRESSIVE_FORMAT` (код 26) и синхронизация правки не проходила.
 
 ## Roadmap
 

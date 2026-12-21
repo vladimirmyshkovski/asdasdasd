@@ -16,7 +16,7 @@ export class BaseTelegramChannelService {
 
   async getTelegramClientByAppId(
     appId: string,
-    organizationId = '',
+    organizationId = '83d01d41-7874-41b1-ba77-646b4791d900',
   ): Promise<TelegramClientResponseDto> {
     const app = await this.appService.getTelegramAppSuccessById({
       id: appId,
