@@ -1,6 +1,6 @@
 # Task #255: frontend cleanup — ChannelTableRow rename, drop ignored TelegramApp name
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/255-frontend-cleanup-channel-row-app-name`
 
 ---
@@ -27,6 +27,8 @@ requires it.
    "unknown field" test can use a different unknown key.
 
 ## Notes
+
+Merged in PR #313 → `a97ce21f0` (2026-12-17).
 
 - Proto `CreateTelegramAppRequest` and `TelegramAppModel` already omit `name`,
   so this only removes a dead input that misleads the user.

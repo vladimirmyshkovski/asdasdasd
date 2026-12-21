@@ -112,8 +112,8 @@ deepest nesting today and proves the contract end to end.
    with `?org=` filters; `revokeInvitation` / `deleteRole` after the backend.
 4. **Payments + API keys** (1–2 PRs): invoice card polish; `/api-keys`;
    invoice U/D after the backend.
-5. **Cleanup** (1 PR): delete placeholders and dead components
-   (`ChannelTableRom`, `AppTable` stub), remove the deleted-route leftovers.
+5. **Cleanup** (1 PR): rename `ChannelTableRom`, drop the ignored app name,
+   remove the deleted-route leftovers (#255).
 
 Estimated 8–10 PRs, each ≤ 5 files where possible.
 
@@ -129,6 +129,7 @@ Estimated 8–10 PRs, each ≤ 5 files where possible.
 | Members / custom roles / invitations, backend gaps first | #302, #303 | merged `b29914641`, `bd0f020ac` |
 | API keys, invoice polish | #304 | merged `8d5fa8860` |
 | Permission-aware actions + route guards across all CRUD pages | #312 | merged `3e67c1410` |
+| Phase 5 cleanup: `ChannelTableRow` rename, drop ignored app name | #313 | merged `a97ce21f0` |
 
 Backend fixes landed with these slices: `listTeamsByOrgId` returned the slug
 in `id`, `TeamModel` dropped `slug`/`isPublic`, and `getTeamById` appeared in
@@ -143,9 +144,9 @@ resolver never filled, `InvitationModel` dropped the phantom `status`/`role`,
 `organization` from the generated query and broke REST role PATCH/DELETE).
 `generate:edgeql:queries` works again without hand patches.
 
-Remaining: phase 5 cleanup — `ChannelTableRom.astro` and `AppTable.astro`
-are live components (the channel row and the apps table); only the `Rom`
-name is a typo. Plus the backend prerequisites below.
+Cleanup is done (#255): `ChannelTableRow.astro` (renamed) and
+`AppTable.astro` are live components, and the ignored create-app `name` field
+is gone from GraphQL/REST/form. Remaining: the backend prerequisites below.
 
 ## Backend prerequisites (separate tasks)
 
