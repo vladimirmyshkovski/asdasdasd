@@ -1,6 +1,6 @@
 # Task #247: frontend CRUD program — flat URLs, one pattern, every entity
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: —
 **Source**: the channel pages (#246) showed the pattern is hand-rolled per
 entity; the CMS routes nest four ids deep; one list exists on several levels.
@@ -150,7 +150,7 @@ is gone from GraphQL/REST/form. Remaining: the backend prerequisites below.
 
 ## Backend prerequisites (separate tasks)
 
-- Invoice update/delete (payment-service WIP; deferred).
+- Invoice update/delete (payment-service WIP; deferred; tracked separately from this program).
 
 ## Risks
 

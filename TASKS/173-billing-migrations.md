@@ -1,6 +1,6 @@
 # Task #173: Billing-service migration chain repair
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/173-billing-migrations`
 **Source**: prerequisite for billing resolver negative e2e (`docs/PRODUCTION_READINESS.json` §9)
 
@@ -31,5 +31,7 @@ fails immediately.
 - Final schema is unchanged (hash matches the previously committed `00005`).
 
 ## Done
+
+Merged in PR #215 → `840b641e5` (2026-12-07).
 
 - 2026-12-07: clean-DB migrate verified locally (`billing_repo`); status up to date.
