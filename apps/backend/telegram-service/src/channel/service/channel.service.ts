@@ -730,7 +730,7 @@ export class ChannelTelegramChannelService {
 
   async getTelegramClientByChannelId(
     channelId: string,
-    organizationId = '83d01d41-7874-41b1-ba77-646b4791d900',
+    organizationId = '',
   ): Promise<TelegramClientResponseDto> {
     const { success, error } = await this.getTelegramChannelById({
       id: channelId,
