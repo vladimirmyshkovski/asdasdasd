@@ -96,3 +96,7 @@ Watermark канала при синхронизации **не двигаетс
   `deleteTelegramMessagesByIds`, `deleteTelegramPostById`.
 - `DeletedMessage` в gramjs ненадёжен для личных чатов (нет `peer`) — для каналов `peer`
   приходит всегда (`Api.PeerChannel`), события без `peer` игнорируются.
+- Фото отредактированного сообщения telegram отдаёт без progressive-размера
+  (`PhotoSizeProgressive`) — только обычные `PhotoSize`. `PhotoSenderFactory` берёт в таком
+  случае самый большой обычный размер, иначе скачивание падало с
+  `PHOTO_NOT_HAS_PROGRESSIVE_FORMAT` (код 26) и синхронизация правки не проходила.
