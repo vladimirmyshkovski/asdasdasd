@@ -14,7 +14,7 @@ class PhotoSenderFactory implements FileSenderFactory {
       throw new Error('MESSAGE_DONT_HAS_FILE: ' + messageMedia.className);
     const { id, accessHash, fileReference } = messageMedia.photo;
     for (const size of messageMedia.photo.sizes) {
-      if (size.className == 'PhotoSizeProgressive')
+      if (size.className == 'PhotoSizeProgressive' && size.sizes.length > 0)
         return {
           location: new Api.InputPhotoFileLocation({
             id,
@@ -25,6 +25,25 @@ class PhotoSenderFactory implements FileSenderFactory {
           size: bigInt(Math.max(...size.sizes)),
         };
     }
+    // A photo without a progressive size is kept by telegram in the legacy
+    // format — it happens to the photos of the edited messages. The biggest
+    // regular size is the original file there.
+    const legacy = messageMedia.photo.sizes
+      .filter(
+        (size): size is Api.PhotoSize =>
+          size.className == 'PhotoSize' && size.size > 0,
+      )
+      .sort((left, right) => right.size - left.size)[0];
+    if (legacy)
+      return {
+        location: new Api.InputPhotoFileLocation({
+          id,
+          accessHash,
+          fileReference,
+          thumbSize: legacy.type,
+        }),
+        size: bigInt(legacy.size),
+      };
     throw new Error('PHOTO_NOT_HAS_PROGRESSIVE_FORMAT');
   }
 

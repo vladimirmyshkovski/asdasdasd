@@ -1240,3 +1240,66 @@ ts-jest падает `TS2724`, team-тест «failed to run».
 WITH bindings from DML` — DML не может читать обычный `with`-биндинг, но
 может цикл по результату другого DML: `update`-гард + `for a in accepted
 union (insert ... a.organization ...)` компилируется и атомарен.
+
+---
+
+## 27. Локальный `protoc` 3.21.12 переписывает шапку всех `*.pb.ts` (шум в diff)
+
+**Симптом:** `pnpm --filter @kvads/proto build` (или `pnpm build:sequential`)
+перегенерирует **все** `libs/proto/src/target/**/*.pb.ts`, и в `git status`
+оказываются ~20 изменённых файлов, хотя код в них не изменился. В diff —
+одна строка в шапке:
+
+```diff
+-//   protoc               v4.24.4
++//   protoc               v3.21.12
+```
+
+**Причина:** закоммиченные файлы сгенерированы `protoc` v4.24.4, а локально
+стоит v3.21.12 (`/usr/bin/protoc`). `protoc-gen-ts_proto` пишет версию
+`protoc` в шапку каждого файла. Код при этом идентичен.
+
+**Workaround:** после `pnpm build:sequential` / `pnpm --filter @kvads/proto build`
+откатывать только шум, сохраняя реальные изменения:
+
+```bash
+git checkout -- libs/proto/src/target/   # если менялся только твой .proto-файл — regenerate его заново:
+cd libs/proto && pnpm generate:proto:cms:publication
+```
+
+**Побочное:** `libs/proto/src/target/cms/publication/publication.pb.ts`
+закоммичен сгенерированным v3.21.12 — поэтому его регенерация локально даёт
+чистый diff, а остальные файлы шумят.
+
+---
+
+## 28. Self-hosted runner: кончился диск → job падает с «No space left on device»
+
+**Симптом:** job `E2E Tests / E2E REST` (или любой другой) падает с:
+
+```
+System.IO.IOException: No space left on device :
+  '/home/vladimirmyshkovski/actions-runner-kvads/_diag/Worker_2026....log'
+Unhandled exception. System.IO.IOException: No space left on device
+```
+
+После этого runner не берёт новые job'ы — они висят в `queued` (в списке
+run'ов нет других PR, которые бы занимали очередь).
+
+**Причина:** на хосте раннера кончилось место: образы, собранные в этом же
+run'е (`Build PR image` — 5 образов), плюс docker build cache и `_work`.
+Worker падает при записи диагностического лога и больше не поднимается.
+
+**Workaround:**
+
+1. На хосте раннера освободить место (docker image prune / buildx prune,
+   чистка `_work` и `_diag`).
+2. Перезапустить runner, если после этого job'ы всё ещё висят в `queued`
+   (см. #25 — ghost-сессия `Runner.Worker`).
+3. Перезапустить упавшие job'ы: `gh run rerun <run-id> --failed`. Если run
+   уже `cancelled` — `gh run rerun <run-id>` (создаёт новые job id), либо
+   пуш в ветку.
+
+**Где встречалось:** 2026-12-21, PR #314 — `E2E Tests / E2E REST` упал
+после сборки 5 образов; остальные гейты (Lint, Build, Readiness, Lifecycle)
+прошли.

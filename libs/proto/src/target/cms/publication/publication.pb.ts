@@ -427,6 +427,61 @@ export interface AutoImportTelegramMessagesResponse {
   error?: AutoImportTelegramMessagesErrorResponse | undefined;
 }
 
+/** A message of the telegram post and its state. */
+export interface SyncTelegramPostMessage {
+  /** telegram message id */
+  tgId: string;
+  /**
+   * uuid of the `MessageContent` row that currently holds the content of the
+   * message — the base of the next generation
+   */
+  messageContentId: string;
+  /** the message was removed from the channel */
+  deleted: boolean;
+  /** the message was edited in the channel — its content is fetched again */
+  edited: boolean;
+}
+
+export interface SyncTelegramPostMessagesRequest {
+  /** uuid of the telegram post (telegram-service database) */
+  postId: string;
+  /**
+   * uuid of the telegram channel (telegram-service database) — the content of
+   * the edited messages is fetched from it
+   */
+  channelId: string;
+  /** the messages of the post and their state */
+  messages: SyncTelegramPostMessage[];
+  /** Tenant scope of the telegram application that owns the channel. */
+  organizationId: string;
+}
+
+/** The content row of a message after the synchronization. */
+export interface SyncTelegramPostMessageResult {
+  tgId: string;
+  messageContentId: string;
+}
+
+export interface SyncTelegramPostMessagesSuccessResponse {
+  publicationId: string;
+  /** uuid of the content version that is current after the synchronization */
+  contentId: string;
+  /** false when the content did not change — no new version was created */
+  changed: boolean;
+  /** the content row of every message of the post */
+  messages: SyncTelegramPostMessageResult[];
+}
+
+export interface SyncTelegramPostMessagesErrorResponse {
+  code: PublicationServiceErrorCode;
+  message: string;
+}
+
+export interface SyncTelegramPostMessagesResponse {
+  success?: SyncTelegramPostMessagesSuccessResponse | undefined;
+  error?: SyncTelegramPostMessagesErrorResponse | undefined;
+}
+
 /** ///////////////////////////////////////// */
 export interface UpdatePublicatedPostByPublicationIdRequest {
   publicationId: string;
@@ -539,6 +594,8 @@ export interface PublicationServiceClient {
     request: AutoImportTelegramMessagesRequest,
   ): Observable<AutoImportTelegramMessagesResponse>;
 
+  syncTelegramPostMessages(request: SyncTelegramPostMessagesRequest): Observable<SyncTelegramPostMessagesResponse>;
+
   updatePublicatedPostByPublicationId(
     request: UpdatePublicatedPostByPublicationIdRequest,
   ): Observable<UpdatePublicatedPostByPublicationIdResponse>;
@@ -621,6 +678,13 @@ export interface PublicationServiceController {
     | Observable<AutoImportTelegramMessagesResponse>
     | AutoImportTelegramMessagesResponse;
 
+  syncTelegramPostMessages(
+    request: SyncTelegramPostMessagesRequest,
+  ):
+    | Promise<SyncTelegramPostMessagesResponse>
+    | Observable<SyncTelegramPostMessagesResponse>
+    | SyncTelegramPostMessagesResponse;
+
   updatePublicatedPostByPublicationId(
     request: UpdatePublicatedPostByPublicationIdRequest,
   ):
@@ -652,6 +716,7 @@ export function PublicationServiceControllerMethods() {
       "getPublicationsByPlanChannelId",
       "fromTgMessagesToPublication",
       "autoImportTelegramMessages",
+      "syncTelegramPostMessages",
       "updatePublicatedPostByPublicationId",
       "resendPublicationById",
       "getPublicationStatus",

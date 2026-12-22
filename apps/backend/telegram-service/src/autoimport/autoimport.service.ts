@@ -1,10 +1,11 @@
 import { InjectQueue } from '@nestjs/bull';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bull';
-import { AutoImportJobPayload } from './dto';
+import { AutoImportJobPayload, AutoImportSyncJobPayload } from './dto';
 
 export const AUTO_IMPORT_QUEUE = 'telegram:autoimport';
 export const AUTO_IMPORT_JOB = 'import';
+export const AUTO_IMPORT_SYNC_JOB = 'sync';
 
 /**
  * Creates the import jobs of the auto-import.
@@ -59,6 +60,43 @@ export class AutoImportService {
 
     this.logger.log(
       `Queued the auto import of ${payload.messageIds.length} message(s) of channel ${payload.channelId} (job ${job.id})`,
+    );
+  }
+
+  /**
+   * Deterministic job id of a synchronization.
+   *
+   * The key of an edit carries the time of the edit, so a message that was
+   * edited twice is synchronized twice — the second edit must not be dropped
+   * while the first job is still queued.
+   */
+  buildSyncJobId(channelId: string, key: string): string {
+    return `autoimport-sync:${channelId}:${key}`;
+  }
+
+  /**
+   * Enqueues the synchronization of the messages that were edited or deleted
+   * in the channel.
+   */
+  async enqueueSync(
+    payload: AutoImportSyncJobPayload,
+    key: string,
+  ): Promise<void> {
+    const jobId = this.buildSyncJobId(payload.channelId, key);
+
+    const job = await this.queue.add(AUTO_IMPORT_SYNC_JOB, payload, {
+      jobId,
+      removeOnComplete: true,
+      removeOnFail: false,
+      attempts: 3,
+      backoff: {
+        type: 'exponential',
+        delay: 5000,
+      },
+    });
+
+    this.logger.log(
+      `Queued the synchronization of ${payload.editedMessageIds.length} edited and ${payload.deletedMessageIds.length} deleted message(s) of channel ${payload.channelId} (job ${job.id})`,
     );
   }
 }

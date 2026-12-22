@@ -47,6 +47,17 @@ NestJS gRPC микросервис для управления Telegram-прил
 - **Только живые события:** импортируются только сообщения, опубликованные пока watcher слушает канал. История канала не читается, поэтому сообщения, вышедшие до старта слушателя, не импортируются (в #244 убран reconcile/catch-up).
 - **Watermark** двигается только после успешного импорта и только вперёд.
 
+#### Синхронизация правок и удалений (#253)
+
+Правка или удаление сообщения в канале — тоже изменение: базы должны его увидеть.
+
+- **События:** watcher подписан на `EditedMessage` и `DeletedMessage` (`telegram/events`) и создаёт джобу `sync` (`autoimport-sync:{channelId}:…`). Watermark при этом **не** двигается — это не импорт.
+- **Джоба `sync`:** consumer находит пост по `tgId` (`GetTelegramPostIdsByTgIds`), отправляет в cms карту `{tgId, messageContentId, deleted, edited}` и получает новые строки контента.
+- **TelegramMessage:** отредактированное сообщение начинает указывать на новую строку `MessageContent` (`messageContentId`), удалённое — удаляется из поста (`deleteTelegramMessagesByIds`).
+- **TelegramPost:** остаётся, если в альбоме есть сообщения (`raw.fileIds` пересобирается); удаляется, если опустел.
+- **Job-id:** для правки — `edit-{tgId}-{editDate}` (вторая правка не теряется, пока первая джоба в очереди), для удаления — `del-{ids}-{ts}`.
+- **Удаление без `peer`** (личные чаты) игнорируется: telegram не сообщает, где удалили сообщение. Для каналов `peer` приходит всегда.
+
 ## Database Schema (Gel)
 
 > **Важно:** Это **НЕ MongoDB** (как ошибочно указано в старой версии `docs/DATABASE.md`).
@@ -127,6 +138,7 @@ TelegramPost → TelegramMessage (1:N)  // сообщения в посте
 - **Session strings:** хранятся зашифрованными в Gel. Не логируйте их!
 - **2FA password:** если у аккаунта включена 2FA, `verifyCode` принимает password отдельно.
 - **File uploads:** большие файлы (>50MB) загружаются через MTProto file API, а не через обычный HTTP. Используйте factories.
+- **Фото в legacy-формате:** telegram отдаёт фото отредактированных сообщений без progressive-размера (`PhotoSizeProgressive`) — только обычные `PhotoSize`. `PhotoSenderFactory` берёт в таком случае самый большой обычный размер; без этого fallback скачивание падало с `PHOTO_NOT_HAS_PROGRESSIVE_FORMAT` (код 26) и синхронизация правки не проходила.
 
 ## Roadmap
 
