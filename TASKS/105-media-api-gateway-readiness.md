@@ -1,7 +1,7 @@
 # Task #105: media API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: 🟡 Backlog — not yet audited
-**Branch**: TBD (`feature/105-media-api-gateway-readiness` from `develop`)
+**Status**: In Progress
+**Branch**: `feature/105-media-api-gateway-readiness`
 **Predecessors**: Task #96 (auth, ✅), Task #102 (cms, in progress)
 **Sibling**: Task #102 / #103 / #104 — same checklist
 
@@ -80,3 +80,37 @@ apps/backend/api-gateway/src/media/
 - `apps/backend/api-gateway/AGENTS.md` — mentions media
 - `docs/PRODUCTION_READINESS.md` — scoreboard
 - `TASKS/102-cms-api-gateway-readiness.md` — sibling
+
+## Notes (2026-12-23)
+
+Audit findings:
+- **T1-M1** cross-tenant presigned URLs: `account` is passed to
+  `MinioClientService` but ignored; any JWT can request PUT/GET on any
+  `bucketName`/`objectName`.
+- **T1-M2** hardcoded MinIO credentials defaults in
+  `modules/minio-client-module/lib/minio-client.module.ts` (also affect
+  telegram-service).
+- **T1-M3** arbitrary bucket/object names with no validation (path traversal,
+  cross-bucket access).
+- T2: TTL hardcoded 5 min (needs env + max 15 min); resolver holds logic and
+  uses an inline user type; no media service; no tests; no domain config;
+  docs list old credentials.
+
+Plan (single PR, small domain):
+1. `media.service.ts`: validate bucket against `MINIO_BUCKET_NAME`, validate
+   object name (non-empty, ≤200, no path separators/control chars/`.`/`..`),
+   prefix key with the resolved organization id, delegate to MinIO.
+2. `media.resolver.ts`: `GqlAuthGuard` + `PermissionGuard` (resolves
+   `req.organizationId`), typed `JwtUserPayload`, delegate to `MediaService`.
+3. `minio-client-module`: require `MINIO_ACCESS_KEY`/`MINIO_SECRET_KEY`, drop
+   hardcoded defaults, env-driven `MINIO_PRESIGNED_TTL_SECONDS` (60..900 s).
+   Add MINIO env vars to the test/ci/local/development compose api and
+   telegram services.
+4. Frontend upload preview: use `URL.createObjectURL(file)` instead of the
+   hardcoded `http://127.0.0.1:9000/bucket/...` URL.
+5. Unit spec for `MediaService`, resolver e2e (401, validation, tenant prefix,
+   happy paths), audit doc, `PRODUCTION_READINESS` JSON/MD, docs.
+
+Single-use presigned URLs are not a MinIO feature (T3 note); server-side MIME
+and size checks are limited with direct PUT (client enforces 10 MB image only);
+both recorded as T3.
