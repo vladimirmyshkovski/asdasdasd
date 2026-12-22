@@ -1,6 +1,6 @@
 # Task #199: auto-import of telegram messages as publications
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/199-auto-import-tg-publications` (PR #244)
 **Depends on**: #200 (lifecycle of the MTProto client)
 
@@ -83,6 +83,10 @@ telegram watcher (push, grammy NewMessage/Album)
   `Publication.content` → `Content.messages[]` → те же строки.
 - **Tenant scope** передаётся в gRPC-metadata `x-organization-id` — cms-service
   перезаписывает им `organizationId` запроса и отклоняет вызов без него.
+
+## Notes
+
+Merged in PR #244 → `13bf88355` (2026-12-11). Follow-ups: #249 (push-only, PR #307), #251 (autoImportEnabled UI, PR #308), #256 (edit/delete sync, PR #314).
 
 ## Acceptance
 

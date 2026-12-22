@@ -1,7 +1,7 @@
-# Task #253: telegram-service — синхронизация правок и удалений сообщений автоимпорта
+# Task #256: telegram-service — синхронизация правок и удалений сообщений автоимпорта
 
-**Status**: In Progress (в работе, PR готовится)
-**Branch**: `feature/253-telegram-auto-import-sync`
+**Status**: Done
+**Branch**: `feature/253-telegram-auto-import-sync` (merged in PR #314 → `c04e8f7ae`)
 **Source**: требование владельца — «если изменилось сообщение в канале — то нужно автоматически изменить его и в БД сервисов telegram и cms; если из группы сообщений была удалена какая-то часть — это тоже считается за изменение».
 
 ---
