@@ -56,6 +56,11 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build:sequential
       - name: API schema is up to date
+        env:
+          # MinioClientModule fails fast without credentials; schema
+          # generation only builds the GraphQL schema and never calls MinIO.
+          MINIO_ACCESS_KEY: schema-test
+          MINIO_SECRET_KEY: schema-test
         run: |
           # build:sequential does not include the gateway; schema:generate
           # boots AppModule (no listen/TLS) on its built dist.

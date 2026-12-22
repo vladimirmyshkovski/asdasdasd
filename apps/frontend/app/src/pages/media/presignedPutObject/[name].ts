@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({
   const objectName = params.name || "";
   const token =
     getCookie(request.headers.get("cookie"), "edgedb-auth-token") || "";
-  const bucketName = "bucket";
+  const bucketName = process.env.MINIO_BUCKET_NAME || "bucket";
   try {
     const response = await presignedPutObject(
       { presignedPutObject: { bucketName, objectName } },

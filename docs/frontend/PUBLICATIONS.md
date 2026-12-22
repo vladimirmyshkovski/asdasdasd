@@ -427,10 +427,13 @@ export class MinioClientService {
 **Типичный flow** (frontend → api-gateway → minio-client-module):
 
 1. Frontend вызывает `POST /media/presignedPutObject/{name}` на api-gateway.
-2. Api-gateway проксирует gRPC-вызов `MinioClientService.presignedPutObject(...)`.
-3. Backend получает presigned URL (TTL 5 минут: `1000 * 60 * 5`).
+2. Api-gateway проксирует вызов `MediaService.presignedPutObject(...)`
+   (GQL `presignedPutObject`), который проверяет бакет и префиксует ключ
+   организацией (`<organizationId>/<objectName>`).
+3. Backend получает presigned URL (TTL `MINIO_PRESIGNED_TTL_SECONDS`,
+   по умолчанию 300 секунд = 5 минут, диапазон 60..900).
 4. Frontend делает **прямой PUT** в MinIO (минуя backend).
-5. Для чтения — `presignedGetObject` (тоже 5 минут TTL).
+5. Для чтения — `presignedGetObject` (тот же TTL).
 
 ### Конфигурация модуля
 
@@ -440,21 +443,34 @@ export class MinioClientService {
 MinioModule.registerAsync({
   imports: [ConfigModule],
   inject: [ConfigService],
-  useFactory: (configService: ConfigService) => ({
-    endPoint: configService.get('MINIO_ENDPOINT', '127.0.0.1'),
-    port:     parseInt(configService.get('MINIO_PORT', '9000')),
-    useSSL:   false,
-    accessKey: configService.get('MINIO_ACCESS_KEY', 'Vl35TlbT50lr6wqgW85U'),
-    secretKey: configService.get('MINIO_SECRET_KEY', 'AbWNafoxGSAKjlu1if9f2Pdm2PiUb7C1iOoCY1yM'),
-    signatureVersion: 'v4',
-  }),
+  useFactory: (configService: ConfigService) => {
+    const accessKey = configService.get('MINIO_ACCESS_KEY');
+    const secretKey = configService.get('MINIO_SECRET_KEY');
+    if (!accessKey || !secretKey) {
+      throw new Error('MINIO_ACCESS_KEY and MINIO_SECRET_KEY are required');
+    }
+    return {
+      endPoint: configService.get('MINIO_ENDPOINT', '127.0.0.1'),
+      port: parseInt(configService.get('MINIO_PORT', '9000'), 10),
+      useSSL: false,
+      accessKey,
+      secretKey,
+      signatureVersion: 'v4',
+    };
+  },
 })
 ```
 
+`MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` обязательны (fail-fast на старте);
+`MINIO_PRESIGNED_TTL_SECONDS` — 60..900 секунд (default 300);
+`MINIO_BUCKET_NAME` — allowlist бакета (default `bucket`).
+
 В `@kvads/app` есть готовый медиа-endpoint:
 `/media/presignedPutObject/[name]` — `GET` API возвращает `{url}` для
-presigned PUT. **TODO для publications:** зеркальный endpoint (или
-переиспользование через api-gateway).
+presigned PUT; бакет берётся из `MINIO_BUCKET_NAME` (default `bucket`).
+Превью после загрузки строится локально через `URL.createObjectURL(file)`,
+а не по прямому URL MinIO. **TODO для publications:** зеркальный endpoint
+(или переиспользование через api-gateway).
 
 > ⚠️ В коде publications (`src/`) **нет прямых импортов** minio-client-module
 > или PexelsModule — оба модуля живут на backend и доступны только через

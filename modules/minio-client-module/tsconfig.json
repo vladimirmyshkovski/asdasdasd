@@ -17,6 +17,5 @@
     "lib": ["es7", "DOM"],
     "skipLibCheck": true
   },
-  "include": ["lib/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts"]
+  "include": ["lib/**/*"]
 }

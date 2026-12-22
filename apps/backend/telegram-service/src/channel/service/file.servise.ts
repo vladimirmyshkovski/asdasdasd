@@ -44,7 +44,6 @@ export class FileTelegramChannelService {
     )}`;
 
     const _fileInfo = await this.minio.putObject({
-      account: '',
       bucketName: 'bucket',
       objectName: name,
       size: file.buffer.length,
@@ -53,7 +52,6 @@ export class FileTelegramChannelService {
     });
 
     const url = await this.minio.presignedPutObject({
-      account: '',
       bucketName: 'bucket',
       objectName: name,
     });

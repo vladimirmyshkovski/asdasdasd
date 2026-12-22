@@ -46,7 +46,7 @@ function uploadFile(file, url) {
       // If multiple files are uploaded, append upload status on the next line.
       status.appendChild(document.createElement('br'));
       status.appendChild(document.createTextNode(`Uploaded ${file.name}.`));
-      document.querySelector('#image').src = `http://127.0.0.1:9000/bucket/${file.name}`;
+      document.querySelector('#image').src = URL.createObjectURL(file);
     }).catch((e) => {
       console.error(e);
     });
