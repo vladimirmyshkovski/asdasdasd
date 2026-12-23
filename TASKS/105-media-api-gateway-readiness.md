@@ -1,7 +1,7 @@
 # Task #105: media API Gateway production-readiness (audit + multi-PR plan)
 
-**Status**: In Progress
-**Branch**: `feature/105-media-api-gateway-readiness`
+**Status**: Done
+**Branch**: `feature/105-media-api-gateway-readiness` (PR #315), `feature/105-media-api-gateway-readiness-pr2` (PR #316)
 **Predecessors**: Task #96 (auth, ✅), Task #102 (cms, in progress)
 **Sibling**: Task #102 / #103 / #104 — same checklist
 
@@ -96,7 +96,7 @@ apps/backend/api-gateway/src/media/
 - Frontend preview uses `URL.createObjectURL`; `quality-gate.yml` generates the
   API schema with dummy MinIO env; docs/audit updated.
 
-**PR 2** — permissions/e2e/readiness (branch
+**PR 2 merged** — #316 (`feat(media): #105 add Media permissions, resolver e2e and readiness docs`, squash `96400b9c9`): permissions/e2e/readiness (branch
 `feature/105-media-api-gateway-readiness-pr2`):
 - `MediaUpload`/`MediaRead` in `auth.esdl` (migrations `00026`/`00027`,
   Admin/Manager + backfill), seeds updated, `auth.interfaces.ts`/`queries.d.ts`
