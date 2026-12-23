@@ -166,6 +166,11 @@ services:
       TELEGRAM_USE_PROXY: 'false'
       POSTHOG_API_KEY: test-posthog-key
       NOVU_API_KEY: test-api-key-for-ci
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: '9000'
+      MINIO_ACCESS_KEY: test-minio-access-key
+      MINIO_SECRET_KEY: test-minio-secret-key
+      MINIO_BUCKET_NAME: bucket
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -204,6 +209,11 @@ services:
       GRPC_TLS_CA: /certs/ca.crt
       GRPC_TLS_CLIENT_CERT: /certs/client.crt
       GRPC_TLS_CLIENT_KEY: /certs/client.key
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: '9000'
+      MINIO_ACCESS_KEY: test-minio-access-key
+      MINIO_SECRET_KEY: test-minio-secret-key
+      MINIO_BUCKET_NAME: bucket
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:

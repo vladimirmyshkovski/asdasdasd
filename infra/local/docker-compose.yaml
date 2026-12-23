@@ -22,6 +22,7 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 4321
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bucket}
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -75,6 +76,12 @@ services:
     container_name: api
     environment:
       PORT: 4000
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: '9000'
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-username}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-password}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bucket}
+      MINIO_PRESIGNED_TTL_SECONDS: ${MINIO_PRESIGNED_TTL_SECONDS:-300}
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     volumes:
@@ -178,6 +185,12 @@ services:
       ASOCKS_BASE_URL: ${ASOCKS_BASE_URL:-https://api.asocks.com/v2}
       IPROYAL_API_KEY: ${IPROYAL_API_KEY:-}
       IPROYAL_BASE_URL: ${IPROYAL_BASE_URL:-https://api.iproyal.com/v1}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: '9000'
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-username}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-password}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bucket}
+      MINIO_PRESIGNED_TTL_SECONDS: ${MINIO_PRESIGNED_TTL_SECONDS:-300}
     ports:
       - '127.0.0.1:4003:4003'
     volumes:
@@ -209,6 +222,12 @@ services:
       PORT: 4004
       GEL_DSN: gel://edgedb:secret@edgedb:5656/payment
       GEL_CLIENT_TLS_SECURITY: insecure
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: '9000'
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-username}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-password}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-bucket}
+      MINIO_PRESIGNED_TTL_SECONDS: ${MINIO_PRESIGNED_TTL_SECONDS:-300}
       CHOKIDAR_USEPOLLING: 'true'
       WATCHPACK_POLLING: 'true'
     ports:

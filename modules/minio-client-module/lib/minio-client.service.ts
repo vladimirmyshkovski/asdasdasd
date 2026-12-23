@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MinioService } from 'nestjs-minio-client';
 import { ItemBucketMetadata } from 'minio';
 
@@ -8,26 +9,49 @@ interface UploadedObjectInfo {
   versionId: string | null;
 }
 
+const DEFAULT_PRESIGNED_TTL_SECONDS = 300;
+const MIN_PRESIGNED_TTL_SECONDS = 60;
+const MAX_PRESIGNED_TTL_SECONDS = 900;
+
 @Injectable()
 export class MinioClientService {
-  constructor(private readonly minioService: MinioService) {}
+  private readonly expirySeconds: number;
+
+  constructor(
+    private readonly minioService: MinioService,
+    configService: ConfigService,
+  ) {
+    const raw =
+      configService.get<string>('MINIO_PRESIGNED_TTL_SECONDS') ??
+      String(DEFAULT_PRESIGNED_TTL_SECONDS);
+    const ttlSeconds = Number(raw);
+    if (
+      !Number.isInteger(ttlSeconds) ||
+      ttlSeconds < MIN_PRESIGNED_TTL_SECONDS ||
+      ttlSeconds > MAX_PRESIGNED_TTL_SECONDS
+    ) {
+      throw new Error(
+        `MINIO_PRESIGNED_TTL_SECONDS must be an integer between ` +
+          `${MIN_PRESIGNED_TTL_SECONDS} and ${MAX_PRESIGNED_TTL_SECONDS} ` +
+          `seconds, got "${raw}"`,
+      );
+    }
+    this.expirySeconds = ttlSeconds;
+  }
 
   async presignedPutObject(request: {
-    account: string;
     bucketName: string;
     objectName: string;
   }): Promise<string> {
     const { bucketName, objectName } = request;
-    const expiry = await this.getExpiry();
     return this.minioService.client.presignedPutObject(
       bucketName,
       objectName,
-      expiry,
+      this.expirySeconds,
     );
   }
 
   async putObject(request: {
-    account: string;
     bucketName: string;
     objectName: string;
     buffer: Buffer;
@@ -49,21 +73,14 @@ export class MinioClientService {
   }
 
   async presignedGetObject(request: {
-    account: string;
     bucketName: string;
     objectName: string;
   }): Promise<string> {
     const { bucketName, objectName } = request;
-    const expiry = await this.getExpiry();
     return this.minioService.client.presignedGetObject(
       bucketName,
       objectName,
-      expiry,
+      this.expirySeconds,
     );
-  }
-
-  private async getExpiry(): Promise<number> {
-    const expiry = 1000 * 60 * 5;
-    return expiry;
   }
 }

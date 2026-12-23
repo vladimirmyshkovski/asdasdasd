@@ -618,14 +618,15 @@ export class TelegramAuthenticationClientProvider {
 | `TWILIO_ACCOUNT_SID` | `.env` | См. § 5.1 |
 | `TWILIO_AUTH_TOKEN` | `.env` | См. § 5.1 |
 | `TWILIO_PHONE_NUMBER` | `.env` | См. § 5.1 |
-| `MINIO_ENDPOINT` | `.env` | MinIO — не интегрирован в backend (только в `apps/frontend/`) |
-| `MINIO_PORT` | `.env` | То же |
-| `MINIO_PROTOCOL` | `.env` | То же |
-| `MINIO_ROOT_USER` | `.env` | То же |
-| `MINIO_ROOT_PASSWORD` | `.env` | То же |
-| `MINIO_ACCESS_KEY` | `.env` | То же |
-| `MINIO_SECRET_KEY` | `.env` | То же |
-| `MINIO_BUCKET_NAME` | `.env` | То же |
+| `MINIO_ENDPOINT` | `.env` | MinIO endpoint для `api-gateway`/`telegram-service` (default `127.0.0.1`) |
+| `MINIO_PORT` | `.env` | MinIO port (default `9000`) |
+| `MINIO_PROTOCOL` | `.env` | Не читается backend-модулем (`useSSL` пока `false`) |
+| `MINIO_ROOT_USER` | `.env` | Root-пользователь контейнера MinIO (dev compose) |
+| `MINIO_ROOT_PASSWORD` | `.env` | Root-пароль контейнера MinIO (dev compose) |
+| `MINIO_ACCESS_KEY` | `.env` | **Обязателен** для `MinioClientModule` (fail-fast при отсутствии) |
+| `MINIO_SECRET_KEY` | `.env` | **Обязателен** для `MinioClientModule` (fail-fast при отсутствии) |
+| `MINIO_BUCKET_NAME` | `.env` | Allowlist бакета для `MediaService` (default `bucket`) |
+| `MINIO_PRESIGNED_TTL_SECONDS` | `.env` | TTL presigned URL в секундах, 60..900 (default `300`, fail-fast при некорректном значении) |
 | `SERVICE_NAME` | `.env` | Хардкод `MinioClientService` — не читается |
 | `USER_SERVICE_HOST` | `.env` | Не читается |
 | `USER_SERVICE_PORT` | `.env` | Не читается |

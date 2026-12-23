@@ -1,42 +1,39 @@
-import { Args, Query, Resolver } from '@nestjs/graphql';
-import { MinioClientService } from '@kvads/minio-client-module';
-import { GqlAuthGuard } from '../auth/guards';
-import { GqlUser } from '../auth';
+import { Args, Context, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
+import { GqlAuthGuard, PermissionGuard } from '../auth/guards';
+import { MediaService } from './media.service';
 import {
   PresignedGetObjectInput,
   PresignedPutObjectInput,
   PresignedUrl,
 } from './models';
 
-@Resolver((_of: any) => PresignedUrl)
+@Resolver(() => PresignedUrl)
 export class PresignedUrlResolver {
-  constructor(private readonly minioClientService: MinioClientService) {}
+  constructor(private readonly mediaService: MediaService) {}
 
-  @Query((_returns) => PresignedUrl)
-  @UseGuards(GqlAuthGuard)
+  @Query(() => PresignedUrl)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async presignedGetObject(
     @Args('presignedGetObject') input: PresignedGetObjectInput,
-    @GqlUser() user: { token: string; account: string },
+    @Context() context: { req?: { organizationId?: string } },
   ) {
-    const { account } = user;
-    const url = await this.minioClientService.presignedGetObject({
+    const url = await this.mediaService.presignedGetObject({
       ...input,
-      account,
+      organizationId: context.req?.organizationId ?? '',
     });
     return { url };
   }
 
-  @Query((_returns) => PresignedUrl)
-  @UseGuards(GqlAuthGuard)
+  @Query(() => PresignedUrl)
+  @UseGuards(GqlAuthGuard, PermissionGuard)
   async presignedPutObject(
     @Args('presignedPutObject') input: PresignedPutObjectInput,
-    @GqlUser() user: { token: string; account: string },
+    @Context() context: { req?: { organizationId?: string } },
   ) {
-    const { account } = user;
-    const url = await this.minioClientService.presignedPutObject({
+    const url = await this.mediaService.presignedPutObject({
       ...input,
-      account,
+      organizationId: context.req?.organizationId ?? '',
     });
     return { url };
   }

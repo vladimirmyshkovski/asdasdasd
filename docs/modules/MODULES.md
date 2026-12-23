@@ -326,7 +326,8 @@ export class MyService {
 `minio` SDK) для безопасной работы с S3-совместимым хранилищем MinIO. Три
 основные операции: `presignedPutObject` (временный URL для upload),
 `putObject` (прямой upload из backend), `presignedGetObject` (временный URL
-для download). TTL presigned URL = 5 минут (жёстко зашит в `getExpiry()`).
+для download). TTL presigned URL задаётся `MINIO_PRESIGNED_TTL_SECONDS`
+(60..900 секунд, по умолчанию 300 = 5 минут).
 
 #### API surface / Состав API
 
@@ -334,35 +335,39 @@ export class MyService {
   `nestjs-minio-client`. Использует `ConfigModule` + `ConfigService` для
   чтения env-vars. Провайдит и экспортит `MinioClientService`.
 - `MinioClientService` (`lib/minio-client.service.ts`):
-  - `constructor(minioService: MinioService)` — инжектит `MinioService` от
-    `nestjs-minio-client`.
-  - `presignedPutObject({ account, bucketName, objectName }): Promise<string>`
-    — возвращает временный URL для загрузки.
-  - `putObject({ account, bucketName, objectName, buffer, size, contentType }): Promise<UploadedObjectInfo>`
+  - `constructor(minioService: MinioService, configService: ConfigService)` —
+    инжектит `MinioService` от `nestjs-minio-client` и читает TTL из
+    `MINIO_PRESIGNED_TTL_SECONDS` (невалидное значение → ошибка на старте).
+  - `presignedPutObject({ bucketName, objectName }): Promise<string>`
+    — возвращает временный URL для загрузки (TTL в секундах).
+  - `putObject({ bucketName, objectName, buffer, size, contentType }): Promise<UploadedObjectInfo>`
     — `buffer: Buffer`, `size: number`, `contentType: string`. Метаданные:
     `{ 'Content-Type': contentType }`.
-  - `presignedGetObject({ account, bucketName, objectName }): Promise<string>`
-    — возвращает временный URL для скачивания.
-  - `private getExpiry(): Promise<number>` — `1000 * 60 * 5` (5 минут).
+  - `presignedGetObject({ bucketName, objectName }): Promise<string>`
+    — возвращает временный URL для скачивания (TTL в секундах).
+  - Tenant-префикс ключа (`<organizationId>/<objectName>`) и allowlist
+    бакета живут в `api-gateway/src/media/media.service.ts`, не в модуле.
 - **Зависимости:** `minio` ^7.1.3, `nestjs-minio-client` ^2.2.0,
   `@nestjs/common` ^11.1.23, `@nestjs/config` ^4.0.4.
 
 #### Configuration / Конфигурация
 
-Все настройки читаются через `ConfigService` (поле `endPoint`, `port`,
-`accessKey`, `secretKey`) с дефолтами:
+Настройки читаются через `ConfigService`:
 
-| Env var | Default |
-|---------|---------|
-| `MINIO_ENDPOINT` | `127.0.0.1` |
-| `MINIO_PORT` | `9000` |
-| `MINIO_ACCESS_KEY` | `Vl35TlbT50lr6wqgW85U` |
-| `MINIO_SECRET_KEY` | `AbWNafoxGSAKjlu1if9f2Pdm2PiUb7C1iOoCY1yM` |
-| `useSSL` | `false` (жёстко) |
-| `signatureVersion` | `v4` (жёстко) |
+| Env var | Default | Обязателен |
+|---------|---------|------------|
+| `MINIO_ENDPOINT` | `127.0.0.1` | нет |
+| `MINIO_PORT` | `9000` | нет |
+| `MINIO_ACCESS_KEY` | — | **да** (fail-fast) |
+| `MINIO_SECRET_KEY` | — | **да** (fail-fast) |
+| `MINIO_PRESIGNED_TTL_SECONDS` | `300` | нет (60..900, fail-fast) |
+| `MINIO_BUCKET_NAME` | `bucket` | нет (читает `MediaService`) |
+| `useSSL` | `false` (жёстко) | — |
+| `signatureVersion` | `v4` (жёстко) | — |
 
-> **Security note:** дефолтные credentials — **dev-only**. В production
-> обязательно переопределить `MINIO_ACCESS_KEY` и `MINIO_SECRET_KEY` через env.
+> **Security note:** дефолтных credentials больше нет. Без
+> `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` модуль падает на старте;
+> dev/test значения задаются явно в `infra/*/docker-compose.*`.
 
 #### Usage example / Пример использования
 
@@ -382,8 +387,8 @@ export class UploadController {
   constructor(private readonly minio: MinioClientService) {}
 
   @Get('upload-url')
-  async getUploadUrl(@Query('bucket') bucket: string, @Query('object') object: string) {
-    return this.minio.presignedPutObject({ account: 'main', bucketName: bucket, objectName: object });
+  async getUploadUrl(@Query('object') object: string) {
+    return this.minio.presignedPutObject({ bucketName: 'bucket', objectName: object });
   }
 }
 ```
@@ -999,8 +1004,9 @@ pnpm build:sequential    # рекомендуется для clean build
 6. **yandex-kassa-module `ConfigService`/`HttpService` — `providers`, не
    `imports`.** Consuming-сервис должен импортировать их отдельно.
 7. **novu-module требует `NOVU_API_KEY` в env** — `start:dev` упадёт без него.
-8. **minio-client-module дефолтные credentials — dev-only.** В production
-   обязательно `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`.
+8. **minio-client-module требует `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`** —
+   без них падает на старте (дефолтных credentials нет); TTL presigned URL
+   задаётся `MINIO_PRESIGNED_TTL_SECONDS` в секундах.
 9. **common-module — самый «универсальный»**: 19 `*_SERVICE_CLIENT_OPTIONS`
    покрывают все gRPC-коммуникации в проекте.
 10. **sentry-module `forRoot()` — заглушка.** Реальная инициализация через
