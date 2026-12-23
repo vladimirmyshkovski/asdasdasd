@@ -83,7 +83,29 @@ apps/backend/api-gateway/src/media/
 
 ## Notes (2026-12-23)
 
-Audit findings:
+**PR 1 merged** — #315 (`fix(media): #105 tenant-scope presigned URLs and harden MinIO config`, squash `dc81af137`):
+- T1-M1 closed: `MediaService` prefixes keys with the org resolved by
+  `PermissionGuard` (`<organizationId>/<objectName>`); unused `account` param
+  removed from `MinioClientService`; telegram-service call-site updated.
+- T1-M2 closed: hardcoded MinIO credentials removed; `MinioClientModule`
+  fails fast without `MINIO_ACCESS_KEY`/`MINIO_SECRET_KEY`; compose env added.
+- T1-M3 closed: bucket allowlist (`MINIO_BUCKET_NAME`), org id and object name
+  validation (1..200, no separators/control chars/`.`/`..`).
+- T1-M4 closed: `MINIO_PRESIGNED_TTL_SECONDS` (60..900, default 300) passed to
+  MinIO in seconds (was 300000); validated at boot.
+- Frontend preview uses `URL.createObjectURL`; `quality-gate.yml` generates the
+  API schema with dummy MinIO env; docs/audit updated.
+
+**PR 2** — permissions/e2e/readiness (branch
+`feature/105-media-api-gateway-readiness-pr2`):
+- `MediaUpload`/`MediaRead` in `auth.esdl` (migrations `00026`/`00027`,
+  Admin/Manager + backfill), seeds updated, `auth.interfaces.ts`/`queries.d.ts`
+  union updated.
+- Resolver: `@RequirePermission` + 20/60 s `@Throttle` on both presign queries;
+  24 in-process resolver e2e tests; `media/AGENTS.md`;
+  `docs/auth/PERMISSIONS.md`; audit 86/100; `PRODUCTION_READINESS` JSON/MD.
+
+Audit findings (before PR 1):
 - **T1-M1** cross-tenant presigned URLs: `account` is passed to
   `MinioClientService` but ignored; any JWT can request PUT/GET on any
   `bucketName`/`objectName`.
