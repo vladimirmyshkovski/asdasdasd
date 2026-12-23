@@ -403,6 +403,59 @@
           "points_potential": 2
         }
       ]
+    },
+    "media": {
+      "scope": "apps/backend/api-gateway/src/media/",
+      "score": 86,
+      "status": "production-ready",
+      "last_audit": "2026-12-23",
+      "audit_doc": "docs/audits/media-honest-audit-2026-12-23.md",
+      "t1_blockers": [],
+      "t1_closed": [
+        {
+          "id": "T1-M1",
+          "closed_in": "PR #315",
+          "evidence": "MediaService prefixes every key with the organization resolved by PermissionGuard (<organizationId>/<objectName>); unused account parameter removed from MinioClientService."
+        },
+        {
+          "id": "T1-M2",
+          "closed_in": "PR #315",
+          "evidence": "Hardcoded MINIO_ACCESS_KEY/MINIO_SECRET_KEY defaults removed; MinioClientModule fails fast at boot when credentials are missing; compose files carry explicit dev/test env."
+        },
+        {
+          "id": "T1-M3",
+          "closed_in": "PR #315",
+          "evidence": "MediaService enforces MINIO_BUCKET_NAME allowlist, validates organization id and object name (1..200, no separators/control chars/./..)."
+        },
+        {
+          "id": "T1-M4",
+          "closed_in": "PR #315",
+          "evidence": "MINIO_PRESIGNED_TTL_SECONDS (integer 60..900, default 300) validated at boot and passed to MinIO in seconds instead of 300000."
+        }
+      ],
+      "t3_backlog": [
+        {
+          "item": "§6/§5 Single-use presigned URLs are not a MinIO feature; direct PUT MIME/size policy via presignedPostPolicy if required",
+          "section": "6",
+          "points_potential": 2
+        },
+        {
+          "item": "§11 MINIO_USE_SSL env instead of hardcoded false",
+          "section": "11",
+          "points_potential": 1
+        },
+        {
+          "item": "§2/§7/§12 Media-specific error mapping and metrics",
+          "section": "7",
+          "points_potential": 2
+        },
+        {
+          "item": "§9 Full-stack media e2e against real Gel auth + MinIO",
+          "section": "9",
+          "points_potential": 1
+        }
+      ],
+      "next_steps": "Production-ready at 86/100 with 0 T1. PR 1 (#315) closed T1-M1..M4: tenant-scoped keys, bucket/object validation, fail-fast MinIO credentials and TTL in seconds. PR 2 of #105 added MediaUpload/MediaRead permissions (auth-service migrations 00026/00027), @RequirePermission + 20/60s @Throttle on both presign queries, 24 in-process resolver e2e tests, media/AGENTS.md and updated readiness docs. Remaining T3: single-use URLs/presignedPostPolicy, MINIO_USE_SSL, media error mapping/metrics, full-stack e2e."
     }
   },
   "untracked": {
@@ -415,10 +468,6 @@
         "name": "billing",
         "scope": "apps/backend/api-gateway/src/billing/",
         "note": "Has its own scoreboard entry as billing-gateway (45/100). Tracks api-gateway HTTP/GQL layer for billing feature."
-      },
-      {
-        "name": "media",
-        "scope": "apps/backend/api-gateway/src/media/"
       },
       {
         "name": "payment",

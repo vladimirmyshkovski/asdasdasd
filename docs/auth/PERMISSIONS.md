@@ -2,13 +2,13 @@
 
 Single source of truth for permission names, naming convention, and role mapping. Owned by Task #110 (`TASKS/110-permission-naming-convention.md`).
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-23
 
 ---
 
 ## TL;DR
 
-- **30 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
+- **36 permission names** today, defined in `apps/backend/auth-service/dbschema/auth.esdl` as a Gel scalar enum.
 - Each name follows `Domain{Verb}{Noun}` PascalCase (no separators). Examples: `OrgInvite`, `BillingView`, `CmsPostCreate`, `TaskModerate`.
 - Roles (`apps/backend/auth-service/src/auth/customrole/*`) hold `array<Permission>` — there is no global role, every role is per-organization.
 - `Permission.Owner` is a sentinel that matches any permission (no need to enumerate Owner perms).
@@ -25,7 +25,8 @@ Single source of truth for permission names, naming convention, and role mapping
 | `Billing` | View, Deposit, Withdraw                  | —                                                       |
 | `Cms`   | AppConnect, AppDisconnect, PostCreate, PostDelete, PostRead, PostRestore, PostResend, PostPublish, PostUpdate | Post (umbrella for plan/content/publication/order) |
 | `Task`  | Create, Cancel, Moderate                  | —                                                       |
-| `Telegram` | Create, Read, Update, Delete           | App, Channel                                            |
+| `Telegram` | Create, Read, Update, Delete           | App, Channel, Bot                                       |
+| `Media`  | Upload, Read                              | Object (presigned PUT/GET)                              |
 
 **Pattern:** `Domain{Verb}{Noun}` PascalCase, no separators.
 
@@ -33,7 +34,7 @@ Single source of truth for permission names, naming convention, and role mapping
 
 **Avoid:** verbs that overlap (Create vs Connect — pick one per resource), verbs in the imperative that imply state (Toggle, Switch).
 
-## Current permission enum (30)
+## Current permission enum (36)
 
 ```edgel
 scalar type Permission extending enum<
@@ -45,7 +46,9 @@ scalar type Permission extending enum<
     CmsPostRead, CmsPostResend,
     TaskCreate, TaskCancel, TaskModerate,
     TelegramAppCreate, TelegramAppRead, TelegramAppUpdate, TelegramAppDelete,
-    TelegramChannelCreate, TelegramChannelRead, TelegramChannelUpdate, TelegramChannelDelete
+    TelegramChannelCreate, TelegramChannelRead, TelegramChannelUpdate, TelegramChannelDelete,
+    TelegramBotCreate, TelegramBotRead, TelegramBotUpdate, TelegramBotDelete,
+    MediaUpload, MediaRead
 >;
 ```
 
@@ -55,6 +58,10 @@ Added 2026-07-20 (Task #110 sub-PR 2): `CmsPostRead`, `CmsPostRestore`, `CmsPost
 
 Added 2026-12-10 (Task #203): `OrgUpdate`, `OrgDelete`, `ApiKeyManage` — dedicated permissions instead of reusing `OrgChangeRoles` for organization mutation and API-key management.
 
+Added 2026-12-15 (Task #248): `TelegramBotCreate`, `TelegramBotRead`, `TelegramBotUpdate`, `TelegramBotDelete` — bot CRUD; Admin gets all, Manager gets `TelegramBotRead`.
+
+Added 2026-12-23 (Task #105): `MediaUpload`, `MediaRead` — MinIO presigned PUT/GET; Admin and Manager get both.
+
 ## Role mapping
 
 Defined as `tuple<str, array<Permission>>` functions in `auth.esdl`. Invoked by the server when a new org is bootstrapped.
@@ -62,8 +69,8 @@ Defined as `tuple<str, array<Permission>>` functions in `auth.esdl`. Invoked by 
 | Role        | Permissions (TOTAL)                                                                                                                       |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `Owner`     | `[Permission.Owner]` (sentinel — matches everything)                                                                                      |
-| `Admin`     | All `Org*`, all `Billing*`, all `CmsApp*`, all `CmsPost*`, all `Task*`, all `Telegram*`                                                      |
-| `Manager`   | `OrgInvite`, `CmsPostRead`, `CmsPostCreate`, `CmsPostUpdate`, `CmsPostPublish`, `CmsPostDelete`, `CmsPostRestore`, `TaskCreate`, `TaskCancel`, `TaskModerate`, `TelegramAppRead`, `TelegramChannelRead`, `TelegramChannelCreate`, `TelegramChannelUpdate` |
+| `Admin`     | All `Org*`, all `Billing*`, all `CmsApp*`, all `CmsPost*`, all `Task*`, all `Telegram*`, all `Media*`                                                         |
+| `Manager`   | `OrgInvite`, `CmsPostRead`, `CmsPostCreate`, `CmsPostUpdate`, `CmsPostPublish`, `CmsPostDelete`, `CmsPostRestore`, `TaskCreate`, `TaskCancel`, `TaskModerate`, `TelegramAppRead`, `TelegramChannelRead`, `TelegramChannelCreate`, `TelegramChannelUpdate`, `TelegramBotRead`, `MediaUpload`, `MediaRead` |
 | `Accountant`| `BillingView`, `BillingDeposit`, `BillingWithdraw`                                                                                       |
 
 `Manager` deliberately excludes `CmsApp*`, `BillingDeposit/Withdraw`, `CmsPostResend` (admin-only DLQ action), `TelegramApp*` writes and `TelegramChannelDelete`.
@@ -88,6 +95,13 @@ See `apps/backend/api-gateway/src/cms/AGENTS.md` for the full matrix. Quick refe
 | `POST /cms/publications/create`, `PATCH /cms/publications/:id` | write | `CmsPostCreate` |
 | `POST /cms/publications/:id/publish`     | write   | `CmsPostPublish`    |
 | `DELETE /cms/publications/:id`           | write   | `CmsPostDelete`     |
+
+## Permission ↔ endpoint matrix (media)
+
+| GQL query | Permission |
+| --- | --- |
+| `presignedGetObject` | `MediaRead` |
+| `presignedPutObject` | `MediaUpload` |
 
 ## Permission ↔ endpoint matrix (auth org / api keys)
 
@@ -120,7 +134,6 @@ Five-step ritual. Each step is its own sub-PR under Task #110.
 ## Open follow-ups (not in #110)
 
 - Restore endpoints for plan / content — currently no REST or GQL handler despite `CmsPostRestore` being registered. Tracked separately.
-- Telegram permission names — `TelegramXxx` reserved but unused.
 - Frontend role-management UI — `src/auth/customrole/` already exists but lacks a permission-set editor.
 - Auto-grant new permissions to existing orgs — every new permission requires a backfill migration (`UPDATE auth::CustomRole` for the default `Owner`/`Admin` roles, see migration `00023`).
 

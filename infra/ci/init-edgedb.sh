@@ -258,7 +258,8 @@ if [ -z "$ORG_ID" ]; then
         organization := org,
         name := 'Manager',
         permissions := [auth::Permission.OrgInvite, auth::Permission.OrgRemoveMember, auth::Permission.OrgChangeRoles,
-          auth::Permission.OrgUpdate, auth::Permission.OrgDelete, auth::Permission.ApiKeyManage]
+          auth::Permission.OrgUpdate, auth::Permission.OrgDelete, auth::Permission.ApiKeyManage,
+          auth::Permission.MediaUpload, auth::Permission.MediaRead]
       }),
       m1 := (INSERT auth::Member {
         organization := org,

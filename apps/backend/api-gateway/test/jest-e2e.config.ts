@@ -22,6 +22,8 @@ const config: Config = {
     // (no logger.decorator.js) and CI e2e does not run a prior build.
     '^@kvads/common-module$':
       '<rootDir>/../../../../modules/common-module/lib',
+    '^@kvads/minio-client-module$':
+      '<rootDir>/../../../../modules/minio-client-module/lib',
     '^@kvads/proto/package.json$':
       '<rootDir>/../../../../libs/proto/package.json',
     '^@kvads/proto/target/(.*)$':

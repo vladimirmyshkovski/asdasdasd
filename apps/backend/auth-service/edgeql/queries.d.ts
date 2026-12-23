@@ -16,7 +16,7 @@ export type GetCurrentAccountReturns = {
     "role": {
       "id": string;
       "name": string;
-      "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+      "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
     };
   }>;
 } | null;
@@ -115,7 +115,7 @@ export type ListCustomRolesByOrgIdArgs = {
 export type ListCustomRolesByOrgIdReturns = Array<{
   "id": string;
   "name": string;
-  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
 }>;
 
 export function listCustomRolesByOrgId(client: Executor, args: ListCustomRolesByOrgIdArgs): Promise<ListCustomRolesByOrgIdReturns>;
@@ -130,7 +130,7 @@ export type UpdateCustomRoleArgs = {
 export type UpdateCustomRoleReturns = {
   "id": string;
   "name": string;
-  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
   "organization": {
     "id": string;
   };
@@ -181,7 +181,7 @@ export type GetCustomRoleByIdArgs = {
 export type GetCustomRoleByIdReturns = {
   "id": string;
   "name": string;
-  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+  "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
   "organization": {
     "id": string;
   };
@@ -347,7 +347,7 @@ export type GetMemberByIdReturns = {
   "role": {
     "id": string;
     "name": string;
-    "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+    "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
   };
 } | null;
 
@@ -389,7 +389,7 @@ export type ListMembersByOrgIdReturns = Array<{
   "role": {
     "id": string;
     "name": string;
-    "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete")>;
+    "permissions": Array<("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead")>;
   };
 }>;
 
@@ -398,7 +398,7 @@ export function listMembersByOrgId(client: Executor, args: ListMembersByOrgIdArg
 export type CheckPermissionArgs = {
   readonly "accountId": string;
   readonly "orgId": string;
-  readonly "permission": ("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete");
+  readonly "permission": ("Owner" | "OrgInvite" | "OrgRemoveMember" | "OrgChangeRoles" | "OrgUpdate" | "OrgDelete" | "ApiKeyManage" | "BillingView" | "BillingDeposit" | "BillingWithdraw" | "CmsAppConnect" | "CmsAppDisconnect" | "CmsPostCreate" | "CmsPostUpdate" | "CmsPostDelete" | "CmsPostRestore" | "CmsPostPublish" | "CmsPostRead" | "CmsPostResend" | "TaskCreate" | "TaskCancel" | "TaskModerate" | "TelegramAppCreate" | "TelegramAppRead" | "TelegramAppUpdate" | "TelegramAppDelete" | "TelegramChannelCreate" | "TelegramChannelRead" | "TelegramChannelUpdate" | "TelegramChannelDelete" | "TelegramBotCreate" | "TelegramBotRead" | "TelegramBotUpdate" | "TelegramBotDelete" | "MediaUpload" | "MediaRead");
 };
 
 export type CheckPermissionReturns = boolean;
