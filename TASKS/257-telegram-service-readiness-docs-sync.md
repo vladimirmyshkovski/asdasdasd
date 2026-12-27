@@ -1,6 +1,6 @@
 # Task #257: Sync telegram-service readiness scoreboard (JSON vs MD)
 
-**Status**: In Progress
+**Status**: Done
 **Branch**: `feature/257-telegram-service-readiness-docs-sync`
 **Source**: readiness scoreboard drift found after #105.
 
@@ -37,3 +37,15 @@ threshold 85). Only the markdown mirror is stale.
   `PRODUCTION_READINESS.md` for `telegram-service`.
 - Every claimed point maps to merged PR #219 / TASKS/176 / audit addendum.
 - Docs-only PR with §2.5 + §8 checks; task closed in `develop`.
+
+## Done (2026-12-28)
+
+- Merged via PR #317 (squash `d627ba2fb`). `Task Lifecycle Check (§2.5)`,
+  `Readiness JSON Gate` and `Detect changed areas` green; code jobs skipped
+  (docs-only).
+- Updated `docs/PRODUCTION_READINESS.md` TL;DR, backend-services table
+  (`telegram-service` 86/100 production-ready, 2026-12-08), added the
+  2026-12-08 milestone, removed stale auth 82/100 lines; `Last updated:
+  2026-12-28`. `PRODUCTION_READINESS.json` already matched (86/100) and was
+  left untouched.
+- `node scripts/readiness-check.js` — 0 regressions, 0 warnings.
