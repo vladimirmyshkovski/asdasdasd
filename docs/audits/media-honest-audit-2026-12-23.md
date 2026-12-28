@@ -11,14 +11,15 @@
 
 ## TL;DR
 
-| Scope | Before PR 1 | After PR 1 (T1 fixes) | After PR 2 (hardening) | Threshold | T1 open |
-|---|---:|---:|---:|---:|---:|
-| `api-gateway/media` + MinIO presign | not audited | 74/100 | **86/100** | ≥85 + T1 clean | **0** (4 closed) |
+| Scope | Before PR 1 | After PR 1 (T1 fixes) | After PR 2 (hardening) | After T3 (TASKS/258) | Threshold | T1 open |
+|---|---:|---:|---:|---:|---:|---:|
+| `api-gateway/media` + MinIO presign | not audited | 74/100 | 86/100 | **92/100** | ≥85 + T1 clean | **0** (4 closed) |
 
-Production-ready at **86/100** after PR 2 (#105). T1 blockers are closed in
+Production-ready at **92/100** after TASKS/258. T1 blockers are closed in
 PR 1; permission gates (`MediaUpload`/`MediaRead`), resolver e2e,
-per-endpoint throttles and `media/AGENTS.md` landed in PR 2. Remaining gaps
-are T3 below.
+per-endpoint throttles and `media/AGENTS.md` landed in PR 2. TASKS/258 closed
+the remaining §2/§7/§11/§12 gaps (error mapping, media metrics,
+`MINIO_USE_SSL`). Remaining gaps are T3 below.
 
 ---
 
@@ -33,26 +34,26 @@ are T3 below.
 
 ---
 
-## `api-gateway/media` — §1-15 (after PR 2)
+## `api-gateway/media` — §1-15 (after TASKS/258)
 
 | § | Section | Weight | Score | Evidence / gap |
 |---|---|---:|---:|---|
 | 1 | Type Safety | 8 | 8 | No `as any` / `@ts-ignore`. Named `MediaGqlContext` and typed `MediaService` request. |
-| 2 | HTTP Infrastructure | 6 | 4 | GQL-only domain; global filters, correlation id and metrics apply. −2: MinIO SDK errors have no domain mapping helper. |
+| 2 | HTTP Infrastructure | 6 | 6 | GQL-only domain; global filters, correlation id and metrics apply. `getMediaServiceError()` maps MinIO/S3 error codes to HTTP (404/403/400/502) and preserves the original message. |
 | 3 | Authorization | 12 | 12 | `GqlAuthGuard` + `PermissionGuard` + `@RequirePermission('MediaRead'/'MediaUpload')`; org resolved by `PermissionGuard`; keys tenant-prefixed. Permissions added to auth-service (`auth.esdl`, migrations `00026`/`00027`). |
 | 4 | Rate Limiting | 5 | 5 | Global 100 req/60 s applies; both presign queries carry `@Throttle({ default: { limit: 20, ttl: 60_000 } })`, pinned by e2e metadata. |
 | 5 | Security Headers | 6 | 5 | Global helmet + CORS allowlist + body limits. −1: direct PUT bypasses gateway body limits; bucket policy/CORS on MinIO is infra-side. |
 | 6 | Input Validation | 8 | 6 | Bucket allowlist, tenant id and object name validation in `MediaService`. −2: MIME/size of direct PUT is client-enforced only (`presignedPutObject` cannot restrict it; `presignedPostPolicy` is a follow-up). |
-| 7 | Error Handling | 7 | 5 | Global `AllExceptionsFilter` + Sentry capture; validation throws typed `BadRequest`/`Forbidden`. −2: no media metrics; MinIO errors are unmapped. |
+| 7 | Error Handling | 7 | 7 | Global `AllExceptionsFilter` + Sentry capture; validation throws typed `BadRequest`/`Forbidden`; `MediaMetricsInterceptor` records `kvads_media_operations_total` and `kvads_media_operation_duration_seconds`; MinIO errors mapped via `getMediaServiceError()`. |
 | 8 | API Documentation | 6 | 4 | GraphQL schema (`schema.gql`) is the contract; inputs are self-describing. −2: no field descriptions / no Swagger for GQL. |
 | 9 | Testing | 10 | 9 | `MediaService` unit spec + `MinioClientService` TTL spec + 24 in-process resolver e2e tests (401/403, permission split, tenant isolation, validation, happy paths, throttle/permission metadata). −1: no full-stack test against real Gel auth + MinIO. |
 | 10 | Dependencies | 4 | 4 | No new dependencies; existing `minio`/`nestjs-minio-client` reused. |
-| 11 | Configuration | 5 | 4 | MinIO credentials fail fast; TTL validated 60..900; bucket allowlist via env; endpoint/port defaults for dev. −1: `useSSL` remains hardcoded `false`. |
-| 12 | Architectural Patterns | 8 | 7 | Resolver → `MediaService` → shared `MinioClientService`; validation centralized; `PermissionGuard` resolves tenant. −1: no media-specific error helper. |
+| 11 | Configuration | 5 | 5 | MinIO credentials fail fast; TTL validated 60..900; bucket allowlist via env; `MINIO_USE_SSL` boolean (default `false`, invalid fails boot); endpoint/port defaults for dev. |
+| 12 | Architectural Patterns | 8 | 8 | Resolver → `MediaService` → shared `MinioClientService`; validation centralized; `PermissionGuard` resolves tenant; `media-error.helper.ts` owns domain error mapping. |
 | 13 | Documentation | 4 | 4 | `media/AGENTS.md` (contract, env, guard matrix, test map) + `docs/auth/PERMISSIONS.md`, `MODULES.md`, `CONFIGURATION.md`, `PUBLICATIONS.md` updated. |
 | 14 | Migration / BC | 6 | 5 | GraphQL input contract unchanged; keys move under `<organizationId>/` namespace. Legacy unprefixed objects are not served by the resolver (telegram-service uses its own unprefixed keys); no persisted media references exist. −1: no data migration for external bucket objects. |
 | 15 | CI & Quality Gates | 5 | 4 | Lint, build, schema drift and e2e gates cover the gateway. −1: api-gateway unit specs are not run in the quality gate (repo-wide gap). |
-| | **Total** | **100** | **86** | |
+| | **Total** | **100** | **92** | |
 
 ---
 
@@ -111,11 +112,27 @@ are T3 below.
 
 ---
 
+## What changed in TASKS/258 (T3 hardening, 2026-12-28)
+
+- `modules/minio-client-module/lib/minio-client.module.ts` — reads
+  `MINIO_USE_SSL` (`true`/`false`, default `false`); any other value throws at
+  boot. Parser unit spec added.
+- `apps/backend/api-gateway/src/media/media-error.helper.ts` — maps MinIO/S3
+  error codes to HTTP exceptions (`NoSuchKey`/`NoSuchBucket` → 404,
+  `AccessDenied` → 403, invalid args → 400, unknown → 502), preserves the
+  original message; both presign calls in `MediaService` go through it.
+- `apps/backend/api-gateway/src/common/prometheus/media-metrics.interceptor.ts`
+  + `metrics.module.ts` — `kvads_media_operations_total` and
+  `kvads_media_operation_duration_seconds` (`domain=media`,
+  `action=create|read`, `result=success|error`) for the two presign fields.
+- Unit specs for the parser, error helper, service mapping and interceptor;
+  two resolver e2e tests for the mapped error path.
+- Docs: `media/AGENTS.md`, `MODULES.md`, `CONFIGURATION.md`,
+  `PUBLICATIONS.md`, `infra/local/.env.example`.
+
 ## Remaining gaps (T3, not blocking)
 
 | Priority | Item | Scope |
 |---|---|---|
 | T3 | Single-use presigned URLs are not a MinIO feature; direct PUT MIME/size policy via `presignedPostPolicy` if required | api-gateway |
-| T3 | `MINIO_USE_SSL` env instead of hardcoded `false` | minio-client-module |
-| T3 | Media-specific error mapping / metrics | api-gateway |
 | T3 | Full-stack media e2e against real Gel auth + MinIO | tests |

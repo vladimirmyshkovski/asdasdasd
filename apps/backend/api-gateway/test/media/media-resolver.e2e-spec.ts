@@ -394,6 +394,37 @@ describe('Media resolver (e2e)', () => {
     });
   });
 
+  describe('error mapping', () => {
+    it('maps MinIO NoSuchKey errors to a 404 message', async () => {
+      allowed('MediaRead');
+      presignedGetObject.mockRejectedValueOnce({
+        code: 'NoSuchKey',
+        message: 'The specified key does not exist.',
+      });
+
+      const response = await gql(PRESIGNED_GET, OPERATIONS[0].variables, {
+        authorization: token(),
+        orgId: ORG_ID,
+      });
+
+      expect(response.body.errors?.[0]?.message).toBe(
+        'The specified key does not exist.',
+      );
+    });
+
+    it('maps unknown MinIO errors to a generic 502 message', async () => {
+      allowed('MediaUpload');
+      presignedPutObject.mockRejectedValueOnce({ code: 'InternalError' });
+
+      const response = await gql(PRESIGNED_PUT, OPERATIONS[1].variables, {
+        authorization: token(),
+        orgId: ORG_ID,
+      });
+
+      expect(response.body.errors?.[0]?.message).toBe('Unrecognized error!');
+    });
+  });
+
   describe('happy paths', () => {
     it('presignedGetObject returns a tenant-scoped URL', async () => {
       allowed('MediaRead');

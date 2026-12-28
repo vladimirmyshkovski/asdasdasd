@@ -620,7 +620,8 @@ export class TelegramAuthenticationClientProvider {
 | `TWILIO_PHONE_NUMBER` | `.env` | См. § 5.1 |
 | `MINIO_ENDPOINT` | `.env` | MinIO endpoint для `api-gateway`/`telegram-service` (default `127.0.0.1`) |
 | `MINIO_PORT` | `.env` | MinIO port (default `9000`) |
-| `MINIO_PROTOCOL` | `.env` | Не читается backend-модулем (`useSSL` пока `false`) |
+| `MINIO_PROTOCOL` | `.env` | Не читается backend-модулем (используется `MINIO_USE_SSL`) |
+| `MINIO_USE_SSL` | `.env` | `true`/`false`, default `false`; иное значение — fail-fast на старте |
 | `MINIO_ROOT_USER` | `.env` | Root-пользователь контейнера MinIO (dev compose) |
 | `MINIO_ROOT_PASSWORD` | `.env` | Root-пароль контейнера MinIO (dev compose) |
 | `MINIO_ACCESS_KEY` | `.env` | **Обязателен** для `MinioClientModule` (fail-fast при отсутствии) |

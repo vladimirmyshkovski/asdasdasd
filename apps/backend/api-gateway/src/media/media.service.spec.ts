@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MinioClientService } from '@kvads/minio-client-module';
 import { MediaService } from './media.service';
@@ -124,4 +129,31 @@ describe('MediaService', () => {
       expect(presignedPutObject).not.toHaveBeenCalled();
     },
   );
+
+  it('maps MinIO errors to domain HTTP exceptions', async () => {
+    const service = build('bucket');
+    const request = {
+      organizationId: ORG_ID,
+      bucketName: 'bucket',
+      objectName: 'photo.png',
+    };
+
+    presignedPutObject.mockRejectedValueOnce({
+      code: 'AccessDenied',
+      message: 'Access Denied',
+    });
+    await expect(service.presignedPutObject(request)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+
+    presignedGetObject.mockRejectedValueOnce({ code: 'NoSuchKey' });
+    await expect(service.presignedGetObject(request)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+
+    presignedPutObject.mockRejectedValueOnce(new Error('connection reset'));
+    await expect(service.presignedPutObject(request)).rejects.toBeInstanceOf(
+      BadGatewayException,
+    );
+  });
 });
