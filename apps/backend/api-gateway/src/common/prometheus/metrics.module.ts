@@ -9,6 +9,7 @@ import { HttpMetricsInterceptor } from './http-metrics.interceptor';
 import { CmsMetricsInterceptor } from './cms-metrics.interceptor';
 import { AuthMetricsInterceptor } from './auth-metrics.interceptor';
 import { BillingMetricsInterceptor } from './billing-metrics.interceptor';
+import { MediaMetricsInterceptor } from './media-metrics.interceptor';
 import { TelegramMetricsInterceptor } from './telegram-metrics.interceptor';
 
 /**
@@ -196,6 +197,29 @@ import { TelegramMetricsInterceptor } from './telegram-metrics.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useExisting: TelegramMetricsInterceptor,
+    },
+    /**
+     * Media domain operations counter (TASKS/105 T3 closure).
+     * Labels:
+     *   - domain: media
+     *   - action: create (presignedPutObject) | read (presignedGetObject)
+     *   - result: success | error
+     */
+    makeCounterProvider({
+      name: 'kvads_media_operations_total',
+      help: 'Total number of Media domain operations',
+      labelNames: ['domain', 'action', 'result'],
+    }),
+    makeHistogramProvider({
+      name: 'kvads_media_operation_duration_seconds',
+      help: 'Media domain operation duration in seconds',
+      labelNames: ['domain', 'action', 'result'],
+      buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+    }),
+    MediaMetricsInterceptor,
+    {
+      provide: APP_INTERCEPTOR,
+      useExisting: MediaMetricsInterceptor,
     },
   ],
 })

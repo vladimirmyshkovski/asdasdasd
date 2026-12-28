@@ -362,7 +362,7 @@ export class MyService {
 | `MINIO_SECRET_KEY` | — | **да** (fail-fast) |
 | `MINIO_PRESIGNED_TTL_SECONDS` | `300` | нет (60..900, fail-fast) |
 | `MINIO_BUCKET_NAME` | `bucket` | нет (читает `MediaService`) |
-| `useSSL` | `false` (жёстко) | — |
+| `MINIO_USE_SSL` | `false` | нет (`true`/`false`, fail-fast при ином значении) |
 | `signatureVersion` | `v4` (жёстко) | — |
 
 > **Security note:** дефолтных credentials больше нет. Без
@@ -1006,7 +1006,8 @@ pnpm build:sequential    # рекомендуется для clean build
 7. **novu-module требует `NOVU_API_KEY` в env** — `start:dev` упадёт без него.
 8. **minio-client-module требует `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`** —
    без них падает на старте (дефолтных credentials нет); TTL presigned URL
-   задаётся `MINIO_PRESIGNED_TTL_SECONDS` в секундах.
+   задаётся `MINIO_PRESIGNED_TTL_SECONDS` в секундах; `MINIO_USE_SSL`
+   (`true`/`false`, default `false`) включает TLS, иное значение — fail-fast.
 9. **common-module — самый «универсальный»**: 19 `*_SERVICE_CLIENT_OPTIONS`
    покрывают все gRPC-коммуникации в проекте.
 10. **sentry-module `forRoot()` — заглушка.** Реальная инициализация через

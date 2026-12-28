@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MinioClientService } from '@kvads/minio-client-module';
+import { getMediaServiceError } from './media-error.helper';
 
 const DEFAULT_BUCKET_NAME = 'bucket';
 const MAX_OBJECT_NAME_LENGTH = 200;
@@ -30,15 +31,21 @@ export class MediaService {
   }
 
   async presignedPutObject(request: PresignedObjectRequest): Promise<string> {
-    return this.minioClientService.presignedPutObject(
-      this.resolveObjectKey(request),
-    );
+    const key = this.resolveObjectKey(request);
+    try {
+      return await this.minioClientService.presignedPutObject(key);
+    } catch (error) {
+      throw getMediaServiceError(error);
+    }
   }
 
   async presignedGetObject(request: PresignedObjectRequest): Promise<string> {
-    return this.minioClientService.presignedGetObject(
-      this.resolveObjectKey(request),
-    );
+    const key = this.resolveObjectKey(request);
+    try {
+      return await this.minioClientService.presignedGetObject(key);
+    } catch (error) {
+      throw getMediaServiceError(error);
+    }
   }
 
   private resolveObjectKey(request: PresignedObjectRequest): {

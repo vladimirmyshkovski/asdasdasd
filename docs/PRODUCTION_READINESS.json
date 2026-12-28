@@ -406,9 +406,9 @@
     },
     "media": {
       "scope": "apps/backend/api-gateway/src/media/",
-      "score": 86,
+      "score": 92,
       "status": "production-ready",
-      "last_audit": "2026-12-23",
+      "last_audit": "2026-12-28",
       "audit_doc": "docs/audits/media-honest-audit-2026-12-23.md",
       "t1_blockers": [],
       "t1_closed": [
@@ -440,22 +440,12 @@
           "points_potential": 2
         },
         {
-          "item": "§11 MINIO_USE_SSL env instead of hardcoded false",
-          "section": "11",
-          "points_potential": 1
-        },
-        {
-          "item": "§2/§7/§12 Media-specific error mapping and metrics",
-          "section": "7",
-          "points_potential": 2
-        },
-        {
           "item": "§9 Full-stack media e2e against real Gel auth + MinIO",
           "section": "9",
           "points_potential": 1
         }
       ],
-      "next_steps": "Production-ready at 86/100 with 0 T1. PR 1 (#315) closed T1-M1..M4: tenant-scoped keys, bucket/object validation, fail-fast MinIO credentials and TTL in seconds. PR 2 of #105 added MediaUpload/MediaRead permissions (auth-service migrations 00026/00027), @RequirePermission + 20/60s @Throttle on both presign queries, 24 in-process resolver e2e tests, media/AGENTS.md and updated readiness docs. Remaining T3: single-use URLs/presignedPostPolicy, MINIO_USE_SSL, media error mapping/metrics, full-stack e2e."
+      "next_steps": "Production-ready at 92/100 with 0 T1. PR 1 (#315) closed T1-M1..M4: tenant-scoped keys, bucket/object validation, fail-fast MinIO credentials and TTL in seconds. PR 2 of #105 added MediaUpload/MediaRead permissions (auth-service migrations 00026/00027), @RequirePermission + 20/60s @Throttle on both presign queries, 24 in-process resolver e2e tests, media/AGENTS.md and updated readiness docs. TASKS/258 closed the remaining JSON-config, error and metrics gaps: MINIO_USE_SSL (fail-fast boolean), getMediaServiceError() maps MinIO/S3 codes to 404/403/400/502 and MediaMetricsInterceptor records kvads_media_* metrics; audit score 86 → 92. Remaining T3: single-use URLs/presignedPostPolicy, full-stack media e2e."
     }
   },
   "untracked": {

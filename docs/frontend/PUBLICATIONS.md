@@ -452,7 +452,7 @@ MinioModule.registerAsync({
     return {
       endPoint: configService.get('MINIO_ENDPOINT', '127.0.0.1'),
       port: parseInt(configService.get('MINIO_PORT', '9000'), 10),
-      useSSL: false,
+      useSSL: parseMinioUseSsl(configService.get('MINIO_USE_SSL')),
       accessKey,
       secretKey,
       signatureVersion: 'v4',
@@ -463,7 +463,8 @@ MinioModule.registerAsync({
 
 `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` обязательны (fail-fast на старте);
 `MINIO_PRESIGNED_TTL_SECONDS` — 60..900 секунд (default 300);
-`MINIO_BUCKET_NAME` — allowlist бакета (default `bucket`).
+`MINIO_BUCKET_NAME` — allowlist бакета (default `bucket`);
+`MINIO_USE_SSL` — `true`/`false` (default `false`, иное значение — fail-fast).
 
 В `@kvads/app` есть готовый медиа-endpoint:
 `/media/presignedPutObject/[name]` — `GET` API возвращает `{url}` для

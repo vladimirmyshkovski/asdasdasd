@@ -136,3 +136,7 @@ Plan (single PR, small domain):
 Single-use presigned URLs are not a MinIO feature (T3 note); server-side MIME
 and size checks are limited with direct PUT (client enforces 10 MB image only);
 both recorded as T3.
+
+**T3 follow-up (TASKS/258, 2026-12-28):** `MINIO_USE_SSL`, MinIO error mapping
+and `kvads_media_*` metrics closed (86 → 92/100); single-use/`presignedPostPolicy`
+and full-stack e2e remain T3.
